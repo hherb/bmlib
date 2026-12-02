@@ -1,55 +1,40 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-11-26 (**a stored evidence weight rebuilt on read, #813,
-and Rust's invalid ladder settings refused up front, #818; branch
-`fix/ladder-settings-818-813`**).
+_Last updated: 2026-12-02 (**the Rust multicenter test bounds work, not wall
+time, #819; branch `fix/multicenter-timing-819`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
 #801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (last checked 2026-11-22), so PyPI still serves 0.13.0. **Crate
-0.5.0 is not yet on crates.io** (it serves 0.4.0, checked 2026-11-26, which has
-no evidence-weight module): publish it once PyPI has 0.14.0, from a clean
-worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake
-the token link first, remove it after)._
+maintainer** (checked 2026-12-02), so PyPI still serves 0.13.0. **Crate 0.5.0
+is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
+once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #818 and #813 (branch `fix/ladder-settings-818-813`)
+## This session: #819 (branch `fix/multicenter-timing-819`)
 
-The maintainer's choices: #818 by validating at entry, #813 by re-deriving.
-
-- **#818**: Rust's `assess_unattended` returns
-  `Err(EvidenceWeightError::InvalidSettings(msg))` before any request for
-  `LadderSettings` that fail `validate()` (built in code; deserialising
-  refuses them), and `assess_outcome` now returns
-  `Result<AssessedOutcome, _>` with the same error rather than an outcome's
-  `ladder_error`. `EvidenceWeightError` is `#[non_exhaustive]`, done while
-  the crate is unpublished. Python's frozen `LadderSettings` cannot be
-  invalid, but a value of another type (a config dict, `None`) reached the
-  ladder only after every request; `assess_unattended` now raises
-  `TypeError` first.
-- **#813 (both languages)**: reading an `assessed` result rebuilds each
-  outcome with `assess_outcome(start_level(design), run.study, outcome, rob2,
-  settings)` and refuses it unless it is equal, naming `ladder` or
-  `ladder_error`. Every status is held to what `assess_unattended` writes (a
-  covered design under `not_covered`, an uncovered one or outcomes under
-  `no_primary_outcome`, none under `assessed`), and Python now refuses a
-  non-number `paper_weight` as Rust did. The finalcheck review added a RoB 2
-  result named for another outcome and a `condensed` other than
-  `_any_condensed` gives, and Rust's `paper_weight` mismatch message now
-  prints Python's `None` / bare number, not `Some(..)`. Nothing
-  `assess_unattended` wrote goes stale; rewording a `ladder_error` text needs
-  a `LADDER_VERSION` bump. Thirteen new refusals in `evidence_weight.json`
-  (cases unchanged), unit tests in both languages for the multi-change cases
-  (a `ladder_error` where a ladder can be built, a ladder where none can, an
-  `assessed` result with no outcomes, a `no_primary_outcome` result the
-  ladder does not cover), read-backs of an all-unladdered and a condensed
-  result, and a round trip with every settings field non-default in both.
-- Filed **#819**: Rust `quality_extractors`' multicenter test asserts
-  wall time (< 2 s) and failed once under a full parallel run. It is #533's
-  flake class.
-- **Next:** StudyAnalyzer re-pins on #817 (and this PR, for
-  `assess_outcome`'s new `Result`) and writes plan 2 (the tab).
+- Rust's `a_run_of_multicenter_neither_hangs_nor_hides_a_later_match`
+  asserted a 2 s wall-clock bound. It now compiles each `rct` pattern with
+  `fancy-regex`'s default 1,000,000-step backtrack budget and requires that
+  no search gives up, as #533 did for `find_passage`. The design-name pattern
+  needs 2,670 steps on that text and the others under 600. Mutation-checked:
+  with Python #367's ambiguity put back (`multi` before `centre`), the test
+  fails in 0.1 s; the step check runs before the slow `study_of` read for
+  that reason. Test-only; no Python change.
+- **#806's remedy is chosen** (the maintainer, 2026-12-02): **option 2, keep
+  the record apart**. Insert it as its own row without the clashing
+  identifier, as #803 does, with a WARNING naming both. Not started.
+- **Next:** #806 with that remedy, or whatever the maintainer picks;
+  StudyAnalyzer re-pins on #817, #820 and #821 and writes plan 2 (the tab).
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
+- **`allowed_answers(question)`** (PR #821): the answers RoB 2 allows a
+  question (no NI on 3.2), so StudyAnalyzer's reader form need not copy the
+  rule; both languages, `rob2_algorithm.json`.
+- **A stored evidence weight is rebuilt on read** (#813) **and Rust refuses
+  invalid `LadderSettings` before any request** (#818) (PR #820):
+  `assess_outcome` returns a `Result`; every stored status is held to what
+  `assess_unattended` writes. Rewording a `ladder_error` needs a
+  `LADDER_VERSION` bump.
 - **The RoB 2 steps' gaps** (#816, PR #817): `assess_outcome`; a failed D5
   second look keeps `second_look_retryable`/`second_look_status`; Rust
   `escalate_outcome` returns `InvalidDomains` instead of panicking.
@@ -60,37 +45,17 @@ The maintainer's choices: #818 by validating at entry, #813 by re-deriving.
   escalation is refused where its need changed; otherwise the caller re-runs
   it), and `design_/outcome_/domain_prompt_chars`; `assess` is a loop over
   the steps, its fixtures unchanged. `tests/fixtures/rob2_steps.json`.
-- **Manuals**: the evidence weight (#811, PR #814); the PRISMA 2020 agent
-  and `omlx` (PR #812).
-- **An `omlx` provider** (PR #810): a local oMLX server (MLX on Apple
-  silicon) at `127.0.0.1:8000`, keyless and free, both languages; the window
-  is `/v1/models`' `max_model_len`. Not in the tool-calling allowlist.
-- **`suitability_prompt_chars`** (PR #809): the suitability check's prompt
-  measured beside `part_prompt_chars`, both counting the retry's
-  `JSON_CORRECTION_NOTE`; Python's PRISMA agent now uses `_FullTextAgent`'s
-  plumbing, so its unusable-reply WARNING logs from
-  `bmlib.quality._full_text_agent`.
-- **A PRISMA part lists the items it was not asked** (#807, PR #808):
-  `PartAssessment.unasked` (Python `list[str]`, Rust `Vec<String>`), the ids a
-  reply answered that its part did not ask, in reply order and as spelled;
-  their answers are still not read. Both languages refuse an integer id
-  outside i64 / u64 and read `-0` as `"0"`. A Rust struct literal of
-  `PartAssessment` now names the field (hherb/StudyAnalyzer#152 shows it).
-- **The PRISMA 2020 agent** (PR #805; StudyAnalyzer plan PRISMA 1): the
-  checklist as data, `plan_parts`, `read_part_reply` (the strict-evidence
-  rule) and `Prisma2020Agent`, both languages, held together by
-  `prisma2020_checklist.json`, `prisma2020_parts.json` and the whole-agent
-  oracle `rust/oracle/dump_prisma2020_agent.py`. PicoAgent's ask, prepare and
-  budget check are shared crate functions in `pico_agent.rs`. A condensation
-  runs with `continue_on_error(false)`, and a digest whose run did not complete
-  is refused (`condensation_failed`), so suitability is stricter than PICO's;
-  a digest serves only the items it was `condensed_for`. Licence CC BY 4.0.
+- **The PRISMA 2020 agent** (PR #805) and its follow-ups: `unasked` items
+  (#807, PR #808; a Rust `PartAssessment` literal names the field),
+  `suitability_prompt_chars` (PR #809); **an `omlx` provider** (PR #810,
+  keyless, not in the tool-calling allowlist); manuals for the evidence
+  weight, the PRISMA agent and `omlx` (PRs #812, #814).
 - **A DOI and a PMID naming two papers never merge them** (#803, PR #804):
   both rows are kept, the record merges into the DOI row without its PMID or
   PMCID, and a WARNING names both. Papers already merged away stay merged.
-  **#806 (open, the maintainer's choice of remedy)** is the one-row case: a
-  DOI or PMID finding one row that holds a different value of the other
-  identifier still merges silently.
+  **#806 (open; remedy chosen: keep the record apart, above)** is the
+  one-row case: a DOI or PMID finding one row that holds a different value of
+  the other identifier still merges silently.
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802): the
   `publication_record_ids` table, `FetchedRecord.source_record_id`,
   `store_publication(..., record_id=)` (Rust
@@ -282,12 +247,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/ladder-settings-818-813`** (2026-11-26, after the
-  finalcheck review, PostgreSQL 18 required): Python 11,401 passed + 23
-  skipped; ruff 0.15.20, ruff format and mypy clean; the Rust oracle 46 of 46
-  clean; Rust `cargo test -p bmlib` passed (before the review, `cargo test
-  --workspace --no-fail-fast` 1,993 passed; #819's timing test failed once
-  under load), clippy, `cargo fmt --check` and `cargo doc -D warnings` clean.
+- **Tests on `fix/multicenter-timing-819`** (2026-12-02, PostgreSQL 18
+  required): Python 11,403 passed + 23 skipped; ruff 0.15.20, ruff format and
+  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test --workspace
+  --no-fail-fast` 1,999 passed with the Python suite running beside it (the
+  load #819 failed under); clippy (default and `--no-default-features`) and
+  `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -320,9 +285,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open once this PR merges** (2026-11-26; #813 and #818 close with it,
-#819 is new): **#819** (a Rust wall-time test, above), **#806** (PR #804's
-review: the one-row wrong link, above),
+**124 open once this PR merges** (2026-12-02; #819 closes with it):
+**#806** (PR #804's review: the one-row wrong link, remedy chosen, above),
 Europe PMC's **#792** and **#793** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
