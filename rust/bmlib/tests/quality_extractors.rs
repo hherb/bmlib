@@ -31,6 +31,7 @@ use std::collections::BTreeMap;
 use bmlib::quality::extractors::{
     extract_sample_size_dimension, extract_study_type, find_sample_size, get_extracted_sample_size,
     get_extracted_study_type, has_ci_reporting, has_power_calculation, is_denied, parse_number,
+    STUDY_TYPE_PATTERNS,
 };
 use bmlib::quality::scoring_models::DIMENSION_SAMPLE_SIZE;
 
@@ -403,18 +404,37 @@ fn a_long_article_still_reads_its_allocation() {
 
 /// "multicenter" parsed two ways in the design-name pattern, and a run of
 /// them backtracked exponentially (Python #367's review): a later clean
-/// design name must still be read, and quickly.
+/// design name must still be read, and with little work.
+///
+/// The work is counted, not timed (#819, as #533 did for `find_passage`): a
+/// wall-clock bound failed under a loaded `cargo test --workspace`. Each `rct`
+/// pattern is compiled with `fancy-regex`'s default budget of 1,000,000
+/// backtracking steps, and no search may give up. Measured on this text: the
+/// design-name pattern needs 2,670 steps and the others under 600; with
+/// `multi` put back among the counts before `centre`, it exhausts the budget
+/// from 15 repeats on.
 #[test]
 fn a_run_of_multicenter_neither_hangs_nor_hides_a_later_match() {
     let text = format!(
         "A randomized{} xyz. This was a randomized, double-blind study.",
         ", multicenter".repeat(30)
     );
-    let started = std::time::Instant::now();
     assert_eq!(study_of(&text), "rct");
-    // 2 s, not 1, for a slow CI runner's margin (debug build): the defect
-    // this pins took minutes at 30 repeats.
-    assert!(started.elapsed().as_secs_f64() < 2.0);
+    let lowered = text.to_lowercase();
+    let (_, patterns) = STUDY_TYPE_PATTERNS
+        .iter()
+        .find(|(name, _)| *name == "rct")
+        .expect("an rct row");
+    for pattern in *patterns {
+        let re = fancy_regex::RegexBuilder::new(pattern)
+            .backtrack_limit(1_000_000)
+            .build()
+            .expect("a fixed pattern");
+        assert!(
+            re.find_iter(&lowered).all(|hit| hit.is_ok()),
+            "{pattern:?} gave up within 1,000,000 steps"
+        );
+    }
 }
 
 /// Whole-word keyword matching: `RCT` does not match `infarct`, and since
