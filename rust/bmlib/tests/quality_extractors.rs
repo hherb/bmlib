@@ -419,7 +419,6 @@ fn a_run_of_multicenter_neither_hangs_nor_hides_a_later_match() {
         "A randomized{} xyz. This was a randomized, double-blind study.",
         ", multicenter".repeat(30)
     );
-    assert_eq!(study_of(&text), "rct");
     let lowered = text.to_lowercase();
     let (_, patterns) = STUDY_TYPE_PATTERNS
         .iter()
@@ -435,6 +434,9 @@ fn a_run_of_multicenter_neither_hangs_nor_hides_a_later_match() {
             "{pattern:?} gave up within 1,000,000 steps"
         );
     }
+    // After the count, so a regression fails in milliseconds rather than
+    // spending the extractor's own 10^9-step budget first.
+    assert_eq!(study_of(&text), "rct");
 }
 
 /// Whole-word keyword matching: `RCT` does not match `infarct`, and since
