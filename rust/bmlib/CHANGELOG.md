@@ -67,7 +67,7 @@ The Python library is documented separately, in the repository's
   with `fancy-regex`'s default budget of 1,000,000 backtracking steps and
   requires that no search gives up. On its text the design-name pattern needs
   2,670 steps and the others under 600; with Python #367's defect put back
-  (`multi` among the counts before `centre`) the budget runs out from 15
+  (`multi` among the counts before `centre`) the budget runs out from 13
   repeats on, and the test fails in 0.1 s instead of the 89 s the extractor's
   own 10⁹-step budget takes. Test-only; the extractor is unchanged.
 - **Invalid `LadderSettings` are the call's error, before any request**

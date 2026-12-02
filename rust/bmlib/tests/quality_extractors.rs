@@ -412,7 +412,7 @@ fn a_long_article_still_reads_its_allocation() {
 /// backtracking steps, and no search may give up. Measured on this text: the
 /// design-name pattern needs 2,670 steps and the others under 600; with
 /// `multi` put back among the counts before `centre`, it exhausts the budget
-/// from 15 repeats on.
+/// from 13 repeats on (12 stay under it).
 #[test]
 fn a_run_of_multicenter_neither_hangs_nor_hides_a_later_match() {
     let text = format!(

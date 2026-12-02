@@ -21,7 +21,8 @@ once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
   that reason. Test-only; no Python change.
 - **#806's remedy is chosen** (the maintainer, 2026-12-02): **option 2, keep
   the record apart**. Insert it as its own row without the clashing
-  identifier, as #803 does, with a WARNING naming both. Not started.
+  identifier (as #803 keeps it off the row it merges into), with a WARNING
+  naming both. Not started.
 - **Next:** #806 with that remedy, or whatever the maintainer picks;
   StudyAnalyzer re-pins on #817, #820 and #821 and writes plan 2 (the tab).
 
@@ -32,8 +33,8 @@ once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
   rule; both languages, `rob2_algorithm.json`.
 - **A stored evidence weight is rebuilt on read** (#813) **and Rust refuses
   invalid `LadderSettings` before any request** (#818) (PR #820):
-  `assess_outcome` returns a `Result`; every stored status is held to what
-  `assess_unattended` writes. Rewording a `ladder_error` needs a
+  Rust's `assess_outcome` returns a `Result`; every stored status is held to
+  what `assess_unattended` writes. Rewording a `ladder_error` needs a
   `LADDER_VERSION` bump.
 - **The RoB 2 steps' gaps** (#816, PR #817): `assess_outcome`; a failed D5
   second look keeps `second_look_retryable`/`second_look_status`; Rust
@@ -49,7 +50,7 @@ once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
   (#807, PR #808; a Rust `PartAssessment` literal names the field),
   `suitability_prompt_chars` (PR #809); **an `omlx` provider** (PR #810,
   keyless, not in the tool-calling allowlist); manuals for the evidence
-  weight, the PRISMA agent and `omlx` (PRs #812, #814).
+  weight (PR #814) and for the PRISMA agent and `omlx` (PR #812).
 - **A DOI and a PMID naming two papers never merge them** (#803, PR #804):
   both rows are kept, the record merges into the DOI row without its PMID or
   PMCID, and a WARNING names both. Papers already merged away stay merged.
