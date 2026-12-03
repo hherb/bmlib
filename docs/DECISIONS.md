@@ -6044,6 +6044,26 @@ and read 0 moves again.
   still-consolidated case, among them), and in Rust's `publication_storage.rs`
   by `a_doi_and_a_pmid_naming_two_keyed_papers_never_merge_them` and its three
   siblings.
+- **One row found, holding a different other identifier: the record is kept
+  apart (#806, the maintainer's choice).** The record is stored without the
+  identifier that row holds under `UNIQUE` (its PMCID left off with its PMID,
+  as above), and a WARNING names the row. Merging, as before, dropped the
+  record's other identifier through `COALESCE`, so the paper it named was
+  never stored and its day completed. A WARNING alone would have contained
+  that, not fixed it. A preprint DOI and a journal DOI on one PMID are treated
+  the same way: they may be one paper, but merging would lose one DOI, and a
+  duplicate loses nothing. **A re-fetch may not return to the row kept
+  apart**: the record's DOI and PMID now find two rows, so the rule above
+  merges it into the DOI row (filling only empty fields) and repeats its
+  WARNING. Where the found row held the DOI, that is the found row, and the
+  first fetch's data stays on the row kept apart; where it held the PMID, the
+  DOI row is the one kept apart, so a re-fetch returns to it. That reads like
+  inconsistency; making the first fetch match would mean merging it into the
+  DOI row, which is the loss this fixes. Pinned on both backends by
+  `TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart` in
+  `tests/test_backends.py`, and in Rust's `publication_storage.rs` by
+  `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and its five
+  siblings.
 
 ## fulltext — a JATS contributor's affiliations (#145)
 

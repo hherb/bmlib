@@ -1207,3 +1207,230 @@ fn the_record_id_follows_the_record_to_the_doi_row() {
         ]
     );
 }
+
+// ---------------------------------------------------------------------------
+// One row found, holding a different other identifier (#806)
+// ---------------------------------------------------------------------------
+
+/// The #806 line for the found row, numbered `id`, given as (doi, pmid).
+fn kept_apart(record: &str, id: i64, row: (&str, &str), held: &str, left_off: &str) -> String {
+    format!(
+        "{record} name two papers; publication {id} (doi {}, pmid {}) holds the {held}, \
+         so the record is stored apart without {left_off}",
+        row.0, row.1
+    )
+}
+
+fn pmcids(db: &mut dyn Db) -> Vec<Option<String>> {
+    bmlib::db::fetch_all(db, "SELECT pmcid FROM publications ORDER BY id", &[])
+        .expect("rows")
+        .iter()
+        .map(|row| {
+            row.get("pmcid")
+                .expect("column")
+                .as_str()
+                .map(str::to_string)
+        })
+        .collect()
+}
+
+#[test]
+fn a_doi_row_with_another_pmid_keeps_the_records_pmid_apart() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+    let mut bad = pub_with("Paper B", "openalex");
+    bad.doi = Some("10.1/a".into());
+    bad.pmid = Some("222".into());
+    bad.pmcid = Some("PMC2".into());
+    let fts = [FullTextSource::new(0, "oa", "http://x/b", "pdf")];
+
+    common::log_capture::start();
+    let outcome = store_publication(&mut *db, &mut bad, &fts, &[], &[]).expect("store");
+
+    assert_eq!(outcome, StoreOutcome::Added);
+    assert_eq!(
+        papers(&mut *db),
+        [
+            paper("Paper A", Some("10.1/a"), Some("111")),
+            paper("Paper B", None, Some("222"))
+        ]
+    );
+    assert_eq!(pmcids(&mut *db), [None, Some("PMC2".to_string())]);
+    assert_eq!(
+        count(
+            &mut *db,
+            "SELECT publication_id FROM fulltext_sources WHERE url = 'http://x/b'"
+        ),
+        2
+    );
+    assert_eq!(bad.doi.as_deref(), Some("10.1/a"));
+    assert_eq!(
+        warnings(),
+        [kept_apart(
+            "DOI 10.1/a and PMID 222 from openalex",
+            1,
+            ("10.1/a", "111"),
+            "DOI",
+            "it"
+        )]
+    );
+}
+
+/// A preprint DOI on the PMID row, the journal DOI on the record: one paper,
+/// perhaps, but merging would lose a DOI either way.
+#[test]
+fn a_pmid_row_with_another_doi_keeps_the_records_doi_apart() {
+    let mut db = db();
+    let mut preprint = pub_with("Preprint", "openalex");
+    preprint.doi = Some("10.1101/a".into());
+    preprint.pmid = Some("111".into());
+    preprint.pmcid = Some("PMC1".into());
+    store_publication(&mut *db, &mut preprint, &[], &[], &[]).expect("store");
+    let mut journal = pub_with("Journal", "openalex");
+    journal.doi = Some("10.1/b".into());
+    journal.pmid = Some("111".into());
+    journal.pmcid = Some("PMC1".into());
+
+    common::log_capture::start();
+    let outcome = store_publication(&mut *db, &mut journal, &[], &[], &[]).expect("store");
+
+    assert_eq!(outcome, StoreOutcome::Added);
+    // The PMCID goes with the PMID, which the first row holds.
+    assert_eq!(
+        papers(&mut *db),
+        [
+            paper("Preprint", Some("10.1101/a"), Some("111")),
+            paper("Journal", Some("10.1/b"), None)
+        ]
+    );
+    assert_eq!(pmcids(&mut *db), [Some("PMC1".to_string()), None]);
+    assert_eq!(
+        warnings(),
+        [kept_apart(
+            "DOI 10.1/b and PMID 111 from openalex",
+            1,
+            ("10.1101/a", "111"),
+            "PMID",
+            "its PMID or PMCID"
+        )]
+    );
+}
+
+#[test]
+fn a_missing_or_equal_other_identifier_still_merges() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/a"), None, "Paper A", None);
+    keyed(&mut *db, None, Some("333"), "Paper C", None);
+
+    common::log_capture::start();
+    let outcomes = [
+        keyed(&mut *db, Some("10.1/a"), Some("111"), "P", None),
+        keyed(&mut *db, Some("10.1/a"), Some("111"), "P", None),
+        keyed(&mut *db, None, Some("111"), "P", None),
+        keyed(&mut *db, Some("10.1/c"), Some("333"), "P", None),
+    ];
+
+    assert_eq!(outcomes, [StoreOutcome::Merged; 4]);
+    assert_eq!(
+        papers(&mut *db),
+        [
+            paper("Paper A", Some("10.1/a"), Some("111")),
+            paper("Paper C", Some("10.1/c"), Some("333"))
+        ]
+    );
+    assert!(warnings().is_empty());
+}
+
+/// Once kept apart, the record's DOI and PMID find two rows, so #803's rule
+/// decides: the DOI row takes it. Nothing is merged away.
+#[test]
+fn a_re_fetch_finds_both_rows_and_merges_by_the_two_row_rule() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+    keyed(&mut *db, Some("10.1/a"), Some("222"), "Paper B", None);
+    keyed(&mut *db, Some("10.1101/c"), Some("333"), "Preprint", None);
+    keyed(&mut *db, Some("10.1/d"), Some("333"), "Journal", None);
+    let before = papers(&mut *db);
+
+    common::log_capture::start();
+    let outcomes = [
+        keyed(&mut *db, Some("10.1/a"), Some("222"), "P", None),
+        keyed(&mut *db, Some("10.1/d"), Some("333"), "P", None),
+    ];
+
+    assert_eq!(outcomes, [StoreOutcome::Merged; 2]);
+    assert_eq!(papers(&mut *db), before);
+    let heads: Vec<String> = warnings()
+        .iter()
+        .map(|line| line.split(';').next().unwrap_or_default().to_string())
+        .collect();
+    assert_eq!(
+        heads,
+        [
+            "DOI 10.1/a and PMID 222 from openalex name two papers",
+            "DOI 10.1/d and PMID 333 from openalex name two papers"
+        ]
+    );
+}
+
+#[test]
+fn the_record_id_moves_to_the_row_kept_apart() {
+    let mut db = db();
+    keyed(
+        &mut *db,
+        Some("10.1/a"),
+        Some("111"),
+        "Paper A",
+        Some(("openalex", "W1")),
+    );
+
+    common::log_capture::start();
+    keyed(
+        &mut *db,
+        Some("10.1/a"),
+        Some("222"),
+        "Paper B",
+        Some(("openalex", "W1")),
+    );
+
+    assert_eq!(owner(&mut *db, "W1"), 2);
+    assert_eq!(
+        warnings(),
+        [
+            kept_apart(
+                "DOI 10.1/a and PMID 222 from openalex",
+                1,
+                ("10.1/a", "111"),
+                "DOI",
+                "it"
+            ),
+            "Record ID openalex:W1 moves from publication 1 (doi 10.1/a, pmid 111) to 2 \
+             (doi None, pmid 222); the two are kept apart"
+                .to_string()
+        ]
+    );
+}
+
+#[test]
+fn a_keyless_row_the_record_id_finds_takes_the_record() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+    keyed(&mut *db, None, None, "Keyless", Some(("openalex", "W2")));
+
+    let outcome = keyed(
+        &mut *db,
+        Some("10.1/a"),
+        Some("222"),
+        "P",
+        Some(("openalex", "W2")),
+    );
+
+    assert_eq!(outcome, StoreOutcome::Merged);
+    assert_eq!(
+        papers(&mut *db),
+        [
+            paper("Paper A", Some("10.1/a"), Some("111")),
+            paper("Keyless", None, Some("222"))
+        ]
+    );
+}

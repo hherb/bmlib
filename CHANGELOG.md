@@ -107,6 +107,18 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A record whose DOI (or PMID) finds a row holding a different PMID (or
+  DOI) is no longer merged into it** (#806, the maintainer's choice of
+  keeping it apart). This is #803's wrong DOI-PMID link with the second paper
+  not yet stored: `store_publication` merged the record into the one row, and
+  `COALESCE` dropped the record's other identifier with no log line, so the
+  paper it named was never stored and its day completed. The record is now
+  stored apart, without the identifier that row holds (its PMCID is left off
+  with its PMID), and a WARNING names the row and the record's source. A
+  re-fetch then finds both rows and #803's rule merges it into the DOI row.
+  **Data**: nothing stored moves; records already merged that way stay
+  merged. Rust's `store_publication` does the same.
+
 - **A stored evidence weight's ladders are rebuilt as it is read** (#813,
   the maintainer's choice of re-deriving). `evidence_weight_from_dict()`
   (Rust `EvidenceWeight::from_json`) rebuilds each assessed outcome with

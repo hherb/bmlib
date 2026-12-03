@@ -760,7 +760,10 @@ fn identifiers_conflict(
 /// unless either holds a different value of the other identifier: then they
 /// are two papers and the record's link is wrong (#803). Both are kept, the
 /// record merges into the DOI's row without its PMID or PMCID, and a WARNING
-/// names both rows and the record's source.
+/// names both rows and the record's source. When the DOI (or PMID) finds one
+/// row only, and that row holds a different PMID (or DOI), the record is
+/// stored apart from it without the identifier that row holds (#806); a PMCID
+/// is left off with its PMID, and a WARNING names that row.
 ///
 /// `record_id` is `(source, id)` (an OpenAlex work `"W123"`, a Europe PMC
 /// `"PPR:PPR123"`). It finds the row again when the record carries neither DOI
@@ -861,6 +864,42 @@ pub fn store_publication_with_record_id(
             });
             rows.truncate(1);
         }
+    } else if let [(other_id, other)] = rows.as_slice() {
+        // The one row the DOI (or PMID) found holds a different PMID (or DOI):
+        // the same wrong link with the second paper not yet stored (#806).
+        // Merging would drop the record's other identifier, so the record is
+        // stored apart, without the identifier that row holds under UNIQUE (a
+        // PMCID goes with its PMID).
+        if identifiers_conflict(other, pub_, &[])? {
+            let text = |key: &str| -> Result<String, DbError> {
+                Ok(other.get(key)?.as_str().unwrap_or("None").to_string())
+            };
+            let by_doi = pub_.doi.is_some() && other.get("doi")?.as_str() == pub_.doi.as_deref();
+            log::warn!(
+                "DOI {} and PMID {} from {} name two papers; publication {other_id} (doi {}, \
+                 pmid {}) holds the {}, so the record is stored apart without {}",
+                pub_.doi.as_deref().unwrap_or("None"),
+                pub_.pmid.as_deref().unwrap_or("None"),
+                pub_.first_seen_source,
+                text("doi")?,
+                text("pmid")?,
+                if by_doi { "DOI" } else { "PMID" },
+                if by_doi { "it" } else { "its PMID or PMCID" },
+            );
+            stripped = Some(if by_doi {
+                Publication {
+                    doi: None,
+                    ..pub_.clone()
+                }
+            } else {
+                Publication {
+                    pmid: None,
+                    pmcid: None,
+                    ..pub_.clone()
+                }
+            });
+            rows.clear();
+        }
     }
     let mut moved_from = None;
     if let Some(row) = &by_record_id {
@@ -903,7 +942,8 @@ pub fn store_publication_with_record_id(
             (row.get_i64("id")?, StoreOutcome::Merged)
         }
         None => (
-            insert_publication(&mut *tx, pub_, &now).map_err(ReplaceError::Db)?,
+            insert_publication(&mut *tx, stripped.as_ref().unwrap_or(pub_), &now)
+                .map_err(ReplaceError::Db)?,
             StoreOutcome::Added,
         ),
     };

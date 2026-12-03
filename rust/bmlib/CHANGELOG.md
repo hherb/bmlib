@@ -60,6 +60,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A record whose DOI (or PMID) finds a row holding a different PMID (or
+  DOI) is no longer merged into it** (#806), as in Python. It is stored apart,
+  without the identifier that row holds (its PMCID is left off with its PMID),
+  and a WARNING names the row and the record's source; before,
+  `store_publication` merged it in and dropped its other identifier silently.
+
 - **Invalid `LadderSettings` are the call's error, before any request**
   (#818). Settings built in code (a struct literal or a field assignment) can
   fail `validate()`, which only deserialising runs; `assess_unattended` paid
