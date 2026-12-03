@@ -4,11 +4,10 @@ _Last updated: 2026-12-03 (**#806, a record kept apart from the one row
 whose other identifier contradicts it; branch `fix/one-row-wrong-link-806`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
 #801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (last checked 2026-11-22), so PyPI still serves 0.13.0. **Crate
-0.5.0 is not yet on crates.io** (it serves 0.4.0, checked 2026-11-26, which has
-no evidence-weight module): publish it once PyPI has 0.14.0, from a clean
-worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake
-the token link first, remove it after)._
+maintainer** (checked 2026-12-02), so PyPI still serves 0.13.0. **Crate 0.5.0
+is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
+once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after)._
 
 ## This session: #806 (branch `fix/one-row-wrong-link-806`)
 
@@ -30,6 +29,8 @@ five of the six (the sixth pins the unchanged merge).
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
+- **Rust's multicenter test bounds work, not wall time** (#819, PR #822):
+  each `rct` pattern under `fancy-regex`'s 1,000,000-step budget. Test-only.
 - **`allowed_answers(question)`** (PR #821): RoB 2's answers per question
   (no NI on 3.2) for a reader's form; `domain_judgement` refuses through it.
 - **A stored evidence weight is rebuilt on read** (#813, PR #820): every
@@ -47,31 +48,11 @@ five of the six (the sixth pins the unchanged merge).
   escalation is refused where its need changed; otherwise the caller re-runs
   it), and `design_/outcome_/domain_prompt_chars`; `assess` is a loop over
   the steps, its fixtures unchanged. `tests/fixtures/rob2_steps.json`.
-- **Manuals**: the evidence weight (#811, PR #814); the PRISMA 2020 agent
-  and `omlx` (PR #812).
-- **An `omlx` provider** (PR #810): a local oMLX server (MLX on Apple
-  silicon) at `127.0.0.1:8000`, keyless and free, both languages; the window
-  is `/v1/models`' `max_model_len`. Not in the tool-calling allowlist.
-- **`suitability_prompt_chars`** (PR #809): the suitability check's prompt
-  measured beside `part_prompt_chars`, both counting the retry's
-  `JSON_CORRECTION_NOTE`; Python's PRISMA agent now uses `_FullTextAgent`'s
-  plumbing, so its unusable-reply WARNING logs from
-  `bmlib.quality._full_text_agent`.
-- **A PRISMA part lists the items it was not asked** (#807, PR #808):
-  `PartAssessment.unasked` (Python `list[str]`, Rust `Vec<String>`), the ids a
-  reply answered that its part did not ask, in reply order and as spelled;
-  their answers are still not read. Both languages refuse an integer id
-  outside i64 / u64 and read `-0` as `"0"`. A Rust struct literal of
-  `PartAssessment` now names the field (hherb/StudyAnalyzer#152 shows it).
-- **The PRISMA 2020 agent** (PR #805; StudyAnalyzer plan PRISMA 1): the
-  checklist as data, `plan_parts`, `read_part_reply` (the strict-evidence
-  rule) and `Prisma2020Agent`, both languages, held together by
-  `prisma2020_checklist.json`, `prisma2020_parts.json` and the whole-agent
-  oracle `rust/oracle/dump_prisma2020_agent.py`. PicoAgent's ask, prepare and
-  budget check are shared crate functions in `pico_agent.rs`. A condensation
-  runs with `continue_on_error(false)`, and a digest whose run did not complete
-  is refused (`condensation_failed`), so suitability is stricter than PICO's;
-  a digest serves only the items it was `condensed_for`. Licence CC BY 4.0.
+- **The PRISMA 2020 agent** (PR #805) and its follow-ups: `unasked` items
+  (#807, PR #808; a Rust `PartAssessment` literal names the field),
+  `suitability_prompt_chars` (PR #809); **an `omlx` provider** (PR #810,
+  keyless, not in the tool-calling allowlist); manuals for the evidence
+  weight (PR #814) and for the PRISMA agent and `omlx` (PR #812).
 - **A DOI and a PMID naming two papers never merge them** (#803, PR #804):
   both rows are kept, the record merges into the DOI row without its PMID or
   PMCID, and a WARNING names both. Papers already merged away stay merged.
