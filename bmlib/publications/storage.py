@@ -562,7 +562,10 @@ def store_publication(
     unless either holds a different value of the other identifier: then they
     are two papers and the record's link is wrong (#803). Both are kept, the
     record merges into the DOI's row without its PMID or PMCID, and a WARNING
-    names both rows and the record's source.
+    names both rows and the record's source. When the DOI (or PMID) finds one
+    row only, and that row holds a different PMID (or DOI), the record is
+    stored apart from it without the identifier that row holds (#806); a PMCID
+    is left off with its PMID, and a WARNING names that row.
 
     The whole store (row consolidation, insert/merge, full-text sources, grants
     and affiliations) is one atomic transaction. Standalone calls commit on
@@ -663,6 +666,32 @@ def store_publication(
                 pmid_row["pmid"],
             )
             incoming = dataclasses.replace(pub, pmid=None, pmcid=None)
+        elif len(rows) == 1 and _identifiers_conflict(rows[0], [pub]):
+            # The one row the DOI (or PMID) found holds a different PMID (or
+            # DOI): the same wrong link with the second paper not yet stored
+            # (#806). Merging would drop the record's other identifier, so the
+            # record is stored apart, without the identifier that row holds
+            # under UNIQUE (a PMCID goes with its PMID).
+            (other,) = rows
+            rows = []
+            by_doi = found[0] is not None
+            logger.warning(
+                "DOI %s and PMID %s from %s name two papers; publication %s (doi %s,"
+                " pmid %s) holds the %s, so the record is stored apart without %s",
+                pub.doi,
+                pub.pmid,
+                pub.first_seen_source,
+                other["id"],
+                other["doi"],
+                other["pmid"],
+                "DOI" if by_doi else "PMID",
+                "it" if by_doi else "its PMID or PMCID",
+            )
+            incoming = (
+                dataclasses.replace(pub, doi=None)
+                if by_doi
+                else dataclasses.replace(pub, pmid=None, pmcid=None)
+            )
         by_record_id = found[2]
         moved_from = None
         if by_record_id is not None and all(by_record_id["id"] != kept["id"] for kept in rows):
@@ -687,7 +716,7 @@ def store_publication(
             pub_id = existing["id"]
             result = "merged"
         else:
-            pub_id = _insert_publication(conn, pub, now)
+            pub_id = _insert_publication(conn, incoming, now)
             result = "added"
 
         if record_id and moved_from is not None:

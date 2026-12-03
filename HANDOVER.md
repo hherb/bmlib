@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-02 (**the Rust multicenter test bounds work, not wall
-time, #819; branch `fix/multicenter-timing-819`**).
+_Last updated: 2026-12-03 (**#806, a record kept apart from the one row
+whose other identifier contradicts it; branch `fix/one-row-wrong-link-806`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
 #801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-02), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -9,33 +9,44 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #819 (branch `fix/multicenter-timing-819`)
+## This session: #806 (branch `fix/one-row-wrong-link-806`)
 
-- Rust's `a_run_of_multicenter_neither_hangs_nor_hides_a_later_match`
-  asserted a 2 s wall-clock bound. It now compiles each `rct` pattern with
-  `fancy-regex`'s default 1,000,000-step backtrack budget and requires that
-  no search gives up, as #533 did for `find_passage`. The design-name pattern
-  needs 2,670 steps on that text and the others under 600. Mutation-checked:
-  with Python #367's ambiguity put back (`multi` before `centre`), the test
-  fails in 0.1 s; the step check runs before the slow `study_of` read for
-  that reason. Test-only; no Python change.
-- **#806's remedy is chosen** (the maintainer, 2026-12-02): **option 2, keep
-  the record apart**. Insert it as its own row without the clashing
-  identifier (as #803 keeps it off the row it merges into), with a WARNING
-  naming both. Not started.
-- **Next:** #806 with that remedy, or whatever the maintainer picks;
-  StudyAnalyzer re-pins on #817, #820 and #821 and writes plan 2 (the tab).
+The maintainer's choice: keep the record apart. When a record's DOI (or PMID)
+finds one row only, and that row holds a different PMID (or DOI),
+`store_publication` (both languages) now stores the record as its own row
+without the identifier that row holds (a PMCID is left off with its PMID) and
+logs a WARNING naming the row; before, it merged in and `COALESCE` dropped the
+record's other identifier silently. A keyless row the record ID finds still
+takes the record; a record ID on the contradicted row moves with #794's
+WARNING. **A re-fetch then finds two rows**, so #803's rule merges it into the
+DOI row: for a row found by DOI that is the old row, not the one kept apart
+(`docs/DECISIONS.md`, #803's section, says why). Seven tests per language,
+both backends in Python; each language's mutation (the guard disabled) fails
+six of the seven (the seventh pins the unchanged merge).
+
+**PR #823's review** (/finalcheck) found that a re-fetch landing on the old
+DOI row replaces that row's same-source grants and affiliations with the
+record's and adds its full-text URLs. That is #803's two-row merge, not new,
+but #806 sends every re-fetch of a record kept apart by DOI down it. **Filed
+as #824 (open, remedy for the maintainer to choose)**; DECISIONS, the
+CHANGELOG and the manual now say so. The tests now pin each re-fetch's
+destination by #803's whole WARNING line, the record ID's move back, the
+keyless case's WARNING, and a PMCID that the PMID row lacks being left off.
+
+- **Next:** StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
+  Evidence weight tab); bmlib work is the maintainer's pick from *Next up*.
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
-- **`allowed_answers(question)`** (PR #821): the answers RoB 2 allows a
-  question (no NI on 3.2), so StudyAnalyzer's reader form need not copy the
-  rule; both languages, `rob2_algorithm.json`.
-- **A stored evidence weight is rebuilt on read** (#813) **and Rust refuses
-  invalid `LadderSettings` before any request** (#818) (PR #820):
-  Rust's `assess_outcome` returns a `Result`; every stored status is held to
-  what `assess_unattended` writes. Rewording a `ladder_error` needs a
-  `LADDER_VERSION` bump.
+- **Rust's multicenter test bounds work, not wall time** (#819, PR #822):
+  each `rct` pattern under `fancy-regex`'s 1,000,000-step budget. Test-only.
+- **`allowed_answers(question)`** (PR #821): RoB 2's answers per question
+  (no NI on 3.2) for a reader's form; `domain_judgement` refuses through it.
+- **A stored evidence weight is rebuilt on read** (#813, PR #820): every
+  outcome's ladder re-derived and every status held to what
+  `assess_unattended` writes; Rust's invalid `LadderSettings` are
+  `InvalidSettings` before any request (#818) and `assess_outcome` returns a
+  `Result`; Python raises `TypeError` for non-`LadderSettings`.
 - **The RoB 2 steps' gaps** (#816, PR #817): `assess_outcome`; a failed D5
   second look keeps `second_look_retryable`/`second_look_status`; Rust
   `escalate_outcome` returns `InvalidDomains` instead of panicking.
@@ -54,9 +65,7 @@ once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 - **A DOI and a PMID naming two papers never merge them** (#803, PR #804):
   both rows are kept, the record merges into the DOI row without its PMID or
   PMCID, and a WARNING names both. Papers already merged away stay merged.
-  **#806 (open; remedy chosen: keep the record apart, above)** is the
-  one-row case: a DOI or PMID finding one row that holds a different value of
-  the other identifier still merges silently.
+  The one-row case is #806 (this session).
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802): the
   `publication_record_ids` table, `FetchedRecord.source_record_id`,
   `store_publication(..., record_id=)` (Rust
@@ -171,11 +180,8 @@ MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 
 ## Earlier: bioRxiv/medRxiv `/details` (#341, PR #760)
 
-`biorxiv-details`/`medrxiv-details` are in `sync(sources=None)`; one row per
-DOI, newest posting by `version`. **`DETAILS_SETTLE_DAYS` = 7 is a bound;
-measuring it is #759.** Full-text tests script `content`, not `json()`. A
-JATS cached with the PDF-beside option off is not covered (the `shortcut:` in
-`_check_cache`).
+In `sync(sources=None)`; one row per DOI, newest by `version`.
+**`DETAILS_SETTLE_DAYS` = 7 is a bound; measuring it is #759.** Full-text tests script `content`, not `json()`.
 
 ## Release 0.13.0 / Rust crate 0.4.0 (released 2026-11-10)
 
@@ -248,12 +254,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/multicenter-timing-819`** (2026-12-02, PostgreSQL 18
-  required): Python 11,403 passed + 23 skipped; ruff 0.15.20, ruff format and
-  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test --workspace
-  --no-fail-fast` 1,999 passed with the Python suite running beside it (the
-  load #819 failed under); clippy (default and `--no-default-features`) and
-  `cargo fmt --check` clean.
+- **Tests on `fix/one-row-wrong-link-806`** (2026-12-04, after the review
+  fixes and merging `main`, PostgreSQL 18 required): Python 11,416 passed +
+  24 skipped; ruff 0.15.20, ruff format and mypy clean; the Rust oracle 46 of
+  46 clean; Rust `cargo test -p bmlib` 1,970 passed, clippy (default and
+  `--no-default-features`) and `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -266,10 +271,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   subtract from a previous handover's number. The default skips are the
   PostgreSQL parameterisations, a PostgreSQL-only schema test, three non-UTF-8
   name tests (APFS) and `test_pymupdf_requires_dependency`.
-- **Run the PostgreSQL half locally — it finds real bugs.** Postgres.app 16
-  runs on `localhost:5432` here (`createdb -h localhost -U postgres bmlib_test`
-  once); set `BMLIB_TEST_POSTGRESQL_DSN="host=localhost port=5432
-  dbname=bmlib_test user=postgres"` and `BMLIB_REQUIRE_POSTGRESQL=1`.
+- **Run the PostgreSQL half locally — it finds real bugs**: `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
+  port=5532 dbname=bmlib_test user=postgres" BMLIB_REQUIRE_POSTGRESQL=1` (v18; v16 on 5432 is CI's).
 - **Documentation is kept current; treat drift as a regression.** The
   `unreleased` markers in `docs/manual/` and `ROADMAP.md` are promoted at
   release; 0.11.0 promoted all 354, 0.12.0 all 189, 0.13.0 206 and 0.14.0 76 (rewriting the `#…-unreleased` anchor links to `#…-0120` with them), and new ones are written bare again
@@ -286,8 +289,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open once this PR merges** (2026-12-02; #819 closes with it):
-**#806** (PR #804's review: the one-row wrong link, remedy chosen, above),
+**124 open once this PR merges** (2026-12-03; #806 closes with it, #819
+was closed on 2026-12-03): **#824** (PR #823's review: #803's merge
+replaces the DOI row's child rows, above),
 Europe PMC's **#792** and **#793** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`

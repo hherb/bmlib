@@ -60,6 +60,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A record whose DOI (or PMID) finds a row holding a different PMID (or
+  DOI) is no longer merged into it** (#806), as in Python. It is stored apart,
+  without the identifier that row holds (its PMCID is left off with its PMID),
+  and a WARNING names the row and the record's source; before,
+  `store_publication` merged it in and dropped its other identifier silently.
+
 - **The multicenter test bounds work, not wall time** (#819, as #533 did for
   `find_passage`). `a_run_of_multicenter_neither_hangs_nor_hides_a_later_match`
   asserted a 2 s wall-clock bound and failed once under a loaded `cargo test

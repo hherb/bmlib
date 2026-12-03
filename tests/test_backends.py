@@ -2489,3 +2489,242 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
         store_publication(backend_conn, _pub(doi="10.1/x", pmid="9"))
 
         assert self._rows(backend_conn) == before
+
+
+class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
+    """A record whose DOI (or PMID) finds one row only, holding a different
+    PMID (or DOI), names two papers with the second not yet stored (#806): it
+    is stored apart, without the identifier that row holds, never merged into
+    it with its other identifier dropped."""
+
+    @pytest.fixture(autouse=True)
+    def _schema(self, backend_conn):
+        ensure_schema(backend_conn)
+
+    def _rows(self, conn) -> list[tuple]:
+        return [
+            (r["title"], r["doi"], r["pmid"], r["pmcid"])
+            for r in fetch_all(conn, "SELECT title, doi, pmid, pmcid FROM publications ORDER BY id")
+        ]
+
+    @staticmethod
+    def _warning(conn, row: tuple, record: str, held: str, left_off: str) -> str:
+        """The #806 line for the found row given as (doi, pmid)."""
+        found = get_publication_by_pmid(conn, row[1])
+        return (
+            f"{record} name two papers; publication {found.id} (doi {row[0]}, pmid {row[1]})"
+            f" holds the {held}, so the record is stored apart without {left_off}"
+        )
+
+    def test_a_doi_row_with_another_pmid_keeps_the_record_s_pmid_apart(self, backend_conn, caplog):
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        bad = _pub(title="Paper B", doi="10.1/a", pmid="222", pmcid="PMC2")
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            result = store_publication(
+                backend_conn,
+                bad,
+                [FullTextSource(publication_id=0, source="oa", url="http://x/b", format="pdf")],
+            )
+
+        assert result == "added"
+        assert self._rows(backend_conn) == [
+            ("Paper A", "10.1/a", "111", None),
+            ("Paper B", None, "222", "PMC2"),
+        ]
+        ph = placeholder(backend_conn)
+        owner = fetch_scalar(
+            backend_conn,
+            f"SELECT publication_id FROM fulltext_sources WHERE url = {ph}",
+            ("http://x/b",),
+        )
+        assert owner == get_publication_by_pmid(backend_conn, "222").id
+        assert bad.doi == "10.1/a"  # the caller's record keeps its own DOI
+        assert [r.getMessage() for r in caplog.records] == [
+            self._warning(
+                backend_conn,
+                ("10.1/a", "111"),
+                "DOI 10.1/a and PMID 222 from pubmed",
+                "DOI",
+                "it",
+            )
+        ]
+
+    def test_a_pmid_row_with_another_doi_keeps_the_record_s_doi_apart(self, backend_conn, caplog):
+        # A preprint DOI on the PMID row, the journal DOI on the record: one
+        # paper, perhaps, but merging would lose a DOI either way.
+        store_publication(
+            backend_conn, _pub(title="Preprint", doi="10.1101/a", pmid="111", pmcid="PMC1")
+        )
+
+        journal = _pub(title="Journal", doi="10.1/b", pmid="111", pmcid="PMC1")
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            result = store_publication(backend_conn, journal)
+
+        assert result == "added"
+        assert (journal.pmid, journal.pmcid) == ("111", "PMC1")  # the caller's record
+        # The PMCID goes with the PMID, which the first row holds.
+        assert self._rows(backend_conn) == [
+            ("Preprint", "10.1101/a", "111", "PMC1"),
+            ("Journal", "10.1/b", None, None),
+        ]
+        assert [r.getMessage() for r in caplog.records] == [
+            self._warning(
+                backend_conn,
+                ("10.1101/a", "111"),
+                "DOI 10.1/b and PMID 111 from pubmed",
+                "PMID",
+                "its PMID or PMCID",
+            )
+        ]
+
+    def test_a_pmcid_the_pmid_row_lacks_is_left_off_too(self, backend_conn):
+        # The PMCID came with the PMID, which names the found row's paper, so
+        # the row kept apart does not take it, and the found row is not
+        # merged into (the rule #803 follows for the DOI row).
+        store_publication(backend_conn, _pub(title="Preprint", doi="10.1101/a", pmid="111"))
+
+        store_publication(
+            backend_conn, _pub(title="Journal", doi="10.1/b", pmid="111", pmcid="PMC9")
+        )
+
+        assert self._rows(backend_conn) == [
+            ("Preprint", "10.1101/a", "111", None),
+            ("Journal", "10.1/b", None, None),
+        ]
+
+    def test_a_missing_or_equal_other_identifier_still_merges(self, backend_conn, caplog):
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a"))
+        store_publication(backend_conn, _pub(title="Paper C", pmid="333"))
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            results = [
+                store_publication(backend_conn, _pub(doi="10.1/a", pmid="111")),
+                store_publication(backend_conn, _pub(doi="10.1/a", pmid="111")),
+                store_publication(backend_conn, _pub(pmid="111")),
+                store_publication(backend_conn, _pub(doi="10.1/c", pmid="333")),
+            ]
+
+        assert results == ["merged"] * 4
+        assert self._rows(backend_conn) == [
+            ("Paper A", "10.1/a", "111", None),
+            ("Paper C", "10.1/c", "333", None),
+        ]
+        assert caplog.records == []
+
+    def test_a_re_fetch_finds_both_rows_and_merges_by_the_two_row_rule(self, backend_conn, caplog):
+        # Once kept apart, the record's DOI and PMID find two rows, so #803's
+        # rule decides: the DOI row takes it, and no row is merged away.
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        store_publication(backend_conn, _pub(title="Paper B", doi="10.1/a", pmid="222"))
+        store_publication(backend_conn, _pub(title="Preprint", doi="10.1101/c", pmid="333"))
+        store_publication(backend_conn, _pub(title="Journal", doi="10.1/d", pmid="333"))
+        before = self._rows(backend_conn)
+        caplog.clear()
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            results = [
+                store_publication(backend_conn, _pub(doi="10.1/a", pmid="222")),
+                store_publication(backend_conn, _pub(doi="10.1/d", pmid="333")),
+            ]
+
+        assert results == ["merged", "merged"]
+        assert self._rows(backend_conn) == before
+        a, b, preprint, journal = (
+            r["id"] for r in fetch_all(backend_conn, "SELECT id FROM publications ORDER BY id")
+        )
+        # The found row held the DOI: the re-fetch goes back to it, not to the
+        # row kept apart. It held the PMID: the re-fetch goes to the row kept
+        # apart.
+        assert [r.getMessage() for r in caplog.records] == [
+            "DOI 10.1/a and PMID 222 from pubmed name two papers; the record merges into"
+            f" publication {a} (doi 10.1/a, pmid 111) without its PMID or PMCID, and"
+            f" publication {b} (doi None, pmid 222) is kept apart",
+            "DOI 10.1/d and PMID 333 from pubmed name two papers; the record merges into"
+            f" publication {journal} (doi 10.1/d, pmid None) without its PMID or PMCID, and"
+            f" publication {preprint} (doi 10.1101/c, pmid 333) is kept apart",
+        ]
+
+    def test_the_record_id_moves_to_the_row_kept_apart(self, backend_conn, caplog):
+        store_publication(
+            backend_conn,
+            _pub(title="Paper A", doi="10.1/a", pmid="111"),
+            record_id=("openalex", "W1"),
+        )
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            store_publication(
+                backend_conn,
+                _pub(title="Paper B", doi="10.1/a", pmid="222"),
+                record_id=("openalex", "W1"),
+            )
+
+        a_id = get_publication_by_doi(backend_conn, "10.1/a").id
+        b_id = get_publication_by_pmid(backend_conn, "222").id
+        assert [r.getMessage() for r in caplog.records] == [
+            self._warning(
+                backend_conn,
+                ("10.1/a", "111"),
+                "DOI 10.1/a and PMID 222 from pubmed",
+                "DOI",
+                "it",
+            ),
+            f"Record ID openalex:W1 moves from publication {a_id} (doi 10.1/a, pmid 111)"
+            f" to {b_id} (doi None, pmid 222); the two are kept apart",
+        ]
+        ph = placeholder(backend_conn)
+        owner = fetch_scalar(
+            backend_conn,
+            f"SELECT publication_id FROM publication_record_ids WHERE record_id = {ph}",
+            ("W1",),
+        )
+        assert owner == b_id
+
+        # A re-fetch finds both rows, so #803's rule takes the record, and its
+        # record ID, back to the DOI row.
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            store_publication(
+                backend_conn,
+                _pub(title="Paper B", doi="10.1/a", pmid="222"),
+                record_id=("openalex", "W1"),
+            )
+
+        assert caplog.records[-1].getMessage() == (
+            f"Record ID openalex:W1 moves from publication {b_id} (doi None, pmid 222)"
+            f" to {a_id} (doi 10.1/a, pmid 111); the two are kept apart"
+        )
+        owner = fetch_scalar(
+            backend_conn,
+            f"SELECT publication_id FROM publication_record_ids WHERE record_id = {ph}",
+            ("W1",),
+        )
+        assert owner == a_id
+
+    def test_a_keyless_row_the_record_id_finds_takes_the_record(self, backend_conn, caplog):
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        store_publication(
+            backend_conn, _pub(title="Keyless", sources=["openalex"]), record_id=("openalex", "W2")
+        )
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            result = store_publication(
+                backend_conn, _pub(doi="10.1/a", pmid="222"), record_id=("openalex", "W2")
+            )
+
+        assert result == "merged"
+        assert self._rows(backend_conn) == [
+            ("Paper A", "10.1/a", "111", None),
+            ("Keyless", None, "222", None),
+        ]
+        # The keyless row does not conflict, so no record ID moves.
+        assert [r.getMessage() for r in caplog.records] == [
+            self._warning(
+                backend_conn,
+                ("10.1/a", "111"),
+                "DOI 10.1/a and PMID 222 from pubmed",
+                "DOI",
+                "it",
+            )
+        ]
