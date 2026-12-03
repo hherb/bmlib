@@ -166,7 +166,9 @@ the kept row lacks. Unless either row holds a different value of the other
 identifier *(unreleased)*: then they are two papers and the record's link is
 wrong (#803), so both are kept, the record merges into the DOI's row without
 its PMID or PMCID, and a WARNING names both rows and the record's source.
-A DOI (or PMID) that finds one row only, holding a different PMID (or DOI),
+Its grants, affiliations and full-text URLs go to the row holding no DOI or
+PMID that differs from the record's, and to neither when both contradict it
+*(unreleased)* (#824). A DOI (or PMID) that finds one row only, holding a different PMID (or DOI),
 is the same wrong link *(unreleased)*: the record is stored apart, without the
 identifier that row holds (#806).
 `get_publication_by_pmid`, `get_grants` (insertion order) and

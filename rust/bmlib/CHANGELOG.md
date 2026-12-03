@@ -60,6 +60,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A record linking two papers' rows no longer gives its grants,
+  affiliations and full-text URLs to whichever is the DOI row** (#824), as in
+  Python: they go to the row holding no DOI or PMID that differs from the
+  record's, and to neither when both contradict it; #803's WARNING ends with
+  where they went.
+
 - **A record whose DOI (or PMID) finds a row holding a different PMID (or
   DOI) is no longer merged into it** (#806), as in Python. It is stored apart,
   without the identifier that row holds (its PMCID is left off with its PMID),

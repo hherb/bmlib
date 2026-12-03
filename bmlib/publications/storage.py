@@ -317,11 +317,37 @@ def _replace_child_rows(
 
     Raises:
         ValueError: If any row names no source. Every row must say who
-            asserted it; see below for why this is raised rather than stored.
+            asserted it; :func:`_group_by_source` says why this is raised
+            rather than stored.
     """
     if not rows:
         return
+    by_source = _group_by_source(table, rows)
 
+    ph = placeholder(conn)
+    named = ("publication_id", "source", *columns, "created_at")
+    sql = f"INSERT INTO {table} ({', '.join(named)}) VALUES ({placeholders(conn, len(named))})"
+
+    for source, group in by_source.items():
+        execute(
+            conn,
+            f"DELETE FROM {table} WHERE publication_id = {ph} AND source = {ph}",
+            (publication_id, source),
+        )
+        # One round trip for the group rather than one per row: a PubMed day is
+        # thousands of records each carrying an affiliation per author, and on
+        # PostgreSQL every ``execute`` is a network round trip.
+        executemany(conn, sql, [(publication_id, source, *row, now) for row in group])
+
+
+def _group_by_source(
+    table: str, rows: Sequence[tuple[Any, ...]]
+) -> dict[Any, list[tuple[Any, ...]]]:
+    """Group *rows*, each ``(source, *values)``, by source.
+
+    Raises:
+        ValueError: If any row names no source.
+    """
     # A row whose source is missing has nowhere to live. Scoping is the whole
     # mechanism here, so an unnamed row is one no later sync can ever replace:
     # it is not merely unlabelled, it is permanently stuck, accumulating a
@@ -341,21 +367,7 @@ def _replace_child_rows(
                 "Set Grant.source / AuthorAffiliation.source, or let sync() stamp it."
             )
         by_source.setdefault(source, []).append(tuple(values))
-
-    ph = placeholder(conn)
-    named = ("publication_id", "source", *columns, "created_at")
-    sql = f"INSERT INTO {table} ({', '.join(named)}) VALUES ({placeholders(conn, len(named))})"
-
-    for source, group in by_source.items():
-        execute(
-            conn,
-            f"DELETE FROM {table} WHERE publication_id = {ph} AND source = {ph}",
-            (publication_id, source),
-        )
-        # One round trip for the group rather than one per row: a PubMed day is
-        # thousands of records each carrying an affiliation per author, and on
-        # PostgreSQL every ``execute`` is a network round trip.
-        executemany(conn, sql, [(publication_id, source, *row, now) for row in group])
+    return by_source
 
 
 def _relocate_child_rows(conn: Any, table: str, keep_id: int, drop_id: int) -> None:
@@ -562,10 +574,13 @@ def store_publication(
     unless either holds a different value of the other identifier: then they
     are two papers and the record's link is wrong (#803). Both are kept, the
     record merges into the DOI's row without its PMID or PMCID, and a WARNING
-    names both rows and the record's source. When the DOI (or PMID) finds one
-    row only, and that row holds a different PMID (or DOI), the record is
-    stored apart from it without the identifier that row holds (#806); a PMCID
-    is left off with its PMID, and a WARNING names that row.
+    names both rows and the record's source. Its full-text URLs, grants and
+    affiliations go to the row holding no DOI or PMID that differs from the
+    record's, which may be the PMID's row, and to neither row when both
+    contradict it (#824). When the DOI (or PMID) finds one row only, and that
+    row holds a different PMID (or DOI), the record is stored apart from it
+    without the identifier that row holds (#806); a PMCID is left off with its
+    PMID, and a WARNING names that row.
 
     The whole store (row consolidation, insert/merge, full-text sources, grants
     and affiliations) is one atomic transaction. Standalone calls commit on
@@ -648,13 +663,25 @@ def store_publication(
         # kept apart and the record merges into the DOI row without its PMID,
         # and without its PMCID, which came with the same link.
         incoming = pub
+        # Where the record's grants, affiliations and full-text URLs go: its own
+        # row, unless two papers' rows were found (below).
+        to_own_row = True
+        children_to = None
         if len(rows) == 2 and _identifiers_conflict(rows[1], [pub, rows[0]]):
             doi_row, pmid_row = rows
             rows = [doi_row]
+            # Those belong to the record's paper, which may not be the DOI row
+            # (#824): they go to the row agreeing with the record (at most one
+            # can), so a re-fetch returns them to where its first fetch put
+            # them, and nowhere when both rows contradict it.
+            to_own_row = False
+            agreeing = [r for r in (doi_row, pmid_row) if not _identifiers_conflict(r, [pub])]
+            if agreeing:
+                children_to = agreeing[0]["id"]
             logger.warning(
                 "DOI %s and PMID %s from %s name two papers; the record merges into"
                 " publication %s (doi %s, pmid %s) without its PMID or PMCID, and"
-                " publication %s (doi %s, pmid %s) is kept apart",
+                " publication %s (doi %s, pmid %s) is kept apart; %s",
                 pub.doi,
                 pub.pmid,
                 pub.first_seen_source,
@@ -664,6 +691,10 @@ def store_publication(
                 pmid_row["id"],
                 pmid_row["doi"],
                 pmid_row["pmid"],
+                f"its grants, affiliations and full-text URLs go to publication {children_to}"
+                if agreeing
+                else "both contradict it, so neither takes its grants, affiliations or"
+                " full-text URLs",
             )
             incoming = dataclasses.replace(pub, pmid=None, pmcid=None)
         elif len(rows) == 1 and _identifiers_conflict(rows[0], [pub]):
@@ -751,27 +782,35 @@ def store_publication(
                 (pub_id, *record_id, now),
             )
 
-        # Store any fulltext sources
-        if fulltext_sources:
-            for fts in fulltext_sources:
-                add_fulltext_source(conn, pub_id, fts.source, fts.url, fts.format, fts.version)
-
-        _replace_child_rows(
-            conn,
-            "publication_grants",
-            pub_id,
-            ("agency", "grant_id", "country"),
-            [(g.source, g.agency, g.grant_id, g.country) for g in grants or ()],
-            now,
-        )
-        _replace_child_rows(
-            conn,
-            "publication_affiliations",
-            pub_id,
-            ("author", "affiliation", "position"),
-            [(a.source, a.author, a.affiliation, a.position) for a in affiliations or ()],
-            now,
-        )
+        grant_rows = [(g.source, g.agency, g.grant_id, g.country) for g in grants or ()]
+        affiliation_rows = [
+            (a.source, a.author, a.affiliation, a.position) for a in affiliations or ()
+        ]
+        if to_own_row:
+            children_to = pub_id
+        if children_to is None:
+            # Stored nowhere, but a row naming no source is still refused.
+            _group_by_source("publication_grants", grant_rows)
+            _group_by_source("publication_affiliations", affiliation_rows)
+        else:
+            for fts in fulltext_sources or ():
+                add_fulltext_source(conn, children_to, fts.source, fts.url, fts.format, fts.version)
+            _replace_child_rows(
+                conn,
+                "publication_grants",
+                children_to,
+                ("agency", "grant_id", "country"),
+                grant_rows,
+                now,
+            )
+            _replace_child_rows(
+                conn,
+                "publication_affiliations",
+                children_to,
+                ("author", "affiliation", "position"),
+                affiliation_rows,
+                now,
+            )
 
     return result
 

@@ -1075,12 +1075,18 @@ fn sync_fails_a_record_with_an_empty_record_id() {
 // into the other, and the record merges into the DOI's row without its PMID or
 // PMCID.
 
-/// The #803 line, for publications 1 and 2 with the given identifiers.
-fn two_papers(doi_row: (&str, &str), pmid_row: (&str, &str)) -> String {
+/// The #803 line, for publications 1 and 2 with the given identifiers, and
+/// the publication taking the record's child rows, if any.
+fn two_papers(doi_row: (&str, &str), pmid_row: (&str, &str), children: Option<i64>) -> String {
+    let children = match children {
+        Some(id) => format!("its grants, affiliations and full-text URLs go to publication {id}"),
+        None => "both contradict it, so neither takes its grants, affiliations or full-text URLs"
+            .to_string(),
+    };
     format!(
         "DOI 10.1/x and PMID 9 from openalex name two papers; the record merges into \
          publication 1 (doi {}, pmid {}) without its PMID or PMCID, and publication 2 \
-         (doi {}, pmid {}) is kept apart",
+         (doi {}, pmid {}) is kept apart; {children}",
         doi_row.0, doi_row.1, pmid_row.0, pmid_row.1
     )
 }
@@ -1123,7 +1129,10 @@ fn a_doi_and_a_pmid_naming_two_keyed_papers_never_merge_them() {
         0
     );
     assert_eq!(bad.pmid.as_deref(), Some("9"));
-    assert_eq!(warnings(), [two_papers(("10.1/x", "5"), ("10.1/y", "9"))]);
+    assert_eq!(
+        warnings(),
+        [two_papers(("10.1/x", "5"), ("10.1/y", "9"), None)]
+    );
 }
 
 /// The plain merge would write PMID 9 onto the DOI row, which the PMID row
@@ -1146,7 +1155,7 @@ fn a_doi_row_without_a_pmid_does_not_take_the_other_papers() {
     );
     assert_eq!(
         warnings(),
-        [two_papers(("10.1/x", "None"), ("10.1/y", "9"))]
+        [two_papers(("10.1/x", "None"), ("10.1/y", "9"), Some(1))]
     );
 }
 
@@ -1200,7 +1209,7 @@ fn the_record_id_follows_the_record_to_the_doi_row() {
     assert_eq!(
         warnings(),
         [
-            two_papers(("10.1/x", "5"), ("10.1/y", "9")),
+            two_papers(("10.1/x", "5"), ("10.1/y", "9"), None),
             "Record ID openalex:W1 moves from publication 2 (doi 10.1/y, pmid 9) to 1 \
              (doi 10.1/x, pmid 5); the two are kept apart"
                 .to_string()
@@ -1397,12 +1406,168 @@ fn a_re_fetch_finds_both_rows_and_merges_by_the_two_row_rule() {
         [
             "DOI 10.1/a and PMID 222 from openalex name two papers; the record merges into \
              publication 1 (doi 10.1/a, pmid 111) without its PMID or PMCID, and \
-             publication 2 (doi None, pmid 222) is kept apart",
+             publication 2 (doi None, pmid 222) is kept apart; its grants, affiliations \
+             and full-text URLs go to publication 2",
             "DOI 10.1/d and PMID 333 from openalex name two papers; the record merges into \
              publication 4 (doi 10.1/d, pmid None) without its PMID or PMCID, and \
-             publication 3 (doi 10.1101/c, pmid 333) is kept apart"
+             publication 3 (doi 10.1101/c, pmid 333) is kept apart; its grants, \
+             affiliations and full-text URLs go to publication 4"
         ]
     );
+}
+
+/// Store a record with one PubMed grant, affiliation and full-text URL, each
+/// named by `tag`.
+fn keyed_with_children(
+    db: &mut dyn Db,
+    doi: &str,
+    pmid: &str,
+    title: &str,
+    tag: &str,
+) -> StoreOutcome {
+    let mut p = pub_with(title, "openalex");
+    p.doi = Some(doi.into());
+    p.pmid = Some(pmid.into());
+    let fts = [FullTextSource::new(
+        0,
+        "oa",
+        format!("http://x/{tag}"),
+        "pdf",
+    )];
+    let grants = [Grant {
+        source: "pubmed".into(),
+        agency: Some(format!("NIH-{tag}")),
+        ..Grant::default()
+    }];
+    let affiliations = [AuthorAffiliation {
+        source: "pubmed".into(),
+        author: format!("Au {tag}"),
+        affiliation: "Uni".into(),
+        ..AuthorAffiliation::default()
+    }];
+    store_publication(db, &mut p, &fts, &grants, &affiliations).expect("store")
+}
+
+/// Each row's title with its grants' agencies, its affiliations' authors and
+/// its full-text URLs.
+type Children = (String, Vec<String>, Vec<String>, Vec<String>);
+
+fn children(db: &mut dyn Db) -> Vec<Children> {
+    let rows = bmlib::db::fetch_all(db, "SELECT id, title FROM publications ORDER BY id", &[])
+        .expect("rows");
+    rows.iter()
+        .map(|row| {
+            let id = row.get_i64("id").expect("id");
+            let urls = bmlib::db::fetch_all(
+                db,
+                "SELECT url FROM fulltext_sources WHERE publication_id = ? ORDER BY url",
+                &[bmlib::db::Value::Int(id)],
+            )
+            .expect("urls")
+            .iter()
+            .map(|r| {
+                r.get("url")
+                    .expect("url")
+                    .as_str()
+                    .expect("text")
+                    .to_string()
+            })
+            .collect();
+            (
+                row.get("title")
+                    .expect("title")
+                    .as_str()
+                    .expect("text")
+                    .to_string(),
+                get_grants(db, id)
+                    .expect("grants")
+                    .into_iter()
+                    .map(|g| g.agency.expect("agency"))
+                    .collect(),
+                get_author_affiliations(db, id)
+                    .expect("affiliations")
+                    .into_iter()
+                    .map(|a| a.author)
+                    .collect(),
+                urls,
+            )
+        })
+        .collect()
+}
+
+fn with_children(title: &str, tag: &str) -> Children {
+    (
+        title.into(),
+        vec![format!("NIH-{tag}")],
+        vec![format!("Au {tag}")],
+        vec![format!("http://x/{tag}")],
+    )
+}
+
+/// #824: by #803's rule the re-fetch merges into the DOI row, which in the
+/// first case is Paper A; its same-source grants and affiliations were
+/// replaced by Paper B's, and it gained B's full-text URL.
+#[test]
+fn a_re_fetchs_child_rows_go_to_the_row_its_first_fetch_made() {
+    let mut db = db();
+    keyed_with_children(&mut *db, "10.1/a", "111", "Paper A", "A");
+    keyed_with_children(&mut *db, "10.1101/c", "333", "Preprint", "P");
+    // The first fetch keeps each apart (#806), then a re-fetch.
+    for _ in 0..2 {
+        keyed_with_children(&mut *db, "10.1/a", "222", "Paper B", "B");
+        keyed_with_children(&mut *db, "10.1/d", "333", "Journal", "J");
+    }
+
+    assert_eq!(
+        children(&mut *db),
+        [
+            with_children("Paper A", "A"),
+            with_children("Preprint", "P"),
+            with_children("Paper B", "B"),
+            with_children("Journal", "J"),
+        ]
+    );
+}
+
+#[test]
+fn when_both_rows_contradict_it_neither_takes_its_child_rows() {
+    let mut db = db();
+    keyed_with_children(&mut *db, "10.1/a", "111", "Paper A", "A");
+    keyed_with_children(&mut *db, "10.1/b", "222", "Paper B", "B");
+
+    let outcome = keyed_with_children(&mut *db, "10.1/a", "222", "P", "X");
+
+    assert_eq!(outcome, StoreOutcome::Merged);
+    assert_eq!(
+        children(&mut *db),
+        [with_children("Paper A", "A"), with_children("Paper B", "B")]
+    );
+}
+
+#[test]
+fn a_child_row_naming_no_source_is_refused_though_none_is_stored() {
+    for grants in [true, false] {
+        let mut db = db();
+        keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+        keyed(&mut *db, Some("10.1/b"), Some("222"), "Paper B", None);
+        let before = papers(&mut *db);
+        let mut p = pub_with("X", "openalex");
+        p.doi = Some("10.1/a".into());
+        p.pmid = Some("222".into());
+        let grant = [Grant::default()];
+        let affiliation = [AuthorAffiliation::default()];
+        let (grant, affiliation): (&[Grant], &[AuthorAffiliation]) = if grants {
+            (&grant, &[])
+        } else {
+            (&[], &affiliation)
+        };
+
+        let err = store_publication(&mut *db, &mut p, &[], grant, affiliation)
+            .expect_err("a sourceless row");
+
+        assert!(matches!(err, ReplaceError::MissingSource(_)), "{err:?}");
+        assert_eq!(papers(&mut *db), before);
+    }
 }
 
 #[test]
