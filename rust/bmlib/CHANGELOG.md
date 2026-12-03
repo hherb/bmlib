@@ -60,6 +60,16 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **The multicenter test bounds work, not wall time** (#819, as #533 did for
+  `find_passage`). `a_run_of_multicenter_neither_hangs_nor_hides_a_later_match`
+  asserted a 2 s wall-clock bound and failed once under a loaded `cargo test
+  --workspace`. It now compiles each `rct` pattern of `STUDY_TYPE_PATTERNS`
+  with `fancy-regex`'s default budget of 1,000,000 backtracking steps and
+  requires that no search gives up. On its text the design-name pattern needs
+  2,670 steps and the others under 600; with Python #367's defect put back
+  (`multi` among the counts before `centre`) the budget runs out from 13
+  repeats on, and the test fails in 0.1 s instead of the 89 s the extractor's
+  own 10⁹-step budget takes. Test-only; the extractor is unchanged.
 - **Invalid `LadderSettings` are the call's error, before any request**
   (#818). Settings built in code (a struct literal or a field assignment) can
   fail `validate()`, which only deserialising runs; `assess_unattended` paid
