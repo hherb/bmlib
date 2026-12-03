@@ -6054,15 +6054,20 @@ and read 0 moves again.
   the same way: they may be one paper, but merging would lose one DOI, and a
   duplicate loses nothing. **A re-fetch may not return to the row kept
   apart**: the record's DOI and PMID now find two rows, so the rule above
-  merges it into the DOI row (filling only empty fields) and repeats its
-  WARNING. Where the found row held the DOI, that is the found row, and the
-  first fetch's data stays on the row kept apart; where it held the PMID, the
-  DOI row is the one kept apart, so a re-fetch returns to it. That reads like
-  inconsistency; making the first fetch match would mean merging it into the
-  DOI row, which is the loss this fixes. Pinned on both backends by
+  merges it into the DOI row and logs #803's WARNING. Where the found row
+  held the DOI, that is the found row: it takes the record's empty fields,
+  its record ID (moved back with #794's WARNING), its full-text URLs, and
+  its grants and affiliations in place of the row's own from the same source.
+  The first fetch's data stays on the row kept apart. Where the found row
+  held the PMID, the DOI row is the one kept apart, so a re-fetch returns to
+  it. That reads like inconsistency; making the first fetch match would mean
+  merging it into the DOI row, which is the loss this fixes. **The child-row
+  replacement on another paper's row is #803's rule and not deliberate**: it
+  is #824, open, and #806 makes every re-fetch of such a record reach it.
+  Pinned on both backends by
   `TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart` in
   `tests/test_backends.py`, and in Rust's `publication_storage.rs` by
-  `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and its five
+  `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and its six
   siblings.
 
 ## fulltext — a JATS contributor's affiliations (#145)

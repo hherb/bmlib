@@ -20,9 +20,18 @@ record's other identifier silently. A keyless row the record ID finds still
 takes the record; a record ID on the contradicted row moves with #794's
 WARNING. **A re-fetch then finds two rows**, so #803's rule merges it into the
 DOI row: for a row found by DOI that is the old row, not the one kept apart
-(`docs/DECISIONS.md`, #803's section, says why). Six tests per language,
+(`docs/DECISIONS.md`, #803's section, says why). Seven tests per language,
 both backends in Python; each language's mutation (the guard disabled) fails
-five of the six (the sixth pins the unchanged merge).
+six of the seven (the seventh pins the unchanged merge).
+
+**PR #823's review** (/finalcheck) found that a re-fetch landing on the old
+DOI row replaces that row's same-source grants and affiliations with the
+record's and adds its full-text URLs. That is #803's two-row merge, not new,
+but #806 sends every re-fetch of a record kept apart by DOI down it. **Filed
+as #824 (open, remedy for the maintainer to choose)**; DECISIONS, the
+CHANGELOG and the manual now say so. The tests now pin each re-fetch's
+destination by #803's whole WARNING line, the record ID's move back, the
+keyless case's WARNING, and a PMCID that the PMID row lacks being left off.
 
 - **Next:** StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
   Evidence weight tab); bmlib work is the maintainer's pick from *Next up*.
@@ -245,10 +254,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/one-row-wrong-link-806`** (2026-12-03, PostgreSQL 18
-  required): Python 11,414 passed + 24 skipped; ruff 0.15.20, ruff format and
-  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  1,969 passed, clippy and `cargo fmt --check` clean.
+- **Tests on `fix/one-row-wrong-link-806`** (2026-12-04, after the review
+  fixes and merging `main`, PostgreSQL 18 required): Python 11,416 passed +
+  24 skipped; ruff 0.15.20, ruff format and mypy clean; the Rust oracle 46 of
+  46 clean; Rust `cargo test -p bmlib` 1,970 passed, clippy (default and
+  `--no-default-features`) and `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -279,8 +289,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**123 open once this PR merges** (2026-12-03; #806 closes with it, #819
-was closed on 2026-12-03):
+**124 open once this PR merges** (2026-12-03; #806 closes with it, #819
+was closed on 2026-12-03): **#824** (PR #823's review: #803's merge
+replaces the DOI row's child rows, above),
 Europe PMC's **#792** and **#793** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`

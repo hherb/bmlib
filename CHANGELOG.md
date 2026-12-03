@@ -115,7 +115,10 @@ All notable changes to bmlib are documented here. The format is based on
   paper it named was never stored and its day completed. The record is now
   stored apart, without the identifier that row holds (its PMCID is left off
   with its PMID), and a WARNING names the row and the record's source. A
-  re-fetch then finds both rows and #803's rule merges it into the DOI row.
+  re-fetch then finds both rows and #803's rule merges it into the DOI row;
+  when that row is the one the first fetch found, its grants and
+  affiliations from the record's source are replaced by the record's, which
+  is #803's behaviour and open as #824.
   **Data**: nothing stored moves; records already merged that way stay
   merged. Rust's `store_publication` does the same.
 

@@ -2557,12 +2557,13 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
             backend_conn, _pub(title="Preprint", doi="10.1101/a", pmid="111", pmcid="PMC1")
         )
 
+        journal = _pub(title="Journal", doi="10.1/b", pmid="111", pmcid="PMC1")
+
         with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
-            result = store_publication(
-                backend_conn, _pub(title="Journal", doi="10.1/b", pmid="111", pmcid="PMC1")
-            )
+            result = store_publication(backend_conn, journal)
 
         assert result == "added"
+        assert (journal.pmid, journal.pmcid) == ("111", "PMC1")  # the caller's record
         # The PMCID goes with the PMID, which the first row holds.
         assert self._rows(backend_conn) == [
             ("Preprint", "10.1101/a", "111", "PMC1"),
@@ -2576,6 +2577,21 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
                 "PMID",
                 "its PMID or PMCID",
             )
+        ]
+
+    def test_a_pmcid_the_pmid_row_lacks_is_left_off_too(self, backend_conn):
+        # The PMCID came with the PMID, which names the found row's paper, so
+        # the row kept apart does not take it, and the found row is not
+        # merged into (the rule #803 follows for the DOI row).
+        store_publication(backend_conn, _pub(title="Preprint", doi="10.1101/a", pmid="111"))
+
+        store_publication(
+            backend_conn, _pub(title="Journal", doi="10.1/b", pmid="111", pmcid="PMC9")
+        )
+
+        assert self._rows(backend_conn) == [
+            ("Preprint", "10.1101/a", "111", None),
+            ("Journal", "10.1/b", None, None),
         ]
 
     def test_a_missing_or_equal_other_identifier_still_merges(self, backend_conn, caplog):
@@ -2599,7 +2615,7 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
 
     def test_a_re_fetch_finds_both_rows_and_merges_by_the_two_row_rule(self, backend_conn, caplog):
         # Once kept apart, the record's DOI and PMID find two rows, so #803's
-        # rule decides: the DOI row takes it. Nothing is merged away.
+        # rule decides: the DOI row takes it, and no row is merged away.
         store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
         store_publication(backend_conn, _pub(title="Paper B", doi="10.1/a", pmid="222"))
         store_publication(backend_conn, _pub(title="Preprint", doi="10.1101/c", pmid="333"))
@@ -2615,9 +2631,19 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
 
         assert results == ["merged", "merged"]
         assert self._rows(backend_conn) == before
-        assert [r.getMessage().split(";")[0] for r in caplog.records] == [
-            "DOI 10.1/a and PMID 222 from pubmed name two papers",
-            "DOI 10.1/d and PMID 333 from pubmed name two papers",
+        a, b, preprint, journal = (
+            r["id"] for r in fetch_all(backend_conn, "SELECT id FROM publications ORDER BY id")
+        )
+        # The found row held the DOI: the re-fetch goes back to it, not to the
+        # row kept apart. It held the PMID: the re-fetch goes to the row kept
+        # apart.
+        assert [r.getMessage() for r in caplog.records] == [
+            "DOI 10.1/a and PMID 222 from pubmed name two papers; the record merges into"
+            f" publication {a} (doi 10.1/a, pmid 111) without its PMID or PMCID, and"
+            f" publication {b} (doi None, pmid 222) is kept apart",
+            "DOI 10.1/d and PMID 333 from pubmed name two papers; the record merges into"
+            f" publication {journal} (doi 10.1/d, pmid None) without its PMID or PMCID, and"
+            f" publication {preprint} (doi 10.1101/c, pmid 333) is kept apart",
         ]
 
     def test_the_record_id_moves_to_the_row_kept_apart(self, backend_conn, caplog):
@@ -2655,18 +2681,50 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
         )
         assert owner == b_id
 
-    def test_a_keyless_row_the_record_id_finds_takes_the_record(self, backend_conn):
+        # A re-fetch finds both rows, so #803's rule takes the record, and its
+        # record ID, back to the DOI row.
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            store_publication(
+                backend_conn,
+                _pub(title="Paper B", doi="10.1/a", pmid="222"),
+                record_id=("openalex", "W1"),
+            )
+
+        assert caplog.records[-1].getMessage() == (
+            f"Record ID openalex:W1 moves from publication {b_id} (doi None, pmid 222)"
+            f" to {a_id} (doi 10.1/a, pmid 111); the two are kept apart"
+        )
+        owner = fetch_scalar(
+            backend_conn,
+            f"SELECT publication_id FROM publication_record_ids WHERE record_id = {ph}",
+            ("W1",),
+        )
+        assert owner == a_id
+
+    def test_a_keyless_row_the_record_id_finds_takes_the_record(self, backend_conn, caplog):
         store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
         store_publication(
             backend_conn, _pub(title="Keyless", sources=["openalex"]), record_id=("openalex", "W2")
         )
 
-        result = store_publication(
-            backend_conn, _pub(doi="10.1/a", pmid="222"), record_id=("openalex", "W2")
-        )
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            result = store_publication(
+                backend_conn, _pub(doi="10.1/a", pmid="222"), record_id=("openalex", "W2")
+            )
 
         assert result == "merged"
         assert self._rows(backend_conn) == [
             ("Paper A", "10.1/a", "111", None),
             ("Keyless", None, "222", None),
+        ]
+        # The keyless row does not conflict, so no record ID moves.
+        assert [r.getMessage() for r in caplog.records] == [
+            self._warning(
+                backend_conn,
+                ("10.1/a", "111"),
+                "DOI 10.1/a and PMID 222 from pubmed",
+                "DOI",
+                "it",
+            )
         ]
