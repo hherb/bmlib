@@ -760,10 +760,14 @@ fn identifiers_conflict(
 /// unless either holds a different value of the other identifier: then they
 /// are two papers and the record's link is wrong (#803). Both are kept, the
 /// record merges into the DOI's row without its PMID or PMCID, and a WARNING
-/// names both rows and the record's source. When the DOI (or PMID) finds one
-/// row only, and that row holds a different PMID (or DOI), the record is
-/// stored apart from it without the identifier that row holds (#806); a PMCID
-/// is left off with its PMID, and a WARNING names that row.
+/// names both rows and the record's source. Its full-text URLs, grants and
+/// affiliations go to the row holding no DOI or PMID that differs from the
+/// record's, which may be the PMID's row, and to neither row when both
+/// contradict it (#824). When the DOI (or PMID) finds one row only, and that
+/// row holds a different PMID (or DOI), the record is stored apart from it
+/// without the identifier that row holds (#806); a PMCID is left off with its
+/// PMID, and a WARNING names that row. A row only the record ID finds beside
+/// two papers' rows is kept apart too, and the ID moves to the DOI row.
 ///
 /// `record_id` is `(source, id)` (an OpenAlex work `"W123"`, a Europe PMC
 /// `"PPR:PPR123"`). It finds the row again when the record carries neither DOI
@@ -840,15 +844,29 @@ pub fn store_publication_with_record_id(
     // and the record merges into the DOI row without its PMID, and without its
     // PMCID, which came with the same link.
     let mut stripped = None;
+    // Where the record's grants, affiliations and full-text URLs go: its own
+    // row, unless two papers' rows were found (below).
+    let mut to_own_row = true;
+    let mut children_to = None;
     if let [(doi_id, doi_row), (pmid_id, pmid_row)] = rows.as_slice() {
         if identifiers_conflict(pmid_row, pub_, &[doi_row])? {
             let text = |row: &crate::db::Row, key: &str| -> Result<String, DbError> {
                 Ok(row.get(key)?.as_str().unwrap_or("None").to_string())
             };
+            // Those belong to the record's paper, which may not be the DOI row
+            // (#824): they go to the row agreeing with the record (at most one
+            // can), so a re-fetch returns them to where its first fetch put
+            // them, and nowhere when both rows contradict it.
+            to_own_row = false;
+            for (id, row) in [(doi_id, doi_row), (pmid_id, pmid_row)] {
+                if !identifiers_conflict(row, pub_, &[])? {
+                    children_to = Some(*id);
+                }
+            }
             log::warn!(
                 "DOI {} and PMID {} from {} name two papers; the record merges into \
                  publication {doi_id} (doi {}, pmid {}) without its PMID or PMCID, and \
-                 publication {pmid_id} (doi {}, pmid {}) is kept apart",
+                 publication {pmid_id} (doi {}, pmid {}) is kept apart; {}",
                 pub_.doi.as_deref().unwrap_or("None"),
                 pub_.pmid.as_deref().unwrap_or("None"),
                 pub_.first_seen_source,
@@ -856,6 +874,14 @@ pub fn store_publication_with_record_id(
                 text(doi_row, "pmid")?,
                 text(pmid_row, "doi")?,
                 text(pmid_row, "pmid")?,
+                match children_to {
+                    Some(id) => format!(
+                        "its grants, affiliations and full-text URLs go to publication {id}"
+                    ),
+                    None => "both contradict it, so neither takes its grants, affiliations \
+                             or full-text URLs"
+                        .to_string(),
+                },
             );
             stripped = Some(Publication {
                 pmid: None,
@@ -906,10 +932,12 @@ pub fn store_publication_with_record_id(
         let id = row.get_i64("id")?;
         if rows.iter().all(|(kept, _)| *kept != id) {
             let others: Vec<&crate::db::Row> = rows.iter().map(|(_, r)| r).collect();
-            if identifiers_conflict(row, pub_, &others)? {
-                // A DOI or PMID outranks a source's ID: the row the ID named
-                // is another paper, kept as it is, and the ID moves to the
-                // record.
+            // A DOI or PMID outranks a source's ID: the row the ID named is
+            // another paper, kept as it is, and the ID moves to the record.
+            // So is any row it named beside two papers' rows: folded into the
+            // DOI row, which may be the other paper, its child rows would go
+            // there (#824).
+            if !to_own_row || identifiers_conflict(row, pub_, &others)? {
                 moved_from = Some(row.clone());
             } else {
                 rows.push((id, row.clone()));
@@ -997,57 +1025,66 @@ pub fn store_publication_with_record_id(
         }
     }
 
-    for fts in fulltext_sources {
-        add_fulltext_source(
-            &mut *tx,
-            pub_id,
-            &fts.source,
-            &fts.url,
-            &fts.format,
-            fts.version.as_deref(),
-        )
-        .map_err(ReplaceError::Db)?;
-    }
-
     let grant_rows: Vec<(String, Grant)> = grants
         .iter()
         .map(|g| (g.source.clone(), g.clone()))
         .collect();
-    replace_child_rows(
-        &mut *tx,
-        "publication_grants",
-        pub_id,
-        &["agency", "grant_id", "country"],
-        &grant_rows,
-        |g| {
-            vec![
-                g.agency.clone().map_or(DbValue::Null, DbValue::Text),
-                g.grant_id.clone().map_or(DbValue::Null, DbValue::Text),
-                g.country.clone().map_or(DbValue::Null, DbValue::Text),
-            ]
-        },
-        &now,
-    )?;
-
     let affiliation_rows: Vec<(String, AuthorAffiliation)> = affiliations
         .iter()
         .map(|a| (a.source.clone(), a.clone()))
         .collect();
-    replace_child_rows(
-        &mut *tx,
-        "publication_affiliations",
-        pub_id,
-        &["author", "affiliation", "position"],
-        &affiliation_rows,
-        |a| {
-            vec![
-                DbValue::Text(a.author.clone()),
-                DbValue::Text(a.affiliation.clone()),
-                DbValue::Int(a.position),
-            ]
-        },
-        &now,
-    )?;
+    if to_own_row {
+        children_to = Some(pub_id);
+    }
+    if let Some(child_id) = children_to {
+        for fts in fulltext_sources {
+            add_fulltext_source(
+                &mut *tx,
+                child_id,
+                &fts.source,
+                &fts.url,
+                &fts.format,
+                fts.version.as_deref(),
+            )
+            .map_err(ReplaceError::Db)?;
+        }
+
+        replace_child_rows(
+            &mut *tx,
+            "publication_grants",
+            child_id,
+            &["agency", "grant_id", "country"],
+            &grant_rows,
+            |g| {
+                vec![
+                    g.agency.clone().map_or(DbValue::Null, DbValue::Text),
+                    g.grant_id.clone().map_or(DbValue::Null, DbValue::Text),
+                    g.country.clone().map_or(DbValue::Null, DbValue::Text),
+                ]
+            },
+            &now,
+        )?;
+
+        replace_child_rows(
+            &mut *tx,
+            "publication_affiliations",
+            child_id,
+            &["author", "affiliation", "position"],
+            &affiliation_rows,
+            |a| {
+                vec![
+                    DbValue::Text(a.author.clone()),
+                    DbValue::Text(a.affiliation.clone()),
+                    DbValue::Int(a.position),
+                ]
+            },
+            &now,
+        )?;
+    } else {
+        // Stored nowhere, but a row naming no source is still refused.
+        group_by_source("publication_grants", &grant_rows)?;
+        group_by_source("publication_affiliations", &affiliation_rows)?;
+    }
 
     tx.commit().map_err(ReplaceError::Db)?;
     Ok(outcome)
