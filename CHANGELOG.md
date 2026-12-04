@@ -117,12 +117,15 @@ All notable changes to bmlib are documented here. The format is based on
   `"<name>?<param>=sha256:<hex>"`, the SHA-256 of the value's exact UTF-8
   bytes. The query is not normalised: a missed equivalence costs one re-fetch,
   which merges, while a wrong one would lose records. A `source_configs`
-  without the query (or with a non-string one) now skips the source with one
-  `errors` line, where every day used to be fetched and recorded failed. **On
-  upgrading**, days recorded under the plain name `europepmc` are no longer
-  read, so the first run fetches its window again (the records merge); the
-  old rows can be deleted. Child rows are still stamped with each record's own
-  source. Both languages; Rust's `sync_source` takes the ledger name.
+  without the query (or with a non-string one, or whose entry is not a
+  mapping) now skips the source with one `errors` line, where every day used
+  to be recorded failed without a request. The refusal of a re-fetch that
+  shrank (#346) names the row to delete for such a source, which is no longer
+  under the source's name. **On upgrading**, days recorded under the plain
+  name `europepmc` are no longer read, so the first run fetches its window
+  again (the records merge); the old rows can be deleted. Child rows are still
+  stamped with each record's own source. Both languages; Rust's `sync_source`
+  takes the ledger name.
 - **A record linking two papers' rows no longer gives its grants,
   affiliations and full-text URLs to whichever is the DOI row** (#824, the
   maintainer's choice). When #803's rule merges a record into the DOI row,

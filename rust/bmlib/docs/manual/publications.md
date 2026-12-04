@@ -226,9 +226,9 @@ page's `hitCount` with no shortfall floor: any walk ending short of it fails the
 day, and an empty day completes only if the query without its date clause finds
 something. The Python page's [`fetch_europepmc`
 section](../../../../docs/manual/publications.md#fetch_europepmc-0140) has
-the rules and the known limits (#792-#794); the Rust walk keeps them, except
-that its `FetchSink` cannot fail a record. PubMed titles and abstracts are read
-as Markdown (`text_with_formatting`, `escape_markdown`), as in Python.
+the rules and the known limit (#792); the Rust walk keeps them, except that its
+`FetchSink` cannot fail a record. PubMed titles and abstracts are read as
+Markdown (`text_with_formatting`, `escape_markdown`), as in Python.
 
 `HttpClient` is the transport seam: `get(url)` returns an `HttpResponse`
 (`status`, raw `body` bytes) for any status the server answered with, and
@@ -255,9 +255,10 @@ are recorded under: `sync::ledger_name(descriptor, config)`, which `sync()`
 passes. It is the source's name unless the descriptor declares a
 `ledger_param` (`europepmc`'s `query`, #793), when it is
 `"<name>?<param>=sha256:<hex>"` over the configured value's bytes, Python's name
-byte for byte; a config without the parameter skips the source with one
-`errors` line. A record's grants and affiliations are stamped with the record's
-own `source`, as in Python, not with the name the sync ran under.
+byte for byte. For a config without the parameter `ledger_name` returns the
+reason, and `sync()` skips the source with one `errors` line. A record's grants
+and affiliations are stamped with the record's own `source`, as in Python, not
+with the name the sync ran under.
 
 ```rust
 use std::collections::BTreeMap;

@@ -709,6 +709,10 @@ pub const REFUSAL_GRACE_DAYS: u32 = 30;
 /// Python's `Mapping[str, object]`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StoredDay {
+    /// The name the row was read under: the source's, or [`ledger_name`]'s for
+    /// a source keyed by a parameter. The one value here that is the reader's
+    /// own, not the row's.
+    pub source: String,
     /// `status`.
     pub status: Value,
     /// `record_count`, what the latest fetch stored.
@@ -798,6 +802,7 @@ pub fn read_stored_day(
         return Ok(None);
     };
     Ok(Some(StoredDay {
+        source: source.to_string(),
         status: row.get("status")?.clone(),
         record_count: row.get("record_count")?.clone(),
         downloaded_at: row.get("downloaded_at")?.clone(),
@@ -880,6 +885,10 @@ fn stored_repr(value: &Value) -> String {
 ///   completed row's own count, else the peak — completes with a WARNING and a
 ///   `notes` line.
 ///
+/// Where the row was read under a name that is not `source`
+/// ([`StoredDay::source`], a keyed source's [`ledger_name`]), the refusal names
+/// it, being the row to delete; Python's `ledger` argument.
+///
 /// [`SHORTFALL_FAILURE_RATIO`]: crate::publications::fetchers::reconcile::SHORTFALL_FAILURE_RATIO
 #[must_use]
 pub fn judge_against_peak(
@@ -941,11 +950,16 @@ pub fn judge_against_peak(
     let window = settle_days + REFUSAL_GRACE_DAYS;
     let floor = format!("{:.0}%", ratio * 100.0);
     if below_floor && !final_ && !settled_by(day, now, window) {
+        let row = if stored.source == source {
+            String::new()
+        } else {
+            format!(" (source {})", repr_str(&stored.source))
+        };
         let message = format!(
             "{where_}: stored {record_count} record(s) where an earlier fetch of this unfinished \
              day stored {peak} — below the {floor} floor, so the day is recorded as failed, for \
-             up to {window} days after it ended. Delete this day's download_days row if the day \
-             really shrank"
+             up to {window} days after it ended. Delete this day's download_days row{row} if \
+             the day really shrank"
         );
         log::error!(target: LOG_TARGET, "{message}");
         // The fetch's own notes are dropped with its status, as
@@ -1617,7 +1631,7 @@ struct DayBuffer<'a> {
     db: &'a mut dyn Db,
     source: &'a str,
     /// The name the day's rows are recorded under ([`ledger_name`]); `source`
-    /// still stamps the records' grants and affiliations.
+    /// still names the source in log and error lines.
     ledger: &'a str,
     day: NaiveDate,
     /// Read at each part's write, which is when Python stamps `completed_at`.

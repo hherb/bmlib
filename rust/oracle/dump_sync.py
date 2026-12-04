@@ -196,6 +196,7 @@ def judge_peak(a):
         a.get("stored"),
         a.get("settle_days", 0),
         datetime.fromisoformat(a["now"]),
+        a.get("ledger"),
     )
     return {
         "status": held.outcome.status,

@@ -180,6 +180,7 @@ def _ledger_name(source: str, config: Mapping[str, Any]) -> str:
     ValueError
         The source is keyed by a parameter the config does not hold as a
         string; no ledger can be named, so no day may be selected or recorded.
+        Every wrong type is refused here, as this runs outside the day's guard.
     """
     try:
         descriptor, _ = get_source(source)
@@ -188,6 +189,13 @@ def _ledger_name(source: str, config: Mapping[str, Any]) -> str:
     param = descriptor.ledger_param
     if param is None:
         return source
+    if not isinstance(param, str):
+        raise ValueError(f"its ledger_param is {type(param).__name__}, not a string")
+    if not isinstance(config, Mapping):
+        raise ValueError(
+            f"its days are recorded by {param}, and its source config is"
+            f" {type(config).__name__}, not a mapping"
+        )
     if param not in config:
         raise ValueError(
             f"its days are recorded by {param}, and it has no {param!r} in its source config"
@@ -198,7 +206,13 @@ def _ledger_name(source: str, config: Mapping[str, Any]) -> str:
             f"its days are recorded by {param}, and its {param!r} is"
             f" {type(value).__name__}, not a string"
         )
-    return f"{source}?{param}=sha256:{hashlib.sha256(value.encode('utf-8')).hexdigest()}"
+    try:
+        digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+    except UnicodeEncodeError:
+        raise ValueError(
+            f"its days are recorded by {param}, and its {param!r} is not text UTF-8 can encode"
+        ) from None
+    return f"{source}?{param}=sha256:{digest}"
 
 
 def _read_aware_timestamp(value: object) -> datetime | None:
@@ -599,7 +613,8 @@ def _days_needing_fetch(
     conn:
         A DB-API connection with the publications schema.
     source:
-        The source name (e.g. "pubmed", "biorxiv").
+        The name the source's days are recorded under (:func:`_ledger_name`):
+        its own (e.g. "pubmed", "biorxiv") unless it is keyed by a parameter.
     date_from:
         Start of the date range (inclusive).
     date_to:
@@ -1079,8 +1094,12 @@ def _judge_against_peak(
     stored: Mapping[str, object] | None,
     settle_days: int,
     now: datetime,
+    ledger: str | None = None,
 ) -> _HeldDay:
     """Judge this fetch's count against the most an earlier fetch stored (#346).
+
+    *ledger* is the name the day's row is recorded under (:func:`_ledger_name`),
+    where it is not *source*: the refusal names it, being the row to delete.
 
     ``_upsert_download_day`` used to replace the stored count with whatever
     the latest fetch stored, so a day could become durable on a count lower
@@ -1180,11 +1199,12 @@ def _judge_against_peak(
     final = _stored_row_is_final(stored, day, settle_days, now)
     window = settle_days + _REFUSAL_GRACE_DAYS
     if below_floor and not final and not _settled_by(day, now, window):
+        row = "" if ledger in (None, source) else f" (source {ledger!r})"
         message = (
             f"{where}: stored {record_count} record(s) where an earlier fetch of this"
             f" unfinished day stored {peak} — below the {SHORTFALL_FAILURE_RATIO:.0%}"
             f" floor, so the day is recorded as failed, for up to {window} days after"
-            " it ended. Delete this day's download_days row if the day really shrank"
+            f" it ended. Delete this day's download_days row{row} if the day really shrank"
         )
         logger.error("%s", message)
         # The fetch's own notes are dropped with its status, as
@@ -1754,6 +1774,7 @@ def sync(
                             _read_stored_day(conn, ledger, day),
                             settle_days,
                             datetime.now(tz=UTC),
+                            ledger,
                         )
                         outcome = held.outcome
 

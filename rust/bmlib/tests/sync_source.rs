@@ -1386,12 +1386,17 @@ fn sync_queries(
 #[test]
 fn a_europepmc_day_is_recorded_under_its_query() {
     let mut conn = db();
-    let (_, fetched) = sync_queries(&mut *conn, &[Some(QUERY), Some(QUERY)]);
+    let (reports, fetched) = sync_queries(&mut *conn, &[Some(QUERY), Some(QUERY)]);
     assert_eq!(
         fetched,
         vec![QUERY.to_string()],
         "a settled day is not re-fetched"
     );
+    // The report names the source, with a day to fetch and with none.
+    for report in &reports {
+        assert_eq!(report.sources_synced, vec!["europepmc".to_string()]);
+        assert!(report.errors.is_empty(), "{:?}", report.errors);
+    }
     assert_eq!(
         text(&mut *conn, "SELECT source FROM download_days"),
         Some(LEDGER.to_string())
@@ -1503,4 +1508,176 @@ fn a_keyed_sources_part_checkpoints_are_kept_per_query() {
         ),
         2
     );
+}
+
+/// A ledger name that is not its source's, as a keyed source's is. `sync_source`
+/// is called with it beside the plain `pubmed`, so a read or a write that went
+/// back to the source's name would miss the row seeded under this one.
+const KEYED: &str =
+    "pubmed?query=sha256:0000000000000000000000000000000000000000000000000000000000000000";
+
+/// **A re-fetch is held to the peak recorded under its ledger name** (#346 for
+/// a keyed source), and the refusal names that row, being the one to delete:
+/// `WHERE source = 'pubmed'` would find nothing.
+#[test]
+fn a_re_fetch_is_held_to_the_peak_under_its_ledger_name() {
+    let mut conn = db();
+    execute(
+        &mut *conn,
+        "INSERT INTO download_days (source, date, status, record_count, downloaded_at, \
+         last_verified_at, peak_count) VALUES (?, '2024-06-10', 'completed', 105, \
+         '2024-06-11T12:30:00+00:00', '2024-06-11T12:30:00+00:00', 105)",
+        &[Value::Text(KEYED.to_string())],
+    )
+    .expect("seed the day");
+    let later = || now() + chrono::Duration::hours(12);
+    let mut report = bmlib::publications::models::SyncReport::default();
+    bmlib::publications::sync::sync_source(
+        &mut *conn,
+        "pubmed",
+        KEYED,
+        &ScriptedFetcher::records(0),
+        &request(&["pubmed"]),
+        &later,
+        &mut report,
+        90,
+    )
+    .expect("runs");
+
+    assert_eq!(
+        report.errors,
+        vec![format!(
+            "pubmed/2024-06-10: stored 0 record(s) where an earlier fetch of this unfinished day \
+             stored 105 — below the 50% floor, so the day is recorded as failed, for up to 120 \
+             days after it ended. Delete this day's download_days row (source '{KEYED}') if the \
+             day really shrank"
+        )]
+    );
+    assert_eq!(
+        text(
+            &mut *conn,
+            "SELECT source || '|' || status || '|' || peak_count FROM download_days"
+        ),
+        Some(format!("{KEYED}|failed|105"))
+    );
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 1);
+    assert_eq!(report.sources_synced, vec!["pubmed".to_string()]);
+}
+
+/// **A completed day clears the part rows under its ledger name**: left behind,
+/// they would have a later re-fetch of the day skip those parts.
+#[test]
+fn a_completed_day_clears_the_part_rows_under_its_ledger_name() {
+    let mut conn = db();
+    bmlib::publications::sync::record_day_part(
+        &mut *conn,
+        KEYED,
+        day(),
+        &PartCheckpoint {
+            part_scheme: "edat-range".to_string(),
+            part_key: bmlib::publications::fetchers::pubmed::part_key(day(), day()),
+            promised: 9_000,
+            record_count: 9_000,
+        },
+        &now().to_rfc3339(),
+    )
+    .expect("seed a part");
+
+    let mut report = bmlib::publications::models::SyncReport::default();
+    bmlib::publications::sync::sync_source(
+        &mut *conn,
+        "pubmed",
+        KEYED,
+        &ScriptedFetcher::records(1),
+        &request(&["pubmed"]),
+        &now,
+        &mut report,
+        0,
+    )
+    .expect("syncs");
+
+    assert_eq!(
+        text(
+            &mut *conn,
+            "SELECT source || '|' || status FROM download_days"
+        ),
+        Some(format!("{KEYED}|completed")),
+        "{:?}",
+        report.errors
+    );
+    assert_eq!(
+        count(&mut *conn, "SELECT COUNT(*) FROM download_day_parts"),
+        0
+    );
+}
+
+/// **A day a 0.14.0 sync recorded under the plain name is fetched again**: the
+/// row says nothing of the query it was fetched with, so it settles no day.
+#[test]
+fn a_day_recorded_under_the_plain_name_is_fetched_again() {
+    let mut conn = db();
+    execute(
+        &mut *conn,
+        "INSERT INTO download_days (source, date, status, record_count, downloaded_at, \
+         last_verified_at, peak_count) VALUES ('europepmc', '2024-03-05', 'completed', 5, \
+         '2024-03-20T00:00:00+00:00', '2024-03-20T00:00:00+00:00', 5)",
+        &[],
+    )
+    .expect("seed the day");
+    let (_, fetched) = sync_queries(&mut *conn, &[Some(QUERY)]);
+    assert_eq!(fetched, vec![QUERY.to_string()]);
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 2);
+}
+
+/// **The ledger name is Python's for these values**: the literals of
+/// `test_the_ledger_name_of_these_values` in `tests/test_europepmc_fetcher.py`.
+/// The decomposed "e" + U+0301 is there because the precomposed one survives a
+/// normalisation.
+#[test]
+fn the_ledger_name_is_pythons_for_these_values() {
+    use bmlib::publications::sync::ledger_name;
+    let europepmc = bmlib::publications::fetchers::registry::builtin_descriptors()
+        .into_iter()
+        .find(|d| d.name == "europepmc")
+        .expect("europepmc is built in");
+    let config =
+        |query: &str| std::collections::BTreeMap::from([("query".to_string(), query.to_string())]);
+    for (query, digest) in [
+        (
+            "",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ),
+        (
+            " TITLE:x ",
+            "a0cf2b4ec3c6e7df0b8efabee32ac333a656c39fc21e045cb66d348ed57a6810",
+        ),
+        (
+            "TITLE:\"caf\u{e9}\"",
+            "da0060c53270912c2202d4e2ed9bfcd85fd9126980097559b8887d336b5b9d4a",
+        ),
+        (
+            "TITLE:\"cafe\u{301}\"",
+            "4c284c61bdf1dd743c7dedca865719a5b5c0b2ac1ebeb6a6dda8baed6b40354f",
+        ),
+    ] {
+        assert_eq!(
+            ledger_name(&europepmc, Some(&config(query))),
+            Ok(format!("europepmc?query=sha256:{digest}")),
+            "{query:?}"
+        );
+    }
+    assert_eq!(
+        ledger_name(&europepmc, None),
+        Err(
+            "its days are recorded by query, and it has no 'query' in its source config"
+                .to_string()
+        )
+    );
+    // A source with no `ledger_param` is recorded under its own name.
+    let plain = SourceDescriptor::new("pubmed", "PubMed", "a stand-in");
+    assert_eq!(
+        ledger_name(&plain, Some(&config("x"))),
+        Ok("pubmed".to_string())
+    );
+    assert_eq!(ledger_name(&plain, None), Ok("pubmed".to_string()));
 }

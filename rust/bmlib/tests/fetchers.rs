@@ -608,8 +608,8 @@ fn the_builtin_descriptors_declare_what_the_sync_loop_reads() {
         vec![("openalex", "email"), ("europepmc", "query")]
     );
 
-    // Europe PMC alone runs only when named: without the search it requires it
-    // would fail every default run's days, re-offered for ever.
+    // Europe PMC alone runs only when named: without the search it requires,
+    // every default run would skip it with an error line.
     let opt_in: Vec<&str> = descriptors
         .iter()
         .filter(|d| d.opt_in)

@@ -544,6 +544,11 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     use bmlib::publications::models::{FetchedRecord, SyncReport};
     use bmlib::publications::sync::{sync_source, SyncRequest};
 
+    // A keyed source's ledger name (#793), which is not its source's: the rows
+    // are read and written under it on a real server too.
+    const LEDGER: &str =
+        "pubmed?query=sha256:0000000000000000000000000000000000000000000000000000000000000000";
+
     struct Delivers(usize);
     impl Fetcher for Delivers {
         fn fetch(
@@ -581,7 +586,7 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     sync_source(
         db,
         "pubmed",
-        "pubmed",
+        LEDGER,
         &Delivers(4),
         &request,
         &|| now,
@@ -593,7 +598,7 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     sync_source(
         db,
         "pubmed",
-        "pubmed",
+        LEDGER,
         &Delivers(0),
         &request,
         &|| now,
@@ -604,8 +609,8 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
 
     let row = fetch_one(
         db,
-        "SELECT status, record_count, peak_count FROM download_days WHERE source = 'pubmed'",
-        &[],
+        "SELECT status, record_count, peak_count FROM download_days WHERE source = ?",
+        &[bmlib::db::Value::Text(LEDGER.to_string())],
     )
     .expect("select")
     .expect("a row");

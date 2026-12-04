@@ -1056,8 +1056,7 @@ fn sync_stores_a_keyless_record_once_by_its_record_id() {
 
 /// A record's grants and affiliations are stamped with the **record's** source,
 /// as Python's `_stamp_source(record.grants, record.source)`, not the name the
-/// sync ran under (`biorxiv-details` delivers `biorxiv` records; and since #793
-/// a query-keyed ledger name is not a source at all).
+/// sync ran under (`biorxiv-details` delivers `biorxiv` records).
 #[test]
 fn sync_stamps_child_rows_with_the_records_own_source() {
     use bmlib::publications::models::{AuthorAffiliation, FetchedRecord, Grant};

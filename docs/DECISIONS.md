@@ -6036,11 +6036,11 @@ and read 0 moves again.
   instead of a fetch, so the new query's days stay unfetched until someone
   deletes rows by hand, the containment 0.14.0 documented.
 - **A config without the parameter skips the source** with one `errors` line
-  instead of fetching each day and recording it failed (what happened before):
-  without a name there is no ledger to read or write, and a row under a
-  guessed one would be taken as done for a search that never ran. Pinned by
-  `test_without_a_query_string_the_source_is_skipped_unfetched` and Rust's
-  `without_a_query_europepmc_is_skipped_unfetched`.
+  instead of recording each day failed without a request (what happened
+  before): without a name there is no ledger to read or write, and a row
+  under a guessed one would be taken as done for a search that never ran.
+  Pinned by `test_without_a_query_string_the_source_is_skipped_unfetched` and
+  Rust's `without_a_query_europepmc_is_skipped_unfetched`.
 - **Rows a 0.14.0 `sync()` wrote under the plain name `europepmc` are left
   alone**, neither migrated nor deleted: no query is recorded with them, so
   there is nothing to migrate them to, and nothing is deleted automatically.

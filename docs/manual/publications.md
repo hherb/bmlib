@@ -327,7 +327,7 @@ class DownloadDay:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `source` | `str` | Source name (e.g. `"pubmed"`). |
+| `source` | `str` | The name the day is recorded under: the source's (e.g. `"pubmed"`), or `"<name>?<param>=sha256:<hex>"` for a source with a [`ledger_param`](#sourcedescriptor-and-sourceparam) *(unreleased, #793)*. |
 | `date` | `str` | Date string (YYYY-MM-DD). |
 | `status` | `str` | `"completed"` or `"failed"`. |
 | `record_count` | `int` | Number of records stored (added + merged). |
@@ -421,11 +421,11 @@ class SyncReport:
 | `records_added` | `int` | Records inserted as new rows. |
 | `records_merged` | `int` | Records merged into existing rows. |
 | `records_failed` | `int` | Records that raised while being stored. |
-| `errors` | `list[str]` | Per-day error strings, formatted `"{source}/{date}: {error}"`, plus one `"No fetcher found for source: {name}"` entry per unresolvable source and one `"{source}: no day selected: …"` entry for a source whose settle period cannot be read. A day's error almost always means it was recorded `"failed"` (a fetcher that returns an `error` beside a `"completed"` status is the exception), and a failed day is offered again: on every run for a source declaring [`settle_days`](#a-source-that-fills-its-days-late), otherwise while the window covers it. |
+| `errors` | `list[str]` | Per-day error strings, formatted `"{source}/{date}: {error}"`, plus one `"No fetcher found for source: {name}"` entry per unresolvable source and one `"{source}: no day selected: …"` entry for a source whose settle period cannot be read or whose config lacks the parameter its days are recorded under (`ledger_param`). A day's error almost always means it was recorded `"failed"` (a fetcher that returns an `error` beside a `"completed"` status is the exception), and a failed day is offered again: on every run for a source declaring [`settle_days`](#a-source-that-fills-its-days-late), otherwise while the window covers it. |
 | `notes` | `list[str]` | What went imperfectly without failing. Per day, formatted `"{source}/{date}: {note}"`, for a day recorded `"completed"`: whatever note the fetcher returned — for the built-in fetchers, a walk short of its source's count but not below the failure floor, or a PubMed part whose count moved between planning and its session — and a re-fetch that stored fewer records than the day was last recorded at *(0.11.0, #346)*. Plus one unprefixed line when the window reaches into the future. Kept apart from `errors` because a completed day is offered again only while it is unfinished, so this is the only place such a day can be found after the fact. |
 
 > **`sources_synced` is not a success list.**
-> It contains every source whose loop ran to completion — **including** sources where individual days failed, because a fetcher error records a failed day and moves on rather than aborting. A source is absent only when no fetcher could be found for it or its settle period could not be read, and each adds an `errors` line. To detect failures, check `errors` and `records_failed`, not membership in `sources_synced`.
+> It contains every source whose loop ran to completion — **including** sources where individual days failed, because a fetcher error records a failed day and moves on rather than aborting. A source is absent only when no fetcher could be found for it, its settle period could not be read, or its config lacks the parameter its days are recorded under (`ledger_param`), and each adds an `errors` line. To detect failures, check `errors` and `records_failed`, not membership in `sources_synced`.
 
 ---
 
@@ -468,7 +468,7 @@ class SourceDescriptor:
 | `SourceDescriptor.params` | `list[SourceParam]` | Configurable parameters for this source. |
 | `SourceDescriptor.resumable` | `bool` | Whether `sync()` may pass this fetcher the per-part resume keywords. Default `False`. *(0.11.0, #105)* |
 | `SourceDescriptor.settle_days` | `int` | How many days after a day has ended the source may still add records to it. Default `0`; `biorxiv` and `medrxiv` declare `90`, `biorxiv-details` and `medrxiv-details` `7` *(0.14.0, #341)*, `europepmc` `3` *(0.14.0, PR #790)*. See [A source that fills its days late](#a-source-that-fills-its-days-late). *(0.11.0, #325)* |
-| `SourceDescriptor.opt_in` | `bool` | Whether the source runs only when named. A `sync()` with `sources=None` leaves an opt-in source out. Default `False`; of the built-ins only `europepmc` sets it, since it needs a search you choose and without one would fail every day of every default run. *(0.14.0, PR #790)* |
+| `SourceDescriptor.opt_in` | `bool` | Whether the source runs only when named. A `sync()` with `sources=None` leaves an opt-in source out. Default `False`; of the built-ins only `europepmc` sets it, since it needs a search you choose and without one every default run would skip it with an `errors` line. *(0.14.0, PR #790)* |
 | `SourceDescriptor.ledger_param` | `str \| None` | The fetcher parameter whose value `sync()` records the days under. Default `None` (days recorded under `name`). Set, a day is recorded under `"<name>?<param>=sha256:<hex>"`, the SHA-256 of the configured value's exact UTF-8 bytes, in both `download_days` and `download_day_parts`; a `sync()` whose `source_configs` lacks the parameter, or holds a non-string, skips the source with one `errors` line and fetches nothing. `europepmc` sets `"query"`. *(unreleased, #793)* |
 
 > **`resumable` — new, and `False` on purpose *(0.11.0, #105)*.** A day too
@@ -2347,6 +2347,8 @@ Indexes: `idx_publications_doi` (unique, partial), `idx_publications_pmid` (uniq
 | `last_verified_at` | `TEXT` | |
 | `peak_count` | `INTEGER` | Nullable *(0.11.0, #346)*; added to an existing database by `ensure_schema()` |
 | | | `UNIQUE(source, date)` |
+
+`source` is the source's name, except for a source with a `ledger_param` (`europepmc`), whose rows here and in [`download_day_parts`](#download_day_parts) are named `<name>?<param>=sha256:<hex>`, the SHA-256 of the configured value's exact UTF-8 bytes *(unreleased, #793)*. An `errors` line still says `europepmc/<date>`; the one that asks for a row to be deleted names the row.
 
 Rows are upserted by `sync()` inside the day's transaction, with `ON CONFLICT (source, date) DO UPDATE`. `record_count` records how many records were **stored** (added + merged), which can be lower than the number fetched if individual records failed. For a day fetched in parts across several runs it also includes the records earlier runs stored for the parts this run skipped — see [`download_day_parts`](#download_day_parts). `peak_count` *(0.11.0, #346)* is the most records any fetch of the day has stored — the baseline a re-fetch is [held to](#a-re-fetch-is-held-to-the-days-peak) — and is `NULL` on a row an earlier bmlib wrote.
 

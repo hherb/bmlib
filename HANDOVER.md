@@ -21,15 +21,33 @@ Rust: `sync::ledger_name`, and `sync_source` takes the ledger name as its third
 argument (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are
 left alone and no longer read (the first run re-fetches its window).
 `docs/DECISIONS.md` says why the query is not normalised and why the
-store-and-refuse option was not taken. Seven new Python tests, four Rust; each
-ledger call site's mutation (rows, parts read, parts written, upsert) is
-caught in both languages.
+store-and-refuse option was not taken. Each ledger call site's mutation (rows
+read and written, parts read, written and cleared, the stored row #346 reads,
+and in Python both day locks) is caught in both languages, and both suites
+pin the same ledger-name literals (empty, outer spaces, precomposed and
+decomposed "é").
+
+**The review of the PR changed three things.** A source config that is not a
+mapping skips the source with an error line (the first commit let its
+`TypeError` out of `sync()`; on `main` it failed each day). #346's refusal
+names the row to delete for a keyed source, which is not under the source's
+name: Python's `_judge_against_peak(..., ledger)`, Rust's `StoredDay.source`,
+held together by the oracle case `peak/refusal-names-the-ledger-row`. A query
+UTF-8 cannot encode and a `ledger_param` that is not a string are refused by
+name.
 
 **Found on the way and fixed**: Rust's `store_records` stamped grants and
 affiliations with the name the sync ran under, Python with `record.source`
 (`biorxiv-details` vs `biorxiv`; no bioRxiv record carries either yet, so
 nothing stored moves). The manual's stale #794 "known limit" is gone.
 
+- **Left as it is, worth a look** (the PR's review): Rust's `sync_source` takes
+  `source` and `ledger` and checks neither against the other, so a direct
+  caller that passes the source name for a keyed source reads the plain-name
+  rows, 0.14.0's included. `sync()` cannot, and the doc comment says so.
+  Filed as #831 with the options (a ledger-name type, or the descriptor as the
+  argument); it changes a signature this PR already breaks, so it is cheapest
+  before the next Rust release.
 - **Left as decided, worth a look** (from #824): the record ID still follows
   the record to the DOI row (#803's DECISIONS item), so in #806's DOI case it
   moves to the other paper's row on the first re-fetch, apart from the
@@ -263,10 +281,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/europepmc-query-ledger-793`** (2026-12-05, PostgreSQL 18
-  required): Python 11,433 passed + 24 skipped; ruff 0.15.20, ruff format and
+  required): Python 11,454 passed + 24 skipped; ruff 0.15.20, ruff format and
   mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  1,979 passed, clippy (default and `--no-default-features`) and
-  `cargo fmt --check` clean.
+  1,983 passed, `postgres_live` 15 passed, clippy (default, `postgres` and
+  `--no-default-features`), `cargo doc` and `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -297,7 +315,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**122 open once this PR merges** (2026-12-05; #793 closes with it):
+**126 open once this PR merges** (2026-12-05; #793 closes with it):
+the Rust port's **#831** (`sync_source`'s unchecked ledger name, above),
 Europe PMC's **#792** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`

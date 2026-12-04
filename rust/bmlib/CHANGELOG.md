@@ -65,7 +65,10 @@ The Python library is documented separately, in the repository's
   config)` names the rows a source's days are recorded under; `sync()` passes
   it to `sync_source`, which now takes it as its third argument (**Breaking**:
   a direct caller passes `ledger_name`'s answer, or the source name for a
-  source with no `ledger_param`). `SourceDescriptor` gains `ledger_param:
+  source with no `ledger_param`). `StoredDay` gains `source`, the name its row
+  was read under (**Breaking** for a struct literal), and
+  `judge_against_peak`'s refusal names that row, the one to delete, where it
+  is not under the source's name. `SourceDescriptor` gains `ledger_param:
   Option<String>` (**Breaking** for a struct literal; `SourceDescriptor::new`
   sets `None`); `europepmc` declares `query`. The ledger name is Python's byte
   for byte, so the two find each other's days in one database.

@@ -1104,6 +1104,40 @@ class TestSync:
         assert days[0]["status"] == "completed"
         assert days[0]["record_count"] == 2
 
+    def test_a_keyed_sources_day_is_recorded_under_its_ledger_name(self, backend_conn):
+        """#793 on both backends: the name is a bound value, `?` and all."""
+        day = date(2026, 1, 15)
+        calls: list[date] = []
+
+        def fetcher(client, target, *, on_record, on_progress=None, query):
+            calls.append(target)
+            on_record(FetchedRecord(title="One", source="europepmc", doi="10.1/one"))
+            return FetchResult(
+                source="europepmc", date=target.isoformat(), record_count=1, status="completed"
+            )
+
+        for _ in range(2):
+            report = sync(
+                backend_conn,
+                sources=["europepmc"],
+                date_from=day,
+                date_to=day,
+                source_configs={"europepmc": {"query": "TITLE:x"}},
+                _fetcher_override={"europepmc": fetcher},
+            )
+            assert report.errors == []
+
+        assert calls == [day]
+        days = fetch_all(backend_conn, "SELECT source, status, record_count FROM download_days")
+        assert [(d["source"], d["status"], d["record_count"]) for d in days] == [
+            (
+                "europepmc?query=sha256:"
+                "9d37c6ab71f1a3da70629a64e359df178659b54cb7325c40831b61bf578fb6f8",
+                "completed",
+                1,
+            )
+        ]
+
     def test_a_completed_day_is_not_refetched(self, backend_conn):
         day = date(2026, 1, 15)
         records = [FetchedRecord(title="One", source="testsource", doi="10.1/one")]
