@@ -1,0 +1,970 @@
+# bmlib — shared library for biomedical literature tools
+# Copyright (C) 2024-2026 Dr Horst Herb
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+"""Write ``tests/fixtures/appraisal_file.json``, the appraisal file's shared contract.
+
+Python and Rust both read the same file.  ``cases`` are well-formed files (as the
+decoded JSON a reader is given) with the uuids a reader lists in
+``rules_not_checked``; each ``refusals`` entry is a ``change`` to ``cases[0]``'s
+file and the exact message reading it gives (``<path>: <reason>``, the format's
+*Messages* table); each ``raw_refusals`` entry is a whole file as text.  A file
+over the size cap or not UTF-8 needs raw bytes, so each language tests those in
+its own unit tests.
+
+The cases are literal dicts: this script does not import the reader it tests.
+Every refusal changes exactly one thing, so its message is the only fault.
+
+    python scripts/make_appraisal_file.py [tests/fixtures/appraisal_file.json]
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from bmlib.quality.evidence_ladder import LADDER_VERSION
+from bmlib.quality.rob2_algorithm import ROB2_ALGORITHM_VERSION
+
+DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "tests/fixtures/appraisal_file.json"
+
+EARLIER_RULES = "rob2-2019-08-22/assignment/parallel/0"
+WHEN = "2026-12-01T09:00:00Z"
+LATER = "2026-12-02T10:30:00Z"
+TEXT = "A trial of metformin\n\nParticipants were randomly assigned 1:1 to metformin or placebo."
+SHA = hashlib.sha256(TEXT.encode("utf-8")).hexdigest()
+UNPAIRED = "0000000f-0000-4000-8000-000000000000"
+#: Far past 2^53 - 1, the largest whole number a reader accepts.
+HUGE = 2**60
+
+
+def uid(n: int) -> str:
+    """A fixed lower-case uuid; *n* is written in hex, so some contain letters."""
+    return f"{n:08x}-0000-4000-8000-000000000000"
+
+
+def paper(**ids: Any) -> dict[str, Any]:
+    """A Paper; *ids* override the identifiers."""
+    base: dict[str, Any] = {
+        "pmid": "12345678",
+        "ppr": None,
+        "doi": "10.1000/xyz123",
+        "pmc_id": "PMC1234567",
+        "title": "A trial of metformin",
+        "text": {"converter_version": "1", "sha256": SHA},
+    }
+    return base | ids
+
+
+def lost(**parts: Any) -> dict[str, Any]:
+    """The Lost fields, empty unless given."""
+    base: dict[str, Any] = {
+        "quotes": [],
+        "quotes_not_found": [],
+        "quotes_contradicted": [],
+        "quotes_dropped": 0,
+    }
+    return base | parts
+
+
+def quote(role: str, start: int, end: int, similarity: float = 1.0) -> dict[str, Any]:
+    """A Quote located at *start*..*end* of the text."""
+    return {
+        "role": role,
+        "text": TEXT[start:end],
+        "start": start,
+        "end": end,
+        "similarity": similarity,
+        "exact": similarity == 1.0,
+    }
+
+
+def answer(question: str, a: str, mark: bool = False, protocol: bool = False) -> dict[str, Any]:
+    """A ReaderAnswer, with a mark when asked."""
+    return {
+        "question": question,
+        "answer": a,
+        "mark": {"start": 22, "end": 40, "text": TEXT[22:40]} if mark else None,
+        "used": {"protocol": protocol, "registry": False, "supplement": False},
+    }
+
+
+def domain(name: str, outcome: int | None, answers: list[dict[str, Any]], **more: Any):
+    """A ReaderDomain."""
+    base = {
+        "domain": name,
+        "outcome": outcome,
+        "answers": answers,
+        "derived": "low",
+        "override": None,
+        "note": None,
+    }
+    return base | more
+
+
+def ladder() -> dict[str, Any]:
+    """A Ladder of two steps."""
+    return {
+        "start": "high",
+        "level": "moderate",
+        "weight": 0.75,
+        "error": None,
+        "steps": [
+            {
+                "reason": "risk of bias",
+                "judgement": "some_concerns",
+                "n": None,
+                "threshold": None,
+                "levels": 1,
+            },
+            {"reason": "imprecision", "judgement": None, "n": 1200, "threshold": 400, "levels": 0},
+        ],
+    }
+
+
+def version(number: int, **more: Any) -> dict[str, Any]:
+    """A Version of appraisal A: D1 and D2-D5 for outcome 0, 3.2 answered in D3."""
+    domains = [
+        domain("D1", None, [answer("1.1", "Y", mark=True, protocol=True), answer("1.2", "PN")]),
+        domain("D2", 0, [answer("2.1", "N")]),
+        domain("D3", 0, [answer("3.2", "PY"), answer("3.1", "Y")]),
+        domain("D4", 0, [answer("4.1", "N")]),
+        domain("D5", 0, [answer("5.1", "Y")]),
+    ]
+    base = {
+        "number": number,
+        "kind": "first_record" if number == 0 else "after_reveal",
+        "algorithm_version": ROB2_ALGORITHM_VERSION,
+        "ladder_version": LADDER_VERSION,
+        "created_at": WHEN,
+        "frozen_at": None,
+        "closed_at": None,
+        "domains": domains,
+        "overalls": [],
+    }
+    return base | more
+
+
+def appraisal(n: int, **more: Any) -> dict[str, Any]:
+    """An Appraisal with nothing answered; *more* overrides fields."""
+    base: dict[str, Any] = {
+        "uuid": uid(n),
+        "paper": paper(),
+        "blind": False,
+        "expertise_at_start": None,
+        "started_at": WHEN,
+        "confirmed_at": None,
+        "revealed_at": None,
+        "saved_at": None,
+        "set_aside_at": None,
+        "design": None,
+        "rct_layout": None,
+        "outcomes": [],
+        "paired_runs": [],
+        "compared_run": None,
+        "versions": [],
+    }
+    return base | more
+
+
+def step(kind: str, status: str = "done", **more: Any) -> dict[str, Any]:
+    """A Step; a done one needs a ``result`` in *more*."""
+    base: dict[str, Any] = {
+        "kind": kind,
+        "domain": None,
+        "outcome": None,
+        "status": status,
+        "condensed": False,
+        "failure": None,
+        "result": None,
+    }
+    return base | more
+
+
+def domain_result(judgement: str, answers: list[dict[str, Any]], d5: Any = None) -> dict[str, Any]:
+    """A domain step's result."""
+    return {
+        "judgement": judgement,
+        "ignored": [],
+        "facts_outcome": None,
+        "answers": answers,
+        "d5": d5,
+    }
+
+
+def machine_answer(question: str, a: str, **parts: Any) -> dict[str, Any]:
+    """A MachineAnswerRecord."""
+    return {"question": question, "answer": a, "reasoning": "As the methods say."} | lost(**parts)
+
+
+def outcomes_result() -> dict[str, Any]:
+    """An outcomes step's result: one outcome, named and with its result quoted."""
+    outcome = {
+        "name": "All-cause mortality",
+        "timepoint": "28 days",
+        "measure": "risk ratio",
+        "scale": "ratio",
+        "estimate": 0.7,
+        "ci_low": 0.55,
+        "ci_high": 0.88,
+        "ci_level": 95.0,
+        "n_analysed": 1200,
+        "result_error": None,
+    } | lost(quotes=[quote("named", 22, 40), quote("result", 41, 60, 0.95)])
+    return {"outcomes": [outcome]}
+
+
+def run_versions() -> dict[str, Any]:
+    """The RunVersions of a run under the current rules."""
+    return {
+        "design_prompt": 1,
+        "outcome_prompt": 1,
+        "rob2_prompt": 1,
+        "algorithm": ROB2_ALGORITHM_VERSION,
+        "ladder": LADDER_VERSION,
+        "ladder_settings": {"weight_high": 1.0, "levels": [1, 2]},
+    }
+
+
+def run(n: int, **more: Any) -> dict[str, Any]:
+    """A MachineRun with no steps; *more* overrides fields."""
+    base: dict[str, Any] = {
+        "uuid": uid(n),
+        "paper": paper(),
+        "model": "test:model",
+        "created_at": WHEN,
+        "status": "complete",
+        "kind": "assessed",
+        "too_long": False,
+        "versions": run_versions(),
+        "appraisal": None,
+        "steps": [],
+    }
+    return base | more
+
+
+def file(kind: str, reviewer: dict[str, Any], appraisals: list, runs: list) -> dict[str, Any]:
+    """An AppraisalFile."""
+    return {
+        "format": "bmlib.rob_appraisals",
+        "format_version": 1,
+        "export": {
+            "uuid": uid(0xE0E0E0),
+            "kind": kind,
+            "exported_at": LATER,
+            "producer": {"app": "studyanalyzer", "app_version": "0.1.0", "bmlib_version": "0.14.0"},
+        },
+        "reviewer": reviewer,
+        "appraisals": appraisals,
+        "machine_runs": runs,
+    }
+
+
+def reviewer(name: str | None) -> dict[str, Any]:
+    """A Reviewer, named exactly when *name* is text."""
+    return {
+        "uuid": uid(0xBEE),
+        "name": name,
+        "expertise": "specialist",
+        "consent": {"version": 1, "given_at": WHEN, "name_included": name is not None},
+    }
+
+
+def full_export() -> dict[str, Any]:
+    """Case 1: everything the format holds."""
+    overall = {
+        "outcome": 0,
+        "escalate": False,
+        "derived": "some_concerns",
+        "override": "high",
+        "ladder": ladder(),
+    }
+    v1 = version(1, frozen_at=LATER, closed_at=LATER, overalls=[overall])
+    v1["domains"][1] |= {
+        "derived": "low",
+        "override": "some_concerns",
+        "note": "Concealment unclear.",
+    }
+    a = appraisal(
+        0xA,
+        blind=True,
+        expertise_at_start="specialist",
+        confirmed_at=WHEN,
+        revealed_at=WHEN,
+        saved_at=LATER,
+        design="rct",
+        rct_layout="parallel",
+        outcomes=[
+            {
+                "name": "All-cause mortality",
+                "timepoint": "28 days",
+                "measure": "risk ratio",
+                "scale": "ratio",
+                "estimate": 0.7,
+                "ci_low": 0.55,
+                "ci_high": 0.88,
+                "ci_level": 95.0,
+                "n_analysed": 1200,
+                "from_proposed": 0,
+            }
+        ],
+        paired_runs=[uid(0xC1), UNPAIRED],
+        compared_run=UNPAIRED,
+        versions=[version(0), v1],
+    )
+    b = appraisal(
+        0xB,
+        paper=paper(pmid=None, doi=None, pmc_id=None, ppr="PPR123", title=None),
+        confirmed_at=WHEN,
+        set_aside_at=LATER,
+    )
+    d5 = {
+        "facts": [
+            {"fact": "measure_fixed", "claimed": True, "verdict": "supported"}
+            | lost(quotes=[quote("planned", 0, 20)]),
+        ],
+        "measurements": [
+            {
+                "label": "Mortality at 28 days",
+                "second_look": {"asked": True, "retryable": False, "error": None, "status": None},
+            }
+            | lost(quotes=[quote("second_look", 22, 40)])
+        ],
+        "analysis": {"differs": False} | lost(quotes=[quote("reported", 41, 60)]),
+    }
+    steps = [
+        step(
+            "design",
+            result={"design": "rct", "rct_layout": "parallel", "reasoning": "Randomised."}
+            | lost(quotes=[quote("quote", 22, 60)]),
+        ),
+        step("outcomes", result=outcomes_result()),
+        step(
+            "domain",
+            domain="D1",
+            result=domain_result(
+                "low",
+                [
+                    machine_answer("1.1", "Y", quotes_not_found=["assigned at random"]),
+                    machine_answer(
+                        "1.2",
+                        "PN",
+                        quotes_contradicted=[{"quote": "x", "contradiction": "The text says y."}],
+                        quotes_dropped=1,
+                    ),
+                ],
+            ),
+        ),
+        step(
+            "domain",
+            domain="D2",
+            outcome=0,
+            result=domain_result("low", [machine_answer("2.1", "N")]),
+        ),
+        step(
+            "domain",
+            domain="D3",
+            outcome=0,
+            result=domain_result("low", [machine_answer("3.2", "PY"), machine_answer("3.1", "Y")]),
+        ),
+        step(
+            "domain",
+            domain="D4",
+            outcome=0,
+            result=domain_result("low", [machine_answer("4.1", "N")]),
+        ),
+        step(
+            "domain",
+            domain="D5",
+            outcome=0,
+            condensed=True,
+            result=domain_result("some_concerns", [machine_answer("5.1", "Y")], d5),
+        ),
+        step(
+            "escalation",
+            outcome=0,
+            result={
+                "escalation": "asked",
+                "escalate": True,
+                "reasoning": "Concerns in two domains.",
+                "overall": "some_concerns",
+                "ladder": ladder(),
+            },
+        ),
+    ]
+    r1 = run(0xC1, appraisal=uid(0xA), steps=steps)
+    failure = {"message": "rate limited", "retryable": True, "status": 429}
+    r2 = run(
+        0xC2,
+        paper=paper(pmid=None, doi=None, pmc_id=None, ppr="PPR123", title=None),
+        status="incomplete",
+        kind=None,
+        steps=[
+            step("design", result=copy.deepcopy(steps[0]["result"])),
+            step("outcomes", result=outcomes_result()),
+            step("domain", "failed", domain="D3", outcome=0, failure=failure),
+            step("domain", "pending", domain="D4", outcome=0),
+        ],
+    )
+    return file("full", reviewer("Dr Test"), [a, b], [r1, r2])
+
+
+def incremental_nameless() -> dict[str, Any]:
+    """Case 2: no name, and a pairing with a run that is not in the file."""
+    a = appraisal(0xA2, paired_runs=[UNPAIRED])
+    return file("incremental", reviewer(None), [a], [])
+
+
+def earlier_rules() -> dict[str, Any]:
+    """Case 3: a version and a run under other rules, read whole, never checked."""
+    v = version(0, algorithm_version=EARLIER_RULES)
+    v["domains"] = [domain("D1", None, [answer("9.9", "Y")])]
+    a = appraisal(0xA3, versions=[v])
+    r = run(0xC3)
+    r["versions"]["algorithm"] = EARLIER_RULES
+    r["steps"] = [
+        step("design", result={"design": "rct", "rct_layout": None, "reasoning": ""} | lost())
+    ]
+    return file("full", reviewer(None), [a], [r])
+
+
+def case_list() -> list[dict[str, Any]]:
+    """The three cases and the uuids each leaves unchecked."""
+    return [
+        {"name": "full export", "file": full_export(), "rules_not_checked": []},
+        {"name": "incremental, nameless", "file": incremental_nameless(), "rules_not_checked": []},
+        {
+            "name": "earlier rules",
+            "file": earlier_rules(),
+            "rules_not_checked": [uid(0xA3), uid(0xC3)],
+        },
+    ]
+
+
+def apply_change(wire: dict[str, Any], change: dict[str, Any]) -> None:
+    """Apply one refusal's change to *wire* in place.
+
+    ``path`` leads to the value changed; ``"set"`` replaces it and ``"remove"``
+    deletes the member there (only ever a member of an object).
+    """
+    *parents, last = change["path"]
+    target: Any = wire
+    for key in parents:
+        target = target[key]
+    if "set" in change:
+        target[last] = change["set"]
+    else:
+        del target[last]
+
+
+def where(path: list[Any]) -> str:
+    """The message path of *path*: members by name, items by index; ``file`` at the top."""
+    out = ""
+    for key in path:
+        out += f"[{key}]" if isinstance(key, int) else (f".{key}" if out else key)
+    return out or "file"
+
+
+A = ["appraisals", 0]
+V0 = [*A, "versions", 0]
+V1 = [*A, "versions", 1]
+R1 = ["machine_runs", 0]
+R2 = ["machine_runs", 1]
+D3_32 = [*V1, "domains", 2, "answers", 0]  # appraisal A's answer to 3.2
+DATE = "is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+NOT_QUESTION = "is not a question id"
+
+
+def refusal(
+    name: str,
+    path: list[Any],
+    reason: str,
+    *,
+    at: list[Any] | None = None,
+    **change: Any,
+) -> tuple[str, dict[str, Any], str]:
+    """A refusal: set (``value=``) or remove at *path*; the fault is at *at* or *path*."""
+    spec: dict[str, Any] = {"path": path}
+    if "value" in change:
+        spec["set"] = change["value"]
+    else:
+        spec["remove"] = True
+    return name, spec, f"{where(path if at is None else at)}: {reason}"
+
+
+def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]]:
+    """Every refusal, each a single change to *base* (case 1's file)."""
+    uuid_a = base["appraisals"][0]["uuid"]
+    export_two_unknown = base["export"] | {"zz": 1, "aa": 2}
+    v1 = base["appraisals"][0]["versions"][1]
+    v0 = base["appraisals"][0]["versions"][0]
+    steps = base["machine_runs"][0]["steps"]
+    d2_item = copy.deepcopy(v0["domains"][1])
+    q_repeat = copy.deepcopy(v0["domains"][0]["answers"][0])
+    overall_two = [copy.deepcopy(v1["overalls"][0]), copy.deepcopy(v1["overalls"][0])]
+    d4_result = copy.deepcopy(steps[5]["result"])
+    d5_facts = copy.deepcopy(steps[6]["result"]["d5"])
+    enum_a = "is not one of Y, PY, PN, N, NI"
+    enum_j = "is not one of low, some_concerns, high"
+    return [
+        # the file as a whole, and unknown fields
+        refusal("file member missing", ["reviewer"], "is missing", remove=True),
+        refusal(
+            "unknown field at the top", ["extra"], "has an unknown field extra", at=[], value=1
+        ),
+        refusal(
+            "unknown field in export",
+            ["export", "zz"],
+            "has an unknown field zz",
+            at=["export"],
+            value=1,
+        ),
+        refusal(
+            "two unknown fields", ["export"], "has an unknown field aa", value=export_two_unknown
+        ),
+        refusal(
+            "unknown field in a paper",
+            [*A, "paper", "x"],
+            "has an unknown field x",
+            at=[*A, "paper"],
+            value=1,
+        ),
+        refusal(
+            "unknown field in an outcome result",
+            [*R1, "steps", 1, "result", "outcomes", 0, "x"],
+            "has an unknown field x",
+            at=[*R1, "steps", 1, "result", "outcomes", 0],
+            value=1,
+        ),
+        refusal("format wrong", ["format"], "is not bmlib.rob_appraisals", value="other"),
+        refusal(
+            "format_version 2",
+            ["format_version"],
+            "2 is newer than this reader's 1; update bmlib",
+            value=2,
+        ),
+        refusal("format_version 0", ["format_version"], "is not a known version", value=0),
+        refusal(
+            "format_version not a whole number",
+            ["format_version"],
+            "is not a whole number",
+            value="1",
+        ),
+        # wrong JSON types
+        refusal("text is not text", ["export", "producer", "app"], "is not text", value=1),
+        refusal(
+            "number is not a whole number",
+            [*A, "outcomes", 0, "from_proposed"],
+            "is not a whole number",
+            value="0",
+        ),
+        refusal(
+            "n_analysed 1.0", [*A, "outcomes", 0, "n_analysed"], "is not a whole number", value=1.0
+        ),
+        refusal(
+            "outcome index is true",
+            [*V0, "domains", 1, "outcome"],
+            "is not a whole number",
+            value=True,
+        ),
+        refusal(
+            "estimate is not a number",
+            [*A, "outcomes", 0, "estimate"],
+            "is not a number",
+            value="0.7",
+        ),
+        refusal("blind is not true or false", [*A, "blind"], "is not true or false", value="yes"),
+        refusal("outcomes is not a list", [*A, "outcomes"], "is not a list", value={}),
+        refusal("producer is not an object", ["export", "producer"], "is not an object", value=[]),
+        refusal(
+            "ladder_settings is not an object",
+            [*R1, "versions", "ladder_settings"],
+            "is not an object",
+            value=1,
+        ),
+        refusal("empty text", ["export", "producer", "app"], "is empty", value=""),
+        refusal("n_analysed negative", [*A, "outcomes", 0, "n_analysed"], "is negative", value=-1),
+        refusal(
+            "n_analysed huge", [*A, "outcomes", 0, "n_analysed"], "is out of range", value=HUGE
+        ),
+        refusal(
+            "mark start negative",
+            [*V0, "domains", 0, "answers", 0, "mark", "start"],
+            "is negative",
+            value=-1,
+        ),
+        refusal(
+            "quotes_dropped not a whole number",
+            [*R1, "steps", 0, "result", "quotes_dropped"],
+            "is not a whole number",
+            value="1",
+        ),
+        # enums
+        refusal(
+            "export kind", ["export", "kind"], "is not one of incremental, full", value="partial"
+        ),
+        refusal(
+            "expertise",
+            ["reviewer", "expertise"],
+            "is not one of student, trainee, specialist, methodologist",
+            value="novice",
+        ),
+        refusal(
+            "scale", [*A, "outcomes", 0, "scale"], "is not one of ratio, difference", value="odds"
+        ),
+        refusal(
+            "domain name",
+            [*V0, "domains", 0, "domain"],
+            "is not one of D1, D2, D3, D4, D5",
+            value="D6",
+        ),
+        refusal("answer", D3_32 + ["answer"], enum_a, value="Maybe"),
+        refusal("override", [*V1, "domains", 1, "override"], enum_j, value="bad"),
+        refusal(
+            "ladder level",
+            [*V1, "overalls", 0, "ladder", "level"],
+            "is not one of high, moderate, low, very_low",
+            value="mid",
+        ),
+        refusal(
+            "run status", [*R1, "status"], "is not one of incomplete, complete", value="waiting"
+        ),
+        refusal(
+            "run kind",
+            [*R1, "kind"],
+            "is not one of not_covered, no_primary_outcome, assessed",
+            value="other",
+        ),
+        refusal(
+            "step kind",
+            [*R1, "steps", 0, "kind"],
+            "is not one of design, outcomes, domain, escalation",
+            value="plan",
+        ),
+        refusal(
+            "step status",
+            [*R1, "steps", 0, "status"],
+            "is not one of pending, done, failed",
+            value="waiting",
+        ),
+        refusal(
+            "quote role",
+            [*R1, "steps", 0, "result", "quotes", 0, "role"],
+            "is not one of quote, named, result, second_look, planned, reported",
+            value="other",
+        ),
+        refusal(
+            "escalation state",
+            [*R1, "steps", 7, "result", "escalation"],
+            "is not one of not_needed, asked, failed",
+            value="maybe",
+        ),
+        # missing members
+        refusal("producer app missing", ["export", "producer", "app"], "is missing", remove=True),
+        refusal("sha256 missing", [*A, "paper", "text", "sha256"], "is missing", remove=True),
+        refusal(
+            "used protocol missing",
+            [*V0, "domains", 0, "answers", 0, "used", "protocol"],
+            "is missing",
+            remove=True,
+        ),
+        refusal(
+            "design result design missing",
+            [*R1, "steps", 0, "result", "design"],
+            "is missing",
+            remove=True,
+        ),
+        # identifiers
+        refusal("uuid not a uuid", ["export", "uuid"], "is not a UUID", value="nope"),
+        refusal(
+            "uuid upper case",
+            ["export", "uuid"],
+            "is not a UUID",
+            value=base["export"]["uuid"].upper(),
+        ),
+        refusal("paired run not a uuid", [*A, "paired_runs", 0], "is not a UUID", value="x"),
+        refusal("time without Z", ["export", "exported_at"], DATE, value="2026-12-02T10:30:00"),
+        refusal(
+            "time 2026-02-30T00:00:00Z",
+            ["export", "exported_at"],
+            DATE,
+            value="2026-02-30T00:00:00Z",
+        ),
+        refusal("consent time", ["reviewer", "consent", "given_at"], DATE, value="yesterday"),
+        refusal(
+            "sha256 upper case",
+            [*A, "paper", "text", "sha256"],
+            "is not a lower-case SHA-256",
+            value=SHA.upper(),
+        ),
+        refusal("pmid leading zero", [*A, "paper", "pmid"], "is not a PMID", value="0123"),
+        refusal("ppr malformed", [*A, "paper", "ppr"], "is not a preprint accession", value="ppr1"),
+        refusal(
+            "doi upper case",
+            [*A, "paper", "doi"],
+            "is not a lower-case DOI",
+            value="10.1000/XYZ123",
+        ),
+        refusal("pmc_id malformed", [*A, "paper", "pmc_id"], "is not a PMC ID", value="PMC"),
+        refusal(
+            "question id malformed",
+            [*V0, "domains", 0, "answers", 0, "question"],
+            NOT_QUESTION,
+            value="1",
+        ),
+        refusal(
+            "ignored question id malformed",
+            [*R1, "steps", 2, "result", "ignored"],
+            NOT_QUESTION,
+            at=[*R1, "steps", 2, "result", "ignored", 0],
+            value=["x"],
+        ),
+        # repeats
+        refusal(
+            "repeated appraisal uuid",
+            ["appraisals", 1, "uuid"],
+            f"repeats {where([*A, 'uuid'])}",
+            value=uuid_a,
+        ),
+        refusal(
+            "repeated run uuid",
+            [*R2, "uuid"],
+            f"repeats {where([*R1, 'uuid'])}",
+            value=base["machine_runs"][0]["uuid"],
+        ),
+        refusal(
+            "repeated paired run",
+            [*A, "paired_runs"],
+            f"repeats {where([*A, 'paired_runs', 0])}",
+            at=[*A, "paired_runs", 2],
+            value=[*base["appraisals"][0]["paired_runs"], base["appraisals"][0]["paired_runs"][0]],
+        ),
+        refusal(
+            "repeated domain and outcome",
+            [*V0, "domains", 4],
+            f"repeats {where([*V0, 'domains', 1])}",
+            value=d2_item,
+        ),
+        refusal(
+            "repeated question in a domain",
+            [
+                *V0,
+                "domains",
+                0,
+                "answers",
+                1,
+            ],
+            f"repeats {where([*V0, 'domains', 0, 'answers', 0, 'question'])}",
+            at=[*V0, "domains", 0, "answers", 1, "question"],
+            value=q_repeat,
+        ),
+        refusal(
+            "repeated overall outcome",
+            [*V1, "overalls"],
+            f"repeats {where([*V1, 'overalls', 0, 'outcome'])}",
+            at=[*V1, "overalls", 1, "outcome"],
+            value=overall_two,
+        ),
+        # cross-field rules
+        refusal(
+            "name without text",
+            ["reviewer", "name"],
+            "must be text exactly when consent.name_included is true",
+            value=None,
+        ),
+        refusal(
+            "name without consent",
+            ["reviewer", "consent", "name_included"],
+            "must be text exactly when consent.name_included is true",
+            at=["reviewer", "name"],
+            value=False,
+        ),
+        refusal(
+            "compared run not paired",
+            [*A, "compared_run"],
+            "is not one of paired_runs",
+            value=uid(0xDD),
+        ),
+        refusal("version 1 numbered 2", [*V1, "number"], "is not 1", value=2),
+        refusal(
+            "version 0 not first_record",
+            [*V0, "kind"],
+            "must be first_record",
+            value="after_reveal",
+        ),
+        refusal(
+            "version 1 not after_reveal",
+            [*V1, "kind"],
+            "must be after_reveal",
+            value="first_record",
+        ),
+        refusal(
+            "D1 with an outcome", [*V0, "domains", 0, "outcome"], "must be null for D1", value=0
+        ),
+        refusal(
+            "D2 without an outcome",
+            [*V0, "domains", 1, "outcome"],
+            "must be an outcome index",
+            value=None,
+        ),
+        refusal(
+            "D3 outcome past outcomes",
+            [*V0, "domains", 2, "outcome"],
+            "is not an index into outcomes",
+            value=1,
+        ),
+        refusal(
+            "step design with a domain",
+            [*R1, "steps", 0, "domain"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 0],
+            value="D1",
+        ),
+        refusal(
+            "step D1 with an outcome",
+            [*R1, "steps", 2, "outcome"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 2],
+            value=0,
+        ),
+        refusal(
+            "step D2 without an outcome",
+            [*R1, "steps", 3, "outcome"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 3],
+            value=None,
+        ),
+        refusal(
+            "step escalation with a domain",
+            [*R1, "steps", 7, "domain"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 7],
+            value="D1",
+        ),
+        refusal(
+            "result on a pending step",
+            [*R2, "steps", 3, "result"],
+            "must be present exactly when status is done",
+            value=d4_result,
+        ),
+        refusal(
+            "done step without a result",
+            [*R1, "steps", 0, "result"],
+            "must be present exactly when status is done",
+            value=None,
+        ),
+        refusal(
+            "failed step without failure",
+            [*R2, "steps", 2, "failure"],
+            "is missing on a failed step",
+            value=None,
+        ),
+        refusal("d5 on D3", [*R1, "steps", 4, "result", "d5"], "is only for D5", value=d5_facts),
+        refusal(
+            "mark end before start",
+            [*V0, "domains", 0, "answers", 0, "mark", "end"],
+            "is not after start",
+            value=5,
+        ),
+        refusal(
+            "mark end at start",
+            [*V0, "domains", 0, "answers", 0, "mark", "end"],
+            "is not after start",
+            value=22,
+        ),
+        refusal(
+            "quote end at start",
+            [*R1, "steps", 0, "result", "quotes", 0, "end"],
+            "is not after start",
+            value=22,
+        ),
+        refusal(
+            "similarity 1.5",
+            [*R1, "steps", 0, "result", "quotes", 0, "similarity"],
+            "is not between 0 and 1",
+            value=1.5,
+        ),
+        refusal(
+            "similarity negative",
+            [*R1, "steps", 1, "result", "outcomes", 0, "quotes", 1, "similarity"],
+            "is not between 0 and 1",
+            value=-0.5,
+        ),
+        # the rules (current algorithm version only)
+        refusal(
+            "NI to 3.2 under current rules",
+            D3_32 + ["answer"],
+            "is not allowed for 3.2",
+            value="NI",
+        ),
+        refusal(
+            "question 1.9 in D1 under current rules",
+            [*V0, "domains", 0, "answers", 1, "question"],
+            "is not a question of D1",
+            value="1.9",
+        ),
+        refusal(
+            "run question of another domain",
+            [*R1, "steps", 2, "result", "answers", 0, "question"],
+            "is not a question of D1",
+            value="2.1",
+        ),
+        refusal(
+            "run NI to 3.2",
+            [*R1, "steps", 4, "result", "answers", 0, "answer"],
+            "is not allowed for 3.2",
+            value="NI",
+        ),
+    ]
+
+
+RAW_REFUSALS: list[tuple[str, str, str]] = [
+    ("not JSON", "this is not json", "file: is not JSON"),
+    ("NaN literal", '{"format": NaN}', "file: is not JSON"),
+    ("a list at the top", "[]", "file: is not an object"),
+]
+
+
+def build_contract() -> dict[str, Any]:
+    """Build the whole contract, checking each refusal changes its file."""
+    cases = case_list()
+    base = cases[0]["file"]
+    refusals = []
+    for name, change, error in build_refusals(base):
+        wire = copy.deepcopy(base)
+        apply_change(wire, change)
+        if wire == base:
+            raise AssertionError(f"{name} changed nothing")
+        refusals.append({"name": name, "change": change, "error": error})
+    names = [r["name"] for r in refusals]
+    if len(set(names)) != len(names):
+        raise AssertionError("two refusals share a name")
+    raw = [{"name": n, "text": t, "error": e} for n, t, e in RAW_REFUSALS]
+    return {"cases": cases, "refusals": refusals, "raw_refusals": raw}
+
+
+def main() -> None:
+    """Write the contract to the path given, or to the committed fixture."""
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUTPUT
+    text = json.dumps(build_contract(), ensure_ascii=False, indent=1) + "\n"
+    output.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

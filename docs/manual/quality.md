@@ -1626,6 +1626,8 @@ The condenser is a seam. `QueryCondenser` is a protocol with one method, `conden
 
 `bmlib::quality::evidence_weight::assess_unattended` is the same flow, its prompts byte-identical. `assess_unattended` takes one `AgentOptions` (whose `Default` is the agents' own) for every step, where the agents themselves take builders, and `num_ctx` belongs to the chat. Where Python raises `ValueError`, Rust returns an error variant; the wire forms are the same key for key, and `EvidenceWeight::from_json` refuses what `evidence_weight_from_dict` refuses. See the [Rust manual](../../rust/bmlib/docs/manual/quality.md#evidence-weight). Contracts hold the two languages together: `tests/fixtures/rob2_algorithm.json`, `evidence_ladder.json`, `design_replies.json`, `outcome_replies.json`, `rob2_replies.json`, `rob2_run.json`, `rob2_d5_checks.json`, `rob2_d5_facts.json` and `evidence_weight.json`.
 
+A reviewer's appraisals and the machine runs paired with them travel as one file, read and written by `bmlib.quality.appraisal_file` in both languages: see [the appraisal file](appraisal_file.md).
+
 ## Cochrane Formatters
 
 `bmlib.quality.cochrane_formatter` renders `cochrane_models` objects as Cochrane Handbook tables. Module-level functions only, no classes. **None are re-exported from `bmlib.quality`** — import from the submodule.

@@ -57,6 +57,8 @@ has its own row, but is part of `fulltext`):
 | [`bmlib.fulltext.meca`](meca.md) | medRxiv / bioRxiv MECA bulk archives over requester-pays S3: SigV4 signing, listing, verified downloads *(0.14.0)* (Rust `bmlib::fulltext::meca`, feature `meca`) | [meca.md](meca.md) |
 | [`bmlib.library`](library.md) | A shared folder of research papers several apps read and write: write-once source files, one record per installation, scan, find, read, save *(0.14.0)* (pure stdlib; Rust `bmlib::library`) | [library.md](library.md) |
 
+The appraisal file (a reviewer's RoB 2 appraisals and machine runs as one JSON file) has its own page: [appraisal_file.md](appraisal_file.md).
+
 ## Architecture Principles
 
 - **Pure functions in reusable modules.** Database operations take a DB-API connection as the first argument. State lives in the caller, not the library.
