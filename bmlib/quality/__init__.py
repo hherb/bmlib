@@ -25,6 +25,13 @@ Tiered pipeline (cheapest first, escalating on demand):
   study-characteristics table (capable model; opt-in, off by default)
 """
 
+from bmlib.quality.appraisal_file import (
+    AppraisalFile,
+    AppraisalFileError,
+    AppraisalFileRead,
+    read_appraisal_file,
+    write_appraisal_file,
+)
 from bmlib.quality.cochrane_assessor import CochraneAssessor
 from bmlib.quality.cochrane_models import (
     CochraneInterventions,
@@ -338,4 +345,10 @@ __all__ = [
     "assess_outcome",
     "assess_unattended",
     "evidence_weight_from_dict",
+    # The appraisal file
+    "AppraisalFile",
+    "AppraisalFileError",
+    "AppraisalFileRead",
+    "read_appraisal_file",
+    "write_appraisal_file",
 ]
