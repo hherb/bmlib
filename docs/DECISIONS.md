@@ -6055,20 +6055,46 @@ and read 0 moves again.
   duplicate loses nothing. **A re-fetch may not return to the row kept
   apart**: the record's DOI and PMID now find two rows, so the rule above
   merges it into the DOI row and logs #803's WARNING. Where the found row
-  held the DOI, that is the found row: it takes the record's empty fields,
-  its record ID (moved back with #794's WARNING), its full-text URLs, and
-  its grants and affiliations in place of the row's own from the same source.
-  The first fetch's data stays on the row kept apart. Where the found row
-  held the PMID, the DOI row is the one kept apart, so a re-fetch returns to
-  it. That reads like inconsistency; making the first fetch match would mean
-  merging it into the DOI row, which is the loss this fixes. **The child-row
-  replacement on another paper's row is #803's rule and not deliberate**: it
-  is #824, open, and #806 makes every re-fetch of such a record reach it.
-  Pinned on both backends by
-  `TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart` in
+  held the DOI, that is the found row: it takes the record's empty fields
+  and its record ID (moved back with #794's WARNING), but not its grants,
+  affiliations or full-text URLs (next item). Where the found row held the
+  PMID, the DOI row is the one kept apart, so a re-fetch returns to it. That
+  reads like inconsistency; making the first fetch match would mean merging
+  it into the DOI row, which is the loss this fixes. Pinned on both backends
+  by `TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart` in
   `tests/test_backends.py`, and in Rust's `publication_storage.rs` by
-  `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and its six
-  siblings.
+  `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and the other
+  tests of its group but #824's three.
+- **The record's grants, affiliations and full-text URLs go to the row that
+  agrees with it, not to the DOI row (#824, the maintainer's choice).** When
+  #803's rule fires, they go to the one row holding no DOI or PMID that
+  differs from the record's (at most one can), and to neither when both
+  contradict it; the WARNING ends with which. The DOI row took them before,
+  and its same-source grants and affiliations were replaced by another
+  paper's, on every re-fetch once #806 kept a record apart by its DOI. **Not
+  "always the PMID row"**, the issue's wording of this option: in #806's
+  PMID case the PMID row is the old row, another paper, and the first fetch
+  put the record's child rows on the DOI row. The agreeing row is the one
+  the first fetch made in both cases. **Not "write none" for every such
+  merge**: that would drop them for a record #806 kept apart. When both rows
+  contradict the record, which paper it describes is unknown, so writing
+  them anywhere could replace a paper's own; a sourceless grant or
+  affiliation is still refused there. **The scalar merge and the record ID
+  are unchanged**: the DOI row still takes the record's empty fields and its
+  record ID. **A row only the record ID finds is kept apart, not folded into
+  the DOI row** (found in #824's review): it is the record's own earlier
+  keyless copy (#794), and folding it into a DOI row that may be another
+  paper sent its full-text URLs and grants there while this fetch's went to
+  the agreeing row. Not folded into the agreeing row either: consolidation
+  would carry the record ID there, and the next re-fetch would move it back
+  to the DOI row. A duplicate row loses nothing; the ID moves to the DOI row
+  with #794's WARNING. Pinned on both backends by
+  `test_a_re_fetch_s_child_rows_go_to_the_row_its_first_fetch_made`,
+  `test_when_both_rows_contradict_it_neither_takes_its_child_rows`,
+  `test_a_child_row_naming_no_source_is_refused_though_none_is_stored` and
+  `test_a_row_only_the_record_id_finds_is_not_folded_into_the_doi_row` in
+  `tests/test_backends.py`, and in Rust's `publication_storage.rs` by the
+  same names without `test_` (`a_re_fetchs_…` for the first).
 
 ## fulltext — a JATS contributor's affiliations (#145)
 

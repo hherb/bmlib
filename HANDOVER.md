@@ -20,35 +20,45 @@ and 4c (export) consume it. Rust's contract suite:
 `cargo test --test appraisal_file_contract`. `serde_json`'s
 `float_roundtrip` is now on for the library's main dependency.
 
-## Before that: #806 (branch `fix/one-row-wrong-link-806`)
+## Before that: #824 (branch `fix/two-paper-child-rows-824`, PR #825, merged)
 
-The maintainer's choice: keep the record apart. When a record's DOI (or PMID)
-finds one row only, and that row holds a different PMID (or DOI),
-`store_publication` (both languages) now stores the record as its own row
-without the identifier that row holds (a PMCID is left off with its PMID) and
-logs a WARNING naming the row; before, it merged in and `COALESCE` dropped the
-record's other identifier silently. A keyless row the record ID finds still
-takes the record; a record ID on the contradicted row moves with #794's
-WARNING. **A re-fetch then finds two rows**, so #803's rule merges it into the
-DOI row: for a row found by DOI that is the old row, not the one kept apart
-(`docs/DECISIONS.md`, #803's section, says why). Seven tests per language,
-both backends in Python; each language's mutation (the guard disabled) fails
-six of the seven (the seventh pins the unchanged merge).
+The maintainer chose #824's option 2 ("send them to the PMID row"), then,
+shown that it breaks #806's PMID case (there the PMID row is the old row,
+another paper), its refinement: when #803's rule fires, `store_publication`
+(both languages) writes the record's full-text URLs, grants and affiliations
+to **the row holding no DOI or PMID that differs from the record's** (at most
+one can), and to neither when both contradict it; a sourceless grant or
+affiliation is still refused there. #803's WARNING ends with where they went.
+Each re-fetch of a record #806 kept apart now returns them to the row its
+first fetch made. The scalar merge and the record ID are unchanged (the DOI
+row still takes both). Three new tests per language (both backends in
+Python); each language's two mutations (the rule off, the refusal off) are
+caught. `docs/DECISIONS.md` (#806's section) says why not "always PMID" and
+not "always none".
 
-**PR #823's review** (/finalcheck) found that a re-fetch landing on the old
-DOI row replaces that row's same-source grants and affiliations with the
-record's and adds its full-text URLs. That is #803's two-row merge, not new,
-but #806 sends every re-fetch of a record kept apart by DOI down it. **Filed
-as #824 (open, remedy for the maintainer to choose)**; DECISIONS, the
-CHANGELOG and the manual now say so. The tests now pin each re-fetch's
-destination by #803's whole WARNING line, the record ID's move back, the
-keyless case's WARNING, and a PMCID that the PMID row lacks being left off.
+**PR #825's review** (/finalcheck) found a row only the record ID finds (the
+record's own earlier keyless copy, #794) still folded into the DOI row when
+#803's rule fired, so its URLs and grants went to the other paper while this
+fetch's went to the agreeing row, and the WARNING said otherwise. Fixed in
+both languages: such a row is kept apart and the ID moves to the DOI row with
+#794's WARNING (not folded into the agreeing row, which would bounce the ID;
+`docs/DECISIONS.md` says why). One new test per language; the re-fetch test
+now carries new children (storing them nowhere had survived), and the
+sourceless-refusal test checks the rollback by a journal the merge would
+write.
 
+- **Left as decided, worth a look**: the record ID still follows the record
+  to the DOI row (#803's DECISIONS item), so in #806's DOI case it moves to
+  the other paper's row on the first re-fetch, apart from the record's child
+  rows. Not filed; the maintainer's call whether it should follow them.
 - **Next:** StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
   Evidence weight tab); bmlib work is the maintainer's pick from *Next up*.
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
+- **A record kept apart from one row whose other identifier contradicts it**
+  (#806, PR #823): stored without the identifier that row holds, with a
+  WARNING; a re-fetch follows #803's two-row rule.
 - **Rust's multicenter test bounds work, not wall time** (#819, PR #822):
   each `rct` pattern under `fancy-regex`'s 1,000,000-step budget. Test-only.
 - **`allowed_answers(question)`** (PR #821): RoB 2's answers per question
@@ -76,7 +86,7 @@ keyless case's WARNING, and a PMCID that the PMID row lacks being left off.
 - **A DOI and a PMID naming two papers never merge them** (#803, PR #804):
   both rows are kept, the record merges into the DOI row without its PMID or
   PMCID, and a WARNING names both. Papers already merged away stay merged.
-  The one-row case is #806 (this session).
+  The one-row case is #806.
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802): the
   `publication_record_ids` table, `FetchedRecord.source_record_id`,
   `store_publication(..., record_id=)` (Rust
@@ -265,11 +275,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/one-row-wrong-link-806`** (2026-12-04, after the review
-  fixes and merging `main`, PostgreSQL 18 required): Python 11,416 passed +
-  24 skipped; ruff 0.15.20, ruff format and mypy clean; the Rust oracle 46 of
-  46 clean; Rust `cargo test -p bmlib` 1,970 passed, clippy (default and
-  `--no-default-features`) and `cargo fmt --check` clean.
+- **Tests on `fix/two-paper-child-rows-824`** (2026-12-05, after the review
+  fixes, PostgreSQL 18 required): Python 11,426 passed + 24 skipped; ruff 0.15.20, ruff format
+  and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
+  1,974 passed, clippy (default and `--no-default-features`) and
+  `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -300,9 +310,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open once this PR merges** (2026-12-03; #806 closes with it, #819
-was closed on 2026-12-03): **#824** (PR #823's review: #803's merge
-replaces the DOI row's child rows, above),
+**123 open once this PR merges** (2026-12-04; #824 closes with it):
 Europe PMC's **#792** and **#793** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`

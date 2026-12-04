@@ -2348,13 +2348,27 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
     _WARNING = "name two papers; the record merges into publication"
 
     @staticmethod
-    def _warning(conn, doi_row: tuple, pmid_row: tuple, record: str) -> str:
-        """The #803 line for rows given as (doi, pmid), the record as text."""
-        ids = [get_publication_by_doi(conn, row[0]).id for row in (doi_row, pmid_row)]
+    def _warning(
+        conn, doi_row: tuple, pmid_row: tuple, record: str, children_to: tuple | None
+    ) -> str:
+        """The #803 line for rows given as (doi, pmid), the record as text, and
+        the row taking its child rows given as (doi, pmid), or None for neither."""
+
+        def row_id(row: tuple) -> int:
+            found = get_publication_by_doi(conn, row[0]) if row[0] else None
+            return (found or get_publication_by_pmid(conn, row[1])).id
+
+        ids = [row_id(row) for row in (doi_row, pmid_row)]
+        children = (
+            f"its grants, affiliations and full-text URLs go to publication {row_id(children_to)}"
+            if children_to
+            else "both contradict it, so neither takes its grants, affiliations or full-text URLs"
+        )
         return (
             f"{record} name two papers; the record merges into publication {ids[0]}"
             f" (doi {doi_row[0]}, pmid {doi_row[1]}) without its PMID or PMCID, and"
-            f" publication {ids[1]} (doi {pmid_row[0]}, pmid {pmid_row[1]}) is kept apart"
+            f" publication {ids[1]} (doi {pmid_row[0]}, pmid {pmid_row[1]}) is kept apart;"
+            f" {children}"
         )
 
     @pytest.fixture(autouse=True)
@@ -2392,13 +2406,19 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
             f"SELECT publication_id FROM fulltext_sources WHERE url = {ph}",
             ("http://x/1",),
         )
-        assert owner == get_publication_by_doi(backend_conn, "10.1/x").id
+        # Both rows contradict the record, so neither takes its full-text URL
+        # (#824).
+        assert owner is None
         # The PMCID came with the wrong link, so it is not given to Paper A.
         assert get_publication_by_doi(backend_conn, "10.1/x").pmcid is None
         assert bad.pmid == "9"  # the caller's record keeps its own PMID
         assert [r.getMessage() for r in caplog.records] == [
             self._warning(
-                backend_conn, ("10.1/x", "5"), ("10.1/y", "9"), "DOI 10.1/x and PMID 9 from pubmed"
+                backend_conn,
+                ("10.1/x", "5"),
+                ("10.1/y", "9"),
+                "DOI 10.1/x and PMID 9 from pubmed",
+                None,
             )
         ]
 
@@ -2421,6 +2441,7 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
                 ("10.1/x", None),
                 ("10.1/y", "9"),
                 "DOI 10.1/x and PMID 9 from pubmed",
+                ("10.1/x", None),
             )
         ]
 
@@ -2467,7 +2488,11 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
         # The move names the identifiers the DOI row holds, not the record's.
         assert [r.getMessage() for r in caplog.records] == [
             self._warning(
-                backend_conn, ("10.1/x", "5"), ("10.1/y", "9"), "DOI 10.1/x and PMID 9 from pubmed"
+                backend_conn,
+                ("10.1/x", "5"),
+                ("10.1/y", "9"),
+                "DOI 10.1/x and PMID 9 from pubmed",
+                None,
             ),
             f"Record ID openalex:W1 moves from publication {b_id} (doi 10.1/y, pmid 9)"
             f" to {a_id} (doi 10.1/x, pmid 5); the two are kept apart",
@@ -2479,6 +2504,73 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
             ("W1",),
         )
         assert owner == get_publication_by_doi(backend_conn, "10.1/x").id
+
+    def test_a_row_only_the_record_id_finds_is_not_folded_into_the_doi_row(
+        self, backend_conn, caplog
+    ):
+        # The keyless row is the record's own earlier copy (#794). Folded into
+        # the DOI row, its URL and grants went to another paper, while this
+        # fetch's went to the PMID row (#824 review).
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/x", pmid="5"))
+        store_publication(backend_conn, _pub(title="Paper B", pmid="9"))
+        store_publication(
+            backend_conn,
+            _pub(title="Keyless"),
+            [FullTextSource(publication_id=0, source="oa", url="http://x/early", format="pdf")],
+            grants=[Grant(source="openalex", agency="NIH-early")],
+            record_id=("openalex", "W1"),
+        )
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            store_publication(
+                backend_conn,
+                _pub(doi="10.1/x", pmid="9"),
+                [FullTextSource(publication_id=0, source="oa", url="http://x/now", format="pdf")],
+                grants=[Grant(source="openalex", agency="NIH-now")],
+                record_id=("openalex", "W1"),
+            )
+
+        ph = placeholder(backend_conn)
+        by_title = {
+            r["title"]: (
+                [g.agency for g in get_grants(backend_conn, r["id"])],
+                [
+                    u["url"]
+                    for u in fetch_all(
+                        backend_conn,
+                        f"SELECT url FROM fulltext_sources WHERE publication_id = {ph}",
+                        (r["id"],),
+                    )
+                ],
+            )
+            for r in fetch_all(backend_conn, "SELECT id, title FROM publications")
+        }
+        assert by_title == {
+            "Paper A": ([], []),
+            "Paper B": (["NIH-now"], ["http://x/now"]),
+            "Keyless": (["NIH-early"], ["http://x/early"]),
+        }
+        a_id = get_publication_by_doi(backend_conn, "10.1/x").id
+        keyless_id = fetch_scalar(
+            backend_conn, f"SELECT id FROM publications WHERE title = {ph}", ("Keyless",)
+        )
+        assert [r.getMessage() for r in caplog.records] == [
+            self._warning(
+                backend_conn,
+                ("10.1/x", "5"),
+                (None, "9"),
+                "DOI 10.1/x and PMID 9 from pubmed",
+                (None, "9"),
+            ),
+            f"Record ID openalex:W1 moves from publication {keyless_id} (doi None, pmid None)"
+            f" to {a_id} (doi 10.1/x, pmid 5); the two are kept apart",
+        ]
+        owner = fetch_scalar(
+            backend_conn,
+            f"SELECT publication_id FROM publication_record_ids WHERE record_id = {ph}",
+            ("W1",),
+        )
+        assert owner == a_id
 
     def test_a_re_fetch_of_the_bad_link_changes_nothing_more(self, backend_conn):
         store_publication(backend_conn, _pub(title="Paper A", doi="10.1/x", pmid="5"))
@@ -2495,7 +2587,8 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
     """A record whose DOI (or PMID) finds one row only, holding a different
     PMID (or DOI), names two papers with the second not yet stored (#806): it
     is stored apart, without the identifier that row holds, never merged into
-    it with its other identifier dropped."""
+    it with its other identifier dropped. Where its child rows go once a
+    re-fetch, or a bad link, finds two papers' rows (#824) is pinned here too."""
 
     @pytest.fixture(autouse=True)
     def _schema(self, backend_conn):
@@ -2640,11 +2733,119 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
         assert [r.getMessage() for r in caplog.records] == [
             "DOI 10.1/a and PMID 222 from pubmed name two papers; the record merges into"
             f" publication {a} (doi 10.1/a, pmid 111) without its PMID or PMCID, and"
-            f" publication {b} (doi None, pmid 222) is kept apart",
+            f" publication {b} (doi None, pmid 222) is kept apart; its grants, affiliations"
+            f" and full-text URLs go to publication {b}",
             "DOI 10.1/d and PMID 333 from pubmed name two papers; the record merges into"
             f" publication {journal} (doi 10.1/d, pmid None) without its PMID or PMCID, and"
-            f" publication {preprint} (doi 10.1101/c, pmid 333) is kept apart",
+            f" publication {preprint} (doi 10.1101/c, pmid 333) is kept apart; its grants,"
+            f" affiliations and full-text URLs go to publication {journal}",
         ]
+
+    @staticmethod
+    def _children(conn) -> list[tuple]:
+        """Each row's title with its grants, affiliations and full-text URLs."""
+        out = []
+        for r in fetch_all(conn, "SELECT id, title FROM publications ORDER BY id"):
+            ph = placeholder(conn)
+            out.append(
+                (
+                    r["title"],
+                    [
+                        (g.source, g.agency)
+                        for g in get_grants(conn, r["id"])  # ordered by the helper
+                    ],
+                    [(a.source, a.author) for a in get_author_affiliations(conn, r["id"])],
+                    [
+                        f["url"]
+                        for f in fetch_all(
+                            conn,
+                            f"SELECT url FROM fulltext_sources WHERE publication_id = {ph}"
+                            " ORDER BY url",
+                            (r["id"],),
+                        )
+                    ],
+                )
+            )
+        return out
+
+    @staticmethod
+    def _store_with_children(conn, pub: Publication, tag: str) -> str:
+        """Store *pub* with one PubMed grant, affiliation and URL named *tag*."""
+        return store_publication(
+            conn,
+            pub,
+            [FullTextSource(publication_id=0, source="oa", url=f"http://x/{tag}", format="pdf")],
+            grants=[Grant(source="pubmed", agency=f"NIH-{tag}")],
+            affiliations=[
+                AuthorAffiliation(
+                    source="pubmed", author=f"Au {tag}", affiliation="Uni", position=0
+                )
+            ],
+        )
+
+    def test_a_re_fetch_s_child_rows_go_to_the_row_its_first_fetch_made(self, backend_conn):
+        # #824: by #803's rule the re-fetch merges into the DOI row, which in
+        # the first case is Paper A. Before #824 that replaced Paper A's
+        # same-source grants and affiliations with Paper B's and added B's
+        # full-text URL to it; now each paper keeps its own. The re-fetch
+        # carries new children, so storing them nowhere would fail too.
+        store = self._store_with_children
+        store(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"), "A")
+        store(backend_conn, _pub(title="Preprint", doi="10.1101/c", pmid="333"), "P")
+        for n in ("", "2"):  # the first fetch keeps each apart (#806), then a re-fetch
+            store(backend_conn, _pub(title="Paper B", doi="10.1/a", pmid="222"), "B" + n)
+            store(backend_conn, _pub(title="Journal", doi="10.1/d", pmid="333"), "J" + n)
+
+        assert self._children(backend_conn) == [
+            ("Paper A", [("pubmed", "NIH-A")], [("pubmed", "Au A")], ["http://x/A"]),
+            ("Preprint", [("pubmed", "NIH-P")], [("pubmed", "Au P")], ["http://x/P"]),
+            (
+                "Paper B",
+                [("pubmed", "NIH-B2")],
+                [("pubmed", "Au B2")],
+                ["http://x/B", "http://x/B2"],
+            ),
+            (
+                "Journal",
+                [("pubmed", "NIH-J2")],
+                [("pubmed", "Au J2")],
+                ["http://x/J", "http://x/J2"],
+            ),
+        ]
+
+    def test_when_both_rows_contradict_it_neither_takes_its_child_rows(self, backend_conn):
+        store = self._store_with_children
+        store(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"), "A")
+        store(backend_conn, _pub(title="Paper B", doi="10.1/b", pmid="222"), "B")
+
+        assert store(backend_conn, _pub(doi="10.1/a", pmid="222"), "X") == "merged"
+
+        assert self._children(backend_conn) == [
+            ("Paper A", [("pubmed", "NIH-A")], [("pubmed", "Au A")], ["http://x/A"]),
+            ("Paper B", [("pubmed", "NIH-B")], [("pubmed", "Au B")], ["http://x/B"]),
+        ]
+
+    @pytest.mark.parametrize("kind", ["grants", "affiliations"])
+    def test_a_child_row_naming_no_source_is_refused_though_none_is_stored(
+        self, backend_conn, kind
+    ):
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        store_publication(backend_conn, _pub(title="Paper B", doi="10.1/b", pmid="222"))
+        before = self._rows(backend_conn)
+        child = {
+            "grants": [Grant(source="", agency="NIH")],
+            "affiliations": [
+                AuthorAffiliation(source="", author="Au", affiliation="Uni", position=0)
+            ],
+        }
+
+        # The journal is one the merge would write: unchanged, so it rolled back.
+        record = _pub(title="X", doi="10.1/a", pmid="222", journal="Cell")
+        with pytest.raises(ValueError, match="every row must name the source"):
+            store_publication(backend_conn, record, **{kind: child[kind]})
+
+        assert self._rows(backend_conn) == before
+        assert get_publication_by_doi(backend_conn, "10.1/a").journal is None
 
     def test_the_record_id_moves_to_the_row_kept_apart(self, backend_conn, caplog):
         store_publication(

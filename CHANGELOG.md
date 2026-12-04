@@ -120,6 +120,25 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A record linking two papers' rows no longer gives its grants,
+  affiliations and full-text URLs to whichever is the DOI row** (#824, the
+  maintainer's choice). When #803's rule merges a record into the DOI row,
+  those now go to the one row holding no DOI or PMID that differs from the
+  record's, and to neither row when both contradict it. Before, the record's
+  grants and affiliations replaced the DOI row's own from the same source,
+  and its full-text URLs were added there, although by #803's own reading
+  the DOI row may be another paper; after #806, every re-fetch of a record
+  kept apart by its DOI did that to the row it was kept apart from. Now each
+  re-fetch returns them to the row its first fetch made. #803's WARNING ends
+  with where they went. A grant or affiliation naming no source is still
+  refused when neither row takes it. A row only the record ID finds (the
+  record's own earlier keyless copy, #794) is no longer folded into the DOI
+  row there: it is kept apart, with its own child rows, and the ID moves to
+  the DOI row with #794's WARNING. **Data**: nothing stored moves; grants and
+  affiliations already replaced stay so until the paper's own record is
+  fetched again, and full-text URLs another paper's record added stay. Rust's
+  `store_publication` does the same.
+
 - **A record whose DOI (or PMID) finds a row holding a different PMID (or
   DOI) is no longer merged into it** (#806, the maintainer's choice of
   keeping it apart). This is #803's wrong DOI-PMID link with the second paper
@@ -129,9 +148,8 @@ All notable changes to bmlib are documented here. The format is based on
   stored apart, without the identifier that row holds (its PMCID is left off
   with its PMID), and a WARNING names the row and the record's source. A
   re-fetch then finds both rows and #803's rule merges it into the DOI row;
-  when that row is the one the first fetch found, its grants and
-  affiliations from the record's source are replaced by the record's, which
-  is #803's behaviour and open as #824.
+  when that row is the one the first fetch found, it took the record's
+  grants, affiliations and full-text URLs until #824 (fixed above).
   **Data**: nothing stored moves; records already merged that way stay
   merged. Rust's `store_publication` does the same.
 
