@@ -126,3 +126,17 @@ def test_writer_writes_a_num_as_a_float() -> None:
     out = write_appraisal_file(replace(file, appraisals=(replace(appraisal, outcomes=(outcome,)),)))
     assert json.loads(out)["appraisals"][0]["outcomes"][0]["estimate"] == 1.0
     assert b'"estimate": 1.0' in out
+
+
+def test_writer_refuses_a_num_too_large_for_a_float_as_the_reader_would() -> None:
+    file = _read()
+    appraisal = file.appraisals[0]
+    outcome = replace(appraisal.outcomes[0], estimate=10**400)
+    with pytest.raises(AppraisalFileError) as e:
+        write_appraisal_file(replace(file, appraisals=(replace(appraisal, outcomes=(outcome,)),)))
+    assert str(e.value) == "file: is not JSON"
+    wire = json.loads(json.dumps(CASE))
+    wire["appraisals"][0]["outcomes"][0]["estimate"] = 10**400
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(json.dumps(wire).encode())
+    assert str(e.value) == "file: is not JSON"

@@ -25,6 +25,7 @@ use serde_json::Value;
 
 const FIXTURE: &str = include_str!("../../../tests/fixtures/appraisal_file.json");
 
+/// The contract fixture, decoded.
 fn fixture() -> Value {
     serde_json::from_str(FIXTURE).expect("the fixture is JSON")
 }
@@ -94,7 +95,7 @@ fn every_case_reads_and_writes_back() {
 fn every_refusal_names_what_does_not_add_up() {
     let fixture = fixture();
     let refusals = fixture["refusals"].as_array().expect("refusals");
-    assert_eq!(refusals.len(), 93);
+    assert_eq!(refusals.len(), 98);
     for case in refusals {
         let mut wire = fixture["cases"][0]["file"].clone();
         apply_change(&mut wire, &case["change"]);

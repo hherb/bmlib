@@ -15,8 +15,11 @@ The Python library is documented separately, in the repository's
   `CHANGELOG.md`'s): `read_appraisal_file` returning
   `Result<AppraisalFileRead, AppraisalFileError>`, `write_appraisal_file`,
   the types and the constants (format `bmlib.rob_appraisals`, version 1).
-  The shared `tests/fixtures/appraisal_file.json` (3 cases, 93 refusals, 10
-  raw refusals) runs as `cargo test --test appraisal_file_contract`.
+  `AppraisalFileError` carries `path`, `reason` and `message`; a quote's
+  `role` is a `String`, not an enum, and an unknown field is named as a JSON
+  string. The shared `tests/fixtures/appraisal_file.json` (3 cases, 98
+  refusals, 10 raw refusals) runs as
+  `cargo test --test appraisal_file_contract`.
   `serde_json`'s `float_roundtrip` feature is now on for the library's main
   dependency, so a float reads back exactly as Python reads it. Manual:
   `docs/manual/appraisal_file.md`.

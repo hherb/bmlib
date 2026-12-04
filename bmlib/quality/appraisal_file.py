@@ -31,8 +31,10 @@ How the reader walks a file (the order decides which fault is reported):
   its cross-field rules.  List items go in order.
 * A Step's (kind, domain, outcome) combination is checked as soon as the three
   are read, because its ``result`` is read by kind.
-* A repeat (uuid, domain and outcome, question, overall outcome) is found when
-  the later item has been read whole.
+* A repeat (uuid, paired run, domain and outcome, question, overall outcome,
+  step) is found when the later item has been read whole.
+* An unpaired run's step outcomes are checked against its outcomes step's
+  outcomes after the whole step list is read, steps in order.
 """
 
 from __future__ import annotations
@@ -271,10 +273,10 @@ class _Obj:
             self.refuse_unknown()
 
     def refuse_unknown(self) -> None:
-        """Refuse the unknown member that sorts first by code point."""
+        """Refuse the unknown member that sorts first by code point, named as a JSON string."""
         unknown = sorted(set(self.data) - set(self.names))
         if unknown:
-            _fail(self.path, f"has an unknown field {unknown[0]}")
+            _fail(self.path, f"has an unknown field {json.dumps(unknown[0], ensure_ascii=False)}")
 
     def at(self, name: str) -> str:
         """The path of member *name*."""
@@ -825,22 +827,16 @@ class Appraisal(_Wire):
 # --- the machine's side ----------------------------------------------------------
 
 
-class QuoteRole(Enum):
-    """What a located quote was for."""
-
-    QUOTE = "quote"
-    NAMED = "named"
-    RESULT = "result"
-    SECOND_LOOK = "second_look"
-    PLANNED = "planned"
-    REPORTED = "reported"
-
-
 @dataclass(frozen=True)
 class QuoteRecord(_Wire):
-    """A quote found in the paper: the paper's own span, never the model's copy."""
+    """A quote found in the paper: the paper's own span, never the model's copy.
 
-    role: QuoteRole
+    ``role`` (what the quote was for, such as ``quote`` or ``second_look``) is
+    text, not a closed list: the prompts name the roles, and a later prompt's
+    new role must not lock an older reader out.
+    """
+
+    role: str
     text: str
     start: int
     end: int
@@ -851,7 +847,7 @@ class QuoteRecord(_Wire):
     def from_dict(cls, data: Any, path: str) -> QuoteRecord:
         """Read and check the wire form at *path*."""
         o = _Obj(data, path, cls)
-        role = o.field("role", _enum(QuoteRole))
+        role = o.field("role", _text_plus)
         text = o.field("text", _text_plus)
         start, end = o.field("start", _int), o.field("end", _int)
         similarity = o.field("similarity", _similarity)
@@ -1099,14 +1095,16 @@ class DomainRecord(_Wire):
         judgement = o.field("judgement", _enum(Judgement))
         ignored = o.list("ignored", _question)
         facts_outcome = o.field("facts_outcome", _text_plus, optional=True)
-        answers = tuple(
-            MachineAnswerRecord.from_dict(item, p, domain=domain, rules_known=rules_known)
-            for item, p in o.items("answers")
-        )
+        seen: dict[str, str] = {}
+        answers = []
+        for item, p in o.items("answers"):
+            a = MachineAnswerRecord.from_dict(item, p, domain=domain, rules_known=rules_known)
+            _no_repeat(seen, a.question, f"{p}.question")
+            answers.append(a)
         if o.raw("d5") is not None and domain is not Domain.D5:
             _fail(o.at("d5"), "is only for D5")
         d5 = o.field("d5", D5Record.from_dict, optional=True)
-        return cls(judgement, ignored, facts_outcome, answers, d5)
+        return cls(judgement, ignored, facts_outcome, tuple(answers), d5)
 
 
 class EscalationState(Enum):
@@ -1193,7 +1191,11 @@ def _valid_step(kind: StepKind, domain: Domain | None, outcome: int | None) -> b
 
 @dataclass(frozen=True)
 class RunStep(_Wire):
-    """One step of a machine run."""
+    """One step of a machine run.
+
+    ``outcome`` indexes the confirmed ``outcomes`` of the appraisal the run is
+    paired with, or, for an unpaired run, its own outcomes step's ``outcomes``.
+    """
 
     kind: StepKind
     domain: Domain | None
@@ -1277,6 +1279,23 @@ class RunVersions(_Wire):
         )
 
 
+def _check_own_outcomes(steps: list[RunStep], paths: list[str]) -> None:
+    """An unpaired run's step outcomes index its own done outcomes step's outcomes.
+
+    A paired run's steps index the appraisal's confirmed outcomes instead, which
+    may not be in the file, so only an unpaired run is checked, and only once its
+    outcomes step is done.
+    """
+    proposed = next(
+        (s.result.outcomes for s in steps if isinstance(s.result, OutcomesResult)), None
+    )
+    if proposed is None:
+        return
+    for s, path in zip(steps, paths, strict=True):
+        if s.outcome is not None and s.outcome >= len(proposed):
+            _fail(f"{path}.outcome", "is not an index into outcomes")
+
+
 @dataclass(frozen=True)
 class MachineRun(_Wire):
     """One machine run over one paper."""
@@ -1306,9 +1325,26 @@ class MachineRun(_Wire):
         versions = o.field("versions", RunVersions.from_dict)
         appraisal = o.field("appraisal", _uuid, optional=True)
         known = versions.algorithm == ROB2_ALGORITHM_VERSION
-        steps = tuple(RunStep.from_dict(item, p, rules_known=known) for item, p in o.items("steps"))
+        items = o.items("steps")
+        steps: list[RunStep] = []
+        seen: dict[tuple[StepKind, Domain | None, int | None], str] = {}
+        for item, p in items:
+            s = RunStep.from_dict(item, p, rules_known=known)
+            _no_repeat(seen, (s.kind, s.domain, s.outcome), p)
+            steps.append(s)
+        if appraisal is None:
+            _check_own_outcomes(steps, [p for _, p in items])
         return cls(
-            uuid, paper, model, created_at, status, kind, too_long, versions, appraisal, steps
+            uuid,
+            paper,
+            model,
+            created_at,
+            status,
+            kind,
+            too_long,
+            versions,
+            appraisal,
+            tuple(steps),
         )
 
 
@@ -1464,7 +1500,8 @@ def write_appraisal_file(file: AppraisalFile) -> bytes:
     try:
         out = json.dumps(file.to_dict(), ensure_ascii=False, indent=2, allow_nan=False)
         data = out.encode("utf-8")
-    except (ValueError, TypeError, RecursionError):  # NaN, a lone surrogate, a non-JSON value
+    # NaN, a lone surrogate, a num too large for a float, a value JSON cannot hold
+    except (ValueError, TypeError, RecursionError, OverflowError):
         _fail("", "is not JSON")
     read_appraisal_file(data)  # the reader's checks, on the very bytes (size cap included)
     return data

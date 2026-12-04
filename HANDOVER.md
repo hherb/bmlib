@@ -1,23 +1,24 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-03 (**#806, a record kept apart from the one row
-whose other identifier contradicts it; branch `fix/one-row-wrong-link-806`**).
-**0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
-#801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-02), so PyPI still serves 0.13.0. **Crate 0.5.0
-is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
-once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after)._
+_Last updated: 2026-12-05 (**the appraisal file; branch
+`feat/appraisal-file`**). **0.14.0 is tagged and released on GitHub** (`v0.14.0`
+on `e7b7c98a`, PR #801); `release.yml` run 44306259452 **still waits at the
+`pypi` gate for the maintainer** (checked 2026-12-02), so PyPI still serves
+0.13.0. **Crate 0.5.0 is not yet on crates.io** (it serves 0.4.0, checked
+2026-12-02): publish it once PyPI has 0.14.0, from a clean worktree of
+`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
+first, remove it after)._
 
 ## This session: the appraisal file (branch `feat/appraisal-file`)
 
 EW §9 piece 6 landed: `bmlib.quality.appraisal_file` /
-`bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1), the manual page and the shared
-fixture `tests/fixtures/appraisal_file.json` (3 cases, 93 refusals, 10 raw
-refusals). StudyAnalyzer design `2026-12-04-evidence-reviewers-export-design.md`;
-its plans 4b (reviewers) and 4c (export) consume it. Rust's contract suite:
-`cargo test --test appraisal_file_contract`. `serde_json`'s `float_roundtrip`
-is now on for the library's main dependency.
+`bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1),
+the manual page and the shared fixture `tests/fixtures/appraisal_file.json`
+(3 cases, 98 refusals, 10 raw refusals). StudyAnalyzer design
+`2026-12-04-evidence-reviewers-export-design.md`; its plans 4b (reviewers)
+and 4c (export) consume it. Rust's contract suite:
+`cargo test --test appraisal_file_contract`. `serde_json`'s
+`float_roundtrip` is now on for the library's main dependency.
 
 ## Before that: #806 (branch `fix/one-row-wrong-link-806`)
 

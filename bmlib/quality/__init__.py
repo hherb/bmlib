@@ -26,8 +26,6 @@ Tiered pipeline (cheapest first, escalating on demand):
 """
 
 from bmlib.quality.appraisal_file import (
-    FORMAT,
-    FORMAT_VERSION,
     MAX_APPRAISAL_FILE_BYTES,
     AnalysisRecord,
     Appraisal,
@@ -59,7 +57,6 @@ from bmlib.quality.appraisal_file import (
     PaperRef,
     Producer,
     QuoteRecord,
-    QuoteRole,
     ReaderAnswer,
     ReaderDomain,
     ReaderOverall,
@@ -392,8 +389,6 @@ __all__ = [
     "assess_unattended",
     "evidence_weight_from_dict",
     # The appraisal file
-    "FORMAT",
-    "FORMAT_VERSION",
     "MAX_APPRAISAL_FILE_BYTES",
     "AnalysisRecord",
     "Appraisal",
@@ -425,7 +420,6 @@ __all__ = [
     "PaperRef",
     "Producer",
     "QuoteRecord",
-    "QuoteRole",
     "ReaderAnswer",
     "ReaderDomain",
     "ReaderOverall",

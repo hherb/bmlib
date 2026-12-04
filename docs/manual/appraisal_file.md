@@ -20,6 +20,13 @@ JSON number), *bool*, *time* (`YYYY-MM-DDTHH:MM:SSZ`, a real UTC calendar
 time), *uuid* (lower-case `8-4-4-4-12` hex). `?` means `null` is allowed.
 Every object refuses unknown fields.
 
+The closed lists of values (export kind, expertise, version kind, run status,
+run kind, step kind, step status, escalation state, answers, judgements,
+domains, levels, scale) are the format's shape: a new value is a new
+`format_version`. What the rules or the prompts name is data, carried as
+text: a quote's `role`, `design`, `rct_layout`, a fact's `verdict`, so a
+later prompt's new value never locks an older reader out.
+
 ### File
 
 | field | type |
@@ -86,16 +93,22 @@ time; `status` `incomplete` \| `complete`; `kind` `not_covered` \|
 {`design_prompt`, `outcome_prompt`, `rob2_prompt` int; `algorithm`,
 `ladder` text+; `ladder_settings` an object, carried as data, its members
 unchecked}; `appraisal` uuid? (the appraisal it is paired with); `steps`
-list of Step.
+list of Step (no two share `kind`, `domain` and `outcome`).
 
 **Step**: `kind` `design` \| `outcomes` \| `domain` \| `escalation`;
 `domain` domain?; `outcome` int?; `status` `pending` \| `done` \|
 `failed`; `condensed` bool?; `failure` {`message` text+, `retryable` bool,
 `status` int?}?; `result` object?. Valid (kind, domain, outcome): design
 and outcomes with neither; domain with `D1` and no outcome, or `D2`–`D5`
-with one; escalation with an outcome and no domain. `failure` is present
-on every failed step (a pending one may keep it). `result` is present
-exactly when `status` is `done`, and its shape follows `kind`:
+with one; escalation with an outcome and no domain. A step's `outcome` is
+an index into the confirmed `outcomes` of the appraisal the run is paired
+with (StudyAnalyzer's paired runs assess the confirmed outcomes, and a
+re-paired run has no outcomes step), or, for an unpaired run (`appraisal`
+null), into its own outcomes step's `outcomes`; the reader checks the
+second once that step is done (the appraisal may not be in the file).
+`failure` is present on every failed step (a pending one may keep it).
+`result` is present exactly when `status` is `done`, and its shape follows
+`kind`:
 
 - design: `design` text+, `rct_layout` text+?, `reasoning` text, and Lost.
 - outcomes: `outcomes` list of {`name` text+, `timepoint`, `measure`
@@ -103,7 +116,8 @@ exactly when `status` is `done`, and its shape follows `kind`:
   `n_analysed` int?, `result_error` text+?, and Lost}.
 - domain: `judgement` judgement; `ignored` list of question ids;
   `facts_outcome` text+?; `answers` list of {`question`, `answer`
-  answer (not null), `reasoning` text, and Lost}; `d5` {`facts` list of
+  answer (not null), `reasoning` text, and Lost} (no two share
+  `question`); `d5` {`facts` list of
   {`fact` text+, `claimed` bool, `verdict` text+, and Lost},
   `measurements` list of {`label` text+, `second_look` {`asked`,
   `retryable` bool, `error` text+?, `status` int?}, and Lost}, `analysis`
@@ -115,9 +129,10 @@ exactly when `status` is `done`, and its shape follows `kind`:
 **Lost** (fields merged into the object that has them): `quotes` list of
 Quote; `quotes_not_found` list of text+; `quotes_contradicted` list of
 {`quote` text+, `contradiction` text+}; `quotes_dropped` int.
-**Quote**: `role` `quote` \| `named` \| `result` \| `second_look` \|
-`planned` \| `reported`; `text` text+; `start`, `end` int (`end` > `start`);
-`similarity` num in [0, 1]; `exact` bool.
+**Quote**: `role` text+ (what the quote was for; StudyAnalyzer writes
+`quote`, `named`, `result`, `second_look`, `planned` and `reported`); `text`
+text+; `start`, `end` int (`end` > `start`); `similarity` num in [0, 1];
+`exact` bool.
 
 **Across the file**: no two appraisals, and no two machine runs, share a
 `uuid`. A run's `appraisal` and an appraisal's `paired_runs` may name a
@@ -165,7 +180,7 @@ list items in order; the first fault ends the read. Reasons, exactly:
 | not UTF-8 / not JSON / NaN or Infinity | `is not UTF-8` / `is not JSON` (path `file`) |
 | top level not an object | `is not an object` (path `file`) |
 | field absent | `is missing` |
-| unknown member | `has an unknown field <name>` (path: the object) |
+| unknown member | `has an unknown field "<name>"` (path: the object; the name as a JSON string, whole: Python `json.dumps(name, ensure_ascii=False)`, Rust `serde_json::to_string`) |
 | wrong JSON type | `is not text` / `is not a whole number` / `is not a number` / `is not true or false` / `is not a list` / `is not an object` |
 | empty text+ | `is empty` |
 | int below 0 / above 2^53−1 | `is negative` / `is out of range` |
@@ -176,7 +191,7 @@ list items in order; the first fault ends the read. Reasons, exactly:
 | uuid / time / sha256 | `is not a UUID` / `is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)` / `is not a lower-case SHA-256` |
 | pmid / ppr / doi / pmc_id | `is not a PMID` / `is not a preprint accession` / `is not a lower-case DOI` / `is not a PMC ID` |
 | question id | `is not a question id` |
-| a repeat (uuid, paired run, domain+outcome, question, overall outcome) | `repeats <path of the first>` |
+| a repeat (uuid, paired run, domain+outcome, question, overall outcome, step) | `repeats <path of the first>` |
 | `name` vs `name_included` | `must be text exactly when consent.name_included is true` (path `reviewer.name`) |
 | `compared_run` | `is not one of paired_runs` |
 | version `number` / `kind` | `is not <i>` / `must be first_record` or `must be after_reveal` |
@@ -186,18 +201,20 @@ list items in order; the first fault ends the read. Reasons, exactly:
 | `d5` on a domain other than D5 | `is only for D5` |
 | `failure` on a done step | `is only for a pending or failed step` |
 | `consent.version` below 1 | `is not a known version` |
-| ReaderOverall `outcome` past `outcomes` | `is not an index into outcomes` |
+| ReaderOverall `outcome` past `outcomes`; an unpaired run's step `outcome` past its outcomes step's | `is not an index into outcomes` |
 | mark / quote `end` | `is not after start` |
 | `similarity` | `is not between 0 and 1` |
 | rules: question / answer | `is not a question of <D>` / `is not allowed for <question>` |
 
 Path conventions: a repeat of a scalar (a uuid, a question, an overall's
 `outcome`) is reported at the repeating field's path, a paired run at its
-list item, and a repeated domain and outcome at the ReaderDomain item
-(`...domains[4]: repeats ...domains[1]`); each names the first's place the
-same way. A Step's faults on `outcome`, `domain` or `kind` are the step's
-(the combination row); a `failure` fault is at the field's path
-(`machine_runs[1].steps[2].failure`).
+list item, and a repeated domain and outcome, or a repeated step, at the
+item (`...domains[4]: repeats ...domains[1]`, `machine_runs[1].steps[3]:
+repeats machine_runs[1].steps[2]`); each names the first's place the same
+way. A Step's faults on `outcome`, `domain` or `kind` are the step's (the
+combination row), but for an unpaired run's outcome index, which is at the
+field's path (`machine_runs[1].steps[3].outcome`); a `failure` fault is at
+the field's path (`machine_runs[1].steps[2].failure`).
 
 ## Check order
 
@@ -215,20 +232,25 @@ two faults is reported, are fixed here for both readers:
    `end` (after its other members). `similarity`'s range is checked at the
    field itself.
 3. An answer's rules (question, then answer) come after its own members, and
-   before its repeat check; a repeat is found once the later item has been
-   read whole.
+   before its repeat check (a reader's answer and a machine's alike); a
+   repeat is found once the later item has been read whole.
 4. A domain result's `d5` "is only for D5" is checked before `d5` is read.
 5. A Step's (kind, domain, outcome) combination is checked right after those
    three members, then `status`, `condensed`, `failure`; then `failure` on
    a failed step, `failure` on a done step, `result` presence, and last the
    `result` itself, read by `kind`.
 6. Consent `version` below 1 is checked as soon as it is read.
+7. A run's steps: each step is read whole, then checked for a repeat of an
+   earlier one; after the whole list (the run's last member), an unpaired
+   run whose outcomes step is done has each step's `outcome` checked
+   against that step's `outcomes`, steps in order.
 
 ## The API (both languages, same names)
 
 - `read_appraisal_file(data: bytes) -> AppraisalFileRead`; Python raises
-  `AppraisalFileError(message)`, Rust returns `Result<AppraisalFileRead,
-  AppraisalFileError>` (`Display` is the message).
+  `AppraisalFileError` (`path`, `reason`; `str()` is the message), Rust
+  returns `Result<AppraisalFileRead, AppraisalFileError>` (`path`, `reason`,
+  `message`; `Display` is the message).
 - `AppraisalFileRead`: `file: AppraisalFile`, `rules_not_checked: list of
   uuid` (appraisals with any version, and runs, under unknown rules; file
   order, appraisals first).
@@ -246,14 +268,18 @@ two faults is reported, are fixed here for both readers:
   `DesignResult`; `OutcomesResult` with `OutcomeRecord`; `DomainRecord`
   with `MachineAnswerRecord` and `D5Record`, which holds `FactRecord`,
   `MeasurementRecord` with `SecondLook`, and `AnalysisRecord`;
-  `EscalationResult`), `Lost`, `QuoteRecord`, `ContradictedRecord`; new
-  enums `ExportKind`, `Expertise`, `VersionKind`, `RunStatus`, `RunKind`,
-  `StepKind`, `StepStatus`, `EscalationState`, `QuoteRole`. Reuse bmlib's
-  `Answer`, `Judgement`, `Domain` (`rob2_algorithm`), `Level` and
-  `EffectScale` (`evidence_ladder`). `ladder_settings` is a JSON object
-  (`dict[str, Any]` / `serde_json::Map<String, Value>`); times, uuids and
-  identifiers stay text, validated.
+  `EscalationResult`), `Lost`, `QuoteRecord` (`role` text),
+  `ContradictedRecord`; new enums `ExportKind`, `Expertise`,
+  `VersionKind`, `RunStatus`, `RunKind`, `StepKind`, `StepStatus`,
+  `EscalationState`. Reuse bmlib's `Answer`, `Judgement`, `Domain`
+  (`rob2_algorithm`), `Level` and `EffectScale` (`evidence_ladder`).
+  `ladder_settings` is a JSON object (`dict[str, Any]` /
+  `serde_json::Map<String, Value>`); times, uuids and identifiers stay
+  text, validated.
 - Python: `from_dict` / `to_dict` on each type, as `evidence_weight.py`.
+  `bmlib.quality` re-exports the types and functions; `FORMAT` and
+  `FORMAT_VERSION`, names too bare for the package, come from
+  `bmlib.quality.appraisal_file`.
   Rust: a private path-carrying reader reads the types and serde derives
   write them; the public API is `read_appraisal_file`,
   `write_appraisal_file`, the types and the constants (`FORMAT`,
@@ -265,22 +291,38 @@ two faults is reported, are fixed here for both readers:
 A folder of exports holds each record once per file: an incremental export
 sends it once, a full export sends everything. A later file's copy of a
 record (same uuid, later `export.exported_at`) replaces an earlier one's.
-This keeps the latest copy of each record:
+This keeps the latest copy of each record, with the reviewer of the file
+it came from (a record does not name its reviewer), and looks at a file's
+size before reading it:
 
 ```python
 from pathlib import Path
 
-from bmlib.quality.appraisal_file import AppraisalFileError, read_appraisal_file
+from bmlib.quality.appraisal_file import (
+    MAX_APPRAISAL_FILE_BYTES,
+    AppraisalFileError,
+    read_appraisal_file,
+)
 
-latest = {}  # (kind, uuid) -> (exported_at, record)
+latest = {}  # (kind, uuid) -> (exported_at, reviewer, record)
 for path in sorted(Path("exports").glob("*.json")):
+    if path.stat().st_size > MAX_APPRAISAL_FILE_BYTES:
+        print(f"{path.name}: is larger than {MAX_APPRAISAL_FILE_BYTES} bytes")
+        continue
     try:
         file = read_appraisal_file(path.read_bytes()).file
     except AppraisalFileError as exc:
         print(f"{path.name}: {exc}")
         continue
+    when = file.export.exported_at  # fixed-width UTC text, so it sorts as time
     for kind, records in (("appraisal", file.appraisals), ("run", file.machine_runs)):
-        for r in records:  # exported_at is fixed-width UTC text, so it sorts as time
-            if latest.get((kind, r.uuid), ("",))[0] <= file.export.exported_at:
-                latest[(kind, r.uuid)] = (file.export.exported_at, r)
+        for r in records:
+            key = (kind, r.uuid)
+            if key not in latest or latest[key][0] <= when:
+                latest[key] = (when, file.reviewer, r)
 ```
+
+`exported_at` has one-second resolution, so two exports can tie. The
+example then keeps the copy from the file it reads later (`sorted` file
+names); that is the example's choice, not the format's, and a reader should
+not rely on which copy a tie keeps.

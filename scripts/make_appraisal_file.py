@@ -499,6 +499,13 @@ R2 = ["machine_runs", 1]
 D3_32 = [*V1, "domains", 2, "answers", 0]  # appraisal A's answer to 3.2
 DATE = "is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
 NOT_QUESTION = "is not a question id"
+#: An unknown member name that needs escaping: a newline, an ESC and a non-ASCII letter.
+AWKWARD_NAME = "a\nb\x1bé"
+
+
+def unknown(name: str) -> str:
+    """The reason for unknown member *name*: the name as a JSON string, never truncated."""
+    return f"has an unknown field {json.dumps(name, ensure_ascii=False)}"
 
 
 def refusal(
@@ -535,31 +542,34 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
     return [
         # the file as a whole, and unknown fields
         refusal("file member missing", ["reviewer"], "is missing", remove=True),
-        refusal(
-            "unknown field at the top", ["extra"], "has an unknown field extra", at=[], value=1
-        ),
+        refusal("unknown field at the top", ["extra"], unknown("extra"), at=[], value=1),
         refusal(
             "unknown field in export",
             ["export", "zz"],
-            "has an unknown field zz",
+            unknown("zz"),
             at=["export"],
             value=1,
         ),
-        refusal(
-            "two unknown fields", ["export"], "has an unknown field aa", value=export_two_unknown
-        ),
+        refusal("two unknown fields", ["export"], unknown("aa"), value=export_two_unknown),
         refusal(
             "unknown field in a paper",
             [*A, "paper", "x"],
-            "has an unknown field x",
+            unknown("x"),
             at=[*A, "paper"],
             value=1,
         ),
         refusal(
             "unknown field in an outcome result",
             [*R1, "steps", 1, "result", "outcomes", 0, "x"],
-            "has an unknown field x",
+            unknown("x"),
             at=[*R1, "steps", 1, "result", "outcomes", 0],
+            value=1,
+        ),
+        refusal(
+            "unknown field name with a newline, an ESC and a non-ASCII letter",
+            ["export", AWKWARD_NAME],
+            unknown(AWKWARD_NAME),
+            at=["export"],
             value=1,
         ),
         refusal("format wrong", ["format"], "is not bmlib.rob_appraisals", value="other"),
@@ -681,10 +691,10 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             value="waiting",
         ),
         refusal(
-            "quote role",
+            "quote role empty",
             [*R1, "steps", 0, "result", "quotes", 0, "role"],
-            "is not one of quote, named, result, second_look, planned, reported",
-            value="other",
+            "is empty",
+            value="",
         ),
         refusal(
             "escalation state",
@@ -792,6 +802,20 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             value=q_repeat,
         ),
         refusal(
+            "repeated question in a machine domain step",
+            [*R1, "steps", 3, "result", "answers"],
+            f"repeats {where([*R1, 'steps', 3, 'result', 'answers', 0, 'question'])}",
+            at=[*R1, "steps", 3, "result", "answers", 1, "question"],
+            value=[machine_answer("2.1", "N"), machine_answer("2.1", "Y")],
+        ),
+        refusal(
+            "repeated step",
+            [*R2, "steps", 3, "domain"],
+            f"repeats {where([*R2, 'steps', 2])}",
+            at=[*R2, "steps", 3],
+            value="D3",
+        ),
+        refusal(
             "repeated overall outcome",
             [*V1, "overalls"],
             f"repeats {where([*V1, 'overalls', 0, 'outcome'])}",
@@ -891,6 +915,19 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             [*R2, "steps", 2, "failure"],
             "is missing on a failed step",
             value=None,
+        ),
+        refusal(
+            "unpaired run, escalation outcome 999",
+            [*R2, "steps", 3],
+            "is not an index into outcomes",
+            at=[*R2, "steps", 3, "outcome"],
+            value=step("escalation", "pending", outcome=999),
+        ),
+        refusal(
+            "unpaired run, domain outcome past its outcomes",
+            [*R2, "steps", 2, "outcome"],
+            "is not an index into outcomes",
+            value=1,
         ),
         refusal("d5 on D3", [*R1, "steps", 4, "result", "d5"], "is only for D5", value=d5_facts),
         refusal(

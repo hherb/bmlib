@@ -31,8 +31,10 @@
 //!   order, then its cross-field rules. List items go in order.
 //! * A step's (kind, domain, outcome) combination is checked as soon as the
 //!   three are read, because its `result` is read by kind.
-//! * A repeat (uuid, domain and outcome, question, overall outcome) is found
-//!   when the later item has been read whole.
+//! * A repeat (uuid, paired run, domain and outcome, question, overall outcome,
+//!   step) is found when the later item has been read whole.
+//! * An unpaired run's step outcomes are checked against its outcomes step's
+//!   outcomes after the whole step list is read, steps in order.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -86,22 +88,34 @@ fn whole(pattern: &str) -> Regex {
     Regex::new(&format!("^(?:{pattern})$")).expect("a valid pattern")
 }
 
+/// A lower-case `8-4-4-4-12` hex UUID, whole.
 static UUID: LazyLock<Regex> =
     LazyLock::new(|| whole("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
+/// The shape of a wire time `YYYY-MM-DDTHH:MM:SSZ`, whole (the calendar is checked apart).
 static TIME: LazyLock<Regex> =
     LazyLock::new(|| whole("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"));
+/// A lower-case hex SHA-256, whole.
 static SHA256: LazyLock<Regex> = LazyLock::new(|| whole("[0-9a-f]{64}"));
+/// A PMID (no leading zero), whole.
 static PMID: LazyLock<Regex> = LazyLock::new(|| whole("[1-9][0-9]*"));
+/// A preprint accession `PPR` and digits, whole.
 static PPR: LazyLock<Regex> = LazyLock::new(|| whole("PPR[0-9]+"));
+/// A DOI's prefix `10.NNNN/` at the start (the suffix is checked by hand).
 static DOI_PREFIX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("^10\\.[0-9]{4,9}/").expect("a valid pattern"));
+/// A PMC ID `PMC` and digits, whole.
 static PMC_ID: LazyLock<Regex> = LazyLock::new(|| whole("PMC[0-9]+"));
+/// A signalling-question id such as `1.1`, whole.
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| whole("[1-9]\\.[1-9][0-9]*"));
 
 /// Why a file was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppraisalFileError {
-    /// `<path>: <reason>`, the path being `file` for the file as a whole.
+    /// Where the fault is (`file` for the file as a whole).
+    pub path: String,
+    /// What is wrong there.
+    pub reason: String,
+    /// `<path>: <reason>`.
     pub message: String,
 }
 
@@ -120,6 +134,8 @@ type Res<T> = Result<T, AppraisalFileError>;
 fn fail<T>(path: &str, reason: &str) -> Res<T> {
     let path = if path.is_empty() { "file" } else { path };
     Err(AppraisalFileError {
+        path: path.to_string(),
+        reason: reason.to_string(),
         message: format!("{path}: {reason}"),
     })
 }
@@ -127,7 +143,7 @@ fn fail<T>(path: &str, reason: &str) -> Res<T> {
 // --- enums read by their wire text ------------------------------------------
 
 /// An enum with a fixed list of wire values, read by the file reader.
-pub trait WireEnum: Copy + 'static {
+pub(crate) trait WireEnum: Copy + 'static {
     /// Every wire value with its variant, in the order the format lists them.
     const ALL: &'static [(&'static str, Self)];
 }
@@ -136,7 +152,7 @@ pub trait WireEnum: Copy + 'static {
 macro_rules! wire_enum {
     ($(#[$meta:meta])* $name:ident { $($(#[$vmeta:meta])* $var:ident = $text:literal),+ $(,)? }) => {
         $(#[$meta])*
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
         pub enum $name {
             $($(#[$vmeta])* #[serde(rename = $text)] $var),+
         }
@@ -221,24 +237,6 @@ wire_enum! {
         FirstRecord = "first_record",
         /// Made after the reveal.
         AfterReveal = "after_reveal",
-    }
-}
-
-wire_enum! {
-    /// What a located quote was for.
-    QuoteRole {
-        /// A quote for an answer.
-        Quote = "quote",
-        /// A quote naming something.
-        Named = "named",
-        /// A quote of a result.
-        Result = "result",
-        /// A quote found by the second look.
-        SecondLook = "second_look",
-        /// A quote of what was planned.
-        Planned = "planned",
-        /// A quote of what was reported.
-        Reported = "reported",
     }
 }
 
@@ -481,10 +479,20 @@ impl<'a> Obj<'a> {
         Self::new(v, path, &[names, &LOST_FIELDS].concat())
     }
 
-    /// Refuse the unknown member that sorts first by code point (the map is sorted).
+    /// Refuse the unknown member that sorts first by code point (UTF-8 byte order
+    /// is code-point order), named as a JSON string.
     fn refuse_unknown(&self, names: &[&str]) -> Res<()> {
-        match self.map.keys().find(|k| !names.contains(&k.as_str())) {
-            Some(k) => fail(&self.path, &format!("has an unknown field {k}")),
+        match self
+            .map
+            .keys()
+            .filter(|k| !names.contains(&k.as_str()))
+            .min()
+        {
+            // A `Value`'s `Display` is `serde_json::to_string`, which cannot fail on text.
+            Some(k) => fail(
+                &self.path,
+                &format!("has an unknown field {}", Value::from(k.as_str())),
+            ),
             None => Ok(()),
         }
     }
@@ -1266,8 +1274,9 @@ impl Appraisal {
 /// A quote found in the paper: the paper's own span, never the model's copy.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct QuoteRecord {
-    /// What the quote was for.
-    pub role: QuoteRole,
+    /// What the quote was for, such as `quote` or `second_look`: text, not a
+    /// closed list, so a later prompt's new role never locks an older reader out.
+    pub role: String,
     /// The paper's text at the span.
     pub text: String,
     /// First code point.
@@ -1289,7 +1298,7 @@ impl QuoteRecord {
             path,
             &["role", "text", "start", "end", "similarity", "exact"],
         )?;
-        let role = o.field("role", enum_of)?;
+        let role = o.field("role", text_plus)?;
         let text = o.field("text", text_plus)?;
         let (start, end) = (o.field("start", int)?, o.field("end", int)?);
         let similarity = o.field("similarity", similarity)?;
@@ -1329,7 +1338,7 @@ impl ContradictedRecord {
 }
 
 /// What happened to the model's quotes; merged into the object that has them.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct Lost {
     /// The quotes located in the paper.
     pub quotes: Vec<QuoteRecord>,
@@ -1646,13 +1655,11 @@ impl DomainRecord {
         let ignored = o.list("ignored", question)?;
         let facts_outcome = o.opt("facts_outcome", text_plus)?;
         let mut answers = Vec::new();
+        let mut seen = HashMap::new();
         for (item, p) in o.items("answers")? {
-            answers.push(MachineAnswerRecord::from_json(
-                item,
-                &p,
-                domain,
-                rules_known,
-            )?);
+            let a = MachineAnswerRecord::from_json(item, &p, domain, rules_known)?;
+            no_repeat(&mut seen, a.question.clone(), &format!("{p}.question"))?;
+            answers.push(a);
         }
         if !o.raw("d5")?.is_null() && domain != Domain::D5 {
             return fail(&o.at("d5"), "is only for D5");
@@ -1752,6 +1759,9 @@ fn valid_step(kind: StepKind, domain: Option<Domain>, outcome: Option<u64>) -> b
 }
 
 /// One step of a machine run.
+///
+/// `outcome` indexes the confirmed `outcomes` of the appraisal the run is
+/// paired with, or, for an unpaired run, its own outcomes step's `outcomes`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RunStep {
     /// What the step does.
@@ -1881,6 +1891,26 @@ impl RunVersions {
     }
 }
 
+/// An unpaired run's step outcomes index its own done outcomes step's outcomes.
+///
+/// A paired run's steps index the appraisal's confirmed outcomes instead, which
+/// may not be in the file, so only an unpaired run is checked, and only once its
+/// outcomes step is done. *items* are the steps' wire items with their paths.
+fn check_own_outcomes(steps: &[RunStep], items: &[(&Value, String)]) -> Res<()> {
+    let Some(proposed) = steps.iter().find_map(|s| match &s.result {
+        Some(StepResult::Outcomes(r)) => Some(r.outcomes.len() as u64),
+        _ => None,
+    }) else {
+        return Ok(());
+    };
+    for (s, (_, path)) in steps.iter().zip(items) {
+        if s.outcome.is_some_and(|i| i >= proposed) {
+            return fail(&format!("{path}.outcome"), "is not an index into outcomes");
+        }
+    }
+    Ok(())
+}
+
 /// One machine run over one paper.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct MachineRun {
@@ -1935,9 +1965,16 @@ impl MachineRun {
         let versions = o.field("versions", RunVersions::from_json)?;
         let appraisal = o.opt("appraisal", uuid)?;
         let known = versions.algorithm == ROB2_ALGORITHM_VERSION;
+        let items = o.items("steps")?;
         let mut steps = Vec::new();
-        for (item, p) in o.items("steps")? {
-            steps.push(RunStep::from_json(item, &p, known)?);
+        let mut seen = HashMap::new();
+        for (item, p) in &items {
+            let s = RunStep::from_json(item, p, known)?;
+            no_repeat(&mut seen, (s.kind, s.domain.map(|d| d as u8), s.outcome), p)?;
+            steps.push(s);
+        }
+        if appraisal.is_none() {
+            check_own_outcomes(&steps, &items)?;
         }
         Ok(MachineRun {
             uuid: uuid_,
@@ -2114,6 +2151,7 @@ mod tests {
         })
     }
 
+    /// Read *v* as the bytes of a file.
     fn read_value(v: &Value) -> Result<AppraisalFileRead, AppraisalFileError> {
         read_appraisal_file(&serde_json::to_vec(v).expect("json"))
     }
@@ -2156,6 +2194,71 @@ mod tests {
             write_appraisal_file(&file).expect_err("refused").message,
             "export.uuid: is not a UUID"
         );
+    }
+
+    #[test]
+    fn a_nan_num_is_refused_by_the_writer_as_not_json() {
+        let mut file = read_value(&minimal()).expect("reads").file;
+        file.appraisals.push(Appraisal {
+            uuid: "0000000a-0000-4000-8000-000000000000".to_string(),
+            paper: PaperRef {
+                pmid: None,
+                ppr: None,
+                doi: None,
+                pmc_id: None,
+                title: None,
+                text: TextRef {
+                    converter_version: "1".to_string(),
+                    sha256: "0".repeat(64),
+                },
+            },
+            blind: false,
+            expertise_at_start: None,
+            started_at: "2026-12-01T09:00:00Z".to_string(),
+            confirmed_at: None,
+            revealed_at: None,
+            saved_at: None,
+            set_aside_at: None,
+            design: None,
+            rct_layout: None,
+            outcomes: vec![AppraisalOutcome {
+                name: "o".to_string(),
+                timepoint: None,
+                measure: None,
+                scale: None,
+                estimate: Some(f64::NAN),
+                ci_low: None,
+                ci_high: None,
+                ci_level: None,
+                n_analysed: None,
+                from_proposed: None,
+            }],
+            paired_runs: vec![],
+            compared_run: None,
+            versions: vec![],
+        });
+        let error = write_appraisal_file(&file).expect_err("refused");
+        assert_eq!(error.message, "file: is not JSON");
+        assert_eq!(
+            (error.path.as_str(), error.reason.as_str()),
+            ("file", "is not JSON")
+        );
+    }
+
+    /// Each reused enum's wire text in `ALL` is what serde writes for it.
+    fn wire_text_is_serde_text<E: WireEnum + Serialize>() {
+        for (text, e) in E::ALL {
+            assert_eq!(serde_json::to_value(e).expect("json"), Value::from(*text));
+        }
+    }
+
+    #[test]
+    fn reused_enums_wire_text_matches_serde() {
+        wire_text_is_serde_text::<Answer>();
+        wire_text_is_serde_text::<Judgement>();
+        wire_text_is_serde_text::<Domain>();
+        wire_text_is_serde_text::<Level>();
+        wire_text_is_serde_text::<EffectScale>();
     }
 
     #[test]

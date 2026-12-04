@@ -1129,7 +1129,7 @@
     ],
     "set": 1
    },
-   "error": "file: has an unknown field extra"
+   "error": "file: has an unknown field \"extra\""
   },
   {
    "name": "unknown field in export",
@@ -1140,7 +1140,7 @@
     ],
     "set": 1
    },
-   "error": "export: has an unknown field zz"
+   "error": "export: has an unknown field \"zz\""
   },
   {
    "name": "two unknown fields",
@@ -1161,7 +1161,7 @@
      "aa": 2
     }
    },
-   "error": "export: has an unknown field aa"
+   "error": "export: has an unknown field \"aa\""
   },
   {
    "name": "unknown field in a paper",
@@ -1174,7 +1174,7 @@
     ],
     "set": 1
    },
-   "error": "appraisals[0].paper: has an unknown field x"
+   "error": "appraisals[0].paper: has an unknown field \"x\""
   },
   {
    "name": "unknown field in an outcome result",
@@ -1191,7 +1191,18 @@
     ],
     "set": 1
    },
-   "error": "machine_runs[0].steps[1].result.outcomes[0]: has an unknown field x"
+   "error": "machine_runs[0].steps[1].result.outcomes[0]: has an unknown field \"x\""
+  },
+  {
+   "name": "unknown field name with a newline, an ESC and a non-ASCII letter",
+   "change": {
+    "path": [
+     "export",
+     "a\nb\u001bé"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"a\\nb\\u001bé\""
   },
   {
    "name": "format wrong",
@@ -2462,7 +2473,7 @@
    "error": "machine_runs[0].steps[0].status: is not one of pending, done, failed"
   },
   {
-   "name": "quote role",
+   "name": "quote role empty",
    "change": {
     "path": [
      "machine_runs",
@@ -2474,9 +2485,9 @@
      0,
      "role"
     ],
-    "set": "other"
+    "set": ""
    },
-   "error": "machine_runs[0].steps[0].result.quotes[0].role: is not one of quote, named, result, second_look, planned, reported"
+   "error": "machine_runs[0].steps[0].result.quotes[0].role: is empty"
   },
   {
    "name": "escalation state",
@@ -2827,6 +2838,54 @@
    "error": "appraisals[0].versions[0].domains[0].answers[1].question: repeats appraisals[0].versions[0].domains[0].answers[0].question"
   },
   {
+   "name": "repeated question in a machine domain step",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     3,
+     "result",
+     "answers"
+    ],
+    "set": [
+     {
+      "question": "2.1",
+      "answer": "N",
+      "reasoning": "As the methods say.",
+      "quotes": [],
+      "quotes_not_found": [],
+      "quotes_contradicted": [],
+      "quotes_dropped": 0
+     },
+     {
+      "question": "2.1",
+      "answer": "Y",
+      "reasoning": "As the methods say.",
+      "quotes": [],
+      "quotes_not_found": [],
+      "quotes_contradicted": [],
+      "quotes_dropped": 0
+     }
+    ]
+   },
+   "error": "machine_runs[0].steps[3].result.answers[1].question: repeats machine_runs[0].steps[3].result.answers[0].question"
+  },
+  {
+   "name": "repeated step",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     3,
+     "domain"
+    ],
+    "set": "D3"
+   },
+   "error": "machine_runs[1].steps[3]: repeats machine_runs[1].steps[2]"
+  },
+  {
    "name": "repeated overall outcome",
    "change": {
     "path": [
@@ -3135,6 +3194,41 @@
     "set": null
    },
    "error": "machine_runs[1].steps[2].failure: is missing on a failed step"
+  },
+  {
+   "name": "unpaired run, escalation outcome 999",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     3
+    ],
+    "set": {
+     "kind": "escalation",
+     "domain": null,
+     "outcome": 999,
+     "status": "pending",
+     "condensed": false,
+     "failure": null,
+     "result": null
+    }
+   },
+   "error": "machine_runs[1].steps[3].outcome: is not an index into outcomes"
+  },
+  {
+   "name": "unpaired run, domain outcome past its outcomes",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     2,
+     "outcome"
+    ],
+    "set": 1
+   },
+   "error": "machine_runs[1].steps[2].outcome: is not an index into outcomes"
   },
   {
    "name": "d5 on D3",
