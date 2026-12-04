@@ -49,7 +49,7 @@ WHEN = "2026-12-01T09:00:00Z"
 LATER = "2026-12-02T10:30:00Z"
 TEXT = "A trial of metformin\n\nParticipants were randomly assigned 1:1 to metformin or placebo."
 SHA = hashlib.sha256(TEXT.encode("utf-8")).hexdigest()
-UNPAIRED = "0000000f-0000-4000-8000-000000000000"
+RUN_NOT_IN_FILE = "0000000f-0000-4000-8000-000000000000"
 #: Far past 2^53 - 1, the largest whole number a reader accepts.
 HUGE = 2**60
 
@@ -105,7 +105,9 @@ def answer(question: str, a: str, mark: bool = False, protocol: bool = False) ->
     }
 
 
-def domain(name: str, outcome: int | None, answers: list[dict[str, Any]], **more: Any):
+def domain(
+    name: str, outcome: int | None, answers: list[dict[str, Any]], **more: Any
+) -> dict[str, Any]:
     """A ReaderDomain."""
     base = {
         "domain": name,
@@ -324,8 +326,8 @@ def full_export() -> dict[str, Any]:
                 "from_proposed": 0,
             }
         ],
-        paired_runs=[uid(0xC1), UNPAIRED],
-        compared_run=UNPAIRED,
+        paired_runs=[uid(0xC1), RUN_NOT_IN_FILE],
+        compared_run=RUN_NOT_IN_FILE,
         versions=[version(0), v1],
     )
     b = appraisal(
@@ -427,7 +429,7 @@ def full_export() -> dict[str, Any]:
 
 def incremental_nameless() -> dict[str, Any]:
     """Case 2: no name, and a pairing with a run that is not in the file."""
-    a = appraisal(0xA2, paired_runs=[UNPAIRED])
+    a = appraisal(0xA2, paired_runs=[RUN_NOT_IN_FILE])
     return file("incremental", reviewer(None), [a], [])
 
 
@@ -438,8 +440,10 @@ def earlier_rules() -> dict[str, Any]:
     a = appraisal(0xA3, versions=[v])
     r = run(0xC3)
     r["versions"]["algorithm"] = EARLIER_RULES
+    old_d1 = domain_result("low", [machine_answer("9.9", "Y")])
     r["steps"] = [
-        step("design", result={"design": "rct", "rct_layout": None, "reasoning": ""} | lost())
+        step("design", result={"design": "rct", "rct_layout": None, "reasoning": ""} | lost()),
+        step("domain", domain="D1", result=old_d1),
     ]
     return file("full", reviewer(None), [a], [r])
 
@@ -461,8 +465,14 @@ def apply_change(wire: dict[str, Any], change: dict[str, Any]) -> None:
     """Apply one refusal's change to *wire* in place.
 
     ``path`` leads to the value changed; ``"set"`` replaces it and ``"remove"``
-    deletes the member there (only ever a member of an object).
+    deletes the member there (only ever a member of an object).  An empty
+    ``path`` with ``"set"`` replaces the whole file (an object) with that value,
+    for a refusal that must change two top-level members at once.
     """
+    if not change["path"]:
+        wire.clear()
+        wire.update(change["set"])
+        return
     *parents, last = change["path"]
     target: Any = wire
     for key in parents:
@@ -560,6 +570,13 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             value=2,
         ),
         refusal("format_version 0", ["format_version"], "is not a known version", value=0),
+        refusal(
+            "newer version with a new field",
+            [],
+            "2 is newer than this reader's 1; update bmlib",
+            at=["format_version"],
+            value=base | {"format_version": 2, "extra": 1},
+        ),
         refusal(
             "format_version not a whole number",
             ["format_version"],
@@ -937,6 +954,8 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
 RAW_REFUSALS: list[tuple[str, str, str]] = [
     ("not JSON", "this is not json", "file: is not JSON"),
     ("NaN literal", '{"format": NaN}', "file: is not JSON"),
+    ("Infinity literal", '{"format": Infinity}', "file: is not JSON"),
+    ("-Infinity literal", '{"format": -Infinity}', "file: is not JSON"),
     ("a list at the top", "[]", "file: is not an object"),
 ]
 
