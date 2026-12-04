@@ -80,6 +80,7 @@
 //! Both are fixed, and `LlmChunkProcessor` is the class that needed them.
 
 pub mod agent_chat;
+pub mod appraisal_file;
 pub mod cochrane_assessor;
 pub mod cochrane_formatter;
 pub mod cochrane_models;
