@@ -1217,6 +1217,69 @@ fn the_record_id_follows_the_record_to_the_doi_row() {
     );
 }
 
+/// The keyless row is the record's own earlier copy (#794). Folded into the
+/// DOI row, its URL and grants went to another paper, while this fetch's went
+/// to the PMID row (#824 review).
+#[test]
+fn a_row_only_the_record_id_finds_is_not_folded_into_the_doi_row() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/x"), Some("5"), "Paper A", None);
+    keyed(&mut *db, None, Some("9"), "Paper B", None);
+    let store = |db: &mut dyn Db, doi: Option<&str>, pmid: Option<&str>, title: &str, tag: &str| {
+        let mut p = pub_with(title, "openalex");
+        p.doi = doi.map(str::to_string);
+        p.pmid = pmid.map(str::to_string);
+        let fts = [FullTextSource::new(
+            0,
+            "oa",
+            format!("http://x/{tag}"),
+            "pdf",
+        )];
+        let grants = [Grant {
+            source: "openalex".into(),
+            agency: Some(format!("NIH-{tag}")),
+            ..Grant::default()
+        }];
+        store_publication_with_record_id(db, &mut p, &fts, &grants, &[], Some(("openalex", "W1")))
+            .expect("store")
+    };
+    store(&mut *db, None, None, "Keyless", "early");
+
+    common::log_capture::start();
+    store(&mut *db, Some("10.1/x"), Some("9"), "P", "now");
+
+    let no_affiliations = |(title, grants, _, urls): Children| (title, grants, urls);
+    assert_eq!(
+        children(&mut *db)
+            .into_iter()
+            .map(no_affiliations)
+            .collect::<Vec<_>>(),
+        [
+            ("Paper A".to_string(), vec![], vec![]),
+            (
+                "Paper B".to_string(),
+                vec!["NIH-now".to_string()],
+                vec!["http://x/now".to_string()]
+            ),
+            (
+                "Keyless".to_string(),
+                vec!["NIH-early".to_string()],
+                vec!["http://x/early".to_string()]
+            ),
+        ]
+    );
+    assert_eq!(owner(&mut *db, "W1"), 1);
+    assert_eq!(
+        warnings(),
+        [
+            two_papers(("10.1/x", "5"), ("None", "9"), Some(2)),
+            "Record ID openalex:W1 moves from publication 3 (doi None, pmid None) to 1 \
+             (doi 10.1/x, pmid 5); the two are kept apart"
+                .to_string()
+        ]
+    );
+}
+
 // ---------------------------------------------------------------------------
 // One row found, holding a different other identifier (#806)
 // ---------------------------------------------------------------------------
@@ -1505,26 +1568,36 @@ fn with_children(title: &str, tag: &str) -> Children {
 }
 
 /// #824: by #803's rule the re-fetch merges into the DOI row, which in the
-/// first case is Paper A; its same-source grants and affiliations were
-/// replaced by Paper B's, and it gained B's full-text URL.
+/// first case is Paper A. Before #824 that replaced Paper A's same-source
+/// grants and affiliations with Paper B's and added B's full-text URL to it;
+/// now each paper keeps its own. The re-fetch carries new children, so storing
+/// them nowhere would fail too.
 #[test]
 fn a_re_fetchs_child_rows_go_to_the_row_its_first_fetch_made() {
     let mut db = db();
     keyed_with_children(&mut *db, "10.1/a", "111", "Paper A", "A");
     keyed_with_children(&mut *db, "10.1101/c", "333", "Preprint", "P");
     // The first fetch keeps each apart (#806), then a re-fetch.
-    for _ in 0..2 {
-        keyed_with_children(&mut *db, "10.1/a", "222", "Paper B", "B");
-        keyed_with_children(&mut *db, "10.1/d", "333", "Journal", "J");
+    for n in ["", "2"] {
+        keyed_with_children(&mut *db, "10.1/a", "222", "Paper B", &format!("B{n}"));
+        keyed_with_children(&mut *db, "10.1/d", "333", "Journal", &format!("J{n}"));
     }
 
+    let re_fetched = |title: &str, tag: &str| -> Children {
+        (
+            title.into(),
+            vec![format!("NIH-{tag}2")],
+            vec![format!("Au {tag}2")],
+            vec![format!("http://x/{tag}"), format!("http://x/{tag}2")],
+        )
+    };
     assert_eq!(
         children(&mut *db),
         [
             with_children("Paper A", "A"),
             with_children("Preprint", "P"),
-            with_children("Paper B", "B"),
-            with_children("Journal", "J"),
+            re_fetched("Paper B", "B"),
+            re_fetched("Journal", "J"),
         ]
     );
 }
@@ -1554,6 +1627,8 @@ fn a_child_row_naming_no_source_is_refused_though_none_is_stored() {
         let mut p = pub_with("X", "openalex");
         p.doi = Some("10.1/a".into());
         p.pmid = Some("222".into());
+        // A journal the merge would write: still unset, so it rolled back.
+        p.journal = Some("Cell".into());
         let grant = [Grant::default()];
         let affiliation = [AuthorAffiliation::default()];
         let (grant, affiliation): (&[Grant], &[AuthorAffiliation]) = if grants {
@@ -1567,6 +1642,13 @@ fn a_child_row_naming_no_source_is_refused_though_none_is_stored() {
 
         assert!(matches!(err, ReplaceError::MissingSource(_)), "{err:?}");
         assert_eq!(papers(&mut *db), before);
+        assert_eq!(
+            count(
+                &mut *db,
+                "SELECT COUNT(*) FROM publications WHERE journal IS NOT NULL"
+            ),
+            0
+        );
     }
 }
 

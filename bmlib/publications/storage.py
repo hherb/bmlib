@@ -580,7 +580,8 @@ def store_publication(
     contradict it (#824). When the DOI (or PMID) finds one row only, and that
     row holds a different PMID (or DOI), the record is stored apart from it
     without the identifier that row holds (#806); a PMCID is left off with its
-    PMID, and a WARNING names that row.
+    PMID, and a WARNING names that row. A row only the record ID finds beside
+    two papers' rows is kept apart too, and the ID moves to the DOI row.
 
     The whole store (row consolidation, insert/merge, full-text sources, grants
     and affiliations) is one atomic transaction. Standalone calls commit on
@@ -592,7 +593,9 @@ def store_publication(
         pub: The publication to store; mutated in place to hold canonical
             identifiers.
         fulltext_sources: Full-text locations to record alongside it. These
-            accumulate — every source's URLs are kept.
+            accumulate — every source's URLs are kept. Like ``grants`` and
+            ``affiliations``, they go to the row agreeing with the record, or
+            nowhere, when two papers' rows were found (above).
         grants: Funding awards. Supplying any **replaces** the stored rows for
             each ``source`` those rows name, leaving every other source's
             alone; supplying none leaves everything untouched (see
@@ -726,9 +729,11 @@ def store_publication(
         by_record_id = found[2]
         moved_from = None
         if by_record_id is not None and all(by_record_id["id"] != kept["id"] for kept in rows):
-            if _identifiers_conflict(by_record_id, [pub, *rows]):
-                # A DOI or PMID outranks a source's ID: the row the ID named is
-                # another paper, kept as it is, and the ID moves to the record.
+            # A DOI or PMID outranks a source's ID: the row the ID named is
+            # another paper, kept as it is, and the ID moves to the record. So is
+            # any row it named beside two papers' rows: folded into the DOI row,
+            # which may be the other paper, its child rows would go there (#824).
+            if not to_own_row or _identifiers_conflict(by_record_id, [pub, *rows]):
                 moved_from = by_record_id
             else:
                 rows.append(by_record_id)

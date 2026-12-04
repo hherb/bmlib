@@ -25,6 +25,17 @@ Python); each language's two mutations (the rule off, the refusal off) are
 caught. `docs/DECISIONS.md` (#806's section) says why not "always PMID" and
 not "always none".
 
+**PR #825's review** (/finalcheck) found a row only the record ID finds (the
+record's own earlier keyless copy, #794) still folded into the DOI row when
+#803's rule fired, so its URLs and grants went to the other paper while this
+fetch's went to the agreeing row, and the WARNING said otherwise. Fixed in
+both languages: such a row is kept apart and the ID moves to the DOI row with
+#794's WARNING (not folded into the agreeing row, which would bounce the ID;
+`docs/DECISIONS.md` says why). One new test per language; the re-fetch test
+now carries new children (storing them nowhere had survived), and the
+sourceless-refusal test checks the rollback by a journal the merge would
+write.
+
 - **Left as decided, worth a look**: the record ID still follows the record
   to the DOI row (#803's DECISIONS item), so in #806's DOI case it moves to
   the other paper's row on the first re-fetch, apart from the record's child
@@ -253,10 +264,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/two-paper-child-rows-824`** (2026-12-04, PostgreSQL 18
-  required): Python 11,424 passed + 24 skipped; ruff 0.15.20, ruff format
+- **Tests on `fix/two-paper-child-rows-824`** (2026-12-05, after the review
+  fixes, PostgreSQL 18 required): Python 11,426 passed + 24 skipped; ruff 0.15.20, ruff format
   and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  1,973 passed, clippy (default and `--no-default-features`) and
+  1,974 passed, clippy (default and `--no-default-features`) and
   `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules

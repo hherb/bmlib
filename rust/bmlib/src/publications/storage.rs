@@ -766,7 +766,8 @@ fn identifiers_conflict(
 /// contradict it (#824). When the DOI (or PMID) finds one row only, and that
 /// row holds a different PMID (or DOI), the record is stored apart from it
 /// without the identifier that row holds (#806); a PMCID is left off with its
-/// PMID, and a WARNING names that row.
+/// PMID, and a WARNING names that row. A row only the record ID finds beside
+/// two papers' rows is kept apart too, and the ID moves to the DOI row.
 ///
 /// `record_id` is `(source, id)` (an OpenAlex work `"W123"`, a Europe PMC
 /// `"PPR:PPR123"`). It finds the row again when the record carries neither DOI
@@ -931,10 +932,12 @@ pub fn store_publication_with_record_id(
         let id = row.get_i64("id")?;
         if rows.iter().all(|(kept, _)| *kept != id) {
             let others: Vec<&crate::db::Row> = rows.iter().map(|(_, r)| r).collect();
-            if identifiers_conflict(row, pub_, &others)? {
-                // A DOI or PMID outranks a source's ID: the row the ID named
-                // is another paper, kept as it is, and the ID moves to the
-                // record.
+            // A DOI or PMID outranks a source's ID: the row the ID named is
+            // another paper, kept as it is, and the ID moves to the record.
+            // So is any row it named beside two papers' rows: folded into the
+            // DOI row, which may be the other paper, its child rows would go
+            // there (#824).
+            if !to_own_row || identifiers_conflict(row, pub_, &others)? {
                 moved_from = Some(row.clone());
             } else {
                 rows.push((id, row.clone()));

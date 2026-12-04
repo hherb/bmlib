@@ -64,7 +64,8 @@ The Python library is documented separately, in the repository's
   affiliations and full-text URLs to whichever is the DOI row** (#824), as in
   Python: they go to the row holding no DOI or PMID that differs from the
   record's, and to neither when both contradict it; #803's WARNING ends with
-  where they went.
+  where they went. A row only the record ID finds is kept apart there, not
+  folded into the DOI row, and the ID moves to the DOI row.
 
 - **A record whose DOI (or PMID) finds a row holding a different PMID (or
   DOI) is no longer merged into it** (#806), as in Python. It is stored apart,

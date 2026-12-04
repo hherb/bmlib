@@ -118,9 +118,13 @@ All notable changes to bmlib are documented here. The format is based on
   kept apart by its DOI did that to the row it was kept apart from. Now each
   re-fetch returns them to the row its first fetch made. #803's WARNING ends
   with where they went. A grant or affiliation naming no source is still
-  refused when neither row takes it. **Data**: nothing stored moves; child
-  rows already replaced stay so until the paper's own record is fetched
-  again. Rust's `store_publication` does the same.
+  refused when neither row takes it. A row only the record ID finds (the
+  record's own earlier keyless copy, #794) is no longer folded into the DOI
+  row there: it is kept apart, with its own child rows, and the ID moves to
+  the DOI row with #794's WARNING. **Data**: nothing stored moves; grants and
+  affiliations already replaced stay so until the paper's own record is
+  fetched again, and full-text URLs another paper's record added stay. Rust's
+  `store_publication` does the same.
 
 - **A record whose DOI (or PMID) finds a row holding a different PMID (or
   DOI) is no longer merged into it** (#806, the maintainer's choice of
@@ -131,8 +135,8 @@ All notable changes to bmlib are documented here. The format is based on
   stored apart, without the identifier that row holds (its PMCID is left off
   with its PMID), and a WARNING names the row and the record's source. A
   re-fetch then finds both rows and #803's rule merges it into the DOI row;
-  when that row is the one the first fetch found, it once took the record's
-  grants, affiliations and full-text URLs (#824, fixed above).
+  when that row is the one the first fetch found, it took the record's
+  grants, affiliations and full-text URLs until #824 (fixed above).
   **Data**: nothing stored moves; records already merged that way stay
   merged. Rust's `store_publication` does the same.
 
