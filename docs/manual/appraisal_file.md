@@ -47,8 +47,8 @@ time; `producer` {`app` text+, `app_version` text+, `bmlib_version` text+}.
 `name_included` is true.
 
 **Paper** (in Appraisal and MachineRun): `pmid` text? (`^[1-9][0-9]*$`),
-`ppr` text? (`^PPR[0-9]+$`), `doi` text? (`^10\.[0-9]{4,9}/\S+$` and equal
-to its lower case), `pmc_id` text? (`^PMC[0-9]+$`), `title` text?, `text`
+`ppr` text? (`^PPR[0-9]+$`), `doi` text? (`10.` and 4–9 digits, `/`, a
+suffix as *DOI suffix* below says, no A–Z), `pmc_id` text? (`^PMC[0-9]+$`), `title` text?, `text`
 {`converter_version` text+, `sha256` (`^[0-9a-f]{64}$`, the SHA-256 of
 `CanonicalText.text` as UTF-8)}. A paper may have no identifier (a pasted
 text); `text.sha256` still lines it up.
@@ -159,7 +159,9 @@ an earlier one's.
 - DOI suffix: one or more characters, none of them whitespace or a control
   character (Python: `not c.isspace() and unicodedata.category(c) != "Cc"`;
   Rust: `!c.is_whitespace() && !c.is_control()`), after the prefix
-  `^10\.[0-9]{4,9}/`.
+  `^10\.[0-9]{4,9}/`. *Lower case* means no ASCII capital (A–Z) anywhere;
+  a capital outside ASCII is not checked, since each runtime's case
+  mapping follows its own Unicode version.
 - Times: year 0001 or later; second 00–59 (no leap second).
 
 ## Messages
@@ -264,7 +266,8 @@ two faults is reported, are fixed here for both readers:
   `PaperRef`, `TextRef`, `Appraisal`, `AppraisalOutcome`, `AppraisalVersion`,
   `ReaderDomain`, `ReaderAnswer`, `Mark`, `SourcesUsed`, `ReaderOverall`,
   `LadderRecord`, `LadderStepRecord`, `MachineRun`, `RunVersions`, `RunStep`,
-  `StepFailure`, `StepResult` (a tagged union by step kind:
+  `StepFailure`, `StepResult` (one of, chosen by the step's `kind`; the
+  JSON carries no tag, and the writer refuses a result that does not match:
   `DesignResult`; `OutcomesResult` with `OutcomeRecord`; `DomainRecord`
   with `MachineAnswerRecord` and `D5Record`, which holds `FactRecord`,
   `MeasurementRecord` with `SecondLook`, and `AnalysisRecord`;
@@ -277,6 +280,9 @@ two faults is reported, are fixed here for both readers:
   `serde_json::Map<String, Value>`); times, uuids and identifiers stay
   text, validated.
 - Python: `from_dict` / `to_dict` on each type, as `evidence_weight.py`.
+  `from_dict` expects JSON `read_appraisal_file` has already checked (it
+  makes no JSON-level checks, and `ReaderAnswer.from_dict` on its own checks
+  no RoB 2 rules): read a file with `read_appraisal_file`.
   `bmlib.quality` re-exports the types and functions; `FORMAT` and
   `FORMAT_VERSION`, names too bare for the package, come from
   `bmlib.quality.appraisal_file`.

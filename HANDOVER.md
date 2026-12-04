@@ -14,11 +14,16 @@ first, remove it after)._
 EW §9 piece 6 landed: `bmlib.quality.appraisal_file` /
 `bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1),
 the manual page and the shared fixture `tests/fixtures/appraisal_file.json`
-(3 cases, 98 refusals, 10 raw refusals). StudyAnalyzer design
+(3 cases, 107 refusals, 12 raw refusals). StudyAnalyzer design
 `2026-12-04-evidence-reviewers-export-design.md`; its plans 4b (reviewers)
 and 4c (export) consume it. Rust's contract suite:
 `cargo test --test appraisal_file_contract`. `serde_json`'s
 `float_roundtrip` is now on for the library's main dependency.
+
+The finalcheck review made DOI case ASCII-only (U+A7CB split Python 3.13
+from Rust 1.98), made `AppraisalFileError` picklable, and filled fixture
+gaps. Left for later: duplicate keys (#828), cross-record rules (#829),
+refusal detail and lossless numbers (#830).
 
 ## Before that: #824 (branch `fix/two-paper-child-rows-824`, PR #825, merged)
 

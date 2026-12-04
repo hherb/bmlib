@@ -95,7 +95,7 @@ fn every_case_reads_and_writes_back() {
 fn every_refusal_names_what_does_not_add_up() {
     let fixture = fixture();
     let refusals = fixture["refusals"].as_array().expect("refusals");
-    assert_eq!(refusals.len(), 98);
+    assert_eq!(refusals.len(), 107);
     for case in refusals {
         let mut wire = fixture["cases"][0]["file"].clone();
         apply_change(&mut wire, &case["change"]);
@@ -114,7 +114,7 @@ fn every_refusal_names_what_does_not_add_up() {
 fn every_raw_text_is_refused_as_it_is() {
     let fixture = fixture();
     let raws = fixture["raw_refusals"].as_array().expect("raw_refusals");
-    assert_eq!(raws.len(), 10);
+    assert_eq!(raws.len(), 12);
     for raw in raws {
         let error = read_appraisal_file(raw["text"].as_str().expect("text").as_bytes())
             .expect_err("refused");

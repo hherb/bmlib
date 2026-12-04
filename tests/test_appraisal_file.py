@@ -18,7 +18,9 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import pickle
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -95,7 +97,7 @@ def _nested(depth: int) -> bytes:
 def test_nesting_one_short_of_the_limit_is_not_refused_as_json() -> None:
     with pytest.raises(AppraisalFileError) as e:
         read_appraisal_file(_nested(127))
-    assert str(e.value) != "file: is not JSON"
+    assert str(e.value) == "file: is not an object"
 
 
 def test_nesting_at_the_limit_is_refused_as_json() -> None:
@@ -140,3 +142,10 @@ def test_writer_refuses_a_num_too_large_for_a_float_as_the_reader_would() -> Non
     with pytest.raises(AppraisalFileError) as e:
         read_appraisal_file(json.dumps(wire).encode())
     assert str(e.value) == "file: is not JSON"
+
+
+def test_a_refusal_survives_pickle_and_copy() -> None:
+    """A refusal raised in a worker process comes back whole (path and reason)."""
+    error = AppraisalFileError("export.kind", "is not one of full, incremental")
+    for back in (pickle.loads(pickle.dumps(error)), copy.copy(error)):
+        assert (back.path, back.reason, str(back)) == (error.path, error.reason, str(error))

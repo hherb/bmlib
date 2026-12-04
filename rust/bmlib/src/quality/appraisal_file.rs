@@ -35,6 +35,8 @@
 //!   step) is found when the later item has been read whole.
 //! * An unpaired run's step outcomes are checked against its outcomes step's
 //!   outcomes after the whole step list is read, steps in order.
+//!
+//! The manual's *Check order* (`docs/manual/appraisal_file.md`) lists the rest.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -146,6 +148,11 @@ fn fail<T>(path: &str, reason: &str) -> Res<T> {
 pub(crate) trait WireEnum: Copy + 'static {
     /// Every wire value with its variant, in the order the format lists them.
     const ALL: &'static [(&'static str, Self)];
+}
+
+/// The wire text of *e*, as the format writes it.
+fn wire_text<E: WireEnum + PartialEq>(e: E) -> &'static str {
+    E::ALL.iter().find(|(_, v)| *v == e).map_or("", |(t, _)| t)
 }
 
 /// Define an enum of wire values: serialises as its text, reads by that text.
@@ -405,13 +412,15 @@ fn time(v: &Value, path: &str) -> Res<String> {
     Ok(s)
 }
 
-/// A DOI `10.NNNN/...` that is already lower case; the suffix has no whitespace
-/// or control character.
+/// A DOI `10.NNNN/...` with no ASCII capital (A-Z); the suffix has no
+/// whitespace or control character. Only ASCII case is checked: case mapping
+/// elsewhere follows each runtime's Unicode tables, which differ between Python
+/// and Rust versions.
 fn doi(v: &Value, path: &str) -> Res<String> {
     let s = text(v, path)?;
     let suffix = DOI_PREFIX.find(&s).map_or("", |m| &s[m.end()..]);
     if suffix.is_empty()
-        || s != s.to_lowercase()
+        || s.bytes().any(|b| b.is_ascii_uppercase())
         || suffix.chars().any(|c| c.is_whitespace() || c.is_control())
     {
         return fail(path, "is not a lower-case DOI");
@@ -862,7 +871,7 @@ fn check_rules(o: &Obj, domain: Domain, q: &str, answer: Option<Answer>) -> Res<
     if !questions(domain).contains(&q) {
         return fail(
             &o.at("question"),
-            &format!("is not a question of {domain:?}"),
+            &format!("is not a question of {}", wire_text(domain)),
         );
     }
     if answer.is_some_and(|a| !allowed_answers(q).contains(&a)) {
@@ -2018,8 +2027,9 @@ impl AppraisalFile {
             return fail(&o.at("format"), &format!("is not {FORMAT}"));
         }
         let path = o.at("format_version");
-        match o.raw("format_version")? {
-            Value::Number(n) if n.is_u64() => match n.as_u64().unwrap_or(0) {
+        let raw = o.raw("format_version")?;
+        match raw.as_u64() {
+            Some(version) => match version {
                 FORMAT_VERSION => {}
                 0 => return fail(&path, "is not a known version"),
                 newer => {
@@ -2031,8 +2041,8 @@ impl AppraisalFile {
                     )
                 }
             },
-            Value::Number(n) if n.is_i64() => return fail(&path, "is not a known version"),
-            _ => return fail(&path, "is not a whole number"),
+            None if raw.is_i64() => return fail(&path, "is not a known version"),
+            None => return fail(&path, "is not a whole number"),
         }
         o.refuse_unknown(&[
             "format",
@@ -2327,5 +2337,12 @@ mod tests {
         assert!(!ok("10.1000/a b"));
         assert!(!ok("10.1000/a\u{1c}b"));
         assert!(!ok("10.100/x"));
+        // a capital outside ASCII (U+A7CB, Unicode 16) is not checked
+        assert!(ok("10.1000/a\u{a7cb}b"));
+    }
+
+    #[test]
+    fn wire_text_is_the_format_text() {
+        assert_eq!(wire_text(Domain::D3), "D3");
     }
 }

@@ -145,7 +145,7 @@
            },
            {
             "question": "3.1",
-            "answer": "Y",
+            "answer": null,
             "mark": null,
             "used": {
              "protocol": false,
@@ -908,7 +908,7 @@
       "paper": {
        "pmid": "12345678",
        "ppr": null,
-       "doi": "10.1000/xyz123",
+       "doi": "10.1000/aꟋb",
        "pmc_id": "PMC1234567",
        "title": "A trial of metformin",
        "text": {
@@ -1381,7 +1381,7 @@
             },
             {
              "question": "3.1",
-             "answer": "Y",
+             "answer": null,
              "mark": null,
              "used": {
               "protocol": false,
@@ -3533,6 +3533,127 @@
    "error": "reviewer.consent.version: is not a known version"
   },
   {
+   "name": "doi empty suffix",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "doi short prefix",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.100/x"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "doi with a space",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/a b"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "doi with U+001C",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/a\u001cb"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "optional member missing",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "remove": true
+   },
+   "error": "appraisals[0].paper.doi: is missing"
+  },
+  {
+   "name": "n_analysed at 2^53",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": 9007199254740992
+   },
+   "error": "appraisals[0].outcomes[0].n_analysed: is out of range"
+  },
+  {
+   "name": "step outcomes with an outcome",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "outcome"
+    ],
+    "set": 0
+   },
+   "error": "machine_runs[0].steps[1]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step domain without a domain",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     3,
+     "domain"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[3]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step escalation without an outcome",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     7,
+     "outcome"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[7]: is not a valid step (kind, domain, outcome)"
+  },
+  {
    "name": "overall outcome past outcomes",
    "change": {
     "path": [
@@ -3594,6 +3715,16 @@
    "name": "lone surrogate in text",
    "text": "{\"format\": \"\\ud800\"}",
    "error": "file: is not JSON"
+  },
+  {
+   "name": "lone surrogate in a key",
+   "text": "{\"\\ud800\": 1}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "integer below i64 is a float",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": -9223372036854775809}",
+   "error": "format_version: is not a whole number"
   },
   {
    "name": "nesting at the limit",

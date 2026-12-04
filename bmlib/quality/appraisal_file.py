@@ -35,6 +35,8 @@ How the reader walks a file (the order decides which fault is reported):
   step) is found when the later item has been read whole.
 * An unpaired run's step outcomes are checked against its outcomes step's
   outcomes after the whole step list is read, steps in order.
+
+The manual's *Check order* (``docs/manual/appraisal_file.md``) lists the rest.
 """
 
 from __future__ import annotations
@@ -117,6 +119,10 @@ class AppraisalFileError(Exception):
         self.reason = reason
         super().__init__(f"{self.path}: {reason}")
 
+    def __reduce__(self) -> tuple[type[AppraisalFileError], tuple[str, str]]:
+        """Pickle and copy by (path, reason), so a refusal crosses processes."""
+        return (type(self), (self.path, self.reason))
+
 
 def _fail(path: str, reason: str) -> NoReturn:
     """Raise the refusal for *path* (empty means the file as a whole)."""
@@ -152,7 +158,7 @@ def _int(v: Any, path: str) -> int:
 
 
 def _num(v: Any, path: str) -> float:
-    """A finite JSON number; an int is held as a float (ruling R3)."""
+    """A finite JSON number; an int is held as a float (a num is a float on the wire)."""
     if isinstance(v, bool) or not isinstance(v, int | float):
         _fail(path, "is not a number")
     try:
@@ -196,13 +202,17 @@ def _time(v: Any, path: str) -> str:
 
 
 def _doi(v: Any, path: str) -> str:
-    """A DOI ``10.NNNN/...`` that is already lower case."""
+    """A DOI ``10.NNNN/...`` with no ASCII capital (A-Z).
+
+    Only ASCII case is checked: case mapping elsewhere follows each runtime's
+    Unicode tables, which differ between Python and Rust versions.
+    """
     prefix = _DOI_PREFIX.match(_text(v, path))
     suffix = v[prefix.end() :] if prefix else ""
     # Not ``\S``: Python and Rust disagree on U+001C..U+001F, so the suffix is checked by hand.
     if (
         not suffix
-        or v != v.lower()
+        or any("A" <= c <= "Z" for c in v)
         or any(c.isspace() or unicodedata.category(c) == "Cc" for c in suffix)
     ):
         _fail(path, "is not a lower-case DOI")
@@ -329,7 +339,7 @@ def _to_wire(v: Any) -> Any:
         for f in fields(v):
             w = _to_wire(getattr(v, f.name))
             if isinstance(w, int) and not isinstance(w, bool) and "float" in str(f.type):
-                w = float(w)  # a num field is always written as a float (ruling R3)
+                w = float(w)  # a num field is always written as a float
             if f.name == "lost":
                 out.update(w)
             else:

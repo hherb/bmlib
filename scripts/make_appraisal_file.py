@@ -297,6 +297,8 @@ def full_export() -> dict[str, Any]:
         "override": "high",
         "ladder": ladder(),
     }
+    v0 = version(0)
+    v0["domains"][2]["answers"][1]["answer"] = None  # a question not yet answered
     v1 = version(1, frozen_at=LATER, closed_at=LATER, overalls=[overall])
     v1["domains"][1] |= {
         "derived": "low",
@@ -328,7 +330,7 @@ def full_export() -> dict[str, Any]:
         ],
         paired_runs=[uid(0xC1), RUN_NOT_IN_FILE],
         compared_run=RUN_NOT_IN_FILE,
-        versions=[version(0), v1],
+        versions=[v0, v1],
     )
     b = appraisal(
         0xB,
@@ -429,7 +431,8 @@ def full_export() -> dict[str, Any]:
 
 def incremental_nameless() -> dict[str, Any]:
     """Case 2: no name, and a pairing with a run that is not in the file."""
-    a = appraisal(0xA2, paired_runs=[RUN_NOT_IN_FILE])
+    # a capital outside ASCII (U+A7CB, Unicode 16): DOI case is checked in ASCII only
+    a = appraisal(0xA2, paper=paper(doi="10.1000/a\ua7cbb"), paired_runs=[RUN_NOT_IN_FILE])
     return file("incremental", reviewer(None), [a], [])
 
 
@@ -1006,6 +1009,49 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             value=0,
         ),
         refusal(
+            "doi empty suffix", [*A, "paper", "doi"], "is not a lower-case DOI", value="10.1000/"
+        ),
+        refusal(
+            "doi short prefix", [*A, "paper", "doi"], "is not a lower-case DOI", value="10.100/x"
+        ),
+        refusal(
+            "doi with a space", [*A, "paper", "doi"], "is not a lower-case DOI", value="10.1000/a b"
+        ),
+        refusal(
+            "doi with U+001C",
+            [*A, "paper", "doi"],
+            "is not a lower-case DOI",
+            value="10.1000/a\x1cb",
+        ),
+        refusal("optional member missing", [*A, "paper", "doi"], "is missing", remove=True),
+        refusal(
+            "n_analysed at 2^53",
+            [*A, "outcomes", 0, "n_analysed"],
+            "is out of range",
+            value=2**53,
+        ),
+        refusal(
+            "step outcomes with an outcome",
+            [*R1, "steps", 1, "outcome"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 1],
+            value=0,
+        ),
+        refusal(
+            "step domain without a domain",
+            [*R1, "steps", 3, "domain"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 3],
+            value=None,
+        ),
+        refusal(
+            "step escalation without an outcome",
+            [*R1, "steps", 7, "outcome"],
+            "is not a valid step (kind, domain, outcome)",
+            at=[*R1, "steps", 7],
+            value=None,
+        ),
+        refusal(
             "overall outcome past outcomes",
             [*V1, "overalls", 0, "outcome"],
             "is not an index into outcomes",
@@ -1017,6 +1063,7 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
 FORMAT_ONLY = '{"format": "bmlib.rob_appraisals", "format_version": %s}'
 MINUS_ZERO = FORMAT_ONLY % "-0"
 PAST_U64 = FORMAT_ONLY % "18446744073709551616"
+BELOW_I64 = FORMAT_ONLY % "-9223372036854775809"
 #: serde_json refuses arrays and objects nested this deep (the top level counts as 1).
 NESTING_LIMIT = 128
 RAW_REFUSALS: list[tuple[str, str, str]] = [
@@ -1029,6 +1076,8 @@ RAW_REFUSALS: list[tuple[str, str, str]] = [
     ("integer past u64 is a float", PAST_U64, "format_version: is not a whole number"),
     ("float past f64", '{"format": 1e999}', "file: is not JSON"),
     ("lone surrogate in text", '{"format": "\\ud800"}', "file: is not JSON"),
+    ("lone surrogate in a key", '{"\\ud800": 1}', "file: is not JSON"),
+    ("integer below i64 is a float", BELOW_I64, "format_version: is not a whole number"),
     (
         "nesting at the limit",
         "[" * (NESTING_LIMIT - 1) + '{"a": 1}' + "]" * (NESTING_LIMIT - 1),
