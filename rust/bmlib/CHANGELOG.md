@@ -11,6 +11,18 @@ The Python library is documented separately, in the repository's
 
 ### Added
 
+- **`quality::appraisal_file`** (as in Python; the argument is the root
+  `CHANGELOG.md`'s): `read_appraisal_file` returning
+  `Result<AppraisalFileRead, AppraisalFileError>`, `write_appraisal_file`,
+  the types and the constants (format `bmlib.rob_appraisals`, version 1).
+  `AppraisalFileError` carries `path`, `reason` and `message`; a quote's
+  `role` is a `String`, not an enum, and an unknown field is named as a JSON
+  string. The shared `tests/fixtures/appraisal_file.json` (3 cases, 107
+  refusals, 12 raw refusals) runs as
+  `cargo test --test appraisal_file_contract`.
+  `serde_json`'s `float_roundtrip` feature is now on for the library's main
+  dependency, so a float reads back exactly as Python reads it. Manual:
+  `docs/manual/appraisal_file.md`.
 - **`quality::allowed_answers(question)`** (as in Python; the argument is the
   root `CHANGELOG.md`'s): returns `&'static [Answer]`, all five in `Answer`'s
   order except `[Y, PY, PN, N]` for 3.2. It panics on an id that is not one of

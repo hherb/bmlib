@@ -1,15 +1,31 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-04 (**#824, a two-paper merge's child rows go to
-the row that agrees with the record; branch `fix/two-paper-child-rows-824`**).
-**0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
-#801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-02), so PyPI still serves 0.13.0. **Crate 0.5.0
-is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
-once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after)._
+_Last updated: 2026-12-05 (**the appraisal file; branch
+`feat/appraisal-file`**). **0.14.0 is tagged and released on GitHub** (`v0.14.0`
+on `e7b7c98a`, PR #801); `release.yml` run 44306259452 **still waits at the
+`pypi` gate for the maintainer** (checked 2026-12-02), so PyPI still serves
+0.13.0. **Crate 0.5.0 is not yet on crates.io** (it serves 0.4.0, checked
+2026-12-02): publish it once PyPI has 0.14.0, from a clean worktree of
+`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
+first, remove it after)._
 
-## This session: #824 (branch `fix/two-paper-child-rows-824`)
+## This session: the appraisal file (branch `feat/appraisal-file`)
+
+EW §9 piece 6 landed: `bmlib.quality.appraisal_file` /
+`bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1),
+the manual page and the shared fixture `tests/fixtures/appraisal_file.json`
+(3 cases, 107 refusals, 12 raw refusals). StudyAnalyzer design
+`2026-12-04-evidence-reviewers-export-design.md`; its plans 4b (reviewers)
+and 4c (export) consume it. Rust's contract suite:
+`cargo test --test appraisal_file_contract`. `serde_json`'s
+`float_roundtrip` is now on for the library's main dependency.
+
+The finalcheck review made DOI case ASCII-only (U+A7CB split Python 3.13
+from Rust 1.98), made `AppraisalFileError` picklable, and filled fixture
+gaps. Left for later: duplicate keys (#828), cross-record rules (#829),
+refusal detail and lossless numbers (#830).
+
+## Before that: #824 (branch `fix/two-paper-child-rows-824`, PR #825, merged)
 
 The maintainer chose #824's option 2 ("send them to the PMID row"), then,
 shown that it breaks #806's PMID case (there the PMID row is the old row,

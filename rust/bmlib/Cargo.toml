@@ -33,7 +33,7 @@ rusqlite = { version = "0.40", features = ["bundled"], optional = true }
 # so reaching it would mean declaring the symbol by hand.)
 sha1 = "0.10"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 # NFKD, for the PDF-title check. A **dependency and not a hand-rolled table**:
 # the fold from a precomposed character to its base plus marks covers ~1,900
 # characters, which is not the "small" the port's policy reserves for hand-rolling,
