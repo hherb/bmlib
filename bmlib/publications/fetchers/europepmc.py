@@ -306,8 +306,8 @@ def fetch_europepmc(
     against the query without the date clause, where no hit at all means a
     broken query (a misspelt field matches nothing), not a quiet day.
 
-    The day ledger is keyed by source and day, not by query: a day completed
-    under one query is not fetched again under another.
+    ``sync()`` records the days under the query (``SourceDescriptor.ledger_param``,
+    #793), so a day completed under one query is fetched again under another.
 
     Parameters
     ----------

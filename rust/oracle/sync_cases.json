@@ -1074,6 +1074,24 @@
     }
   },
   {
+    "name": "peak/refusal-names-the-ledger-row",
+    "fn": "judge_peak",
+    "args": {
+      "now": "2024-09-01T00:00:00+00:00",
+      "day": "2024-06-10",
+      "status": "completed",
+      "record_count": 0,
+      "stored": {
+        "status": "completed",
+        "record_count": 105,
+        "downloaded_at": "2024-07-01T00:00:00+00:00",
+        "peak_count": 105
+      },
+      "settle_days": 90,
+      "ledger": "s?query=sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
     "name": "peak/exactly-half-completes-with-a-note",
     "fn": "judge_peak",
     "args": {
