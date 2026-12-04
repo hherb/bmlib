@@ -581,6 +581,7 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     sync_source(
         db,
         "pubmed",
+        "pubmed",
         &Delivers(4),
         &request,
         &|| now,
@@ -591,6 +592,7 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     // Settle 90 keeps the day unfinished, so it is offered again.
     sync_source(
         db,
+        "pubmed",
         "pubmed",
         &Delivers(0),
         &request,
@@ -682,6 +684,7 @@ fn a_days_close_waits_for_the_lock_and_judges_what_the_holder_committed() {
     let mut report = SyncReport::default();
     sync_source(
         t.db(),
+        "pubmed",
         "pubmed",
         &AfterTheLock(std::sync::Mutex::new(wait_for_lock)),
         &request,

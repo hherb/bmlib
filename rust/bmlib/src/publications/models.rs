@@ -1335,6 +1335,15 @@ pub struct SourceDescriptor {
     /// `europepmc` is one: it needs a search the caller chooses, and run without
     /// one it would fail every day, re-offered for ever by its settle period.
     pub opt_in: bool,
+    /// The fetcher parameter whose value the day ledger is keyed by (Python's
+    /// `ledger_param`).
+    ///
+    /// `sync` records a day as done per source name, so a source whose result
+    /// depends on a caller's choice would otherwise call a day done for every
+    /// choice once it was done for one (#793). For such a source the ledger
+    /// name is [`crate::publications::sync::ledger_name`]'s. `europepmc`
+    /// declares `query`.
+    pub ledger_param: Option<String>,
 }
 
 impl SourceDescriptor {
@@ -1353,6 +1362,7 @@ impl SourceDescriptor {
             resumable: false,
             settle_days: 0,
             opt_in: false,
+            ledger_param: None,
         }
     }
 

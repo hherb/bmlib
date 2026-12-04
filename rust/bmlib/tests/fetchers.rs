@@ -94,6 +94,7 @@ fn descriptor_json(descriptor: &SourceDescriptor) -> Value {
         "resumable": descriptor.resumable,
         "settle_days": descriptor.settle_days,
         "opt_in": descriptor.opt_in,
+        "ledger_param": descriptor.ledger_param,
         "params": descriptor.params.iter().map(|p| serde_json::json!({
             "name": p.name,
             "description": p.description,
@@ -260,6 +261,7 @@ fn stub_sharing(
             resumable,
             settle_days: 0,
             opt_in: false,
+            ledger_param: None,
         },
         Box::new(StubFetcher {
             outcome: FetchOutcome::completed(0),

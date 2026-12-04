@@ -1,50 +1,48 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-04 (**#824, a two-paper merge's child rows go to
-the row that agrees with the record; branch `fix/two-paper-child-rows-824`**).
+_Last updated: 2026-12-05 (**#793, a source's days recorded per query;
+branch `fix/europepmc-query-ledger-793`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
 #801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-02), so PyPI still serves 0.13.0. **Crate 0.5.0
-is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
+maintainer** (checked 2026-12-05), so PyPI still serves 0.13.0. **Crate 0.5.0
+is not yet on crates.io** (it serves 0.4.0, checked 2026-12-05): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #824 (branch `fix/two-paper-child-rows-824`)
+## This session: #793 (branch `fix/europepmc-query-ledger-793`)
 
-The maintainer chose #824's option 2 ("send them to the PMID row"), then,
-shown that it breaks #806's PMID case (there the PMID row is the old row,
-another paper), its refinement: when #803's rule fires, `store_publication`
-(both languages) writes the record's full-text URLs, grants and affiliations
-to **the row holding no DOI or PMID that differs from the record's** (at most
-one can), and to neither when both contradict it; a sourceless grant or
-affiliation is still refused there. #803's WARNING ends with where they went.
-Each re-fetch of a record #806 kept apart now returns them to the row its
-first fetch made. The scalar merge and the record ID are unchanged (the DOI
-row still takes both). Three new tests per language (both backends in
-Python); each language's two mutations (the rule off, the refusal off) are
-caught. `docs/DECISIONS.md` (#806's section) says why not "always PMID" and
-not "always none".
+The maintainer picked #793. Fixed by the issue's first option, both languages:
+`SourceDescriptor.ledger_param` (`europepmc`: `"query"`) makes `sync()` record
+`download_days` and `download_day_parts` under
+`europepmc?query=sha256:<hex>` over the query's exact bytes, so a changed
+query fetches its days again and two apps with different queries share one
+database. A config without the query skips the source with one error line.
+Rust: `sync::ledger_name`, and `sync_source` takes the ledger name as its third
+argument (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are
+left alone and no longer read (the first run re-fetches its window).
+`docs/DECISIONS.md` says why the query is not normalised and why the
+store-and-refuse option was not taken. Seven new Python tests, four Rust; each
+ledger call site's mutation (rows, parts read, parts written, upsert) is
+caught in both languages.
 
-**PR #825's review** (/finalcheck) found a row only the record ID finds (the
-record's own earlier keyless copy, #794) still folded into the DOI row when
-#803's rule fired, so its URLs and grants went to the other paper while this
-fetch's went to the agreeing row, and the WARNING said otherwise. Fixed in
-both languages: such a row is kept apart and the ID moves to the DOI row with
-#794's WARNING (not folded into the agreeing row, which would bounce the ID;
-`docs/DECISIONS.md` says why). One new test per language; the re-fetch test
-now carries new children (storing them nowhere had survived), and the
-sourceless-refusal test checks the rollback by a journal the merge would
-write.
+**Found on the way and fixed**: Rust's `store_records` stamped grants and
+affiliations with the name the sync ran under, Python with `record.source`
+(`biorxiv-details` vs `biorxiv`; no bioRxiv record carries either yet, so
+nothing stored moves). The manual's stale #794 "known limit" is gone.
 
-- **Left as decided, worth a look**: the record ID still follows the record
-  to the DOI row (#803's DECISIONS item), so in #806's DOI case it moves to
-  the other paper's row on the first re-fetch, apart from the record's child
-  rows. Not filed; the maintainer's call whether it should follow them.
-- **Next:** StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
-  Evidence weight tab); bmlib work is the maintainer's pick from *Next up*.
+- **Left as decided, worth a look** (from #824): the record ID still follows
+  the record to the DOI row (#803's DECISIONS item), so in #806's DOI case it
+  moves to the other paper's row on the first re-fetch, apart from the
+  record's child rows. Not filed; the maintainer's call.
+- **Next:** #792 (late-matching Europe PMC records; measure first) is the
+  natural follow-on; otherwise the maintainer's pick from *Next up*.
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
+- **A two-paper merge's child rows go to the row agreeing with the record**
+  (#824, PR #825): the row holding no DOI or PMID that differs from the
+  record's, neither when both contradict it; a row only the record ID finds
+  is kept apart there.
 - **A record kept apart from one row whose other identifier contradicts it**
   (#806, PR #823): stored without the identifier that row holds, with a
   WARNING; a re-fetch follows #803's two-row rule.
@@ -116,8 +114,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 - **Europe PMC** (PR #790): **#792** (a record that starts matching after its
   index day settled is never fetched; and measure the settle period:
   `EUROPEPMC_SETTLE_DAYS` = 3 is fixed before measurement, as is
-  `hitCount`'s exactness, so cite neither as measured) and **#793** (the day
-  ledger ignores the query); #794 is fixed (PR #802).
+  `hitCount`'s exactness, so cite neither as measured); #793 and #794 are
+  fixed.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
   cut-short names. #778 items 2-4 and #755 items 1 and 4 come after 0.14
@@ -264,10 +262,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/two-paper-child-rows-824`** (2026-12-05, after the review
-  fixes, PostgreSQL 18 required): Python 11,426 passed + 24 skipped; ruff 0.15.20, ruff format
-  and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  1,974 passed, clippy (default and `--no-default-features`) and
+- **Tests on `fix/europepmc-query-ledger-793`** (2026-12-05, PostgreSQL 18
+  required): Python 11,433 passed + 24 skipped; ruff 0.15.20, ruff format and
+  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
+  1,979 passed, clippy (default and `--no-default-features`) and
   `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
@@ -299,8 +297,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**123 open once this PR merges** (2026-12-04; #824 closes with it):
-Europe PMC's **#792** and **#793** (PR #790's review, above),
+**122 open once this PR merges** (2026-12-05; #793 closes with it):
+Europe PMC's **#792** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
 settle period) are the newest; #734, #733, #731, #730, #726, #725, #722, #718,

@@ -29,7 +29,7 @@ Retraction Watch functions and the day-selection rules; the fetchers,
 | `Grant` | `agency`, `grant_id`, `country`, and the `source` that asserted it |
 | `AuthorAffiliation` | `author` (`"Last, Fore"`), `affiliation` (Markdown), `position` (0-based in the author list), `source` |
 | `FullTextSource` | A stored full-text location (`source`, `url`, `format`, `version`) |
-| `SourceDescriptor`, `SourceParam` | A registered source's metadata: `name`, `params`, `resumable`, `settle_days`, `opt_in` |
+| `SourceDescriptor`, `SourceParam` | A registered source's metadata: `name`, `params`, `resumable`, `settle_days`, `opt_in`, `ledger_param` |
 | `DownloadDay`, `PartCheckpoint` | A `download_days` row and a finished part of a partitioned day |
 | `FetchResult`, `SyncReport`, `SyncProgress` | One day's result, and a run's totals (`days_processed`, `records_added`, `records_merged`, `records_failed`, `errors`, `notes`, `sources_synced`) |
 | `RetractionNotice`, `RetractionNature` | One Retraction Watch row and its kind |
@@ -250,7 +250,14 @@ and at each source's start for the window check and day selection, and at every
 write, as Python reads `datetime.now()` there. A part's checkpoint is stamped
 when it is written, and each day's close judges the stored row as it stands
 then and stamps the row with that same reading. `sync_source`, which is public
-too, checks the window as `sync()` does.
+too, checks the window as `sync()` does, and takes the name the source's days
+are recorded under: `sync::ledger_name(descriptor, config)`, which `sync()`
+passes. It is the source's name unless the descriptor declares a
+`ledger_param` (`europepmc`'s `query`, #793), when it is
+`"<name>?<param>=sha256:<hex>"` over the configured value's bytes, Python's name
+byte for byte; a config without the parameter skips the source with one
+`errors` line. A record's grants and affiliations are stamped with the record's
+own `source`, as in Python, not with the name the sync ran under.
 
 ```rust
 use std::collections::BTreeMap;

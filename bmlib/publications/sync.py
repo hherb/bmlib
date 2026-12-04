@@ -22,6 +22,7 @@ configured publication sources (PubMed, bioRxiv, medRxiv, OpenAlex).
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
@@ -163,6 +164,41 @@ def _source_settle_days(source: str) -> int:
     except ValueError:
         return 0
     return descriptor.check_settle_days()
+
+
+def _ledger_name(source: str, config: Mapping[str, Any]) -> str:
+    """The name *source*'s days are recorded under in ``download_days`` (#793).
+
+    The source's own name, unless its descriptor declares a ``ledger_param``:
+    then ``"<source>?<param>=sha256:<hex>"`` over that config value's exact UTF-8
+    bytes, so a day completed under one query is not taken as done under
+    another. An unknown source (one reached through ``_fetcher_override``) is
+    keyed by its name, for :func:`_source_is_resumable`'s reason.
+
+    Raises
+    ------
+    ValueError
+        The source is keyed by a parameter the config does not hold as a
+        string; no ledger can be named, so no day may be selected or recorded.
+    """
+    try:
+        descriptor, _ = get_source(source)
+    except ValueError:
+        return source
+    param = descriptor.ledger_param
+    if param is None:
+        return source
+    if param not in config:
+        raise ValueError(
+            f"its days are recorded by {param}, and it has no {param!r} in its source config"
+        )
+    value = config[param]
+    if not isinstance(value, str):
+        raise ValueError(
+            f"its days are recorded by {param}, and its {param!r} is"
+            f" {type(value).__name__}, not a string"
+        )
+    return f"{source}?{param}=sha256:{hashlib.sha256(value.encode('utf-8')).hexdigest()}"
 
 
 def _read_aware_timestamp(value: object) -> datetime | None:
@@ -1455,9 +1491,21 @@ def sync(
                 errors.append(message)
                 continue
 
+            src_config = resolved_configs.get(source, {})
+            try:
+                ledger = _ledger_name(source, src_config)
+            except ValueError as exc:
+                # Before any day is selected: without a name there is no row to
+                # read or write, and a day recorded under a guessed one would be
+                # taken as done for a search that never ran.
+                message = f"{source}: no day selected: {exc}"
+                logger.error("%s", message)
+                errors.append(message)
+                continue
+
             days = _days_needing_fetch(
                 conn,
-                source,
+                ledger,
                 date_from=date_from,
                 date_to=date_to,
                 recheck_days=recheck_days,
@@ -1467,8 +1515,6 @@ def sync(
             if not days:
                 sources_synced.append(source)
                 continue
-
-            src_config = resolved_configs.get(source, {})
 
             resumable = _source_is_resumable(source)
 
@@ -1481,7 +1527,7 @@ def sync(
                 parts_error: str | None = None
                 if resumable:
                     try:
-                        prior_parts = _load_day_parts(conn, source, day)
+                        prior_parts = _load_day_parts(conn, ledger, day)
                     except Exception as exc:
                         # Guarded for the reason `_source_is_resumable` is,
                         # one call earlier: this runs *before* the per-day
@@ -1542,10 +1588,10 @@ def sync(
                     """
                     nonlocal day_added, day_merged, day_failed
                     with transaction(conn):
-                        _lock_day(conn, source, day)
+                        _lock_day(conn, ledger, day)
                         added, merged, failed_ = _store_records(conn, source, day, day_records)
                         if checkpoint is not None and failed_ == 0:
-                            _record_day_part(conn, source, day, checkpoint)
+                            _record_day_part(conn, ledger, day, checkpoint)
                     day_added += added
                     day_merged += merged
                     day_failed += failed_
@@ -1660,7 +1706,7 @@ def sync(
                         # First, so the stored row #346's judgement reads below is
                         # the last one committed and stays so until this commits.
                         try:
-                            _lock_day(conn, source, day)
+                            _lock_day(conn, ledger, day)
                         except Exception as exc:
                             raise _DayLockUnavailableError(
                                 f"{source}/{day.isoformat()}: the day could not be locked to"
@@ -1705,7 +1751,7 @@ def sync(
                             day,
                             outcome,
                             record_count,
-                            _read_stored_day(conn, source, day),
+                            _read_stored_day(conn, ledger, day),
                             settle_days,
                             datetime.now(tz=UTC),
                         )
@@ -1713,7 +1759,7 @@ def sync(
 
                         _upsert_download_day(
                             conn,
-                            source,
+                            ledger,
                             day,
                             outcome.status,
                             record_count,
@@ -1728,7 +1774,7 @@ def sync(
                             # conditioning it would strand a source's rows forever
                             # the moment its descriptor stopped declaring it
                             # resumable — to resurface if it ever declared it again.
-                            _clear_day_parts(conn, source, day)
+                            _clear_day_parts(conn, ledger, day)
                 except _DayLockUnavailableError as exc:
                     lock_error = str(exc)
                     logger.error("%s", lock_error)

@@ -808,6 +808,16 @@ class SourceDescriptor:
     is one: it needs a search the caller chooses, and run without one it would
     fail every day of every default run, re-offered for ever by its settle period.
     """
+    ledger_param: str | None = None
+    """The fetcher parameter whose value the day ledger is keyed by, if any.
+
+    ``sync()`` records a day as done per source name, so a source whose result
+    depends on a caller's choice would otherwise call a day done for every
+    choice once it was done for one (#793). For such a source the ledger name is
+    ``"<name>?<param>=sha256:<hex>"``, the SHA-256 of the value's UTF-8 bytes
+    exactly as configured (no normalisation: a missed equivalence costs a
+    re-fetch, a wrong one loses records). ``europepmc`` declares ``"query"``.
+    """
 
     def __post_init__(self) -> None:
         self.check_settle_days()

@@ -452,6 +452,7 @@ class SourceDescriptor:
     resumable: bool = False          # 0.11.0, #105
     settle_days: int = 0             # 0.11.0, #325
     opt_in: bool = False             # 0.14.0, PR #790
+    ledger_param: str | None = None  # unreleased, #793
 ```
 
 | Field | Type | Description |
@@ -468,6 +469,7 @@ class SourceDescriptor:
 | `SourceDescriptor.resumable` | `bool` | Whether `sync()` may pass this fetcher the per-part resume keywords. Default `False`. *(0.11.0, #105)* |
 | `SourceDescriptor.settle_days` | `int` | How many days after a day has ended the source may still add records to it. Default `0`; `biorxiv` and `medrxiv` declare `90`, `biorxiv-details` and `medrxiv-details` `7` *(0.14.0, #341)*, `europepmc` `3` *(0.14.0, PR #790)*. See [A source that fills its days late](#a-source-that-fills-its-days-late). *(0.11.0, #325)* |
 | `SourceDescriptor.opt_in` | `bool` | Whether the source runs only when named. A `sync()` with `sources=None` leaves an opt-in source out. Default `False`; of the built-ins only `europepmc` sets it, since it needs a search you choose and without one would fail every day of every default run. *(0.14.0, PR #790)* |
+| `SourceDescriptor.ledger_param` | `str \| None` | The fetcher parameter whose value `sync()` records the days under. Default `None` (days recorded under `name`). Set, a day is recorded under `"<name>?<param>=sha256:<hex>"`, the SHA-256 of the configured value's exact UTF-8 bytes, in both `download_days` and `download_day_parts`; a `sync()` whose `source_configs` lacks the parameter, or holds a non-string, skips the source with one `errors` line and fetches nothing. `europepmc` sets `"query"`. *(unreleased, #793)* |
 
 > **`resumable` — new, and `False` on purpose *(0.11.0, #105)*.** A day too
 > large for one history session is fetched in parts, and a fetcher that can
@@ -1650,12 +1652,11 @@ Fetch every Europe PMC record matching `query` that Europe PMC **first indexed**
 - **An empty day is checked.** A `hitCount` of 0 completes the day only after a second request (`resultType=lite`, `pageSize=1`) asks the query without the date clause and finds something. Zero there means the query is broken — a misspelt field matches nothing, with HTTP 200 — so the day fails.
 - **Also fail the day:** a `hitCount` that is not a count (missing, `null`, a boolean, a float, a string, negative); a `hitCount` of 0 with records on the first page; a `nextCursorMark` that is present but not a string; a hit that is not an object; a hit whose `firstIndexDate` is not the day walked (Europe PMC drops the date clause of a query with an unbalanced bracket and still answers HTTP 200); an error body or a page with no result list; an HTTP or transport error; a blank `query` (ASCII whitespace only), which sends nothing; and an `on_record` that raises.
 - `settle_days` is **3** (`EUROPEPMC_SETTLE_DAYS`), **fixed before measurement**: one probe saw an index day loaded in a batch (none yet for the probe's own day, 6,093 for the day before), but whether a past index day grows later is not measured (#792).
+- **`sync()` records the days under the query** (`ledger_param="query"`): change the query and every day in the window is fetched again under the new one, and two apps sharing a database with different queries each get their own days. The query is compared byte for byte, so even a changed space re-fetches (harmless: the records merge). Days a 0.14.0 `sync()` recorded under the plain name `europepmc` are no longer read; the first run after upgrading fetches its window again, and those rows can be deleted. *(unreleased, #793)*
 
-Known limits, each filed:
+Known limit, filed:
 
 - A record that starts matching your query after its index day has settled — one that becomes open access, for a query asking for open access — is never fetched (#792).
-- `download_days` is keyed by source and day, not by query: change the query and the days already completed under the old one are not fetched again (#793). To re-walk them, delete the source's `download_days` rows and sync a window that covers those days.
-- A record with neither a DOI nor a PMID has nothing to deduplicate on, so it is stored again on every re-fetch of its day (#794).
 
 **Example:**
 
