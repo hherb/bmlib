@@ -9,7 +9,17 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-02): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #806 (branch `fix/one-row-wrong-link-806`)
+## This session: the appraisal file (branch `feat/appraisal-file`)
+
+EW §9 piece 6 landed: `bmlib.quality.appraisal_file` /
+`bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1), the manual page and the shared
+fixture `tests/fixtures/appraisal_file.json` (3 cases, 93 refusals, 10 raw
+refusals). StudyAnalyzer design `2026-12-04-evidence-reviewers-export-design.md`;
+its plans 4b (reviewers) and 4c (export) consume it. Rust's contract suite:
+`cargo test --test appraisal_file_contract`. `serde_json`'s `float_roundtrip`
+is now on for the library's main dependency.
+
+## Before that: #806 (branch `fix/one-row-wrong-link-806`)
 
 The maintainer's choice: keep the record apart. When a record's DOI (or PMID)
 finds one row only, and that row holds a different PMID (or DOI),

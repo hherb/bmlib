@@ -8,6 +8,15 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Added
 
+- **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
+  Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
+  both languages, held together by `tests/fixtures/appraisal_file.json`,
+  3 cases, 93 refusals and 10 raw refusals): format `bmlib.rob_appraisals`,
+  version 1, one reviewer's RoB 2 appraisals and the machine runs paired
+  with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
+  (raising `AppraisalFileError` with the exact message the fixture holds);
+  `write_appraisal_file(file)` builds the wire form, checks it with the
+  reader's rules and returns the bytes. Manual: `docs/manual/appraisal_file.md`.
 - **`allowed_answers(question)`** in `bmlib.quality.rob2_algorithm` (and
   `bmlib.quality`; both languages, held together by the `allowed_answers`
   section of `tests/fixtures/rob2_algorithm.json`): the answers RoB 2 allows

@@ -9,6 +9,8 @@ Python (`bmlib.quality.appraisal_file`) and Rust
 `tests/fixtures/appraisal_file.json`, built by
 `scripts/make_appraisal_file.py`, holds the files both must read and the
 refusals (with their exact messages) both must give.
+Rust's contract suite runs with `cargo test --test appraisal_file_contract`
+(a name filter such as `cargo test appraisal_file` skips it).
 
 ## The format (version 1)
 
@@ -252,7 +254,11 @@ two faults is reported, are fixed here for both readers:
   (`dict[str, Any]` / `serde_json::Map<String, Value>`); times, uuids and
   identifiers stay text, validated.
 - Python: `from_dict` / `to_dict` on each type, as `evidence_weight.py`.
-  Rust: `from_json(&Value, path)` / `to_json()` as `evidence_weight.rs`.
+  Rust: a private path-carrying reader reads the types and serde derives
+  write them; the public API is `read_appraisal_file`,
+  `write_appraisal_file`, the types and the constants (`FORMAT`,
+  `FORMAT_VERSION`, `MAX_APPRAISAL_FILE_BYTES`, `MAX_WHOLE_NUMBER`,
+  `MIN_SIMILARITY`, `MAX_SIMILARITY`, `MIN_CONSENT_VERSION`).
 
 ## Example: the latest copy of each record in a folder
 
