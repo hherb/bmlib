@@ -948,15 +948,55 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             "is not allowed for 3.2",
             value="NI",
         ),
+        refusal(
+            "doi with a control character",
+            [*A, "paper", "doi"],
+            "is not a lower-case DOI",
+            value="10.1000/xyz\x1f123",
+        ),
+        refusal(
+            "failure on a done step",
+            [*R1, "steps", 0, "failure"],
+            "is only for a pending or failed step",
+            value={"message": "x", "retryable": False, "status": None},
+        ),
+        refusal("time year 0000", ["export", "exported_at"], DATE, value="0000-01-01T00:00:00Z"),
+        refusal("time second 60", ["export", "exported_at"], DATE, value="2026-12-31T23:59:60Z"),
+        refusal(
+            "consent version 0",
+            ["reviewer", "consent", "version"],
+            "is not a known version",
+            value=0,
+        ),
+        refusal(
+            "overall outcome past outcomes",
+            [*V1, "overalls", 0, "outcome"],
+            "is not an index into outcomes",
+            value=5,
+        ),
     ]
 
 
+FORMAT_ONLY = '{"format": "bmlib.rob_appraisals", "format_version": %s}'
+MINUS_ZERO = FORMAT_ONLY % "-0"
+PAST_U64 = FORMAT_ONLY % "18446744073709551616"
+#: serde_json refuses arrays and objects nested this deep (the top level counts as 1).
+NESTING_LIMIT = 128
 RAW_REFUSALS: list[tuple[str, str, str]] = [
     ("not JSON", "this is not json", "file: is not JSON"),
     ("NaN literal", '{"format": NaN}', "file: is not JSON"),
     ("Infinity literal", '{"format": Infinity}', "file: is not JSON"),
     ("-Infinity literal", '{"format": -Infinity}', "file: is not JSON"),
     ("a list at the top", "[]", "file: is not an object"),
+    ("minus zero is a float", MINUS_ZERO, "format_version: is not a whole number"),
+    ("integer past u64 is a float", PAST_U64, "format_version: is not a whole number"),
+    ("float past f64", '{"format": 1e999}', "file: is not JSON"),
+    ("lone surrogate in text", '{"format": "\\ud800"}', "file: is not JSON"),
+    (
+        "nesting at the limit",
+        "[" * (NESTING_LIMIT - 1) + '{"a": 1}' + "]" * (NESTING_LIMIT - 1),
+        "file: is not JSON",
+    ),
 ]
 
 

@@ -3372,6 +3372,87 @@
     "set": "NI"
    },
    "error": "machine_runs[0].steps[4].result.answers[0].answer: is not allowed for 3.2"
+  },
+  {
+   "name": "doi with a control character",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/xyz\u001f123"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "failure on a done step",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "failure"
+    ],
+    "set": {
+     "message": "x",
+     "retryable": false,
+     "status": null
+    }
+   },
+   "error": "machine_runs[0].steps[0].failure: is only for a pending or failed step"
+  },
+  {
+   "name": "time year 0000",
+   "change": {
+    "path": [
+     "export",
+     "exported_at"
+    ],
+    "set": "0000-01-01T00:00:00Z"
+   },
+   "error": "export.exported_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "time second 60",
+   "change": {
+    "path": [
+     "export",
+     "exported_at"
+    ],
+    "set": "2026-12-31T23:59:60Z"
+   },
+   "error": "export.exported_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "consent version 0",
+   "change": {
+    "path": [
+     "reviewer",
+     "consent",
+     "version"
+    ],
+    "set": 0
+   },
+   "error": "reviewer.consent.version: is not a known version"
+  },
+  {
+   "name": "overall outcome past outcomes",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "overalls",
+     0,
+     "outcome"
+    ],
+    "set": 5
+   },
+   "error": "appraisals[0].versions[1].overalls[0].outcome: is not an index into outcomes"
   }
  ],
  "raw_refusals": [
@@ -3399,6 +3480,31 @@
    "name": "a list at the top",
    "text": "[]",
    "error": "file: is not an object"
+  },
+  {
+   "name": "minus zero is a float",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": -0}",
+   "error": "format_version: is not a whole number"
+  },
+  {
+   "name": "integer past u64 is a float",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": 18446744073709551616}",
+   "error": "format_version: is not a whole number"
+  },
+  {
+   "name": "float past f64",
+   "text": "{\"format\": 1e999}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "lone surrogate in text",
+   "text": "{\"format\": \"\\ud800\"}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "nesting at the limit",
+   "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{\"a\": 1}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+   "error": "file: is not JSON"
   }
  ]
 }

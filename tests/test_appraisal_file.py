@@ -85,3 +85,44 @@ def test_consent_version_below_one_is_refused() -> None:
             {"version": 0, "given_at": "2026-12-01T09:00:00Z", "name_included": True}, "c"
         )
     assert str(e.value) == "c.version: is not a known version"
+
+
+def _nested(depth: int) -> bytes:
+    """Arrays nested so that the innermost object is at *depth* (the top level is 1)."""
+    return b"[" * (depth - 1) + b'{"a": 1}' + b"]" * (depth - 1)
+
+
+def test_nesting_one_short_of_the_limit_is_not_refused_as_json() -> None:
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(_nested(127))
+    assert str(e.value) != "file: is not JSON"
+
+
+def test_nesting_at_the_limit_is_refused_as_json() -> None:
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(_nested(128))
+    assert str(e.value) == "file: is not JSON"
+
+
+def test_writer_refuses_nan_and_lone_surrogates_as_the_reader_would() -> None:
+    file = _read()
+    run = file.machine_runs[0]
+    settings = replace(run.versions, ladder_settings={"x": float("nan")})
+    bad_run = replace(run, versions=settings)
+    with pytest.raises(AppraisalFileError) as e:
+        write_appraisal_file(replace(file, machine_runs=(bad_run, *file.machine_runs[1:])))
+    assert str(e.value) == "file: is not JSON"
+    appraisal = file.appraisals[0]
+    paper = replace(appraisal.paper, title="\ud800")
+    with pytest.raises(AppraisalFileError) as e:
+        write_appraisal_file(replace(file, appraisals=(replace(appraisal, paper=paper),)))
+    assert str(e.value) == "file: is not JSON"
+
+
+def test_writer_writes_a_num_as_a_float() -> None:
+    file = _read()
+    appraisal = file.appraisals[0]
+    outcome = replace(appraisal.outcomes[0], estimate=1)
+    out = write_appraisal_file(replace(file, appraisals=(replace(appraisal, outcomes=(outcome,)),)))
+    assert json.loads(out)["appraisals"][0]["outcomes"][0]["estimate"] == 1.0
+    assert b'"estimate": 1.0' in out

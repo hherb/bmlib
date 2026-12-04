@@ -128,6 +128,23 @@ an earlier one's.
 `questions(domain)`, and a non-null `answer` is in
 `allowed_answers(question)`.
 
+## Reading JSON (as serde_json does)
+
+- Numbers: a JSON integer in 0..=2^64−1 or −2^63..−1 is an integer; `-0`
+  and every other integer is a float (so `is not a whole number` where a
+  whole number is expected); a number that is not finite as a float
+  (`1e999`, a 400-digit integer) makes the file `is not JSON`.
+- Text: a lone surrogate escape (`"\ud800"`) makes the file `is not JSON`.
+- Nesting: arrays and objects nested 128 deep or more (the top-level object
+  counts as 1) make the file `is not JSON` (serde_json's recursion limit;
+  both languages pin the boundary with a raw refusal at the limit).
+- Duplicate keys: the last one wins.
+- DOI suffix: one or more characters, none of them whitespace or a control
+  character (Python: `not c.isspace() and unicodedata.category(c) != "Cc"`;
+  Rust: `!c.is_whitespace() && !c.is_control()`), after the prefix
+  `^10\.[0-9]{4,9}/`.
+- Times: year 0001 or later; second 00–59 (no leap second).
+
 ## Messages
 
 `<path>: <reason>`. A path is the field's place from the top, members by
@@ -165,6 +182,9 @@ list items in order; the first fault ends the read. Reasons, exactly:
 | Step combination | `is not a valid step (kind, domain, outcome)` (path: the step) |
 | Step `result` / `failure` | `must be present exactly when status is done` / `is missing on a failed step` |
 | `d5` on a domain other than D5 | `is only for D5` |
+| `failure` on a done step | `is only for a pending or failed step` |
+| `consent.version` below 1 | `is not a known version` |
+| ReaderOverall `outcome` past `outcomes` | `is not an index into outcomes` |
 | mark / quote `end` | `is not after start` |
 | `similarity` | `is not between 0 and 1` |
 | rules: question / answer | `is not a question of <D>` / `is not allowed for <question>` |
@@ -176,6 +196,31 @@ list item, and a repeated domain and outcome at the ReaderDomain item
 same way. A Step's faults on `outcome`, `domain` or `kind` are the step's
 (the combination row); a `failure` fault is at the field's path
 (`machine_runs[1].steps[2].failure`).
+
+## Check order
+
+The fixture pins one fault at a time, so these calls, which decide which of
+two faults is reported, are fixed here for both readers:
+
+1. File: size cap, UTF-8, JSON (with the rules above), object, `format`,
+   `format_version`, unknown fields, then the members in table order.
+2. Cross-field rules run after the object's own members, in this order:
+   `reviewer.name` against `consent.name_included` (after `consent`);
+   a version's `number`, then `kind` (after its `domains` and `overalls`);
+   a ReaderDomain's `outcome` rules (after `answers`, `derived`, `override`
+   and `note`); an overall's `outcome` range (after its other members);
+   an appraisal's `compared_run` (after `versions`); a mark's or quote's
+   `end` (after its other members). `similarity`'s range is checked at the
+   field itself.
+3. An answer's rules (question, then answer) come after its own members, and
+   before its repeat check; a repeat is found once the later item has been
+   read whole.
+4. A domain result's `d5` "is only for D5" is checked before `d5` is read.
+5. A Step's (kind, domain, outcome) combination is checked right after those
+   three members, then `status`, `condensed`, `failure`; then `failure` on
+   a failed step, `failure` on a done step, `result` presence, and last the
+   `result` itself, read by `kind`.
+6. Consent `version` below 1 is checked as soon as it is read.
 
 ## The API (both languages, same names)
 

@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import datetime
@@ -68,16 +69,32 @@ MAX_WHOLE_NUMBER = 2**53 - 1
 """The largest *int* (what a JSON number holds exactly in every language)."""
 
 MIN_SIMILARITY = 0.0
+"""The least a quote's ``similarity`` may be."""
+
 MAX_SIMILARITY = 1.0
+"""The most a quote's ``similarity`` may be."""
+
 MIN_CONSENT_VERSION = 1
+"""The first consent text version; ``consent.version`` below it is refused."""
+
+NESTING_LIMIT = 128
+"""Arrays and objects nested this deep or more are refused (the top level counts as 1),
+as serde_json's recursion limit does."""
+
+U64_MAX = 2**64 - 1
+"""The largest integer JSON text is read as an integer (serde_json's u64)."""
+
+I64_MIN = -(2**63)
+"""The smallest integer JSON text is read as an integer (serde_json's i64)."""
 
 _TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+# Each pattern is matched whole (``fullmatch``).
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 _TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _PMID = re.compile(r"[1-9][0-9]*")
 _PPR = re.compile(r"PPR[0-9]+")
-_DOI = re.compile(r"10\.[0-9]{4,9}/\S+")
+_DOI_PREFIX = re.compile(r"10\.[0-9]{4,9}/")
 _PMC_ID = re.compile(r"PMC[0-9]+")
 _QUESTION = re.compile(r"[1-9]\.[1-9][0-9]*")
 
@@ -156,6 +173,7 @@ def _pattern(regex: re.Pattern[str], reason: str) -> Callable[[Any, str], str]:
     """A reader of text that must match *regex* whole."""
 
     def read(v: Any, path: str) -> str:
+        """Read *v* at *path* as text matching the pattern."""
         if not regex.fullmatch(_text(v, path)):
             _fail(path, reason)
         return v
@@ -177,9 +195,15 @@ def _time(v: Any, path: str) -> str:
 
 def _doi(v: Any, path: str) -> str:
     """A DOI ``10.NNNN/...`` that is already lower case."""
-    reason = "is not a lower-case DOI"
-    if not _DOI.fullmatch(_text(v, path)) or v != v.lower():
-        _fail(path, reason)
+    prefix = _DOI_PREFIX.match(_text(v, path))
+    suffix = v[prefix.end() :] if prefix else ""
+    # Not ``\S``: Python and Rust disagree on U+001C..U+001F, so the suffix is checked by hand.
+    if (
+        not suffix
+        or v != v.lower()
+        or any(c.isspace() or unicodedata.category(c) == "Cc" for c in suffix)
+    ):
+        _fail(path, "is not a lower-case DOI")
     return v
 
 
@@ -195,6 +219,7 @@ def _enum(cls: type[E]) -> Callable[[Any, str], E]:
     """A reader of one of *cls*'s wire values (``is not one of a, b, ...``)."""
 
     def read(v: Any, path: str) -> E:
+        """Read *v* at *path* as one of the enum's wire values."""
         if isinstance(v, str):
             for member in cls:
                 if member.value == v:
@@ -301,6 +326,8 @@ def _to_wire(v: Any) -> Any:
         out: dict[str, Any] = {}
         for f in fields(v):
             w = _to_wire(getattr(v, f.name))
+            if isinstance(w, int) and not isinstance(w, bool) and "float" in str(f.type):
+                w = float(w)  # a num field is always written as a float (ruling R3)
             if f.name == "lost":
                 out.update(w)
             else:
@@ -1191,6 +1218,8 @@ class RunStep(_Wire):
         raw = o.raw("result")
         if status is StepStatus.FAILED and failure is None:
             _fail(o.at("failure"), "is missing on a failed step")
+        if failure is not None and status is StepStatus.DONE:
+            _fail(o.at("failure"), "is only for a pending or failed step")
         if (status is StepStatus.DONE) != (raw is not None):
             _fail(o.at("result"), "must be present exactly when status is done")
         result: StepResult | None = None
@@ -1352,6 +1381,50 @@ def _refuse_constant(name: str) -> NoReturn:
     raise ValueError(name)
 
 
+def _parse_int(text: str) -> int | float:
+    """``json.loads``'s hook for integers, as serde_json reads them.
+
+    An integer in 0..=2^64-1 or -2^63..-1 stays an integer; ``-0`` and any other
+    integer becomes a float (and a float that is not finite is refused).
+    """
+    if text == "-0":
+        return -0.0
+    n = int(text)
+    if I64_MIN <= n <= U64_MAX:
+        return n
+    return _parse_float(text)
+
+
+def _parse_float(text: str) -> float:
+    """``json.loads``'s hook for numbers with a fraction or exponent: finite only."""
+    x = float(text)
+    if x != x or x in (float("inf"), float("-inf")):
+        raise ValueError(text)
+    return x
+
+
+def _check_json(root: Any) -> None:
+    """Refuse (as ``ValueError``) what serde_json would: nesting too deep, text that is not UTF-8.
+
+    Walks without recursing.  A lone surrogate in a string or a member name cannot
+    be encoded to UTF-8; a container at depth ``NESTING_LIMIT`` or more is too deep.
+    """
+    stack: list[tuple[Any, int]] = [(root, 1)]
+    while stack:
+        v, depth = stack.pop()
+        if isinstance(v, str):
+            v.encode("utf-8")
+        elif isinstance(v, list | dict):
+            if depth >= NESTING_LIMIT:
+                raise ValueError("nested too deep")
+            if isinstance(v, dict):
+                for key, item in v.items():
+                    key.encode("utf-8")
+                    stack.append((item, depth + 1))
+            else:
+                stack.extend((item, depth + 1) for item in v)
+
+
 def read_appraisal_file(data: bytes) -> AppraisalFileRead:
     """Read an appraisal file.
 
@@ -1365,7 +1438,13 @@ def read_appraisal_file(data: bytes) -> AppraisalFileRead:
     except UnicodeDecodeError:
         _fail("", "is not UTF-8")
     try:
-        wire = json.loads(text, parse_constant=_refuse_constant)
+        wire = json.loads(
+            text,
+            parse_constant=_refuse_constant,
+            parse_int=_parse_int,
+            parse_float=_parse_float,
+        )
+        _check_json(wire)
     except (ValueError, RecursionError):
         _fail("", "is not JSON")
     file = AppraisalFile.from_dict(wire)
@@ -1382,6 +1461,10 @@ def write_appraisal_file(file: AppraisalFile) -> bytes:
     Raises:
         AppraisalFileError: What :func:`read_appraisal_file` would say of it.
     """
-    wire = file.to_dict()
-    AppraisalFile.from_dict(wire)
-    return json.dumps(wire, ensure_ascii=False, indent=2).encode("utf-8")
+    try:
+        out = json.dumps(file.to_dict(), ensure_ascii=False, indent=2, allow_nan=False)
+        data = out.encode("utf-8")
+    except (ValueError, TypeError, RecursionError):  # NaN, a lone surrogate, a non-JSON value
+        _fail("", "is not JSON")
+    read_appraisal_file(data)  # the reader's checks, on the very bytes (size cap included)
+    return data
