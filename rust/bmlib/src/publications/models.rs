@@ -993,7 +993,9 @@ impl std::str::FromStr for DayStatus {
 pub struct DownloadDay {
     /// The row id, when stored.
     pub id: Option<i64>,
-    /// The source name.
+    /// The name the day is recorded under: the source's, or
+    /// [`crate::publications::sync::ledger_name`]'s for a source keyed by a
+    /// parameter (#793).
     pub source: String,
     /// The date, `yyyy-mm-dd`.
     pub date: String,
@@ -1333,8 +1335,17 @@ pub struct SourceDescriptor {
     /// Python's `sync()` with no sources named leaves an opt-in source out; a
     /// Rust caller choosing the sources to offer by default should too.
     /// `europepmc` is one: it needs a search the caller chooses, and run without
-    /// one it would fail every day, re-offered for ever by its settle period.
+    /// one every run would skip it with an `errors` line.
     pub opt_in: bool,
+    /// The fetcher parameter whose value the day ledger is keyed by (Python's
+    /// `ledger_param`).
+    ///
+    /// `sync` records a day as done per source name, so a source whose result
+    /// depends on a caller's choice would otherwise call a day done for every
+    /// choice once it was done for one (#793). For such a source the ledger
+    /// name is [`crate::publications::sync::ledger_name`]'s. `europepmc`
+    /// declares `query`.
+    pub ledger_param: Option<String>,
 }
 
 impl SourceDescriptor {
@@ -1353,6 +1364,7 @@ impl SourceDescriptor {
             resumable: false,
             settle_days: 0,
             opt_in: false,
+            ledger_param: None,
         }
     }
 

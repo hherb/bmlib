@@ -120,6 +120,25 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A changed Europe PMC query fetches its days again** (#793). `sync()`
+  recorded `europepmc`'s days by source and day alone, so a broadened or
+  corrected query never fetched the days the old one had completed, with no
+  error or note, and two apps sharing a database with different queries
+  blocked each other's days. A source now names the parameter its days are
+  recorded under, `SourceDescriptor.ledger_param` (`europepmc`: `"query"`), and
+  `sync()` records `download_days` and `download_day_parts` under
+  `"<name>?<param>=sha256:<hex>"`, the SHA-256 of the value's exact UTF-8
+  bytes. The query is not normalised: a missed equivalence costs one re-fetch,
+  which merges, while a wrong one would lose records. A `source_configs`
+  without the query (or with a non-string one, or whose entry is not a
+  mapping) now skips the source with one `errors` line, where every day used
+  to be recorded failed without a request. The refusal of a re-fetch that
+  shrank (#346) names the row to delete for such a source, which is no longer
+  under the source's name. **On upgrading**, days recorded under the plain
+  name `europepmc` are no longer read, so the first run fetches its window
+  again (the records merge); the old rows can be deleted. Child rows are still
+  stamped with each record's own source. Both languages; Rust's `sync_source`
+  takes the ledger name.
 - **A record linking two papers' rows no longer gives its grants,
   affiliations and full-text URLs to whichever is the DOI row** (#824, the
   maintainer's choice). When #803's rule merges a record into the DOI row,
@@ -218,6 +237,8 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Changed — breaking
 
+- `SourceDescriptor` gains `ledger_param`, declared last, so a positional
+  construction is unaffected (#793).
 - `FetchedRecord` gains `source_record_id`, declared last, so `to_dict()`
   writes one more key and `from_dict()` refuses a dictionary without it (one an
   older `to_dict()` wrote) (#794).

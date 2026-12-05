@@ -25,6 +25,7 @@ def descriptor_to_dict(d):
         "resumable": bool(d.resumable),
         "settle_days": d.settle_days,
         "opt_in": bool(d.opt_in),
+        "ledger_param": d.ledger_param,
         "params": [
             {
                 "name": p.name,

@@ -11,6 +11,7 @@
       {
         "description": "Preprint server for biology",
         "display_name": "bioRxiv",
+        "ledger_param": null,
         "name": "biorxiv",
         "opt_in": false,
         "params": [
@@ -28,6 +29,7 @@
       {
         "description": "Preprint server for biology (every version, by the day it was posted)",
         "display_name": "bioRxiv (all postings)",
+        "ledger_param": null,
         "name": "biorxiv-details",
         "opt_in": false,
         "params": [
@@ -45,6 +47,7 @@
       {
         "description": "Europe PMC search (peer-reviewed and preprint records)",
         "display_name": "Europe PMC",
+        "ledger_param": "query",
         "name": "europepmc",
         "opt_in": true,
         "params": [
@@ -69,6 +72,7 @@
       {
         "description": "Preprint server for health sciences",
         "display_name": "medRxiv",
+        "ledger_param": null,
         "name": "medrxiv",
         "opt_in": false,
         "params": [
@@ -86,6 +90,7 @@
       {
         "description": "Preprint server for health sciences (every version, by the day it was posted)",
         "display_name": "medRxiv (all postings)",
+        "ledger_param": null,
         "name": "medrxiv-details",
         "opt_in": false,
         "params": [
@@ -103,6 +108,7 @@
       {
         "description": "Open catalog of scholarly works, authors, and institutions",
         "display_name": "OpenAlex",
+        "ledger_param": null,
         "name": "openalex",
         "opt_in": false,
         "params": [
@@ -127,6 +133,7 @@
       {
         "description": "NCBI PubMed biomedical literature database",
         "display_name": "PubMed",
+        "ledger_param": null,
         "name": "pubmed",
         "opt_in": false,
         "params": [

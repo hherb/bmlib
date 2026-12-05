@@ -195,6 +195,12 @@ fn run(case: &Value) -> Value {
                 .get("stored")
                 .filter(|v| !v.is_null())
                 .map(|v| StoredDay {
+                    // Python's `ledger` argument: the name the row is under.
+                    source: args
+                        .get("ledger")
+                        .and_then(Value::as_str)
+                        .unwrap_or("s")
+                        .to_string(),
                     status: db_value(&v["status"]),
                     record_count: db_value(&v["record_count"]),
                     downloaded_at: db_value(&v["downloaded_at"]),

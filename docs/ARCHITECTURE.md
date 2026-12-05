@@ -412,12 +412,15 @@ completes only after a second request asks the query without the date clause
 query (a misspelt field matches nothing), not a quiet day. `hitCount` that is
 not a count, a zero count with records, a non-string `nextCursorMark` and a hit
 that is not an object each fail the day too. The source needs a `query`, which
-is why it is **opt-in**: in a default `sync()` it would fail every day, and its
-settle period would re-offer each of them for ever. The day ledger is keyed by
-source and day, not query, so a changed query does not re-fetch settled days
-(#793); a record that starts matching after its index day settled (one that
-becomes open access, say) is never fetched (#792); a record with neither DOI nor
-PMID is stored again on every re-fetch (#794).
+is why it is **opt-in**: every default `sync()` would skip it with an `errors`
+line. Its days are recorded under the query (`SourceDescriptor.ledger_param`,
+#793): `download_days` and `download_day_parts` rows are named
+`europepmc?query=sha256:<hex>` over the query's exact bytes, so a changed query
+re-fetches settled days and two apps sharing a database with different queries
+do not block each other. The query is not normalised, because a missed
+equivalence costs a re-fetch and a wrong one loses records. A record that starts
+matching after its index day settled (one that becomes open access, say) is
+never fetched (#792).
 
 *A re-fetch is held to the most the day has held* (#346, rule chosen by the
 maintainer, twice). Revisiting a day for ninety days means a fetch that

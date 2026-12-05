@@ -58,10 +58,11 @@ use crate::publications::fetchers::{FetchRequest, FetchSink, Fetcher, PartDispos
 use crate::publications::models::FullTextSource;
 use crate::publications::models::{
     AuthorAffiliation, DownloadDay, FetchResult, FetchedRecord, Grant, PartCheckpoint, Publication,
-    SyncReport,
+    SourceDescriptor, SyncReport,
 };
 use crate::publications::storage::store_publication_with_record_id;
 use crate::pyvalue::repr_str;
+use sha2::Digest as _;
 
 /// The last day the window may name.
 ///
@@ -708,6 +709,10 @@ pub const REFUSAL_GRACE_DAYS: u32 = 30;
 /// Python's `Mapping[str, object]`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StoredDay {
+    /// The name the row was read under: the source's, or [`ledger_name`]'s for
+    /// a source keyed by a parameter. The one value here that is the reader's
+    /// own, not the row's.
+    pub source: String,
     /// `status`.
     pub status: Value,
     /// `record_count`, what the latest fetch stored.
@@ -797,6 +802,7 @@ pub fn read_stored_day(
         return Ok(None);
     };
     Ok(Some(StoredDay {
+        source: source.to_string(),
         status: row.get("status")?.clone(),
         record_count: row.get("record_count")?.clone(),
         downloaded_at: row.get("downloaded_at")?.clone(),
@@ -879,6 +885,10 @@ fn stored_repr(value: &Value) -> String {
 ///   completed row's own count, else the peak — completes with a WARNING and a
 ///   `notes` line.
 ///
+/// Where the row was read under a name that is not `source`
+/// ([`StoredDay::source`], a keyed source's [`ledger_name`]), the refusal names
+/// it, being the row to delete; Python's `ledger` argument.
+///
 /// [`SHORTFALL_FAILURE_RATIO`]: crate::publications::fetchers::reconcile::SHORTFALL_FAILURE_RATIO
 #[must_use]
 pub fn judge_against_peak(
@@ -940,11 +950,16 @@ pub fn judge_against_peak(
     let window = settle_days + REFUSAL_GRACE_DAYS;
     let floor = format!("{:.0}%", ratio * 100.0);
     if below_floor && !final_ && !settled_by(day, now, window) {
+        let row = if stored.source == source {
+            String::new()
+        } else {
+            format!(" (source {})", repr_str(&stored.source))
+        };
         let message = format!(
             "{where_}: stored {record_count} record(s) where an earlier fetch of this unfinished \
              day stored {peak} — below the {floor} floor, so the day is recorded as failed, for \
-             up to {window} days after it ended. Delete this day's download_days row if the day \
-             really shrank"
+             up to {window} days after it ended. Delete this day's download_days row{row} if \
+             the day really shrank"
         );
         log::error!(target: LOG_TARGET, "{message}");
         // The fetch's own notes are dropped with its status, as
@@ -1302,8 +1317,9 @@ pub fn store_records(
     for record in records {
         let mut pub_ = record_to_publication(record);
         let fts = record_to_fulltext_sources(record).unwrap_or_default();
-        let grants = stamp_grant_source(&record.grants, source);
-        let affiliations = stamp_affiliation_source(&record.author_affiliations, source);
+        // The record's own source, as Python's `_stamp_source(rows, record.source)`.
+        let grants = stamp_grant_source(&record.grants, &record.source);
+        let affiliations = stamp_affiliation_source(&record.author_affiliations, &record.source);
         let record_id = record
             .source_record_id
             .as_deref()
@@ -1478,6 +1494,35 @@ pub fn no_fetcher_line(source: &str) -> String {
 // The sync loop
 // ---------------------------------------------------------------------------
 
+/// The name a source's days are recorded under in `download_days` (#793).
+///
+/// The source's own name, unless its descriptor declares a
+/// [`SourceDescriptor::ledger_param`]: then `"<name>?<param>=sha256:<hex>"` over
+/// that config value's exact UTF-8 bytes, so a day completed under one query is
+/// not taken as done under another. Python's `_ledger_name`, byte for byte, so
+/// the two languages find each other's days in one database.
+///
+/// # Errors
+///
+/// The reason, when the source is keyed by a parameter its config does not
+/// hold: no ledger can be named, so no day may be selected or recorded.
+pub fn ledger_name(
+    descriptor: &SourceDescriptor,
+    config: Option<&std::collections::BTreeMap<String, String>>,
+) -> Result<String, String> {
+    let Some(param) = descriptor.ledger_param.as_deref() else {
+        return Ok(descriptor.name.clone());
+    };
+    let Some(value) = config.and_then(|config| config.get(param)) else {
+        return Err(format!(
+            "its days are recorded by {param}, and it has no '{param}' in its source config"
+        ));
+    };
+    let digest = sha2::Sha256::digest(value.as_bytes());
+    let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+    Ok(format!("{}?{param}=sha256:{hex}", descriptor.name))
+}
+
 /// What one sync run was asked for.
 pub struct SyncRequest<'a> {
     /// Source names to sync, in order.
@@ -1585,6 +1630,9 @@ pub fn build_source_configs(
 struct DayBuffer<'a> {
     db: &'a mut dyn Db,
     source: &'a str,
+    /// The name the day's rows are recorded under ([`ledger_name`]); `source`
+    /// still names the source in log and error lines.
+    ledger: &'a str,
     day: NaiveDate,
     /// Read at each part's write, which is when Python stamps `completed_at`.
     clock: &'a dyn Fn() -> DateTime<Utc>,
@@ -1617,12 +1665,14 @@ impl<'a> DayBuffer<'a> {
     fn new(
         db: &'a mut dyn Db,
         source: &'a str,
+        ledger: &'a str,
         day: NaiveDate,
         clock: &'a dyn Fn() -> DateTime<Utc>,
     ) -> Self {
         DayBuffer {
             db,
             source,
+            ledger,
             day,
             clock,
             buffered: Vec::new(),
@@ -1686,13 +1736,13 @@ impl<'a> DayBuffer<'a> {
         checkpoint: Option<&PartCheckpoint>,
     ) -> Result<(i64, i64, i64), DbError> {
         let mut tx = self.db.begin()?;
-        lock_day(&mut *tx, self.source, self.day)?;
+        lock_day(&mut *tx, self.ledger, self.day)?;
         let counts = store_records(&mut *tx, self.source, records)?;
         // `counts.2` is the failed count: a part that lost a record is not
         // checkpointed even when the fetcher vouched for it.
         if let Some(checkpoint) = checkpoint.filter(|_| counts.2 == 0) {
             let stamp = timestamp((self.clock)());
-            record_day_part(&mut *tx, self.source, self.day, checkpoint, &stamp)?;
+            record_day_part(&mut *tx, self.ledger, self.day, checkpoint, &stamp)?;
         }
         tx.commit()?;
         Ok(counts)
@@ -1747,9 +1797,17 @@ impl FetchSink for DayBuffer<'_> {
 /// attributable to one day: the caller's own database. A day that fails is
 /// recorded as a failed day and the loop moves on, which is the whole point of
 /// the per-day transaction.
+///
+/// `ledger` is the name the source's days are recorded under in
+/// `download_days` and `download_day_parts`: [`ledger_name`] of the source's
+/// descriptor and config, which [`sync`] passes. For a source keyed by a
+/// parameter (`europepmc`'s query, #793) passing the bare `source` would take a
+/// day completed under one query as done under every other.
+#[allow(clippy::too_many_arguments)] // Each is the caller's: environment, policy or the run's report.
 pub fn sync_source(
     db: &mut dyn Db,
     source: &str,
+    ledger: &str,
     fetcher: &dyn Fetcher,
     request: &SyncRequest<'_>,
     clock: &dyn Fn() -> DateTime<Utc>,
@@ -1767,7 +1825,7 @@ pub fn sync_source(
     let now = clock();
     validate_window(request.date_to, request.recheck_days, now.date_naive())
         .map_err(SyncError::Window)?;
-    let rows = load_day_rows(db, source)?;
+    let rows = load_day_rows(db, ledger)?;
     let days = days_needing_fetch(
         &rows,
         request.date_from,
@@ -1796,7 +1854,7 @@ pub fn sync_source(
         // the day `completed` on a run that could not read what an earlier run
         // stored is recording success over an unknown — and `completed` is never
         // re-offered.
-        let (prior_parts, parts_error) = match load_day_parts(db, source, day) {
+        let (prior_parts, parts_error) = match load_day_parts(db, ledger, day) {
             Ok(parts) => (parts, None),
             Err(e) => (std::collections::BTreeMap::new(), {
                 let message = format!("could not read download_day_parts for {source}/{day}: {e}");
@@ -1820,7 +1878,7 @@ pub fn sync_source(
         // part that finished is checkpointed in the same transaction as the
         // records it vouches for. Both are `DayBuffer`'s; see its doc for what
         // each of them used to be.
-        let mut buffer = DayBuffer::new(&mut *db, source, day, clock);
+        let mut buffer = DayBuffer::new(&mut *db, source, ledger, day, clock);
         let outcome = match &parts_error {
             Some(_) => None,
             None => Some(fetcher.fetch(&fetch_request, &mut buffer)),
@@ -1889,7 +1947,7 @@ pub fn sync_source(
         // day a line rather than costing every source the run's report. A day
         // with no row, or a failed one, is offered again; a completed day being
         // rechecked keeps the completion an earlier run recorded.
-        if let Err(e) = lock_day(&mut *tx, source, day) {
+        if let Err(e) = lock_day(&mut *tx, ledger, day) {
             tx.rollback()?;
             let line = format!(
                 "{source}/{day}: the day could not be locked to record this fetch ({e}), so its \
@@ -1917,7 +1975,7 @@ pub fn sync_source(
         let carried = carried_credit(&prior_parts, &skipped_keys);
         let resolved = resolve_day_status(source, day, &fetch_result, day_failed);
         let count = day_record_count(day_added, day_merged, carried);
-        let stored = read_stored_day(&mut *tx, source, day)?;
+        let stored = read_stored_day(&mut *tx, ledger, day)?;
         let closed_at = clock();
         let held = judge_against_peak(
             source,
@@ -1931,7 +1989,7 @@ pub fn sync_source(
         let resolved = held.outcome;
         upsert_download_day(
             &mut *tx,
-            source,
+            ledger,
             day,
             &resolved.status,
             count,
@@ -1943,7 +2001,7 @@ pub fn sync_source(
             // transaction that loses any checkpoint the day no longer needs is
             // what makes a completed day never re-offered. A refused day keeps
             // them, being failed.
-            clear_day_parts(&mut *tx, source, day)?;
+            clear_day_parts(&mut *tx, ledger, day)?;
         }
         tx.commit()?;
 
@@ -2024,9 +2082,26 @@ pub fn sync(
             },
             Err(_) => 0,
         };
+        let config = request.configs.get(source);
+        let ledger = match registry.descriptor(source) {
+            Ok(descriptor) => match ledger_name(descriptor, config) {
+                Ok(ledger) => ledger,
+                Err(why) => {
+                    // Before any day is selected: without a name there is no row
+                    // to read or write, and a day recorded under a guessed one
+                    // would be taken as done for a search that never ran.
+                    report
+                        .errors
+                        .push(format!("{source}: no day selected: {why}"));
+                    continue;
+                }
+            },
+            Err(_) => source.clone(),
+        };
         sync_source(
             db,
             source,
+            &ledger,
             fetcher,
             request,
             clock,
@@ -2117,7 +2192,7 @@ mod tests {
     #[test]
     fn a_part_boundary_stores_the_buffer_and_empties_it() {
         let mut conn = schema_db();
-        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", day(), &buffer_clock);
+        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", "pubmed", day(), &buffer_clock);
         buffer.record(record("One"));
         buffer.record(record("Two"));
         assert_eq!(buffer.buffered.len(), 2, "buffered before the boundary");
@@ -2147,7 +2222,7 @@ mod tests {
     #[test]
     fn a_part_with_no_checkpoint_is_stored_but_not_checkpointed() {
         let mut conn = schema_db();
-        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", day(), &buffer_clock);
+        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", "pubmed", day(), &buffer_clock);
         buffer.record(record("One"));
 
         buffer.progress(finish(None, 1));
@@ -2175,7 +2250,7 @@ mod tests {
         // here. `download_day_parts` survives, so "was a checkpoint written?" is
         // answerable.
         execute(&mut *conn, "DROP TABLE publications", &[]).expect("drop the table");
-        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", day(), &buffer_clock);
+        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", "pubmed", day(), &buffer_clock);
         buffer.record(record("One"));
 
         buffer.progress(finish(Some("a"), 1));
@@ -2195,7 +2270,7 @@ mod tests {
     #[test]
     fn a_skipped_part_is_remembered_and_stores_nothing() {
         let mut conn = schema_db();
-        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", day(), &buffer_clock);
+        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", "pubmed", day(), &buffer_clock);
         buffer.progress(Progress::PartFinished(PartDisposition::Skipped {
             part_key: "a".to_string(),
         }));
@@ -2213,7 +2288,7 @@ mod tests {
     #[test]
     fn the_tail_is_what_the_day_still_holds() {
         let mut conn = schema_db();
-        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", day(), &buffer_clock);
+        let mut buffer = DayBuffer::new(&mut *conn, "pubmed", "pubmed", day(), &buffer_clock);
         buffer.record(record("One"));
         buffer.record(record("Two"));
         buffer.progress(finish(Some("a"), 1));

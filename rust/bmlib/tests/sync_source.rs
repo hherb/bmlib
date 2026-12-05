@@ -232,6 +232,7 @@ fn a_source_with_nothing_to_fetch_is_synced_without_fetching() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &fetcher,
         &req,
         &now,
@@ -254,6 +255,7 @@ fn a_fetched_day_is_stored_and_recorded() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &fetcher,
         &request(&["pubmed"]),
@@ -299,6 +301,7 @@ fn a_completed_day_is_not_fetched_again() {
         bmlib::publications::sync::sync_source(
             &mut *conn,
             "pubmed",
+            "pubmed",
             &fetcher,
             &request(&["pubmed"]),
             &now,
@@ -325,6 +328,7 @@ fn a_failed_fetch_records_the_day_and_the_run_continues() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &fetcher,
         &request(&["pubmed"]),
@@ -354,6 +358,7 @@ fn a_failed_fetch_records_the_day_and_the_run_continues() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &retry,
         &request(&["pubmed"]),
         &now,
@@ -381,6 +386,7 @@ fn a_status_failure_is_named_a_status_error_on_the_error_line() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "openalex",
         "openalex",
         &fetcher,
         &request(&["openalex"]),
@@ -470,6 +476,7 @@ fn a_failed_day_reports_the_records_it_holds() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &fetcher,
         &request(&["pubmed"]),
         &now,
@@ -530,6 +537,7 @@ fn the_days_records_and_its_status_row_commit_together() {
     let error = bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &fetcher,
         &request(&["pubmed"]),
         &now,
@@ -572,6 +580,7 @@ fn a_finished_part_is_checkpointed_and_a_later_run_skips_it() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &first,
         &request(&["pubmed"]),
         &now,
@@ -606,6 +615,7 @@ fn a_finished_part_is_checkpointed_and_a_later_run_skips_it() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &second,
         &request(&["pubmed"]),
@@ -674,6 +684,7 @@ fn a_part_that_cannot_be_stored_fails_the_day() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &fetcher,
         &request(&["pubmed"]),
@@ -748,6 +759,7 @@ fn a_days_checkpoints_are_handed_to_the_fetcher() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &fetcher,
         &request(&["pubmed"]),
         &now,
@@ -791,6 +803,7 @@ fn a_completed_day_clears_its_part_rows() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &fetcher,
         &request(&["pubmed"]),
@@ -838,6 +851,7 @@ fn the_value_error_shaped_failures_are_named_value_error() {
         let mut report = bmlib::publications::models::SyncReport::default();
         bmlib::publications::sync::sync_source(
             &mut *conn,
+            "pubmed",
             "pubmed",
             &fetcher,
             &request(&["pubmed"]),
@@ -933,6 +947,7 @@ fn a_fetched_day_records_its_peak() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &ScriptedFetcher::records(3),
         &request(&["pubmed"]),
         &now,
@@ -960,6 +975,7 @@ fn a_re_fetch_below_half_an_unfinished_days_peak_is_refused() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &ScriptedFetcher::records(0),
         &request(&["pubmed"]),
@@ -998,6 +1014,7 @@ fn a_day_lock_that_cannot_be_had_costs_the_day_a_line() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &ScriptedFetcher::records(2),
         &request(&["pubmed"]),
@@ -1042,6 +1059,7 @@ fn a_parts_flush_takes_the_days_lock() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &fetcher,
         &request(&["pubmed"]),
@@ -1110,6 +1128,7 @@ fn a_days_close_judges_the_stored_row_when_it_closes() {
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &ScriptedFetcher::records(10),
         &request(&["pubmed"]),
         &clock,
@@ -1155,6 +1174,7 @@ fn sync_source_refuses_a_window_it_cannot_walk() {
     let error = bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &fetcher,
         &bad,
         &now,
@@ -1192,6 +1212,7 @@ fn a_day_whose_checkpoints_cannot_be_read_fails_without_fetching() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
+        "pubmed",
         "pubmed",
         &fetcher,
         &request(&["pubmed"]),
@@ -1255,6 +1276,7 @@ fn a_close_that_cannot_be_locked_keeps_the_fetch_error_and_the_flushed_totals() 
     bmlib::publications::sync::sync_source(
         &mut *conn,
         "pubmed",
+        "pubmed",
         &fetcher,
         &request(&["pubmed"]),
         &clock,
@@ -1285,4 +1307,377 @@ fn a_close_that_cannot_be_locked_keeps_the_fetch_error_and_the_flushed_totals() 
         text(&mut *conn, "SELECT completed_at FROM download_day_parts"),
         Some("2024-06-11T12:01:00.000000+00:00".into())
     );
+}
+
+/// A fetcher that completes every day empty and remembers each call's `query`.
+#[derive(Default)]
+struct QueryFetcher {
+    queries: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+impl Fetcher for QueryFetcher {
+    fn fetch(
+        &self,
+        request: &FetchRequest,
+        _sink: &mut dyn FetchSink,
+    ) -> Result<FetchOutcome, FetchError> {
+        let query = request.config.get("query").cloned().unwrap_or_default();
+        self.queries.lock().expect("lock").push(query);
+        Ok(FetchOutcome {
+            record_count: 0,
+            status: "completed".to_string(),
+            promised: Some(0),
+            stalled: false,
+            error: None,
+            note: None,
+            parts: Vec::new(),
+        })
+    }
+}
+
+/// Python's `QUERY` in `tests/test_europepmc_fetcher.py`, with the same ledger
+/// name pinned as a literal: two languages sharing a database must find each
+/// other's days.
+const QUERY: &str = "OPEN_ACCESS:Y AND (TITLE:\"depression\")";
+const LEDGER: &str =
+    "europepmc?query=sha256:eea9973167d9659fa8e1b8ab58b302e8c7c750ead7877d5e4d320178cf3df7c5";
+
+/// Sync the built-in `europepmc` descriptor, its fetcher scripted, once per
+/// query (`None` for a config without one); the report of each run and the
+/// queries the fetcher was called with.
+fn sync_queries(
+    db: &mut dyn Db,
+    queries: &[Option<&str>],
+) -> (Vec<bmlib::publications::models::SyncReport>, Vec<String>) {
+    let descriptor = bmlib::publications::fetchers::registry::builtin_descriptors()
+        .into_iter()
+        .find(|d| d.name == "europepmc")
+        .expect("europepmc is built in");
+    let fetcher = QueryFetcher::default();
+    let seen = fetcher.queries.clone();
+    let mut registry = Registry::new();
+    registry
+        .register(descriptor, Box::new(fetcher))
+        .expect("register");
+    // Long settled by `now`, so a completed day is durable whatever the settle period.
+    let old_day = NaiveDate::from_ymd_opt(2024, 3, 5).expect("date");
+    let mut reports = Vec::new();
+    for query in queries {
+        let mut configs = std::collections::BTreeMap::new();
+        let mut config = std::collections::BTreeMap::new();
+        if let Some(query) = query {
+            config.insert("query".to_string(), (*query).to_string());
+        }
+        configs.insert("europepmc".to_string(), config);
+        let req = SyncRequest {
+            sources: vec!["europepmc".to_string()],
+            date_from: old_day,
+            date_to: old_day,
+            recheck_days: 0,
+            configs: &configs,
+        };
+        reports.push(sync(db, &registry, &req, &now).expect("runs"));
+    }
+    let queries = seen.lock().expect("lock").clone();
+    (reports, queries)
+}
+
+/// **The day ledger is keyed by the query** (#793), as Python's is.
+#[test]
+fn a_europepmc_day_is_recorded_under_its_query() {
+    let mut conn = db();
+    let (reports, fetched) = sync_queries(&mut *conn, &[Some(QUERY), Some(QUERY)]);
+    assert_eq!(
+        fetched,
+        vec![QUERY.to_string()],
+        "a settled day is not re-fetched"
+    );
+    // The report names the source, with a day to fetch and with none.
+    for report in &reports {
+        assert_eq!(report.sources_synced, vec!["europepmc".to_string()]);
+        assert!(report.errors.is_empty(), "{:?}", report.errors);
+    }
+    assert_eq!(
+        text(&mut *conn, "SELECT source FROM download_days"),
+        Some(LEDGER.to_string())
+    );
+}
+
+/// **A changed query fetches a day the old one completed**, and a database shared
+/// by two queries serves each once.
+#[test]
+fn a_changed_query_fetches_the_day_again() {
+    let mut conn = db();
+    let broader = "TITLE:\"depression\"";
+    let (_, fetched) = sync_queries(&mut *conn, &[Some(QUERY), Some(broader), Some(QUERY)]);
+    assert_eq!(fetched, vec![QUERY.to_string(), broader.to_string()]);
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 2);
+}
+
+/// Without a query no ledger can be named: the source is skipped with one line,
+/// nothing fetched and nothing recorded.
+#[test]
+fn without_a_query_europepmc_is_skipped_unfetched() {
+    let mut conn = db();
+    let (reports, fetched) = sync_queries(&mut *conn, &[None]);
+    assert!(fetched.is_empty());
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 0);
+    assert_eq!(
+        reports[0].errors,
+        vec![
+            "europepmc: no day selected: its days are recorded by query, and it has no \
+             'query' in its source config"
+                .to_string()
+        ]
+    );
+    assert!(reports[0].sources_synced.is_empty());
+}
+
+/// A resumable stub that checkpoints part `a` and fails the day, remembering
+/// which parts each call was told were done.
+#[derive(Default)]
+struct KeyedPartsFetcher {
+    resumed: std::sync::Arc<std::sync::Mutex<Vec<Vec<String>>>>,
+}
+
+impl Fetcher for KeyedPartsFetcher {
+    fn fetch(
+        &self,
+        request: &FetchRequest,
+        sink: &mut dyn FetchSink,
+    ) -> Result<FetchOutcome, FetchError> {
+        let done = request
+            .resume
+            .as_ref()
+            .map(|r| r.completed_parts.keys().cloned().collect())
+            .unwrap_or_default();
+        self.resumed.lock().expect("lock").push(done);
+        sink.progress(Progress::PartFinished(PartDisposition::Completed {
+            checkpoint: Some(PartCheckpoint {
+                part_scheme: "stub".to_string(),
+                part_key: "a".to_string(),
+                promised: 1,
+                record_count: 1,
+            }),
+        }));
+        // Failed, so the day stays open and its checkpoint is kept for a resume.
+        Ok(FetchOutcome {
+            record_count: 0,
+            status: "failed".to_string(),
+            promised: None,
+            stalled: false,
+            error: Some("stub".to_string()),
+            note: None,
+            parts: Vec::new(),
+        })
+    }
+}
+
+/// **`download_day_parts` is keyed as `download_days` is**: a resume reads only
+/// the checkpoints of the same search.
+#[test]
+fn a_keyed_sources_part_checkpoints_are_kept_per_query() {
+    let mut conn = db();
+    let fetcher = KeyedPartsFetcher::default();
+    let resumed = fetcher.resumed.clone();
+    let mut descriptor = SourceDescriptor::new("keyed", "Keyed", "a stub");
+    descriptor.resumable = true;
+    descriptor.ledger_param = Some("query".to_string());
+    let mut registry = Registry::new();
+    registry
+        .register(descriptor, Box::new(fetcher))
+        .expect("register");
+    for query in ["q1", "q1", "q2"] {
+        let mut configs = std::collections::BTreeMap::new();
+        configs.insert(
+            "keyed".to_string(),
+            std::collections::BTreeMap::from([("query".to_string(), query.to_string())]),
+        );
+        let mut req = request(&["keyed"]);
+        req.configs = Box::leak(Box::new(configs));
+        sync(&mut *conn, &registry, &req, &now).expect("runs");
+    }
+    assert_eq!(
+        *resumed.lock().expect("lock"),
+        vec![vec![], vec!["a".to_string()], vec![]]
+    );
+    assert_eq!(
+        count(
+            &mut *conn,
+            "SELECT COUNT(DISTINCT source) FROM download_day_parts WHERE source LIKE 'keyed?query=sha256:%'"
+        ),
+        2
+    );
+}
+
+/// A ledger name that is not its source's, as a keyed source's is. `sync_source`
+/// is called with it beside the plain `pubmed`, so a read or a write that went
+/// back to the source's name would miss the row seeded under this one.
+const KEYED: &str =
+    "pubmed?query=sha256:0000000000000000000000000000000000000000000000000000000000000000";
+
+/// **A re-fetch is held to the peak recorded under its ledger name** (#346 for
+/// a keyed source), and the refusal names that row, being the one to delete:
+/// `WHERE source = 'pubmed'` would find nothing.
+#[test]
+fn a_re_fetch_is_held_to_the_peak_under_its_ledger_name() {
+    let mut conn = db();
+    execute(
+        &mut *conn,
+        "INSERT INTO download_days (source, date, status, record_count, downloaded_at, \
+         last_verified_at, peak_count) VALUES (?, '2024-06-10', 'completed', 105, \
+         '2024-06-11T12:30:00+00:00', '2024-06-11T12:30:00+00:00', 105)",
+        &[Value::Text(KEYED.to_string())],
+    )
+    .expect("seed the day");
+    let later = || now() + chrono::Duration::hours(12);
+    let mut report = bmlib::publications::models::SyncReport::default();
+    bmlib::publications::sync::sync_source(
+        &mut *conn,
+        "pubmed",
+        KEYED,
+        &ScriptedFetcher::records(0),
+        &request(&["pubmed"]),
+        &later,
+        &mut report,
+        90,
+    )
+    .expect("runs");
+
+    assert_eq!(
+        report.errors,
+        vec![format!(
+            "pubmed/2024-06-10: stored 0 record(s) where an earlier fetch of this unfinished day \
+             stored 105 — below the 50% floor, so the day is recorded as failed, for up to 120 \
+             days after it ended. Delete this day's download_days row (source '{KEYED}') if the \
+             day really shrank"
+        )]
+    );
+    assert_eq!(
+        text(
+            &mut *conn,
+            "SELECT source || '|' || status || '|' || peak_count FROM download_days"
+        ),
+        Some(format!("{KEYED}|failed|105"))
+    );
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 1);
+    assert_eq!(report.sources_synced, vec!["pubmed".to_string()]);
+}
+
+/// **A completed day clears the part rows under its ledger name**: left behind,
+/// they would have a later re-fetch of the day skip those parts.
+#[test]
+fn a_completed_day_clears_the_part_rows_under_its_ledger_name() {
+    let mut conn = db();
+    bmlib::publications::sync::record_day_part(
+        &mut *conn,
+        KEYED,
+        day(),
+        &PartCheckpoint {
+            part_scheme: "edat-range".to_string(),
+            part_key: bmlib::publications::fetchers::pubmed::part_key(day(), day()),
+            promised: 9_000,
+            record_count: 9_000,
+        },
+        &now().to_rfc3339(),
+    )
+    .expect("seed a part");
+
+    let mut report = bmlib::publications::models::SyncReport::default();
+    bmlib::publications::sync::sync_source(
+        &mut *conn,
+        "pubmed",
+        KEYED,
+        &ScriptedFetcher::records(1),
+        &request(&["pubmed"]),
+        &now,
+        &mut report,
+        0,
+    )
+    .expect("syncs");
+
+    assert_eq!(
+        text(
+            &mut *conn,
+            "SELECT source || '|' || status FROM download_days"
+        ),
+        Some(format!("{KEYED}|completed")),
+        "{:?}",
+        report.errors
+    );
+    assert_eq!(
+        count(&mut *conn, "SELECT COUNT(*) FROM download_day_parts"),
+        0
+    );
+}
+
+/// **A day a 0.14.0 sync recorded under the plain name is fetched again**: the
+/// row says nothing of the query it was fetched with, so it settles no day.
+#[test]
+fn a_day_recorded_under_the_plain_name_is_fetched_again() {
+    let mut conn = db();
+    execute(
+        &mut *conn,
+        "INSERT INTO download_days (source, date, status, record_count, downloaded_at, \
+         last_verified_at, peak_count) VALUES ('europepmc', '2024-03-05', 'completed', 5, \
+         '2024-03-20T00:00:00+00:00', '2024-03-20T00:00:00+00:00', 5)",
+        &[],
+    )
+    .expect("seed the day");
+    let (_, fetched) = sync_queries(&mut *conn, &[Some(QUERY)]);
+    assert_eq!(fetched, vec![QUERY.to_string()]);
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 2);
+}
+
+/// **The ledger name is Python's for these values**: the literals of
+/// `test_the_ledger_name_of_these_values` in `tests/test_europepmc_fetcher.py`.
+/// The decomposed "e" + U+0301 is there because the precomposed one survives a
+/// normalisation.
+#[test]
+fn the_ledger_name_is_pythons_for_these_values() {
+    use bmlib::publications::sync::ledger_name;
+    let europepmc = bmlib::publications::fetchers::registry::builtin_descriptors()
+        .into_iter()
+        .find(|d| d.name == "europepmc")
+        .expect("europepmc is built in");
+    let config =
+        |query: &str| std::collections::BTreeMap::from([("query".to_string(), query.to_string())]);
+    for (query, digest) in [
+        (
+            "",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ),
+        (
+            " TITLE:x ",
+            "a0cf2b4ec3c6e7df0b8efabee32ac333a656c39fc21e045cb66d348ed57a6810",
+        ),
+        (
+            "TITLE:\"caf\u{e9}\"",
+            "da0060c53270912c2202d4e2ed9bfcd85fd9126980097559b8887d336b5b9d4a",
+        ),
+        (
+            "TITLE:\"cafe\u{301}\"",
+            "4c284c61bdf1dd743c7dedca865719a5b5c0b2ac1ebeb6a6dda8baed6b40354f",
+        ),
+    ] {
+        assert_eq!(
+            ledger_name(&europepmc, Some(&config(query))),
+            Ok(format!("europepmc?query=sha256:{digest}")),
+            "{query:?}"
+        );
+    }
+    assert_eq!(
+        ledger_name(&europepmc, None),
+        Err(
+            "its days are recorded by query, and it has no 'query' in its source config"
+                .to_string()
+        )
+    );
+    // A source with no `ledger_param` is recorded under its own name.
+    let plain = SourceDescriptor::new("pubmed", "PubMed", "a stand-in");
+    assert_eq!(
+        ledger_name(&plain, Some(&config("x"))),
+        Ok("pubmed".to_string())
+    );
+    assert_eq!(ledger_name(&plain, None), Ok("pubmed".to_string()));
 }

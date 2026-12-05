@@ -267,6 +267,7 @@ def _register_builtins() -> None:
             ],
             settle_days=EUROPEPMC_SETTLE_DAYS,
             opt_in=True,
+            ledger_param="query",
         ),
         fetch_europepmc,
     )

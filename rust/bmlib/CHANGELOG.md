@@ -72,6 +72,23 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A changed Europe PMC query fetches its days again** (#793), as in Python
+  (the argument is the root `CHANGELOG.md`'s). `sync::ledger_name(descriptor,
+  config)` names the rows a source's days are recorded under; `sync()` passes
+  it to `sync_source`, which now takes it as its third argument (**Breaking**:
+  a direct caller passes `ledger_name`'s answer, or the source name for a
+  source with no `ledger_param`). `StoredDay` gains `source`, the name its row
+  was read under (**Breaking** for a struct literal), and
+  `judge_against_peak`'s refusal names that row, the one to delete, where it
+  is not under the source's name. `SourceDescriptor` gains `ledger_param:
+  Option<String>` (**Breaking** for a struct literal; `SourceDescriptor::new`
+  sets `None`); `europepmc` declares `query`. The ledger name is Python's byte
+  for byte, so the two find each other's days in one database.
+- **A record's grants and affiliations are stamped with the record's own
+  source**, as Python's `_stamp_source(rows, record.source)`; `store_records`
+  stamped them with the name the sync ran under, so a `biorxiv-details` sync
+  would have stamped `biorxiv-details` where Python stamps `biorxiv` (no
+  built-in bioRxiv record carries either yet, so nothing stored moves).
 - **A record linking two papers' rows no longer gives its grants,
   affiliations and full-text URLs to whichever is the DOI row** (#824), as in
   Python: they go to the row holding no DOI or PMID that differs from the
