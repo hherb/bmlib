@@ -155,7 +155,15 @@ an earlier one's.
 - Nesting: arrays and objects nested 128 deep or more (the top-level object
   counts as 1) make the file `is not JSON` (serde_json's recursion limit;
   both languages pin the boundary with a raw refusal at the limit).
-- Duplicate keys: the last one wins.
+- Repeated member names: an object that gives a member name twice is
+  refused with `has a repeated field "<name>"` at the object's path, even
+  when both copies hold the same value (issue #828; a reader that kept the
+  first copy and one that kept the last would show two different files).
+  Names are compared after their escapes are read, so `"a"` and `"\u0061"`
+  are one name. Every copy is still held to the rules above, so a file that
+  is not JSON in any copy is `is not JSON`, and that is said first. Of
+  several repeated names the one reported is the one whose second copy
+  comes first in the text.
 - DOI suffix: one or more characters, none of them whitespace or a control
   character (Python: `not c.isspace() and unicodedata.category(c) != "Cc"`;
   Rust: `!c.is_whitespace() && !c.is_control()`), after the prefix
@@ -169,9 +177,10 @@ an earlier one's.
 `<path>: <reason>`. A path is the field's place from the top, members by
 name and list items by index: `appraisals[0].versions[1].domains[2].answers[0].answer`.
 Faults of the file as a whole, and an unknown field at the top level, use
-the path `file`. At the top level the reader checks `format`, then
-`format_version`, before anything else (so a newer file always says to
-update bmlib, even when it adds fields). Elsewhere the reader checks an
+the path `file`. Once the file is JSON and repeats no member name, the
+reader checks `format`, then `format_version`, at the top level before
+anything else (so a newer file always says to update bmlib, even when it
+adds fields). Elsewhere the reader checks an
 object's unknown fields first (reporting the one that sorts first by code
 point), then its fields in the table's order, then its cross-field rules;
 list items in order; the first fault ends the read. Reasons, exactly:
@@ -180,6 +189,7 @@ list items in order; the first fault ends the read. Reasons, exactly:
 |---|---|
 | bytes over the cap | `is larger than 134217728 bytes` (path `file`) |
 | not UTF-8 / not JSON / NaN or Infinity | `is not UTF-8` / `is not JSON` (path `file`) |
+| a member name given twice | `has a repeated field "<name>"` (path: the object; the name as a JSON string, as for an unknown member) |
 | top level not an object | `is not an object` (path `file`) |
 | field absent | `is missing` |
 | unknown member | `has an unknown field "<name>"` (path: the object; the name as a JSON string, whole: Python `json.dumps(name, ensure_ascii=False)`, Rust `serde_json::to_string`) |
@@ -223,8 +233,9 @@ the field's path (`machine_runs[1].steps[2].failure`).
 The fixture pins one fault at a time, so these calls, which decide which of
 two faults is reported, are fixed here for both readers:
 
-1. File: size cap, UTF-8, JSON (with the rules above), object, `format`,
-   `format_version`, unknown fields, then the members in table order.
+1. File: size cap, UTF-8, JSON (with the rules above), a repeated member
+   name anywhere in the file, object, `format`, `format_version`, unknown
+   fields, then the members in table order.
 2. Cross-field rules run after the object's own members, in this order:
    `reviewer.name` against `consent.name_included` (after `consent`);
    a version's `number`, then `kind` (after its `domains` and `overalls`);

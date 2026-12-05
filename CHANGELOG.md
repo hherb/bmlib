@@ -11,7 +11,7 @@ All notable changes to bmlib are documented here. The format is based on
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
-  3 cases, 107 refusals and 12 raw refusals): format `bmlib.rob_appraisals`,
+  3 cases, 107 refusals and 26 raw refusals): format `bmlib.rob_appraisals`,
   version 1, one reviewer's RoB 2 appraisals and the machine runs paired
   with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
   (raising `AppraisalFileError` with the exact message the fixture holds);
@@ -21,6 +21,14 @@ All notable changes to bmlib are documented here. The format is based on
   out; an unknown field is named as a JSON string, whole. `FORMAT` and
   `FORMAT_VERSION` come from the submodule only. Manual:
   `docs/manual/appraisal_file.md`.
+  **An object that gives a member name twice is refused** (#828):
+  `<the object's path>: has a repeated field "<name>"`. The first draft
+  kept the last copy without a word, so a reader that keeps the first
+  would have shown another file; and Python checked only the copy it kept,
+  so a first copy that was not JSON to serde_json (a lone surrogate,
+  nesting of 128) was read by Python and refused by Rust. Both readers now
+  hold every copy to the JSON rules, say `is not JSON` first, and then name
+  the repeated member whose second copy comes first in the text.
 - **`allowed_answers(question)`** in `bmlib.quality.rob2_algorithm` (and
   `bmlib.quality`; both languages, held together by the `allowed_answers`
   section of `tests/fixtures/rob2_algorithm.json`): the answers RoB 2 allows

@@ -1,163 +1,87 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-05 (**the appraisal file; branch
-`feat/appraisal-file`**). **0.14.0 is tagged and released on GitHub** (`v0.14.0`
+_Last updated: 2026-12-06 (**#828, a repeated member name in an appraisal
+file is refused; branch `fix/appraisal-file-repeated-keys-828`**). **0.14.0 is tagged and released on GitHub** (`v0.14.0`
 on `e7b7c98a`, PR #801); `release.yml` run 44306259452 **still waits at the
-`pypi` gate for the maintainer** (checked 2026-12-02), so PyPI still serves
+`pypi` gate for the maintainer** (checked 2026-12-06), so PyPI still serves
 0.13.0. **Crate 0.5.0 is not yet on crates.io** (it serves 0.4.0, checked
-2026-12-02): publish it once PyPI has 0.14.0, from a clean worktree of
+2026-12-06): publish it once PyPI has 0.14.0, from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
 first, remove it after)._
 
-## This session: the appraisal file (branch `feat/appraisal-file`)
+## This session: #828 (branch `fix/appraisal-file-repeated-keys-828`)
 
-EW §9 piece 6 landed: `bmlib.quality.appraisal_file` /
-`bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1),
-the manual page and the shared fixture `tests/fixtures/appraisal_file.json`
-(3 cases, 107 refusals, 12 raw refusals). StudyAnalyzer design
-`2026-12-04-evidence-reviewers-export-design.md`; its plans 4b (reviewers)
-and 4c (export) consume it. Rust's contract suite:
-`cargo test --test appraisal_file_contract`. `serde_json`'s
-`float_roundtrip` is now on for the library's main dependency.
+The maintainer picked #828 and its option (a). Both readers now refuse an
+object that gives a member name twice: `<the object's path>: has a repeated
+field "<name>"`, the name as a JSON string. The rule has two steps so the
+languages cannot split: every copy is held to the JSON rules and `file: is
+not JSON` is said first; then the repeated name whose second copy comes
+first in the text is named. Python keeps each repeating object's pairs
+(`object_pairs_hook`, `_Repeated`) so `_check_json` walks every copy; Rust
+walks the text a second time with a `Visitor` that builds no values
+(`refuse_repeated`; `Value` keeps the last copy only). The fixture's raw
+refusals went from 12 to 26, and each language's mutations (7 Python, 6
+Rust: copies skipped, order, path, never refusing) are caught by them. The
+manual's *Reading JSON*, *Messages* and *Check order* say the rule.
 
-The finalcheck review made DOI case ASCII-only (U+A7CB split Python 3.13
-from Rust 1.98), made `AppraisalFileError` picklable, and filled fixture
-gaps. Left for later: duplicate keys (#828), cross-record rules (#829),
-refusal detail and lossless numbers (#830).
+- **Owed downstream**: StudyAnalyzer's design
+  (`2026-12-04-evidence-reviewers-export-design.md`, the plan's R7) still
+  says the last copy wins; its plans 4b and 4c should expect the refusal.
+- **Not done**: Rust parses the text twice on every read (the second walk
+  allocates member names only); build the `Value` in that visitor if a
+  128 MB file's read time ever shows.
 
-## Before that: #824 (branch `fix/two-paper-child-rows-824`, PR #825, merged)
+## Left open by the three sessions before (PRs #825, #826, #827, all merged)
 
-The maintainer chose #824's option 2 ("send them to the PMID row"), then,
-shown that it breaks #806's PMID case (there the PMID row is the old row,
-another paper), its refinement: when #803's rule fires, `store_publication`
-(both languages) writes the record's full-text URLs, grants and affiliations
-to **the row holding no DOI or PMID that differs from the record's** (at most
-one can), and to neither when both contradict it; a sourceless grant or
-affiliation is still refused there. #803's WARNING ends with where they went.
-Each re-fetch of a record #806 kept apart now returns them to the row its
-first fetch made. The scalar merge and the record ID are unchanged (the DOI
-row still takes both). Three new tests per language (both backends in
-Python); each language's two mutations (the rule off, the refusal off) are
-caught. `docs/DECISIONS.md` (#806's section) says why not "always PMID" and
-not "always none".
+What each shipped is under *Merged since the 0.14.0 release*; the argument is
+in each PR body and `docs/DECISIONS.md`.
 
-**PR #825's review** (/finalcheck) found a row only the record ID finds (the
-record's own earlier keyless copy, #794) still folded into the DOI row when
-#803's rule fired, so its URLs and grants went to the other paper while this
-fetch's went to the agreeing row, and the WARNING said otherwise. Fixed in
-both languages: such a row is kept apart and the ID moves to the DOI row with
-#794's WARNING (not folded into the agreeing row, which would bounce the ID;
-`docs/DECISIONS.md` says why). One new test per language; the re-fetch test
-now carries new children (storing them nowhere had survived), and the
-sourceless-refusal test checks the rollback by a journal the merge would
-write.
-
-- **Left as decided, worth a look**: the record ID still follows the record
-  to the DOI row (#803's DECISIONS item), so in #806's DOI case it moves to
-  the other paper's row on the first re-fetch, apart from the record's child
-  rows. Not filed; the maintainer's call whether it should follow them.
-- **Next:** StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
-  Evidence weight tab); bmlib work is the maintainer's pick from *Next up*.
-_Last updated: 2026-12-05 (**#793, a source's days recorded per query;
-branch `fix/europepmc-query-ledger-793`**).
-**0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR
-#801); `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-05), so PyPI still serves 0.13.0. **Crate 0.5.0
-is not yet on crates.io** (it serves 0.4.0, checked 2026-12-05): publish it
-once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after)._
-
-## This session: #793 (branch `fix/europepmc-query-ledger-793`)
-
-The maintainer picked #793. Fixed by the issue's first option, both languages:
-`SourceDescriptor.ledger_param` (`europepmc`: `"query"`) makes `sync()` record
-`download_days` and `download_day_parts` under
-`europepmc?query=sha256:<hex>` over the query's exact bytes, so a changed
-query fetches its days again and two apps with different queries share one
-database. A config without the query skips the source with one error line.
-Rust: `sync::ledger_name`, and `sync_source` takes the ledger name as its third
-argument (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are
-left alone and no longer read (the first run re-fetches its window).
-`docs/DECISIONS.md` says why the query is not normalised and why the
-store-and-refuse option was not taken. Each ledger call site's mutation (rows
-read and written, parts read, written and cleared, the stored row #346 reads,
-and in Python both day locks) is caught in both languages, and both suites
-pin the same ledger-name literals (empty, outer spaces, precomposed and
-decomposed "é").
-
-**The review of the PR changed three things.** A source config that is not a
-mapping skips the source with an error line (the first commit let its
-`TypeError` out of `sync()`; on `main` it failed each day). #346's refusal
-names the row to delete for a keyed source, which is not under the source's
-name: Python's `_judge_against_peak(..., ledger)`, Rust's `StoredDay.source`,
-held together by the oracle case `peak/refusal-names-the-ledger-row`. A query
-UTF-8 cannot encode and a `ledger_param` that is not a string are refused by
-name.
-
-**Found on the way and fixed**: Rust's `store_records` stamped grants and
-affiliations with the name the sync ran under, Python with `record.source`
-(`biorxiv-details` vs `biorxiv`; no bioRxiv record carries either yet, so
-nothing stored moves). The manual's stale #794 "known limit" is gone.
-
-- **Left as it is, worth a look** (the PR's review): Rust's `sync_source` takes
-  `source` and `ledger` and checks neither against the other, so a direct
-  caller that passes the source name for a keyed source reads the plain-name
-  rows, 0.14.0's included. `sync()` cannot, and the doc comment says so.
-  Filed as #831 with the options (a ledger-name type, or the descriptor as the
-  argument); it changes a signature this PR already breaks, so it is cheapest
-  before the next Rust release.
-- **Left as decided, worth a look** (from #824): the record ID still follows
-  the record to the DOI row (#803's DECISIONS item), so in #806's DOI case it
-  moves to the other paper's row on the first re-fetch, apart from the
+- **The appraisal file** (PR #827, format `bmlib.rob_appraisals` version 1,
+  unreleased; StudyAnalyzer's plans 4b reviewers and 4c export consume it):
+  cross-record rules the reader does not check (**#829**), refusal detail and
+  lossless numbers (**#830**). The format is still free to change until a
+  release ships it, so both are cheapest before the next one.
+- **#793's ledger name** (PR #826): Rust's `sync_source` takes `source` and
+  `ledger` and checks neither against the other (**#831**; a ledger-name type,
+  or the descriptor as the argument). It changes a signature PR #826 already
+  breaks, so it is cheapest before the next Rust release.
+- **#824** (PR #825), left as decided, worth a look: the record ID still
+  follows the record to the DOI row (#803's DECISIONS item), so in #806's DOI
+  case it moves to the other paper's row on the first re-fetch, apart from the
   record's child rows. Not filed; the maintainer's call.
-- **Next:** #792 (late-matching Europe PMC records; measure first) is the
-  natural follow-on; otherwise the maintainer's pick from *Next up*.
+- **Next:** #792 (late-matching Europe PMC records; measure first) follows
+  #793; StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
+  Evidence weight tab); otherwise the maintainer's pick from *Next up*.
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
-- **A two-paper merge's child rows go to the row agreeing with the record**
-  (#824, PR #825): the row holding no DOI or PMID that differs from the
-  record's, neither when both contradict it; a row only the record ID finds
-  is kept apart there.
-- **A record kept apart from one row whose other identifier contradicts it**
-  (#806, PR #823): stored without the identifier that row holds, with a
-  WARNING; a re-fetch follows #803's two-row rule.
-- **Rust's multicenter test bounds work, not wall time** (#819, PR #822):
-  each `rct` pattern under `fancy-regex`'s 1,000,000-step budget. Test-only.
-- **`allowed_answers(question)`** (PR #821): RoB 2's answers per question
-  (no NI on 3.2) for a reader's form; `domain_judgement` refuses through it.
-- **A stored evidence weight is rebuilt on read** (#813, PR #820): every
-  outcome's ladder re-derived and every status held to what
-  `assess_unattended` writes; Rust's invalid `LadderSettings` are
-  `InvalidSettings` before any request (#818) and `assess_outcome` returns a
-  `Result`; Python raises `TypeError` for non-`LadderSettings`.
-- **The RoB 2 steps' gaps** (#816, PR #817): `assess_outcome`; a failed D5
-  second look keeps `second_look_retryable`/`second_look_status`; Rust
-  `escalate_outcome` returns `InvalidDomains` instead of panicking.
-- **RoB 2 a step at a time** (PR #815; StudyAnalyzer's Evidence weight tab,
-  design §4): `plan_rob2` and `Rob2Step` (`from_dict`/`from_json`),
-  `Rob2Agent.assess_domain` with a caller-held `Rob2Digests` (a failed
-  condensation is not kept), `escalate_outcome`, `combine_outcome` (a stale
-  escalation is refused where its need changed; otherwise the caller re-runs
-  it), and `design_/outcome_/domain_prompt_chars`; `assess` is a loop over
-  the steps, its fixtures unchanged. `tests/fixtures/rob2_steps.json`.
-- **The PRISMA 2020 agent** (PR #805) and its follow-ups: `unasked` items
-  (#807, PR #808; a Rust `PartAssessment` literal names the field),
-  `suitability_prompt_chars` (PR #809); **an `omlx` provider** (PR #810,
-  keyless, not in the tool-calling allowlist); manuals for the evidence
-  weight (PR #814) and for the PRISMA agent and `omlx` (PR #812).
-- **A DOI and a PMID naming two papers never merge them** (#803, PR #804):
-  both rows are kept, the record merges into the DOI row without its PMID or
-  PMCID, and a WARNING names both. Papers already merged away stay merged.
-  The one-row case is #806.
-- **A record with neither DOI nor PMID is stored once** (#794, PR #802): the
-  `publication_record_ids` table, `FetchedRecord.source_record_id`,
-  `store_publication(..., record_id=)` (Rust
-  `store_publication_with_record_id`); a DOI or PMID outranks a record ID.
-  The table arrives empty, so rows already duplicated stay, and each such
-  record gains one more row on its first re-fetch after the upgrade. **Not
-  pinned**: Rust has no test of the concurrent-writer insert (Python's
+Each is a CHANGELOG entry and a PR body. What a session must not forget:
+
+- **The appraisal file** (PR #827; #828 in this session's PR):
+  `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
+  together by `tests/fixtures/appraisal_file.json` (3 cases, 107 refusals,
+  26 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
+- **A source's days recorded per query** (#793, PR #826): `europepmc`'s days
+  are recorded under `europepmc?query=sha256:<hex>`; Rust's `sync_source`
+  takes the ledger name as its third argument (breaking). Days a 0.14.0 sync
+  recorded under plain `europepmc` are no longer read (the first run
+  re-fetches its window).
+- **Two-paper merges** (#803 PR #804, #806 PR #823, #824 PR #825): a DOI and
+  a PMID naming two papers never merge them; a record's child rows go to the
+  row that agrees with it. Papers already merged away stay merged.
+- **A record with neither DOI nor PMID is stored once** (#794, PR #802,
+  `publication_record_ids`). The table arrives empty, so each such record
+  gains one more row on its first re-fetch after the upgrade. **Not pinned**:
+  Rust has no test of the concurrent-writer insert (Python's
   `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
+- **RoB 2 a step at a time** (PRs #815, #817, #820, #821): `plan_rob2`,
+  `Rob2Step`, `assess_domain`, `escalate_outcome`, `combine_outcome`,
+  `assess_outcome`, `allowed_answers`; a stored evidence weight is rebuilt on
+  read (#813); Rust's invalid `LadderSettings` are `InvalidSettings` (#818).
+- **The PRISMA 2020 agent** (PRs #805, #808, #809), **an `omlx` provider**
+  (PR #810, keyless, not in the tool-calling allowlist), their manuals (PRs
+  #812, #814), and Rust's multicenter test bounding work, not wall time
+  (#819, PR #822).
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
@@ -338,11 +262,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/europepmc-query-ledger-793`** (2026-12-05, PostgreSQL 18
-  required): Python 11,454 passed + 24 skipped; ruff 0.15.20, ruff format and
-  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  1,983 passed, `postgres_live` 15 passed, clippy (default, `postgres` and
-  `--no-default-features`), `cargo doc` and `cargo fmt --check` clean.
+- **Tests on `fix/appraisal-file-repeated-keys-828`** (2026-12-06, PostgreSQL
+  18 required): Python 11,604 passed + 23 skipped; ruff 0.15.20, ruff format
+  and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
+  1,998 passed, clippy (default, `postgres` and `--no-default-features`),
+  `cargo doc` and `cargo fmt --check` clean. `postgres_live` was not run
+  (nothing here touches a database; 15 passed on 2026-12-05).
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -373,8 +298,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**126 open once this PR merges** (2026-12-05; #793 closes with it):
-the Rust port's **#831** (`sync_source`'s unchecked ledger name, above),
+**125 open once this PR merges** (2026-12-06; #828 closes with it):
+the appraisal file's **#829** and **#830** and the Rust port's **#831**
+(`sync_source`'s unchecked ledger name), all above,
 Europe PMC's **#792** (PR #790's review, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
