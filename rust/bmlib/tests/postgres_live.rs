@@ -544,6 +544,11 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     use bmlib::publications::models::{FetchedRecord, SyncReport};
     use bmlib::publications::sync::{sync_source, SyncRequest};
 
+    // A keyed source's ledger name (#793), which is not its source's: the rows
+    // are read and written under it on a real server too.
+    const LEDGER: &str =
+        "pubmed?query=sha256:0000000000000000000000000000000000000000000000000000000000000000";
+
     struct Delivers(usize);
     impl Fetcher for Delivers {
         fn fetch(
@@ -581,6 +586,7 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     sync_source(
         db,
         "pubmed",
+        LEDGER,
         &Delivers(4),
         &request,
         &|| now,
@@ -592,6 +598,7 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     sync_source(
         db,
         "pubmed",
+        LEDGER,
         &Delivers(0),
         &request,
         &|| now,
@@ -602,8 +609,8 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
 
     let row = fetch_one(
         db,
-        "SELECT status, record_count, peak_count FROM download_days WHERE source = 'pubmed'",
-        &[],
+        "SELECT status, record_count, peak_count FROM download_days WHERE source = ?",
+        &[bmlib::db::Value::Text(LEDGER.to_string())],
     )
     .expect("select")
     .expect("a row");
@@ -682,6 +689,7 @@ fn a_days_close_waits_for_the_lock_and_judges_what_the_holder_committed() {
     let mut report = SyncReport::default();
     sync_source(
         t.db(),
+        "pubmed",
         "pubmed",
         &AfterTheLock(std::sync::Mutex::new(wait_for_lock)),
         &request,

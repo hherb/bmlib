@@ -23,7 +23,8 @@ requests, the registry and ``sync()``'s default set, and a failing ``on_record``
 
 from __future__ import annotations
 
-from datetime import date
+import sys
+from datetime import UTC, date, datetime, timedelta
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -32,8 +33,12 @@ from bmlib.db import connect_sqlite
 from bmlib.publications.fetchers import ALL_SOURCES
 from bmlib.publications.fetchers.europepmc import EUROPEPMC_REST_BASE, fetch_europepmc
 from bmlib.publications.fetchers.registry import _ensure_builtins, get_source
-from bmlib.publications.models import FetchedRecord, FetchResult
-from bmlib.publications.sync import sync
+from bmlib.publications.models import FetchedRecord, FetchResult, Grant
+from bmlib.publications.schema import ensure_schema
+from bmlib.publications.sync import _ledger_name, sync
+
+# The package re-exports `sync` the function under the module's own name.
+sync_module = sys.modules["bmlib.publications.sync"]
 
 DAY = date(2024, 3, 5)
 QUERY = 'OPEN_ACCESS:Y AND (TITLE:"depression")'
@@ -219,10 +224,253 @@ def test_registered_as_an_opt_in_source_with_a_required_query():
     ]
     assert descriptor.opt_in is True
     assert descriptor.settle_days == 3
+    assert descriptor.ledger_param == "query"
+
+
+# The day ledger is keyed by the query (#793). The name is pinned as a literal,
+# not re-derived here, and Rust's sync test pins the same one: two languages
+# sharing a database must find each other's days.
+LEDGER = "europepmc?query=sha256:eea9973167d9659fa8e1b8ab58b302e8c7c750ead7877d5e4d320178cf3df7c5"
+
+
+def _sync_queries(conn, *queries: object) -> tuple[list, list[str]]:
+    """Sync :data:`DAY` once per query; return the reports and each fetch's query."""
+    fetched: list[str] = []
+
+    def fetcher(client, target_date, *, on_record, on_progress=None, query, **kwargs):
+        fetched.append(query)
+        return FetchResult(
+            source="europepmc", date=target_date.isoformat(), record_count=0, status="completed"
+        )
+
+    reports = []
+    for query in queries:
+        config = {} if query is None else {"query": query}
+        with patch("bmlib.publications.sync.get_fetcher", return_value=fetcher):
+            reports.append(
+                sync(
+                    conn,
+                    sources=["europepmc"],
+                    date_from=DAY,
+                    date_to=DAY,
+                    source_configs={"europepmc": config},
+                )
+            )
+    return reports, fetched
+
+
+def _ledger_rows(conn) -> list[tuple[str, str, str]]:
+    rows = conn.execute("SELECT source, date, status FROM download_days ORDER BY source")
+    return [tuple(row) for row in rows]
+
+
+def test_a_day_is_recorded_under_the_query_it_was_fetched_with():
+    conn = connect_sqlite(":memory:")
+    _sync_queries(conn, QUERY)
+    assert _ledger_rows(conn) == [(LEDGER, "2024-03-05", "completed")]
+
+
+def test_a_settled_day_is_not_fetched_again_under_the_same_query():
+    conn = connect_sqlite(":memory:")
+    _, fetched = _sync_queries(conn, QUERY, QUERY)
+    assert fetched == [QUERY]
+
+
+def test_a_changed_query_fetches_a_day_the_old_one_completed():
+    """Broadening the search must reach the days the narrower one settled (#793)."""
+    conn = connect_sqlite(":memory:")
+    broader = QUERY.replace("OPEN_ACCESS:Y AND ", "")
+    _, fetched = _sync_queries(conn, QUERY, broader, QUERY)
+    # Each query once: a second app on the same database with the other query
+    # neither blocks nor is blocked.
+    assert fetched == [QUERY, broader]
+    assert len(_ledger_rows(conn)) == 2
+
+
+def test_a_query_differing_only_in_spacing_is_another_ledger():
+    """No normalisation: a missed equivalence costs a re-fetch, a wrong one loses records."""
+    conn = connect_sqlite(":memory:")
+    _, fetched = _sync_queries(conn, QUERY, f" {QUERY}")
+    assert fetched == [QUERY, f" {QUERY}"]
+
+
+@pytest.mark.parametrize(
+    ("query", "why"),
+    [(None, "it has no 'query' in its source config"), (7, "its 'query' is int, not a string")],
+)
+def test_without_a_query_string_the_source_is_skipped_unfetched(query, why):
+    """No ledger can be named, so no day is fetched or recorded; one line says why."""
+    conn = connect_sqlite(":memory:")
+    reports, fetched = _sync_queries(conn, query)
+    assert fetched == []
+    assert _ledger_rows(conn) == []
+    assert reports[0].errors == [
+        f"europepmc: no day selected: its days are recorded by query, and {why}"
+    ]
+    assert reports[0].sources_synced == []
+
+
+@pytest.mark.parametrize("config", [None, "query", ["query"]])
+def test_a_source_config_that_is_not_a_mapping_skips_the_source(config):
+    """It used to fail each day inside the day's guard; it must not escape ``sync()``."""
+    conn = connect_sqlite(":memory:")
+    report = sync(
+        conn,
+        sources=["europepmc"],
+        date_from=DAY,
+        date_to=DAY,
+        source_configs={"europepmc": config},
+    )
+    assert report.errors == [
+        "europepmc: no day selected: its days are recorded by query, and its source config"
+        f" is {type(config).__name__}, not a mapping"
+    ]
+    assert _ledger_rows(conn) == []
+
+
+# The same literals as Rust's `the_ledger_name_is_pythons_for_these_values`. The
+# decomposed "é" is there because the precomposed one survives a normalisation.
+@pytest.mark.parametrize(
+    ("source", "config", "name"),
+    [
+        ("pubmed", {"query": "x"}, "pubmed"),
+        ("no-such-source", {}, "no-such-source"),
+        (
+            "europepmc",
+            {"query": ""},
+            "europepmc?query=sha256:"
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ),
+        (
+            "europepmc",
+            {"query": " TITLE:x "},
+            "europepmc?query=sha256:"
+            "a0cf2b4ec3c6e7df0b8efabee32ac333a656c39fc21e045cb66d348ed57a6810",
+        ),
+        (
+            "europepmc",
+            {"query": 'TITLE:"caf\xe9"'},
+            "europepmc?query=sha256:"
+            "da0060c53270912c2202d4e2ed9bfcd85fd9126980097559b8887d336b5b9d4a",
+        ),
+        (
+            "europepmc",
+            {"query": 'TITLE:"cafe\u0301"'},
+            "europepmc?query=sha256:"
+            "4c284c61bdf1dd743c7dedca865719a5b5c0b2ac1ebeb6a6dda8baed6b40354f",
+        ),
+    ],
+)
+def test_the_ledger_name_of_these_values(source, config, name):
+    assert _ledger_name(source, config) == name
+
+
+@pytest.mark.parametrize(
+    ("value", "why"),
+    [
+        (True, "its 'query' is bool, not a string"),
+        (None, "its 'query' is NoneType, not a string"),
+        (["a"], "its 'query' is list, not a string"),
+        ("\udc80", "its 'query' is not text UTF-8 can encode"),
+    ],
+)
+def test_a_value_no_ledger_can_be_named_for_is_refused(value, why):
+    with pytest.raises(ValueError) as refused:
+        _ledger_name("europepmc", {"query": value})
+    assert str(refused.value) == f"its days are recorded by query, and {why}"
+
+
+def _storing(count: int, *, grants: bool = False):
+    """A europepmc fetcher stub delivering *count* records, completed."""
+
+    def fetcher(client, target_date, *, on_record, on_progress=None, query, **kwargs):
+        for n in range(count):
+            record = FetchedRecord(title=f"Paper {n}", doi=f"10.1/{n}", source="europepmc")
+            if grants:
+                record.grants = [Grant(agency="NIH")]
+            on_record(record)
+        return FetchResult(
+            source="europepmc", date=target_date.isoformat(), record_count=count, status="completed"
+        )
+
+    return fetcher
+
+
+def _sync_day(conn, fetcher, day: date = DAY):
+    with patch("bmlib.publications.sync.get_fetcher", return_value=fetcher):
+        return sync(
+            conn,
+            sources=["europepmc"],
+            date_from=day,
+            date_to=day,
+            source_configs={"europepmc": {"query": QUERY}},
+        )
+
+
+def _seed_day(conn, source: str, day: date, status: str, count: int, fetched_at: str) -> None:
+    ensure_schema(conn)
+    conn.execute(
+        "INSERT INTO download_days (source, date, status, record_count, downloaded_at,"
+        " last_verified_at, peak_count) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (source, day.isoformat(), status, count, fetched_at, fetched_at, count),
+    )
+    conn.commit()
+
+
+def test_a_re_fetch_is_held_to_the_peak_recorded_under_its_query():
+    """#346's refusal reads the ledger's row, and its line names the row to delete."""
+    conn = connect_sqlite(":memory:")
+    now = datetime.now(tz=UTC)
+    day = now.date() - timedelta(days=1)
+    _seed_day(conn, LEDGER, day, "failed", 105, now.isoformat())
+
+    report = _sync_day(conn, _storing(0), day)
+
+    rows = conn.execute("SELECT source, status, record_count, peak_count FROM download_days")
+    assert [tuple(row) for row in rows] == [(LEDGER, "failed", 0, 105)]
+    assert report.errors == [
+        f"europepmc/{day.isoformat()}: stored 0 record(s) where an earlier fetch of this"
+        " unfinished day stored 105 — below the 50% floor, so the day is recorded as failed,"
+        " for up to 33 days after it ended. Delete this day's download_days row (source"
+        f" '{LEDGER}') if the day really shrank"
+    ]
+
+
+def test_a_day_recorded_under_the_plain_name_is_fetched_again():
+    """A 0.14.0 row says nothing of the query it was fetched with, so it settles no day."""
+    conn = connect_sqlite(":memory:")
+    _seed_day(conn, "europepmc", DAY, "completed", 5, "2024-03-20T00:00:00+00:00")
+    _, fetched = _sync_queries(conn, QUERY)
+    assert fetched == [QUERY]
+    assert _ledger_rows(conn) == [
+        ("europepmc", "2024-03-05", "completed"),
+        (LEDGER, "2024-03-05", "completed"),
+    ]
+
+
+def test_only_the_ledger_rows_carry_the_ledger_name():
+    """The report, the grants and the day lock: the first two name the source."""
+    conn = connect_sqlite(":memory:")
+    locked: list[str] = []
+    real_lock = sync_module._lock_day
+
+    def lock(conn, name, day):
+        locked.append(name)
+        real_lock(conn, name, day)
+
+    with patch.object(sync_module, "_lock_day", lock):
+        first = _sync_day(conn, _storing(1, grants=True))
+        second = _sync_day(conn, _storing(1, grants=True))  # no day left to fetch
+
+    assert (first.sources_synced, second.sources_synced) == (["europepmc"], ["europepmc"])
+    assert (first.errors, first.records_added) == ([], 1)
+    grants = conn.execute("SELECT source FROM publication_grants")
+    assert [row[0] for row in grants] == ["europepmc"]
+    assert locked == [LEDGER]
 
 
 def test_sync_with_no_sources_named_leaves_europepmc_out():
-    """Without the query it needs it would fail every default run's days, for ever."""
+    """Without the query it needs, every default run would skip it with an error line."""
     ran: list[str] = []
 
     def fake_get_fetcher(name):
@@ -240,3 +488,126 @@ def test_sync_with_no_sources_named_leaves_europepmc_out():
     assert "europepmc" in ALL_SOURCES
     assert sorted(report.sources_synced) == sorted(s for s in ALL_SOURCES if s != "europepmc")
     assert "europepmc" not in ran
+
+
+def test_a_keyed_sources_part_checkpoints_are_kept_per_query():
+    """``download_day_parts`` is keyed as ``download_days`` is: resume only the same search."""
+    import hashlib
+
+    from bmlib.publications.fetchers.registry import _REGISTRY, register_source
+    from bmlib.publications.models import PartCheckpoint, SourceDescriptor
+
+    seen: list[list[str]] = []
+
+    def fetch(client, day, *, on_record, on_progress=None, completed_parts=None,
+              on_part_finished=None, on_part_skipped=None, query):  # fmt: skip
+        seen.append(sorted(completed_parts or {}))
+        on_part_finished(PartCheckpoint("stub", "a", 1, 1))
+        # Failed, so the day stays open and its checkpoint is kept for a resume.
+        return FetchResult(source="keyed", date=day.isoformat(), record_count=0, status="failed")
+
+    register_source(
+        SourceDescriptor("keyed", "Keyed", "a stub", resumable=True, ledger_param="query"), fetch
+    )
+    conn = connect_sqlite(":memory:")
+    try:
+        for query in ("q1", "q1", "q2"):
+            sync(
+                conn,
+                sources=["keyed"],
+                date_from=DAY,
+                date_to=DAY,
+                source_configs={"keyed": {"query": query}},
+            )
+    finally:
+        _REGISTRY.pop("keyed", None)
+    assert seen == [[], ["a"], []]
+    rows = conn.execute("SELECT source FROM download_day_parts")
+    assert sorted(row[0] for row in rows) == sorted(
+        f"keyed?query=sha256:{hashlib.sha256(q).hexdigest()}" for q in (b"q1", b"q2")
+    )
+
+
+def test_a_completed_keyed_day_clears_the_part_rows_of_its_own_query():
+    """Left behind, they would have a later re-fetch of the day skip those parts."""
+    from bmlib.publications.fetchers.registry import _REGISTRY, register_source
+    from bmlib.publications.models import PartCheckpoint, SourceDescriptor
+
+    statuses = iter(["failed", "completed"])
+    locked: list[str] = []
+    real_lock = sync_module._lock_day
+
+    def lock(conn, name, day):
+        locked.append(name)
+        real_lock(conn, name, day)
+
+    def fetch(client, day, *, on_record, on_progress=None, completed_parts=None,
+              on_part_finished=None, on_part_skipped=None, query):  # fmt: skip
+        on_part_finished(PartCheckpoint("stub", "a", 1, 1))
+        return FetchResult(
+            source="keyed", date=day.isoformat(), record_count=0, status=next(statuses)
+        )
+
+    register_source(
+        SourceDescriptor("keyed", "Keyed", "a stub", resumable=True, ledger_param="query"), fetch
+    )
+    conn = connect_sqlite(":memory:")
+    ledger = "keyed?query=sha256:c75de8c1b7c3ae5252091267a736a9bf57001d80e82668b3cb3cd09e2f6a43cb"
+    try:
+        with patch.object(sync_module, "_lock_day", lock):
+            for expected_parts in (1, 0):
+                sync(
+                    conn,
+                    sources=["keyed"],
+                    date_from=DAY,
+                    date_to=DAY,
+                    source_configs={"keyed": {"query": "q1"}},
+                )
+                parts = conn.execute("SELECT source FROM download_day_parts").fetchall()
+                assert len(parts) == expected_parts
+    finally:
+        _REGISTRY.pop("keyed", None)
+    assert _ledger_rows(conn) == [(ledger, "2024-03-05", "completed")]
+    # Each run: the part's own transaction, then the day's.
+    assert locked == [ledger] * 4
+
+
+def test_a_keyed_days_error_lines_name_the_source():
+    """The ledger name is the row's; a line about the day says ``europepmc/<day>``."""
+
+    def fetcher(client, target_date, *, on_record, on_progress=None, query, **kwargs):
+        return FetchResult(
+            source="europepmc",
+            date=target_date.isoformat(),
+            record_count=0,
+            status="partial",
+            error="boom",
+        )
+
+    report = _sync_day(connect_sqlite(":memory:"), fetcher)
+    assert report.errors == [
+        "europepmc/2024-03-05: boom",
+        "europepmc/2024-03-05: fetcher returned unknown status 'partial'; recorded as failed",
+    ]
+
+
+def test_a_descriptor_whose_ledger_param_is_not_a_string_skips_the_source():
+    """A registrant's mistake costs its source a line, not every source the report."""
+    from bmlib.publications.fetchers.registry import _REGISTRY, register_source
+    from bmlib.publications.models import SourceDescriptor
+
+    register_source(
+        SourceDescriptor("keyed", "Keyed", "a stub", ledger_param=["query"]),  # the mistake
+        _storing(0),
+    )
+    try:
+        report = sync(
+            connect_sqlite(":memory:"),
+            sources=["keyed"],
+            date_from=DAY,
+            date_to=DAY,
+            source_configs={"keyed": {"query": "q1"}},
+        )
+    finally:
+        _REGISTRY.pop("keyed", None)
+    assert report.errors == ["keyed: no day selected: its ledger_param is list, not a string"]

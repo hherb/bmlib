@@ -1054,6 +1054,51 @@ fn sync_stores_a_keyless_record_once_by_its_record_id() {
     assert_eq!(rows(&mut *db), (1, 1));
 }
 
+/// A record's grants and affiliations are stamped with the **record's** source,
+/// as Python's `_stamp_source(record.grants, record.source)`, not the name the
+/// sync ran under (`biorxiv-details` delivers `biorxiv` records).
+#[test]
+fn sync_stamps_child_rows_with_the_records_own_source() {
+    use bmlib::publications::models::{AuthorAffiliation, FetchedRecord, Grant};
+    use bmlib::publications::sync::store_records;
+    let mut db = db();
+    let mut record = FetchedRecord::new("P", "biorxiv");
+    record.doi = Some("10.1/x".to_string());
+    record.grants = vec![Grant {
+        id: None,
+        publication_id: 0,
+        source: String::new(),
+        agency: Some("NIH".to_string()),
+        grant_id: None,
+        country: None,
+    }];
+    record.author_affiliations = vec![AuthorAffiliation {
+        id: None,
+        publication_id: 0,
+        source: String::new(),
+        author: "A".to_string(),
+        affiliation: "Uni".to_string(),
+        position: 0,
+    }];
+
+    store_records(&mut *db, "biorxiv-details", &[record]).expect("store");
+
+    for table in ["publication_grants", "publication_affiliations"] {
+        let sources = bmlib::db::fetch_all(
+            &mut *db,
+            &format!("SELECT DISTINCT source FROM {table}"),
+            &[],
+        )
+        .expect("read");
+        assert_eq!(sources.len(), 1, "{table}");
+        assert_eq!(
+            sources[0].get("source").ok(),
+            Some(&bmlib::db::Value::Text("biorxiv".to_string())),
+            "{table}"
+        );
+    }
+}
+
 /// An empty ID fails the record, as in Python: stored unkeyed it would
 /// duplicate on every re-fetch (#794).
 #[test]

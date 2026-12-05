@@ -582,6 +582,18 @@
     }
   },
   {
+    "name": "peak/refusal-names-the-ledger-row",
+    "ok": true,
+    "value": {
+      "errors": [
+        "s/2024-06-10: stored 0 record(s) where an earlier fetch of this unfinished day stored 105 — below the 50% floor, so the day is recorded as failed, for up to 120 days after it ended. Delete this day's download_days row (source 's?query=sha256:0000000000000000000000000000000000000000000000000000000000000000') if the day really shrank"
+      ],
+      "notes": [],
+      "peak_count": 105,
+      "status": "failed"
+    }
+  },
+  {
     "name": "peak/exactly-half-completes-with-a-note",
     "ok": true,
     "value": {

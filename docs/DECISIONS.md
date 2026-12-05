@@ -6019,6 +6019,33 @@ and read 0 moves again.
   record, the way a DOI race already does. Pinned by
   `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`.
 
+## publications — a source's days are recorded per query (#793)
+
+- **The query is not normalised** before it is hashed into the ledger name
+  (`europepmc?query=sha256:<hex>`), not even for outer whitespace or case. Two
+  spellings of one search get two ledgers, and the second walk re-fetches days
+  the first completed. That reads as waste, and is the cheap side of the
+  asymmetry: a re-fetch merges, while a normalisation that equated two
+  different searches would call a day done that one of them never fetched.
+  Pinned by `test_a_query_differing_only_in_spacing_is_another_ledger`.
+- **A digest, not the query text**, so the name has a fixed length and no
+  character a log line or `LIKE` pattern would read specially. The cost is
+  that a reader of `download_days` cannot see the query; hash it to find it.
+- **The option of storing the query and refusing a run whose query differs**
+  (#793's second option) was not taken: it makes a changed query an error
+  instead of a fetch, so the new query's days stay unfetched until someone
+  deletes rows by hand, the containment 0.14.0 documented.
+- **A config without the parameter skips the source** with one `errors` line
+  instead of recording each day failed without a request (what happened
+  before): without a name there is no ledger to read or write, and a row
+  under a guessed one would be taken as done for a search that never ran.
+  Pinned by `test_without_a_query_string_the_source_is_skipped_unfetched` and
+  Rust's `without_a_query_europepmc_is_skipped_unfetched`.
+- **Rows a 0.14.0 `sync()` wrote under the plain name `europepmc` are left
+  alone**, neither migrated nor deleted: no query is recorded with them, so
+  there is nothing to migrate them to, and nothing is deleted automatically.
+  The first run after upgrading re-fetches its window.
+
 ## publications — a DOI and a PMID naming two papers never merge them (#803)
 
 - **The record merges into the DOI row, the PMID row is kept apart, and

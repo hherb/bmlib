@@ -583,9 +583,10 @@ class SyncReport:
     ``sources_synced`` lists every source whose sync loop ran to completion —
     including sources where individual days failed (a fetcher error records a
     failed day and moves on). Check ``errors`` for per-day failures; a source
-    is only absent from this list when no fetcher was found for it or its
-    settle period could not be read, each of which also adds an ``errors``
-    line.
+    is only absent from this list when no fetcher was found for it, its settle
+    period could not be read, or its config does not hold the parameter its
+    days are recorded under (``SourceDescriptor.ledger_param``), each of which
+    also adds an ``errors`` line.
 
     ``notes`` carries what went imperfectly but did not fail: chiefly a walk
     that came up short of its source's count without falling below the
@@ -805,8 +806,18 @@ class SourceDescriptor:
     """Whether the source runs only when named.
 
     A ``sync()`` with no sources named leaves an opt-in source out. ``europepmc``
-    is one: it needs a search the caller chooses, and run without one it would
-    fail every day of every default run, re-offered for ever by its settle period.
+    is one: it needs a search the caller chooses, and run without one every
+    default run would skip it with an ``errors`` line.
+    """
+    ledger_param: str | None = None
+    """The fetcher parameter whose value the day ledger is keyed by, if any.
+
+    ``sync()`` records a day as done per source name, so a source whose result
+    depends on a caller's choice would otherwise call a day done for every
+    choice once it was done for one (#793). For such a source the ledger name is
+    ``"<name>?<param>=sha256:<hex>"``, the SHA-256 of the value's UTF-8 bytes
+    exactly as configured (no normalisation: a missed equivalence costs a
+    re-fetch, a wrong one loses records). ``europepmc`` declares ``"query"``.
     """
 
     def __post_init__(self) -> None:

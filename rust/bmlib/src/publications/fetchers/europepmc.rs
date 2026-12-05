@@ -327,8 +327,8 @@ fn no_count(date_str: &str, delivered: i64) -> FetchOutcome {
 /// with HTTP 200, so a record not first indexed on the day (the date clause
 /// dropped, as an unbalanced bracket does) fails the day, and an empty day
 /// completes only if the query without its date clause finds anything (a
-/// misspelt field matches nothing). The day ledger is keyed by source and day,
-/// not by query.
+/// misspelt field matches nothing). `sync` records the days under the query
+/// ([`crate::publications::sync::ledger_name`], #793).
 #[must_use]
 pub fn walk(
     source: &dyn SearchPages,
