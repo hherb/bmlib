@@ -1,5 +1,63 @@
 # HANDOVER — bmlib development
 
+_Last updated: 2026-12-05 (**the appraisal file; branch
+`feat/appraisal-file`**). **0.14.0 is tagged and released on GitHub** (`v0.14.0`
+on `e7b7c98a`, PR #801); `release.yml` run 44306259452 **still waits at the
+`pypi` gate for the maintainer** (checked 2026-12-02), so PyPI still serves
+0.13.0. **Crate 0.5.0 is not yet on crates.io** (it serves 0.4.0, checked
+2026-12-02): publish it once PyPI has 0.14.0, from a clean worktree of
+`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
+first, remove it after)._
+
+## This session: the appraisal file (branch `feat/appraisal-file`)
+
+EW §9 piece 6 landed: `bmlib.quality.appraisal_file` /
+`bmlib::quality::appraisal_file` (format `bmlib.rob_appraisals`, version 1),
+the manual page and the shared fixture `tests/fixtures/appraisal_file.json`
+(3 cases, 107 refusals, 12 raw refusals). StudyAnalyzer design
+`2026-12-04-evidence-reviewers-export-design.md`; its plans 4b (reviewers)
+and 4c (export) consume it. Rust's contract suite:
+`cargo test --test appraisal_file_contract`. `serde_json`'s
+`float_roundtrip` is now on for the library's main dependency.
+
+The finalcheck review made DOI case ASCII-only (U+A7CB split Python 3.13
+from Rust 1.98), made `AppraisalFileError` picklable, and filled fixture
+gaps. Left for later: duplicate keys (#828), cross-record rules (#829),
+refusal detail and lossless numbers (#830).
+
+## Before that: #824 (branch `fix/two-paper-child-rows-824`, PR #825, merged)
+
+The maintainer chose #824's option 2 ("send them to the PMID row"), then,
+shown that it breaks #806's PMID case (there the PMID row is the old row,
+another paper), its refinement: when #803's rule fires, `store_publication`
+(both languages) writes the record's full-text URLs, grants and affiliations
+to **the row holding no DOI or PMID that differs from the record's** (at most
+one can), and to neither when both contradict it; a sourceless grant or
+affiliation is still refused there. #803's WARNING ends with where they went.
+Each re-fetch of a record #806 kept apart now returns them to the row its
+first fetch made. The scalar merge and the record ID are unchanged (the DOI
+row still takes both). Three new tests per language (both backends in
+Python); each language's two mutations (the rule off, the refusal off) are
+caught. `docs/DECISIONS.md` (#806's section) says why not "always PMID" and
+not "always none".
+
+**PR #825's review** (/finalcheck) found a row only the record ID finds (the
+record's own earlier keyless copy, #794) still folded into the DOI row when
+#803's rule fired, so its URLs and grants went to the other paper while this
+fetch's went to the agreeing row, and the WARNING said otherwise. Fixed in
+both languages: such a row is kept apart and the ID moves to the DOI row with
+#794's WARNING (not folded into the agreeing row, which would bounce the ID;
+`docs/DECISIONS.md` says why). One new test per language; the re-fetch test
+now carries new children (storing them nowhere had survived), and the
+sourceless-refusal test checks the rollback by a journal the merge would
+write.
+
+- **Left as decided, worth a look**: the record ID still follows the record
+  to the DOI row (#803's DECISIONS item), so in #806's DOI case it moves to
+  the other paper's row on the first re-fetch, apart from the record's child
+  rows. Not filed; the maintainer's call whether it should follow them.
+- **Next:** StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (the
+  Evidence weight tab); bmlib work is the maintainer's pick from *Next up*.
 _Last updated: 2026-12-05 (**#793, a source's days recorded per query;
 branch `fix/europepmc-query-ledger-793`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR

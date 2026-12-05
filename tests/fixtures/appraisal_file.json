@@ -1,0 +1,3735 @@
+{
+ "cases": [
+  {
+   "name": "full export",
+   "file": {
+    "format": "bmlib.rob_appraisals",
+    "format_version": 1,
+    "export": {
+     "uuid": "00e0e0e0-0000-4000-8000-000000000000",
+     "kind": "full",
+     "exported_at": "2026-12-02T10:30:00Z",
+     "producer": {
+      "app": "studyanalyzer",
+      "app_version": "0.1.0",
+      "bmlib_version": "0.14.0"
+     }
+    },
+    "reviewer": {
+     "uuid": "00000bee-0000-4000-8000-000000000000",
+     "name": "Dr Test",
+     "expertise": "specialist",
+     "consent": {
+      "version": 1,
+      "given_at": "2026-12-01T09:00:00Z",
+      "name_included": true
+     }
+    },
+    "appraisals": [
+     {
+      "uuid": "0000000a-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/xyz123",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "blind": true,
+      "expertise_at_start": "specialist",
+      "started_at": "2026-12-01T09:00:00Z",
+      "confirmed_at": "2026-12-01T09:00:00Z",
+      "revealed_at": "2026-12-01T09:00:00Z",
+      "saved_at": "2026-12-02T10:30:00Z",
+      "set_aside_at": null,
+      "design": "rct",
+      "rct_layout": "parallel",
+      "outcomes": [
+       {
+        "name": "All-cause mortality",
+        "timepoint": "28 days",
+        "measure": "risk ratio",
+        "scale": "ratio",
+        "estimate": 0.7,
+        "ci_low": 0.55,
+        "ci_high": 0.88,
+        "ci_level": 95.0,
+        "n_analysed": 1200,
+        "from_proposed": 0
+       }
+      ],
+      "paired_runs": [
+       "000000c1-0000-4000-8000-000000000000",
+       "0000000f-0000-4000-8000-000000000000"
+      ],
+      "compared_run": "0000000f-0000-4000-8000-000000000000",
+      "versions": [
+       {
+        "number": 0,
+        "kind": "first_record",
+        "algorithm_version": "rob2-2019-08-22/assignment/parallel/1",
+        "ladder_version": "ladder/1",
+        "created_at": "2026-12-01T09:00:00Z",
+        "frozen_at": null,
+        "closed_at": null,
+        "domains": [
+         {
+          "domain": "D1",
+          "outcome": null,
+          "answers": [
+           {
+            "question": "1.1",
+            "answer": "Y",
+            "mark": {
+             "start": 22,
+             "end": 40,
+             "text": "Participants were "
+            },
+            "used": {
+             "protocol": true,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "1.2",
+            "answer": "PN",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D2",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "2.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D3",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "3.2",
+            "answer": "PY",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "3.1",
+            "answer": null,
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D4",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "4.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D5",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "5.1",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         }
+        ],
+        "overalls": []
+       },
+       {
+        "number": 1,
+        "kind": "after_reveal",
+        "algorithm_version": "rob2-2019-08-22/assignment/parallel/1",
+        "ladder_version": "ladder/1",
+        "created_at": "2026-12-01T09:00:00Z",
+        "frozen_at": "2026-12-02T10:30:00Z",
+        "closed_at": "2026-12-02T10:30:00Z",
+        "domains": [
+         {
+          "domain": "D1",
+          "outcome": null,
+          "answers": [
+           {
+            "question": "1.1",
+            "answer": "Y",
+            "mark": {
+             "start": 22,
+             "end": 40,
+             "text": "Participants were "
+            },
+            "used": {
+             "protocol": true,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "1.2",
+            "answer": "PN",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D2",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "2.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": "some_concerns",
+          "note": "Concealment unclear."
+         },
+         {
+          "domain": "D3",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "3.2",
+            "answer": "PY",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "3.1",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D4",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "4.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D5",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "5.1",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         }
+        ],
+        "overalls": [
+         {
+          "outcome": 0,
+          "escalate": false,
+          "derived": "some_concerns",
+          "override": "high",
+          "ladder": {
+           "start": "high",
+           "level": "moderate",
+           "weight": 0.75,
+           "error": null,
+           "steps": [
+            {
+             "reason": "risk of bias",
+             "judgement": "some_concerns",
+             "n": null,
+             "threshold": null,
+             "levels": 1
+            },
+            {
+             "reason": "imprecision",
+             "judgement": null,
+             "n": 1200,
+             "threshold": 400,
+             "levels": 0
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0000000b-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": null,
+       "ppr": "PPR123",
+       "doi": null,
+       "pmc_id": null,
+       "title": null,
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "blind": false,
+      "expertise_at_start": null,
+      "started_at": "2026-12-01T09:00:00Z",
+      "confirmed_at": "2026-12-01T09:00:00Z",
+      "revealed_at": null,
+      "saved_at": null,
+      "set_aside_at": "2026-12-02T10:30:00Z",
+      "design": null,
+      "rct_layout": null,
+      "outcomes": [],
+      "paired_runs": [],
+      "compared_run": null,
+      "versions": []
+     }
+    ],
+    "machine_runs": [
+     {
+      "uuid": "000000c1-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/xyz123",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "model": "test:model",
+      "created_at": "2026-12-01T09:00:00Z",
+      "status": "complete",
+      "kind": "assessed",
+      "too_long": false,
+      "versions": {
+       "design_prompt": 1,
+       "outcome_prompt": 1,
+       "rob2_prompt": 1,
+       "algorithm": "rob2-2019-08-22/assignment/parallel/1",
+       "ladder": "ladder/1",
+       "ladder_settings": {
+        "weight_high": 1.0,
+        "levels": [
+         1,
+         2
+        ]
+       }
+      },
+      "appraisal": "0000000a-0000-4000-8000-000000000000",
+      "steps": [
+       {
+        "kind": "design",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "design": "rct",
+         "rct_layout": "parallel",
+         "reasoning": "Randomised.",
+         "quotes": [
+          {
+           "role": "quote",
+           "text": "Participants were randomly assigned 1:",
+           "start": 22,
+           "end": 60,
+           "similarity": 1.0,
+           "exact": true
+          }
+         ],
+         "quotes_not_found": [],
+         "quotes_contradicted": [],
+         "quotes_dropped": 0
+        }
+       },
+       {
+        "kind": "outcomes",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "outcomes": [
+          {
+           "name": "All-cause mortality",
+           "timepoint": "28 days",
+           "measure": "risk ratio",
+           "scale": "ratio",
+           "estimate": 0.7,
+           "ci_low": 0.55,
+           "ci_high": 0.88,
+           "ci_level": 95.0,
+           "n_analysed": 1200,
+           "result_error": null,
+           "quotes": [
+            {
+             "role": "named",
+             "text": "Participants were ",
+             "start": 22,
+             "end": 40,
+             "similarity": 1.0,
+             "exact": true
+            },
+            {
+             "role": "result",
+             "text": "andomly assigned 1:",
+             "start": 41,
+             "end": 60,
+             "similarity": 0.95,
+             "exact": false
+            }
+           ],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ]
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D1",
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "1.1",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [
+            "assigned at random"
+           ],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          },
+          {
+           "question": "1.2",
+           "answer": "PN",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [
+            {
+             "quote": "x",
+             "contradiction": "The text says y."
+            }
+           ],
+           "quotes_dropped": 1
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D2",
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "2.1",
+           "answer": "N",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D3",
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "3.2",
+           "answer": "PY",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          },
+          {
+           "question": "3.1",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D4",
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "4.1",
+           "answer": "N",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D5",
+        "outcome": 0,
+        "status": "done",
+        "condensed": true,
+        "failure": null,
+        "result": {
+         "judgement": "some_concerns",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "5.1",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": {
+          "facts": [
+           {
+            "fact": "measure_fixed",
+            "claimed": true,
+            "verdict": "supported",
+            "quotes": [
+             {
+              "role": "planned",
+              "text": "A trial of metformin",
+              "start": 0,
+              "end": 20,
+              "similarity": 1.0,
+              "exact": true
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "measurements": [
+           {
+            "label": "Mortality at 28 days",
+            "second_look": {
+             "asked": true,
+             "retryable": false,
+             "error": null,
+             "status": null
+            },
+            "quotes": [
+             {
+              "role": "second_look",
+              "text": "Participants were ",
+              "start": 22,
+              "end": 40,
+              "similarity": 1.0,
+              "exact": true
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "analysis": {
+           "differs": false,
+           "quotes": [
+            {
+             "role": "reported",
+             "text": "andomly assigned 1:",
+             "start": 41,
+             "end": 60,
+             "similarity": 1.0,
+             "exact": true
+            }
+           ],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         }
+        }
+       },
+       {
+        "kind": "escalation",
+        "domain": null,
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "escalation": "asked",
+         "escalate": true,
+         "reasoning": "Concerns in two domains.",
+         "overall": "some_concerns",
+         "ladder": {
+          "start": "high",
+          "level": "moderate",
+          "weight": 0.75,
+          "error": null,
+          "steps": [
+           {
+            "reason": "risk of bias",
+            "judgement": "some_concerns",
+            "n": null,
+            "threshold": null,
+            "levels": 1
+           },
+           {
+            "reason": "imprecision",
+            "judgement": null,
+            "n": 1200,
+            "threshold": 400,
+            "levels": 0
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     {
+      "uuid": "000000c2-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": null,
+       "ppr": "PPR123",
+       "doi": null,
+       "pmc_id": null,
+       "title": null,
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "model": "test:model",
+      "created_at": "2026-12-01T09:00:00Z",
+      "status": "incomplete",
+      "kind": null,
+      "too_long": false,
+      "versions": {
+       "design_prompt": 1,
+       "outcome_prompt": 1,
+       "rob2_prompt": 1,
+       "algorithm": "rob2-2019-08-22/assignment/parallel/1",
+       "ladder": "ladder/1",
+       "ladder_settings": {
+        "weight_high": 1.0,
+        "levels": [
+         1,
+         2
+        ]
+       }
+      },
+      "appraisal": null,
+      "steps": [
+       {
+        "kind": "design",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "design": "rct",
+         "rct_layout": "parallel",
+         "reasoning": "Randomised.",
+         "quotes": [
+          {
+           "role": "quote",
+           "text": "Participants were randomly assigned 1:",
+           "start": 22,
+           "end": 60,
+           "similarity": 1.0,
+           "exact": true
+          }
+         ],
+         "quotes_not_found": [],
+         "quotes_contradicted": [],
+         "quotes_dropped": 0
+        }
+       },
+       {
+        "kind": "outcomes",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "outcomes": [
+          {
+           "name": "All-cause mortality",
+           "timepoint": "28 days",
+           "measure": "risk ratio",
+           "scale": "ratio",
+           "estimate": 0.7,
+           "ci_low": 0.55,
+           "ci_high": 0.88,
+           "ci_level": 95.0,
+           "n_analysed": 1200,
+           "result_error": null,
+           "quotes": [
+            {
+             "role": "named",
+             "text": "Participants were ",
+             "start": 22,
+             "end": 40,
+             "similarity": 1.0,
+             "exact": true
+            },
+            {
+             "role": "result",
+             "text": "andomly assigned 1:",
+             "start": 41,
+             "end": 60,
+             "similarity": 0.95,
+             "exact": false
+            }
+           ],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ]
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D3",
+        "outcome": 0,
+        "status": "failed",
+        "condensed": false,
+        "failure": {
+         "message": "rate limited",
+         "retryable": true,
+         "status": 429
+        },
+        "result": null
+       },
+       {
+        "kind": "domain",
+        "domain": "D4",
+        "outcome": 0,
+        "status": "pending",
+        "condensed": false,
+        "failure": null,
+        "result": null
+       }
+      ]
+     }
+    ]
+   },
+   "rules_not_checked": []
+  },
+  {
+   "name": "incremental, nameless",
+   "file": {
+    "format": "bmlib.rob_appraisals",
+    "format_version": 1,
+    "export": {
+     "uuid": "00e0e0e0-0000-4000-8000-000000000000",
+     "kind": "incremental",
+     "exported_at": "2026-12-02T10:30:00Z",
+     "producer": {
+      "app": "studyanalyzer",
+      "app_version": "0.1.0",
+      "bmlib_version": "0.14.0"
+     }
+    },
+    "reviewer": {
+     "uuid": "00000bee-0000-4000-8000-000000000000",
+     "name": null,
+     "expertise": "specialist",
+     "consent": {
+      "version": 1,
+      "given_at": "2026-12-01T09:00:00Z",
+      "name_included": false
+     }
+    },
+    "appraisals": [
+     {
+      "uuid": "000000a2-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/aꟋb",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "blind": false,
+      "expertise_at_start": null,
+      "started_at": "2026-12-01T09:00:00Z",
+      "confirmed_at": null,
+      "revealed_at": null,
+      "saved_at": null,
+      "set_aside_at": null,
+      "design": null,
+      "rct_layout": null,
+      "outcomes": [],
+      "paired_runs": [
+       "0000000f-0000-4000-8000-000000000000"
+      ],
+      "compared_run": null,
+      "versions": []
+     }
+    ],
+    "machine_runs": []
+   },
+   "rules_not_checked": []
+  },
+  {
+   "name": "earlier rules",
+   "file": {
+    "format": "bmlib.rob_appraisals",
+    "format_version": 1,
+    "export": {
+     "uuid": "00e0e0e0-0000-4000-8000-000000000000",
+     "kind": "full",
+     "exported_at": "2026-12-02T10:30:00Z",
+     "producer": {
+      "app": "studyanalyzer",
+      "app_version": "0.1.0",
+      "bmlib_version": "0.14.0"
+     }
+    },
+    "reviewer": {
+     "uuid": "00000bee-0000-4000-8000-000000000000",
+     "name": null,
+     "expertise": "specialist",
+     "consent": {
+      "version": 1,
+      "given_at": "2026-12-01T09:00:00Z",
+      "name_included": false
+     }
+    },
+    "appraisals": [
+     {
+      "uuid": "000000a3-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/xyz123",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "blind": false,
+      "expertise_at_start": null,
+      "started_at": "2026-12-01T09:00:00Z",
+      "confirmed_at": null,
+      "revealed_at": null,
+      "saved_at": null,
+      "set_aside_at": null,
+      "design": null,
+      "rct_layout": null,
+      "outcomes": [],
+      "paired_runs": [],
+      "compared_run": null,
+      "versions": [
+       {
+        "number": 0,
+        "kind": "first_record",
+        "algorithm_version": "rob2-2019-08-22/assignment/parallel/0",
+        "ladder_version": "ladder/1",
+        "created_at": "2026-12-01T09:00:00Z",
+        "frozen_at": null,
+        "closed_at": null,
+        "domains": [
+         {
+          "domain": "D1",
+          "outcome": null,
+          "answers": [
+           {
+            "question": "9.9",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         }
+        ],
+        "overalls": []
+       }
+      ]
+     }
+    ],
+    "machine_runs": [
+     {
+      "uuid": "000000c3-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/xyz123",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "model": "test:model",
+      "created_at": "2026-12-01T09:00:00Z",
+      "status": "complete",
+      "kind": "assessed",
+      "too_long": false,
+      "versions": {
+       "design_prompt": 1,
+       "outcome_prompt": 1,
+       "rob2_prompt": 1,
+       "algorithm": "rob2-2019-08-22/assignment/parallel/0",
+       "ladder": "ladder/1",
+       "ladder_settings": {
+        "weight_high": 1.0,
+        "levels": [
+         1,
+         2
+        ]
+       }
+      },
+      "appraisal": null,
+      "steps": [
+       {
+        "kind": "design",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "design": "rct",
+         "rct_layout": null,
+         "reasoning": "",
+         "quotes": [],
+         "quotes_not_found": [],
+         "quotes_contradicted": [],
+         "quotes_dropped": 0
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D1",
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "9.9",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rules_not_checked": [
+    "000000a3-0000-4000-8000-000000000000",
+    "000000c3-0000-4000-8000-000000000000"
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "name": "file member missing",
+   "change": {
+    "path": [
+     "reviewer"
+    ],
+    "remove": true
+   },
+   "error": "reviewer: is missing"
+  },
+  {
+   "name": "unknown field at the top",
+   "change": {
+    "path": [
+     "extra"
+    ],
+    "set": 1
+   },
+   "error": "file: has an unknown field \"extra\""
+  },
+  {
+   "name": "unknown field in export",
+   "change": {
+    "path": [
+     "export",
+     "zz"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"zz\""
+  },
+  {
+   "name": "two unknown fields",
+   "change": {
+    "path": [
+     "export"
+    ],
+    "set": {
+     "uuid": "00e0e0e0-0000-4000-8000-000000000000",
+     "kind": "full",
+     "exported_at": "2026-12-02T10:30:00Z",
+     "producer": {
+      "app": "studyanalyzer",
+      "app_version": "0.1.0",
+      "bmlib_version": "0.14.0"
+     },
+     "zz": 1,
+     "aa": 2
+    }
+   },
+   "error": "export: has an unknown field \"aa\""
+  },
+  {
+   "name": "unknown field in a paper",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "x"
+    ],
+    "set": 1
+   },
+   "error": "appraisals[0].paper: has an unknown field \"x\""
+  },
+  {
+   "name": "unknown field in an outcome result",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "x"
+    ],
+    "set": 1
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0]: has an unknown field \"x\""
+  },
+  {
+   "name": "unknown field name with a newline, an ESC and a non-ASCII letter",
+   "change": {
+    "path": [
+     "export",
+     "a\nb\u001bé"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"a\\nb\\u001bé\""
+  },
+  {
+   "name": "format wrong",
+   "change": {
+    "path": [
+     "format"
+    ],
+    "set": "other"
+   },
+   "error": "format: is not bmlib.rob_appraisals"
+  },
+  {
+   "name": "format_version 2",
+   "change": {
+    "path": [
+     "format_version"
+    ],
+    "set": 2
+   },
+   "error": "format_version: 2 is newer than this reader's 1; update bmlib"
+  },
+  {
+   "name": "format_version 0",
+   "change": {
+    "path": [
+     "format_version"
+    ],
+    "set": 0
+   },
+   "error": "format_version: is not a known version"
+  },
+  {
+   "name": "newer version with a new field",
+   "change": {
+    "path": [],
+    "set": {
+     "format": "bmlib.rob_appraisals",
+     "format_version": 2,
+     "export": {
+      "uuid": "00e0e0e0-0000-4000-8000-000000000000",
+      "kind": "full",
+      "exported_at": "2026-12-02T10:30:00Z",
+      "producer": {
+       "app": "studyanalyzer",
+       "app_version": "0.1.0",
+       "bmlib_version": "0.14.0"
+      }
+     },
+     "reviewer": {
+      "uuid": "00000bee-0000-4000-8000-000000000000",
+      "name": "Dr Test",
+      "expertise": "specialist",
+      "consent": {
+       "version": 1,
+       "given_at": "2026-12-01T09:00:00Z",
+       "name_included": true
+      }
+     },
+     "appraisals": [
+      {
+       "uuid": "0000000a-0000-4000-8000-000000000000",
+       "paper": {
+        "pmid": "12345678",
+        "ppr": null,
+        "doi": "10.1000/xyz123",
+        "pmc_id": "PMC1234567",
+        "title": "A trial of metformin",
+        "text": {
+         "converter_version": "1",
+         "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+        }
+       },
+       "blind": true,
+       "expertise_at_start": "specialist",
+       "started_at": "2026-12-01T09:00:00Z",
+       "confirmed_at": "2026-12-01T09:00:00Z",
+       "revealed_at": "2026-12-01T09:00:00Z",
+       "saved_at": "2026-12-02T10:30:00Z",
+       "set_aside_at": null,
+       "design": "rct",
+       "rct_layout": "parallel",
+       "outcomes": [
+        {
+         "name": "All-cause mortality",
+         "timepoint": "28 days",
+         "measure": "risk ratio",
+         "scale": "ratio",
+         "estimate": 0.7,
+         "ci_low": 0.55,
+         "ci_high": 0.88,
+         "ci_level": 95.0,
+         "n_analysed": 1200,
+         "from_proposed": 0
+        }
+       ],
+       "paired_runs": [
+        "000000c1-0000-4000-8000-000000000000",
+        "0000000f-0000-4000-8000-000000000000"
+       ],
+       "compared_run": "0000000f-0000-4000-8000-000000000000",
+       "versions": [
+        {
+         "number": 0,
+         "kind": "first_record",
+         "algorithm_version": "rob2-2019-08-22/assignment/parallel/1",
+         "ladder_version": "ladder/1",
+         "created_at": "2026-12-01T09:00:00Z",
+         "frozen_at": null,
+         "closed_at": null,
+         "domains": [
+          {
+           "domain": "D1",
+           "outcome": null,
+           "answers": [
+            {
+             "question": "1.1",
+             "answer": "Y",
+             "mark": {
+              "start": 22,
+              "end": 40,
+              "text": "Participants were "
+             },
+             "used": {
+              "protocol": true,
+              "registry": false,
+              "supplement": false
+             }
+            },
+            {
+             "question": "1.2",
+             "answer": "PN",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D2",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "2.1",
+             "answer": "N",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D3",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "3.2",
+             "answer": "PY",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            },
+            {
+             "question": "3.1",
+             "answer": null,
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D4",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "4.1",
+             "answer": "N",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D5",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "5.1",
+             "answer": "Y",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          }
+         ],
+         "overalls": []
+        },
+        {
+         "number": 1,
+         "kind": "after_reveal",
+         "algorithm_version": "rob2-2019-08-22/assignment/parallel/1",
+         "ladder_version": "ladder/1",
+         "created_at": "2026-12-01T09:00:00Z",
+         "frozen_at": "2026-12-02T10:30:00Z",
+         "closed_at": "2026-12-02T10:30:00Z",
+         "domains": [
+          {
+           "domain": "D1",
+           "outcome": null,
+           "answers": [
+            {
+             "question": "1.1",
+             "answer": "Y",
+             "mark": {
+              "start": 22,
+              "end": 40,
+              "text": "Participants were "
+             },
+             "used": {
+              "protocol": true,
+              "registry": false,
+              "supplement": false
+             }
+            },
+            {
+             "question": "1.2",
+             "answer": "PN",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D2",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "2.1",
+             "answer": "N",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": "some_concerns",
+           "note": "Concealment unclear."
+          },
+          {
+           "domain": "D3",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "3.2",
+             "answer": "PY",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            },
+            {
+             "question": "3.1",
+             "answer": "Y",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D4",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "4.1",
+             "answer": "N",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          },
+          {
+           "domain": "D5",
+           "outcome": 0,
+           "answers": [
+            {
+             "question": "5.1",
+             "answer": "Y",
+             "mark": null,
+             "used": {
+              "protocol": false,
+              "registry": false,
+              "supplement": false
+             }
+            }
+           ],
+           "derived": "low",
+           "override": null,
+           "note": null
+          }
+         ],
+         "overalls": [
+          {
+           "outcome": 0,
+           "escalate": false,
+           "derived": "some_concerns",
+           "override": "high",
+           "ladder": {
+            "start": "high",
+            "level": "moderate",
+            "weight": 0.75,
+            "error": null,
+            "steps": [
+             {
+              "reason": "risk of bias",
+              "judgement": "some_concerns",
+              "n": null,
+              "threshold": null,
+              "levels": 1
+             },
+             {
+              "reason": "imprecision",
+              "judgement": null,
+              "n": 1200,
+              "threshold": 400,
+              "levels": 0
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "uuid": "0000000b-0000-4000-8000-000000000000",
+       "paper": {
+        "pmid": null,
+        "ppr": "PPR123",
+        "doi": null,
+        "pmc_id": null,
+        "title": null,
+        "text": {
+         "converter_version": "1",
+         "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+        }
+       },
+       "blind": false,
+       "expertise_at_start": null,
+       "started_at": "2026-12-01T09:00:00Z",
+       "confirmed_at": "2026-12-01T09:00:00Z",
+       "revealed_at": null,
+       "saved_at": null,
+       "set_aside_at": "2026-12-02T10:30:00Z",
+       "design": null,
+       "rct_layout": null,
+       "outcomes": [],
+       "paired_runs": [],
+       "compared_run": null,
+       "versions": []
+      }
+     ],
+     "machine_runs": [
+      {
+       "uuid": "000000c1-0000-4000-8000-000000000000",
+       "paper": {
+        "pmid": "12345678",
+        "ppr": null,
+        "doi": "10.1000/xyz123",
+        "pmc_id": "PMC1234567",
+        "title": "A trial of metformin",
+        "text": {
+         "converter_version": "1",
+         "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+        }
+       },
+       "model": "test:model",
+       "created_at": "2026-12-01T09:00:00Z",
+       "status": "complete",
+       "kind": "assessed",
+       "too_long": false,
+       "versions": {
+        "design_prompt": 1,
+        "outcome_prompt": 1,
+        "rob2_prompt": 1,
+        "algorithm": "rob2-2019-08-22/assignment/parallel/1",
+        "ladder": "ladder/1",
+        "ladder_settings": {
+         "weight_high": 1.0,
+         "levels": [
+          1,
+          2
+         ]
+        }
+       },
+       "appraisal": "0000000a-0000-4000-8000-000000000000",
+       "steps": [
+        {
+         "kind": "design",
+         "domain": null,
+         "outcome": null,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "design": "rct",
+          "rct_layout": "parallel",
+          "reasoning": "Randomised.",
+          "quotes": [
+           {
+            "role": "quote",
+            "text": "Participants were randomly assigned 1:",
+            "start": 22,
+            "end": 60,
+            "similarity": 1.0,
+            "exact": true
+           }
+          ],
+          "quotes_not_found": [],
+          "quotes_contradicted": [],
+          "quotes_dropped": 0
+         }
+        },
+        {
+         "kind": "outcomes",
+         "domain": null,
+         "outcome": null,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "outcomes": [
+           {
+            "name": "All-cause mortality",
+            "timepoint": "28 days",
+            "measure": "risk ratio",
+            "scale": "ratio",
+            "estimate": 0.7,
+            "ci_low": 0.55,
+            "ci_high": 0.88,
+            "ci_level": 95.0,
+            "n_analysed": 1200,
+            "result_error": null,
+            "quotes": [
+             {
+              "role": "named",
+              "text": "Participants were ",
+              "start": 22,
+              "end": 40,
+              "similarity": 1.0,
+              "exact": true
+             },
+             {
+              "role": "result",
+              "text": "andomly assigned 1:",
+              "start": 41,
+              "end": 60,
+              "similarity": 0.95,
+              "exact": false
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ]
+         }
+        },
+        {
+         "kind": "domain",
+         "domain": "D1",
+         "outcome": null,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "judgement": "low",
+          "ignored": [],
+          "facts_outcome": null,
+          "answers": [
+           {
+            "question": "1.1",
+            "answer": "Y",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [
+             "assigned at random"
+            ],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           },
+           {
+            "question": "1.2",
+            "answer": "PN",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [],
+            "quotes_contradicted": [
+             {
+              "quote": "x",
+              "contradiction": "The text says y."
+             }
+            ],
+            "quotes_dropped": 1
+           }
+          ],
+          "d5": null
+         }
+        },
+        {
+         "kind": "domain",
+         "domain": "D2",
+         "outcome": 0,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "judgement": "low",
+          "ignored": [],
+          "facts_outcome": null,
+          "answers": [
+           {
+            "question": "2.1",
+            "answer": "N",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "d5": null
+         }
+        },
+        {
+         "kind": "domain",
+         "domain": "D3",
+         "outcome": 0,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "judgement": "low",
+          "ignored": [],
+          "facts_outcome": null,
+          "answers": [
+           {
+            "question": "3.2",
+            "answer": "PY",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           },
+           {
+            "question": "3.1",
+            "answer": "Y",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "d5": null
+         }
+        },
+        {
+         "kind": "domain",
+         "domain": "D4",
+         "outcome": 0,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "judgement": "low",
+          "ignored": [],
+          "facts_outcome": null,
+          "answers": [
+           {
+            "question": "4.1",
+            "answer": "N",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "d5": null
+         }
+        },
+        {
+         "kind": "domain",
+         "domain": "D5",
+         "outcome": 0,
+         "status": "done",
+         "condensed": true,
+         "failure": null,
+         "result": {
+          "judgement": "some_concerns",
+          "ignored": [],
+          "facts_outcome": null,
+          "answers": [
+           {
+            "question": "5.1",
+            "answer": "Y",
+            "reasoning": "As the methods say.",
+            "quotes": [],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "d5": {
+           "facts": [
+            {
+             "fact": "measure_fixed",
+             "claimed": true,
+             "verdict": "supported",
+             "quotes": [
+              {
+               "role": "planned",
+               "text": "A trial of metformin",
+               "start": 0,
+               "end": 20,
+               "similarity": 1.0,
+               "exact": true
+              }
+             ],
+             "quotes_not_found": [],
+             "quotes_contradicted": [],
+             "quotes_dropped": 0
+            }
+           ],
+           "measurements": [
+            {
+             "label": "Mortality at 28 days",
+             "second_look": {
+              "asked": true,
+              "retryable": false,
+              "error": null,
+              "status": null
+             },
+             "quotes": [
+              {
+               "role": "second_look",
+               "text": "Participants were ",
+               "start": 22,
+               "end": 40,
+               "similarity": 1.0,
+               "exact": true
+              }
+             ],
+             "quotes_not_found": [],
+             "quotes_contradicted": [],
+             "quotes_dropped": 0
+            }
+           ],
+           "analysis": {
+            "differs": false,
+            "quotes": [
+             {
+              "role": "reported",
+              "text": "andomly assigned 1:",
+              "start": 41,
+              "end": 60,
+              "similarity": 1.0,
+              "exact": true
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          }
+         }
+        },
+        {
+         "kind": "escalation",
+         "domain": null,
+         "outcome": 0,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "escalation": "asked",
+          "escalate": true,
+          "reasoning": "Concerns in two domains.",
+          "overall": "some_concerns",
+          "ladder": {
+           "start": "high",
+           "level": "moderate",
+           "weight": 0.75,
+           "error": null,
+           "steps": [
+            {
+             "reason": "risk of bias",
+             "judgement": "some_concerns",
+             "n": null,
+             "threshold": null,
+             "levels": 1
+            },
+            {
+             "reason": "imprecision",
+             "judgement": null,
+             "n": 1200,
+             "threshold": 400,
+             "levels": 0
+            }
+           ]
+          }
+         }
+        }
+       ]
+      },
+      {
+       "uuid": "000000c2-0000-4000-8000-000000000000",
+       "paper": {
+        "pmid": null,
+        "ppr": "PPR123",
+        "doi": null,
+        "pmc_id": null,
+        "title": null,
+        "text": {
+         "converter_version": "1",
+         "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+        }
+       },
+       "model": "test:model",
+       "created_at": "2026-12-01T09:00:00Z",
+       "status": "incomplete",
+       "kind": null,
+       "too_long": false,
+       "versions": {
+        "design_prompt": 1,
+        "outcome_prompt": 1,
+        "rob2_prompt": 1,
+        "algorithm": "rob2-2019-08-22/assignment/parallel/1",
+        "ladder": "ladder/1",
+        "ladder_settings": {
+         "weight_high": 1.0,
+         "levels": [
+          1,
+          2
+         ]
+        }
+       },
+       "appraisal": null,
+       "steps": [
+        {
+         "kind": "design",
+         "domain": null,
+         "outcome": null,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "design": "rct",
+          "rct_layout": "parallel",
+          "reasoning": "Randomised.",
+          "quotes": [
+           {
+            "role": "quote",
+            "text": "Participants were randomly assigned 1:",
+            "start": 22,
+            "end": 60,
+            "similarity": 1.0,
+            "exact": true
+           }
+          ],
+          "quotes_not_found": [],
+          "quotes_contradicted": [],
+          "quotes_dropped": 0
+         }
+        },
+        {
+         "kind": "outcomes",
+         "domain": null,
+         "outcome": null,
+         "status": "done",
+         "condensed": false,
+         "failure": null,
+         "result": {
+          "outcomes": [
+           {
+            "name": "All-cause mortality",
+            "timepoint": "28 days",
+            "measure": "risk ratio",
+            "scale": "ratio",
+            "estimate": 0.7,
+            "ci_low": 0.55,
+            "ci_high": 0.88,
+            "ci_level": 95.0,
+            "n_analysed": 1200,
+            "result_error": null,
+            "quotes": [
+             {
+              "role": "named",
+              "text": "Participants were ",
+              "start": 22,
+              "end": 40,
+              "similarity": 1.0,
+              "exact": true
+             },
+             {
+              "role": "result",
+              "text": "andomly assigned 1:",
+              "start": 41,
+              "end": 60,
+              "similarity": 0.95,
+              "exact": false
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ]
+         }
+        },
+        {
+         "kind": "domain",
+         "domain": "D3",
+         "outcome": 0,
+         "status": "failed",
+         "condensed": false,
+         "failure": {
+          "message": "rate limited",
+          "retryable": true,
+          "status": 429
+         },
+         "result": null
+        },
+        {
+         "kind": "domain",
+         "domain": "D4",
+         "outcome": 0,
+         "status": "pending",
+         "condensed": false,
+         "failure": null,
+         "result": null
+        }
+       ]
+      }
+     ],
+     "extra": 1
+    }
+   },
+   "error": "format_version: 2 is newer than this reader's 1; update bmlib"
+  },
+  {
+   "name": "format_version not a whole number",
+   "change": {
+    "path": [
+     "format_version"
+    ],
+    "set": "1"
+   },
+   "error": "format_version: is not a whole number"
+  },
+  {
+   "name": "text is not text",
+   "change": {
+    "path": [
+     "export",
+     "producer",
+     "app"
+    ],
+    "set": 1
+   },
+   "error": "export.producer.app: is not text"
+  },
+  {
+   "name": "number is not a whole number",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "from_proposed"
+    ],
+    "set": "0"
+   },
+   "error": "appraisals[0].outcomes[0].from_proposed: is not a whole number"
+  },
+  {
+   "name": "n_analysed 1.0",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": 1.0
+   },
+   "error": "appraisals[0].outcomes[0].n_analysed: is not a whole number"
+  },
+  {
+   "name": "outcome index is true",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     1,
+     "outcome"
+    ],
+    "set": true
+   },
+   "error": "appraisals[0].versions[0].domains[1].outcome: is not a whole number"
+  },
+  {
+   "name": "estimate is not a number",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "estimate"
+    ],
+    "set": "0.7"
+   },
+   "error": "appraisals[0].outcomes[0].estimate: is not a number"
+  },
+  {
+   "name": "blind is not true or false",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "blind"
+    ],
+    "set": "yes"
+   },
+   "error": "appraisals[0].blind: is not true or false"
+  },
+  {
+   "name": "outcomes is not a list",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes"
+    ],
+    "set": {}
+   },
+   "error": "appraisals[0].outcomes: is not a list"
+  },
+  {
+   "name": "producer is not an object",
+   "change": {
+    "path": [
+     "export",
+     "producer"
+    ],
+    "set": []
+   },
+   "error": "export.producer: is not an object"
+  },
+  {
+   "name": "ladder_settings is not an object",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "versions",
+     "ladder_settings"
+    ],
+    "set": 1
+   },
+   "error": "machine_runs[0].versions.ladder_settings: is not an object"
+  },
+  {
+   "name": "empty text",
+   "change": {
+    "path": [
+     "export",
+     "producer",
+     "app"
+    ],
+    "set": ""
+   },
+   "error": "export.producer.app: is empty"
+  },
+  {
+   "name": "n_analysed negative",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": -1
+   },
+   "error": "appraisals[0].outcomes[0].n_analysed: is negative"
+  },
+  {
+   "name": "n_analysed huge",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": 1152921504606846976
+   },
+   "error": "appraisals[0].outcomes[0].n_analysed: is out of range"
+  },
+  {
+   "name": "mark start negative",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     0,
+     "mark",
+     "start"
+    ],
+    "set": -1
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[0].mark.start: is negative"
+  },
+  {
+   "name": "quotes_dropped not a whole number",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "result",
+     "quotes_dropped"
+    ],
+    "set": "1"
+   },
+   "error": "machine_runs[0].steps[0].result.quotes_dropped: is not a whole number"
+  },
+  {
+   "name": "export kind",
+   "change": {
+    "path": [
+     "export",
+     "kind"
+    ],
+    "set": "partial"
+   },
+   "error": "export.kind: is not one of incremental, full"
+  },
+  {
+   "name": "expertise",
+   "change": {
+    "path": [
+     "reviewer",
+     "expertise"
+    ],
+    "set": "novice"
+   },
+   "error": "reviewer.expertise: is not one of student, trainee, specialist, methodologist"
+  },
+  {
+   "name": "scale",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "scale"
+    ],
+    "set": "odds"
+   },
+   "error": "appraisals[0].outcomes[0].scale: is not one of ratio, difference"
+  },
+  {
+   "name": "domain name",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "domain"
+    ],
+    "set": "D6"
+   },
+   "error": "appraisals[0].versions[0].domains[0].domain: is not one of D1, D2, D3, D4, D5"
+  },
+  {
+   "name": "answer",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "domains",
+     2,
+     "answers",
+     0,
+     "answer"
+    ],
+    "set": "Maybe"
+   },
+   "error": "appraisals[0].versions[1].domains[2].answers[0].answer: is not one of Y, PY, PN, N, NI"
+  },
+  {
+   "name": "override",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "domains",
+     1,
+     "override"
+    ],
+    "set": "bad"
+   },
+   "error": "appraisals[0].versions[1].domains[1].override: is not one of low, some_concerns, high"
+  },
+  {
+   "name": "ladder level",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "overalls",
+     0,
+     "ladder",
+     "level"
+    ],
+    "set": "mid"
+   },
+   "error": "appraisals[0].versions[1].overalls[0].ladder.level: is not one of high, moderate, low, very_low"
+  },
+  {
+   "name": "run status",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "status"
+    ],
+    "set": "waiting"
+   },
+   "error": "machine_runs[0].status: is not one of incomplete, complete"
+  },
+  {
+   "name": "run kind",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "kind"
+    ],
+    "set": "other"
+   },
+   "error": "machine_runs[0].kind: is not one of not_covered, no_primary_outcome, assessed"
+  },
+  {
+   "name": "step kind",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "kind"
+    ],
+    "set": "plan"
+   },
+   "error": "machine_runs[0].steps[0].kind: is not one of design, outcomes, domain, escalation"
+  },
+  {
+   "name": "step status",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "status"
+    ],
+    "set": "waiting"
+   },
+   "error": "machine_runs[0].steps[0].status: is not one of pending, done, failed"
+  },
+  {
+   "name": "quote role empty",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "result",
+     "quotes",
+     0,
+     "role"
+    ],
+    "set": ""
+   },
+   "error": "machine_runs[0].steps[0].result.quotes[0].role: is empty"
+  },
+  {
+   "name": "escalation state",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     7,
+     "result",
+     "escalation"
+    ],
+    "set": "maybe"
+   },
+   "error": "machine_runs[0].steps[7].result.escalation: is not one of not_needed, asked, failed"
+  },
+  {
+   "name": "producer app missing",
+   "change": {
+    "path": [
+     "export",
+     "producer",
+     "app"
+    ],
+    "remove": true
+   },
+   "error": "export.producer.app: is missing"
+  },
+  {
+   "name": "sha256 missing",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "text",
+     "sha256"
+    ],
+    "remove": true
+   },
+   "error": "appraisals[0].paper.text.sha256: is missing"
+  },
+  {
+   "name": "used protocol missing",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     0,
+     "used",
+     "protocol"
+    ],
+    "remove": true
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[0].used.protocol: is missing"
+  },
+  {
+   "name": "design result design missing",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "result",
+     "design"
+    ],
+    "remove": true
+   },
+   "error": "machine_runs[0].steps[0].result.design: is missing"
+  },
+  {
+   "name": "uuid not a uuid",
+   "change": {
+    "path": [
+     "export",
+     "uuid"
+    ],
+    "set": "nope"
+   },
+   "error": "export.uuid: is not a UUID"
+  },
+  {
+   "name": "uuid upper case",
+   "change": {
+    "path": [
+     "export",
+     "uuid"
+    ],
+    "set": "00E0E0E0-0000-4000-8000-000000000000"
+   },
+   "error": "export.uuid: is not a UUID"
+  },
+  {
+   "name": "paired run not a uuid",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paired_runs",
+     0
+    ],
+    "set": "x"
+   },
+   "error": "appraisals[0].paired_runs[0]: is not a UUID"
+  },
+  {
+   "name": "time without Z",
+   "change": {
+    "path": [
+     "export",
+     "exported_at"
+    ],
+    "set": "2026-12-02T10:30:00"
+   },
+   "error": "export.exported_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "time 2026-02-30T00:00:00Z",
+   "change": {
+    "path": [
+     "export",
+     "exported_at"
+    ],
+    "set": "2026-02-30T00:00:00Z"
+   },
+   "error": "export.exported_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "consent time",
+   "change": {
+    "path": [
+     "reviewer",
+     "consent",
+     "given_at"
+    ],
+    "set": "yesterday"
+   },
+   "error": "reviewer.consent.given_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "sha256 upper case",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "text",
+     "sha256"
+    ],
+    "set": "DD577E16AE7FF0A481A426D4FABCA74EEE901E256B083A32CA294B3BB530CCD6"
+   },
+   "error": "appraisals[0].paper.text.sha256: is not a lower-case SHA-256"
+  },
+  {
+   "name": "pmid leading zero",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "pmid"
+    ],
+    "set": "0123"
+   },
+   "error": "appraisals[0].paper.pmid: is not a PMID"
+  },
+  {
+   "name": "ppr malformed",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "ppr"
+    ],
+    "set": "ppr1"
+   },
+   "error": "appraisals[0].paper.ppr: is not a preprint accession"
+  },
+  {
+   "name": "doi upper case",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/XYZ123"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "pmc_id malformed",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "pmc_id"
+    ],
+    "set": "PMC"
+   },
+   "error": "appraisals[0].paper.pmc_id: is not a PMC ID"
+  },
+  {
+   "name": "question id malformed",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     0,
+     "question"
+    ],
+    "set": "1"
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[0].question: is not a question id"
+  },
+  {
+   "name": "ignored question id malformed",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     2,
+     "result",
+     "ignored"
+    ],
+    "set": [
+     "x"
+    ]
+   },
+   "error": "machine_runs[0].steps[2].result.ignored[0]: is not a question id"
+  },
+  {
+   "name": "repeated appraisal uuid",
+   "change": {
+    "path": [
+     "appraisals",
+     1,
+     "uuid"
+    ],
+    "set": "0000000a-0000-4000-8000-000000000000"
+   },
+   "error": "appraisals[1].uuid: repeats appraisals[0].uuid"
+  },
+  {
+   "name": "repeated run uuid",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "uuid"
+    ],
+    "set": "000000c1-0000-4000-8000-000000000000"
+   },
+   "error": "machine_runs[1].uuid: repeats machine_runs[0].uuid"
+  },
+  {
+   "name": "repeated paired run",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paired_runs"
+    ],
+    "set": [
+     "000000c1-0000-4000-8000-000000000000",
+     "0000000f-0000-4000-8000-000000000000",
+     "000000c1-0000-4000-8000-000000000000"
+    ]
+   },
+   "error": "appraisals[0].paired_runs[2]: repeats appraisals[0].paired_runs[0]"
+  },
+  {
+   "name": "repeated domain and outcome",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     4
+    ],
+    "set": {
+     "domain": "D2",
+     "outcome": 0,
+     "answers": [
+      {
+       "question": "2.1",
+       "answer": "N",
+       "mark": null,
+       "used": {
+        "protocol": false,
+        "registry": false,
+        "supplement": false
+       }
+      }
+     ],
+     "derived": "low",
+     "override": null,
+     "note": null
+    }
+   },
+   "error": "appraisals[0].versions[0].domains[4]: repeats appraisals[0].versions[0].domains[1]"
+  },
+  {
+   "name": "repeated question in a domain",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     1
+    ],
+    "set": {
+     "question": "1.1",
+     "answer": "Y",
+     "mark": {
+      "start": 22,
+      "end": 40,
+      "text": "Participants were "
+     },
+     "used": {
+      "protocol": true,
+      "registry": false,
+      "supplement": false
+     }
+    }
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[1].question: repeats appraisals[0].versions[0].domains[0].answers[0].question"
+  },
+  {
+   "name": "repeated question in a machine domain step",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     3,
+     "result",
+     "answers"
+    ],
+    "set": [
+     {
+      "question": "2.1",
+      "answer": "N",
+      "reasoning": "As the methods say.",
+      "quotes": [],
+      "quotes_not_found": [],
+      "quotes_contradicted": [],
+      "quotes_dropped": 0
+     },
+     {
+      "question": "2.1",
+      "answer": "Y",
+      "reasoning": "As the methods say.",
+      "quotes": [],
+      "quotes_not_found": [],
+      "quotes_contradicted": [],
+      "quotes_dropped": 0
+     }
+    ]
+   },
+   "error": "machine_runs[0].steps[3].result.answers[1].question: repeats machine_runs[0].steps[3].result.answers[0].question"
+  },
+  {
+   "name": "repeated step",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     3,
+     "domain"
+    ],
+    "set": "D3"
+   },
+   "error": "machine_runs[1].steps[3]: repeats machine_runs[1].steps[2]"
+  },
+  {
+   "name": "repeated overall outcome",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "overalls"
+    ],
+    "set": [
+     {
+      "outcome": 0,
+      "escalate": false,
+      "derived": "some_concerns",
+      "override": "high",
+      "ladder": {
+       "start": "high",
+       "level": "moderate",
+       "weight": 0.75,
+       "error": null,
+       "steps": [
+        {
+         "reason": "risk of bias",
+         "judgement": "some_concerns",
+         "n": null,
+         "threshold": null,
+         "levels": 1
+        },
+        {
+         "reason": "imprecision",
+         "judgement": null,
+         "n": 1200,
+         "threshold": 400,
+         "levels": 0
+        }
+       ]
+      }
+     },
+     {
+      "outcome": 0,
+      "escalate": false,
+      "derived": "some_concerns",
+      "override": "high",
+      "ladder": {
+       "start": "high",
+       "level": "moderate",
+       "weight": 0.75,
+       "error": null,
+       "steps": [
+        {
+         "reason": "risk of bias",
+         "judgement": "some_concerns",
+         "n": null,
+         "threshold": null,
+         "levels": 1
+        },
+        {
+         "reason": "imprecision",
+         "judgement": null,
+         "n": 1200,
+         "threshold": 400,
+         "levels": 0
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "error": "appraisals[0].versions[1].overalls[1].outcome: repeats appraisals[0].versions[1].overalls[0].outcome"
+  },
+  {
+   "name": "name without text",
+   "change": {
+    "path": [
+     "reviewer",
+     "name"
+    ],
+    "set": null
+   },
+   "error": "reviewer.name: must be text exactly when consent.name_included is true"
+  },
+  {
+   "name": "name without consent",
+   "change": {
+    "path": [
+     "reviewer",
+     "consent",
+     "name_included"
+    ],
+    "set": false
+   },
+   "error": "reviewer.name: must be text exactly when consent.name_included is true"
+  },
+  {
+   "name": "compared run not paired",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "compared_run"
+    ],
+    "set": "000000dd-0000-4000-8000-000000000000"
+   },
+   "error": "appraisals[0].compared_run: is not one of paired_runs"
+  },
+  {
+   "name": "version 1 numbered 2",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "number"
+    ],
+    "set": 2
+   },
+   "error": "appraisals[0].versions[1].number: is not 1"
+  },
+  {
+   "name": "version 0 not first_record",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "kind"
+    ],
+    "set": "after_reveal"
+   },
+   "error": "appraisals[0].versions[0].kind: must be first_record"
+  },
+  {
+   "name": "version 1 not after_reveal",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "kind"
+    ],
+    "set": "first_record"
+   },
+   "error": "appraisals[0].versions[1].kind: must be after_reveal"
+  },
+  {
+   "name": "D1 with an outcome",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "outcome"
+    ],
+    "set": 0
+   },
+   "error": "appraisals[0].versions[0].domains[0].outcome: must be null for D1"
+  },
+  {
+   "name": "D2 without an outcome",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     1,
+     "outcome"
+    ],
+    "set": null
+   },
+   "error": "appraisals[0].versions[0].domains[1].outcome: must be an outcome index"
+  },
+  {
+   "name": "D3 outcome past outcomes",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     2,
+     "outcome"
+    ],
+    "set": 1
+   },
+   "error": "appraisals[0].versions[0].domains[2].outcome: is not an index into outcomes"
+  },
+  {
+   "name": "step design with a domain",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "domain"
+    ],
+    "set": "D1"
+   },
+   "error": "machine_runs[0].steps[0]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step D1 with an outcome",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     2,
+     "outcome"
+    ],
+    "set": 0
+   },
+   "error": "machine_runs[0].steps[2]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step D2 without an outcome",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     3,
+     "outcome"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[3]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step escalation with a domain",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     7,
+     "domain"
+    ],
+    "set": "D1"
+   },
+   "error": "machine_runs[0].steps[7]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "result on a pending step",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     3,
+     "result"
+    ],
+    "set": {
+     "judgement": "low",
+     "ignored": [],
+     "facts_outcome": null,
+     "answers": [
+      {
+       "question": "4.1",
+       "answer": "N",
+       "reasoning": "As the methods say.",
+       "quotes": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     ],
+     "d5": null
+    }
+   },
+   "error": "machine_runs[1].steps[3].result: must be present exactly when status is done"
+  },
+  {
+   "name": "done step without a result",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "result"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[0].result: must be present exactly when status is done"
+  },
+  {
+   "name": "failed step without failure",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     2,
+     "failure"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[1].steps[2].failure: is missing on a failed step"
+  },
+  {
+   "name": "unpaired run, escalation outcome 999",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     3
+    ],
+    "set": {
+     "kind": "escalation",
+     "domain": null,
+     "outcome": 999,
+     "status": "pending",
+     "condensed": false,
+     "failure": null,
+     "result": null
+    }
+   },
+   "error": "machine_runs[1].steps[3].outcome: is not an index into outcomes"
+  },
+  {
+   "name": "unpaired run, domain outcome past its outcomes",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     2,
+     "outcome"
+    ],
+    "set": 1
+   },
+   "error": "machine_runs[1].steps[2].outcome: is not an index into outcomes"
+  },
+  {
+   "name": "d5 on D3",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     4,
+     "result",
+     "d5"
+    ],
+    "set": {
+     "facts": [
+      {
+       "fact": "measure_fixed",
+       "claimed": true,
+       "verdict": "supported",
+       "quotes": [
+        {
+         "role": "planned",
+         "text": "A trial of metformin",
+         "start": 0,
+         "end": 20,
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     ],
+     "measurements": [
+      {
+       "label": "Mortality at 28 days",
+       "second_look": {
+        "asked": true,
+        "retryable": false,
+        "error": null,
+        "status": null
+       },
+       "quotes": [
+        {
+         "role": "second_look",
+         "text": "Participants were ",
+         "start": 22,
+         "end": 40,
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     ],
+     "analysis": {
+      "differs": false,
+      "quotes": [
+       {
+        "role": "reported",
+        "text": "andomly assigned 1:",
+        "start": 41,
+        "end": 60,
+        "similarity": 1.0,
+        "exact": true
+       }
+      ],
+      "quotes_not_found": [],
+      "quotes_contradicted": [],
+      "quotes_dropped": 0
+     }
+    }
+   },
+   "error": "machine_runs[0].steps[4].result.d5: is only for D5"
+  },
+  {
+   "name": "mark end before start",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     0,
+     "mark",
+     "end"
+    ],
+    "set": 5
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[0].mark.end: is not after start"
+  },
+  {
+   "name": "mark end at start",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     0,
+     "mark",
+     "end"
+    ],
+    "set": 22
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[0].mark.end: is not after start"
+  },
+  {
+   "name": "quote end at start",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "result",
+     "quotes",
+     0,
+     "end"
+    ],
+    "set": 22
+   },
+   "error": "machine_runs[0].steps[0].result.quotes[0].end: is not after start"
+  },
+  {
+   "name": "similarity 1.5",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "result",
+     "quotes",
+     0,
+     "similarity"
+    ],
+    "set": 1.5
+   },
+   "error": "machine_runs[0].steps[0].result.quotes[0].similarity: is not between 0 and 1"
+  },
+  {
+   "name": "similarity negative",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "quotes",
+     1,
+     "similarity"
+    ],
+    "set": -0.5
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0].quotes[1].similarity: is not between 0 and 1"
+  },
+  {
+   "name": "NI to 3.2 under current rules",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "domains",
+     2,
+     "answers",
+     0,
+     "answer"
+    ],
+    "set": "NI"
+   },
+   "error": "appraisals[0].versions[1].domains[2].answers[0].answer: is not allowed for 3.2"
+  },
+  {
+   "name": "question 1.9 in D1 under current rules",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     0,
+     "domains",
+     0,
+     "answers",
+     1,
+     "question"
+    ],
+    "set": "1.9"
+   },
+   "error": "appraisals[0].versions[0].domains[0].answers[1].question: is not a question of D1"
+  },
+  {
+   "name": "run question of another domain",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     2,
+     "result",
+     "answers",
+     0,
+     "question"
+    ],
+    "set": "2.1"
+   },
+   "error": "machine_runs[0].steps[2].result.answers[0].question: is not a question of D1"
+  },
+  {
+   "name": "run NI to 3.2",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     4,
+     "result",
+     "answers",
+     0,
+     "answer"
+    ],
+    "set": "NI"
+   },
+   "error": "machine_runs[0].steps[4].result.answers[0].answer: is not allowed for 3.2"
+  },
+  {
+   "name": "doi with a control character",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/xyz\u001f123"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "failure on a done step",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     0,
+     "failure"
+    ],
+    "set": {
+     "message": "x",
+     "retryable": false,
+     "status": null
+    }
+   },
+   "error": "machine_runs[0].steps[0].failure: is only for a pending or failed step"
+  },
+  {
+   "name": "time year 0000",
+   "change": {
+    "path": [
+     "export",
+     "exported_at"
+    ],
+    "set": "0000-01-01T00:00:00Z"
+   },
+   "error": "export.exported_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "time second 60",
+   "change": {
+    "path": [
+     "export",
+     "exported_at"
+    ],
+    "set": "2026-12-31T23:59:60Z"
+   },
+   "error": "export.exported_at: is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+  },
+  {
+   "name": "consent version 0",
+   "change": {
+    "path": [
+     "reviewer",
+     "consent",
+     "version"
+    ],
+    "set": 0
+   },
+   "error": "reviewer.consent.version: is not a known version"
+  },
+  {
+   "name": "doi empty suffix",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "doi short prefix",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.100/x"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "doi with a space",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/a b"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "doi with U+001C",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "set": "10.1000/a\u001cb"
+   },
+   "error": "appraisals[0].paper.doi: is not a lower-case DOI"
+  },
+  {
+   "name": "optional member missing",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "paper",
+     "doi"
+    ],
+    "remove": true
+   },
+   "error": "appraisals[0].paper.doi: is missing"
+  },
+  {
+   "name": "n_analysed at 2^53",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": 9007199254740992
+   },
+   "error": "appraisals[0].outcomes[0].n_analysed: is out of range"
+  },
+  {
+   "name": "step outcomes with an outcome",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "outcome"
+    ],
+    "set": 0
+   },
+   "error": "machine_runs[0].steps[1]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step domain without a domain",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     3,
+     "domain"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[3]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "step escalation without an outcome",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     7,
+     "outcome"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[7]: is not a valid step (kind, domain, outcome)"
+  },
+  {
+   "name": "overall outcome past outcomes",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "versions",
+     1,
+     "overalls",
+     0,
+     "outcome"
+    ],
+    "set": 5
+   },
+   "error": "appraisals[0].versions[1].overalls[0].outcome: is not an index into outcomes"
+  }
+ ],
+ "raw_refusals": [
+  {
+   "name": "not JSON",
+   "text": "this is not json",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "NaN literal",
+   "text": "{\"format\": NaN}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "Infinity literal",
+   "text": "{\"format\": Infinity}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "-Infinity literal",
+   "text": "{\"format\": -Infinity}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "a list at the top",
+   "text": "[]",
+   "error": "file: is not an object"
+  },
+  {
+   "name": "minus zero is a float",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": -0}",
+   "error": "format_version: is not a whole number"
+  },
+  {
+   "name": "integer past u64 is a float",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": 18446744073709551616}",
+   "error": "format_version: is not a whole number"
+  },
+  {
+   "name": "float past f64",
+   "text": "{\"format\": 1e999}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "lone surrogate in text",
+   "text": "{\"format\": \"\\ud800\"}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "lone surrogate in a key",
+   "text": "{\"\\ud800\": 1}",
+   "error": "file: is not JSON"
+  },
+  {
+   "name": "integer below i64 is a float",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": -9223372036854775809}",
+   "error": "format_version: is not a whole number"
+  },
+  {
+   "name": "nesting at the limit",
+   "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{\"a\": 1}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+   "error": "file: is not JSON"
+  }
+ ]
+}
