@@ -35,11 +35,13 @@ How the reader walks a file (the order decides which fault is reported):
 * A Step's (kind, domain, outcome) combination is checked as soon as the three
   are read, because its ``result`` is read by kind.
 * A repeat (uuid, paired run, domain and outcome, question, overall outcome,
-  step) is found when the later item has been read whole.
+  step, an outcome's ``from_proposed``) is found when the later item has been
+  read whole.
 * An unpaired run's step outcomes are checked against its outcomes step's
   outcomes after the whole step list is read, steps in order.
 * A run is held to the appraisals in the file (pairing both ways, the text, its
-  step outcomes) after its uuid's repeat check.
+  step outcomes, then, as the appraisal's first paired run, the appraisal's
+  ``from_proposed``) after its uuid's repeat check.
 
 The manual's *Check order* (``docs/manual/appraisal_file.md``) lists the rest.
 """
