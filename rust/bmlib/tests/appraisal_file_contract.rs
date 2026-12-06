@@ -95,7 +95,7 @@ fn every_case_reads_and_writes_back() {
 fn every_refusal_names_what_does_not_add_up() {
     let fixture = fixture();
     let refusals = fixture["refusals"].as_array().expect("refusals");
-    assert_eq!(refusals.len(), 122);
+    assert_eq!(refusals.len(), 128);
     for case in refusals {
         let mut wire = fixture["cases"][0]["file"].clone();
         apply_change(&mut wire, &case["change"]);
