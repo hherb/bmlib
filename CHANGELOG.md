@@ -8,6 +8,16 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Added
 
+- **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
+  evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause (#792). Each run
+  appends one snapshot of day counts to `tests/data/europepmc_day_counts.json`
+  (the first-index day, the full-text day, open-access records by index day,
+  and the fetcher's own search for `OPEN_ACCESS:Y`), and `--summary` reads
+  each day's counts by its age. Each search is judged alone: a run in which
+  one search lost more than the unmeasured share of its counts, or counted
+  the same on every day (a misspelt field or a dropped date clause, both
+  answered with HTTP 200), goes to `*.unreportable.json` and exits 1. Run it
+  on several days before changing either.
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
@@ -156,12 +166,6 @@ All notable changes to bmlib are documented here. The format is based on
   - `UPDATE_DATE` was measured and refused as the walk: 14,171 of 16,774
     records whose text arrived on one day carry an earlier one.
     `docs/DECISIONS.md` has that and the other options.
-- **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
-  evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause. Each run appends
-  one snapshot of day counts to `tests/data/europepmc_day_counts.json` (the
-  first-index day, the full-text day, open-access records by index day, and
-  the fetcher's own search for `OPEN_ACCESS:Y`), and `--summary` reads each
-  day's counts by its age. Run it on several days before changing either.
 - **A changed Europe PMC query fetches its days again** (#793). `sync()`
   recorded `europepmc`'s days by source and day alone, so a broadened or
   corrected query never fetched the days the old one had completed, with no

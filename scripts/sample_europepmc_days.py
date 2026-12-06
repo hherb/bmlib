@@ -44,9 +44,12 @@ clause of ``fetch_europepmc``:
     uv run python scripts/sample_europepmc_days.py
     uv run python scripts/sample_europepmc_days.py --summary   # no requests
 
-A count that could not be taken is never stored as a number. Past
-``UNMEASURED_SHARE_ERROR_THRESHOLD`` of a run's counts, the snapshot is written
-to ``*.unreportable.json`` instead of the corpus and the exit code is 1.
+A count that could not be taken is never stored as a number. Each search is
+its own population: when more than ``UNMEASURED_SHARE_ERROR_THRESHOLD`` of one
+search's counts could not be taken, or one search counts the same on every day
+(a misspelt field matches nothing, and an unbalanced bracket drops the date
+clause, both with HTTP 200), the snapshot is written to ``*.unreportable.json``
+instead of the corpus and the exit code is 1.
 
 What it does not measure: which records a day gained or lost (a day that lost
 one record and gained another counts the same), and a search other than the
@@ -71,6 +74,8 @@ from _sampling import (
     _throttle_delay,
 )
 
+from bmlib._atomic import atomic_write
+
 # The request is the fetcher's own: its address, and its reading of `hitCount`.
 from bmlib.publications.fetchers.europepmc import _SEARCH_URL, _hit_count
 
@@ -91,9 +96,10 @@ REQUEST_INTERVAL_SECONDS = 1.0
 HOW_TO_REDERIVE = (
     "uv run python scripts/sample_europepmc_days.py — each run appends one snapshot:"
     " the hitCount (resultType=idlist, pageSize=1) of each search under `counts`, with"
-    " the day in place of {day}, for every day the corpus holds and each of the last 35"
-    " days. The counts are Europe PMC's at `taken_at`; a later run cannot reproduce an"
-    " earlier snapshot, only add to it."
+    " the day in place of {day}, for every day the corpus holds, each of the last"
+    " --recent days (35 unless given) and each --day, under the default searches, every"
+    " search an earlier snapshot holds and each --search. The counts are Europe PMC's at"
+    " `taken_at`; a later run cannot reproduce an earlier snapshot, only add to it."
 )
 
 Get = Callable[[dict[str, Any]], Any]
@@ -144,6 +150,35 @@ def take_snapshot(get: Get, days: list[str], searches: list[str], now: datetime)
         "counts": counts,
         "unmeasured": unmeasured,
     }
+
+
+def refusals(snapshot: dict[str, Any], days: list[str]) -> list[str]:
+    """Why *snapshot* may not join the corpus: one line per search it did not measure.
+
+    Each search is judged alone, so one search that failed on every day cannot
+    hide among the others. A search that counts the same on two or more days
+    and on every day is refused too: Europe PMC answers a search it cannot
+    apply with HTTP 200, and a misspelt field (zero every day) or a dropped
+    date clause (the whole index every day) looks like a count.
+    """
+    lines = []
+    for search, per_day in snapshot["counts"].items():
+        lost = len(days) - len(per_day)
+        if lost / len(days) > UNMEASURED_SHARE_ERROR_THRESHOLD:
+            lines.append(f"{lost} of {len(days)} counts of {search} could not be taken")
+        elif len(per_day) > 1 and len(set(per_day.values())) == 1:
+            [found] = set(per_day.values())
+            lines.append(
+                f"{search} counted {found} on every day, so it did not keep to the day"
+                " (a misspelt field matches nothing; an unbalanced bracket drops the date"
+                " clause)"
+            )
+    return lines
+
+
+def _write_json(path: Path, value: Any) -> None:
+    """Publish *value* at *path*: the corpus cannot be re-derived, so never half written."""
+    atomic_write(path, (json.dumps(value, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
 def summarise(corpus: dict[str, Any]) -> list[dict[str, Any]]:
@@ -200,19 +235,18 @@ def load_corpus(path: Path) -> dict[str, Any]:
     return corpus
 
 
-def live_get(email: str | None) -> Get:
-    """A paced, throttle-aware GET of the fetcher's search URL, headed as ``sync()`` heads it."""
+def live_get(email: str | None, transport: Any = None) -> Get:
+    """A paced, throttle-aware GET of the fetcher's search URL, headed as ``sync()`` heads it.
+
+    *transport* is httpx's, for a test to answer the requests offline.
+    """
     import httpx
 
-    from bmlib import __version__
     from bmlib._user_agent import user_agent
 
-    agent = (
-        user_agent(email, httpx.__version__)
-        if email
-        else f"bmlib/{__version__} python-httpx/{httpx.__version__}"
-    )
-    client = httpx.Client(headers={"User-Agent": agent}, timeout=90.0)
+    # sync()'s own header: the address, or "unknown" when none is given.
+    agent = user_agent(email or "unknown", httpx.__version__)
+    client = httpx.Client(headers={"User-Agent": agent}, timeout=90.0, transport=transport)
     pace = _make_pacer(REQUEST_INTERVAL_SECONDS)
 
     def get(params: dict[str, Any]) -> Any:
@@ -246,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--email", default=None, help="Contact address, sent as sync() sends it.")
     args = parser.parse_args(argv)
 
+    if args.summary and not args.out.exists():
+        parser.error(f"no corpus at {args.out}")
     corpus = load_corpus(args.out)
     if args.summary:
         print_summary(corpus)
@@ -259,23 +295,21 @@ def main(argv: list[str] | None = None) -> int:
     unusable = [search for search in searches if "{day}" not in search]
     if unusable:
         parser.error(f"a search needs {{day}} where the day goes: {unusable}")
+    if not days:
+        parser.error("no day to count: give --recent or --day")
     snapshot = take_snapshot(live_get(args.email), days, searches, now)
 
-    asked = len(days) * len(searches)
-    if asked and len(snapshot["unmeasured"]) / asked > UNMEASURED_SHARE_ERROR_THRESHOLD:
+    problems = refusals(snapshot, days)
+    if problems:
         unreportable = args.out.with_suffix(".unreportable.json")
-        unreportable.write_text(
-            json.dumps(snapshot, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
-        print(
-            f"ERROR: {len(snapshot['unmeasured'])} of {asked} counts could not be taken;"
-            f" the snapshot is in {unreportable}, not the corpus",
-            file=sys.stderr,
-        )
+        _write_json(unreportable, snapshot)
+        for problem in problems:
+            print(f"ERROR: {problem}", file=sys.stderr)
+        print(f"ERROR: the snapshot is in {unreportable}, not the corpus", file=sys.stderr)
         return 1
 
     corpus["snapshots"].append(snapshot)
-    args.out.write_text(json.dumps(corpus, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    _write_json(args.out, corpus)
     print_summary(corpus)
     return 0
 

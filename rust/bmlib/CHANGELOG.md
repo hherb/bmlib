@@ -81,8 +81,8 @@ The Python library is documented separately, in the repository's
   `(<query>) AND (FIRST_IDATE:[<day> TO <day>] OR FT_CDATE:[<day> TO <day>])`,
   and `walk` fails the day for a hit only when neither its `firstIndexDate`
   nor its `fullTextReceivedDate` is the day. A record that became open
-  access after its index day settled was never fetched before. Three new
-  shared oracle cases (34 in all). `EUROPEPMC_SETTLE_DAYS` stays 3, fixed
+  access after its index day settled was never fetched before. Five new
+  shared oracle cases (36 in all). `EUROPEPMC_SETTLE_DAYS` stays 3, fixed
   before measurement (#833).
 - **A changed Europe PMC query fetches its days again** (#793), as in Python
   (the argument is the root `CHANGELOG.md`'s). `sync::ledger_name(descriptor,

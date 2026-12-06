@@ -17,23 +17,30 @@
 """Tests for ``scripts/sample_europepmc_days.py`` (#792), offline.
 
 What is pinned: a count that could not be taken is never stored as a number;
-a run that lost too many counts leaves the corpus as it was; each run counts
-again every day the corpus holds; the summary's ages and changes are what the
-snapshots compute to; the open-access search is the one ``fetch_europepmc``
-sends; and the committed corpus is one the summary can read.
+a run that lost too many of one search's counts, or in which one search counted
+the same on every day, leaves the corpus as it was; the corpus is published,
+never written in place; each run counts again every day the corpus holds; the
+summary's ages, changes and tally are what the snapshots compute to; the live
+client sends ``sync()``'s header and the address, and retries a throttled
+request; the open-access search is the one ``fetch_europepmc`` sends; and the
+committed corpus is one the summary can read.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import re
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 
+from bmlib._user_agent import user_agent
 from bmlib.publications.fetchers import europepmc as fetcher
 
 _PATH = Path(__file__).resolve().parent.parent / "scripts" / "sample_europepmc_days.py"
@@ -47,13 +54,14 @@ _spec.loader.exec_module(sampler)
 
 CORPUS = Path(__file__).resolve().parent / "data" / "europepmc_day_counts.json"
 INDEX_DAY, FULL_TEXT_DAY, OPEN_ACCESS, FETCHED_DAY = sampler.DEFAULT_SEARCHES
+LIVE_GET = sampler.live_get  # before the fixture below replaces it
 
 
 @pytest.fixture(autouse=True)
 def no_live_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     """No test reaches Europe PMC or the committed corpus, whatever it mutates."""
 
-    def refuse(email: str | None) -> Any:
+    def refuse(email: str | None, transport: Any = None) -> Any:
         raise AssertionError("a test reached the live client")
 
     monkeypatch.setattr(sampler, "live_get", refuse)
@@ -83,6 +91,25 @@ def _answering(counts: dict[str, Any]) -> Any:
 def _every_day(found: int) -> Any:
     """A ``get`` answering every query with *found*."""
     return lambda params: {"hitCount": found}
+
+
+def _by_day(failing: str = "\0", zero: str = "\0") -> Any:
+    """A ``get`` answering with the day of the month, so no search counts alike every day.
+
+    A query starting with *failing* raises; one starting with *zero* counts 0.
+    """
+
+    def get(params: dict[str, Any]) -> Any:
+        query = params["query"]
+        if query.startswith(failing):
+            raise RuntimeError("down")
+        if query.startswith(zero):
+            return {"hitCount": 0}
+        match = re.search(r"\d{4}-\d\d-(\d\d)", query)
+        assert match is not None
+        return {"hitCount": int(match.group(1))}
+
+    return get
 
 
 class TestACountNotTakenIsNotANumber:
@@ -147,12 +174,22 @@ class TestTheSummary:
         "snapshots": [
             {
                 "taken_at": "2026-12-06T01:00:00+00:00",
-                "counts": {INDEX_DAY: {"2026-12-01": 100, "2026-12-05": 9}},
+                "counts": {
+                    INDEX_DAY: {
+                        "2026-12-01": 100,
+                        "2026-12-02": 50,
+                        "2026-12-03": 20,
+                        "2026-12-05": 9,
+                    }
+                },
             },
             {
                 # 23:30 in New York on the 9th is the 10th in UTC.
                 "taken_at": "2026-12-09T23:30:00-05:00",
-                "counts": {INDEX_DAY: {"2026-12-01": 96}, OPEN_ACCESS: {"2026-12-01": 40}},
+                "counts": {
+                    INDEX_DAY: {"2026-12-01": 96, "2026-12-02": 50, "2026-12-03": 25},
+                    OPEN_ACCESS: {"2026-12-01": 40},
+                },
             },
         ]
     }
@@ -164,7 +201,19 @@ class TestTheSummary:
                 "day": "2026-12-01",
                 "counts_by_age": [(5, 100), (9, 96)],
                 "change": -4,
-            }
+            },
+            {
+                "search": INDEX_DAY,
+                "day": "2026-12-02",
+                "counts_by_age": [(4, 50), (8, 50)],
+                "change": 0,
+            },
+            {
+                "search": INDEX_DAY,
+                "day": "2026-12-03",
+                "counts_by_age": [(3, 20), (7, 25)],
+                "change": 5,
+            },
         ]
 
     def test_two_counts_of_one_age_keep_the_order_they_were_taken_in(self) -> None:
@@ -183,7 +232,9 @@ class TestTheSummary:
         sampler.print_summary(self.CORPUS)
         assert capsys.readouterr().out.splitlines() == [
             f"{INDEX_DAY}  2026-12-01  age 5: 100  age 9: 96  (-4)",
-            f"{INDEX_DAY}: 1 days counted more than once, 0 grew, 1 shrank",
+            f"{INDEX_DAY}  2026-12-02  age 4: 50  age 8: 50  (+0)",
+            f"{INDEX_DAY}  2026-12-03  age 3: 20  age 7: 25  (+5)",
+            f"{INDEX_DAY}: 3 days counted more than once, 1 grew, 1 shrank",
         ]
 
     def test_one_snapshot_shows_no_change(self, capsys: pytest.CaptureFixture[str]) -> None:
@@ -217,51 +268,177 @@ class TestARun:
         }
         assert added["unmeasured"] == []
 
-    def test_a_run_that_lost_too_many_counts_leaves_the_corpus_alone(
+    EARLIER = {
+        "taken_at": "2026-01-10T00:00:00+00:00",
+        "counts": {INDEX_DAY: {"2026-01-01": 3}},
+        "unmeasured": [],
+    }
+
+    def test_a_run_that_lost_too_many_of_one_searchs_counts_leaves_the_corpus_alone(
         self,
         monkeypatch: pytest.MonkeyPatch,
         no_live_run: Path,
         capsys: pytest.CaptureFixture[str],
     ) -> None:
-        def get(params: dict[str, Any]) -> Any:
-            if params["query"].startswith("FT_CDATE"):
-                raise RuntimeError("down")
-            return {"hitCount": 1}
+        no_live_run.write_text(json.dumps({"how_to_rederive": "x", "snapshots": [self.EARLIER]}))
+        before = no_live_run.read_bytes()
+        monkeypatch.setattr(sampler, "live_get", lambda email: _by_day(failing="FT_CDATE"))
+        # Five searches: the lost one is a fifth of the run's counts, all of its own.
+        search = "KW:x AND FIRST_IDATE:[{day} TO {day}]"
 
-        monkeypatch.setattr(sampler, "live_get", lambda email: get)
+        assert sampler.main(["--recent", "0", "--search", search]) == 1
 
-        assert sampler.main(["--recent", "1"]) == 1
+        assert no_live_run.read_bytes() == before
+        unreportable = json.loads(no_live_run.with_suffix(".unreportable.json").read_text())
+        assert unreportable["unmeasured"] == ["FT_CDATE:[2026-01-01 TO 2026-01-01]"]
+        assert capsys.readouterr().err.splitlines() == [
+            "  not counted: FT_CDATE:[2026-01-01 TO 2026-01-01]: RuntimeError: down",
+            "ERROR: 1 of 1 counts of FT_CDATE:[{day} TO {day}] could not be taken",
+            f"ERROR: the snapshot is in {no_live_run.with_suffix('.unreportable.json')},"
+            " not the corpus",
+        ]
+
+    def test_a_search_that_counts_alike_on_every_day_is_refused(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        no_live_run: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        # A misspelt field matches nothing, with HTTP 200: zero is no finding then.
+        monkeypatch.setattr(sampler, "live_get", lambda email: _by_day(zero="FT_CDATE"))
+        days = ["--day", "2026-01-01", "--day", "2026-01-02"]
+
+        assert sampler.main(["--recent", "0", *days]) == 1
 
         assert not no_live_run.exists()
-        unreportable = json.loads(no_live_run.with_suffix(".unreportable.json").read_text())
-        assert len(unreportable["unmeasured"]) == 1
-        assert "ERROR: 1 of 4 counts could not be taken" in capsys.readouterr().err
+        assert capsys.readouterr().err.splitlines()[0] == (
+            "ERROR: FT_CDATE:[{day} TO {day}] counted 0 on every day, so it did not keep to"
+            " the day (a misspelt field matches nothing; an unbalanced bracket drops the"
+            " date clause)"
+        )
 
     def test_a_few_lost_counts_are_listed_in_the_corpus(
         self, monkeypatch: pytest.MonkeyPatch, no_live_run: Path
     ) -> None:
-        def get(params: dict[str, Any]) -> Any:
+        get = _by_day()
+
+        def flaky(params: dict[str, Any]) -> Any:
             if params["query"] == "FT_CDATE:[2026-01-01 TO 2026-01-01]":
                 raise RuntimeError("down")
-            return {"hitCount": 1}
+            return get(params)
 
-        monkeypatch.setattr(sampler, "live_get", lambda email: get)
-        # One of the eight counts: under the share that sets a run aside.
-        days = ["--day", "2026-01-01", "--day", "2026-01-02"]
+        monkeypatch.setattr(sampler, "live_get", lambda email: flaky)
+        # One of the search's five counts: exactly the share that is still kept.
+        days = [arg for n in range(1, 6) for arg in ("--day", f"2026-01-0{n}")]
 
         assert sampler.main(["--recent", "0", *days]) == 0
 
         [snapshot] = json.loads(no_live_run.read_text(encoding="utf-8"))["snapshots"]
         assert snapshot["unmeasured"] == ["FT_CDATE:[2026-01-01 TO 2026-01-01]"]
-        assert snapshot["counts"][FULL_TEXT_DAY] == {"2026-01-02": 1}
+        assert snapshot["counts"][FULL_TEXT_DAY] == {f"2026-01-0{n}": n for n in range(2, 6)}
 
-    def test_the_summary_makes_no_request(self, capsys: pytest.CaptureFixture[str]) -> None:
+    def test_the_corpus_is_published_never_written_in_place(
+        self, monkeypatch: pytest.MonkeyPatch, no_live_run: Path
+    ) -> None:
+        seen: list[bool] = []
+        replace = os.replace
+
+        def watching(src: Any, dst: Any) -> None:
+            if Path(dst) == no_live_run:
+                seen.append(no_live_run.exists())
+            replace(src, dst)
+
+        monkeypatch.setattr(os, "replace", watching)
+        monkeypatch.setattr(sampler, "live_get", lambda email: _by_day())
+
+        assert sampler.main(["--recent", "0", "--day", "2026-01-01", "--day", "2026-01-02"]) == 0
+
+        assert seen == [False]
+        assert json.loads(no_live_run.read_text(encoding="utf-8"))["snapshots"]
+
+    def test_the_summary_makes_no_request(
+        self, no_live_run: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        no_live_run.write_text(json.dumps({"how_to_rederive": "x", "snapshots": [self.EARLIER]}))
         assert sampler.main(["--summary"]) == 0
-        assert "no day has been counted twice yet" in capsys.readouterr().out
+        assert capsys.readouterr().out == (
+            "no day has been counted twice yet: run again on a later day\n"
+        )
 
-    def test_a_search_with_no_day_is_refused(self) -> None:
-        with pytest.raises(SystemExit):
+    def test_a_summary_of_no_corpus_is_refused(self, capsys: pytest.CaptureFixture[str]) -> None:
+        # A mistyped --out is not a corpus with no repeated day.
+        with pytest.raises(SystemExit) as raised:
+            sampler.main(["--summary"])
+        assert raised.value.code == 2
+        assert "no corpus at" in capsys.readouterr().err
+
+    def test_a_search_with_no_day_is_refused(self, capsys: pytest.CaptureFixture[str]) -> None:
+        with pytest.raises(SystemExit) as raised:
             sampler.main(["--search", "OPEN_ACCESS:Y"])
+        assert raised.value.code == 2
+        assert "a search needs {day} where the day goes" in capsys.readouterr().err
+
+    def test_a_run_with_no_day_is_refused(self, capsys: pytest.CaptureFixture[str]) -> None:
+        with pytest.raises(SystemExit) as raised:
+            sampler.main(["--recent", "0"])
+        assert raised.value.code == 2
+        assert "no day to count" in capsys.readouterr().err
+
+
+class TestTheLiveClient:
+    @pytest.fixture(autouse=True)
+    def no_waiting(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(sampler, "_make_pacer", lambda interval: lambda url: None)
+        monkeypatch.setattr(sampler, "_sleep_for", lambda seconds: None)
+
+    @staticmethod
+    def _client(answers: list[int]) -> tuple[Any, list[httpx.Request]]:
+        sent: list[httpx.Request] = []
+
+        def answer(request: httpx.Request) -> httpx.Response:
+            sent.append(request)
+            return httpx.Response(answers.pop(0), json={"hitCount": 7})
+
+        return httpx.MockTransport(answer), sent
+
+    def test_it_sends_syncs_header_and_the_address(self) -> None:
+        transport, sent = self._client([200])
+        get = LIVE_GET("me@example.org", transport)
+
+        assert sampler.count(get, "q") == 7
+
+        [request] = sent
+        assert request.url.copy_with(query=None) == httpx.URL(sampler._SEARCH_URL)
+        assert dict(request.url.params) == {
+            "query": "q",
+            "resultType": "idlist",
+            "format": "json",
+            "pageSize": "1",
+            "email": "me@example.org",
+        }
+        assert request.headers["User-Agent"] == user_agent("me@example.org", httpx.__version__)
+
+    def test_with_no_address_it_sends_syncs_unknown(self) -> None:
+        transport, sent = self._client([200])
+
+        assert sampler.count(LIVE_GET(None, transport), "q") == 7
+
+        [request] = sent
+        assert "email" not in request.url.params
+        assert request.headers["User-Agent"] == user_agent("unknown", httpx.__version__)
+
+    @pytest.mark.parametrize("status", [429, 503])
+    def test_a_throttled_request_is_asked_again(self, status: int) -> None:
+        transport, sent = self._client([status, 200])
+
+        assert sampler.count(LIVE_GET(None, transport), "q") == 7
+        assert len(sent) == 2
+
+    def test_a_request_throttled_every_time_is_not_counted(self) -> None:
+        transport, sent = self._client([429] * sampler.MAX_PROBE_ATTEMPTS)
+
+        assert sampler.count(LIVE_GET(None, transport), "q") is None
+        assert len(sent) == sampler.MAX_PROBE_ATTEMPTS
 
 
 class TestTheSearchIsTheFetchers:

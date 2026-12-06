@@ -813,6 +813,60 @@
   "args": {
    "payloads": [
     {
+     "hitCount": 1,
+     "resultList": {
+      "result": [
+       {
+        "firstIndexDate": null,
+        "firstPublicationDate": "2024-06-10",
+        "fullTextReceivedDate": "2024-06-10",
+        "id": "40000001",
+        "inEPMC": "N",
+        "isOpenAccess": "Y",
+        "pmid": "40000001",
+        "source": "MED",
+        "title": "Trial 1"
+       }
+      ]
+     }
+    }
+   ],
+   "query": "OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")"
+  },
+  "fn": "fetch",
+  "name": "fetch/record-with-no-index-date-whose-full-text-came-on-the-day"
+ },
+ {
+  "args": {
+   "payloads": [
+    {
+     "hitCount": 1,
+     "resultList": {
+      "result": [
+       {
+        "firstIndexDate": "2024-06-10",
+        "firstPublicationDate": "2024-06-10",
+        "fullTextReceivedDate": 20240610,
+        "id": "40000001",
+        "inEPMC": "N",
+        "isOpenAccess": "Y",
+        "pmid": "40000001",
+        "source": "MED",
+        "title": "Trial 1"
+       }
+      ]
+     }
+    }
+   ],
+   "query": "OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")"
+  },
+  "fn": "fetch",
+  "name": "fetch/record-indexed-on-the-day-with-a-numeric-full-text-date"
+ },
+ {
+  "args": {
+   "payloads": [
+    {
      "hitCount": 0,
      "resultList": {
       "result": []

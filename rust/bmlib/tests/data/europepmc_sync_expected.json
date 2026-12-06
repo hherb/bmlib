@@ -889,6 +889,76 @@
     }
   },
   {
+    "name": "fetch/record-with-no-index-date-whose-full-text-came-on-the-day",
+    "ok": true,
+    "value": {
+      "error": null,
+      "fulltext_urls": [
+        []
+      ],
+      "note": null,
+      "params": [
+        {
+          "cursorMark": "*",
+          "format": "json",
+          "pageSize": 1000,
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
+          "resultType": "core"
+        }
+      ],
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "Trial 1"
+      ],
+      "status": "completed",
+      "urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+      ]
+    }
+  },
+  {
+    "name": "fetch/record-indexed-on-the-day-with-a-numeric-full-text-date",
+    "ok": true,
+    "value": {
+      "error": null,
+      "fulltext_urls": [
+        []
+      ],
+      "note": null,
+      "params": [
+        {
+          "cursorMark": "*",
+          "format": "json",
+          "pageSize": 1000,
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
+          "resultType": "core"
+        }
+      ],
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "Trial 1"
+      ],
+      "status": "completed",
+      "urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+      ]
+    }
+  },
+  {
     "name": "fetch/broken-query-matches-nothing",
     "ok": true,
     "value": {

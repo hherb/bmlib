@@ -20,7 +20,7 @@ first, remove it after)._
   `UPDATE_DATE` does not move with the text.
 - **Fixed, both languages**: a day is the records first indexed on it or
   whose full text arrived on it (`FIRST_IDATE` or `FT_CDATE`, one search).
-  Three new oracle cases (34). The options not taken: `docs/DECISIONS.md`.
+  Five new oracle cases (36). The options not taken: `docs/DECISIONS.md`.
 - **New live runner** `scripts/sample_europepmc_days.py` and its corpus
   `tests/data/europepmc_day_counts.json` (two snapshots, both of 2026-12-06).
 - **Owed, #833: run the sampler on later days** (1, 3, 7, 14 and 30 days on;
@@ -30,6 +30,11 @@ first, remove it after)._
   DECISIONS). If a first-index or full-text day grows after it is four days
   old, raise the constant in both languages. #833 also holds the records
   that start matching for a reason other than full text.
+- **Open from the PR's review, #835**: the fetcher cannot notice Europe PMC
+  ceasing to honour `FT_CDATE` (a dead field matches nothing with HTTP 200,
+  so every day would complete with index-day records only). The sampler
+  sees it now (a search counting the same on every day fails the run);
+  whether the fetcher should probe for it is the maintainer's call.
 - **Owed downstream**: BMLibrarian's topic libraries run one `sync()` over
   their whole range after re-pinning, to fetch what 0.14.0 missed.
 - **Next:** #833's sampler runs; StudyAnalyzer re-pins on #817/#820/#821 and
@@ -118,7 +123,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 - **Europe PMC** (PR #790): **#833** (measure the settle period:
   `EUROPEPMC_SETTLE_DAYS` = 3 is fixed before measurement, as is
   `hitCount`'s exactness, so cite neither as measured; and a record that
-  starts matching for a reason other than full text); #792, #793 and #794
+  starts matching for a reason other than full text) and **#835** (the
+  fetcher cannot notice `FT_CDATE` matching nothing); #792, #793 and #794
   are fixed.
 - **bioRxiv/medRxiv `/details`** (#341, PR #760): `DETAILS_SETTLE_DAYS` = 7
   is a bound; measuring it is #759, a job for a sampler shaped like
@@ -262,7 +268,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/europepmc-late-matching-792`** (2026-12-06, PostgreSQL
-  18 required): Python 11,641 passed + 23 skipped; ruff 0.15.20, ruff format
+  18 required): Python 11,651 passed + 23 skipped; ruff 0.15.20, ruff format
   and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
   1,998 passed, clippy (default, `postgres` and `--no-default-features`),
   `cargo doc` and `cargo fmt --check` clean. `postgres_live` was not run
@@ -297,10 +303,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open once this PR merges** (2026-12-06; #792 closes with it):
+**126 open once this PR merges** (2026-12-06; #792 closes with it):
 the appraisal file's **#829** and **#830** and the Rust port's **#831**
 (`sync_source`'s unchecked ledger name), all above,
-Europe PMC's **#833** (#792's follow-up, above),
+Europe PMC's **#833** and **#835** (#792's follow-ups, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
 settle period) are the newest; #734, #733, #731, #730, #726, #725, #722, #718,

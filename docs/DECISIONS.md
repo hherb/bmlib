@@ -6079,9 +6079,13 @@ and read 0 moves again.
   means less than one completed now, but 0.14.0's rows are already unread
   (#793), so only a build between #793 and this change wrote rows that are
   both read and narrower. The manual says to delete them.
-- Pinned by the oracle's `fetch/record-whose-full-text-came-on-the-day` and
-  its two refusals, `test_a_record_whose_full_text_came_on_the_day_is_taken`,
-  and Rust's `page_params_carry_the_day_clause`.
+- Pinned by the oracle's `fetch/record-whose-full-text-came-on-the-day`, its
+  two refusals and the two cases where one date is odd and the other is the
+  day; by `test_query_gets_the_day_as_an_index_day_or_a_full_text_day`,
+  `test_a_record_whose_full_text_came_on_the_day_is_taken`,
+  `test_a_record_of_another_day_fails_the_day` and
+  `test_a_stored_record_seen_again_on_its_full_text_day_gains_its_full_text`;
+  and by Rust's `page_params_carry_the_day_clause`.
 
 ## publications — a DOI and a PMID naming two papers never merge them (#803)
 
