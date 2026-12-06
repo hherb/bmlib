@@ -249,16 +249,19 @@ failure outside a day is an `Err`. The clock is the `clock` argument (pass
 and at each source's start for the window check and day selection, and at every
 write, as Python reads `datetime.now()` there. A part's checkpoint is stamped
 when it is written, and each day's close judges the stored row as it stands
-then and stamps the row with that same reading. `sync_source`, which is public
-too, checks the window as `sync()` does, and takes the name the source's days
-are recorded under: `sync::ledger_name(descriptor, config)`, which `sync()`
-passes. It is the source's name unless the descriptor declares a
-`ledger_param` (`europepmc`'s `query`, #793), when it is
-`"<name>?<param>=sha256:<hex>"` over the configured value's bytes, Python's name
-byte for byte. For a config without the parameter `ledger_name` returns the
-reason, and `sync()` skips the source with one `errors` line. A record's grants
-and affiliations are stamped with the record's own `source`, as in Python, not
-with the name the sync ran under.
+then and stamps the row with that same reading. `sync_source(db, &descriptor,
+fetcher, request, clock, report)`, which is public too, syncs one source: it
+checks the window as `sync()` does, and works out from the descriptor and
+`request.configs` the settle period and the name the source's days are
+recorded under (#831), `sync::ledger_name(descriptor, config)`. Pass the
+descriptor the registry holds beside the fetcher: it is taken as given. The
+name is the source's unless the descriptor declares a `ledger_param`
+(`europepmc`'s `query`, #793), when it is `"<name>?<param>=sha256:<hex>"` over
+the configured value's bytes, Python's name byte for byte. A settle period
+above `MAX_SETTLE_DAYS` (the field is public), or a config without the
+parameter, skips the source with one `errors` line, logged at ERROR, nothing
+fetched. A record's grants and affiliations are stamped with the record's own
+`source`, as in Python, not with the name the sync ran under.
 
 ```rust
 use std::collections::BTreeMap;

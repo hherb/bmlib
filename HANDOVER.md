@@ -1,45 +1,48 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-06 (**#792, a Europe PMC record is fetched on the day
-its full text arrives; branch `fix/europepmc-late-matching-792`**). **0.14.0
-is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
-`release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-06), so PyPI still serves
-0.13.0. **Crate 0.5.0 is not yet on crates.io** (it serves 0.4.0, checked
-2026-12-06): publish it once PyPI has 0.14.0, from a clean worktree of
-`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
-first, remove it after)._
+_Last updated: 2026-12-06 (**#831, Rust's `sync_source` names the ledger
+itself; branch `fix/sync-source-ledger-831`**). **0.14.0 is tagged and
+released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml` run
+44306259452 **still waits at the `pypi` gate for the maintainer** (checked
+2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet on
+crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI has
+0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing
+to crates.io*: remake the token link first, remove it after)._
 
-## This session: #792 (branch `fix/europepmc-late-matching-792`, PR #834)
+## This session: #831 (branch `fix/sync-source-ledger-831`)
 
-- **Measured first** (live, by hand; the searches are in #792's comment), and
-  the maintainer then chose the fix. A record gains `OPEN_ACCESS:Y` with its
-  full text, and of the records of four index weeks that are open access
-  now, 32% to 95% got it more than four days after the index day (6% to 19%
-  more than ninety). A daily walk by index day never fetched them.
-  `UPDATE_DATE` does not move with the text.
-- **Fixed, both languages**: a day is the records first indexed on it or
-  whose full text arrived on it (`FIRST_IDATE` or `FT_CDATE`, one search).
-  Five new oracle cases (36). The options not taken: `docs/DECISIONS.md`.
-- **New live runner** `scripts/sample_europepmc_days.py` and its corpus
-  `tests/data/europepmc_day_counts.json` (two snapshots, both of 2026-12-06).
-- **Owed, #833: run the sampler on later days** (1, 3, 7, 14 and 30 days on;
-  about twenty minutes each) and read `--summary`. `EUROPEPMC_SETTLE_DAYS`
-  = 3 is still fixed before measurement, and the fix shipped before a
-  full-text day's filling was measured over time (the maintainer's call, in
-  DECISIONS). If a first-index or full-text day grows after it is four days
-  old, raise the constant in both languages. #833 also holds the records
-  that start matching for a reason other than full text.
-- **Open from the PR's review, #835**: the fetcher cannot notice Europe PMC
-  ceasing to honour `FT_CDATE` (a dead field matches nothing with HTTP 200,
-  so every day would complete with index-day records only). The sampler
-  sees it now (a search counting the same on every day fails the run);
-  whether the fetcher should probe for it is the maintainer's call.
-- **Owed downstream**: BMLibrarian's topic libraries run one `sync()` over
-  their whole range after re-pinning, to fetch what 0.14.0 missed.
-- **Next:** #833's sampler runs; StudyAnalyzer re-pins on #817/#820/#821 and
-  writes plan 2 (the Evidence weight tab); otherwise the maintainer's pick
-  from *Next up* (#829, #830 and #831 are cheapest before a release).
+- **Rust only** (Python's `_ledger_name` is private and `sync()` its only
+  entry). `sync_source(db, &descriptor, fetcher, request, clock, report)`
+  takes the `SourceDescriptor` in place of the source name, the ledger name
+  and `settle_days`, and works the ledger name (`ledger_name`) and the
+  settle period out itself, skipping the source with `sync()`'s `"<source>:
+  no day selected: …"` line (logged at ERROR, as Python does) where either
+  cannot be had. A direct caller no longer passes a ledger name; the
+  descriptor is taken as given, so a hand-built `europepmc` descriptor
+  without its `ledger_param` would still bring the plain name back (the
+  rustdoc and CHANGELOG say to pass the registry's). `sync()` lost its two
+  unreachable no-descriptor branches (a Rust registry entry always holds
+  both). Option 2 of the issue: option 1's `LedgerName` type would need an
+  unkeyed constructor, which reopens the hole.
+- Two new `sync_source` tests (the keyed skip, an unusable settle period set
+  after construction); the keyed tests now derive their ledger from a
+  configured query rather than a hand-written name. A mutant that falls back
+  to the source name is caught, and so (after the PR review) is either
+  reordering of the window, settle-period and ledger checks. Breaking, beside #793's own break of the same
+  signature in the unreleased crate.
+
+## Left open by #792 (PR #834, merged)
+
+- **Owed, #833: run `scripts/sample_europepmc_days.py` on later days** (1, 3,
+  7, 14 and 30 days after 2026-12-06; about twenty minutes each) and read
+  `--summary`. `EUROPEPMC_SETTLE_DAYS` = 3 is still fixed before
+  measurement; if a first-index or full-text day grows after it is four days
+  old, raise the constant in both languages. #833 also holds the records that
+  start matching for a reason other than full text.
+- **Next:** #833's sampler runs from 2026-12-07; StudyAnalyzer re-pins on
+  #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
+  maintainer's pick from *Next up* (#829 and #830 are cheapest before a
+  release).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 
@@ -51,9 +54,6 @@ first, remove it after)._
   Owed downstream: StudyAnalyzer's design (the plan's R7) still says the last
   copy wins; plans 4b and 4c should expect the refusal. Not done: Rust parses
   the text twice on every read (matters only if a 128 MB file's read shows).
-- **#793's ledger name** (PR #826): Rust's `sync_source` takes `source` and
-  `ledger` and checks neither against the other (**#831**). It changes a
-  signature PR #826 already breaks: cheapest before the next Rust release.
 - **#824** (PR #825), left as decided, worth a look: the record ID still
   follows the record to the DOI row (#803's DECISIONS item), so in #806's DOI
   case it moves to the other paper's row on the first re-fetch, apart from
@@ -65,16 +65,16 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
 
 - **A Europe PMC day includes the full texts that arrived on it** (#792,
   PR #834): after upgrading, one `sync()` over the whole range fetches what
-  0.14.0 missed.
+  0.14.0 missed (owed by BMLibrarian's topic libraries once they re-pin).
 - **The appraisal file** (PR #827; #828 in PR #832):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
   together by `tests/fixtures/appraisal_file.json` (3 cases, 107 refusals,
   36 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
-- **A source's days recorded per query** (#793, PR #826): `europepmc`'s days
-  are recorded under `europepmc?query=sha256:<hex>`; Rust's `sync_source`
-  takes the ledger name as its third argument (breaking). Days a 0.14.0 sync
-  recorded under plain `europepmc` are no longer read (the first run
-  re-fetches its window).
+- **A source's days recorded per query** (#793, PR #826; #831): `europepmc`'s
+  days are recorded under `europepmc?query=sha256:<hex>`; Rust's
+  `sync_source` takes the source's descriptor and names the ledger itself
+  (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are no
+  longer read (the first run re-fetches its window).
 - **Two-paper merges** (#803 PR #804, #806 PR #823, #824 PR #825): a DOI and
   a PMID naming two papers never merge them; a record's child rows go to the
   row that agrees with it. Papers already merged away stay merged.
@@ -123,9 +123,9 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 - **Europe PMC** (PR #790): **#833** (measure the settle period:
   `EUROPEPMC_SETTLE_DAYS` = 3 is fixed before measurement, as is
   `hitCount`'s exactness, so cite neither as measured; and a record that
-  starts matching for a reason other than full text) and **#835** (the
-  fetcher cannot notice `FT_CDATE` matching nothing); #792, #793 and #794
-  are fixed.
+  starts matching for a reason other than full text); #792, #793, #794 and
+  #831 are fixed, and the maintainer closed #835 (`FT_CDATE` matching
+  nothing; the sampler fails such a run).
 - **bioRxiv/medRxiv `/details`** (#341, PR #760): `DETAILS_SETTLE_DAYS` = 7
   is a bound; measuring it is #759, a job for a sampler shaped like
   `sample_europepmc_days.py`. Full-text tests script `content`, not `json()`.
@@ -267,12 +267,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/europepmc-late-matching-792`** (2026-12-06, PostgreSQL
-  18 required): Python 11,651 passed + 23 skipped; ruff 0.15.20, ruff format
-  and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  1,998 passed, clippy (default, `postgres` and `--no-default-features`),
-  `cargo doc` and `cargo fmt --check` clean. `postgres_live` was not run
-  (nothing here touches a database; 15 passed on 2026-12-05).
+- **Tests on `fix/sync-source-ledger-831`** (2026-12-06, PostgreSQL 18
+  required): Python 11,651 passed + 23 skipped; ruff 0.15.20, ruff format and
+  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
+  2,000 passed, `postgres_live` 15, clippy (default, `postgres`,
+  `--no-default-features`), `cargo doc` and `cargo fmt --check` clean.
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -303,10 +302,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**126 open once this PR merges** (2026-12-06; #792 closes with it):
-the appraisal file's **#829** and **#830** and the Rust port's **#831**
-(`sync_source`'s unchecked ledger name), all above,
-Europe PMC's **#833** and **#835** (#792's follow-ups, above),
+**124 open once this PR merges** (2026-12-06; #831 closes with it):
+the appraisal file's **#829** and **#830**, above,
+Europe PMC's **#833** (#792's follow-up, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
 settle period) are the newest; #734, #733, #731, #730, #726, #725, #722, #718,
