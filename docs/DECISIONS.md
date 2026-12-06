@@ -6683,6 +6683,33 @@ appraisal's. A paired run's step outcomes index the appraisal's outcomes,
 not its own proposals: C4 proposed one outcome and its D2 step reads
 outcome 1 of its appraisal's two.
 
+## quality — an outcome's `from_proposed` in the appraisal file (#838)
+
+An appraisal's confirmed outcome names, in `from_proposed`, the machine
+proposal it came from. Two rules became refusals: no two outcomes of one
+appraisal share a `from_proposed` (rows "from_proposed repeated…"), and,
+where the appraisal's **first** paired run is in the file with its outcomes
+step done, each `from_proposed` is below that step's outcome count (rows
+"from_proposed … past …"). Both are StudyAnalyzer's own `confirm` rules
+(`appraisal_store.rs`, `check_outcomes`).
+
+- **"First" is `paired_runs[0]`, read literally.** StudyAnalyzer's `confirm`
+  reads the proposals of the appraisal's latest paired run, but before
+  confirmation an appraisal has only one (`evidence.rs` creates a paired run
+  only when none exists, and a re-paired run, which has no outcomes step, needs
+  a confirmed appraisal). So the run `confirm` read is the first in
+  `paired_runs` (oldest first). The fixture's case "held across records" has
+  A5, whose first paired run C8 has not proposed yet and whose second, C7,
+  proposed one outcome: A5's `from_proposed` 3 stands. Do not widen the
+  check to "any paired run with proposals".
+- **Not checked**: an appraisal whose first paired run is not in the file
+  (an incremental export), or whose outcomes step is pending, failed or
+  absent (there is nothing to index, as for a run's step outcomes, #829),
+  and a `from_proposed` on an appraisal with no paired run, which
+  StudyAnalyzer cannot write but a refusal would be a guess at another
+  writer's states. A null `from_proposed` (an outcome the reader added) is
+  never a repeat: A5 holds two.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;

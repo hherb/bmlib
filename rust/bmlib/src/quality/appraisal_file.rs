@@ -1150,7 +1150,8 @@ pub struct AppraisalOutcome {
     pub ci_level: Option<f64>,
     /// How many were analysed.
     pub n_analysed: Option<u64>,
-    /// The index in the first paired run's outcome proposals.
+    /// The index in the first paired run's outcome proposals (no two outcomes
+    /// of an appraisal share one).
     pub from_proposed: Option<u64>,
 }
 
@@ -1258,7 +1259,15 @@ impl Appraisal {
         let set_aside_at = o.opt("set_aside_at", time)?;
         let design = o.opt("design", text_plus)?;
         let rct_layout = o.opt("rct_layout", text_plus)?;
-        let outcomes = o.list("outcomes", AppraisalOutcome::from_json)?;
+        let mut outcomes = Vec::new();
+        let mut seen_from = HashMap::new();
+        for (item, p) in o.items("outcomes")? {
+            let oc = AppraisalOutcome::from_json(item, &p)?;
+            if let Some(from) = oc.from_proposed {
+                no_repeat(&mut seen_from, from, &format!("{p}.from_proposed"))?;
+            }
+            outcomes.push(oc);
+        }
         let mut paired_runs = Vec::new();
         let mut seen = HashMap::new();
         for (item, p) in o.items("paired_runs")? {
@@ -1943,7 +1952,9 @@ fn check_own_outcomes(steps: &[RunStep], items: &[(&Value, String)]) -> Res<()> 
 /// A run's `appraisal`, when in the file, must list the run in its `paired_runs`
 /// and be on the same text, and the run's step outcomes index its confirmed
 /// `outcomes`; every appraisal in the file that lists the run must be the one the
-/// run names. A record not in the file is not checked.
+/// run names. When the run is that appraisal's first paired run and its outcomes
+/// step is done, each confirmed outcome's `from_proposed` indexes the step's
+/// `outcomes` (#838). A record not in the file is not checked.
 fn check_pairing(run: &MachineRun, path: &str, appraisals: &[Appraisal]) -> Res<()> {
     let at = format!("{path}.appraisal");
     let names = |a: &Appraisal| run.appraisal.as_deref() == Some(a.uuid.as_str());
@@ -1976,6 +1987,23 @@ fn check_pairing(run: &MachineRun, path: &str, appraisals: &[Appraisal]) -> Res<
                 &format!("{path}.steps[{j}].outcome"),
                 "is not an index into outcomes",
             );
+        }
+    }
+    if a.paired_runs.first() != Some(&run.uuid) {
+        return Ok(());
+    }
+    for (j, s) in run.steps.iter().enumerate() {
+        let Some(StepResult::Outcomes(r)) = &s.result else {
+            continue;
+        };
+        let proposed = r.outcomes.len() as u64;
+        for (i, oc) in a.outcomes.iter().enumerate() {
+            if oc.from_proposed.is_some_and(|f| f >= proposed) {
+                return fail(
+                    &format!("appraisals[{k}].outcomes[{i}].from_proposed"),
+                    &format!("is not an index into {path}.steps[{j}].result.outcomes"),
+                );
+            }
         }
     }
     Ok(())

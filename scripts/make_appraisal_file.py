@@ -461,6 +461,10 @@ def held_across_records() -> dict[str, Any]:
     assessed (a failed second look), and its paper differs from A4's but for the
     text.  C5 names an appraisal not in the file, and C6 is unpaired with its
     outcomes step pending: neither has outcomes to index, so outcome 5 stands.
+
+    A5's first paired run C8 has its outcomes step pending, so A5's ``from_proposed``
+    3 is not held to the one outcome C7, its second, proposed (#838); and two
+    outcomes with no ``from_proposed`` are no repeat.
     """
     confirmed = copy.deepcopy(full_export()["appraisals"][0]["outcomes"][0])
     a = appraisal(
@@ -491,7 +495,33 @@ def held_across_records() -> dict[str, Any]:
         kind=None,
         steps=[step("outcomes", "pending"), copy.deepcopy(pending_d2)],
     )
-    return file("incremental", reviewer(None), [a], [c4, c5, c6])
+    a5 = appraisal(
+        0xA5,
+        confirmed_at=WHEN,
+        design="rct",
+        rct_layout="parallel",
+        outcomes=[
+            confirmed | {"from_proposed": 3},
+            confirmed | {"name": "Stroke", "from_proposed": None},
+            confirmed | {"name": "Bleeding", "from_proposed": None},
+        ],
+        paired_runs=[uid(0xC8), uid(0xC7)],
+    )
+    c7 = run(
+        0xC7,
+        status="incomplete",
+        kind=None,
+        appraisal=uid(0xA5),
+        steps=[step("outcomes", result=outcomes_result())],
+    )
+    c8 = run(
+        0xC8,
+        status="incomplete",
+        kind=None,
+        appraisal=uid(0xA5),
+        steps=[step("outcomes", "pending")],
+    )
+    return file("incremental", reviewer(None), [a, a5], [c4, c5, c6, c7, c8])
 
 
 def case_list() -> list[dict[str, Any]]:
@@ -611,6 +641,19 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
     unpaired_listed_twice = copy.deepcopy(base["appraisals"])
     for a in unpaired_listed_twice:
         a["paired_runs"].append(uid(0xC2))
+    # #838: A's one outcome came from C1's proposal 0, C1 being A's first paired run.
+    confirmed = base["appraisals"][0]["outcomes"][0]
+    from_twice = [confirmed, confirmed | {"name": "Stroke"}]
+    # Index 1 is within A's two outcomes, past C1's one proposal.
+    from_past_proposals = [confirmed, confirmed | {"name": "Stroke", "from_proposed": 1}]
+    from_twice_bad_paired = copy.deepcopy(base["appraisals"][0])
+    from_twice_bad_paired["outcomes"] = copy.deepcopy(from_twice)
+    from_twice_bad_paired["paired_runs"] = ["x"]
+    from_twice_past = [confirmed | {"from_proposed": 5}, confirmed | {"from_proposed": 5}]
+    step_and_from_past = copy.deepcopy(base)
+    step_and_from_past["appraisals"][0]["outcomes"][0]["from_proposed"] = 1
+    step_and_from_past["machine_runs"][0]["steps"][3]["outcome"] = 1
+    not_proposed = "is not an index into machine_runs[0].steps[1].result.outcomes"
     enum_a = "is not one of Y, PY, PN, N, NI"
     enum_j = "is not one of low, some_concerns, high"
     return [
@@ -1129,6 +1172,50 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             "names appraisals[0], whose paired_runs leaves this run out",
             at=[*R1, "appraisal"],
             value=unpaired_and_other_text,
+        ),
+        refusal(
+            "from_proposed past the first paired run's proposals",
+            [*A, "outcomes", 0, "from_proposed"],
+            not_proposed,
+            value=1,
+        ),
+        refusal(
+            "from_proposed within the appraisal's outcomes, past the proposals",
+            [*A, "outcomes"],
+            not_proposed,
+            at=[*A, "outcomes", 1, "from_proposed"],
+            value=from_past_proposals,
+        ),
+        refusal(
+            "from_proposed repeated",
+            [*A, "outcomes"],
+            "repeats appraisals[0].outcomes[0].from_proposed",
+            at=[*A, "outcomes", 1, "from_proposed"],
+            value=from_twice,
+        ),
+        refusal(
+            # Two faults: a repeat is found as the outcome is read, before paired_runs.
+            "from_proposed repeated, a paired run not a UUID too",
+            A,
+            "repeats appraisals[0].outcomes[0].from_proposed",
+            at=[*A, "outcomes", 1, "from_proposed"],
+            value=from_twice_bad_paired,
+        ),
+        refusal(
+            # Two faults: the repeat, within the appraisal, before the proposals.
+            "from_proposed repeated, past the proposals too",
+            [*A, "outcomes"],
+            "repeats appraisals[0].outcomes[0].from_proposed",
+            at=[*A, "outcomes", 1, "from_proposed"],
+            value=from_twice_past,
+        ),
+        refusal(
+            # Two faults: the run's step outcomes before the appraisal's from_proposed.
+            "step outcome past the outcomes, from_proposed past the proposals too",
+            [],
+            "is not an index into outcomes",
+            at=[*R1, "steps", 3, "outcome"],
+            value=step_and_from_past,
         ),
         refusal(
             "similarity 1.5",
