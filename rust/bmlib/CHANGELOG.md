@@ -22,7 +22,7 @@ The Python library is documented separately, in the repository's
   the last copy only, so the reader walks the text a second time, building
   no values). A mark's or quote's text must be its span's length in code
   points, and a run is held to the appraisal it names when both are in the
-  file (#829). The shared `tests/fixtures/appraisal_file.json` (3 cases, 117
+  file (#829). The shared `tests/fixtures/appraisal_file.json` (4 cases, 122
   refusals, 36 raw refusals) runs as
   `cargo test --test appraisal_file_contract`.
   `serde_json`'s `float_roundtrip` feature is now on for the library's main

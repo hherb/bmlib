@@ -296,7 +296,7 @@ wire_enum! {
 wire_enum! {
     /// Whether a machine run went all the way.
     RunStatus {
-        /// It stopped early.
+        /// It has not finished: a step is left to run, or a second look failed.
         Incomplete = "incomplete",
         /// It ran to the end.
         Complete = "complete",
@@ -304,7 +304,7 @@ wire_enum! {
 }
 
 wire_enum! {
-    /// How far a complete run got.
+    /// How far a run got, set as soon as it is known, whatever its `status`.
     RunKind {
         /// The paper's design is not covered.
         NotCovered = "not_covered",

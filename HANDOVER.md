@@ -11,14 +11,18 @@ to crates.io*: remake the token link first, remove it after)._
 
 ## This session: #829 (branch `fix/appraisal-cross-record-829`)
 
-- **Both languages, fixture 107 → 117 refusals.** A mark's or quote's `text`
-  must be `end - start` code points (two rows pin code points against a
-  UTF-8 byte and a UTF-16 unit count). Where a run and the appraisal it names
-  are both in the file: the appraisal lists the run, no other appraisal
-  lists it, the two share `paper.text.sha256`, and the run's step outcomes
-  index the appraisal's `outcomes` (manual *Check order* 8; two two-fault
-  rows pin the order). Every new check was mutated in both languages and
-  caught.
+- **Both languages, fixture 107 → 122 refusals, 3 → 4 cases.** A mark's or
+  quote's `text` must be `end - start` code points (two rows pin code points
+  against a UTF-8 byte and a UTF-16 unit count). Where a run and the
+  appraisal it names are both in the file: the appraisal lists the run, no
+  other appraisal lists it, the two share `paper.text.sha256`, and the run's
+  step outcomes index the appraisal's `outcomes` (manual *Check order* 8;
+  rows with two faults pin the order). Every new check was mutated in both
+  languages and caught. The finalcheck review's surviving mutants (an index
+  into the run's own proposals, a domain-only outcome check, the whole paper
+  compared, the two pairing directions swapped, the pairing deferred past
+  the next run) are caught by the fourth case, "held across records", and
+  five more rows.
 - **Left unchecked on purpose** (DECISIONS, *#829*): `kind` against `status`
   (StudyAnalyzer's own export writes an incomplete, assessed run, its
   `a_run_maps_whole`), and step outcomes of an unpaired run whose outcomes
@@ -27,6 +31,9 @@ to crates.io*: remake the token link first, remove it after)._
 - **Owed downstream**: StudyAnalyzer's plan 4a and DECISIONS list "a run's
   `appraisal` and an appraisal's `paired_runs` are not cross-checked" as a
   known limit; once it re-pins, they are.
+- **Filed, #838**: an outcome's `from_proposed` is not held to its run's
+  proposals, nor refused on repeat (StudyAnalyzer's `confirm` refuses both).
+  Unreleased, so still free to add.
 
 ## Left open by #792 (PR #834, merged)
 
@@ -64,9 +71,9 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   0.14.0 missed (owed by BMLibrarian's topic libraries once they re-pin).
 - **The appraisal file** (PR #827; #828 in PR #832):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
-  together by `tests/fixtures/appraisal_file.json` (3 cases, 117 refusals,
+  together by `tests/fixtures/appraisal_file.json` (4 cases, 122 refusals,
   36 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
-- **A source's days recorded per query** (#793, PR #826; #831): `europepmc`'s
+- **A source's days recorded per query** (#793, PR #826; #831, PR #836): `europepmc`'s
   days are recorded under `europepmc?query=sha256:<hex>`; Rust's
   `sync_source` takes the source's descriptor and names the ledger itself
   (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are no

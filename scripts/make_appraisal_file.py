@@ -25,7 +25,9 @@ over the size cap or not UTF-8 needs raw bytes, so each language tests those in
 its own unit tests.
 
 The cases are literal dicts: this script does not import the reader it tests.
-Every refusal changes exactly one thing, so its message is the only fault.
+A refusal holds one fault, so its message is that fault's, unless a comment
+says it holds two: then it pins which is reported first (the manual's *Check
+order*).
 
     python scripts/make_appraisal_file.py [tests/fixtures/appraisal_file.json]
 """
@@ -451,8 +453,49 @@ def earlier_rules() -> dict[str, Any]:
     return file("full", reviewer(None), [a], [r])
 
 
+def held_across_records() -> dict[str, Any]:
+    """Case 4: what the file's cross-record checks leave alone (#829).
+
+    Run C4 is paired with A4, which confirmed two outcomes where C4 proposed one: its
+    D2 step's outcome 1 indexes A4's outcomes, not its own.  C4 is incomplete yet
+    assessed (a failed second look), and its paper differs from A4's but for the
+    text.  C5 names an appraisal not in the file, and C6 is unpaired with its
+    outcomes step pending: neither has outcomes to index, so outcome 5 stands.
+    """
+    confirmed = copy.deepcopy(full_export()["appraisals"][0]["outcomes"][0])
+    a = appraisal(
+        0xA4,
+        confirmed_at=WHEN,
+        design="rct",
+        rct_layout="parallel",
+        outcomes=[confirmed, confirmed | {"name": "Stroke", "from_proposed": None}],
+        paired_runs=[uid(0xC4)],
+    )
+    text = {"converter_version": "2", "sha256": SHA}
+    d2 = domain_result("low", [machine_answer("2.1", "N")])
+    c4 = run(
+        0xC4,
+        paper=paper(pmid=None, title="Metformin: a trial", text=text),
+        status="incomplete",
+        appraisal=uid(0xA4),
+        steps=[
+            step("outcomes", result=outcomes_result()),
+            step("domain", domain="D2", outcome=1, result=d2),
+        ],
+    )
+    pending_d2 = step("domain", "pending", domain="D2", outcome=5)
+    c5 = run(0xC5, status="incomplete", kind=None, appraisal=uid(0xA9), steps=[pending_d2])
+    c6 = run(
+        0xC6,
+        status="incomplete",
+        kind=None,
+        steps=[step("outcomes", "pending"), copy.deepcopy(pending_d2)],
+    )
+    return file("incremental", reviewer(None), [a], [c4, c5, c6])
+
+
 def case_list() -> list[dict[str, Any]]:
-    """The three cases and the uuids each leaves unchecked."""
+    """The cases and the uuids each leaves unchecked."""
     return [
         {"name": "full export", "file": full_export(), "rules_not_checked": []},
         {"name": "incremental, nameless", "file": incremental_nameless(), "rules_not_checked": []},
@@ -461,6 +504,7 @@ def case_list() -> list[dict[str, Any]]:
             "file": earlier_rules(),
             "rules_not_checked": [uid(0xA3), uid(0xC3)],
         },
+        {"name": "held across records", "file": held_across_records(), "rules_not_checked": []},
     ]
 
 
@@ -550,6 +594,23 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
     unpaired_and_other_text = copy.deepcopy(base)
     unpaired_and_other_text["appraisals"][0]["paired_runs"] = [RUN_NOT_IN_FILE]
     unpaired_and_other_text["machine_runs"][0]["paper"]["text"]["sha256"] = "0" * 64
+    # C1 proposed two outcomes and A confirmed one: only A's outcomes refuse index 1.
+    run_two_outcomes = copy.deepcopy(base["machine_runs"][0])
+    own = run_two_outcomes["steps"][1]["result"]["outcomes"]
+    own.append(copy.deepcopy(own[0]))
+    run_two_outcomes["steps"][3]["outcome"] = 1
+    unlisted_and_listed_elsewhere = copy.deepcopy(base["appraisals"])
+    unlisted_and_listed_elsewhere[0]["paired_runs"] = [RUN_NOT_IN_FILE]
+    unlisted_and_listed_elsewhere[1]["paired_runs"] = [uid(0xC1)]
+    listed_elsewhere_other_text = copy.deepcopy(base)
+    listed_elsewhere_other_text["appraisals"][1]["paired_runs"] = [uid(0xC1)]
+    listed_elsewhere_other_text["machine_runs"][0]["paper"]["text"]["sha256"] = "0" * 64
+    other_text_then_bad_run = copy.deepcopy(base["machine_runs"])
+    other_text_then_bad_run[0]["paper"]["text"]["sha256"] = "0" * 64
+    other_text_then_bad_run[1]["created_at"] = "x"
+    unpaired_listed_twice = copy.deepcopy(base["appraisals"])
+    for a in unpaired_listed_twice:
+        a["paired_runs"].append(uid(0xC2))
     enum_a = "is not one of Y, PY, PN, N, NI"
     enum_j = "is not one of low, some_concerns, high"
     return [
@@ -1009,10 +1070,49 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             value="0" * 64,
         ),
         refusal(
-            "paired run, domain outcome past the appraisal's outcomes",
-            [*R1, "steps", 3, "outcome"],
+            "paired run, domain outcome within its own outcomes, past the appraisal's",
+            R1,
+            "is not an index into outcomes",
+            at=[*R1, "steps", 3, "outcome"],
+            value=run_two_outcomes,
+        ),
+        refusal(
+            "paired run, escalation outcome past the appraisal's outcomes",
+            [*R1, "steps", 7, "outcome"],
             "is not an index into outcomes",
             value=1,
+        ),
+        refusal(
+            # Two faults: the run's own appraisal is checked before any other.
+            "paired run left out of paired_runs, listed by another appraisal",
+            ["appraisals"],
+            "names appraisals[0], whose paired_runs leaves this run out",
+            at=[*R1, "appraisal"],
+            value=unlisted_and_listed_elsewhere,
+        ),
+        refusal(
+            # Two faults: the pairing is checked before the text.
+            "appraisal names a run paired with another, on another text too",
+            [],
+            "is not appraisals[1].uuid, whose paired_runs names this run",
+            at=[*R1, "appraisal"],
+            value=listed_elsewhere_other_text,
+        ),
+        refusal(
+            # Two faults: a run is held to the appraisals before the next run is read.
+            "paired run on another text, the next run's created_at bad",
+            ["machine_runs"],
+            "differs from appraisals[0].paper.text.sha256",
+            at=[*R1, "paper", "text", "sha256"],
+            value=other_text_then_bad_run,
+        ),
+        refusal(
+            # Two appraisals list it: the first in file order is named.
+            "unpaired run named by two appraisals",
+            ["appraisals"],
+            "is not appraisals[0].uuid, whose paired_runs names this run",
+            at=[*R2, "appraisal"],
+            value=unpaired_listed_twice,
         ),
         refusal(
             # Two faults: the text is checked before the step outcomes.

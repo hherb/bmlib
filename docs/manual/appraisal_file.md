@@ -77,7 +77,8 @@ into `outcomes` for D2–D5; no two entries share `domain` and `outcome`);
 
 **ReaderAnswer**: `question` (`^[1-9]\.[1-9][0-9]*$`); `answer` `Y` \| `PY`
 \| `PN` \| `N` \| `NI`?; `mark` {`start` int, `end` int (> `start`),
-`text` text+ (the paper's text at the span: `end − start` code points)}?; `used` {`protocol`, `registry`, `supplement` bool}.
+`text` text+ (the paper's text at the span: `end − start` code points)}?;
+`used` {`protocol`, `registry`, `supplement` bool}.
 
 **ReaderOverall**: `outcome` int (an index into `outcomes`, no repeats);
 `escalate` bool?; `derived`, `override` judgement?; `ladder` Ladder?.
@@ -91,11 +92,11 @@ into `outcomes` for D2–D5; no two entries share `domain` and `outcome`);
 time; `status` `incomplete` \| `complete`; `kind` `not_covered` \|
 `no_primary_outcome` \| `assessed`? (how far the run got, set as soon as it
 is known whatever the `status`: a run with every step done stays
-`incomplete` after a failed second look, and is `assessed`); `too_long` bool; `versions`
-{`design_prompt`, `outcome_prompt`, `rob2_prompt` int; `algorithm`,
-`ladder` text+; `ladder_settings` an object, carried as data, its members
-unchecked}; `appraisal` uuid? (the appraisal it is paired with); `steps`
-list of Step (no two share `kind`, `domain` and `outcome`).
+`incomplete` after a failed second look, and is `assessed`); `too_long`
+bool; `versions` {`design_prompt`, `outcome_prompt`, `rob2_prompt` int;
+`algorithm`, `ladder` text+; `ladder_settings` an object, carried as data,
+its members unchecked}; `appraisal` uuid? (the appraisal it is paired
+with); `steps` list of Step (no two share `kind`, `domain` and `outcome`).
 
 **Step**: `kind` `design` \| `outcomes` \| `domain` \| `escalation`;
 `domain` domain?; `outcome` int?; `status` `pending` \| `done` \|
@@ -145,9 +146,8 @@ record not in the file (an incremental export sends each once). Where both
 records are in the file, the pairing holds both ways: the appraisal a run
 names lists the run in `paired_runs`, an appraisal that lists a run is the
 one the run names, and the two are on one text (`paper.text.sha256`; issue
-#829). A later
-file's copy of a record (same uuid, later `export.exported_at`) replaces
-an earlier one's.
+#829). A later file's copy of a record (same uuid, later
+`export.exported_at`) replaces an earlier one's.
 
 **Rules** (only for a version or run whose algorithm version is
 `ROB2_ALGORITHM_VERSION`): each answer's `question` is one of
@@ -251,8 +251,9 @@ the field's path (`machine_runs[1].steps[2].failure`).
 
 ## Check order
 
-The fixture pins one fault at a time, so these calls, which decide which of
-two faults is reported, are fixed here for both readers:
+Most of the fixture's refusals hold one fault, so these calls, which decide
+which of two faults is reported, are fixed here for both readers (a few
+refusals with two faults pin some of them):
 
 1. File: size cap, UTF-8, JSON (with the rules above), a repeated member
    name anywhere in the file, object, `format`, `format_version`, unknown
@@ -263,8 +264,8 @@ two faults is reported, are fixed here for both readers:
    a ReaderDomain's `outcome` rules (after `answers`, `derived`, `override`
    and `note`); an overall's `outcome` range (after its other members);
    an appraisal's `compared_run` (after `versions`); a mark's or quote's
-   `end` (after its other members), then its `text` length. `similarity`'s range is checked at the
-   field itself.
+   `end` (after its other members), then its `text` length. `similarity`'s
+   range is checked at the field itself.
 3. An answer's rules (question, then answer) come after its own members, and
    before its repeat check (a reader's answer and a machine's alike); a
    repeat is found once the later item has been read whole.
