@@ -28,10 +28,10 @@ How the reader walks a file (the order decides which fault is reported):
 * Text that is not JSON is said first, wherever it is.  Then a member name an
   object gives twice: the one whose second copy comes first in the text, at the
   object's path.
-* At the top level ``format``, then ``format_version``, are read before anything
-  else.  Elsewhere an object's unknown fields come first (the one that sorts first
-  by code point is named), then its fields in the format's table order, then
-  its cross-field rules.  List items go in order.
+* After those two, at the top level ``format``, then ``format_version``, are read
+  before any other member.  Elsewhere an object's unknown fields come first (the
+  one that sorts first by code point is named), then its fields in the format's
+  table order, then its cross-field rules.  List items go in order.
 * A Step's (kind, domain, outcome) combination is checked as soon as the three
   are read, because its ``result`` is read by kind.
 * A repeat (uuid, paired run, domain and outcome, question, overall outcome,
@@ -1496,22 +1496,31 @@ def _check_json(root: Any) -> bool:
     return repeated
 
 
-def _refuse_repeated(v: Any, path: str) -> None:
+def _refuse_repeated(root: Any) -> None:
     """Refuse the repeated member name whose second copy comes first in the text (#828).
 
-    The path is the object's.  Recurses, so call it only on what
-    :func:`_check_json` passed (nesting below ``NESTING_LIMIT``).
+    The path is the object's.  Walks without recursing, as :func:`_check_json`
+    does, so the reader needs no more of the caller's stack for a deep file.
     """
-    if isinstance(v, list):
-        for i, item in enumerate(v):
-            _refuse_repeated(item, f"{path}[{i}]")
-    elif isinstance(v, dict):
-        seen: set[str] = set()
-        for key, item in v.pairs if isinstance(v, _Repeated) else v.items():
-            if key in seen:
-                _fail(path, f"has a repeated field {json.dumps(key, ensure_ascii=False)}")
-            seen.add(key)
-            _refuse_repeated(item, f"{path}.{key}" if path else key)
+    # (value, its path), or (a repeated name, its object's path, True): a refusal
+    # that waits until the members written before the second copy have been walked.
+    stack: list[tuple[Any, str, bool]] = [(root, "", False)]
+    while stack:
+        v, path, refuse = stack.pop()
+        if refuse:
+            _fail(path, f"has a repeated field {json.dumps(v, ensure_ascii=False)}")
+        found: list[tuple[Any, str, bool]] = []
+        if isinstance(v, list):
+            found = [(item, f"{path}[{i}]", False) for i, item in enumerate(v)]
+        elif isinstance(v, dict):
+            seen: set[str] = set()
+            for key, item in v.pairs if isinstance(v, _Repeated) else v.items():
+                if key in seen:
+                    found.append((key, path, True))
+                    break
+                seen.add(key)
+                found.append((item, f"{path}.{key}" if path else key, False))
+        stack.extend(reversed(found))
 
 
 def read_appraisal_file(data: bytes) -> AppraisalFileRead:
@@ -1538,7 +1547,7 @@ def read_appraisal_file(data: bytes) -> AppraisalFileRead:
     except (ValueError, RecursionError):
         _fail("", "is not JSON")
     if repeated:
-        _refuse_repeated(wire, "")
+        _refuse_repeated(wire)
     file = AppraisalFile.from_dict(wire)
     unchecked = [a.uuid for a in file.appraisals if not all(v.rules_known for v in a.versions)]
     unchecked += [

@@ -19,8 +19,10 @@
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import pickle
+import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -29,8 +31,11 @@ import pytest
 
 from bmlib.quality.appraisal_file import (
     MAX_APPRAISAL_FILE_BYTES,
+    NESTING_LIMIT,
     AppraisalFileError,
     Consent,
+    _object_pairs,
+    _refuse_repeated,
     read_appraisal_file,
     write_appraisal_file,
 )
@@ -104,6 +109,25 @@ def test_nesting_at_the_limit_is_refused_as_json() -> None:
     with pytest.raises(AppraisalFileError) as e:
         read_appraisal_file(_nested(128))
     assert str(e.value) == "file: is not JSON"
+
+
+def test_a_repeat_at_the_deepest_nesting_needs_none_of_the_callers_stack() -> None:
+    """The walk for a repeated name does not recurse, so a deep caller gets the refusal.
+
+    Called directly: on Python 3.11 ``json.loads`` itself spends the caller's
+    stack on nesting, so the whole reader cannot be held to this.
+    """
+    deepest = NESTING_LIMIT - 2  # lists around the object, itself the deepest container allowed
+    text = "[" * deepest + '{"a": 1, "a": 2}' + "]" * deepest
+    wire = json.loads(text, object_pairs_hook=_object_pairs)
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(len(inspect.stack(0)) + 40)
+    try:
+        with pytest.raises(AppraisalFileError) as e:
+            _refuse_repeated(wire)
+    finally:
+        sys.setrecursionlimit(limit)
+    assert str(e.value) == "[0]" * deepest + ': has a repeated field "a"'
 
 
 def test_writer_refuses_nan_and_lone_surrogates_as_the_reader_would() -> None:

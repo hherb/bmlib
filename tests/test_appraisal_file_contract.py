@@ -59,7 +59,9 @@ apply_change = _generator().apply_change
 
 
 def test_the_fixture_is_what_the_script_builds() -> None:
-    assert _generator().build_contract() == CONTRACT
+    """Byte for byte, as the script's ``main`` writes it: Rust reads the committed bytes."""
+    built = json.dumps(_generator().build_contract(), ensure_ascii=False, indent=1) + "\n"
+    assert built == FIXTURE.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("case", CONTRACT["cases"], ids=lambda c: c["name"])

@@ -159,11 +159,14 @@ an earlier one's.
   refused with `has a repeated field "<name>"` at the object's path, even
   when both copies hold the same value (issue #828; a reader that kept the
   first copy and one that kept the last would show two different files).
-  Names are compared after their escapes are read, so `"a"` and `"\u0061"`
-  are one name. Every copy is still held to the rules above, so a file that
-  is not JSON in any copy is `is not JSON`, and that is said first. Of
-  several repeated names the one reported is the one whose second copy
-  comes first in the text.
+  This is the one rule here that serde_json does not apply by itself: its
+  `Value` keeps the last copy, so the Rust reader walks the text a second
+  time. Names are compared after their escapes are read, so `"a"` and
+  `"\u0061"` are one name; nothing else is folded, so `"a"` and `"A"` are
+  two. Every copy is still held to the rules above, so a file that is not
+  JSON in any copy is `is not JSON`, and that is said first. Of several
+  repeated names the one reported is the one whose second copy comes first
+  in the text, in one object or across objects.
 - DOI suffix: one or more characters, none of them whitespace or a control
   character (Python: `not c.isspace() and unicodedata.category(c) != "Cc"`;
   Rust: `!c.is_whitespace() && !c.is_control()`), after the prefix
@@ -176,14 +179,19 @@ an earlier one's.
 
 `<path>: <reason>`. A path is the field's place from the top, members by
 name and list items by index: `appraisals[0].versions[1].domains[2].answers[0].answer`.
-Faults of the file as a whole, and an unknown field at the top level, use
-the path `file`. Once the file is JSON and repeats no member name, the
-reader checks `format`, then `format_version`, at the top level before
-anything else (so a newer file always says to update bmlib, even when it
-adds fields). Elsewhere the reader checks an
-object's unknown fields first (reporting the one that sorts first by code
-point), then its fields in the table's order, then its cross-field rules;
-list items in order; the first fault ends the read. Reasons, exactly:
+Faults of the file as a whole, and an unknown field or a repeated name at
+the top level, use the path `file`. A repeated name is looked for in every
+object, the format's own or not, so its path can hold any member name. Each
+is written as it is, not as a JSON string, and the dot before a member is
+left out where the path so far is empty: `{"": {"a": 1, "a": 2}}` is
+`file`, and a list at the top starts its path with `[0]`. Once the file is
+JSON and repeats no member name, the reader checks `format`, then
+`format_version`, at the top level before anything else (so a newer file
+that repeats no name always says to update bmlib, even when it adds
+fields). Elsewhere the reader checks an object's unknown fields first
+(reporting the one that sorts first by code point), then its fields in the
+table's order, then its cross-field rules; list items in order; the first
+fault ends the read. Reasons, exactly:
 
 | fault | reason |
 |---|---|

@@ -28,10 +28,11 @@
 //! * Text that is not JSON is said first, wherever it is. Then a member name
 //!   an object gives twice: the one whose second copy comes first in the text,
 //!   at the object's path.
-//! * At the top level `format`, then `format_version`, are read before anything
-//!   else. Elsewhere an object's unknown fields come first (the one that sorts
-//!   first by code point is named), then its fields in the format's table
-//!   order, then its cross-field rules. List items go in order.
+//! * After those two, at the top level `format`, then `format_version`, are
+//!   read before any other member. Elsewhere an object's unknown fields come
+//!   first (the one that sorts first by code point is named), then its fields
+//!   in the format's table order, then its cross-field rules. List items go in
+//!   order.
 //! * A step's (kind, domain, outcome) combination is checked as soon as the
 //!   three are read, because its `result` is read by kind.
 //! * A repeat (uuid, paired run, domain and outcome, question, overall outcome,

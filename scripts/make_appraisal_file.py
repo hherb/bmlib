@@ -1142,6 +1142,54 @@ RAW_REFUSALS: list[tuple[str, str, str]] = [
         '{"a": ' + "[" * NESTING_LIMIT + "]" * NESTING_LIMIT + ', "a": 1}',
         "file: is not JSON",
     ),
+    # What the walk must not get wrong (PR 832's review): which of two names is
+    # named, what is no repeat, and that the repeat is said before the format.
+    (
+        "two repeated fields in one object",
+        '{"a": 1, "b": 1, "b": 2, "a": 2}',
+        'file: has a repeated field "b"',
+    ),
+    (
+        "repeated field in a newer file",
+        '{"format": "bmlib.rob_appraisals", "format_version": 2, "a": 1, "a": 2}',
+        'file: has a repeated field "a"',
+    ),
+    (
+        "repeated field in another format's file",
+        '{"format": "other", "a": 1, "a": 2}',
+        'file: has a repeated field "a"',
+    ),
+    ("names that differ in case are not a repeat", '{"a": 1, "A": 2}', "format: is missing"),
+    (
+        "a name an outer object gave is not a repeat",
+        '{"a": 1, "b": {"a": 1}, "c": {"d": 1, "d": 2}}',
+        'c: has a repeated field "d"',
+    ),
+    (
+        "repeated field in a list at the top",
+        '[{"a": 1, "a": 2}]',
+        '[0]: has a repeated field "a"',
+    ),
+    (
+        "repeated field with a control character",
+        '{"a\\u0001": 1, "a\\u0001": 2}',
+        'file: has a repeated field "a\\u0001"',
+    ),
+    (
+        "repeated field below an empty name",
+        '{"": {"a": {"b": 1, "b": 2}}}',
+        'a: has a repeated field "b"',
+    ),
+    (
+        "repeated field in a list in a list",
+        '{"a": [[1, {"b": 1, "b": 2}]]}',
+        'a[0][1]: has a repeated field "b"',
+    ),
+    (
+        "repeated field at the deepest nesting",
+        "[" * (NESTING_LIMIT - 2) + '{"a": 1, "a": 2}' + "]" * (NESTING_LIMIT - 2),
+        "[0]" * (NESTING_LIMIT - 2) + ': has a repeated field "a"',
+    ),
 ]
 
 

@@ -1,9 +1,10 @@
 # HANDOVER — bmlib development
 
 _Last updated: 2026-12-06 (**#828, a repeated member name in an appraisal
-file is refused; branch `fix/appraisal-file-repeated-keys-828`**). **0.14.0 is tagged and released on GitHub** (`v0.14.0`
-on `e7b7c98a`, PR #801); `release.yml` run 44306259452 **still waits at the
-`pypi` gate for the maintainer** (checked 2026-12-06), so PyPI still serves
+file is refused; branch `fix/appraisal-file-repeated-keys-828`**). **0.14.0
+is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
+`release.yml` run 44306259452 **still waits at the `pypi` gate for the
+maintainer** (checked 2026-12-06), so PyPI still serves
 0.13.0. **Crate 0.5.0 is not yet on crates.io** (it serves 0.4.0, checked
 2026-12-06): publish it once PyPI has 0.14.0, from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
@@ -12,29 +13,28 @@ first, remove it after)._
 ## This session: #828 (branch `fix/appraisal-file-repeated-keys-828`)
 
 The maintainer picked #828 and its option (a). Both readers now refuse an
-object that gives a member name twice: `<the object's path>: has a repeated
-field "<name>"`, the name as a JSON string. The rule has two steps so the
-languages cannot split: every copy is held to the JSON rules and `file: is
-not JSON` is said first; then the repeated name whose second copy comes
-first in the text is named. Python keeps each repeating object's pairs
-(`object_pairs_hook`, `_Repeated`) so `_check_json` walks every copy; Rust
-walks the text a second time with a `Visitor` that builds no values
-(`refuse_repeated`; `Value` keeps the last copy only). The fixture's raw
-refusals went from 12 to 26, and each language's mutations (7 Python, 6
-Rust: copies skipped, order, path, never refusing) are caught by them. The
-manual's *Reading JSON*, *Messages* and *Check order* say the rule.
+object that gives a member name twice, the name as a JSON string:
+`<the object's path>: has a repeated field "<name>"`.
+Every copy is held to the JSON rules and `file: is not JSON` is said first;
+then the repeated name whose second copy comes first in the text is named.
+Python keeps each repeating object's pairs (`_Repeated`) so `_check_json`
+walks every copy; Rust walks the text a second time with a `Visitor` that
+builds no values. The fixture's raw refusals went from 12 to 36: 26 with the
+fix and 10 from the PR's review, for mutants the 26 let live. The review
+also made `_refuse_repeated` walk without recursing and the Python fixture
+check byte for byte. What a later session might undo: `docs/DECISIONS.md`.
 
 - **Owed downstream**: StudyAnalyzer's design
   (`2026-12-04-evidence-reviewers-export-design.md`, the plan's R7) still
   says the last copy wins; its plans 4b and 4c should expect the refusal.
 - **Not done**: Rust parses the text twice on every read (the second walk
-  allocates member names only); build the `Value` in that visitor if a
-  128 MB file's read time ever shows.
+  allocates member names and one set per object, no values); build the
+  `Value` in that visitor if a 128 MB file's read time ever shows.
 
 ## Left open by the three sessions before (PRs #825, #826, #827, all merged)
 
-What each shipped is under *Merged since the 0.14.0 release*; the argument is
-in each PR body and `docs/DECISIONS.md`.
+What each shipped is under *Merged since the 0.14.0 release*; the argument
+is in each PR body and `docs/DECISIONS.md` (which has nothing on PR #827).
 
 - **The appraisal file** (PR #827, format `bmlib.rob_appraisals` version 1,
   unreleased; StudyAnalyzer's plans 4b reviewers and 4c export consume it):
@@ -60,7 +60,7 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
 - **The appraisal file** (PR #827; #828 in this session's PR):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
   together by `tests/fixtures/appraisal_file.json` (3 cases, 107 refusals,
-  26 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
+  36 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
 - **A source's days recorded per query** (#793, PR #826): `europepmc`'s days
   are recorded under `europepmc?query=sha256:<hex>`; Rust's `sync_source`
   takes the ledger name as its third argument (breaking). Days a 0.14.0 sync
@@ -263,7 +263,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/appraisal-file-repeated-keys-828`** (2026-12-06, PostgreSQL
-  18 required): Python 11,604 passed + 23 skipped; ruff 0.15.20, ruff format
+  18 required): Python 11,615 passed + 23 skipped; ruff 0.15.20, ruff format
   and mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
   1,998 passed, clippy (default, `postgres` and `--no-default-features`),
   `cargo doc` and `cargo fmt --check` clean. `postgres_live` was not run

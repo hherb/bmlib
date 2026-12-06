@@ -21,7 +21,7 @@ The Python library is documented separately, in the repository's
   `has a repeated field "<name>"` at the object's path (#828; `Value` keeps
   the last copy only, so the reader walks the text a second time, building
   no values). The shared `tests/fixtures/appraisal_file.json` (3 cases, 107
-  refusals, 26 raw refusals) runs as
+  refusals, 36 raw refusals) runs as
   `cargo test --test appraisal_file_contract`.
   `serde_json`'s `float_roundtrip` feature is now on for the library's main
   dependency, so a float reads back exactly as Python reads it. Manual:

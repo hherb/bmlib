@@ -114,7 +114,7 @@ fn every_refusal_names_what_does_not_add_up() {
 fn every_raw_text_is_refused_as_it_is() {
     let fixture = fixture();
     let raws = fixture["raw_refusals"].as_array().expect("raw_refusals");
-    assert_eq!(raws.len(), 26);
+    assert_eq!(raws.len(), 36);
     for raw in raws {
         let error = read_appraisal_file(raw["text"].as_str().expect("text").as_bytes())
             .expect_err("refused");
