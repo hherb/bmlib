@@ -1083,7 +1083,127 @@ RAW_REFUSALS: list[tuple[str, str, str]] = [
         "[" * (NESTING_LIMIT - 1) + '{"a": 1}' + "]" * (NESTING_LIMIT - 1),
         "file: is not JSON",
     ),
+    # A member name given twice (#828).  Whatever is not JSON, in any copy, is
+    # said first; then the name whose second copy comes first in the text.
+    ("repeated field", '{"a": 1, "a": 1}', 'file: has a repeated field "a"'),
+    (
+        "repeated field, spelled with an escape",
+        '{"a": 1, "\\u0061": 2}',
+        'file: has a repeated field "a"',
+    ),
+    ("repeated field outside ASCII", '{"é": 1, "é": 2}', 'file: has a repeated field "é"'),
+    (
+        "repeated field named as a JSON string",
+        '{"a\\"b": 1, "a\\"b": 2}',
+        'file: has a repeated field "a\\"b"',
+    ),
+    (
+        "repeated field in a list item",
+        '{"a": [{"b": 1}, {"b": 1, "c": {"d": 1, "d": 2}}]}',
+        'a[1].c: has a repeated field "d"',
+    ),
+    (
+        "repeated field, the inner second copy comes first",
+        '{"a": 1, "b": {"c": 1, "c": 2}, "a": 2}',
+        'b: has a repeated field "c"',
+    ),
+    (
+        "repeated field, the outer second copy comes first",
+        '{"a": 1, "a": {"c": 1, "c": 2}}',
+        'file: has a repeated field "a"',
+    ),
+    (
+        "repeated field inside the copy that is not the last",
+        '{"a": {"c": 1, "c": 2}, "a": 2}',
+        'a: has a repeated field "c"',
+    ),
+    (
+        "repeated field under an empty name",
+        '{"": {"a": 1, "a": 2}}',
+        'file: has a repeated field "a"',
+    ),
+    (
+        "repeated field before text that is not JSON",
+        '{"a": 1, "a": 2, "b": "\\ud800"}',
+        "file: is not JSON",
+    ),
+    (
+        "repeated field, lone surrogate in the first copy",
+        '{"a": "\\ud800", "a": 1}',
+        "file: is not JSON",
+    ),
+    (
+        "repeated field, lone surrogate in a first copy's key",
+        '{"a": {"\\ud800": 1}, "a": 1}',
+        "file: is not JSON",
+    ),
+    (
+        "repeated field, the first copy nested too deep",
+        '{"a": ' + "[" * NESTING_LIMIT + "]" * NESTING_LIMIT + ', "a": 1}',
+        "file: is not JSON",
+    ),
+    # What the walk must not get wrong (PR 832's review): which of two names is
+    # named, what is no repeat, and that the repeat is said before the format.
+    (
+        "two repeated fields in one object",
+        '{"a": 1, "b": 1, "b": 2, "a": 2}',
+        'file: has a repeated field "b"',
+    ),
+    (
+        "repeated field in a newer file",
+        '{"format": "bmlib.rob_appraisals", "format_version": 2, "a": 1, "a": 2}',
+        'file: has a repeated field "a"',
+    ),
+    (
+        "repeated field in another format's file",
+        '{"format": "other", "a": 1, "a": 2}',
+        'file: has a repeated field "a"',
+    ),
+    ("names that differ in case are not a repeat", '{"a": 1, "A": 2}', "format: is missing"),
+    (
+        "a name an outer object gave is not a repeat",
+        '{"a": 1, "b": {"a": 1}, "c": {"d": 1, "d": 2}}',
+        'c: has a repeated field "d"',
+    ),
+    (
+        "repeated field in a list at the top",
+        '[{"a": 1, "a": 2}]',
+        '[0]: has a repeated field "a"',
+    ),
+    (
+        "repeated field with a control character",
+        '{"a\\u0001": 1, "a\\u0001": 2}',
+        'file: has a repeated field "a\\u0001"',
+    ),
+    (
+        "repeated field below an empty name",
+        '{"": {"a": {"b": 1, "b": 2}}}',
+        'a: has a repeated field "b"',
+    ),
+    (
+        "repeated field in a list in a list",
+        '{"a": [[1, {"b": 1, "b": 2}]]}',
+        'a[0][1]: has a repeated field "b"',
+    ),
+    (
+        "repeated field at the deepest nesting",
+        "[" * (NESTING_LIMIT - 2) + '{"a": 1, "a": 2}' + "]" * (NESTING_LIMIT - 2),
+        "[0]" * (NESTING_LIMIT - 2) + ': has a repeated field "a"',
+    ),
 ]
+
+
+def repeated_consent(base: dict[str, Any]) -> tuple[str, str, str]:
+    """Case 0 as text, its reviewer's consent giving ``name_included`` twice (#828)."""
+    text = json.dumps(base, ensure_ascii=False)
+    once = '"name_included": true'
+    if text.count(once) != 1:
+        raise AssertionError("case 0 no longer holds name_included once")
+    return (
+        "repeated field in a real file",
+        text.replace(once, once + ', "name_included": false'),
+        'reviewer.consent: has a repeated field "name_included"',
+    )
 
 
 def build_contract() -> dict[str, Any]:
@@ -1100,7 +1220,9 @@ def build_contract() -> dict[str, Any]:
     names = [r["name"] for r in refusals]
     if len(set(names)) != len(names):
         raise AssertionError("two refusals share a name")
-    raw = [{"name": n, "text": t, "error": e} for n, t, e in RAW_REFUSALS]
+    raw = [
+        {"name": n, "text": t, "error": e} for n, t, e in [*RAW_REFUSALS, repeated_consent(base)]
+    ]
     return {"cases": cases, "refusals": refusals, "raw_refusals": raw}
 
 

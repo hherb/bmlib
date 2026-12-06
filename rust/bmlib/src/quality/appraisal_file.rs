@@ -25,10 +25,14 @@
 //!
 //! How the reader walks a file (the order decides which fault is reported):
 //!
-//! * At the top level `format`, then `format_version`, are read before anything
-//!   else. Elsewhere an object's unknown fields come first (the one that sorts
-//!   first by code point is named), then its fields in the format's table
-//!   order, then its cross-field rules. List items go in order.
+//! * Text that is not JSON is said first, wherever it is. Then a member name
+//!   an object gives twice: the one whose second copy comes first in the text,
+//!   at the object's path.
+//! * After those two, at the top level `format`, then `format_version`, are
+//!   read before any other member. Elsewhere an object's unknown fields come
+//!   first (the one that sorts first by code point is named), then its fields
+//!   in the format's table order, then its cross-field rules. List items go in
+//!   order.
 //! * A step's (kind, domain, outcome) combination is checked as soon as the
 //!   three are read, because its `result` is read by kind.
 //! * A repeat (uuid, paired run, domain and outcome, question, overall outcome,
@@ -38,12 +42,14 @@
 //!
 //! The manual's *Check order* (`docs/manual/appraisal_file.md`) lists the rest.
 
-use std::collections::HashMap;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::LazyLock;
 
 use chrono::NaiveDateTime;
 use regex::Regex;
+use serde::de::{DeserializeSeed, Deserializer, Error as _, MapAccess, SeqAccess, Visitor};
 use serde::ser::Error as _;
 use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
@@ -2091,6 +2097,129 @@ pub struct AppraisalFileRead {
     pub rules_not_checked: Vec<String>,
 }
 
+/// One step of a path, from an object to a member or from a list to an item.
+enum Step {
+    Member(String),
+    Item(usize),
+}
+
+/// A repeated member name, and the steps from its object up to the top.
+type Repeat = (String, Vec<Step>);
+
+/// Walks a JSON text for a member name an object gives twice (#828).
+///
+/// The walk ends with an error at the first second copy in the text, leaving
+/// the name here; each object and list it unwinds through adds its own step,
+/// so a path costs nothing in a file that repeats no name.
+#[derive(Clone, Copy)]
+struct RepeatedField<'a>(&'a RefCell<Option<Repeat>>);
+
+impl RepeatedField<'_> {
+    /// Note the step taken into the value that failed, if a repeat was found in it.
+    fn unwound_through(self, step: Step) {
+        if let Some((_, steps)) = self.0.borrow_mut().as_mut() {
+            steps.push(step);
+        }
+    }
+}
+
+impl<'de> DeserializeSeed<'de> for RepeatedField<'_> {
+    type Value = ();
+
+    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<(), D::Error> {
+        deserializer.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for RepeatedField<'_> {
+    type Value = ();
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a JSON value")
+    }
+
+    fn visit_bool<E>(self, _: bool) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_i64<E>(self, _: i64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_u64<E>(self, _: u64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_f64<E>(self, _: f64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_str<E>(self, _: &str) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_unit<E>(self) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<(), A::Error> {
+        let mut index = 0;
+        loop {
+            match seq.next_element_seed(self) {
+                Ok(Some(())) => index += 1,
+                Ok(None) => return Ok(()),
+                Err(e) => {
+                    self.unwound_through(Step::Item(index));
+                    return Err(e);
+                }
+            }
+        }
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+        let mut seen = HashSet::new();
+        while let Some(name) = map.next_key::<String>()? {
+            if seen.contains(&name) {
+                *self.0.borrow_mut() = Some((name, Vec::new()));
+                return Err(A::Error::custom("a repeated field"));
+            }
+            if let Err(e) = map.next_value_seed(self) {
+                self.unwound_through(Step::Member(name));
+                return Err(e);
+            }
+            seen.insert(name);
+        }
+        Ok(())
+    }
+}
+
+/// Refuse the repeated member name whose second copy comes first in *text*,
+/// at its object's path. *text* is JSON already (serde_json has read it).
+fn refuse_repeated(text: &str) -> Res<()> {
+    let found = RefCell::new(None);
+    let walked = RepeatedField(&found).deserialize(&mut serde_json::Deserializer::from_str(text));
+    let Some((name, steps)) = found.into_inner() else {
+        // No repeat: the walk ended well, or serde_json refused what it read a moment ago.
+        return walked.or_else(|_| fail("", "is not JSON"));
+    };
+    let mut path = String::new();
+    for step in steps.iter().rev() {
+        match step {
+            Step::Member(name) if path.is_empty() => path.push_str(name),
+            Step::Member(name) => {
+                path.push('.');
+                path.push_str(name);
+            }
+            Step::Item(index) => path.push_str(&format!("[{index}]")),
+        }
+    }
+    // A `Value`'s `Display` is `serde_json::to_string`, which cannot fail on text.
+    fail(
+        &path,
+        &format!("has a repeated field {}", Value::from(name)),
+    )
+}
+
 /// Read an appraisal file.
 ///
 /// Returns the first fault as `<path>: <reason>` (see the module docs for the
@@ -2110,6 +2239,9 @@ pub fn read_appraisal_file(data: &[u8]) -> Result<AppraisalFileRead, AppraisalFi
     let Ok(wire) = serde_json::from_str::<Value>(text) else {
         return fail("", "is not JSON");
     };
+    // `wire` holds the last copy of a repeated member only, so the text is
+    // walked a second time (no values built) for a name given twice.
+    refuse_repeated(text)?;
     let file = AppraisalFile::from_json(&wire)?;
     let mut rules_not_checked: Vec<String> = file
         .appraisals

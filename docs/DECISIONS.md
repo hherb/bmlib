@@ -6575,6 +6575,38 @@ version are this PR's, each against its alternative:
   (all 153 saved pages' text and element counts are unchanged); a page refused
   before has no stored text to make stale.
 
+## quality — the appraisal file refuses a repeated member name (#828)
+
+The rule is in `docs/manual/appraisal_file.md` (*Reading JSON*, *Messages*,
+*Check order*); the rows named are `raw_refusals` of
+`tests/fixtures/appraisal_file.json`, which both languages assert.
+
+- **The repeat is said before `format` and `format_version`.** A version-2
+  file that repeats a name is told about the repeat, not to update bmlib: a
+  text that repeats a name has no one reading, whatever version it claims.
+  Rows "repeated field in a newer file" and "repeated field in another
+  format's file".
+- **Two copies with the same value are refused too**, and names are compared
+  as serde_json reads them: escapes read, no case folding, no Unicode
+  normalisation. Rows "repeated field", "repeated field, spelled with an
+  escape" and "names that differ in case are not a repeat".
+- **Rust parses the text twice.** `Value` keeps the last copy only, and
+  building the `Value` in the second walk's visitor would re-do serde_json's
+  own reading. Argued inline at `refuse_repeated`; `HANDOVER.md` says when to
+  come back to it. Its `is not JSON` fallback is unreachable after the first
+  parse and stays as the fail-closed answer; a visitor that refused a valid
+  file would fail the fixture's three cases.
+- **A path's member names are written as they are, and the dot is left out
+  where the path so far is empty**, so an empty name at the top adds nothing
+  (`file`). The path only has to be the same in both languages. Rows
+  "repeated field under an empty name" and "repeated field below an empty
+  name".
+- **Python's `_refuse_repeated` does not recurse**, as `_check_json` does
+  not: a file nested 127 deep read by a deep caller would otherwise raise a
+  bare `RecursionError`. Do not widen the reader's `except` over it instead,
+  since that file is JSON. Test:
+  `test_a_repeat_at_the_deepest_nesting_needs_none_of_the_callers_stack`.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;

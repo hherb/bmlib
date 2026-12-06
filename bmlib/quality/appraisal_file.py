@@ -25,10 +25,13 @@ inverse and runs the reader's checks on what it writes.  Rust's
 
 How the reader walks a file (the order decides which fault is reported):
 
-* At the top level ``format``, then ``format_version``, are read before anything
-  else.  Elsewhere an object's unknown fields come first (the one that sorts first
-  by code point is named), then its fields in the format's table order, then
-  its cross-field rules.  List items go in order.
+* Text that is not JSON is said first, wherever it is.  Then a member name an
+  object gives twice: the one whose second copy comes first in the text, at the
+  object's path.
+* After those two, at the top level ``format``, then ``format_version``, are read
+  before any other member.  Elsewhere an object's unknown fields come first (the
+  one that sorts first by code point is named), then its fields in the format's
+  table order, then its cross-field rules.  List items go in order.
 * A Step's (kind, domain, outcome) combination is checked as soon as the three
   are read, because its ``result`` is read by kind.
 * A repeat (uuid, paired run, domain and outcome, question, overall outcome,
@@ -1449,12 +1452,32 @@ def _parse_float(text: str) -> float:
     return x
 
 
-def _check_json(root: Any) -> None:
+class _Repeated(dict[str, Any]):
+    """An object that gives a member name twice, with every pair as it was written."""
+
+    def __init__(self, pairs: list[tuple[str, Any]]) -> None:
+        super().__init__(pairs)
+        self.pairs = pairs
+
+
+def _object_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """``json.loads``'s hook for an object: one that repeats a name keeps every copy."""
+    members = dict(pairs)
+    return members if len(members) == len(pairs) else _Repeated(pairs)
+
+
+def _check_json(root: Any) -> bool:
     """Refuse (as ``ValueError``) what serde_json would: nesting too deep, text that is not UTF-8.
 
-    Walks without recursing.  A lone surrogate in a string or a member name cannot
-    be encoded to UTF-8; a container at depth ``NESTING_LIMIT`` or more is too deep.
+    Walks without recursing, through every copy of a repeated member (serde_json
+    checks each as it parses).  A lone surrogate in a string or a member name
+    cannot be encoded to UTF-8; a container at depth ``NESTING_LIMIT`` or more is
+    too deep.
+
+    Returns:
+        Whether an object gives a member name twice.
     """
+    repeated = False
     stack: list[tuple[Any, int]] = [(root, 1)]
     while stack:
         v, depth = stack.pop()
@@ -1464,11 +1487,40 @@ def _check_json(root: Any) -> None:
             if depth >= NESTING_LIMIT:
                 raise ValueError("nested too deep")
             if isinstance(v, dict):
-                for key, item in v.items():
+                repeated = repeated or isinstance(v, _Repeated)
+                for key, item in v.pairs if isinstance(v, _Repeated) else v.items():
                     key.encode("utf-8")
                     stack.append((item, depth + 1))
             else:
                 stack.extend((item, depth + 1) for item in v)
+    return repeated
+
+
+def _refuse_repeated(root: Any) -> None:
+    """Refuse the repeated member name whose second copy comes first in the text (#828).
+
+    The path is the object's.  Walks without recursing, as :func:`_check_json`
+    does, so the reader needs no more of the caller's stack for a deep file.
+    """
+    # (value, its path), or (a repeated name, its object's path, True): a refusal
+    # that waits until the members written before the second copy have been walked.
+    stack: list[tuple[Any, str, bool]] = [(root, "", False)]
+    while stack:
+        v, path, refuse = stack.pop()
+        if refuse:
+            _fail(path, f"has a repeated field {json.dumps(v, ensure_ascii=False)}")
+        found: list[tuple[Any, str, bool]] = []
+        if isinstance(v, list):
+            found = [(item, f"{path}[{i}]", False) for i, item in enumerate(v)]
+        elif isinstance(v, dict):
+            seen: set[str] = set()
+            for key, item in v.pairs if isinstance(v, _Repeated) else v.items():
+                if key in seen:
+                    found.append((key, path, True))
+                    break
+                seen.add(key)
+                found.append((item, f"{path}.{key}" if path else key, False))
+        stack.extend(reversed(found))
 
 
 def read_appraisal_file(data: bytes) -> AppraisalFileRead:
@@ -1489,10 +1541,13 @@ def read_appraisal_file(data: bytes) -> AppraisalFileRead:
             parse_constant=_refuse_constant,
             parse_int=_parse_int,
             parse_float=_parse_float,
+            object_pairs_hook=_object_pairs,
         )
-        _check_json(wire)
+        repeated = _check_json(wire)
     except (ValueError, RecursionError):
         _fail("", "is not JSON")
+    if repeated:
+        _refuse_repeated(wire)
     file = AppraisalFile.from_dict(wire)
     unchecked = [a.uuid for a in file.appraisals if not all(v.rules_known for v in a.versions)]
     unchecked += [
