@@ -77,7 +77,8 @@ into `outcomes` for D2–D5; no two entries share `domain` and `outcome`);
 
 **ReaderAnswer**: `question` (`^[1-9]\.[1-9][0-9]*$`); `answer` `Y` \| `PY`
 \| `PN` \| `N` \| `NI`?; `mark` {`start` int, `end` int (> `start`),
-`text` text+}?; `used` {`protocol`, `registry`, `supplement` bool}.
+`text` text+ (the paper's text at the span: `end − start` code points)}?;
+`used` {`protocol`, `registry`, `supplement` bool}.
 
 **ReaderOverall**: `outcome` int (an index into `outcomes`, no repeats);
 `escalate` bool?; `derived`, `override` judgement?; `ladder` Ladder?.
@@ -89,11 +90,13 @@ into `outcomes` for D2–D5; no two entries share `domain` and `outcome`);
 
 **MachineRun**: `uuid` uuid; `paper` Paper; `model` text+; `created_at`
 time; `status` `incomplete` \| `complete`; `kind` `not_covered` \|
-`no_primary_outcome` \| `assessed`?; `too_long` bool; `versions`
-{`design_prompt`, `outcome_prompt`, `rob2_prompt` int; `algorithm`,
-`ladder` text+; `ladder_settings` an object, carried as data, its members
-unchecked}; `appraisal` uuid? (the appraisal it is paired with); `steps`
-list of Step (no two share `kind`, `domain` and `outcome`).
+`no_primary_outcome` \| `assessed`? (how far the run got, set as soon as it
+is known whatever the `status`: a run with every step done stays
+`incomplete` after a failed second look, and is `assessed`); `too_long`
+bool; `versions` {`design_prompt`, `outcome_prompt`, `rob2_prompt` int;
+`algorithm`, `ladder` text+; `ladder_settings` an object, carried as data,
+its members unchecked}; `appraisal` uuid? (the appraisal it is paired
+with); `steps` list of Step (no two share `kind`, `domain` and `outcome`).
 
 **Step**: `kind` `design` \| `outcomes` \| `domain` \| `escalation`;
 `domain` domain?; `outcome` int?; `status` `pending` \| `done` \|
@@ -104,8 +107,10 @@ with one; escalation with an outcome and no domain. A step's `outcome` is
 an index into the confirmed `outcomes` of the appraisal the run is paired
 with (StudyAnalyzer's paired runs assess the confirmed outcomes, and a
 re-paired run has no outcomes step), or, for an unpaired run (`appraisal`
-null), into its own outcomes step's `outcomes`; the reader checks the
-second once that step is done (the appraisal may not be in the file).
+null), into its own outcomes step's `outcomes`. The reader checks the first
+when the appraisal is in the file, and the second once that step is done;
+an unpaired run whose outcomes step is pending, failed or absent has no
+outcomes to check against.
 `failure` is present on every failed step (a pending one may keep it).
 `result` is present exactly when `status` is `done`, and its shape follows
 `kind`:
@@ -131,14 +136,18 @@ Quote; `quotes_not_found` list of text+; `quotes_contradicted` list of
 {`quote` text+, `contradiction` text+}; `quotes_dropped` int.
 **Quote**: `role` text+ (what the quote was for; StudyAnalyzer writes
 `quote`, `named`, `result`, `second_look`, `planned` and `reported`); `text`
-text+; `start`, `end` int (`end` > `start`); `similarity` num in [0, 1];
+text+ (the paper's text at the span: `end − start` code points); `start`,
+`end` int (`end` > `start`); `similarity` num in [0, 1];
 `exact` bool.
 
 **Across the file**: no two appraisals, and no two machine runs, share a
 `uuid`. A run's `appraisal` and an appraisal's `paired_runs` may name a
-record not in the file (an incremental export sends each once). A later
-file's copy of a record (same uuid, later `export.exported_at`) replaces
-an earlier one's.
+record not in the file (an incremental export sends each once). Where both
+records are in the file, the pairing holds both ways: the appraisal a run
+names lists the run in `paired_runs`, an appraisal that lists a run is the
+one the run names, and the two are on one text (`paper.text.sha256`; issue
+#829). A later file's copy of a record (same uuid, later
+`export.exported_at`) replaces an earlier one's.
 
 **Rules** (only for a version or run whose algorithm version is
 `ROB2_ALGORITHM_VERSION`): each answer's `question` is one of
@@ -221,8 +230,12 @@ fault ends the read. Reasons, exactly:
 | `d5` on a domain other than D5 | `is only for D5` |
 | `failure` on a done step | `is only for a pending or failed step` |
 | `consent.version` below 1 | `is not a known version` |
-| ReaderOverall `outcome` past `outcomes`; an unpaired run's step `outcome` past its outcomes step's | `is not an index into outcomes` |
+| ReaderOverall `outcome` past `outcomes`; an unpaired run's step `outcome` past its outcomes step's; a paired run's past its appraisal's in the file | `is not an index into outcomes` |
 | mark / quote `end` | `is not after start` |
+| mark / quote `text` not `end − start` code points | `is not end - start code points long` |
+| a run's `appraisal` in the file, whose `paired_runs` leaves the run out | `names appraisals[<k>], whose paired_runs leaves this run out` (path: the run's `appraisal`) |
+| an appraisal in the file lists a run that names another, or none | `is not appraisals[<k>].uuid, whose paired_runs names this run` (path: the run's `appraisal`) |
+| a paired run's `paper.text.sha256` against its appraisal's | `differs from appraisals[<k>].paper.text.sha256` |
 | `similarity` | `is not between 0 and 1` |
 | rules: question / answer | `is not a question of <D>` / `is not allowed for <question>` |
 
@@ -232,14 +245,15 @@ list item, and a repeated domain and outcome, or a repeated step, at the
 item (`...domains[4]: repeats ...domains[1]`, `machine_runs[1].steps[3]:
 repeats machine_runs[1].steps[2]`); each names the first's place the same
 way. A Step's faults on `outcome`, `domain` or `kind` are the step's (the
-combination row), but for an unpaired run's outcome index, which is at the
-field's path (`machine_runs[1].steps[3].outcome`); a `failure` fault is at
+combination row), but for a run's outcome index (paired or unpaired), which
+is at the field's path (`machine_runs[1].steps[3].outcome`); a `failure` fault is at
 the field's path (`machine_runs[1].steps[2].failure`).
 
 ## Check order
 
-The fixture pins one fault at a time, so these calls, which decide which of
-two faults is reported, are fixed here for both readers:
+Most of the fixture's refusals hold one fault, so these calls, which decide
+which of two faults is reported, are fixed here for both readers (a few
+refusals with two faults pin some of them):
 
 1. File: size cap, UTF-8, JSON (with the rules above), a repeated member
    name anywhere in the file, object, `format`, `format_version`, unknown
@@ -250,8 +264,8 @@ two faults is reported, are fixed here for both readers:
    a ReaderDomain's `outcome` rules (after `answers`, `derived`, `override`
    and `note`); an overall's `outcome` range (after its other members);
    an appraisal's `compared_run` (after `versions`); a mark's or quote's
-   `end` (after its other members). `similarity`'s range is checked at the
-   field itself.
+   `end` (after its other members), then its `text` length. `similarity`'s
+   range is checked at the field itself.
 3. An answer's rules (question, then answer) come after its own members, and
    before its repeat check (a reader's answer and a machine's alike); a
    repeat is found once the later item has been read whole.
@@ -265,6 +279,11 @@ two faults is reported, are fixed here for both readers:
    earlier one; after the whole list (the run's last member), an unpaired
    run whose outcomes step is done has each step's `outcome` checked
    against that step's `outcomes`, steps in order.
+8. A run against the appraisals in the file, after its `uuid`'s repeat
+   check: the appraisal it names lists it (that appraisal's place is
+   named); then the first appraisal, in file order, that lists it without
+   being named; then the named appraisal's text; then each step's `outcome`
+   against the named appraisal's `outcomes`, steps in order.
 
 ## The API (both languages, same names)
 

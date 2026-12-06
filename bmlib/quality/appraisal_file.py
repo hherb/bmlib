@@ -38,6 +38,8 @@ How the reader walks a file (the order decides which fault is reported):
   step) is found when the later item has been read whole.
 * An unpaired run's step outcomes are checked against its outcomes step's
   outcomes after the whole step list is read, steps in order.
+* A run is held to the appraisals in the file (pairing both ways, the text, its
+  step outcomes) after its uuid's repeat check.
 
 The manual's *Check order* (``docs/manual/appraisal_file.md``) lists the rest.
 """
@@ -542,6 +544,17 @@ class LadderRecord(_Wire):
 # --- the reviewer's side -------------------------------------------------------
 
 
+def _check_span(o: _Obj, start: int, end: int, text: str) -> None:
+    """A mark's or quote's span: ``end`` after ``start``, ``text`` the span's length.
+
+    ``text`` is the paper's text at the span, so it is ``end - start`` code points.
+    """
+    if end <= start:
+        _fail(o.at("end"), "is not after start")
+    if len(text) != end - start:
+        _fail(o.at("text"), "is not end - start code points long")
+
+
 @dataclass(frozen=True)
 class Mark(_Wire):
     """The span of the paper a reviewer marked (code points into the canonical text)."""
@@ -556,8 +569,7 @@ class Mark(_Wire):
         o = _Obj(data, path, cls)
         start, end = o.field("start", _int), o.field("end", _int)
         text = o.field("text", _text_plus)
-        if end <= start:
-            _fail(o.at("end"), "is not after start")
+        _check_span(o, start, end, text)
         return cls(start, end, text)
 
 
@@ -865,8 +877,7 @@ class QuoteRecord(_Wire):
         start, end = o.field("start", _int), o.field("end", _int)
         similarity = o.field("similarity", _similarity)
         exact = o.field("exact", _bool)
-        if end <= start:
-            _fail(o.at("end"), "is not after start")
+        _check_span(o, start, end, text)
         return cls(role, text, start, end, similarity, exact)
 
 
@@ -1260,7 +1271,11 @@ class RunStatus(Enum):
 
 
 class RunKind(Enum):
-    """How far a complete run got."""
+    """How far a run got, set as soon as it is known, whatever its ``status``.
+
+    An incomplete run may be assessed: a failed second look keeps a run with every
+    step done incomplete.  So ``kind`` is not checked against ``status``.
+    """
 
     NOT_COVERED = "not_covered"
     NO_PRIMARY_OUTCOME = "no_primary_outcome"
@@ -1295,9 +1310,10 @@ class RunVersions(_Wire):
 def _check_own_outcomes(steps: list[RunStep], paths: list[str]) -> None:
     """An unpaired run's step outcomes index its own done outcomes step's outcomes.
 
-    A paired run's steps index the appraisal's confirmed outcomes instead, which
-    may not be in the file, so only an unpaired run is checked, and only once its
-    outcomes step is done.
+    A paired run's steps index the appraisal's confirmed outcomes instead
+    (``_check_pairing``, when the appraisal is in the file).  An unpaired run is
+    checked only once its outcomes step is done: before that it has no outcomes to
+    index.
     """
     proposed = next(
         (s.result.outcomes for s in steps if isinstance(s.result, OutcomesResult)), None
@@ -1307,6 +1323,31 @@ def _check_own_outcomes(steps: list[RunStep], paths: list[str]) -> None:
     for s, path in zip(steps, paths, strict=True):
         if s.outcome is not None and s.outcome >= len(proposed):
             _fail(f"{path}.outcome", "is not an index into outcomes")
+
+
+def _check_pairing(run: MachineRun, path: str, appraisals: list[Appraisal]) -> None:
+    """A run against the appraisals in the file (read after its uuid's repeat check).
+
+    A run's ``appraisal``, when in the file, must list the run in its
+    ``paired_runs`` and be on the same text, and the run's step outcomes index its
+    confirmed ``outcomes``; every appraisal in the file that lists the run must be
+    the one the run names.  A record not in the file is not checked.
+    """
+    at = f"{path}.appraisal"
+    for k, a in enumerate(appraisals):
+        if a.uuid == run.appraisal and run.uuid not in a.paired_runs:
+            _fail(at, f"names appraisals[{k}], whose paired_runs leaves this run out")
+    for k, a in enumerate(appraisals):
+        if run.uuid in a.paired_runs and a.uuid != run.appraisal:
+            _fail(at, f"is not appraisals[{k}].uuid, whose paired_runs names this run")
+    for k, a in enumerate(appraisals):
+        if a.uuid != run.appraisal:
+            continue
+        if run.paper.text.sha256 != a.paper.text.sha256:
+            _fail(f"{path}.paper.text.sha256", f"differs from appraisals[{k}].paper.text.sha256")
+        for j, s in enumerate(run.steps):
+            if s.outcome is not None and s.outcome >= len(a.outcomes):
+                _fail(f"{path}.steps[{j}].outcome", "is not an index into outcomes")
 
 
 @dataclass(frozen=True)
@@ -1405,6 +1446,7 @@ class AppraisalFile(_Wire):
         for item, p in o.items("machine_runs"):
             r = MachineRun.from_dict(item, p)
             _no_repeat(seen_runs, r.uuid, f"{p}.uuid")
+            _check_pairing(r, p, appraisals)
             runs.append(r)
         return cls(FORMAT, version, export, reviewer, tuple(appraisals), tuple(runs))
 

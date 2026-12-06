@@ -39,6 +39,8 @@
 //!   step) is found when the later item has been read whole.
 //! * An unpaired run's step outcomes are checked against its outcomes step's
 //!   outcomes after the whole step list is read, steps in order.
+//! * A run is held to the appraisals in the file (pairing both ways, the text,
+//!   its step outcomes) after its uuid's repeat check.
 //!
 //! The manual's *Check order* (`docs/manual/appraisal_file.md`) lists the rest.
 
@@ -294,7 +296,7 @@ wire_enum! {
 wire_enum! {
     /// Whether a machine run went all the way.
     RunStatus {
-        /// It stopped early.
+        /// It has not finished: a step is left to run, or a second look failed.
         Incomplete = "incomplete",
         /// It ran to the end.
         Complete = "complete",
@@ -302,7 +304,7 @@ wire_enum! {
 }
 
 wire_enum! {
-    /// How far a complete run got.
+    /// How far a run got, set as soon as it is known, whatever its `status`.
     RunKind {
         /// The paper's design is not covered.
         NotCovered = "not_covered",
@@ -835,15 +837,26 @@ pub struct Mark {
     pub text: String,
 }
 
+/// A mark's or quote's span: `end` after `start`, and `text` the span's length.
+///
+/// `text` is the paper's text at the span, so it is `end - start` code points.
+fn check_span(o: &Obj, start: u64, end: u64, text: &str) -> Res<()> {
+    if end <= start {
+        return fail(&o.at("end"), "is not after start");
+    }
+    if text.chars().count() as u64 != end - start {
+        return fail(&o.at("text"), "is not end - start code points long");
+    }
+    Ok(())
+}
+
 impl Mark {
     /// Read and check the wire form at *path*.
     fn from_json(v: &Value, path: &str) -> Res<Self> {
         let o = Obj::new(v, path, &["start", "end", "text"])?;
         let (start, end) = (o.field("start", int)?, o.field("end", int)?);
         let text = o.field("text", text_plus)?;
-        if end <= start {
-            return fail(&o.at("end"), "is not after start");
-        }
+        check_span(&o, start, end, &text)?;
         Ok(Mark { start, end, text })
     }
 }
@@ -1318,9 +1331,7 @@ impl QuoteRecord {
         let (start, end) = (o.field("start", int)?, o.field("end", int)?);
         let similarity = o.field("similarity", similarity)?;
         let exact = o.field("exact", boolean)?;
-        if end <= start {
-            return fail(&o.at("end"), "is not after start");
-        }
+        check_span(&o, start, end, &text)?;
         Ok(QuoteRecord {
             role,
             text,
@@ -1908,9 +1919,10 @@ impl RunVersions {
 
 /// An unpaired run's step outcomes index its own done outcomes step's outcomes.
 ///
-/// A paired run's steps index the appraisal's confirmed outcomes instead, which
-/// may not be in the file, so only an unpaired run is checked, and only once its
-/// outcomes step is done. *items* are the steps' wire items with their paths.
+/// A paired run's steps index the appraisal's confirmed outcomes instead
+/// (`check_pairing`, when the appraisal is in the file). An unpaired run is
+/// checked only once its outcomes step is done: before that it has no outcomes
+/// to index. *items* are the steps' wire items with their paths.
 fn check_own_outcomes(steps: &[RunStep], items: &[(&Value, String)]) -> Res<()> {
     let Some(proposed) = steps.iter().find_map(|s| match &s.result {
         Some(StepResult::Outcomes(r)) => Some(r.outcomes.len() as u64),
@@ -1921,6 +1933,49 @@ fn check_own_outcomes(steps: &[RunStep], items: &[(&Value, String)]) -> Res<()> 
     for (s, (_, path)) in steps.iter().zip(items) {
         if s.outcome.is_some_and(|i| i >= proposed) {
             return fail(&format!("{path}.outcome"), "is not an index into outcomes");
+        }
+    }
+    Ok(())
+}
+
+/// A run against the appraisals in the file (read after its uuid's repeat check).
+///
+/// A run's `appraisal`, when in the file, must list the run in its `paired_runs`
+/// and be on the same text, and the run's step outcomes index its confirmed
+/// `outcomes`; every appraisal in the file that lists the run must be the one the
+/// run names. A record not in the file is not checked.
+fn check_pairing(run: &MachineRun, path: &str, appraisals: &[Appraisal]) -> Res<()> {
+    let at = format!("{path}.appraisal");
+    let names = |a: &Appraisal| run.appraisal.as_deref() == Some(a.uuid.as_str());
+    let lists = |a: &Appraisal| a.paired_runs.contains(&run.uuid);
+    if let Some(k) = appraisals.iter().position(|a| names(a) && !lists(a)) {
+        return fail(
+            &at,
+            &format!("names appraisals[{k}], whose paired_runs leaves this run out"),
+        );
+    }
+    if let Some(k) = appraisals.iter().position(|a| lists(a) && !names(a)) {
+        return fail(
+            &at,
+            &format!("is not appraisals[{k}].uuid, whose paired_runs names this run"),
+        );
+    }
+    let Some((k, a)) = appraisals.iter().enumerate().find(|(_, a)| names(a)) else {
+        return Ok(());
+    };
+    if run.paper.text.sha256 != a.paper.text.sha256 {
+        return fail(
+            &format!("{path}.paper.text.sha256"),
+            &format!("differs from appraisals[{k}].paper.text.sha256"),
+        );
+    }
+    let n = a.outcomes.len() as u64;
+    for (j, s) in run.steps.iter().enumerate() {
+        if s.outcome.is_some_and(|i| i >= n) {
+            return fail(
+                &format!("{path}.steps[{j}].outcome"),
+                "is not an index into outcomes",
+            );
         }
     }
     Ok(())
@@ -1939,7 +1994,9 @@ pub struct MachineRun {
     pub created_at: String,
     /// Incomplete or complete.
     pub status: RunStatus,
-    /// How far a complete run got.
+    /// How far the run got, set as soon as it is known: an incomplete run may
+    /// be assessed (a failed second look keeps a run with every step done
+    /// incomplete), so `kind` is not checked against `status`.
     pub kind: Option<RunKind>,
     /// Whether the text was too long for the model.
     pub too_long: bool,
@@ -2072,6 +2129,7 @@ impl AppraisalFile {
         for (item, p) in o.items("machine_runs")? {
             let r = MachineRun::from_json(item, &p)?;
             no_repeat(&mut seen_runs, r.uuid.clone(), &format!("{p}.uuid"))?;
+            check_pairing(&r, &p, &appraisals)?;
             machine_runs.push(r);
         }
         Ok(AppraisalFile {

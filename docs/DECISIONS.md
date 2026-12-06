@@ -6636,7 +6636,7 @@ The rule is in `docs/manual/appraisal_file.md` (*Reading JSON*, *Messages*,
   own reading. Argued inline at `refuse_repeated`; `HANDOVER.md` says when to
   come back to it. Its `is not JSON` fallback is unreachable after the first
   parse and stays as the fail-closed answer; a visitor that refused a valid
-  file would fail the fixture's three cases.
+  file would fail the fixture's cases.
 - **A path's member names are written as they are, and the dot is left out
   where the path so far is empty**, so an empty name at the top adds nothing
   (`file`). The path only has to be the same in both languages. Rows
@@ -6647,6 +6647,41 @@ The rule is in `docs/manual/appraisal_file.md` (*Reading JSON*, *Messages*,
   bare `RecursionError`. Do not widen the reader's `except` over it instead,
   since that file is JSON. Test:
   `test_a_repeat_at_the_deepest_nesting_needs_none_of_the_callers_stack`.
+
+## quality — what the appraisal file holds records to across the file (#829)
+
+#829 asked, of four cross-record rules, for a check or a line saying it is
+not checked. Three became refusals: a span's text length, a paired run's step
+outcomes, and pairing both ways with the text (rows of
+`tests/fixtures/appraisal_file.json` whose names start "mark text", "quote
+text", "paired run", "appraisal names" and "unpaired run"). The fourth rule,
+and the unpaired half of the second, stay unchecked on purpose; the fixture's
+case "held across records" reads both:
+
+- **A run's `kind` is not checked against its `status`.** `kind` is how far
+  the run got, set as soon as it is known. StudyAnalyzer, the format's
+  writer, exports `(incomplete, assessed)`: a failed second look keeps a run
+  whose steps are all done incomplete (its `export_map.rs`,
+  `a_run_maps_whole`). Refusing it would refuse that app's own files. Run C4
+  is incomplete and assessed.
+- **An unpaired run whose outcomes step is not done has its step outcomes
+  unchecked**, as does a paired run whose appraisal is not in the file: there
+  are no outcomes to index. StudyAnalyzer plans a run's D2-D5 steps only once
+  its outcomes are known, so such a step does not arise from it; a refusal
+  would be a guess at another writer's states. Runs C5 (its appraisal not in
+  the file) and C6 (unpaired, outcomes step pending) carry step outcome 5.
+
+The three that are checked rest on StudyAnalyzer's own rules: a mark's and a
+quote's text is sliced from the canonical text at its span (`wording`),
+`paired_runs` is every run whose `appraisal_id` is the appraisal (so pairing
+is symmetric by construction), `create_run` refuses a paired run on another
+canonical text, and confirmed outcomes never change. The span length is
+counted in code points; two refusals pin it against a UTF-8 byte count and
+a UTF-16 unit count. Only the text's `sha256` is compared, never the rest of
+the paper: C4's identifiers, title and `converter_version` differ from its
+appraisal's. A paired run's step outcomes index the appraisal's outcomes,
+not its own proposals: C4 proposed one outcome and its D2 step reads
+outcome 1 of its appraisal's two.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
