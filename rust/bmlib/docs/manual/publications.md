@@ -218,7 +218,7 @@ built-ins only `europepmc` is opt-in.
 | `biorxiv`, `medrxiv` | `biorxiv::BiorxivFetcher::new(client, server)` | reads `/pubs`; `settle_days` = `BIORXIV_SETTLE_DAYS` (90) |
 | `biorxiv-details`, `medrxiv-details` | `biorxiv::BiorxivFetcher::new(client, server).with_endpoint(Endpoint::Details)` | reads `/details`; `settle_days` = `DETAILS_SETTLE_DAYS` (7) |
 | `openalex` | `openalex::OpenAlexFetcher { client }` | `email` config (required by the descriptor), optional `api_key` |
-| `europepmc` | `europepmc::EuropePmcFetcher { client }` (`walk` over any `SearchPages`; `HttpSearchPages` percent-encodes) | **opt-in**; `query` config (required), optional `email`; walks `FIRST_IDATE` (first-index) days; `settle_days` = `EUROPEPMC_SETTLE_DAYS` (3, fixed before measurement, #792); does not sleep (`RATE_LIMIT_SECONDS` is for the caller's transport) |
+| `europepmc` | `europepmc::EuropePmcFetcher { client }` (`walk` over any `SearchPages`; `HttpSearchPages` percent-encodes) | **opt-in**; `query` config (required), optional `email`; walks a day as the records first indexed on it (`FIRST_IDATE`) or whose full text arrived on it (`FT_CDATE`; unreleased, #792); `settle_days` = `EUROPEPMC_SETTLE_DAYS` (3, fixed before measurement, #833); does not sleep (`RATE_LIMIT_SECONDS` is for the caller's transport) |
 
 `fetchers::europepmc`'s `normalize` also turns one Europe PMC search hit into a
 `FetchedRecord` for `lookup_record`. The sync source holds a walk to the first
@@ -226,7 +226,7 @@ page's `hitCount` with no shortfall floor: any walk ending short of it fails the
 day, and an empty day completes only if the query without its date clause finds
 something. The Python page's [`fetch_europepmc`
 section](../../../../docs/manual/publications.md#fetch_europepmc-0140) has
-the rules and the known limit (#792); the Rust walk keeps them, except that its
+the rules and the known limits (#833); the Rust walk keeps them, except that its
 `FetchSink` cannot fail a record. PubMed titles and abstracts are read as
 Markdown (`text_with_formatting`, `escape_markdown`), as in Python.
 

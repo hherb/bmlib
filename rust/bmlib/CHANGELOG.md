@@ -75,6 +75,15 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A Europe PMC record is fetched on the day its full text arrives**
+  (#792), as in Python (the measurement and the argument are the root
+  `CHANGELOG.md`'s). `europepmc::page_params` asks
+  `(<query>) AND (FIRST_IDATE:[<day> TO <day>] OR FT_CDATE:[<day> TO <day>])`,
+  and `walk` fails the day for a hit only when neither its `firstIndexDate`
+  nor its `fullTextReceivedDate` is the day. A record that became open
+  access after its index day settled was never fetched before. Five new
+  shared oracle cases (36 in all). `EUROPEPMC_SETTLE_DAYS` stays 3, fixed
+  before measurement (#833).
 - **A changed Europe PMC query fetches its days again** (#793), as in Python
   (the argument is the root `CHANGELOG.md`'s). `sync::ledger_name(descriptor,
   config)` names the rows a source's days are recorded under; `sync()` passes

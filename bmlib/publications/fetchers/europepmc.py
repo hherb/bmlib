@@ -22,7 +22,8 @@ record (the OpenAlex normaliser's rule; Rust's port reads alike). Two callers
 use it: :func:`bmlib.publications.lookup.lookup_record`, which asks Europe PMC
 for a preprint accession (``PPR`` + digits) neither PubMed nor OpenAlex knows,
 and :func:`fetch_europepmc`, the opt-in sync source that walks a caller's
-search one first-index day at a time.
+search one day at a time: the records first indexed that day, and those whose
+full text arrived that day.
 """
 
 from __future__ import annotations
@@ -51,10 +52,13 @@ _SEARCH_URL = f"{EUROPEPMC_REST_BASE}/search"
 _PAGE_SIZE = 1000
 # Europe PMC publishes no hard limit; one request a second is polite.
 _RATE_LIMIT_SECONDS = 1.0
-#: Fixed before measurement, not measured: the walk is by first index date, and one probe
-#: (2026-11-16) saw index days loaded in batches (none yet for that day, 6,093 for the day
-#: before), so a day is re-fetched for three days past its end. Whether a past index day
-#: still grows later is unmeasured.
+#: Fixed before measurement: a day is re-fetched for three days past its end. What is
+#: measured so far (#792) is thin. Index days are loaded in batches (none for 2026-11-16 on
+#: that day, 2,101 three weeks later), and two days counted at one day and at a week old
+#: had not grown three weeks on but had lost a few (6,093 to 6,089, 446 to 439). Full-text
+#: days are loaded in bursts (none for 2026-12-02, 15,582 for the day after), and whether
+#: one still grows after three days is not measured. ``scripts/sample_europepmc_days.py``
+#: counts both again on each run (#833).
 EUROPEPMC_SETTLE_DAYS = 3
 _FIRST_CURSOR = "*"
 
@@ -289,22 +293,37 @@ def fetch_europepmc(
     query: str,
     email: str | None = None,
 ) -> FetchResult:
-    """Fetch every Europe PMC record matching *query* first indexed on *target_date*.
+    """Fetch the Europe PMC records matching *query* that belong to *target_date*.
 
-    The day is added to the caller's search as
-    ``(<query>) AND FIRST_IDATE:[<day> TO <day>]``: the day a record entered
-    Europe PMC, which a record that is published earlier but indexed later
-    still has (a walk by first publication date missed about a fifth of each
-    day that way). The walk follows ``cursorMark`` until a page is empty or the
-    cursor stops moving. The first page's ``hitCount`` is the promise, and
-    Europe PMC computes it from the same search, so **any** walk that ends
-    short of it fails the day, which is fetched again.
+    A record belongs to the day Europe PMC first indexed it and to the day its
+    full text arrived, so the day is added to the caller's search as
+    ``(<query>) AND (FIRST_IDATE:[<day> TO <day>] OR FT_CDATE:[<day> TO <day>])``.
+
+    The first-index day is the day a record entered Europe PMC, which a record
+    that is published earlier but indexed later still has (a walk by first
+    publication date missed about a fifth of each day that way). The full-text
+    day (``fullTextReceivedDate``) is there because a search can start matching
+    a record when its text arrives, long after its index day has settled, as
+    ``OPEN_ACCESS:Y`` does. Of the records of four index weeks that are open
+    access now, between 32% and 95% got their text more than four days after
+    the index day, and 6% to 19% more than ninety days after (#792, measured
+    2026-12-06). Such a record is fetched on its full-text day; one already
+    stored is fetched again and merged, gaining its full-text source.
+
+    A record that starts matching for another reason after both days have
+    settled (a publication type or a MeSH term added later, a correction) is
+    still not fetched: pass ``recheck_days`` to ``sync()`` for such a search.
+
+    The walk follows ``cursorMark`` until a page is empty or the cursor stops
+    moving. The first page's ``hitCount`` is the promise, and Europe PMC
+    computes it from the same search, so **any** walk that ends short of it
+    fails the day, which is fetched again.
 
     A search Europe PMC cannot apply is answered with HTTP 200, so it is
-    caught here: a record not first indexed on the day means the date clause
-    was dropped (an unbalanced bracket does that), and an empty day is checked
-    against the query without the date clause, where no hit at all means a
-    broken query (a misspelt field matches nothing), not a quiet day.
+    caught here: a record of another day (neither date is the day) means the
+    date clause was dropped (an unbalanced bracket does that), and an empty day
+    is checked against the query without the date clause, where no hit at all
+    means a broken query (a misspelt field matches nothing), not a quiet day.
 
     ``sync()`` records the days under the query (``SourceDescriptor.ledger_param``,
     #793), so a day completed under one query is fetched again under another.
@@ -314,7 +333,7 @@ def fetch_europepmc(
     client:
         An httpx-compatible client with a ``.get()`` method.
     target_date:
-        The first-index date to query.
+        The day to query: a first-index day and a full-text day.
     on_record:
         Called once per normalised :class:`FetchedRecord`.
     on_progress:
@@ -341,7 +360,8 @@ def fetch_europepmc(
 
     while True:
         params: dict[str, Any] = {
-            "query": f"({query}) AND FIRST_IDATE:[{date_str} TO {date_str}]",
+            "query": f"({query}) AND (FIRST_IDATE:[{date_str} TO {date_str}]"
+            f" OR FT_CDATE:[{date_str} TO {date_str}])",
             "resultType": "core",
             "format": "json",
             "pageSize": _PAGE_SIZE,
@@ -382,13 +402,13 @@ def fetch_europepmc(
                     f"Europe PMC returned a page bmlib could not normalise for {date_str}:"
                     f" TypeError: a result that is a {type(raw).__name__}, not an object",
                 )
-            if raw.get("firstIndexDate") != date_str:
+            if date_str not in (raw.get("firstIndexDate"), raw.get("fullTextReceivedDate")):
                 return _failed(
                     date_str,
                     records_processed,
-                    f"Europe PMC returned a record not first indexed on {date_str}, so the"
-                    " search did not keep to the day (an unbalanced bracket in the query"
-                    " drops its date clause)",
+                    f"Europe PMC returned a record neither first indexed on {date_str} nor"
+                    " given its full text then, so the search did not keep to the day (an"
+                    " unbalanced bracket in the query drops its date clause)",
                 )
             record = normalize_europepmc(raw)
             try:

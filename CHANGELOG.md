@@ -8,6 +8,16 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Added
 
+- **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
+  evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause (#792). Each run
+  appends one snapshot of day counts to `tests/data/europepmc_day_counts.json`
+  (the first-index day, the full-text day, open-access records by index day,
+  and the fetcher's own search for `OPEN_ACCESS:Y`), and `--summary` reads
+  each day's counts by its age. Each search is judged alone: a run in which
+  one search lost more than the unmeasured share of its counts, or counted
+  the same on every day (a misspelt field or a dropped date clause, both
+  answered with HTTP 200), goes to `*.unreportable.json` and exits 1. Run it
+  on several days before changing either.
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
@@ -128,6 +138,34 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A Europe PMC record is fetched on the day its full text arrives** (#792).
+  The `europepmc` source walked a search by first-index day alone, so a
+  record that started matching after that day had settled was never fetched,
+  with no line at any level. Measured on 2026-12-06, that was most of what
+  the source was built for: a record gains `OPEN_ACCESS:Y` with its full
+  text, and of the records of four index weeks that are open access now,
+  32% to 95% got their text more than four days after the index day, and 6%
+  to 19% more than ninety days after. The day is now
+  `(<query>) AND (FIRST_IDATE:[<day> TO <day>] OR FT_CDATE:[<day> TO <day>])`:
+  the records first indexed that day and those whose full text arrived that
+  day (`fullTextReceivedDate`). A stored record is fetched again on its
+  full-text day and merged, gaining its full-text source. A hit fails the
+  day only when neither date is the day walked. For 2026-11-20 and
+  `OPEN_ACCESS:Y AND TITLE:"sepsis"` the walk now returns 67 records where
+  the old one returned 18.
+  - **After upgrading, run one `sync()` over the whole range you keep.**
+    0.14.0's days are no longer read (#793), so that walk fetches what
+    0.14.0 missed. A day recorded by an unreleased build after #793 was
+    walked by index day alone and is not fetched again; delete those
+    `download_days` rows.
+  - **Still not fetched**: a record that starts matching for another reason
+    after both days have settled (a publication type or MeSH term added
+    later, a correction). Pass `recheck_days` for such a search (#833).
+  - `EUROPEPMC_SETTLE_DAYS` stays 3, fixed before measurement. Whether a
+    full-text day still grows after three days is not yet measured (#833).
+  - `UPDATE_DATE` was measured and refused as the walk: 14,171 of 16,774
+    records whose text arrived on one day carry an earlier one.
+    `docs/DECISIONS.md` has that and the other options.
 - **A changed Europe PMC query fetches its days again** (#793). `sync()`
   recorded `europepmc`'s days by source and day alone, so a broadened or
   corrected query never fetched the days the old one had completed, with no

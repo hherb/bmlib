@@ -95,17 +95,79 @@ def _params(client: MagicMock, n: int) -> dict:
     return client.get.call_args_list[n].kwargs["params"]
 
 
-def test_query_gets_the_index_day_clause():
+def test_query_gets_the_day_as_an_index_day_or_a_full_text_day():
     client = _client([_page([_hit(1)], 1, None)])
     _run(client)
     assert client.get.call_args_list[0].args[0] == f"{EUROPEPMC_REST_BASE}/search"
     assert _params(client, 0) == {
-        "query": f"({QUERY}) AND FIRST_IDATE:[2024-03-05 TO 2024-03-05]",
+        "query": f"({QUERY}) AND (FIRST_IDATE:[2024-03-05 TO 2024-03-05]"
+        " OR FT_CDATE:[2024-03-05 TO 2024-03-05])",
         "resultType": "core",
         "format": "json",
         "pageSize": 1000,
         "cursorMark": "*",
     }
+
+
+def test_a_record_whose_full_text_came_on_the_day_is_taken():
+    # Indexed months earlier, so only its full-text date puts it in the day (#792).
+    late = _hit(1) | {"firstIndexDate": "2023-11-20", "fullTextReceivedDate": "2024-03-05"}
+    result, records, _ = _run(_client([_page([late], 1, None)]))
+    assert result.status == "completed"
+    assert [r.title for r in records] == ["Trial 1"]
+
+
+def test_a_stored_record_seen_again_on_its_full_text_day_gains_its_full_text():
+    # The point of #792: indexed closed on one day, open on the day its text arrived.
+    closed = _hit(1, open_access=False)
+    opened = _hit(1, pmcid="PMC123") | {"fullTextReceivedDate": "2024-03-06"}
+    clients = {
+        DAY: _client([_page([closed], 1, None)]),
+        DAY + timedelta(days=1): _client([_page([opened], 1, None)]),
+    }
+
+    def fetcher(client, target_date, **kwargs):
+        return fetch_europepmc(clients[target_date], target_date, **kwargs)
+
+    conn = connect_sqlite(":memory:")
+    with (
+        patch("bmlib.publications.sync.get_fetcher", return_value=fetcher),
+        patch("bmlib.publications.fetchers.europepmc.time.sleep"),
+    ):
+        report = sync(
+            conn,
+            sources=["europepmc"],
+            date_from=DAY,
+            date_to=DAY + timedelta(days=1),
+            source_configs={"europepmc": {"query": QUERY}},
+        )
+
+    assert report.errors == []
+    [(pmid, pmcid, open_access)] = conn.execute(
+        "SELECT pmid, pmcid, is_open_access FROM publications"
+    ).fetchall()
+    assert (pmid, pmcid, open_access) == ("40000001", "PMC123", 1)
+    [(url,)] = conn.execute("SELECT url FROM fulltext_sources").fetchall()
+    assert url.endswith("/PMC123/fullTextXML")
+
+
+@pytest.mark.parametrize(
+    "dates",
+    [
+        {"firstIndexDate": "2023-11-20"},
+        {"firstIndexDate": "2023-11-20", "fullTextReceivedDate": "2024-03-06"},
+        {"firstIndexDate": None, "fullTextReceivedDate": 20240305},
+    ],
+)
+def test_a_record_of_another_day_fails_the_day(dates):
+    result, records, _ = _run(_client([_page([_hit(1) | dates], 1, None)]))
+    assert result.status == "failed"
+    assert result.error == (
+        "Europe PMC returned a record neither first indexed on 2024-03-05 nor given its"
+        " full text then, so the search did not keep to the day (an unbalanced bracket in"
+        " the query drops its date clause)"
+    )
+    assert records == []
 
 
 def test_two_pages_follow_the_cursor_with_one_pause_between():

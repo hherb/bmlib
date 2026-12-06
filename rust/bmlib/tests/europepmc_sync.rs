@@ -164,7 +164,8 @@ fn page_params_carry_the_day_clause() {
     let query = params.iter().find(|(k, _)| k == "query").expect("query");
     assert_eq!(
         query.1,
-        "(OPEN_ACCESS:Y) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]"
+        "(OPEN_ACCESS:Y) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] \
+         OR FT_CDATE:[2024-06-10 TO 2024-06-10])"
     );
 }
 
