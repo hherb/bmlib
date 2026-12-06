@@ -10,7 +10,7 @@ maintainer** (checked 2026-12-06), so PyPI still serves
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link
 first, remove it after)._
 
-## This session: #792 (branch `fix/europepmc-late-matching-792`)
+## This session: #792 (branch `fix/europepmc-late-matching-792`, PR #834)
 
 - **Measured first** (live, by hand; the searches are in #792's comment), and
   the maintainer then chose the fix. A record gains `OPEN_ACCESS:Y` with its
@@ -58,8 +58,9 @@ first, remove it after)._
 
 Each is a CHANGELOG entry and a PR body. What a session must not forget:
 
-- **A Europe PMC day includes the full texts that arrived on it**   this session's PR): after upgrading, one `sync()` over the whole range
-  fetches what 0.14.0 missed.
+- **A Europe PMC day includes the full texts that arrived on it** (#792,
+  PR #834): after upgrading, one `sync()` over the whole range fetches what
+  0.14.0 missed.
 - **The appraisal file** (PR #827; #828 in PR #832):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
   together by `tests/fixtures/appraisal_file.json` (3 cases, 107 refusals,
