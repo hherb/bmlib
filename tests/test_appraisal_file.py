@@ -60,6 +60,43 @@ def test_not_utf8_is_refused() -> None:
     assert str(e.value) == "file: is not UTF-8"
 
 
+@pytest.mark.parametrize(
+    ("data", "detail"),
+    [(b"\xff", "byte 0"), (b'{"a": "\xc3\xa9\xff"}', "byte 9"), (b'{"a": "\xc3', "byte 7")],
+)
+def test_not_utf8_says_at_which_byte(data: bytes, detail: str) -> None:
+    """The first byte that is not UTF-8, counted from 0, as Rust's ``valid_up_to`` (#830)."""
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(data)
+    assert (str(e.value), e.value.detail) == ("file: is not UTF-8", detail)
+
+
+def test_not_json_says_where_and_keeps_it_out_of_the_message() -> None:
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(b'{\n  "a": }')
+    assert (str(e.value), e.value.detail) == ("file: is not JSON", "line 2, column 8")
+
+
+@pytest.mark.parametrize("text", [b'{"a": NaN}', b'{"a": 1e999}', b'{"a": "\\ud800"}'])
+def test_not_json_without_a_position_has_no_detail(text: bytes) -> None:
+    """Refused by a hook or the walk after parsing: Python has no position for these."""
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(text)
+    assert (str(e.value), e.value.detail) == ("file: is not JSON", None)
+
+
+def test_a_refusal_of_a_field_has_no_detail() -> None:
+    with pytest.raises(AppraisalFileError) as e:
+        read_appraisal_file(b"[]")
+    assert (str(e.value), e.value.detail) == ("file: is not an object", None)
+
+
+def test_the_writer_writes_format_and_its_version_first() -> None:
+    out = json.loads(write_appraisal_file(_read()))
+    assert list(out)[:2] == ["format", "format_version"]
+    assert (out["format"], out["format_version"]) == ("bmlib.rob_appraisals", 1)
+
+
 def test_writer_refuses_what_the_reader_refuses() -> None:
     file = _read()
     reviewer = replace(file.reviewer, consent=replace(file.reviewer.consent, name_included=False))
@@ -160,7 +197,7 @@ def test_writer_refuses_a_num_too_large_for_a_float_as_the_reader_would() -> Non
     outcome = replace(appraisal.outcomes[0], estimate=10**400)
     with pytest.raises(AppraisalFileError) as e:
         write_appraisal_file(replace(file, appraisals=(replace(appraisal, outcomes=(outcome,)),)))
-    assert str(e.value) == "file: is not JSON"
+    assert str(e.value) == "appraisals[0].outcomes[0].estimate: is not a number"
     wire = json.loads(json.dumps(CASE))
     wire["appraisals"][0]["outcomes"][0]["estimate"] = 10**400
     with pytest.raises(AppraisalFileError) as e:
@@ -168,8 +205,27 @@ def test_writer_refuses_a_num_too_large_for_a_float_as_the_reader_would() -> Non
     assert str(e.value) == "file: is not JSON"
 
 
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_writer_names_a_num_that_is_not_finite(bad: float) -> None:
+    """The field, not ``file: is not JSON`` (#830), as Rust's writer says."""
+    file = _read()
+    run = file.machine_runs[0]
+    quote = replace(run.steps[0].result.lost.quotes[0], similarity=bad)
+    lost = replace(run.steps[0].result.lost, quotes=(quote,))
+    step = replace(run.steps[0], result=replace(run.steps[0].result, lost=lost))
+    bad_run = replace(run, steps=(step, *run.steps[1:]))
+    with pytest.raises(AppraisalFileError) as e:
+        write_appraisal_file(replace(file, machine_runs=(bad_run, *file.machine_runs[1:])))
+    assert str(e.value) == "machine_runs[0].steps[0].result.quotes[0].similarity: is not a number"
+
+
 def test_a_refusal_survives_pickle_and_copy() -> None:
-    """A refusal raised in a worker process comes back whole (path and reason)."""
-    error = AppraisalFileError("export.kind", "is not one of full, incremental")
+    """A refusal raised in a worker process comes back whole (path, reason, detail)."""
+    error = AppraisalFileError("file", "is not JSON", "line 1, column 2")
     for back in (pickle.loads(pickle.dumps(error)), copy.copy(error)):
-        assert (back.path, back.reason, str(back)) == (error.path, error.reason, str(error))
+        assert (back.path, back.reason, back.detail, str(back)) == (
+            error.path,
+            error.reason,
+            error.detail,
+            str(error),
+        )

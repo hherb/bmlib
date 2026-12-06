@@ -102,7 +102,7 @@ fn every_refusal_names_what_does_not_add_up() {
         let data = serde_json::to_vec(&wire).expect("json");
         let error = read_appraisal_file(&data).expect_err("refused");
         assert_eq!(
-            error.message,
+            error.to_string(),
             case["error"].as_str().expect("text"),
             "{}",
             case["name"]
@@ -119,7 +119,7 @@ fn every_raw_text_is_refused_as_it_is() {
         let error = read_appraisal_file(raw["text"].as_str().expect("text").as_bytes())
             .expect_err("refused");
         assert_eq!(
-            error.message,
+            error.to_string(),
             raw["error"].as_str().expect("text"),
             "{}",
             raw["name"]
