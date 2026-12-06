@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-06 (**#831, Rust's `sync_source` names the ledger
-itself; branch `fix/sync-source-ledger-831`**). **0.14.0 is tagged and
+_Last updated: 2026-12-06 (**#829, the appraisal file holds records to each
+other; branch `fix/appraisal-cross-record-829`**). **0.14.0 is tagged and
 released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml` run
 44306259452 **still waits at the `pypi` gate for the maintainer** (checked
 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet on
@@ -9,27 +9,24 @@ crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI has
 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing
 to crates.io*: remake the token link first, remove it after)._
 
-## This session: #831 (branch `fix/sync-source-ledger-831`)
+## This session: #829 (branch `fix/appraisal-cross-record-829`)
 
-- **Rust only** (Python's `_ledger_name` is private and `sync()` its only
-  entry). `sync_source(db, &descriptor, fetcher, request, clock, report)`
-  takes the `SourceDescriptor` in place of the source name, the ledger name
-  and `settle_days`, and works the ledger name (`ledger_name`) and the
-  settle period out itself, skipping the source with `sync()`'s `"<source>:
-  no day selected: …"` line (logged at ERROR, as Python does) where either
-  cannot be had. A direct caller no longer passes a ledger name; the
-  descriptor is taken as given, so a hand-built `europepmc` descriptor
-  without its `ledger_param` would still bring the plain name back (the
-  rustdoc and CHANGELOG say to pass the registry's). `sync()` lost its two
-  unreachable no-descriptor branches (a Rust registry entry always holds
-  both). Option 2 of the issue: option 1's `LedgerName` type would need an
-  unkeyed constructor, which reopens the hole.
-- Two new `sync_source` tests (the keyed skip, an unusable settle period set
-  after construction); the keyed tests now derive their ledger from a
-  configured query rather than a hand-written name. A mutant that falls back
-  to the source name is caught, and so (after the PR review) is either
-  reordering of the window, settle-period and ledger checks. Breaking, beside #793's own break of the same
-  signature in the unreleased crate.
+- **Both languages, fixture 107 → 117 refusals.** A mark's or quote's `text`
+  must be `end - start` code points (two rows pin code points against a
+  UTF-8 byte and a UTF-16 unit count). Where a run and the appraisal it names
+  are both in the file: the appraisal lists the run, no other appraisal
+  lists it, the two share `paper.text.sha256`, and the run's step outcomes
+  index the appraisal's `outcomes` (manual *Check order* 8; two two-fault
+  rows pin the order). Every new check was mutated in both languages and
+  caught.
+- **Left unchecked on purpose** (DECISIONS, *#829*): `kind` against `status`
+  (StudyAnalyzer's own export writes an incomplete, assessed run, its
+  `a_run_maps_whole`), and step outcomes of an unpaired run whose outcomes
+  step is not done. Each check was first read against StudyAnalyzer's
+  writer (`export_map.rs`, `evidence_store.rs`), so its files still read.
+- **Owed downstream**: StudyAnalyzer's plan 4a and DECISIONS list "a run's
+  `appraisal` and an appraisal's `paired_runs` are not cross-checked" as a
+  known limit; once it re-pins, they are.
 
 ## Left open by #792 (PR #834, merged)
 
@@ -41,15 +38,14 @@ to crates.io*: remake the token link first, remove it after)._
   start matching for a reason other than full text.
 - **Next:** #833's sampler runs from 2026-12-07; StudyAnalyzer re-pins on
   #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
-  maintainer's pick from *Next up* (#829 and #830 are cheapest before a
-  release).
+  maintainer's pick from *Next up* (#830 is cheapest before a release).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 
 - **The appraisal file** (PR #827, format `bmlib.rob_appraisals` version 1,
-  unreleased; StudyAnalyzer's plans 4b and 4c consume it): cross-record rules
-  the reader does not check (**#829**), refusal detail and lossless numbers
-  (**#830**). The format is free to change until a release ships it.
+  unreleased; StudyAnalyzer's plans 4b and 4c consume it): refusal detail and
+  lossless numbers (**#830**; #829 is this session's). The format is free to
+  change until a release ships it.
 - **#828** (PR #832): a repeated member name in an appraisal file is refused.
   Owed downstream: StudyAnalyzer's design (the plan's R7) still says the last
   copy wins; plans 4b and 4c should expect the refusal. Not done: Rust parses
@@ -68,7 +64,7 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   0.14.0 missed (owed by BMLibrarian's topic libraries once they re-pin).
 - **The appraisal file** (PR #827; #828 in PR #832):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
-  together by `tests/fixtures/appraisal_file.json` (3 cases, 107 refusals,
+  together by `tests/fixtures/appraisal_file.json` (3 cases, 117 refusals,
   36 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
 - **A source's days recorded per query** (#793, PR #826; #831): `europepmc`'s
   days are recorded under `europepmc?query=sha256:<hex>`; Rust's
@@ -267,11 +263,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/sync-source-ledger-831`** (2026-12-06, PostgreSQL 18
-  required): Python 11,651 passed + 23 skipped; ruff 0.15.20, ruff format and
+- **Tests on `fix/appraisal-cross-record-829`** (2026-12-06, PostgreSQL 18
+  required): Python 11,661 passed + 23 skipped; ruff 0.15.20, ruff format and
   mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  2,000 passed, `postgres_live` 15, clippy (default, `postgres`,
-  `--no-default-features`), `cargo doc` and `cargo fmt --check` clean.
+  2,000 passed, clippy (default, `--no-default-features`), `cargo doc` and
+  `cargo fmt --check` clean (`postgres_live` and clippy `postgres` not re-run:
+  nothing they reach changed).
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -302,8 +299,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open once this PR merges** (2026-12-06; #831 closes with it):
-the appraisal file's **#829** and **#830**, above,
+**123 open once this PR merges** (2026-12-06; #829 closes with it):
+the appraisal file's **#830**, above,
 Europe PMC's **#833** (#792's follow-up, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`

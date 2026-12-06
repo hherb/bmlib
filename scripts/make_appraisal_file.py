@@ -502,6 +502,7 @@ R2 = ["machine_runs", 1]
 D3_32 = [*V1, "domains", 2, "answers", 0]  # appraisal A's answer to 3.2
 DATE = "is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)"
 NOT_QUESTION = "is not a question id"
+SPAN_LENGTH = "is not end - start code points long"
 #: An unknown member name that needs escaping: a newline, an ESC and a non-ASCII letter.
 AWKWARD_NAME = "a\nb\x1bé"
 
@@ -540,6 +541,15 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
     overall_two = [copy.deepcopy(v1["overalls"][0]), copy.deepcopy(v1["overalls"][0])]
     d4_result = copy.deepcopy(steps[5]["result"])
     d5_facts = copy.deepcopy(steps[6]["result"]["d5"])
+    mark_text = v0["domains"][0]["answers"][0]["mark"]["text"]
+    quote_text = steps[0]["result"]["quotes"][0]["text"]
+    other_text_and_outcome = copy.deepcopy(base)
+    r1 = other_text_and_outcome["machine_runs"][0]
+    r1["paper"]["text"]["sha256"] = "0" * 64
+    r1["steps"][3]["outcome"] = 1
+    unpaired_and_other_text = copy.deepcopy(base)
+    unpaired_and_other_text["appraisals"][0]["paired_runs"] = [RUN_NOT_IN_FILE]
+    unpaired_and_other_text["machine_runs"][0]["paper"]["text"]["sha256"] = "0" * 64
     enum_a = "is not one of Y, PY, PN, N, NI"
     enum_j = "is not one of low, some_concerns, high"
     return [
@@ -950,6 +960,75 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             [*R1, "steps", 0, "result", "quotes", 0, "end"],
             "is not after start",
             value=22,
+        ),
+        refusal(
+            "mark text longer than its span",
+            [*V0, "domains", 0, "answers", 0, "mark", "text"],
+            SPAN_LENGTH,
+            value=mark_text + "x",
+        ),
+        refusal(
+            # As many UTF-8 bytes as the span has code points: a byte count accepts it.
+            "mark text short by a code point, its bytes the span's length",
+            [*V0, "domains", 0, "answers", 0, "mark", "text"],
+            SPAN_LENGTH,
+            value="\u00e9" + mark_text[2:],
+        ),
+        refusal(
+            # As many UTF-16 units as the span has code points: a UTF-16 count accepts it.
+            "quote text short by a code point, its UTF-16 units the span's length",
+            [*R1, "steps", 0, "result", "quotes", 0, "text"],
+            SPAN_LENGTH,
+            value="\U0001f600" + quote_text[2:],
+        ),
+        refusal(
+            "paired run left out of its appraisal's paired_runs",
+            [*A, "paired_runs"],
+            "names appraisals[0], whose paired_runs leaves this run out",
+            at=[*R1, "appraisal"],
+            value=[RUN_NOT_IN_FILE],
+        ),
+        refusal(
+            "appraisal names a run paired with another",
+            ["appraisals", 1, "paired_runs"],
+            "is not appraisals[1].uuid, whose paired_runs names this run",
+            at=[*R1, "appraisal"],
+            value=[uid(0xC1)],
+        ),
+        refusal(
+            "appraisal names an unpaired run",
+            ["appraisals", 1, "paired_runs"],
+            "is not appraisals[1].uuid, whose paired_runs names this run",
+            at=[*R2, "appraisal"],
+            value=[uid(0xC2)],
+        ),
+        refusal(
+            "paired run on another text",
+            [*R1, "paper", "text", "sha256"],
+            "differs from appraisals[0].paper.text.sha256",
+            value="0" * 64,
+        ),
+        refusal(
+            "paired run, domain outcome past the appraisal's outcomes",
+            [*R1, "steps", 3, "outcome"],
+            "is not an index into outcomes",
+            value=1,
+        ),
+        refusal(
+            # Two faults: the text is checked before the step outcomes.
+            "paired run on another text, a step outcome past the outcomes too",
+            [],
+            "differs from appraisals[0].paper.text.sha256",
+            at=[*R1, "paper", "text", "sha256"],
+            value=other_text_and_outcome,
+        ),
+        refusal(
+            # Two faults: the pairing is checked before the text.
+            "paired run left out of paired_runs, on another text too",
+            [],
+            "names appraisals[0], whose paired_runs leaves this run out",
+            at=[*R1, "appraisal"],
+            value=unpaired_and_other_text,
         ),
         refusal(
             "similarity 1.5",

@@ -6648,6 +6648,32 @@ The rule is in `docs/manual/appraisal_file.md` (*Reading JSON*, *Messages*,
   since that file is JSON. Test:
   `test_a_repeat_at_the_deepest_nesting_needs_none_of_the_callers_stack`.
 
+## quality — what the appraisal file holds records to across the file (#829)
+
+#829 asked, of four cross-record rules, for a check or a line saying it is
+not checked. Three became refusals (rows of `tests/fixtures/appraisal_file.json`
+whose names start "mark text", "quote text", "paired run" and "appraisal
+names"); these two stay unchecked on purpose:
+
+- **A run's `kind` is not checked against its `status`.** `kind` is how far
+  the run got, set as soon as it is known. StudyAnalyzer, the format's
+  writer, exports `(incomplete, assessed)`: a failed second look keeps a run
+  whose steps are all done incomplete (its `export_map.rs`,
+  `a_run_maps_whole`). Refusing it would refuse that app's own files.
+- **An unpaired run whose outcomes step is not done has its step outcomes
+  unchecked**, as does a paired run whose appraisal is not in the file: there
+  are no outcomes to index. StudyAnalyzer plans a run's D2-D5 steps only once
+  its outcomes are known, so such a step does not arise from it; a refusal
+  would be a guess at another writer's states.
+
+The three that are checked rest on StudyAnalyzer's own rules: a mark's and a
+quote's text is sliced from the canonical text at its span (`wording`),
+`paired_runs` is every run whose `appraisal_id` is the appraisal (so pairing
+is symmetric by construction), `create_run` refuses a paired run on another
+canonical text, and confirmed outcomes never change. The span length is
+counted in code points; two refusals pin it against a UTF-8 byte count and
+a UTF-16 unit count.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;

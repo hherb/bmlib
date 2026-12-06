@@ -21,7 +21,7 @@ All notable changes to bmlib are documented here. The format is based on
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
-  3 cases, 107 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
+  3 cases, 117 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
   version 1, one reviewer's RoB 2 appraisals and the machine runs paired
   with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
   (raising `AppraisalFileError` with the exact message the fixture holds);
@@ -39,6 +39,15 @@ All notable changes to bmlib are documented here. The format is based on
   nesting of 128) was read by Python and refused by Rust. Both readers now
   hold every copy to the JSON rules, say `is not JSON` first, and then name
   the repeated member whose second copy comes first in the text.
+  **Records are held to each other** (#829): a mark's or quote's `text`
+  must be `end - start` code points long (it is the paper's text at the
+  span); where a run and the appraisal it names are both in the file, the
+  appraisal must list the run in `paired_runs`, an appraisal that lists a
+  run must be the one the run names, the two must be on one text
+  (`paper.text.sha256`), and the run's step outcomes must index the
+  appraisal's confirmed `outcomes`. A run's `kind` is still not checked
+  against its `status` (StudyAnalyzer writes an incomplete, assessed run;
+  `docs/DECISIONS.md`).
 - **`allowed_answers(question)`** in `bmlib.quality.rob2_algorithm` (and
   `bmlib.quality`; both languages, held together by the `allowed_answers`
   section of `tests/fixtures/rob2_algorithm.json`): the answers RoB 2 allows
