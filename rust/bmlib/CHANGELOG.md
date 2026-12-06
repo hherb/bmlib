@@ -23,7 +23,12 @@ The Python library is documented separately, in the repository's
   no values). A mark's or quote's text must be its span's length in code
   points, and a run is held to the appraisal it names when both are in the
   file (#829), as is an outcome's `from_proposed` to its first paired run's
-  proposals, never repeated (#838). The shared
+  proposals, never repeated (#838). `AppraisalFileError`'s fields are
+  private: `path()`, `reason()` and the new `detail()` (where in the bytes;
+  `Display` is the message, and the `message` field is gone), and
+  `AppraisalFile` has no `format` or `format_version` (the writer writes the
+  constants; #830). The writer names a `num` that is not finite at its path.
+  The shared
   `tests/fixtures/appraisal_file.json` (4 cases, 128 refusals, 36 raw
   refusals) runs as
   `cargo test --test appraisal_file_contract`.

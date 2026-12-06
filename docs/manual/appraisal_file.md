@@ -186,24 +186,37 @@ outcome count (issue #838). A later file's copy of a record (same uuid, later
   a capital outside ASCII is not checked, since each runtime's case
   mapping follows its own Unicode version.
 - Times: year 0001 or later; second 00–59 (no leap second).
+- Precision: a number is held as serde_json holds it, and both languages
+  lose the same digits (issue #830). An integer outside 0..=2^64−1 and
+  −2^63..−1 becomes a float, so in `ladder_settings`, carried as data,
+  `18446744073709551616123` becomes the float 1.8446744073709552 × 10²²;
+  every `num` is a float, so one past 2^53 is rounded to the nearest float.
+  A writer that needs such a number exactly should write it as text.
 
 ## Messages
 
-`<path>: <reason>`. A path is the field's place from the top, members by
-name and list items by index: `appraisals[0].versions[1].domains[2].answers[0].answer`.
-Faults of the file as a whole, and an unknown field or a repeated name at
-the top level, use the path `file`. A repeated name is looked for in every
-object, the format's own or not, so its path can hold any member name. Each
-is written as it is, not as a JSON string, and the dot before a member is
-left out where the path so far is empty: `{"": {"a": 1, "a": 2}}` is
-`file`, and a list at the top starts its path with `[0]`. Once the file is
-JSON and repeats no member name, the reader checks `format`, then
-`format_version`, at the top level before anything else (so a newer file
-that repeats no name always says to update bmlib, even when it adds
-fields). Elsewhere the reader checks an object's unknown fields first
-(reporting the one that sorts first by code point), then its fields in the
-table's order, then its cross-field rules; list items in order; the first
-fault ends the read. Reasons, exactly:
+`<path>: <reason>`. A path is the field's place from the top, members by name
+and list items by index:
+`appraisals[0].versions[1].domains[2].answers[0].answer`. Faults of the file
+as a whole, and an unknown field or a repeated name at the top level, use the
+path `file`. A refusal also carries an optional `detail`, never part of the
+message, saying where in the bytes: `byte <n>` (counted from 0) for
+`is not UTF-8`, the same in both languages, and `line <l>, column <c>` for
+`is not JSON` where the parser gives a position. The JSON position is not
+promised equal across languages (Python counts a column in code points,
+serde_json in bytes, and the two parsers can stop at different points), and
+Python gives none for NaN, a number too large, nesting too deep or a lone
+surrogate (issue #830). A repeated name is looked for in every object, the
+format's own or not, so its path can hold any member name. Each is written as
+it is, not as a JSON string, and the dot before a member is left out where the
+path so far is empty: `{"": {"a": 1, "a": 2}}` is `file`, and a list at the
+top starts its path with `[0]`. Once the file is JSON and repeats no member
+name, the reader checks `format`, then `format_version`, at the top level
+before anything else (so a newer file that repeats no name always says to
+update bmlib, even when it adds fields). Elsewhere the reader checks an
+object's unknown fields first (reporting the one that sorts first by code
+point), then its fields in the table's order, then its cross-field rules; list
+items in order; the first fault ends the read. Reasons, exactly:
 
 | fault | reason |
 |---|---|
@@ -244,14 +257,14 @@ fault ends the read. Reasons, exactly:
 | rules: question / answer | `is not a question of <D>` / `is not allowed for <question>` |
 
 Path conventions: a repeat of a scalar (a uuid, a question, an overall's
-`outcome`, an outcome's `from_proposed`) is reported at the repeating field's path, a paired run at its
-list item, and a repeated domain and outcome, or a repeated step, at the
-item (`...domains[4]: repeats ...domains[1]`, `machine_runs[1].steps[3]:
-repeats machine_runs[1].steps[2]`); each names the first's place the same
-way. A Step's faults on `outcome`, `domain` or `kind` are the step's (the
-combination row), but for a run's outcome index (paired or unpaired), which
-is at the field's path (`machine_runs[1].steps[3].outcome`); a `failure` fault is at
-the field's path (`machine_runs[1].steps[2].failure`).
+`outcome`, an outcome's `from_proposed`) is reported at the repeating field's
+path, a paired run at its list item, and a repeated domain and outcome, or a
+repeated step, at the item (`...domains[4]: repeats ...domains[1]`,
+`machine_runs[1].steps[3]: repeats machine_runs[1].steps[2]`); each names the
+first's place the same way. A Step's faults on `outcome`, `domain` or `kind`
+are the step's (the combination row), but for a run's outcome index (paired or
+unpaired), which is at the field's path (`machine_runs[1].steps[3].outcome`);
+a `failure` fault is at the field's path (`machine_runs[1].steps[2].failure`).
 
 ## Check order
 
@@ -296,18 +309,21 @@ refusals with two faults pin some of them):
 ## The API (both languages, same names)
 
 - `read_appraisal_file(data: bytes) -> AppraisalFileRead`; Python raises
-  `AppraisalFileError` (`path`, `reason`; `str()` is the message), Rust
-  returns `Result<AppraisalFileRead, AppraisalFileError>` (`path`, `reason`,
-  `message`; `Display` is the message).
+  `AppraisalFileError` (attributes `path`, `reason`, `detail`; `str()` is
+  the message), Rust returns `Result<AppraisalFileRead, AppraisalFileError>`
+  (methods `path()`, `reason()`, `detail()`; `Display` is the message).
 - `AppraisalFileRead`: `file: AppraisalFile`, `rules_not_checked: list of
   uuid` (appraisals with any version, and runs, under unknown rules; file
   order, appraisals first).
-- `write_appraisal_file(file: AppraisalFile) -> bytes`: builds the wire
-  form, runs the reader's checks on it (the same error on a fault), and
-  returns UTF-8 JSON (Python `json.dumps(..., ensure_ascii=False,
-  indent=2)`; Rust `serde_json::to_vec_pretty`). Byte equality between the
-  languages is not promised; equality of the decoded value is.
-- Types, one per table above, fields as named there:
+- `write_appraisal_file(file: AppraisalFile) -> bytes`: builds the wire form,
+  runs the reader's checks on it (the same error on a fault; a `num` that is
+  not finite is `<its path>: is not a number`), and returns UTF-8 JSON (Python
+  `json.dumps(..., ensure_ascii=False, indent=2)`; Rust
+  `serde_json::to_vec_pretty`). Byte equality between the languages is not
+  promised; equality of the decoded value is.
+- Types, one per table above, fields as named there, but for
+  `AppraisalFile`, which has no `format` or `format_version`: the writer
+  writes `FORMAT` and `FORMAT_VERSION`, the only ones the reader accepts.
   `AppraisalFile`, `ExportInfo`, `Producer`, `Reviewer`, `Consent`,
   `PaperRef`, `TextRef`, `Appraisal`, `AppraisalOutcome`, `AppraisalVersion`,
   `ReaderDomain`, `ReaderAnswer`, `Mark`, `SourcesUsed`, `ReaderOverall`,
