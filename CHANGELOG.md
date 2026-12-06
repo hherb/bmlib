@@ -184,7 +184,7 @@ All notable changes to bmlib are documented here. The format is based on
   name `europepmc` are no longer read, so the first run fetches its window
   again (the records merge); the old rows can be deleted. Child rows are still
   stamped with each record's own source. Both languages; Rust's `sync_source`
-  takes the ledger name.
+  takes the source's `SourceDescriptor` and names the ledger itself (#831).
 - **A record linking two papers' rows no longer gives its grants,
   affiliations and full-text URLs to whichever is the DOI row** (#824, the
   maintainer's choice). When #803's rule merges a record into the DOI row,

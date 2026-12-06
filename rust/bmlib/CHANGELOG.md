@@ -91,10 +91,14 @@ The Python library is documented separately, in the repository's
   source's `SourceDescriptor` in place of its name and its `settle_days`
   (**Breaking**), and works the ledger name and the settle period out itself,
   from the descriptor and `request.configs`; where either cannot be had it
-  skips the source with `sync()`'s `"<source>: no day selected: …"` line. A
-  direct caller therefore cannot pass `europepmc`'s plain name and read or
-  write the days of every query (#831). `StoredDay` gains `source`, the name its row
-  was read under (**Breaking** for a struct literal), and
+  skips the source with `sync()`'s `"<source>: no day selected: …"` line,
+  logged at ERROR as Python logs it. A direct caller therefore no longer
+  passes a ledger name, so it cannot pass `europepmc`'s plain name and read or
+  write the days of every query (#831). The descriptor is taken as given:
+  pass the one the registry holds, since a hand-built `europepmc` descriptor
+  without its `ledger_param` brings the plain name back. `StoredDay` gains
+  `source`, the name its row was read under (**Breaking** for a struct
+  literal), and
   `judge_against_peak`'s refusal names that row, the one to delete, where it
   is not under the source's name. `SourceDescriptor` gains `ledger_param:
   Option<String>` (**Breaking** for a struct literal; `SourceDescriptor::new`

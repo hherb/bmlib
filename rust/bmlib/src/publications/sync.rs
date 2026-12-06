@@ -1789,6 +1789,19 @@ impl FetchSink for DayBuffer<'_> {
 /// This is the per-source arm of `sync`. The caller owns the client and the
 /// registry, because those are environment rather than policy.
 ///
+/// The source is its `descriptor`'s name. The name its days are recorded under
+/// in `download_days` and `download_day_parts` is [`ledger_name`] of the
+/// descriptor and `request.configs`' entry for the source, worked out here
+/// rather than taken from the caller (#831): for a source keyed by a parameter
+/// (`europepmc`'s query, #793) the bare source name would take a day completed
+/// under one query as done under every other. The descriptor is taken as
+/// given, so pass the one the registry holds beside `fetcher`: a hand-built
+/// `europepmc` descriptor without its `ledger_param` brings the bare name
+/// back. A settle period that cannot be used, or a keyed source whose config
+/// lacks its parameter, skips the source with an `errors` line (`"<source>: no
+/// day selected: <why>"`), also logged, as in [`sync`]; the source is not added
+/// to `sources_synced`.
+///
 /// # Errors
 ///
 /// [`SyncError::Window`] when the window cannot be walked, checked here as
@@ -1797,15 +1810,6 @@ impl FetchSink for DayBuffer<'_> {
 /// attributable to one day: the caller's own database. A day that fails is
 /// recorded as a failed day and the loop moves on, which is the whole point of
 /// the per-day transaction.
-///
-/// The source is its `descriptor`'s name. The name its days are recorded under
-/// in `download_days` and `download_day_parts` is [`ledger_name`] of the
-/// descriptor and `request.configs`' entry for the source, worked out here
-/// rather than taken from the caller (#831): for a source keyed by a parameter
-/// (`europepmc`'s query, #793) the bare source name would take a day completed
-/// under one query as done under every other. A settle period that cannot be
-/// used, or a keyed source whose config lacks its parameter, skips the source
-/// with an `errors` line (`"<source>: no day selected: <why>"`), as in [`sync`].
 pub fn sync_source(
     db: &mut dyn Db,
     descriptor: &SourceDescriptor,
@@ -1831,21 +1835,18 @@ pub fn sync_source(
     // guessed period or ledger name would lose the period or take a day as done
     // for a search that never ran. The settle period is checked again although
     // registration checked it, because the field is public.
-    let settle_days = match descriptor.check_settle_days() {
-        Ok(days) => days,
-        Err(error) => {
-            report
-                .errors
-                .push(format!("{source}: no day selected: {error}"));
-            return Ok(());
-        }
-    };
-    let ledger = match ledger_name(descriptor, request.configs.get(source)) {
-        Ok(ledger) => ledger,
+    // The settle period first, as Python's `sync()` checks it.
+    let checked = descriptor
+        .check_settle_days()
+        .map_err(|error| error.to_string())
+        .and_then(|days| Ok((days, ledger_name(descriptor, request.configs.get(source))?)));
+    let (settle_days, ledger) = match checked {
+        Ok(checked) => checked,
         Err(why) => {
-            report
-                .errors
-                .push(format!("{source}: no day selected: {why}"));
+            let line = format!("{source}: no day selected: {why}");
+            // Logged as well as reported, as Python logs it.
+            log::error!(target: LOG_TARGET, "{line}");
+            report.errors.push(line);
             return Ok(());
         }
     };

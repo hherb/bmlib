@@ -16,15 +16,19 @@ to crates.io*: remake the token link first, remove it after)._
   takes the `SourceDescriptor` in place of the source name, the ledger name
   and `settle_days`, and works the ledger name (`ledger_name`) and the
   settle period out itself, skipping the source with `sync()`'s `"<source>:
-  no day selected: …"` line where either cannot be had. A direct caller can
-  no longer pass `europepmc`'s plain name. `sync()` lost its two
+  no day selected: …"` line (logged at ERROR, as Python does) where either
+  cannot be had. A direct caller no longer passes a ledger name; the
+  descriptor is taken as given, so a hand-built `europepmc` descriptor
+  without its `ledger_param` would still bring the plain name back (the
+  rustdoc and CHANGELOG say to pass the registry's). `sync()` lost its two
   unreachable no-descriptor branches (a Rust registry entry always holds
   both). Option 2 of the issue: option 1's `LedgerName` type would need an
   unkeyed constructor, which reopens the hole.
 - Two new `sync_source` tests (the keyed skip, an unusable settle period set
   after construction); the keyed tests now derive their ledger from a
   configured query rather than a hand-written name. A mutant that falls back
-  to the source name is caught. Breaking, beside #793's own break of the same
+  to the source name is caught, and so (after the PR review) is either
+  reordering of the window, settle-period and ledger checks. Breaking, beside #793's own break of the same
   signature in the unreleased crate.
 
 ## Left open by #792 (PR #834, merged)
@@ -69,9 +73,8 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
 - **A source's days recorded per query** (#793, PR #826; #831): `europepmc`'s
   days are recorded under `europepmc?query=sha256:<hex>`; Rust's
   `sync_source` takes the source's descriptor and names the ledger itself
-  (breaking). Days a 0.14.0 sync
-  recorded under plain `europepmc` are no longer read (the first run
-  re-fetches its window).
+  (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are no
+  longer read (the first run re-fetches its window).
 - **Two-paper merges** (#803 PR #804, #806 PR #823, #824 PR #825): a DOI and
   a PMID naming two papers never merge them; a record's child rows go to the
   row that agrees with it. Papers already merged away stay merged.

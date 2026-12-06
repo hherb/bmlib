@@ -197,9 +197,10 @@ impl Fetcher for ScriptedFetcher {
     }
 }
 
-/// An unkeyed source named `name`, declaring `settle_days`.
+/// An unkeyed source named `name`, declaring `settle_days`. Its display name
+/// differs from its name, so a sync that keyed anything by it would be seen.
 fn source(name: &str, settle_days: u32) -> SourceDescriptor {
-    SourceDescriptor::new(name, name, "a stub")
+    SourceDescriptor::new(name, format!("{name} (shown)"), "a stub")
         .with_settle_days(settle_days)
         .expect("a usable settle period")
 }
@@ -1131,7 +1132,9 @@ fn a_days_close_judges_the_stored_row_when_it_closes() {
 }
 
 /// **`sync_source` refuses a window it cannot walk**, as `sync()` does: it is
-/// public, and day selection does date arithmetic on `recheck_days`.
+/// public, and day selection does date arithmetic on `recheck_days`. The window
+/// is checked before either skip: this source's settle period cannot be used
+/// and its config has no query, and the caller still gets the error, not a line.
 #[test]
 fn sync_source_refuses_a_window_it_cannot_walk() {
     let mut conn = db();
@@ -1139,10 +1142,12 @@ fn sync_source_refuses_a_window_it_cannot_walk() {
     let mut bad = request(&["pubmed"]);
     bad.recheck_days = i64::MAX;
     let mut report = bmlib::publications::models::SyncReport::default();
+    let mut descriptor = keyed_source(0);
+    descriptor.settle_days = bmlib::publications::models::MAX_SETTLE_DAYS + 1;
 
     let error = bmlib::publications::sync::sync_source(
         &mut *conn,
-        &source("pubmed", 0),
+        &descriptor,
         &fetcher,
         &bad,
         &now,
@@ -1154,6 +1159,7 @@ fn sync_source_refuses_a_window_it_cannot_walk() {
         matches!(error, bmlib::publications::sync::SyncError::Window(_)),
         "{error:?}"
     );
+    assert!(report.errors.is_empty(), "{:?}", report.errors);
     assert_eq!(fetcher.calls(), 0);
     assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 0);
 }
@@ -1632,11 +1638,12 @@ fn sync_source_skips_a_keyed_source_without_its_parameter() {
 /// **A settle period set past the limit after construction** (the field is
 /// public, and `sync_source` takes the descriptor as given) skips the source
 /// with a line before any day is selected, rather than reaching day selection's
-/// date arithmetic.
+/// date arithmetic. It is checked before the ledger name, as Python checks it:
+/// the source is keyed and has no query, and only the settle line is written.
 #[test]
 fn sync_source_skips_a_source_whose_settle_period_cannot_be_used() {
     let mut conn = db();
-    let mut descriptor = source("pubmed", 0);
+    let mut descriptor = keyed_source(0);
     descriptor.settle_days = bmlib::publications::models::MAX_SETTLE_DAYS + 1;
     let fetcher = ScriptedFetcher::records(1);
     let mut report = bmlib::publications::models::SyncReport::default();
