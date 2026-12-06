@@ -58,8 +58,7 @@ first, remove it after)._
 
 Each is a CHANGELOG entry and a PR body. What a session must not forget:
 
-- **A Europe PMC day includes the full texts that arrived on it** (#792,
-  this session's PR): after upgrading, one `sync()` over the whole range
+- **A Europe PMC day includes the full texts that arrived on it**   this session's PR): after upgrading, one `sync()` over the whole range
   fetches what 0.14.0 missed.
 - **The appraisal file** (PR #827; #828 in PR #832):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
