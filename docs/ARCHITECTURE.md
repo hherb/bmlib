@@ -389,24 +389,49 @@ and closing it would re-fetch every pre-0.10.0 day once: that is #342, a
 decision. `/pubs` is also a narrower population, published preprints only
 (#341); `docs/DECISIONS.md` has the rest.
 
-*A Europe PMC day is the day a record was first indexed* (PR #790). The
-`europepmc` source asks `(<query>) AND FIRST_IDATE:[<day> TO <day>]`, the day
-Europe PMC first indexed a record (`firstIndexDate`), not its publication day.
-A live probe on 2026-11-16 measured why: walked by first-publication day, about
-a fifth of each day's records arrive more than 15 days later (2026-06-10: 1,530
-of 6,243), with a tail past 180 days that a publication-day walk's settle
-period would have to outlast. An index day was seen loaded
-in batches (none yet for the probe's day, 6,093 for the day before), so
-`EUROPEPMC_SETTLE_DAYS` is **3, fixed before measurement**; whether a past index
-day still grows is unmeasured (#792). The first page's `hitCount` is the
-promise, and **any** walk that ends short of it fails the day — an empty page
-through `reconcile_delivery`'s stall rule, a cursor that stops (missing, empty
-or repeated `nextCursorMark`) with Europe PMC's own message. It does not take
-the shared 50% floor, because the count is computed by the search being walked,
-not by a separate endpoint; this is an argument, not a measurement of
-`hitCount`'s exactness. A search Europe PMC cannot apply is still an HTTP 200,
-so two checks catch it: a hit whose `firstIndexDate` is not the day walked means
-the date clause was dropped (an unbalanced bracket does that), and an empty day
+*A Europe PMC day is the records first indexed on it and those whose full text
+arrived on it* (PR #790, #792). The `europepmc` source asks
+`(<query>) AND (FIRST_IDATE:[<day> TO <day>] OR FT_CDATE:[<day> TO <day>])`.
+`FIRST_IDATE` is the day Europe PMC first indexed a record (`firstIndexDate`),
+not its publication day. A live probe on 2026-11-16 measured why: walked by
+first-publication day, about a fifth of each day's records arrive more than 15
+days later (2026-06-10: 1,530 of 6,243), with a tail past 180 days that a
+publication-day walk's settle period would have to outlast.
+
+`FT_CDATE` is the day a record's full text arrived (`fullTextReceivedDate`,
+200 of 200 sampled), and it is there because the index day alone lost most of
+what the source was built to fetch (#792, measured 2026-12-06 with the searches
+in the issue's comment, taken by hand). A record gains `OPEN_ACCESS:Y` with its
+full text: 99.6% of 8,487,411 open-access records carry a full-text date. Of
+the records of four index weeks that are open access now, the text of 32%,
+79%, 88% and 95% arrived more than four days after the index day (index weeks
+of June 2026, September 2026, December 2024 and December 2025), and of 6% to
+19% more than ninety days after (the three weeks old enough to show it). A
+daily walk by index day never saw those, and a ninety-day settle period would
+still lose the last group. The late dates look like first deposits, not texts
+received again: in a sample of 200 each from one index day, the late texts'
+PMC IDs are all later than the early ones'. The record is now fetched on its
+full-text day, and one already stored is fetched again and merged. Three
+alternatives were measured or weighed and are in `docs/DECISIONS.md`. A record
+that starts matching for another reason after both days settled (a publication
+type or MeSH term added later) is still not fetched without `recheck_days`
+(#833).
+
+Index days are loaded in batches (none for 2026-11-16 on that day, 2,101 three
+weeks later) and full-text days in bursts (none for 2026-12-02, 15,582 for the
+day after), so `EUROPEPMC_SETTLE_DAYS` is **3, fixed before measurement**. Two
+index days counted at one day and at a week old had not grown three weeks on;
+whether a full-text day grows after three days is unmeasured (#833), and
+`scripts/sample_europepmc_days.py` counts both again on each run. The first
+page's `hitCount` is the promise, and **any** walk that ends short of it fails
+the day — an empty page through `reconcile_delivery`'s stall rule, a cursor
+that stops (missing, empty or repeated `nextCursorMark`) with Europe PMC's own
+message. It does not take the shared 50% floor, because the count is computed
+by the search being walked, not by a separate endpoint; this is an argument,
+not a measurement of `hitCount`'s exactness. A search Europe PMC cannot apply
+is still an HTTP 200, so two checks catch it: a hit of which neither
+`firstIndexDate` nor `fullTextReceivedDate` is the day walked means the date
+clause was dropped (an unbalanced bracket does that), and an empty day
 completes only after a second request asks the query without the date clause
 (`resultType=lite`, `pageSize=1`) and finds something — zero there is a broken
 query (a misspelt field matches nothing), not a quiet day. `hitCount` that is
@@ -418,9 +443,7 @@ line. Its days are recorded under the query (`SourceDescriptor.ledger_param`,
 `europepmc?query=sha256:<hex>` over the query's exact bytes, so a changed query
 re-fetches settled days and two apps sharing a database with different queries
 do not block each other. The query is not normalised, because a missed
-equivalence costs a re-fetch and a wrong one loses records. A record that starts
-matching after its index day settled (one that becomes open access, say) is
-never fetched (#792).
+equivalence costs a re-fetch and a wrong one loses records.
 
 *A re-fetch is held to the most the day has held* (#346, rule chosen by the
 maintainer, twice). Revisiting a day for ninety days means a fetch that
@@ -714,5 +737,7 @@ Each bioRxiv attempt records the **day it was walked for** (the posting day unde
 `scripts/sample_extractor_signals.py` is the seventh live runner, and the evidence behind `bmlib/quality/extractors.py` — **run it before changing that module, and after** (#368). It measures the four signals (`find_sample_size`, `has_power_calculation`, `has_ci_reporting`, `extract_study_type`) over two populations: Europe PMC `SRC:MED` English abstracts in twenty-one strata (seven PubMed publication types × 2006 / 2014 / 2023), with **PubMed's publication type as the ground truth** for the study-type confusion (Europe PMC's `pubTypeList` mixes in JATS article types, which no label names, and `PUB_TYPE:` is a phrase search, so every stratum draws types the labels miss — #451), and, offline, the 7,410 articles of the served bundle `PMC10030002_PMC10040000.xml.gz` holding at least 500 characters of abstract and body. Four rules are its own. **The draw is random, not a relevance page**: each stratum's whole population is walked by cursor and a seeded sample taken from the *sorted* PMIDs, so it is a function of `(query, seed, population)` and the corpus records a digest of each population; the audit's first page by relevance is `--draw relevance`, kept because it is how the instrument was validated, and refused at the committed path. **The population must reconcile**, and Europe PMC's cursor walk does not reliably deliver it: a walk repeats some records and misses as many, or ends short — 11 faulty walks in 7 strata of one draw (that run's stderr; a stratum row records its walks' `walk_faults` since PR #452's review), and the largest stratum (Case Reports 2023, 54,486) faulty on three walks running, so walking again until one is clean fails where the population is biggest. Each faulty walk misses *different* records, so the population is the **union** of successive walks, taken until it holds exactly `hitCount` PMIDs, and refused if the count moves between walks or the union overshoots it; a population of zero needs two agreeing walks. **It commits identifiers, publication types, a SHA-256 of the text, its length and the signals, never the text**, and `remeasure` re-fetches the committed PMIDs and diffs, counting a record whose hash moved apart, since that move is the remote's, and one whose publication types moved apart again, since those are the ground truth. **Only Europe PMC's answer is written as one**: a lookup page vouches for a PMID it omits (`absent`) only where it delivered every record it counted, each a distinct PMID of the batch, and a malformed field is this run's `failed` — `remeasure --write` persists `absent`, `no-abstract` and `no-types` and refuses to write while any lookup failed. And **`tests/test_extractor_sampler.py` fails while any committed corpus was measured by another `extractors.py`** — the two above and #540's displaced `Review` draw (`--publication-type Review`, `tests/data/extractor_abstracts_review.json`) — byte for byte, so a comment-only edit counts, unlike `test_renderer_version.py`'s normalised tokens — so an extractor change ships with its re-measured corpora and the moves they printed. **The digest is of the code that ran**: every measuring command refuses to run when `import bmlib` resolves to another checkout's `extractors.py` (a worktree on the main checkout's venv), which would stamp this file's digest on that code's output. The full-text stripping rule (every `<abstract>`, then every `<body>`, tags to spaces, entities decoded) is the one of six tried that reproduces the audit's 7,410, and is wider than the article's own text — and 634 of the 708 articles it excludes carry no `<abstract>` or `<body>` it matches at all, counted apart (`no_text_elements`) so a rendition the patterns stop matching does not read as short articles; the instrument's reading of both populations is the audit's text, not bmlib's PubMed Markdown or `JATSParser`'s HTML, and the docstring says so. It shares the other runners' rules — the `_sampling` pacer and clamp, a hole entering no denominator, a stratum past `UNMEASURED_SHARE_ERROR_THRESHOLD` reporting ERROR (and the pooled rows with it) and its corpus going to `*.unreportable.json`, a non-zero exit.
 
 `scripts/sample_html_pages.py` is the eighth live runner, and the evidence behind `canonical_from_html`'s three limits: Rust's `HTML_ELEMENT_ALLOWANCE` and `ELEMENTS_PER_TAG`, `HTML_MAX_TAGS` (#656, which replaced #654's length cap) and Python's `HTML_PARSE_MAX_BYTES` (#726). **Run it before changing any of them.** Its `--saved-dir` mode (#656) measures pages a browser saved with their resources inline, one per DOI target of the fetched corpus (`tests/data/html_saved_page_shapes.json`, saved with SingleFile, which the script does not run or depend on; a target with no saved file is unmeasured, and a saved page is never `not_served`, since a save does not say what the server answered). For a page over the `<` cap it also records `uncapped`, what `_convert_in_child` answers beneath the cap under the child's own limits (#654's length cap was weighed instead by `over_length_cap` on pages that converted, and no committed row carries `uncapped`). It draws PubMed records by year (`pubmed-<year>`, and `oa-<year>` for `free full text`), fetches each one's `doi.org` page as an app opening a `web_url` would, and adds archived 1998-2007 full-text pages from the Wayback Machine (`legacy-<host>`, the original bytes through `id_`). PMC's own pages are not a stratum, because they served a reCAPTCHA page to 52 of 56 requests. Each page is measured in a fresh interpreter: code points, `<` count, the elements in markupever's tree, Python's verdict, its `text_chars`, and the parse child's peak RSS (`RUSAGE_CHILDREN`). **The tree count is the Rust sink's created count**: they were equal on all 187 pages of the exploratory draws and on #723's shape, which the tests pin. The script imports `canonical_from_html` for Python's verdict and the child it runs in, but not `max_elements`, which is the judgement it measures. Its own rule: a server's answer to a plain client that is not an HTML page (403, 404, 202, a PDF) is `not_served`. That is a finding, kept in the denominator. A transport error, a 5xx or a 429/503 still throttled after retries is `unmeasured` and enters none. `ARTICLE_TEXT_CHARS` (2,000 characters of canonical text) splits article-like pages from interstitials and challenge pages for reporting only. It shares the other runners' rules: the `_sampling` pacer and clamp, a stratum past `UNMEASURED_SHARE_ERROR_THRESHOLD` or whose draw failed reporting ERROR, `*.unreportable.json`, a non-zero exit. `tests/test_html_page_sampler.py` holds the committed summary to its rows.
+
+`scripts/sample_europepmc_days.py` is the ninth live runner, and the evidence behind `EUROPEPMC_SETTLE_DAYS` and the day clause of `fetch_europepmc` (#792, #833). **Run it on several days before changing either.** A single count cannot tell a day that grew from one that was always that size, so each run appends one snapshot to `tests/data/europepmc_day_counts.json`: the `hitCount` of four searches for every day the corpus already holds and each of the last 35 days. The four are the first-index day alone, the full-text day alone, open-access records by first-index day (the defect #792 measured: an old day's count goes on growing), and the search `fetch_europepmc` sends for `OPEN_ACCESS:Y`, which a test holds to the fetcher's own request. `--summary` prints each re-counted day's counts by its age, with no request. A count that could not be taken is listed and never stored as a number; a run that lost more than `UNMEASURED_SHARE_ERROR_THRESHOLD` of its counts is written to `*.unreportable.json` instead of the corpus and exits 1. It counts and does not list, so a day that lost one record and gained another reads as unchanged.
 
 `scripts/_sampling.py` holds what the samplers share — the per-host pacer, the two-ended `Retry-After` clamp, `wilson()`, and `is_probeable()` — so a rule learned from one bad live run does not exist in two copies that can drift. `tests/test_sampling_helpers.py` is its test file; a helper moved here must bring its tests with it, or it stays covered only for as long as one particular sampler keeps importing it.

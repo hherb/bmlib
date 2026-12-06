@@ -22,7 +22,8 @@
 //! record. Two callers use it: [`crate::publications::lookup::lookup_record`],
 //! which asks Europe PMC for a preprint accession (`PPR` + digits) neither
 //! PubMed nor OpenAlex knows, and [`walk`], the opt-in sync source that walks a
-//! caller's search one first-index day at a time.
+//! caller's search one day at a time: the records first indexed that day, and
+//! those whose full text arrived that day.
 
 use std::sync::LazyLock;
 
@@ -208,10 +209,14 @@ pub const PAGE_SIZE: usize = 1000;
 /// the caller's transport spaces requests (bmlib's fetchers do not sleep).
 pub const RATE_LIMIT_SECONDS: f64 = 1.0;
 
-/// Fixed before measurement, not measured: the walk is by first index date,
-/// and one probe (2026-11-16) saw index days loaded in batches (none yet for
-/// that day, 6,093 for the day before), so a day is re-fetched for three days
-/// past its end. Whether a past index day still grows later is unmeasured.
+/// Fixed before measurement: a day is re-fetched for three days past its end.
+/// What is measured so far (#792) is thin. Index days are loaded in batches
+/// (none for 2026-11-16 on that day, 2,101 three weeks later), and two days
+/// counted at one day and at a week old had not grown three weeks on (6,093 to
+/// 6,089, 446 to 439). Full-text days are loaded in bursts (none for
+/// 2026-12-02, 15,582 for the day after), and whether one still grows after
+/// three days is not measured. `scripts/sample_europepmc_days.py` counts both
+/// again on each run (#833).
 pub const EUROPEPMC_SETTLE_DAYS: u32 = 3;
 
 /// The cursor that starts a walk.
@@ -228,7 +233,10 @@ pub fn page_params(
     let mut params = vec![
         (
             "query".to_string(),
-            format!("({query}) AND FIRST_IDATE:[{date_str} TO {date_str}]"),
+            format!(
+                "({query}) AND (FIRST_IDATE:[{date_str} TO {date_str}] \
+                 OR FT_CDATE:[{date_str} TO {date_str}])"
+            ),
         ),
         ("resultType".to_string(), "core".to_string()),
         ("format".to_string(), "json".to_string()),
@@ -317,18 +325,28 @@ fn no_count(date_str: &str, delivered: i64) -> FetchOutcome {
     )
 }
 
-/// Walk every record matching `query` first indexed on `date`, handing each to
+/// Walk the records matching `query` that belong to `date`, handing each to
 /// `sink` (Python's `fetch_europepmc`).
 ///
-/// The day is the day a record entered Europe PMC (`FIRST_IDATE`), which a
-/// record published earlier but indexed later still has. The promise is the
-/// first page's `hitCount`, computed by the same search, so **any** walk that
-/// ends short of it fails the day. A search Europe PMC cannot apply is answered
-/// with HTTP 200, so a record not first indexed on the day (the date clause
-/// dropped, as an unbalanced bracket does) fails the day, and an empty day
-/// completes only if the query without its date clause finds anything (a
-/// misspelt field matches nothing). `sync` records the days under the query
-/// ([`crate::publications::sync::ledger_name`], #793).
+/// A record belongs to the day Europe PMC first indexed it (`FIRST_IDATE`),
+/// which a record published earlier but indexed later still has, and to the
+/// day its full text arrived (`FT_CDATE`, its `fullTextReceivedDate`). The
+/// second is there because a search can start matching a record when its text
+/// arrives, long after its index day has settled, as `OPEN_ACCESS:Y` does: of
+/// the records of four index weeks that are open access now, between 32% and
+/// 95% got their text more than four days after the index day, and 6% to 19%
+/// more than ninety days after (#792, measured 2026-12-06). Such a record is
+/// fetched on its full-text day; one already stored is fetched again and
+/// merged. A record that starts matching for another reason after both days
+/// have settled (a publication type added later, say) is still not fetched.
+///
+/// The promise is the first page's `hitCount`, computed by the same search, so
+/// **any** walk that ends short of it fails the day. A search Europe PMC cannot
+/// apply is answered with HTTP 200, so a record of another day (neither date
+/// is the day: the date clause dropped, as an unbalanced bracket does) fails
+/// the day, and an empty day completes only if the query without its date
+/// clause finds anything (a misspelt field matches nothing). `sync` records
+/// the days under the query ([`crate::publications::sync::ledger_name`], #793).
 #[must_use]
 pub fn walk(
     source: &dyn SearchPages,
@@ -384,12 +402,14 @@ pub fn walk(
                     sink.delivered(),
                 );
             };
-            if raw.get("firstIndexDate").and_then(Value::as_str) != Some(date_str.as_str()) {
+            let on_the_day =
+                |field: &str| raw.get(field).and_then(Value::as_str) == Some(date_str.as_str());
+            if !on_the_day("firstIndexDate") && !on_the_day("fullTextReceivedDate") {
                 return failed_outcome(
                     format!(
-                        "Europe PMC returned a record not first indexed on {date_str}, so the \
-                         search did not keep to the day (an unbalanced bracket in the query \
-                         drops its date clause)"
+                        "Europe PMC returned a record neither first indexed on {date_str} nor \
+                         given its full text then, so the search did not keep to the day (an \
+                         unbalanced bracket in the query drops its date clause)"
                     ),
                     sink.delivered(),
                 );
@@ -530,7 +550,7 @@ impl SearchPages for HttpSearchPages {
 }
 
 /// The `europepmc` source: a Europe PMC search (config `query`, optional
-/// `email`) walked one first-index day at a time.
+/// `email`) walked one day at a time (first-index day or full-text day).
 pub struct EuropePmcFetcher {
     /// The transport.
     pub client: std::sync::Arc<dyn HttpClient + Send + Sync>,

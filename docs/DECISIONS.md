@@ -6046,6 +6046,43 @@ and read 0 moves again.
   there is nothing to migrate them to, and nothing is deleted automatically.
   The first run after upgrading re-fetches its window.
 
+## publications — a Europe PMC day includes the full texts that arrived on it (#792)
+
+- **The day clause is `FIRST_IDATE:[d TO d] OR FT_CDATE:[d TO d]`, one search
+  and one ledger row per day**, not a second walk with a ledger of its own.
+  Europe PMC counts the OR exactly as the union (24,486 = 8,938 + 15,624 - 76
+  for `OPEN_ACCESS:Y` on 2026-11-20), so the walk's promise is still one
+  `hitCount`. It reads as a walk that fetches stored records twice, and it
+  does: a record is fetched on its index day and again when its text arrives.
+  The second fetch is the point (it is when a search asking for open access
+  first matches) and it merges.
+- **Not a walk by `UPDATE_DATE`** (the issue's first option). Of 16,774
+  records whose full text arrived on 2026-11-20, 14,171 carry an
+  `UPDATE_DATE` before that day, so the field does not move when a record
+  becomes open access. `INDEX_DATE` matched every range asked of the one
+  record probed, so it selects nothing.
+- **Not a longer settle period.** Ninety days, as bioRxiv has, would re-fetch
+  ninety days on every run and still lose the 6% to 19% of open-access records
+  whose text arrives later than that.
+- **Not a periodic re-walk of settled days as the default.** It is the only
+  remedy that catches a record starting to match for any reason, and it costs
+  the whole window on every cycle. It stays the caller's choice
+  (`recheck_days`), and what it would catch beyond full text is unmeasured
+  (#833).
+- **`EUROPEPMC_SETTLE_DAYS` stays 3 and stays "fixed before measurement".**
+  The fix shipped before a full-text day's filling was measured over time,
+  which `docs/SESSION-RULES.md` says not to do (#325). The maintainer chose it
+  on 2026-12-06 with that stated, because the loss it ends was measured and
+  large and the risk it leaves (a text stamped with an already settled day)
+  is not known to occur. #833 is the measurement.
+- **The ledger name did not change.** A day completed under the old clause
+  means less than one completed now, but 0.14.0's rows are already unread
+  (#793), so only a build between #793 and this change wrote rows that are
+  both read and narrower. The manual says to delete them.
+- Pinned by the oracle's `fetch/record-whose-full-text-came-on-the-day` and
+  its two refusals, `test_a_record_whose_full_text_came_on_the_day_is_taken`,
+  and Rust's `page_params_carry_the_day_clause`.
+
 ## publications — a DOI and a PMID naming two papers never merge them (#803)
 
 - **The record merges into the DOI row, the PMID row is kept apart, and

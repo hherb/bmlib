@@ -14,7 +14,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -52,14 +52,14 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
           "cursorMark": "AoE1",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -100,7 +100,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
@@ -134,14 +134,14 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
           "cursorMark": "AoE1",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -178,14 +178,14 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
           "cursorMark": "AoE1",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -222,7 +222,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -255,7 +255,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -280,7 +280,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -305,7 +305,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -330,7 +330,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -357,7 +357,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -389,7 +389,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -424,7 +424,7 @@
           "email": "a@b.org",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
@@ -472,7 +472,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -501,7 +501,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -540,14 +540,14 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
           "cursorMark": "AoE1",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -591,7 +591,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -628,7 +628,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -665,7 +665,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -702,7 +702,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -728,7 +728,7 @@
     "name": "fetch/record-from-another-day",
     "ok": true,
     "value": {
-      "error": "Europe PMC returned a record not first indexed on 2024-06-10, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
+      "error": "Europe PMC returned a record neither first indexed on 2024-06-10 nor given its full text then, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
       "fulltext_urls": [
         []
       ],
@@ -738,7 +738,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -757,7 +757,7 @@
     "name": "fetch/record-with-no-index-date",
     "ok": true,
     "value": {
-      "error": "Europe PMC returned a record not first indexed on 2024-06-10, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
+      "error": "Europe PMC returned a record neither first indexed on 2024-06-10 nor given its full text then, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
       "fulltext_urls": [],
       "note": null,
       "params": [
@@ -765,7 +765,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -782,7 +782,7 @@
     "name": "fetch/record-with-a-numeric-index-date",
     "ok": true,
     "value": {
-      "error": "Europe PMC returned a record not first indexed on 2024-06-10, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
+      "error": "Europe PMC returned a record neither first indexed on 2024-06-10 nor given its full text then, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
       "fulltext_urls": [],
       "note": null,
       "params": [
@@ -790,7 +790,92 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
+          "resultType": "core"
+        }
+      ],
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+      ]
+    }
+  },
+  {
+    "name": "fetch/record-whose-full-text-came-on-the-day",
+    "ok": true,
+    "value": {
+      "error": null,
+      "fulltext_urls": [
+        []
+      ],
+      "note": null,
+      "params": [
+        {
+          "cursorMark": "*",
+          "format": "json",
+          "pageSize": 1000,
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
+          "resultType": "core"
+        }
+      ],
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "Trial 1"
+      ],
+      "status": "completed",
+      "urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+      ]
+    }
+  },
+  {
+    "name": "fetch/record-whose-dates-are-both-another-day",
+    "ok": true,
+    "value": {
+      "error": "Europe PMC returned a record neither first indexed on 2024-06-10 nor given its full text then, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
+      "fulltext_urls": [],
+      "note": null,
+      "params": [
+        {
+          "cursorMark": "*",
+          "format": "json",
+          "pageSize": 1000,
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
+          "resultType": "core"
+        }
+      ],
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+      ]
+    }
+  },
+  {
+    "name": "fetch/record-with-a-numeric-full-text-date",
+    "ok": true,
+    "value": {
+      "error": "Europe PMC returned a record neither first indexed on 2024-06-10 nor given its full text then, so the search did not keep to the day (an unbalanced bracket in the query drops its date clause)",
+      "fulltext_urls": [],
+      "note": null,
+      "params": [
+        {
+          "cursorMark": "*",
+          "format": "json",
+          "pageSize": 1000,
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -815,7 +900,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
@@ -847,7 +932,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
@@ -879,7 +964,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
@@ -911,7 +996,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -936,7 +1021,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -964,14 +1049,14 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
           "cursorMark": "AoE1",
           "format": "json",
           "pageSize": 1000,
-          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "(OPEN_ACCESS:Y AND (TITLE:\"depression\" OR ABSTRACT:\"anxiety disorder\")) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         }
       ],
@@ -1006,7 +1091,7 @@
           "cursorMark": "*",
           "format": "json",
           "pageSize": 1000,
-          "query": "( ) AND FIRST_IDATE:[2024-06-10 TO 2024-06-10]",
+          "query": "( ) AND (FIRST_IDATE:[2024-06-10 TO 2024-06-10] OR FT_CDATE:[2024-06-10 TO 2024-06-10])",
           "resultType": "core"
         },
         {
