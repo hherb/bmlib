@@ -1798,22 +1798,23 @@ impl FetchSink for DayBuffer<'_> {
 /// recorded as a failed day and the loop moves on, which is the whole point of
 /// the per-day transaction.
 ///
-/// `ledger` is the name the source's days are recorded under in
-/// `download_days` and `download_day_parts`: [`ledger_name`] of the source's
-/// descriptor and config, which [`sync`] passes. For a source keyed by a
-/// parameter (`europepmc`'s query, #793) passing the bare `source` would take a
-/// day completed under one query as done under every other.
-#[allow(clippy::too_many_arguments)] // Each is the caller's: environment, policy or the run's report.
+/// The source is its `descriptor`'s name. The name its days are recorded under
+/// in `download_days` and `download_day_parts` is [`ledger_name`] of the
+/// descriptor and `request.configs`' entry for the source, worked out here
+/// rather than taken from the caller (#831): for a source keyed by a parameter
+/// (`europepmc`'s query, #793) the bare source name would take a day completed
+/// under one query as done under every other. A settle period that cannot be
+/// used, or a keyed source whose config lacks its parameter, skips the source
+/// with an `errors` line (`"<source>: no day selected: <why>"`), as in [`sync`].
 pub fn sync_source(
     db: &mut dyn Db,
-    source: &str,
-    ledger: &str,
+    descriptor: &SourceDescriptor,
     fetcher: &dyn Fetcher,
     request: &SyncRequest<'_>,
     clock: &dyn Fn() -> DateTime<Utc>,
     report: &mut SyncReport,
-    settle_days: u32,
 ) -> Result<(), SyncError> {
+    let source = descriptor.name.as_str();
     // Read here for day selection, and again at every write: each part's
     // checkpoint, and each day's close, which judges the stored row as it stands
     // *then* and stamps the row with that same reading. Another sync may have
@@ -1825,6 +1826,30 @@ pub fn sync_source(
     let now = clock();
     validate_window(request.date_to, request.recheck_days, now.date_naive())
         .map_err(SyncError::Window)?;
+    // Both before any day is selected, skipping the source with a line: outside
+    // every per-day handler an escape would cost the run its report, and a
+    // guessed period or ledger name would lose the period or take a day as done
+    // for a search that never ran. The settle period is checked again although
+    // registration checked it, because the field is public.
+    let settle_days = match descriptor.check_settle_days() {
+        Ok(days) => days,
+        Err(error) => {
+            report
+                .errors
+                .push(format!("{source}: no day selected: {error}"));
+            return Ok(());
+        }
+    };
+    let ledger = match ledger_name(descriptor, request.configs.get(source)) {
+        Ok(ledger) => ledger,
+        Err(why) => {
+            report
+                .errors
+                .push(format!("{source}: no day selected: {why}"));
+            return Ok(());
+        }
+    };
+    let ledger = ledger.as_str();
     let rows = load_day_rows(db, ledger)?;
     let days = days_needing_fetch(
         &rows,
@@ -2060,54 +2085,15 @@ pub fn sync(
     }
 
     for source in &request.sources {
-        let Ok(fetcher) = registry.fetcher(source) else {
+        // A registered source has both (one registry entry holds them), so
+        // Python's no-descriptor case, a name reached through `_fetcher_override`,
+        // has no Rust counterpart.
+        let (Ok(descriptor), Ok(fetcher)) = (registry.descriptor(source), registry.fetcher(source))
+        else {
             report.errors.push(no_fetcher_line(source));
             continue;
         };
-        // `0` for a source with no descriptor, which is Python's
-        // `_source_settle_days` for a name reached through `_fetcher_override`. A
-        // *declared* period that cannot be used skips the source with a line
-        // rather than guessing one: outside every per-day handler, an escape here
-        // would cost the whole run its report, and guessing would either lose the
-        // period or invent one.
-        let settle_days = match registry.descriptor(source) {
-            Ok(descriptor) => match descriptor.check_settle_days() {
-                Ok(days) => days,
-                Err(error) => {
-                    report
-                        .errors
-                        .push(format!("{source}: no day selected: {error}"));
-                    continue;
-                }
-            },
-            Err(_) => 0,
-        };
-        let config = request.configs.get(source);
-        let ledger = match registry.descriptor(source) {
-            Ok(descriptor) => match ledger_name(descriptor, config) {
-                Ok(ledger) => ledger,
-                Err(why) => {
-                    // Before any day is selected: without a name there is no row
-                    // to read or write, and a day recorded under a guessed one
-                    // would be taken as done for a search that never ran.
-                    report
-                        .errors
-                        .push(format!("{source}: no day selected: {why}"));
-                    continue;
-                }
-            },
-            Err(_) => source.clone(),
-        };
-        sync_source(
-            db,
-            source,
-            &ledger,
-            fetcher,
-            request,
-            clock,
-            &mut report,
-            settle_days,
-        )?;
+        sync_source(db, descriptor, fetcher, request, clock, &mut report)?;
     }
 
     Ok(report)

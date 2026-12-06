@@ -541,13 +541,8 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     use bmlib::publications::fetchers::{
         FetchError, FetchOutcome, FetchRequest, FetchSink, Fetcher,
     };
-    use bmlib::publications::models::{FetchedRecord, SyncReport};
-    use bmlib::publications::sync::{sync_source, SyncRequest};
-
-    // A keyed source's ledger name (#793), which is not its source's: the rows
-    // are read and written under it on a real server too.
-    const LEDGER: &str =
-        "pubmed?query=sha256:0000000000000000000000000000000000000000000000000000000000000000";
+    use bmlib::publications::models::{FetchedRecord, SourceDescriptor, SyncReport};
+    use bmlib::publications::sync::{ledger_name, sync_source, SyncRequest};
 
     struct Delivers(usize);
     impl Fetcher for Delivers {
@@ -570,7 +565,18 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     let db = t.db();
     ensure_schema(db).expect("schema");
     let day = chrono::NaiveDate::from_ymd_opt(2024, 6, 10).expect("date");
-    let configs = std::collections::BTreeMap::new();
+    // A keyed source (#793), so its ledger name is not its source's: the rows
+    // are read and written under it on a real server too. Settle 90 keeps the
+    // day unfinished, so it is offered again.
+    let mut descriptor = SourceDescriptor::new("pubmed", "PubMed", "a stub")
+        .with_settle_days(90)
+        .expect("settle period");
+    descriptor.ledger_param = Some("query".into());
+    let configs = std::collections::BTreeMap::from([(
+        "pubmed".to_string(),
+        std::collections::BTreeMap::from([("query".to_string(), "aspirin".to_string())]),
+    )]);
+    let ledger = ledger_name(&descriptor, configs.get("pubmed")).expect("ledger");
     let request = SyncRequest {
         sources: vec!["pubmed".into()],
         date_from: day,
@@ -585,32 +591,27 @@ fn a_sync_on_postgres_records_and_holds_the_peak() {
     let mut report = SyncReport::default();
     sync_source(
         db,
-        "pubmed",
-        LEDGER,
+        &descriptor,
         &Delivers(4),
         &request,
         &|| now,
         &mut report,
-        90,
     )
     .expect("first");
-    // Settle 90 keeps the day unfinished, so it is offered again.
     sync_source(
         db,
-        "pubmed",
-        LEDGER,
+        &descriptor,
         &Delivers(0),
         &request,
         &|| now,
         &mut report,
-        90,
     )
     .expect("second");
 
     let row = fetch_one(
         db,
         "SELECT status, record_count, peak_count FROM download_days WHERE source = ?",
-        &[bmlib::db::Value::Text(LEDGER.to_string())],
+        &[bmlib::db::Value::Text(ledger.clone())],
     )
     .expect("select")
     .expect("a row");
@@ -630,7 +631,7 @@ fn a_days_close_waits_for_the_lock_and_judges_what_the_holder_committed() {
     use bmlib::publications::fetchers::{
         FetchError, FetchOutcome, FetchRequest, FetchSink, Fetcher,
     };
-    use bmlib::publications::models::{FetchedRecord, SyncReport};
+    use bmlib::publications::models::{FetchedRecord, SourceDescriptor, SyncReport};
     use bmlib::publications::sync::{lock_day, sync_source, upsert_download_day, SyncRequest};
 
     /// Delivers its records once A holds the lock, so B's close is the one to wait.
@@ -689,13 +690,11 @@ fn a_days_close_waits_for_the_lock_and_judges_what_the_holder_committed() {
     let mut report = SyncReport::default();
     sync_source(
         t.db(),
-        "pubmed",
-        "pubmed",
+        &SourceDescriptor::new("pubmed", "PubMed", "a stub"),
         &AfterTheLock(std::sync::Mutex::new(wait_for_lock)),
         &request,
         &|| now,
         &mut report,
-        0,
     )
     .expect("B");
     holder.join().expect("A");

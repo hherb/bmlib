@@ -197,6 +197,13 @@ impl Fetcher for ScriptedFetcher {
     }
 }
 
+/// An unkeyed source named `name`, declaring `settle_days`.
+fn source(name: &str, settle_days: u32) -> SourceDescriptor {
+    SourceDescriptor::new(name, name, "a stub")
+        .with_settle_days(settle_days)
+        .expect("a usable settle period")
+}
+
 fn request(sources: &[&str]) -> SyncRequest<'static> {
     SyncRequest {
         sources: sources.iter().map(|s| (*s).to_string()).collect(),
@@ -231,13 +238,11 @@ fn a_source_with_nothing_to_fetch_is_synced_without_fetching() {
     req.date_to = day();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &req,
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -255,13 +260,11 @@ fn a_fetched_day_is_stored_and_recorded() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -300,13 +303,11 @@ fn a_completed_day_is_not_fetched_again() {
         let mut report = bmlib::publications::models::SyncReport::default();
         bmlib::publications::sync::sync_source(
             &mut *conn,
-            "pubmed",
-            "pubmed",
+            &source("pubmed", 0),
             &fetcher,
             &request(&["pubmed"]),
             &now,
             &mut report,
-            0,
         )
         .expect("syncs");
         assert_eq!(fetcher.calls(), expected_calls, "run {run}");
@@ -328,13 +329,11 @@ fn a_failed_fetch_records_the_day_and_the_run_continues() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -357,13 +356,11 @@ fn a_failed_fetch_records_the_day_and_the_run_continues() {
     let retry = ScriptedFetcher::failing("timed out");
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &retry,
         &request(&["pubmed"]),
         &now,
         &mut again,
-        0,
     )
     .expect("syncs");
     assert_eq!(retry.calls(), 1, "a failed day is offered again");
@@ -386,13 +383,11 @@ fn a_status_failure_is_named_a_status_error_on_the_error_line() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "openalex",
-        "openalex",
+        &source("openalex", 0),
         &fetcher,
         &request(&["openalex"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -475,13 +470,11 @@ fn a_failed_day_reports_the_records_it_holds() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("the day's own failure does not escape the run");
 
@@ -536,13 +529,11 @@ fn the_days_records_and_its_status_row_commit_together() {
     let mut report = bmlib::publications::models::SyncReport::default();
     let error = bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect_err("a failure outside the per-day handler is the caller's");
 
@@ -579,13 +570,11 @@ fn a_finished_part_is_checkpointed_and_a_later_run_skips_it() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &first,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -615,13 +604,11 @@ fn a_finished_part_is_checkpointed_and_a_later_run_skips_it() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &second,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -684,13 +671,11 @@ fn a_part_that_cannot_be_stored_fails_the_day() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("the day's own failure does not escape the run");
 
@@ -758,13 +743,11 @@ fn a_days_checkpoints_are_handed_to_the_fetcher() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -803,13 +786,11 @@ fn a_completed_day_clears_its_part_rows() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -851,13 +832,11 @@ fn the_value_error_shaped_failures_are_named_value_error() {
         let mut report = bmlib::publications::models::SyncReport::default();
         bmlib::publications::sync::sync_source(
             &mut *conn,
-            "pubmed",
-            "pubmed",
+            &source("pubmed", 0),
             &fetcher,
             &request(&["pubmed"]),
             &now,
             &mut report,
-            0,
         )
         .expect("syncs");
 
@@ -946,13 +925,11 @@ fn a_fetched_day_records_its_peak() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &ScriptedFetcher::records(3),
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("runs");
 
@@ -975,13 +952,11 @@ fn a_re_fetch_below_half_an_unfinished_days_peak_is_refused() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 90),
         &ScriptedFetcher::records(0),
         &request(&["pubmed"]),
         &later,
         &mut report,
-        90,
     )
     .expect("runs");
 
@@ -1014,13 +989,11 @@ fn a_day_lock_that_cannot_be_had_costs_the_day_a_line() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &ScriptedFetcher::records(2),
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("the run goes on");
 
@@ -1059,13 +1032,11 @@ fn a_parts_flush_takes_the_days_lock() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("the run goes on");
 
@@ -1127,13 +1098,11 @@ fn a_days_close_judges_the_stored_row_when_it_closes() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &ScriptedFetcher::records(10),
         &request(&["pubmed"]),
         &clock,
         &mut report,
-        0,
     )
     .expect("runs");
 
@@ -1173,13 +1142,11 @@ fn sync_source_refuses_a_window_it_cannot_walk() {
 
     let error = bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &bad,
         &now,
         &mut report,
-        0,
     )
     .expect_err("refused");
 
@@ -1212,13 +1179,11 @@ fn a_day_whose_checkpoints_cannot_be_read_fails_without_fetching() {
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &now,
         &mut report,
-        0,
     )
     .expect("the day's own failure does not escape the run");
 
@@ -1275,13 +1240,11 @@ fn a_close_that_cannot_be_locked_keeps_the_fetch_error_and_the_flushed_totals() 
 
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        "pubmed",
+        &source("pubmed", 0),
         &fetcher,
         &request(&["pubmed"]),
         &clock,
         &mut report,
-        0,
     )
     .expect("the run goes on");
 
@@ -1510,11 +1473,36 @@ fn a_keyed_sources_part_checkpoints_are_kept_per_query() {
     );
 }
 
-/// A ledger name that is not its source's, as a keyed source's is. `sync_source`
-/// is called with it beside the plain `pubmed`, so a read or a write that went
-/// back to the source's name would miss the row seeded under this one.
-const KEYED: &str =
-    "pubmed?query=sha256:0000000000000000000000000000000000000000000000000000000000000000";
+/// `pubmed` keyed by a query, as `europepmc` is, so its ledger name is not its
+/// source's. `sync_source` works the name out from the descriptor and the
+/// request's config (#831): a read or a write that went back to the source's
+/// name would miss the row seeded under the keyed one.
+fn keyed_source(settle_days: u32) -> SourceDescriptor {
+    let mut descriptor = source("pubmed", settle_days);
+    descriptor.ledger_param = Some("query".to_string());
+    descriptor
+}
+
+/// A request for the keyed `pubmed`, configured with a query.
+fn keyed_request() -> SyncRequest<'static> {
+    let mut req = request(&["pubmed"]);
+    req.configs = Box::leak(Box::new(std::collections::BTreeMap::from([(
+        "pubmed".to_string(),
+        std::collections::BTreeMap::from([("query".to_string(), "TITLE:\"aspirin\"".to_string())]),
+    )])));
+    req
+}
+
+/// The name the keyed `pubmed`'s days are recorded under.
+fn keyed_ledger() -> String {
+    let ledger = bmlib::publications::sync::ledger_name(
+        &keyed_source(0),
+        keyed_request().configs.get("pubmed"),
+    )
+    .expect("a configured query names the ledger");
+    assert!(ledger.starts_with("pubmed?query=sha256:"), "{ledger}");
+    ledger
+}
 
 /// **A re-fetch is held to the peak recorded under its ledger name** (#346 for
 /// a keyed source), and the refusal names that row, being the one to delete:
@@ -1522,25 +1510,24 @@ const KEYED: &str =
 #[test]
 fn a_re_fetch_is_held_to_the_peak_under_its_ledger_name() {
     let mut conn = db();
+    let keyed = keyed_ledger();
     execute(
         &mut *conn,
         "INSERT INTO download_days (source, date, status, record_count, downloaded_at, \
          last_verified_at, peak_count) VALUES (?, '2024-06-10', 'completed', 105, \
          '2024-06-11T12:30:00+00:00', '2024-06-11T12:30:00+00:00', 105)",
-        &[Value::Text(KEYED.to_string())],
+        &[Value::Text(keyed.clone())],
     )
     .expect("seed the day");
     let later = || now() + chrono::Duration::hours(12);
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        KEYED,
+        &keyed_source(90),
         &ScriptedFetcher::records(0),
-        &request(&["pubmed"]),
+        &keyed_request(),
         &later,
         &mut report,
-        90,
     )
     .expect("runs");
 
@@ -1549,7 +1536,7 @@ fn a_re_fetch_is_held_to_the_peak_under_its_ledger_name() {
         vec![format!(
             "pubmed/2024-06-10: stored 0 record(s) where an earlier fetch of this unfinished day \
              stored 105 — below the 50% floor, so the day is recorded as failed, for up to 120 \
-             days after it ended. Delete this day's download_days row (source '{KEYED}') if the \
+             days after it ended. Delete this day's download_days row (source '{keyed}') if the \
              day really shrank"
         )]
     );
@@ -1558,7 +1545,7 @@ fn a_re_fetch_is_held_to_the_peak_under_its_ledger_name() {
             &mut *conn,
             "SELECT source || '|' || status || '|' || peak_count FROM download_days"
         ),
-        Some(format!("{KEYED}|failed|105"))
+        Some(format!("{keyed}|failed|105"))
     );
     assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 1);
     assert_eq!(report.sources_synced, vec!["pubmed".to_string()]);
@@ -1569,9 +1556,10 @@ fn a_re_fetch_is_held_to_the_peak_under_its_ledger_name() {
 #[test]
 fn a_completed_day_clears_the_part_rows_under_its_ledger_name() {
     let mut conn = db();
+    let keyed = keyed_ledger();
     bmlib::publications::sync::record_day_part(
         &mut *conn,
-        KEYED,
+        &keyed,
         day(),
         &PartCheckpoint {
             part_scheme: "edat-range".to_string(),
@@ -1586,13 +1574,11 @@ fn a_completed_day_clears_the_part_rows_under_its_ledger_name() {
     let mut report = bmlib::publications::models::SyncReport::default();
     bmlib::publications::sync::sync_source(
         &mut *conn,
-        "pubmed",
-        KEYED,
+        &keyed_source(0),
         &ScriptedFetcher::records(1),
-        &request(&["pubmed"]),
+        &keyed_request(),
         &now,
         &mut report,
-        0,
     )
     .expect("syncs");
 
@@ -1601,7 +1587,7 @@ fn a_completed_day_clears_the_part_rows_under_its_ledger_name() {
             &mut *conn,
             "SELECT source || '|' || status FROM download_days"
         ),
-        Some(format!("{KEYED}|completed")),
+        Some(format!("{keyed}|completed")),
         "{:?}",
         report.errors
     );
@@ -1609,6 +1595,73 @@ fn a_completed_day_clears_the_part_rows_under_its_ledger_name() {
         count(&mut *conn, "SELECT COUNT(*) FROM download_day_parts"),
         0
     );
+}
+
+/// **`sync_source` names the ledger itself** (#831): a keyed source whose
+/// config holds no query is skipped with `sync`'s line, nothing fetched and
+/// nothing recorded. A ledger name taken from the caller let the source's plain
+/// name through, and with it every day completed under any query.
+#[test]
+fn sync_source_skips_a_keyed_source_without_its_parameter() {
+    let mut conn = db();
+    let fetcher = ScriptedFetcher::records(1);
+    let mut report = bmlib::publications::models::SyncReport::default();
+    bmlib::publications::sync::sync_source(
+        &mut *conn,
+        &keyed_source(0),
+        &fetcher,
+        &request(&["pubmed"]),
+        &now,
+        &mut report,
+    )
+    .expect("runs");
+
+    assert_eq!(fetcher.calls(), 0);
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 0);
+    assert_eq!(
+        report.errors,
+        vec![
+            "pubmed: no day selected: its days are recorded by query, and it has no 'query' \
+             in its source config"
+                .to_string()
+        ]
+    );
+    assert!(report.sources_synced.is_empty());
+}
+
+/// **A settle period set past the limit after construction** (the field is
+/// public, and `sync_source` takes the descriptor as given) skips the source
+/// with a line before any day is selected, rather than reaching day selection's
+/// date arithmetic.
+#[test]
+fn sync_source_skips_a_source_whose_settle_period_cannot_be_used() {
+    let mut conn = db();
+    let mut descriptor = source("pubmed", 0);
+    descriptor.settle_days = bmlib::publications::models::MAX_SETTLE_DAYS + 1;
+    let fetcher = ScriptedFetcher::records(1);
+    let mut report = bmlib::publications::models::SyncReport::default();
+    bmlib::publications::sync::sync_source(
+        &mut *conn,
+        &descriptor,
+        &fetcher,
+        &request(&["pubmed"]),
+        &now,
+        &mut report,
+    )
+    .expect("runs");
+
+    assert_eq!(fetcher.calls(), 0);
+    assert_eq!(count(&mut *conn, "SELECT COUNT(*) FROM download_days"), 0);
+    assert_eq!(
+        report.errors,
+        vec![format!(
+            "pubmed: no day selected: source 'pubmed' declares settle_days={}; the most day \
+             selection accepts is {}",
+            bmlib::publications::models::MAX_SETTLE_DAYS + 1,
+            bmlib::publications::models::MAX_SETTLE_DAYS
+        )]
+    );
+    assert!(report.sources_synced.is_empty());
 }
 
 /// **A day a 0.14.0 sync recorded under the plain name is fetched again**: the

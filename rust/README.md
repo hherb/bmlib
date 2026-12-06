@@ -199,7 +199,7 @@ registry, and `.gitignore` covers it.
 | `publications/schema` | 347 lines | 1 file | **ported**, 9 tests (DDL diffed byte-for-byte) |
 | `publications/storage` | 672 lines | 1 file | **ported**, 28 named tests + 38 oracle cases |
 | `publications/retractions` | 735 lines | 1 file | **ported**, 27 named tests + 67 oracle cases |
-| `publications/sync` | 1,219 lines | 1 file | **ported** — rules, storage helpers, the per-source/per-day loop and the day's part buffer. 53 named tests (11 `sync_source`, 8 `sync_credit`, 29 `sync_rules`, 5 in-module) + 108 oracle cases (87 `sync_cases`, 21 `sync_credit_cases`) |
+| `publications/sync` | 2,324 lines | 1 file | **ported** — rules, storage helpers, the per-source/per-day loop and the day's part buffer. 76 named tests (33 `sync_source`, 8 `sync_credit`, 29 `sync_rules`, 6 in-module) + 154 oracle cases (133 `sync_cases`, 21 `sync_credit_cases`) |
 | `publications/fetchers/_reconcile` | 170 lines | 1 file | **ported**, 17 named tests + 24 oracle cases |
 | `publications/fetchers/registry` | 234 lines | 1 file | **ported** — the resume-keyword check is a compile-time matter here; `Fetcher::fetch` hands records to a `FetchSink` as they are read, so a caller can store one part at a time; `builtin_registry(client)` wires all seven built-in sources to their fetchers, and each descriptor carries Python's `opt_in` |
 | `publications/fetchers/biorxiv` | 371 lines | 1 file | **ported**, 24 named tests + 68 oracle cases (three `corrected`: #349's two and #361's) |

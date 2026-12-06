@@ -249,14 +249,16 @@ failure outside a day is an `Err`. The clock is the `clock` argument (pass
 and at each source's start for the window check and day selection, and at every
 write, as Python reads `datetime.now()` there. A part's checkpoint is stamped
 when it is written, and each day's close judges the stored row as it stands
-then and stamps the row with that same reading. `sync_source`, which is public
-too, checks the window as `sync()` does, and takes the name the source's days
-are recorded under: `sync::ledger_name(descriptor, config)`, which `sync()`
-passes. It is the source's name unless the descriptor declares a
-`ledger_param` (`europepmc`'s `query`, #793), when it is
-`"<name>?<param>=sha256:<hex>"` over the configured value's bytes, Python's name
-byte for byte. For a config without the parameter `ledger_name` returns the
-reason, and `sync()` skips the source with one `errors` line. A record's grants
+then and stamps the row with that same reading. `sync_source(db, &descriptor,
+fetcher, request, clock, report)`, which is public too, syncs one source: it
+checks the window as `sync()` does, and works out from the descriptor and
+`request.configs` the settle period and the name the source's days are
+recorded under, `sync::ledger_name(descriptor, config)` (#831). That name is
+the source's unless the descriptor declares a `ledger_param` (`europepmc`'s
+`query`, #793), when it is `"<name>?<param>=sha256:<hex>"` over the configured
+value's bytes, Python's name byte for byte. For a config without the parameter
+`ledger_name` returns the reason, and the source is skipped with one `errors`
+line, nothing fetched. A record's grants
 and affiliations are stamped with the record's own `source`, as in Python, not
 with the name the sync ran under.
 

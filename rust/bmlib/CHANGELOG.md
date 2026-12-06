@@ -86,10 +86,14 @@ The Python library is documented separately, in the repository's
   before measurement (#833).
 - **A changed Europe PMC query fetches its days again** (#793), as in Python
   (the argument is the root `CHANGELOG.md`'s). `sync::ledger_name(descriptor,
-  config)` names the rows a source's days are recorded under; `sync()` passes
-  it to `sync_source`, which now takes it as its third argument (**Breaking**:
-  a direct caller passes `ledger_name`'s answer, or the source name for a
-  source with no `ledger_param`). `StoredDay` gains `source`, the name its row
+  config)` names the rows a source's days are recorded under.
+  `sync_source(db, &descriptor, fetcher, request, clock, report)` takes the
+  source's `SourceDescriptor` in place of its name and its `settle_days`
+  (**Breaking**), and works the ledger name and the settle period out itself,
+  from the descriptor and `request.configs`; where either cannot be had it
+  skips the source with `sync()`'s `"<source>: no day selected: …"` line. A
+  direct caller therefore cannot pass `europepmc`'s plain name and read or
+  write the days of every query (#831). `StoredDay` gains `source`, the name its row
   was read under (**Breaking** for a struct literal), and
   `judge_against_peak`'s refusal names that row, the one to delete, where it
   is not under the source's name. `SourceDescriptor` gains `ledger_param:
