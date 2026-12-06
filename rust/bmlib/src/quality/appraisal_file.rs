@@ -1150,7 +1150,8 @@ pub struct AppraisalOutcome {
     pub ci_level: Option<f64>,
     /// How many were analysed.
     pub n_analysed: Option<u64>,
-    /// The index in the first paired run's outcome proposals.
+    /// The index in the first paired run's outcome proposals (no two outcomes
+    /// of an appraisal share one).
     pub from_proposed: Option<u64>,
 }
 

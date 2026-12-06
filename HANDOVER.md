@@ -1,39 +1,30 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-06 (**#829, the appraisal file holds records to each
-other; branch `fix/appraisal-cross-record-829`**). **0.14.0 is tagged and
-released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml` run
-44306259452 **still waits at the `pypi` gate for the maintainer** (checked
-2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet on
-crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI has
-0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing
-to crates.io*: remake the token link first, remove it after)._
+_Last updated: 2026-12-06 (**#838, an outcome's `from_proposed` held to its
+proposals; branch `fix/appraisal-from-proposed-838`**). **0.14.0 is tagged
+and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
+run 44306259452 **still waits at the `pypi` gate for the maintainer**
+(checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
+on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
+has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #829 (branch `fix/appraisal-cross-record-829`)
+## This session: #838 (branch `fix/appraisal-from-proposed-838`)
 
-- **Both languages, fixture 107 → 122 refusals, 3 → 4 cases.** A mark's or
-  quote's `text` must be `end - start` code points (two rows pin code points
-  against a UTF-8 byte and a UTF-16 unit count). Where a run and the
-  appraisal it names are both in the file: the appraisal lists the run, no
-  other appraisal lists it, the two share `paper.text.sha256`, and the run's
-  step outcomes index the appraisal's `outcomes` (manual *Check order* 8;
-  rows with two faults pin the order). Every new check was mutated in both
-  languages and caught. The finalcheck review's surviving mutants (an index
-  into the run's own proposals, a domain-only outcome check, the whole paper
-  compared, the two pairing directions swapped, the pairing deferred past
-  the next run) are caught by the fourth case, "held across records", and
-  five more rows.
-- **Left unchecked on purpose** (DECISIONS, *#829*): `kind` against `status`
-  (StudyAnalyzer's own export writes an incomplete, assessed run, its
-  `a_run_maps_whole`), and step outcomes of an unpaired run whose outcomes
-  step is not done. Each check was first read against StudyAnalyzer's
-  writer (`export_map.rs`, `evidence_store.rs`), so its files still read.
-- **Owed downstream**: StudyAnalyzer's plan 4a and DECISIONS list "a run's
-  `appraisal` and an appraisal's `paired_runs` are not cross-checked" as a
-  known limit; once it re-pins, they are.
-- **Filed, #838**: an outcome's `from_proposed` is not held to its run's
-  proposals, nor refused on repeat (StudyAnalyzer's `confirm` refuses both).
-  Unreleased, so still free to add.
+- **Both languages, fixture 122 → 128 refusals** (case 4 gains appraisal A5
+  and runs C7, C8). An outcome's `from_proposed` may not repeat within its
+  appraisal (found as the outcome is read), and where the appraisal's first
+  paired run is in the file with its outcomes step done, it must index that
+  step's `outcomes` (`is not an index into machine_runs[i].steps[j].result.outcomes`,
+  last in *Check order* 8). Read against StudyAnalyzer first: before
+  confirmation an appraisal has exactly one paired run, so "first" is the
+  run `confirm` read (DECISIONS, *#838*). Eleven mutants, all caught.
+- **Next in this session: #830** (refusal detail and lossless numbers), as
+  its own PR.
+- **Owed downstream, from #829 (PR #837) and #838**: StudyAnalyzer's plan 4a
+  and DECISIONS list "a run's `appraisal` and an appraisal's `paired_runs`
+  are not cross-checked" as a known limit; once it re-pins, they are, and
+  `from_proposed` is checked as its `confirm` does.
 
 ## Left open by #792 (PR #834, merged)
 
@@ -71,7 +62,7 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   0.14.0 missed (owed by BMLibrarian's topic libraries once they re-pin).
 - **The appraisal file** (PR #827; #828 in PR #832):
   `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
-  together by `tests/fixtures/appraisal_file.json` (4 cases, 122 refusals,
+  together by `tests/fixtures/appraisal_file.json` (4 cases, 128 refusals,
   36 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
 - **A source's days recorded per query** (#793, PR #826; #831, PR #836): `europepmc`'s
   days are recorded under `europepmc?query=sha256:<hex>`; Rust's
@@ -270,12 +261,13 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/appraisal-cross-record-829`** (2026-12-06, PostgreSQL 18
-  required): Python 11,661 passed + 23 skipped; ruff 0.15.20, ruff format and
-  mypy clean; the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib`
-  2,000 passed, clippy (default, `--no-default-features`), `cargo doc` and
-  `cargo fmt --check` clean (`postgres_live` and clippy `postgres` not re-run:
-  nothing they reach changed).
+- **Tests on `fix/appraisal-from-proposed-838`** (2026-12-07, PostgreSQL 18
+  required): Python 11,672 passed + 24 skipped (all environmental: the
+  embedder's live tests, OS-specific names, interop binaries); ruff 0.15.20,
+  ruff format and mypy clean; the Rust oracle 46 of 46 clean; Rust
+  `cargo test -p bmlib` 2,000 passed, clippy (`--all-targets`) and
+  `cargo fmt --check` clean (`postgres_live` and `--no-default-features` not
+  re-run: nothing they reach changed).
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
   `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
   imported, one fresh interpreter each, in a core-only venv. On `main` before
@@ -306,7 +298,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**123 open once this PR merges** (2026-12-06; #829 closes with it):
+**123 open once this PR merges** (2026-12-06; #838 closes with it):
 the appraisal file's **#830**, above,
 Europe PMC's **#833** (#792's follow-up, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
