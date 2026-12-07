@@ -11,9 +11,10 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 
 ## This branch: #843, and #844 (PR #845, merged)
 
-#843: Python's `_declared_total` follows Rust's `parse_page`, held by eight
-new oracle cases; Rust's `repr_str` does not escape U+001C (a documented
-approximation), so that case is a Python test only. #844: the Europe PMC
+#843: Python's `_declared_total` follows Rust's `read_page_body`, held by
+eleven new oracle cases; Rust now reads a negative zero as 0, as Python does
+(the library records' rule). Rust's `repr_str` does not escape U+001C to
+U+001F (a documented approximation), so those cases are Python tests only. #844: the Europe PMC
 sampler retries and recounts lost days, so **#833's 2026-12-09 run uses it**;
 its summary does not flag a fall to 0 (an outage's `hitCount: 0` reads as a
 shrink).
@@ -278,8 +279,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/biorxiv-total-843`** (2026-12-07, PostgreSQL 18 required;
-  Rust unchanged but for its bioRxiv corpus, whose test passes 28 of 28; the
-  oracle 46 of 46 clean): Python 11,778 passed + 24 skipped
+  Rust changed in `read_page_body` only, and its bioRxiv test passes 28 of 28;
+  the oracle 46 of 46 clean): Python 11,790 passed + 24 skipped
   (environmental, as before); ruff 0.15.20, ruff format and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -308,8 +309,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 ### Open GitHub issues
 
 **123 open** (2026-12-07, `gh issue list --state open --limit 400 --json
-number`; #843 closes with this branch, leaving 122). The newest are #843, #833, #778, #776,
-#762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+number`; #843 closes with this branch, leaving 122). The newest besides #843
+are #833, #778, #776, #762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

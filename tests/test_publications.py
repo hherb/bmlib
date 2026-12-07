@@ -1653,23 +1653,45 @@ class TestBiorxivWalkIsReconciledAgainstTheTotal:
             ("٣", "'٣'"),  # an Arabic-Indic digit; int() read 3
             (2**63, "9223372036854775808"),  # past i64, as Rust's as_i64 refuses
             ("9223372036854775808", "'9223372036854775808'"),
-            # str.strip() takes U+001C; Rust's trim keeps it, so parse fails.
-            # Pinned here only: Rust's repr_str does not escape it (#843).
+            (-(2**63) - 1, "-9223372036854775809"),  # serde_json holds it as a float
+            ("-9223372036854775809", "'-9223372036854775809'"),
+            (0.0, "0.0"),  # only a negative zero is read as 0
+            ("", "''"),
+            ("+", "'+'"),
+            ("1 0", "'1 0'"),
+            # Past int()'s 4,300-digit limit, which raised its own, unnamed error.
+            pytest.param("5" * 4301, repr("5" * 4301), id="4301-digits"),
+            # Python's \s takes U+001C to U+001F and Rust's trim keeps them, so
+            # _TOTAL_TEXT leaves them out (int() refused them too). Pinned here
+            # only: Rust's repr_str does not escape them (#843).
             ("\x1c1", "'\\x1c1'"),
+            ("1\x1f", "'1\\x1f'"),
         ],
     )
     def test_a_total_rust_refuses_is_refused(self, total, shown):
-        """Python reads a ``total`` as Rust's ``parse_page`` does (#843)."""
+        """Python reads a ``total`` as Rust's ``read_page_body`` does (#843)."""
         with pytest.raises(ValueError) as caught:
             _declared_total([{"total": total}], "biorxiv", "2024-06-15")
         assert str(caught.value) == (f"biorxiv reported a non-numeric total {shown} for 2024-06-15")
 
     @pytest.mark.parametrize(
         ("total", "count"),
-        [(5, 5), ("5", 5), (" +5　", 5), ("-0", 0), (-(2**63), -(2**63))],
+        [
+            (5, 5),
+            ("5", 5),
+            (" +5　", 5),
+            ("-0", 0),
+            (-(2**63), -(2**63)),
+            (2**63 - 1, 2**63 - 1),
+            ("9223372036854775807", 2**63 - 1),
+            # serde_json reads the literal -0 as the float -0.0 (#843).
+            (-0.0, 0),
+            # Rust's parse has no digit limit; int() refused past 4,300 digits.
+            pytest.param("0" * 4301 + "5", 5, id="zero-padded-past-4300-digits"),
+        ],
     )
     def test_a_total_rust_reads_is_read(self, total, count):
-        """An integer, or ASCII digits with a sign once White_Space is trimmed."""
+        """An integer, or ASCII digits with an optional sign once White_Space is trimmed."""
         assert _declared_total([{"total": total}], "biorxiv", "2024-06-15") == count
 
     def test_a_non_numeric_total_fails_rather_than_raising(self):

@@ -14,11 +14,17 @@ All notable changes to bmlib are documented here. The format is based on
   each a promise the source never made; Rust refused them all. Python now
   takes an integer (not a `bool`) or a string of ASCII digits with an
   optional sign, trimmed of Unicode `White_Space` as Rust's `trim` is, within
-  `i64`, and refuses anything else with the named "non-numeric total" error.
-  Eight oracle cases (`biorxiv_cases.json`) hold both languages to it; a
-  separator-edged total (`"\x1c1"`) is pinned in Python only, since Rust's
-  `repr_str` does not escape it. `scripts/sample_biorxiv_details_days.py`
-  reads totals through the same function.
+  `i64`, and refuses anything else with the named "non-numeric total" error
+  (a digit string past `int()`'s 4,300-digit limit raised an unnamed one, and
+  a zero-padded one that Rust reads failed the day). A negative zero is 0 in
+  both: serde_json reads the literal `-0` as the float `-0.0`, which Rust
+  refused, and Python as the integer 0. Eleven oracle cases
+  (`biorxiv_cases.json`) hold both languages to it; separator-edged totals
+  (`"\x1c1"`, `"1\x1f"`) and the edges just past `i64` are pinned in Python
+  only, since Rust's `repr_str` does not escape a separator and serde_json
+  holds an integer past `i64` as a float.
+  `scripts/sample_biorxiv_details_days.py` reads totals through the same
+  function.
 
 - **The day samplers lose no count or snapshot they could keep** (#844).
   `scripts/sample_europepmc_days.py` now does what PR #842 gave the

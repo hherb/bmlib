@@ -1103,6 +1103,75 @@
     }
   },
   {
+    "name": "fetch/negative-zero-total-843",
+    "ok": true,
+    "value": {
+      "error": "biorxiv delivered 1 records for 2024-06-10 but reported a count of 0, which the delivery contradicts, so the walk cannot be shown to have finished",
+      "note": null,
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "R1"
+      ],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/negative-zero-float-total-843",
+    "ok": true,
+    "value": {
+      "error": "biorxiv delivered 1 records for 2024-06-10 but reported a count of 0, which the delivery contradicts, so the walk cannot be shown to have finished",
+      "note": null,
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "R1"
+      ],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/zero-padded-total-past-int-digit-limit-843",
+    "ok": true,
+    "value": {
+      "error": null,
+      "note": null,
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "R1"
+      ],
+      "status": "completed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
     "name": "fetch/signed-white-spaced-total-843",
     "ok": true,
     "value": {
