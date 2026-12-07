@@ -28,14 +28,19 @@ What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
   2027-01-05; about twenty minutes each; the day-1 run was 2026-12-07) and
   read `--summary`. `EUROPEPMC_SETTLE_DAYS` = 3 is still fixed before
   measurement; if a first-index or full-text day grows after it is four days
-  old, raise the constant in both languages. **Day 1**: no first-index or
-  full-text day older than one day grew (2026-12-06's index day went 70 →
-  4,110 at age 1); every other change is a shrink of at most 17. The one
-  late gain: 2026-11-27 took one more `OPEN_ACCESS:Y` record at age 10,
-  under the fetcher's own search too. A count cannot say which record; if it
-  is one of that day's three open-access records with no full-text date
-  (NCBI Bookshelf, 87 of November's 73,270 open-access records), the walk
-  missed it. Telling needs IDs per day, which the sampler does not keep.
+  old, raise the constant in both languages. **Day 1**: apart from the
+  newest day (2026-12-06, age 1: index day 70 → 4,110, full-text day 3 → 8,
+  open-access searches 2 → 10 and 2 → 12), every change is a shrink of at
+  most 17 records (the largest share 6 of 139, 4.3%, 2026-12-04's
+  open-access index day at age 3), but one late gain: 2026-11-27 took one
+  more `OPEN_ACCESS:Y` record at age 10, under the fetcher's own search too.
+  That day's `FIRST_IDATE` and `FT_CDATE` counts did not move, so the record
+  more likely turned open access than arrived (a swap would fit too). A
+  count cannot say which record; if it is one of that day's three
+  open-access records with no full-text date (NCBI Bookshelf; 87 of
+  November's 73,270 open-access records have none, both counted by searches
+  the corpus does not keep), the walk missed it. Telling needs IDs per day,
+  which the sampler does not keep.
 - **#833 item 2 has started**: the run added
   `PUB_TYPE:"randomized controlled trial" AND FIRST_IDATE:[{day} TO {day}]`,
   which every later run counts again by itself (a snapshot's searches carry
