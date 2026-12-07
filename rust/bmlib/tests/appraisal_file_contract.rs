@@ -20,7 +20,7 @@
 //! against: files both must read and write back, changes to the first file
 //! with the message each must give, and raw texts with theirs.
 
-use bmlib::quality::appraisal_file::{read_appraisal_file, write_appraisal_file};
+use bmlib::quality::appraisal_file::{read_appraisal_file, write_appraisal_file, StepResult};
 use serde_json::Value;
 
 const FIXTURE: &str = include_str!("../../../tests/fixtures/appraisal_file.json");
@@ -102,7 +102,7 @@ fn every_refusal_names_what_does_not_add_up() {
         let data = serde_json::to_vec(&wire).expect("json");
         let error = read_appraisal_file(&data).expect_err("refused");
         assert_eq!(
-            error.message,
+            error.to_string(),
             case["error"].as_str().expect("text"),
             "{}",
             case["name"]
@@ -119,10 +119,31 @@ fn every_raw_text_is_refused_as_it_is() {
         let error = read_appraisal_file(raw["text"].as_str().expect("text").as_bytes())
             .expect_err("refused");
         assert_eq!(
-            error.message,
+            error.to_string(),
             raw["error"].as_str().expect("text"),
             "{}",
             raw["name"]
+        );
+    }
+}
+
+/// A plain (not optional) `num` that is not finite is named by the writer, as
+/// Python's writer names it (#830).
+#[test]
+fn the_writer_names_a_similarity_that_is_not_finite() {
+    let fixture = fixture();
+    let data = serde_json::to_vec(&fixture["cases"][0]["file"]).expect("json");
+    let mut file = read_appraisal_file(&data).expect("reads").file;
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let Some(StepResult::Design(design)) = &mut file.machine_runs[0].steps[0].result else {
+            panic!("the first step is a design step");
+        };
+        design.lost.quotes[0].similarity = bad;
+        assert_eq!(
+            write_appraisal_file(&file)
+                .expect_err("refused")
+                .to_string(),
+            "machine_runs[0].steps[0].result.quotes[0].similarity: is not a number"
         );
     }
 }

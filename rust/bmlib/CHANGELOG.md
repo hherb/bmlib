@@ -13,20 +13,22 @@ The Python library is documented separately, in the repository's
 
 - **`quality::appraisal_file`** (as in Python; the argument is the root
   `CHANGELOG.md`'s): `read_appraisal_file` returning
-  `Result<AppraisalFileRead, AppraisalFileError>`, `write_appraisal_file`,
-  the types and the constants (format `bmlib.rob_appraisals`, version 1).
-  `AppraisalFileError` carries `path`, `reason` and `message`; a quote's
-  `role` is a `String`, not an enum, and an unknown field is named as a JSON
-  string. An object that gives a member name twice is refused with
+  `Result<AppraisalFileRead, AppraisalFileError>`, `write_appraisal_file`, the
+  types and the constants (format `bmlib.rob_appraisals`, version 1). A
+  quote's `role` is a `String`, not an enum, and an unknown field is named as
+  a JSON string. An object that gives a member name twice is refused with
   `has a repeated field "<name>"` at the object's path (#828; `Value` keeps
-  the last copy only, so the reader walks the text a second time, building
-  no values). A mark's or quote's text must be its span's length in code
-  points, and a run is held to the appraisal it names when both are in the
-  file (#829), as is an outcome's `from_proposed` to its first paired run's
-  proposals, never repeated (#838). The shared
+  the last copy only, so the reader walks the text a second time, building no
+  values). A mark's or quote's text must be its span's length in code points,
+  and a run is held to the appraisal it names when both are in the file
+  (#829), as is an outcome's `from_proposed` to its first paired run's
+  proposals, never repeated (#838). `AppraisalFileError`'s fields are private:
+  `path()`, `reason()` and the new `detail()` (where in the bytes; `Display`
+  is the message, and the `message` field is gone), and `AppraisalFile` has no
+  `format` or `format_version` (the writer writes the constants; #830). The
+  writer names a `num` that is not finite at its path. The shared
   `tests/fixtures/appraisal_file.json` (4 cases, 128 refusals, 36 raw
-  refusals) runs as
-  `cargo test --test appraisal_file_contract`.
+  refusals) runs as `cargo test --test appraisal_file_contract`.
   `serde_json`'s `float_roundtrip` feature is now on for the library's main
   dependency, so a float reads back exactly as Python reads it. Manual:
   `docs/manual/appraisal_file.md`.

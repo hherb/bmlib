@@ -1,7 +1,8 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-06 (**#838, an outcome's `from_proposed` held to its
-proposals; branch `fix/appraisal-from-proposed-838`**). **0.14.0 is tagged
+_Last updated: 2026-12-07 (**#838, PR #839, and #830, stacked on it;
+branches `fix/appraisal-from-proposed-838` and
+`fix/appraisal-refusal-detail-830`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,7 +10,10 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #838 (branch `fix/appraisal-from-proposed-838`)
+## This session: #838 (PR #839) and #830 (stacked on it)
+
+Merge PR #839 first; the #830 PR's base is #838's branch, so GitHub
+retargets it to `main` when that branch is deleted.
 
 - **Both languages, fixture 122 → 128 refusals** (case 4 gains appraisal A5
   and runs C7, C8). An outcome's `from_proposed` may not repeat within its
@@ -19,12 +23,21 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
   last in *Check order* 8). Read against StudyAnalyzer first: before
   confirmation an appraisal has exactly one paired run, so "first" is the
   run `confirm` read (DECISIONS, *#838*). Eleven mutants, all caught.
-- **Next in this session: #830** (refusal detail and lossless numbers), as
-  its own PR.
-- **Owed downstream, from #829 (PR #837) and #838**: StudyAnalyzer's plan 4a
-  and DECISIONS list "a run's `appraisal` and an appraisal's `paired_runs`
-  are not cross-checked" as a known limit; once it re-pins, they are, and
-  `from_proposed` is checked as its `confirm` does.
+- **#830, all four points as the maintainer chose (2026-12-07; DECISIONS,
+  *#830*)**: `AppraisalFileError.detail`, out of the message (`byte <n>`,
+  equal across languages; `line <l>, column <c>`, not promised equal); the
+  writer names a non-finite `num` (`<path>: is not a number`; Rust via a
+  thread-local flag inside `write_appraisal_file`); numbers stay as lossy as
+  serde_json, said in the manual; Rust's error fields private (`path()`,
+  `reason()`, `detail()`, no `message` field) and `AppraisalFile` without
+  `format`/`format_version` in both languages. Thirteen mutants, all caught.
+- **Owed downstream (StudyAnalyzer, on re-pinning)**: its plan 4a and
+  DECISIONS list "a run's `appraisal` and an appraisal's `paired_runs` are
+  not cross-checked" as a known limit, which #829 and #838 remove;
+  `appraisal_export.rs:231` builds `AppraisalFile { format_version, .. }`
+  and must drop `format` and `format_version`; any `.message`, `.path` or
+  `.reason` on `AppraisalFileError` becomes `to_string()`, `path()`,
+  `reason()`.
 
 ## Left open by #792 (PR #834, merged)
 
@@ -36,14 +49,14 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
   start matching for a reason other than full text.
 - **Next:** #833's sampler runs from 2026-12-07; StudyAnalyzer re-pins on
   #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
-  maintainer's pick from *Next up* (#830 is cheapest before a release).
+  maintainer's pick from *Next up*.
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 
 - **The appraisal file** (PR #827, format `bmlib.rob_appraisals` version 1,
-  unreleased; StudyAnalyzer's plans 4b and 4c consume it): refusal detail and
-  lossless numbers (**#830**; #829 is this session's). The format is free to
-  change until a release ships it.
+  unreleased; StudyAnalyzer's plans 4b and 4c consume it): its open issues
+  #828, #829, #830 and #838 are all fixed. The format is free to change until
+  a release ships it.
 - **#828** (PR #832): a repeated member name in an appraisal file is refused.
   Owed downstream: StudyAnalyzer's design (the plan's R7) still says the last
   copy wins; plans 4b and 4c should expect the refusal. Not done: Rust parses
@@ -261,11 +274,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/appraisal-from-proposed-838`** (2026-12-07, PostgreSQL 18
-  required): Python 11,672 passed + 24 skipped (all environmental: the
-  embedder's live tests, OS-specific names, interop binaries); ruff 0.15.20,
-  ruff format and mypy clean; the Rust oracle 46 of 46 clean; Rust
-  `cargo test -p bmlib` 2,000 passed, clippy (`--all-targets`) and
+- **Tests on `fix/appraisal-refusal-detail-830`** (2026-12-07, PostgreSQL 18
+  required): Python 11,688 passed + 24 skipped (all environmental: the
+  embedder's live tests, OS-specific names, interop binaries; `pytest-xdist`
+  is not installed, so no `-n`); ruff 0.15.20, ruff format and mypy clean;
+  the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,005
+  passed, clippy (`--workspace --all-targets`), `cargo doc` and
   `cargo fmt --check` clean (`postgres_live` and `--no-default-features` not
   re-run: nothing they reach changed).
   At the release (2026-11-17) the release gates were rehearsed: `uv build`,
@@ -298,9 +312,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**123 open once this PR merges** (2026-12-06; #838 closes with it):
-the appraisal file's **#830**, above,
-Europe PMC's **#833** (#792's follow-up, above),
+**122 open once both PRs merge** (2026-12-07; #838 and #830 close with
+them): Europe PMC's **#833** (#792's follow-up, above),
 the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
 **#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
 settle period) are the newest; #734, #733, #731, #730, #726, #725, #722, #718,

@@ -119,21 +119,26 @@ class AppraisalFileError(Exception):
     Attributes:
         path: Where the fault is (``file`` for the file as a whole).
         reason: What is wrong there.
+        detail: Where in the bytes, when known, kept out of the message: ``byte
+            <n>`` (from 0) for ``is not UTF-8``, ``line <l>, column <c>`` for ``is
+            not JSON`` when the parser gives one.  Not promised equal to Rust's
+            for JSON (#830).
     """
 
-    def __init__(self, path: str, reason: str) -> None:
+    def __init__(self, path: str, reason: str, detail: str | None = None) -> None:
         self.path = path or "file"
         self.reason = reason
+        self.detail = detail
         super().__init__(f"{self.path}: {reason}")
 
-    def __reduce__(self) -> tuple[type[AppraisalFileError], tuple[str, str]]:
-        """Pickle and copy by (path, reason), so a refusal crosses processes."""
-        return (type(self), (self.path, self.reason))
+    def __reduce__(self) -> tuple[type[AppraisalFileError], tuple[str, str, str | None]]:
+        """Pickle and copy by (path, reason, detail), so a refusal crosses processes."""
+        return (type(self), (self.path, self.reason, self.detail))
 
 
-def _fail(path: str, reason: str) -> NoReturn:
+def _fail(path: str, reason: str, detail: str | None = None) -> NoReturn:
     """Raise the refusal for *path* (empty means the file as a whole)."""
-    raise AppraisalFileError(path, reason)
+    raise AppraisalFileError(path, reason, detail)
 
 
 # --- scalar readers: (value, path) -> value, or a refusal -------------------
@@ -335,7 +340,11 @@ class _Wire:
     """Mixin: ``to_dict`` is the wire form, members in declaration (table) order."""
 
     def to_dict(self) -> dict[str, Any]:
-        """The JSON-ready dict of this record (``Lost`` merged in, enums as text)."""
+        """The JSON-ready dict of this record (``Lost`` merged in, enums as text).
+
+        A ``num`` is a float, or the int it was if too large for one, which the
+        reader refuses.
+        """
         return _to_wire(self)
 
 
@@ -346,7 +355,12 @@ def _to_wire(v: Any) -> Any:
         for f in fields(v):
             w = _to_wire(getattr(v, f.name))
             if isinstance(w, int) and not isinstance(w, bool) and "float" in str(f.type):
-                w = float(w)  # a num field is always written as a float
+                # A num field is always written as a float; one too large for a float
+                # stays an int, for the writer's check to name its field (#830).
+                try:
+                    w = float(w)
+                except OverflowError:
+                    pass
             if f.name == "lost":
                 out.update(w)
             else:
@@ -1427,10 +1441,9 @@ class MachineRun(_Wire):
 
 @dataclass(frozen=True)
 class AppraisalFile(_Wire):
-    """A whole appraisal file."""
+    """A whole appraisal file; ``format`` and ``format_version`` are written as
+    :data:`FORMAT` and :data:`FORMAT_VERSION`, the only ones read."""
 
-    format: str
-    format_version: int
     export: ExportInfo
     reviewer: Reviewer
     appraisals: tuple[Appraisal, ...]
@@ -1440,6 +1453,7 @@ class AppraisalFile(_Wire):
     def from_dict(cls, data: Any, path: str = "") -> AppraisalFile:
         """Read and check the wire form: ``format`` and ``format_version`` first."""
         o = _Obj(data, path, cls, defer_unknown=True)
+        o.names = ("format", "format_version", *o.names)  # written as constants, not fields
         if o.raw("format") != FORMAT:
             _fail(o.at("format"), f"is not {FORMAT}")
         version = o.raw("format_version")
@@ -1468,7 +1482,11 @@ class AppraisalFile(_Wire):
             _no_repeat(seen_runs, r.uuid, f"{p}.uuid")
             _check_pairing(r, p, appraisals)
             runs.append(r)
-        return cls(FORMAT, version, export, reviewer, tuple(appraisals), tuple(runs))
+        return cls(export, reviewer, tuple(appraisals), tuple(runs))
+
+    def to_dict(self) -> dict[str, Any]:
+        """The JSON-ready dict of the file, ``format`` and ``format_version`` first."""
+        return {"format": FORMAT, "format_version": FORMAT_VERSION, **_to_wire(self)}
 
 
 @dataclass(frozen=True)
@@ -1595,8 +1613,8 @@ def read_appraisal_file(data: bytes) -> AppraisalFileRead:
         _fail("", f"is larger than {MAX_APPRAISAL_FILE_BYTES} bytes")
     try:
         text = data.decode("utf-8")
-    except UnicodeDecodeError:
-        _fail("", "is not UTF-8")
+    except UnicodeDecodeError as exc:
+        _fail("", "is not UTF-8", f"byte {exc.start}")
     try:
         wire = json.loads(
             text,
@@ -1606,6 +1624,9 @@ def read_appraisal_file(data: bytes) -> AppraisalFileRead:
             object_pairs_hook=_object_pairs,
         )
         repeated = _check_json(wire)
+    except json.JSONDecodeError as exc:
+        _fail("", "is not JSON", f"line {exc.lineno}, column {exc.colno}")
+    # NaN, a number too large, nesting too deep, a lone surrogate: no position
     except (ValueError, RecursionError):
         _fail("", "is not JSON")
     if repeated:
@@ -1622,13 +1643,24 @@ def write_appraisal_file(file: AppraisalFile) -> bytes:
     """The UTF-8 JSON of *file*, after the reader's own checks on it.
 
     Raises:
-        AppraisalFileError: What :func:`read_appraisal_file` would say of it.
+        AppraisalFileError: What :func:`read_appraisal_file` would say of it.  A
+            ``num`` that is not finite is named, ``<path>: is not a number``;
+            what cannot be written elsewhere is ``file: is not JSON``.
     """
+    wire: dict[str, Any] | None = None
+    data: bytes | None = None
     try:
-        out = json.dumps(file.to_dict(), ensure_ascii=False, indent=2, allow_nan=False)
-        data = out.encode("utf-8")
-    # NaN, a lone surrogate, a num too large for a float, a value JSON cannot hold
+        wire = file.to_dict()
+        data = json.dumps(wire, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
+    # a num not finite, NaN in ladder_settings, a lone surrogate, a value JSON cannot hold
     except (ValueError, TypeError, RecursionError, OverflowError):
-        _fail("", "is not JSON")
-    read_appraisal_file(data)  # the reader's checks, on the very bytes (size cap included)
+        pass
+    try:
+        if data is None:
+            _fail("", "is not JSON")
+        read_appraisal_file(data)  # the reader's checks, on the very bytes (size cap first)
+    except AppraisalFileError as exc:
+        if wire is not None and exc.reason == "is not JSON":
+            AppraisalFile.from_dict(wire)  # names a num not finite or too large (#830)
+        raise
     return data

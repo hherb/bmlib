@@ -51,7 +51,13 @@ All notable changes to bmlib are documented here. The format is based on
   proposals** (#838): no two outcomes of an appraisal share one, and where
   the appraisal's first paired run is in the file with its outcomes step
   done, it must index that step's `outcomes`, as StudyAnalyzer's `confirm`
-  requires.
+  requires. **A refusal says where** (#830): `AppraisalFileError.detail`,
+  kept out of the message, is `byte <n>` for a file that is not UTF-8 and
+  `line <l>, column <c>` for one that is not JSON (where the parser gives
+  one). The writer names a `num` that is not finite (`<path>: is not a
+  number`, not `file: is not JSON`). `AppraisalFile` no longer has `format`
+  and `format_version`: the writer writes the constants. The manual says
+  which numbers lose precision (as serde_json reads them).
 - **`allowed_answers(question)`** in `bmlib.quality.rob2_algorithm` (and
   `bmlib.quality`; both languages, held together by the `allowed_answers`
   section of `tests/fixtures/rob2_algorithm.json`): the answers RoB 2 allows

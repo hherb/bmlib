@@ -46,7 +46,7 @@
 //!
 //! The manual's *Check order* (`docs/manual/appraisal_file.md`) lists the rest.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::LazyLock;
@@ -54,7 +54,7 @@ use std::sync::LazyLock;
 use chrono::NaiveDateTime;
 use regex::Regex;
 use serde::de::{DeserializeSeed, Deserializer, Error as _, MapAccess, SeqAccess, Visitor};
-use serde::ser::Error as _;
+use serde::ser::{Error as _, SerializeStruct};
 use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
 
@@ -120,20 +120,37 @@ static PMC_ID: LazyLock<Regex> = LazyLock::new(|| whole("PMC[0-9]+"));
 /// A signalling-question id such as `1.1`, whole.
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| whole("[1-9]\\.[1-9][0-9]*"));
 
-/// Why a file was refused.
+/// Why a file was refused; its `Display` is `<path>: <reason>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppraisalFileError {
+    path: String,
+    reason: String,
+    detail: Option<String>,
+}
+
+impl AppraisalFileError {
     /// Where the fault is (`file` for the file as a whole).
-    pub path: String,
+    pub fn path(&self) -> &str {
+        &self.path
+    }
+
     /// What is wrong there.
-    pub reason: String,
-    /// `<path>: <reason>`.
-    pub message: String,
+    pub fn reason(&self) -> &str {
+        &self.reason
+    }
+
+    /// Where in the bytes, when known, kept out of the message: `byte <n>`
+    /// (from 0) for `is not UTF-8`, `line <l>, column <c>` for `is not JSON`.
+    /// Not promised equal to Python's for JSON (#830): serde_json counts a
+    /// column in bytes and stops at its own point.
+    pub fn detail(&self) -> Option<&str> {
+        self.detail.as_deref()
+    }
 }
 
 impl fmt::Display for AppraisalFileError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.message)
+        write!(f, "{}: {}", self.path, self.reason)
     }
 }
 
@@ -148,7 +165,16 @@ fn fail<T>(path: &str, reason: &str) -> Res<T> {
     Err(AppraisalFileError {
         path: path.to_string(),
         reason: reason.to_string(),
-        message: format!("{path}: {reason}"),
+        detail: None,
+    })
+}
+
+/// The refusal of the file as a whole for *reason*, at *detail* in its bytes.
+fn fail_file_at<T>(reason: &str, detail: String) -> Res<T> {
+    Err(AppraisalFileError {
+        path: "file".to_string(),
+        reason: reason.to_string(),
+        detail: Some(detail),
     })
 }
 
@@ -580,10 +606,20 @@ fn no_repeat<K: std::hash::Hash + Eq>(
     Ok(())
 }
 
-/// Write a `num` field: finite, else the write fails (a NaN would become `null`).
+thread_local! {
+    /// Set while [`write_appraisal_file`] serializes: a `num` that is not finite is
+    /// then written as text, which the reader refuses at the field's path (#830).
+    static NAME_NOT_FINITE: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Write a `num` field: finite, else the write fails (a NaN would become
+/// `null`), or, inside [`write_appraisal_file`], it is written as text so that
+/// the reader names the field.
 fn ser_num<S: Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
     if v.is_finite() {
         s.serialize_f64(*v)
+    } else if NAME_NOT_FINITE.get() {
+        s.serialize_str("not finite")
     } else {
         Err(S::Error::custom("a number that is not finite"))
     }
@@ -2095,13 +2131,10 @@ impl MachineRun {
 
 // --- the file ----------------------------------------------------------------------
 
-/// A whole appraisal file.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// A whole appraisal file. Its `format` and `format_version` are written as
+/// [`FORMAT`] and [`FORMAT_VERSION`], the only ones read.
+#[derive(Debug, Clone, PartialEq)]
 pub struct AppraisalFile {
-    /// Always [`FORMAT`].
-    pub format: String,
-    /// Always [`FORMAT_VERSION`].
-    pub format_version: u64,
     /// The export.
     pub export: ExportInfo,
     /// The reviewer.
@@ -2163,13 +2196,24 @@ impl AppraisalFile {
             machine_runs.push(r);
         }
         Ok(AppraisalFile {
-            format: FORMAT.to_string(),
-            format_version: FORMAT_VERSION,
             export,
             reviewer,
             appraisals,
             machine_runs,
         })
+    }
+}
+
+impl Serialize for AppraisalFile {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let mut o = s.serialize_struct("AppraisalFile", 6)?;
+        o.serialize_field("format", FORMAT)?;
+        o.serialize_field("format_version", &FORMAT_VERSION)?;
+        o.serialize_field("export", &self.export)?;
+        o.serialize_field("reviewer", &self.reviewer)?;
+        o.serialize_field("appraisals", &self.appraisals)?;
+        o.serialize_field("machine_runs", &self.machine_runs)?;
+        o.end()
     }
 }
 
@@ -2319,13 +2363,18 @@ pub fn read_appraisal_file(data: &[u8]) -> Result<AppraisalFileRead, AppraisalFi
             &format!("is larger than {MAX_APPRAISAL_FILE_BYTES} bytes"),
         );
     }
-    let Ok(text) = std::str::from_utf8(data) else {
-        return fail("", "is not UTF-8");
+    let text = match std::str::from_utf8(data) {
+        Ok(text) => text,
+        Err(e) => return fail_file_at("is not UTF-8", format!("byte {}", e.valid_up_to())),
     };
     // serde_json refuses NaN, Infinity, lone surrogates, a number it cannot
     // hold as a finite float, and nesting of 128 or more.
-    let Ok(wire) = serde_json::from_str::<Value>(text) else {
-        return fail("", "is not JSON");
+    let wire = match serde_json::from_str::<Value>(text) {
+        Ok(wire) => wire,
+        Err(e) => {
+            let at = format!("line {}, column {}", e.line(), e.column());
+            return fail_file_at("is not JSON", at);
+        }
     };
     // `wire` holds the last copy of a repeated member only, so the text is
     // walked a second time (no values built) for a name given twice.
@@ -2352,10 +2401,21 @@ pub fn read_appraisal_file(data: &[u8]) -> Result<AppraisalFileRead, AppraisalFi
 /// The UTF-8 JSON of *file*, after the reader's own checks on it.
 ///
 /// Every `None` is written as `null`, every `num` as a float. Returns what
-/// [`read_appraisal_file`] would say of the file when it is refused, and
-/// `file: is not JSON` when it cannot be written (a number that is not finite).
+/// [`read_appraisal_file`] would say of the file when it is refused: a `num`
+/// that is not finite as `<path>: is not a number`, as Python's writer says.
 pub fn write_appraisal_file(file: &AppraisalFile) -> Result<Vec<u8>, AppraisalFileError> {
-    let Ok(data) = serde_json::to_vec_pretty(file) else {
+    /// Clears the flag on every exit, an unwinding panic included.
+    struct Naming;
+    impl Drop for Naming {
+        fn drop(&mut self) {
+            NAME_NOT_FINITE.set(false);
+        }
+    }
+    NAME_NOT_FINITE.set(true);
+    let naming = Naming;
+    let written = serde_json::to_vec_pretty(file);
+    drop(naming);
+    let Ok(data) = written else {
         return fail("", "is not JSON");
     };
     read_appraisal_file(&data)?; // the reader's checks, on the very bytes (size cap included)
@@ -2401,7 +2461,7 @@ mod tests {
     fn over_the_cap_is_refused() {
         let data = vec![b' '; MAX_APPRAISAL_FILE_BYTES + 1];
         assert_eq!(
-            read_appraisal_file(&data).expect_err("refused").message,
+            read_appraisal_file(&data).expect_err("refused").to_string(),
             "file: is larger than 134217728 bytes"
         );
     }
@@ -2411,9 +2471,55 @@ mod tests {
         assert_eq!(
             read_appraisal_file(&[0xff, 0xfe])
                 .expect_err("refused")
-                .message,
+                .to_string(),
             "file: is not UTF-8"
         );
+    }
+
+    /// The first byte that is not UTF-8, from 0, as Python's `start` (#830).
+    #[test]
+    fn not_utf8_says_at_which_byte() {
+        let cases: [(&[u8], &str); 5] = [
+            (b"\xff", "byte 0"),
+            (b"{\"a\": \"\xc3\xa9\xff\"}", "byte 9"),
+            (b"{\"a\": \"\xc3", "byte 7"),
+            (b"\xed\xa0\x80", "byte 0"), // an encoded surrogate
+            (b"\xc0\x80", "byte 0"),     // an overlong encoding
+        ];
+        for (data, detail) in cases {
+            let error = read_appraisal_file(data).expect_err("refused");
+            assert_eq!(
+                (error.to_string().as_str(), error.detail()),
+                ("file: is not UTF-8", Some(detail))
+            );
+        }
+    }
+
+    #[test]
+    fn not_json_says_where_and_keeps_it_out_of_the_message() {
+        let error = read_appraisal_file(b"{\n  \"a\": }").expect_err("refused");
+        assert_eq!(
+            (error.path(), error.reason(), error.detail()),
+            ("file", "is not JSON", Some("line 2, column 8"))
+        );
+        assert_eq!(error.to_string(), "file: is not JSON");
+    }
+
+    #[test]
+    fn a_refusal_of_a_field_has_no_detail() {
+        let error = read_appraisal_file(b"[]").expect_err("refused");
+        assert_eq!(
+            (error.to_string().as_str(), error.detail()),
+            ("file: is not an object", None)
+        );
+    }
+
+    #[test]
+    fn the_writer_writes_format_and_its_version_first() {
+        let file = read_value(&minimal()).expect("reads").file;
+        let text = String::from_utf8(write_appraisal_file(&file).expect("writes")).expect("utf-8");
+        assert!(text
+            .starts_with("{\n  \"format\": \"bmlib.rob_appraisals\",\n  \"format_version\": 1,"));
     }
 
     #[test]
@@ -2421,13 +2527,15 @@ mod tests {
         let mut file = read_value(&minimal()).expect("reads").file;
         file.export.uuid = "nope".to_string();
         assert_eq!(
-            write_appraisal_file(&file).expect_err("refused").message,
+            write_appraisal_file(&file)
+                .expect_err("refused")
+                .to_string(),
             "export.uuid: is not a UUID"
         );
     }
 
     #[test]
-    fn a_nan_num_is_refused_by_the_writer_as_not_json() {
+    fn the_writer_names_a_num_that_is_not_finite() {
         let mut file = read_value(&minimal()).expect("reads").file;
         file.appraisals.push(Appraisal {
             uuid: "0000000a-0000-4000-8000-000000000000".to_string(),
@@ -2468,11 +2576,21 @@ mod tests {
             versions: vec![],
         });
         let error = write_appraisal_file(&file).expect_err("refused");
-        assert_eq!(error.message, "file: is not JSON");
         assert_eq!(
-            (error.path.as_str(), error.reason.as_str()),
-            ("file", "is not JSON")
+            (error.path(), error.reason()),
+            ("appraisals[0].outcomes[0].estimate", "is not a number")
         );
+        for bad in [f64::INFINITY, f64::NEG_INFINITY] {
+            file.appraisals[0].outcomes[0].estimate = Some(bad);
+            assert_eq!(
+                write_appraisal_file(&file)
+                    .expect_err("refused")
+                    .to_string(),
+                "appraisals[0].outcomes[0].estimate: is not a number"
+            );
+        }
+        // Outside the writer a non-finite num still cannot be serialized.
+        assert!(serde_json::to_vec(&file).is_err());
     }
 
     /// Each reused enum's wire text in `ALL` is what serde writes for it.
@@ -2515,15 +2633,18 @@ mod tests {
     #[test]
     fn nesting_boundary_matches_the_manual() {
         let refusal = |depth| read_appraisal_file(nested(depth).as_bytes()).expect_err("refused");
-        assert_eq!(refusal(127).message, "format: is not bmlib.rob_appraisals");
-        assert_eq!(refusal(128).message, "file: is not JSON");
+        assert_eq!(
+            refusal(127).to_string(),
+            "format: is not bmlib.rob_appraisals"
+        );
+        assert_eq!(refusal(128).to_string(), "file: is not JSON");
     }
 
     #[test]
     fn whole_numbers_follow_serde() {
         let at = |text: &str| {
             let v: Value = serde_json::from_str(text).expect("json");
-            int(&v, "x").map_err(|e| e.message)
+            int(&v, "x").map_err(|e| e.to_string())
         };
         assert_eq!(at("5"), Ok(5));
         assert_eq!(at("-0").unwrap_err(), "x: is not a whole number");
