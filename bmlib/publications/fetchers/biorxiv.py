@@ -38,6 +38,8 @@ completed under ``/pubs`` must not read as completed for ``/details``.
 from __future__ import annotations
 
 import logging
+import math
+import re
 import time
 from collections.abc import Callable
 from datetime import date
@@ -259,6 +261,17 @@ def _normalize(raw: dict[str, Any], server: str) -> FetchedRecord:
 # ---------------------------------------------------------------------------
 
 
+#: A ``total`` sent as text, as Rust's ``str::trim`` then ``parse::<i64>`` reads
+#: it: Unicode ``White_Space`` (``\s`` less the separators U+001C to U+001F, which
+#: Python's ``\s`` takes and Rust's ``trim`` keeps), an optional sign, ASCII digits.
+_TOTAL_TEXT = re.compile(r"[^\S\x1c-\x1f]*([+-]?)([0-9]+)[^\S\x1c-\x1f]*")
+#: An i64 has at most 19 digits once leading zeros go; checked before ``int()``,
+#: whose 4,300-digit limit Rust's parse does not have.
+_I64_DIGITS = 19
+_I64_MIN = -(2**63)
+_I64_MAX = 2**63 - 1
+
+
 def _declared_total(messages: list[Any], server: str, date_str: str) -> int | None:
     """The day's ``total`` as the first message declares it, or ``None`` when none is sent.
 
@@ -266,25 +279,34 @@ def _declared_total(messages: list[Any], server: str, date_str: str) -> int | No
     too, so the total it stores is the one the walk is held to.
 
     Raises:
-        ValueError: The total is sent but is not a count.
+        ValueError: The total is sent but is neither an integer within i64 nor a
+            string of one (ASCII digits, an optional sign, Unicode ``White_Space``
+            trimmed); a negative zero is read as 0.
     """
     first = messages[0] if messages else None
     if not isinstance(first, dict) or first.get("total") is None:
         return None
-    try:
-        # ``int(True)`` is 1, so a boolean would become a promise; refused as
-        # OpenAlex refuses one (#313).
-        if isinstance(first["total"], bool):
-            raise TypeError("a boolean is not a count")
-        return int(first["total"])
-    # OverflowError: ``json.loads`` reads ``1e999`` and ``Infinity`` as an infinite float.
-    except (TypeError, ValueError, OverflowError) as exc:
-        # Named, because the day retries on every run until the cause is fixed
-        # and a bare int() message ("invalid literal for int() with base 10")
-        # says neither which source nor which field is at fault.
-        raise ValueError(
-            f"{server} reported a non-numeric total {first['total']!r} for {date_str}"
-        ) from exc
+    raw = first["total"]
+    count: int | None = None
+    # Read as Rust's ``read_page_body`` reads it (#843): an integer (``int(True)``
+    # is 1, so a boolean is refused, as OpenAlex refuses one, #313), or a string
+    # of ASCII digits once trimmed. ``int()`` would truncate ``207.9`` and read
+    # ``"1_000"`` or ``"٣"``, inventing a promise the source never made.
+    if isinstance(raw, int) and not isinstance(raw, bool):
+        count = raw
+    elif isinstance(raw, float) and raw == 0.0 and math.copysign(1.0, raw) < 0:
+        # serde_json reads the literal ``-0`` as the float ``-0.0`` and Python as
+        # the integer 0, so a negative zero is 0 in both, as a library record's is.
+        count = 0
+    elif isinstance(raw, str):
+        if match := _TOTAL_TEXT.fullmatch(raw):
+            significant = match[2].lstrip("0") or "0"
+            if len(significant) <= _I64_DIGITS:
+                count = int(match[1] + significant)
+    if count is None or not _I64_MIN <= count <= _I64_MAX:
+        # Named, because the day retries on every run until the cause is fixed.
+        raise ValueError(f"{server} reported a non-numeric total {raw!r} for {date_str}")
+    return count
 
 
 def fetch_biorxiv(

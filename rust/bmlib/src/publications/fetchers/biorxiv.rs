@@ -435,7 +435,13 @@ pub fn read_page_body(
     if let Some(first) = messages.first() {
         if let Some(raw_total) = first.get("total").filter(|v| !v.is_null()) {
             let parsed = match raw_total {
-                serde_json::Value::Number(n) => n.as_i64(),
+                // serde_json reads the literal `-0` as the float `-0.0` and Python
+                // as the integer 0, so a negative zero is 0 in both (#843).
+                serde_json::Value::Number(n) => n.as_i64().or_else(|| {
+                    n.as_f64()
+                        .filter(|f| *f == 0.0 && f.is_sign_negative())
+                        .map(|_| 0)
+                }),
                 serde_json::Value::String(s) => s.trim().parse::<i64>().ok(),
                 _ => None,
             };
