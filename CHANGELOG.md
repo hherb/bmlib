@@ -18,6 +18,10 @@ All notable changes to bmlib are documented here. The format is based on
   the same on every day (a misspelt field or a dropped date clause, both
   answered with HTTP 200), goes to `*.unreportable.json` and exits 1. Run it
   on several days before changing either.
+  Its second run (2026-12-07, #833) found no first-index or full-text day
+  older than one day grown, and starts a `PUB_TYPE:"randomized controlled
+  trial"` series to measure records that start matching for a reason other
+  than full text.
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,

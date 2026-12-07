@@ -1,8 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-07 (**#838, PR #839, and #830, stacked on it;
-branches `fix/appraisal-from-proposed-838` and
-`fix/appraisal-refusal-detail-830`**). **0.14.0 is tagged
+_Last updated: 2026-12-07 (**#833's day-1 sampler run; branch
+`measure/europepmc-days-833`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -10,27 +9,10 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This session: #838 (PR #839) and #830 (stacked on it)
+## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
-Merge PR #839 first; the #830 PR's base is #838's branch, so GitHub
-retargets it to `main` when that branch is deleted.
+What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
 
-- **Both languages, fixture 122 → 128 refusals** (case 4 gains appraisal A5
-  and runs C7, C8). An outcome's `from_proposed` may not repeat within its
-  appraisal (found as the outcome is read), and where the appraisal's first
-  paired run is in the file with its outcomes step done, it must index that
-  step's `outcomes` (`is not an index into machine_runs[i].steps[j].result.outcomes`,
-  last in *Check order* 8). Read against StudyAnalyzer first: before
-  confirmation an appraisal has exactly one paired run, so "first" is the
-  run `confirm` read (DECISIONS, *#838*). Eleven mutants, all caught.
-- **#830, all four points as the maintainer chose (2026-12-07; DECISIONS,
-  *#830*)**: `AppraisalFileError.detail`, out of the message (`byte <n>`,
-  equal across languages; `line <l>, column <c>`, not promised equal); the
-  writer names a non-finite `num` (`<path>: is not a number`; Rust via a
-  thread-local flag inside `write_appraisal_file`); numbers stay as lossy as
-  serde_json, said in the manual; Rust's error fields private (`path()`,
-  `reason()`, `detail()`, no `message` field) and `AppraisalFile` without
-  `format`/`format_version` in both languages. Thirteen mutants, all caught.
 - **Owed downstream (StudyAnalyzer, on re-pinning)**: its plan 4a and
   DECISIONS list "a run's `appraisal` and an appraisal's `paired_runs` are
   not cross-checked" as a known limit, which #829 and #838 remove;
@@ -41,13 +23,24 @@ retargets it to `main` when that branch is deleted.
 
 ## Left open by #792 (PR #834, merged)
 
-- **Owed, #833: run `scripts/sample_europepmc_days.py` on later days** (1, 3,
-  7, 14 and 30 days after 2026-12-06; about twenty minutes each) and read
-  `--summary`. `EUROPEPMC_SETTLE_DAYS` = 3 is still fixed before
+- **Owed, #833: run `scripts/sample_europepmc_days.py` on later days** (3,
+  7, 14 and 30 days after 2026-12-06, so 2026-12-09, 12-13, 12-20 and
+  2027-01-05; about twenty minutes each; the day-1 run was 2026-12-07) and
+  read `--summary`. `EUROPEPMC_SETTLE_DAYS` = 3 is still fixed before
   measurement; if a first-index or full-text day grows after it is four days
-  old, raise the constant in both languages. #833 also holds the records that
-  start matching for a reason other than full text.
-- **Next:** #833's sampler runs from 2026-12-07; StudyAnalyzer re-pins on
+  old, raise the constant in both languages. **Day 1**: no first-index or
+  full-text day older than one day grew (2026-12-06's index day went 70 →
+  4,110 at age 1); every other change is a shrink of at most 17. The one
+  late gain: 2026-11-27 took one more `OPEN_ACCESS:Y` record at age 10,
+  under the fetcher's own search too. A count cannot say which record; if it
+  is one of that day's three open-access records with no full-text date
+  (NCBI Bookshelf, 87 of November's 73,270 open-access records), the walk
+  missed it. Telling needs IDs per day, which the sampler does not keep.
+- **#833 item 2 has started**: the run added
+  `PUB_TYPE:"randomized controlled trial" AND FIRST_IDATE:[{day} TO {day}]`,
+  which every later run counts again by itself (a snapshot's searches carry
+  forward); read its days for growth over the coming weeks.
+- **Next:** #833's later sampler runs; StudyAnalyzer re-pins on
   #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
   maintainer's pick from *Next up*.
 
@@ -274,8 +267,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/appraisal-refusal-detail-830`** (2026-12-07, PostgreSQL 18
-  required): Python 11,688 passed + 24 skipped (all environmental: the
+- **Tests on `measure/europepmc-days-833`** (2026-12-07, PostgreSQL 18
+  required; data and docs only, so mypy and Rust are as on #830's branch):
+  Python 11,688 passed + 24 skipped (all environmental: the
   embedder's live tests, OS-specific names, interop binaries; `pytest-xdist`
   is not installed, so no `-n`); ruff 0.15.20, ruff format and mypy clean;
   the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,005
