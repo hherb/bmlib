@@ -8,6 +8,18 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Added
 
+- **`scripts/sample_biorxiv_details_days.py`**, a tenth live runner, is to
+  become the evidence for `DETAILS_SETTLE_DAYS` (#759), which is still a
+  bound (7) and not a measurement. Each run appends one snapshot to
+  `tests/data/biorxiv_details_day_counts.json`: the `total` each `/details`
+  day declares on its first page, bioRxiv and medRxiv, for every day the
+  corpus holds and the last 35. Only `"no posts found"` with an empty
+  collection counts as 0. `--summary` reads each day's totals by its age from
+  the day's end at midnight UTC, so `sync()`'s first fetch is age 0.5. It
+  reads the total through the fetcher's own `_declared_total`, newly
+  extracted from `fetch_biorxiv` with no change in behaviour. A run takes
+  about fifteen minutes (each request about 12 s). Run it on several days at
+  several times of day before changing the constant.
 - **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
   evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause (#792). Each run
   appends one snapshot of day counts to `tests/data/europepmc_day_counts.json`
