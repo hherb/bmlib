@@ -1,13 +1,40 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-07 (**#833's day-1 sampler run; branch
-`measure/europepmc-days-833`**). **0.14.0 is tagged
+_Last updated: 2026-12-07 (**#759's `/details` day sampler and its first
+run; branch `measure/details-days-759`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
 on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
+
+## Left open by #759 (this branch)
+
+- **Owed: run `scripts/sample_biorxiv_details_days.py` again**, ideally on
+  #833's days (2026-12-09, 12-13, 12-20, 2027-01-05), about fifteen minutes a
+  run, **at several times of day**, and read `--summary`. Its ages run from
+  midnight UTC at the day's end; `sync()` counts a day over at age 0.5, and a
+  day is final from the first fetch at age 0.5 + `DETAILS_SETTLE_DAYS`, so the
+  summary's change and tally count only from age 0.5. Then set
+  `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
+  margin, in both languages; #759 is then done.
+- **Run 1** (taken from 2026-12-07 08:10 UTC, 70 of 74 totals, 4 lost to
+  dropped connections, which that run did not retry; later runs retry them
+  and 5xx answers, record each loss's reason, and count a lost day again): the
+  control days hold (2024-01-15 207/28, 2025-06-01 195/26), as does
+  2026-11-04's 378. bioRxiv 2026-12-06 read 56 by hand at 07:58 and 60 in the
+  run (its 36th request, so about 08:17), and 2026-12-07 read 0: bioRxiv's day
+  looks like a US-time day, ending near 08:00 UTC, so 12:00 UTC (age 0.5)
+  comes about four hours after it. **To watch**: medRxiv's latest Saturday
+  (12-05: 92) is far above older Saturdays (4-9); a weekend day that later
+  shrinks would mean postings are re-dated. bioRxiv Sunday 2026-11-08
+  declares 3, against 46-88 on other weekend days but 2026-11-28's 165.
+- **Deferred from PR #842's review**: #843 (Python's `_declared_total` reads
+  totals Rust refuses, such as `207.9` and `"1_000"`; Python should follow
+  Rust) and #844 (the Europe PMC day sampler lacks this sampler's loss
+  handling; both overwrite a refused snapshot; shared helpers copied; a fall
+  to 0 on an old day is not flagged).
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -26,26 +53,14 @@ What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
 - **Owed, #833: run `scripts/sample_europepmc_days.py` on later days** (3,
   7, 14 and 30 days after 2026-12-06, so 2026-12-09, 12-13, 12-20 and
   2027-01-05; about twenty minutes each; the day-1 run was 2026-12-07) and
-  read `--summary`. `EUROPEPMC_SETTLE_DAYS` = 3 is still fixed before
-  measurement; if a first-index or full-text day grows after it is four days
-  old, raise the constant in both languages. **Day 1**: apart from the
-  newest day (2026-12-06, age 1: index day 70 → 4,110, full-text day 3 → 8,
-  open-access searches 2 → 10 and 2 → 12), every change is a shrink of at
-  most 17 records (the largest share 6 of 139, 4.3%, 2026-12-04's
-  open-access index day at age 3), but one late gain: 2026-11-27 took one
-  more `OPEN_ACCESS:Y` record at age 10, under the fetcher's own search too.
-  That day's `FIRST_IDATE` and `FT_CDATE` counts did not move, so the record
-  more likely turned open access than arrived (a swap would fit too). A
-  count cannot say which record; if it is one of that day's three
-  open-access records with no full-text date (NCBI Bookshelf; 87 of
-  November's 73,270 open-access records have none, both counted by searches
-  the corpus does not keep), the walk missed it. Telling needs IDs per day,
-  which the sampler does not keep.
-- **#833 item 2 has started**: the run added
-  `PUB_TYPE:"randomized controlled trial" AND FIRST_IDATE:[{day} TO {day}]`,
-  which every later run counts again by itself (a snapshot's searches carry
-  forward); read its days for growth over the coming weeks.
-- **Next:** #833's later sampler runs; StudyAnalyzer re-pins on
+  read `--summary`, including the `PUB_TYPE:"randomized controlled trial"`
+  series run 1 started (#833 item 2). `EUROPEPMC_SETTLE_DAYS` = 3 is still
+  fixed before measurement; if a first-index or full-text day grows after it
+  is four days old, raise the constant in both languages. **Day 1** (detail in ROADMAP's
+  #833 row and PR #841): nothing older than one day grew but 2026-11-27's
+  open-access count (+1 at age 10, likely a record turning open access; a
+  count cannot say which record, so IDs per day would be needed to tell).
+- **Next:** #833's and #759's later sampler runs; StudyAnalyzer re-pins on
   #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
   maintainer's pick from *Next up*.
 
@@ -71,10 +86,6 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
 - **A Europe PMC day includes the full texts that arrived on it** (#792,
   PR #834): after upgrading, one `sync()` over the whole range fetches what
   0.14.0 missed (owed by BMLibrarian's topic libraries once they re-pin).
-- **The appraisal file** (PR #827; #828 in PR #832):
-  `bmlib.quality.appraisal_file` / `bmlib::quality::appraisal_file`, held
-  together by `tests/fixtures/appraisal_file.json` (4 cases, 128 refusals,
-  36 raw refusals; Rust: `cargo test --test appraisal_file_contract`).
 - **A source's days recorded per query** (#793, PR #826; #831, PR #836): `europepmc`'s
   days are recorded under `europepmc?query=sha256:<hex>`; Rust's
   `sync_source` takes the source's descriptor and names the ledger itself
@@ -92,10 +103,6 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   `Rob2Step`, `assess_domain`, `escalate_outcome`, `combine_outcome`,
   `assess_outcome`, `allowed_answers`; a stored evidence weight is rebuilt on
   read (#813); Rust's invalid `LadderSettings` are `InvalidSettings` (#818).
-- **The PRISMA 2020 agent** (PRs #805, #808, #809), **an `omlx` provider**
-  (PR #810, keyless, not in the tool-calling allowlist), their manuals (PRs
-  #812, #814), and Rust's multicenter test bounding work, not wall time
-  (#819, PR #822).
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
@@ -132,8 +139,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
   #831 are fixed, and the maintainer closed #835 (`FT_CDATE` matching
   nothing; the sampler fails such a run).
 - **bioRxiv/medRxiv `/details`** (#341, PR #760): `DETAILS_SETTLE_DAYS` = 7
-  is a bound; measuring it is #759, a job for a sampler shaped like
-  `sample_europepmc_days.py`. Full-text tests script `content`, not `json()`.
+  is a bound; #759 measures it (`sample_biorxiv_details_days.py`, above).
+  Full-text tests script `content`, not `json()`.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
   cut-short names. #778 items 2-4 and #755 items 1 and 4 come after 0.14
@@ -272,9 +279,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `measure/europepmc-days-833`** (2026-12-07, PostgreSQL 18
-  required; data and docs only, so mypy and Rust are as on #830's branch):
-  Python 11,688 passed + 24 skipped (all environmental: the
+- **Tests on `measure/details-days-759`** (2026-12-07, PostgreSQL 18
+  required; a sampler, a pure extraction in `biorxiv.py`, and docs, so Rust
+  is as on #830's branch): Python 11,744 passed + 24 skipped (all environmental: the
   embedder's live tests, OS-specific names, interop binaries; `pytest-xdist`
   is not installed, so no `-n`); ruff 0.15.20, ruff format and mypy clean;
   the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,005

@@ -135,8 +135,9 @@ it was posted, so a day should be whole soon after it ends, and the old days
 probed hold their counts: bioRxiv 2024-01-15 and 2025-06-01 declared 207 and
 195, medRxiv 28 and 26, on both 2026-09-27 and 2026-11-13. How soon a day is
 whole after it ends was not measured (that needs one day observed at several
-ages, #759). A day recorded too early is never offered again, while each
-day of margin costs one re-fetch of a day per run, so the bound is generous.
+ages, #759, which ``scripts/sample_biorxiv_details_days.py`` collects). A day
+recorded too early is never offered again, while each day of margin costs one
+re-fetch of a day per run, so the bound is generous.
 """
 
 _ENDPOINTS: dict[str, tuple[str, int]] = {
@@ -258,6 +259,34 @@ def _normalize(raw: dict[str, Any], server: str) -> FetchedRecord:
 # ---------------------------------------------------------------------------
 
 
+def _declared_total(messages: list[Any], server: str, date_str: str) -> int | None:
+    """The day's ``total`` as the first message declares it, or ``None`` when none is sent.
+
+    ``scripts/sample_biorxiv_details_days.py`` reads a day's total through this
+    too, so the total it stores is the one the walk is held to.
+
+    Raises:
+        ValueError: The total is sent but is not a count.
+    """
+    first = messages[0] if messages else None
+    if not isinstance(first, dict) or first.get("total") is None:
+        return None
+    try:
+        # ``int(True)`` is 1, so a boolean would become a promise; refused as
+        # OpenAlex refuses one (#313).
+        if isinstance(first["total"], bool):
+            raise TypeError("a boolean is not a count")
+        return int(first["total"])
+    # OverflowError: ``json.loads`` reads ``1e999`` and ``Infinity`` as an infinite float.
+    except (TypeError, ValueError, OverflowError) as exc:
+        # Named, because the day retries on every run until the cause is fixed
+        # and a bare int() message ("invalid literal for int() with base 10")
+        # says neither which source nor which field is at fault.
+        raise ValueError(
+            f"{server} reported a non-numeric total {first['total']!r} for {date_str}"
+        ) from exc
+
+
 def fetch_biorxiv(
     client: Any,
     target_date: date,
@@ -363,24 +392,8 @@ def fetch_biorxiv(
             # delivered against either fail the day (#795), so collapsing the
             # two no longer changes the verdict, but the failure would name a
             # count of 0 the source never sent.
-            if records_total is None and messages:
-                first = messages[0]
-                if isinstance(first, dict) and first.get("total") is not None:
-                    try:
-                        # ``int(True)`` is 1, so a boolean would become a
-                        # promise; refused as OpenAlex refuses one (#313).
-                        if isinstance(first["total"], bool):
-                            raise TypeError("a boolean is not a count")
-                        records_total = int(first["total"])
-                    except (TypeError, ValueError) as exc:
-                        # Named, because the day retries on every run until the
-                        # cause is fixed and a bare int() message ("invalid
-                        # literal for int() with base 10") says neither which
-                        # source nor which field is at fault.
-                        raise ValueError(
-                            f"{server} reported a non-numeric total"
-                            f" {first['total']!r} for {date_str}"
-                        ) from exc
+            if records_total is None:
+                records_total = _declared_total(messages, server, date_str)
 
             # The cursor is a record offset, so a page longer than the step
             # overlaps the next one, and every repeat would count as delivered:

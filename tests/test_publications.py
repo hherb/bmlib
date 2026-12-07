@@ -1629,6 +1629,20 @@ class TestBiorxivWalkIsReconciledAgainstTheTotal:
         assert result.error is not None
         assert "non-numeric total True" in result.error
 
+    def test_an_infinite_total_is_named_like_any_other_non_count(self):
+        """``json.loads`` reads ``1e999`` as infinity, and ``int()`` raises OverflowError."""
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {"messages": [{"total": float("inf")}], "collection": []}
+        mock_resp.raise_for_status = MagicMock()
+        client = MagicMock()
+        client.get.return_value = mock_resp
+
+        result = fetch_biorxiv(client, date(2024, 6, 15), on_record=MagicMock())
+
+        assert result.status == "failed"
+        assert result.error is not None
+        assert "biorxiv reported a non-numeric total inf for 2024-06-15" in result.error
+
     def test_a_non_numeric_total_fails_rather_than_raising(self):
         mock_resp = MagicMock()
         mock_resp.json.return_value = {"messages": [{"total": "many"}], "collection": []}
