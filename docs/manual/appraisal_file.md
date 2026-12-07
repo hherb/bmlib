@@ -63,7 +63,8 @@ text); `text.sha256` still lines it up.
 **Outcome** (an appraisal's confirmed one): `name` text+; `timepoint`,
 `measure` text?; `scale` `ratio` \| `difference`?; `estimate`, `ci_low`,
 `ci_high`, `ci_level` num?; `n_analysed` int?; `from_proposed` int? (the
-index in the first paired run's outcome proposals).
+index in the first paired run's outcome proposals; no two outcomes of an
+appraisal share one).
 
 **Version**: `number` int (equal to its position); `kind` `first_record`
 (number 0) \| `after_reveal` (the rest); `algorithm_version` text+;
@@ -146,7 +147,9 @@ record not in the file (an incremental export sends each once). Where both
 records are in the file, the pairing holds both ways: the appraisal a run
 names lists the run in `paired_runs`, an appraisal that lists a run is the
 one the run names, and the two are on one text (`paper.text.sha256`; issue
-#829). A later file's copy of a record (same uuid, later
+#829). Where an appraisal's first paired run is in the file with its
+outcomes step done, each outcome's `from_proposed` is below that step's
+outcome count (issue #838). A later file's copy of a record (same uuid, later
 `export.exported_at`) replaces an earlier one's.
 
 **Rules** (only for a version or run whose algorithm version is
@@ -220,7 +223,7 @@ fault ends the read. Reasons, exactly:
 | uuid / time / sha256 | `is not a UUID` / `is not a UTC time (YYYY-MM-DDTHH:MM:SSZ)` / `is not a lower-case SHA-256` |
 | pmid / ppr / doi / pmc_id | `is not a PMID` / `is not a preprint accession` / `is not a lower-case DOI` / `is not a PMC ID` |
 | question id | `is not a question id` |
-| a repeat (uuid, paired run, domain+outcome, question, overall outcome, step) | `repeats <path of the first>` |
+| a repeat (uuid, paired run, domain+outcome, question, overall outcome, step, an outcome's `from_proposed`) | `repeats <path of the first>` |
 | `name` vs `name_included` | `must be text exactly when consent.name_included is true` (path `reviewer.name`) |
 | `compared_run` | `is not one of paired_runs` |
 | version `number` / `kind` | `is not <i>` / `must be first_record` or `must be after_reveal` |
@@ -236,11 +239,12 @@ fault ends the read. Reasons, exactly:
 | a run's `appraisal` in the file, whose `paired_runs` leaves the run out | `names appraisals[<k>], whose paired_runs leaves this run out` (path: the run's `appraisal`) |
 | an appraisal in the file lists a run that names another, or none | `is not appraisals[<k>].uuid, whose paired_runs names this run` (path: the run's `appraisal`) |
 | a paired run's `paper.text.sha256` against its appraisal's | `differs from appraisals[<k>].paper.text.sha256` |
+| an outcome's `from_proposed` past its first paired run's proposals | `is not an index into machine_runs[<i>].steps[<j>].result.outcomes` (path: the appraisal's `from_proposed`) |
 | `similarity` | `is not between 0 and 1` |
 | rules: question / answer | `is not a question of <D>` / `is not allowed for <question>` |
 
 Path conventions: a repeat of a scalar (a uuid, a question, an overall's
-`outcome`) is reported at the repeating field's path, a paired run at its
+`outcome`, an outcome's `from_proposed`) is reported at the repeating field's path, a paired run at its
 list item, and a repeated domain and outcome, or a repeated step, at the
 item (`...domains[4]: repeats ...domains[1]`, `machine_runs[1].steps[3]:
 repeats machine_runs[1].steps[2]`); each names the first's place the same
@@ -268,7 +272,8 @@ refusals with two faults pin some of them):
    range is checked at the field itself.
 3. An answer's rules (question, then answer) come after its own members, and
    before its repeat check (a reader's answer and a machine's alike); a
-   repeat is found once the later item has been read whole.
+   repeat is found once the later item has been read whole (so an outcome's
+   repeated `from_proposed` before the appraisal's `paired_runs`).
 4. A domain result's `d5` "is only for D5" is checked before `d5` is read.
 5. A Step's (kind, domain, outcome) combination is checked right after those
    three members, then `status`, `condensed`, `failure`; then `failure` on
@@ -283,7 +288,10 @@ refusals with two faults pin some of them):
    check: the appraisal it names lists it (that appraisal's place is
    named); then the first appraisal, in file order, that lists it without
    being named; then the named appraisal's text; then each step's `outcome`
-   against the named appraisal's `outcomes`, steps in order.
+   against the named appraisal's `outcomes`, steps in order; then, if the run
+   is that appraisal's first paired run and its outcomes step is done, each
+   outcome's `from_proposed` against the step's `outcomes`, outcomes in
+   order.
 
 ## The API (both languages, same names)
 

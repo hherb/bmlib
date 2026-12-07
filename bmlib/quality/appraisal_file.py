@@ -35,11 +35,13 @@ How the reader walks a file (the order decides which fault is reported):
 * A Step's (kind, domain, outcome) combination is checked as soon as the three
   are read, because its ``result`` is read by kind.
 * A repeat (uuid, paired run, domain and outcome, question, overall outcome,
-  step) is found when the later item has been read whole.
+  step, an outcome's ``from_proposed``) is found when the later item has been
+  read whole.
 * An unpaired run's step outcomes are checked against its outcomes step's
   outcomes after the whole step list is read, steps in order.
 * A run is held to the appraisals in the file (pairing both ways, the text, its
-  step outcomes) after its uuid's repeat check.
+  step outcomes, then, as the appraisal's first paired run, the appraisal's
+  ``from_proposed``) after its uuid's repeat check.
 
 The manual's *Check order* (``docs/manual/appraisal_file.md``) lists the rest.
 """
@@ -816,7 +818,13 @@ class Appraisal(_Wire):
         set_aside_at = o.field("set_aside_at", _time, optional=True)
         design = o.field("design", _text_plus, optional=True)
         rct_layout = o.field("rct_layout", _text_plus, optional=True)
-        outcomes = o.list("outcomes", AppraisalOutcome.from_dict)
+        outcomes: list[AppraisalOutcome] = []
+        seen_from: dict[int, str] = {}
+        for item, p in o.items("outcomes"):
+            oc = AppraisalOutcome.from_dict(item, p)
+            if oc.from_proposed is not None:
+                _no_repeat(seen_from, oc.from_proposed, f"{p}.from_proposed")
+            outcomes.append(oc)
         paired: list[str] = []
         seen: dict[str, str] = {}
         for item, p in o.items("paired_runs"):
@@ -842,7 +850,7 @@ class Appraisal(_Wire):
             set_aside_at,
             design,
             rct_layout,
-            outcomes,
+            tuple(outcomes),
             tuple(paired),
             compared,
             versions,
@@ -1331,7 +1339,9 @@ def _check_pairing(run: MachineRun, path: str, appraisals: list[Appraisal]) -> N
     A run's ``appraisal``, when in the file, must list the run in its
     ``paired_runs`` and be on the same text, and the run's step outcomes index its
     confirmed ``outcomes``; every appraisal in the file that lists the run must be
-    the one the run names.  A record not in the file is not checked.
+    the one the run names.  When the run is that appraisal's first paired run and
+    its outcomes step is done, each confirmed outcome's ``from_proposed`` indexes
+    the step's ``outcomes`` (#838).  A record not in the file is not checked.
     """
     at = f"{path}.appraisal"
     for k, a in enumerate(appraisals):
@@ -1348,6 +1358,16 @@ def _check_pairing(run: MachineRun, path: str, appraisals: list[Appraisal]) -> N
         for j, s in enumerate(run.steps):
             if s.outcome is not None and s.outcome >= len(a.outcomes):
                 _fail(f"{path}.steps[{j}].outcome", "is not an index into outcomes")
+        if a.paired_runs[0] != run.uuid:
+            continue
+        for j, s in enumerate(run.steps):
+            if isinstance(s.result, OutcomesResult):
+                for i, oc in enumerate(a.outcomes):
+                    if oc.from_proposed is not None and oc.from_proposed >= len(s.result.outcomes):
+                        _fail(
+                            f"appraisals[{k}].outcomes[{i}].from_proposed",
+                            f"is not an index into {path}.steps[{j}].result.outcomes",
+                        )
 
 
 @dataclass(frozen=True)
