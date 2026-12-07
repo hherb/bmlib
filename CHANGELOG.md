@@ -6,6 +6,22 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- **The day samplers lose no count or snapshot they could keep** (#844).
+  `scripts/sample_europepmc_days.py` now does what PR #842 gave the
+  `/details` sampler: a dropped connection or any 5xx answer is asked again
+  (before, only 429 and 503), a count not taken is listed under `unmeasured`
+  as `<search> <day>` with its reason (before, a bare query list), and the
+  next run counts that day again. Both samplers name a refused snapshot's file
+  for its `taken_at` (`*.<YYYYMMDDTHHMMSSZ>.unreportable.json`), so a second
+  refusal no longer overwrites the only copy of the first. The `/details`
+  summary flags a day that declared postings and later none (`FELL TO 0`),
+  since an outage answers `"no posts found"` too. The retrying GET,
+  `days_to_count`, `load_corpus`, `write_json` and the refusal's write moved
+  to `scripts/_sampling.py`, with their tests. The committed Europe PMC
+  corpus's three empty `unmeasured` lists became empty objects.
+
 ### Added
 
 - **`scripts/sample_biorxiv_details_days.py`**, a tenth live runner, is to

@@ -45,7 +45,8 @@ collection and no total, and is stored as 0, since an unfilled day is the
 finding. Each server is its own population: when more than
 ``UNMEASURED_SHARE_ERROR_THRESHOLD`` of one server's totals could not be read,
 or one server declares the same total on every day, the snapshot is written
-to ``*.unreportable.json`` instead of the corpus and the exit code is 1.
+to ``*.<taken_at>.unreportable.json`` instead of the corpus and the exit code
+is 1.
 
 What it does not measure: which postings a day gained or lost (a day that lost
 one and gained another counts the same), and whether a page walk delivers the
@@ -55,7 +56,6 @@ total it declares.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
@@ -63,14 +63,14 @@ from pathlib import Path
 from typing import Any
 
 from _sampling import (
-    MAX_PROBE_ATTEMPTS,
     UNMEASURED_SHARE_ERROR_THRESHOLD,
     _make_pacer,
-    _sleep_for,
-    _throttle_delay,
+    days_to_count,
+    get_with_retries,
+    hold_refused,
+    load_corpus,
+    write_json,
 )
-
-from bmlib._atomic import atomic_write
 
 # The request is the fetcher's own: its address, its pace and its reading of `total`.
 from bmlib.publications.fetchers.biorxiv import (
@@ -141,21 +141,6 @@ def count(get: Get, server: str, day: str) -> int | str:
     return why
 
 
-def days_to_count(corpus: dict[str, Any], today: date, recent: int, extra: list[date]) -> list[str]:
-    """Every day a snapshot counted or could not count, the last *recent* days, and *extra*.
-
-    In order. A day not counted is asked again, so a ``--day`` lost on both
-    servers is not dropped.
-    """
-    days = {(today - timedelta(days=age)).isoformat() for age in range(recent)}
-    days.update(day.isoformat() for day in extra)
-    for snapshot in corpus["snapshots"]:
-        for per_day in snapshot["counts"].values():
-            days.update(per_day)
-        days.update(key.split(" ", 1)[1] for key in snapshot["unmeasured"])
-    return sorted(days)
-
-
 def take_snapshot(get: Get, days: list[str], now: datetime) -> dict[str, Any]:
     """Count every day on both servers. A total not read is listed with why, never stored."""
     counts: dict[str, dict[str, int]] = {}
@@ -200,11 +185,6 @@ def age_in_days(day: str, taken_at: datetime) -> float:
     return round((taken_at - end) / timedelta(days=1), 1)
 
 
-def _write_json(path: Path, value: Any) -> None:
-    """Publish *value* at *path*: the corpus cannot be re-derived, so never half written."""
-    atomic_write(path, (json.dumps(value, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
-
-
 def summarise(corpus: dict[str, Any]) -> list[dict[str, Any]]:
     """One row per server and day counted more than once: its total at each age.
 
@@ -213,6 +193,8 @@ def summarise(corpus: dict[str, Any]) -> list[dict[str, Any]]:
     ``change`` is the change from the first total taken at ``DAY_OVER_AGE`` or
     later to the last, since a day still filling before ``sync()`` counts it
     over is not late; ``None`` until two totals were taken that late.
+    ``fell_to_zero`` marks a day that declared postings and later none: an
+    outage answers ``"no posts found"`` too, so such a day wants counting again.
     """
     series: dict[tuple[str, str], list[tuple[float, int]]] = {}
     in_order = sorted(corpus["snapshots"], key=lambda s: datetime.fromisoformat(s["taken_at"]))
@@ -227,7 +209,16 @@ def summarise(corpus: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         over = [found for age, found in points if age >= DAY_OVER_AGE]
         change = over[-1] - over[0] if len(over) > 1 else None
-        rows.append({"server": server, "day": day, "counts_by_age": points, "change": change})
+        fell = any(was > 0 and now == 0 for (_, was), (_, now) in zip(points, points[1:]))
+        rows.append(
+            {
+                "server": server,
+                "day": day,
+                "counts_by_age": points,
+                "change": change,
+                "fell_to_zero": fell,
+            }
+        )
     return rows
 
 
@@ -237,26 +228,20 @@ def print_summary(corpus: dict[str, Any]) -> None:
     for row in rows:
         series = "  ".join(f"age {age}: {found}" for age, found in row["counts_by_age"])
         moved = "still filling" if row["change"] is None else f"{row['change']:+d}"
-        print(f"{row['server']}  {row['day']}  {series}  ({moved})")
+        fell = "  FELL TO 0: an outage? count it again" if row["fell_to_zero"] else ""
+        print(f"{row['server']}  {row['day']}  {series}  ({moved}){fell}")
     for server in sorted({row["server"] for row in rows}):
         mine = [row for row in rows if row["server"] == server]
         over = [row["change"] for row in mine if row["change"] is not None]
         grew = sum(change > 0 for change in over)
         shrank = sum(change < 0 for change in over)
+        fell = sum(row["fell_to_zero"] for row in mine)
         print(
             f"{server}: {len(mine)} days counted more than once, {len(over)} of them twice"
-            f" from age {DAY_OVER_AGE}: {grew} grew, {shrank} shrank"
+            f" from age {DAY_OVER_AGE}: {grew} grew, {shrank} shrank; {fell} fell to 0"
         )
     if not rows:
         print("no day has been counted twice yet: run again later")
-
-
-def load_corpus(path: Path) -> dict[str, Any]:
-    """The corpus at *path*, or an empty one when the file does not exist."""
-    if not path.exists():
-        return {"how_to_rederive": HOW_TO_REDERIVE, "snapshots": []}
-    corpus: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return corpus
 
 
 def live_get(email: str | None, transport: Any = None) -> Get:
@@ -274,25 +259,7 @@ def live_get(email: str | None, transport: Any = None) -> Get:
     pace = _make_pacer(RATE_LIMIT_SECONDS)
 
     def get(server: str, day: str) -> Any:
-        url = f"{DETAILS_BASE_URL}/{server}/{day}/{day}/0"
-        # A total lost now cannot be taken at this age again, so a dropped
-        # connection or a server error is asked again, as a throttle is.
-        for attempt in range(1, MAX_PROBE_ATTEMPTS + 1):
-            pace(url)
-            try:
-                response = client.get(url)
-            except httpx.TransportError:
-                if attempt == MAX_PROBE_ATTEMPTS:
-                    raise
-                _sleep_for(_throttle_delay(None, attempt))
-                continue
-            retry = response.status_code == 429 or response.status_code >= 500
-            if retry and attempt < MAX_PROBE_ATTEMPTS:
-                _sleep_for(_throttle_delay(response, attempt))
-                continue
-            break
-        response.raise_for_status()
-        return response.json()
+        return get_with_retries(client, f"{DETAILS_BASE_URL}/{server}/{day}/{day}/0", pace).json()
 
     return get
 
@@ -311,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.summary and not args.out.exists():
         parser.error(f"no corpus at {args.out}")
-    corpus = load_corpus(args.out)
+    corpus = load_corpus(args.out, HOW_TO_REDERIVE)
     if args.summary:
         print_summary(corpus)
         return 0
@@ -324,15 +291,10 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = refusals(snapshot, days)
     if problems:
-        unreportable = args.out.with_suffix(".unreportable.json")
-        _write_json(unreportable, snapshot)
-        for problem in problems:
-            print(f"ERROR: {problem}", file=sys.stderr)
-        print(f"ERROR: the snapshot is in {unreportable}, not the corpus", file=sys.stderr)
-        return 1
+        return hold_refused(args.out, snapshot, problems)
 
     corpus["snapshots"].append(snapshot)
-    _write_json(args.out, corpus)
+    write_json(args.out, corpus)
     print_summary(corpus)
     return 0
 

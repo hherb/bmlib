@@ -56,6 +56,7 @@ _spec.loader.exec_module(sampler)
 
 CORPUS = Path(__file__).resolve().parent / "data" / "biorxiv_details_day_counts.json"
 LIVE_GET = sampler.live_get  # before the fixture below replaces it
+MAX_PROBE_ATTEMPTS = sys.modules["_sampling"].MAX_PROBE_ATTEMPTS
 NO_POSTS = {"messages": [{"status": "no posts found"}], "collection": []}
 
 
@@ -161,22 +162,6 @@ class TestATotalNotReadIsNotANumber:
         }
 
 
-class TestWhichDaysARunCounts:
-    def test_the_days_the_corpus_holds_the_recent_ones_and_the_named_ones(self) -> None:
-        corpus = {
-            "snapshots": [
-                {
-                    "counts": {"biorxiv": {"2024-01-15": 207}, "medrxiv": {}},
-                    "unmeasured": {"medrxiv 2023-05-02": "ConnectError: x"},
-                }
-            ]
-        }
-
-        days = sampler.days_to_count(corpus, date(2026, 12, 7), 2, [date(2025, 6, 1)])
-
-        assert days == ["2023-05-02", "2024-01-15", "2025-06-01", "2026-12-06", "2026-12-07"]
-
-
 def _snapshot(taken_at: str, counts: dict[str, dict[str, int]]) -> dict[str, Any]:
     return {"taken_at": taken_at, "counts": counts, "unmeasured": {}}
 
@@ -216,6 +201,7 @@ class TestTheSummary:
                 "day": "2026-12-06",
                 "counts_by_age": [(0.5, 56), (2.0, 60)],
                 "change": 4,
+                "fell_to_zero": False,
             }
         ]
 
@@ -233,6 +219,32 @@ class TestTheSummary:
 
         assert row["counts_by_age"] == [(-0.5, 20), (0.5, 56), (1.5, 58), (2.5, 61)]
         assert row["change"] == 5
+
+    def test_a_day_that_declared_postings_and_then_none_is_flagged(self) -> None:
+        corpus = {
+            "snapshots": [
+                _snapshot("2026-12-07T00:00:00+00:00", {"biorxiv": {"2026-12-01": 0}}),
+                _snapshot("2026-12-08T00:00:00+00:00", {"biorxiv": {"2026-12-01": 207}}),
+                _snapshot("2026-12-09T00:00:00+00:00", {"biorxiv": {"2026-12-01": 0}}),
+            ]
+        }
+
+        [row] = sampler.summarise(corpus)
+
+        assert row["fell_to_zero"] is True
+
+    def test_a_day_that_starts_at_zero_and_fills_is_not_flagged(self) -> None:
+        corpus = {
+            "snapshots": [
+                _snapshot("2026-12-07T00:00:00+00:00", {"biorxiv": {"2026-12-06": 0}}),
+                _snapshot("2026-12-08T00:00:00+00:00", {"biorxiv": {"2026-12-06": 0}}),
+                _snapshot("2026-12-09T00:00:00+00:00", {"biorxiv": {"2026-12-06": 56}}),
+            ]
+        }
+
+        [row] = sampler.summarise(corpus)
+
+        assert row["fell_to_zero"] is False
 
     def test_a_day_not_twice_counted_once_over_has_no_change(self) -> None:
         corpus = {
@@ -260,7 +272,7 @@ class TestTheSummary:
                 _snapshot(
                     "2026-12-08T12:00:00+00:00",
                     {
-                        "medrxiv": {"2026-12-05": 90, "2026-12-04": 30},
+                        "medrxiv": {"2026-12-05": 90, "2026-12-04": 0},
                         "biorxiv": {"2026-12-05": 71, "2026-12-07": 50},
                     },
                 ),
@@ -273,12 +285,13 @@ class TestTheSummary:
         assert out == [
             "biorxiv  2026-12-05  age 1.5: 70  age 2.5: 71  (+1)",
             "biorxiv  2026-12-07  age -0.5: 0  age 0.5: 50  (still filling)",
-            "medrxiv  2026-12-04  age 2.5: 30  age 3.5: 30  (+0)",
+            "medrxiv  2026-12-04  age 2.5: 30  age 3.5: 0  (-30)"
+            "  FELL TO 0: an outage? count it again",
             "medrxiv  2026-12-05  age 1.5: 92  age 2.5: 90  (-2)",
             "biorxiv: 2 days counted more than once, 1 of them twice from age 0.5:"
-            " 1 grew, 0 shrank",
+            " 1 grew, 0 shrank; 0 fell to 0",
             "medrxiv: 2 days counted more than once, 2 of them twice from age 0.5:"
-            " 0 grew, 1 shrank",
+            " 0 grew, 2 shrank; 1 fell to 0",
         ]
 
     def test_one_snapshot_shows_no_change(self, capsys: pytest.CaptureFixture[str]) -> None:
@@ -318,7 +331,8 @@ class TestARun:
         assert self._run(monkeypatch, _by_day(failing="medrxiv"), out, "--recent", "3") == 1
 
         assert not out.exists()
-        held = json.loads(out.with_suffix(".unreportable.json").read_text())
+        [held_at] = tmp_path.glob("counts.*.unreportable.json")
+        held = json.loads(held_at.read_text())
         assert held["counts"]["medrxiv"] == {}
         err = capsys.readouterr().err
         assert "ERROR: 3 of 3 totals of medrxiv could not be read" in err
@@ -368,11 +382,12 @@ class TestARun:
         assert self._run(monkeypatch, _answer(_page(9)), out, "--recent", "2") == 1
 
         assert not out.exists()
+        [held_at] = tmp_path.glob("counts.*.unreportable.json")
         err = capsys.readouterr().err.splitlines()
         assert err == [
             "ERROR: biorxiv declared 9 on every day, so it did not keep to the day",
             "ERROR: medrxiv declared 9 on every day, so it did not keep to the day",
-            f"ERROR: the snapshot is in {out.with_suffix('.unreportable.json')}, not the corpus",
+            f"ERROR: the snapshot is in {held_at}, not the corpus",
         ]
 
     def test_a_few_lost_totals_are_listed_in_the_corpus(
@@ -423,7 +438,9 @@ class TestARun:
         monkeypatch.setattr(os, "replace", spy)
 
         assert self._run(monkeypatch, _by_day(failing="medrxiv"), out, "--recent", "2") == 1
-        assert seen == [("counts.unreportable.json", False)]
+        [(name, existed)] = seen
+        assert name.startswith("counts.") and name.endswith(".unreportable.json")
+        assert not existed
 
     def test_the_summary_makes_no_request(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -454,7 +471,7 @@ class TestTheLiveClient:
     @pytest.fixture(autouse=True)
     def no_waiting(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(sampler, "_make_pacer", lambda interval: lambda url: None)
-        monkeypatch.setattr(sampler, "_sleep_for", lambda seconds: None)
+        monkeypatch.setattr(sys.modules["_sampling"], "_sleep_for", lambda seconds: None)
 
     @staticmethod
     def _client(answers: list[int]) -> tuple[Any, list[httpx.Request]]:
@@ -529,12 +546,12 @@ class TestTheLiveClient:
         assert len(sent) == 1
 
     def test_a_request_throttled_every_time_is_not_counted(self) -> None:
-        transport, sent = self._client([429] * sampler.MAX_PROBE_ATTEMPTS)
+        transport, sent = self._client([429] * MAX_PROBE_ATTEMPTS)
 
         found = sampler.count(LIVE_GET(None, transport), "biorxiv", "2026-12-06")
 
         assert isinstance(found, str) and found.startswith("HTTPStatusError: ")
-        assert len(sent) == sampler.MAX_PROBE_ATTEMPTS
+        assert len(sent) == MAX_PROBE_ATTEMPTS
 
     @staticmethod
     def _dropping(drops: int) -> tuple[Any, list[httpx.Request]]:
@@ -556,17 +573,17 @@ class TestTheLiveClient:
         assert len(sent) == 2
 
     def test_a_connection_dropped_every_time_is_not_counted(self) -> None:
-        transport, sent = self._dropping(sampler.MAX_PROBE_ATTEMPTS)
+        transport, sent = self._dropping(MAX_PROBE_ATTEMPTS)
 
         found = sampler.count(LIVE_GET(None, transport), "biorxiv", "2026-12-06")
 
         assert found == "RemoteProtocolError: Server disconnected"
-        assert len(sent) == sampler.MAX_PROBE_ATTEMPTS
+        assert len(sent) == MAX_PROBE_ATTEMPTS
 
 
 class TestTheCommittedCorpus:
     def test_it_is_one_the_summary_reads(self) -> None:
-        corpus = sampler.load_corpus(CORPUS)
+        corpus = sampler.load_corpus(CORPUS, sampler.HOW_TO_REDERIVE)
         assert corpus["how_to_rederive"] == sampler.HOW_TO_REDERIVE
         assert corpus["snapshots"]
         for snapshot in corpus["snapshots"]:

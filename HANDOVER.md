@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-07 (**#759's `/details` day sampler and its first
-run; branch `measure/details-days-759`**). **0.14.0 is tagged
+_Last updated: 2026-12-07 (**#844, the day samplers keep every count and
+snapshot they can; branch `fix/day-samplers-844`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,7 +9,15 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## Left open by #759 (this branch)
+## This branch: #844 (PR #842's review follow-ups)
+
+All four items are done; what changed is in the CHANGELOG (*Fixed*) and the
+PR body. The Europe PMC sampler now retries, keeps reasons and recounts lost
+days, so **#833's 2026-12-09 run uses it**. Not done: the Europe PMC summary
+does not flag a fall to 0 (the issue asked it of `/details` only; a Europe
+PMC outage answering `hitCount: 0` for one day would read as a shrink).
+
+## Left open by #759 (PR #842, merged)
 
 - **Owed: run `scripts/sample_biorxiv_details_days.py` again**, ideally on
   #833's days (2026-12-09, 12-13, 12-20, 2027-01-05), about fifteen minutes a
@@ -32,9 +40,7 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
   declares 3, against 46-88 on other weekend days but 2026-11-28's 165.
 - **Deferred from PR #842's review**: #843 (Python's `_declared_total` reads
   totals Rust refuses, such as `207.9` and `"1_000"`; Python should follow
-  Rust) and #844 (the Europe PMC day sampler lacks this sampler's loss
-  handling; both overwrite a refused snapshot; shared helpers copied; a fall
-  to 0 on an old day is not flagged).
+  Rust, with oracle cases); #844 is this branch.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -56,12 +62,10 @@ What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
   read `--summary`, including the `PUB_TYPE:"randomized controlled trial"`
   series run 1 started (#833 item 2). `EUROPEPMC_SETTLE_DAYS` = 3 is still
   fixed before measurement; if a first-index or full-text day grows after it
-  is four days old, raise the constant in both languages. **Day 1** (detail in ROADMAP's
-  #833 row and PR #841): nothing older than one day grew but 2026-11-27's
-  open-access count (+1 at age 10, likely a record turning open access; a
-  count cannot say which record, so IDs per day would be needed to tell).
-- **Next:** #833's and #759's later sampler runs; StudyAnalyzer re-pins on
-  #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
+  is four days old, raise the constant in both languages. Day 1's findings are
+  in ROADMAP's #833 row and PR #841.
+- **Next:** #833's and #759's later sampler runs; #843; StudyAnalyzer re-pins
+  on #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
   maintainer's pick from *Next up*.
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
@@ -132,15 +136,10 @@ on:
 Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 `docs/DECISIONS.md` (*library*). What is still open:
 
-- **Europe PMC** (PR #790): **#833** (measure the settle period:
-  `EUROPEPMC_SETTLE_DAYS` = 3 is fixed before measurement, as is
-  `hitCount`'s exactness, so cite neither as measured; and a record that
-  starts matching for a reason other than full text); #792, #793, #794 and
-  #831 are fixed, and the maintainer closed #835 (`FT_CDATE` matching
-  nothing; the sampler fails such a run).
-- **bioRxiv/medRxiv `/details`** (#341, PR #760): `DETAILS_SETTLE_DAYS` = 7
-  is a bound; #759 measures it (`sample_biorxiv_details_days.py`, above).
-  Full-text tests script `content`, not `json()`.
+- **Europe PMC** (PR #790) and **`/details`** (#341, PR #760): #833 and #759
+  measure their settle periods (above); neither constant, nor `hitCount`'s
+  exactness, is measured yet, so cite none as measured. `/details` full-text tests script
+  `content`, not `json()`; the maintainer closed #835.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
   cut-short names. #778 items 2-4 and #755 items 1 and 4 come after 0.14
@@ -279,20 +278,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `measure/details-days-759`** (2026-12-07, PostgreSQL 18
-  required; a sampler, a pure extraction in `biorxiv.py`, and docs, so Rust
-  is as on #830's branch): Python 11,744 passed + 24 skipped (all environmental: the
-  embedder's live tests, OS-specific names, interop binaries; `pytest-xdist`
-  is not installed, so no `-n`); ruff 0.15.20, ruff format and mypy clean;
-  the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,005
-  passed, clippy (`--workspace --all-targets`), `cargo doc` and
-  `cargo fmt --check` clean (`postgres_live` and `--no-default-features` not
-  re-run: nothing they reach changed).
-  At the release (2026-11-17) the release gates were rehearsed: `uv build`,
-  `twine check --strict`, `py.typed` in the wheel, and 126 of 126 modules
-  imported, one fresh interpreter each, in a core-only venv. On `main` before
-  the release PR, `-p bmlib --no-default-features` passed 1,464 and clippy was
-  clean. Other recipes: `postgres_live.rs` with
+- **Tests on `fix/day-samplers-844`** (2026-12-07, PostgreSQL 18 required;
+  scripts, their tests and docs only, so Rust and the oracle are as on PR
+  #842, 2,005 and 46 of 46): Python 11,756 passed + 24 skipped (environmental, as before); ruff 0.15.20, ruff format
+  and mypy clean.
+  Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
   (the GGUFs are in `~/.cache/bmlib/models/`; the Python live tests need
@@ -318,17 +308,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**122 open once both PRs merge** (2026-12-07; #838 and #830 close with
-them): Europe PMC's **#833** (#792's follow-up, above),
-the library's #755, #762 and **#778** (PR #777's review follow-ups, above),
-**#776** (PR #775's MECA follow-ups) and **#759** (measure the `/details`
-settle period) are the newest; #734, #733, #731, #730, #726, #725, #722, #718,
-#716 and #694 come before them; #577 stays open for its point 3, which PR #696
-left open (`gh issue list --state open --limit 400 --json number`,
-2026-11-17). #651 is #632's residual; #556–#734 are not yet sorted into the
-lists below. **PR #615's review filed** **#617** (both halves done, PRs #620
-and #692) and #618 (a part not reported may now have a blank description;
-fixed with #577 in PR #696, the maintainer's call of 2026-11-07). **#623**
+**124 open** (2026-12-07, `gh issue list --state open --limit 400 --json
+number`; #844 closes with this branch). The newest are #843, #833, #778, #776,
+#762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
 is more than a warning; the maintainer's call) and **#595** (`render_html`'s

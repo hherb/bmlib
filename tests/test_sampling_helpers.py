@@ -31,7 +31,9 @@ drives an injected clock.
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -290,3 +292,74 @@ class TestAHostMeasuredToNeedRoomGetsIt:
         pace("https://www.biorxiv.org/content/1.full.pdf")
         pace("https://www.biorxiv.org/content/2.full.pdf")
         assert sleeps == [3.0]
+
+
+class TestADaySamplersCorpus:
+    """What the two day samplers share (#844): a lost count is counted again,
+    and no snapshot is ever overwritten."""
+
+    def test_a_run_counts_the_held_days_the_lost_ones_the_recent_ones_and_the_named_ones(
+        self,
+    ) -> None:
+        corpus = {
+            "snapshots": [
+                {
+                    "counts": {"biorxiv": {"2024-01-15": 207}, "medrxiv": {}},
+                    "unmeasured": {"medrxiv 2023-05-02": "ConnectError: x"},
+                },
+                # A Europe PMC key: the search has spaces, the day is the last word.
+                {
+                    "counts": {"FIRST_IDATE:[{day} TO {day}]": {"2026-11-30": 1}},
+                    "unmeasured": {"FIRST_IDATE:[{day} TO {day}] 2022-02-02": "x"},
+                },
+                # Snapshots taken before #844 list no reasons.
+                {"counts": {}, "unmeasured": []},
+            ]
+        }
+
+        days = helpers.days_to_count(corpus, date(2026, 12, 7), 2, [date(2025, 6, 1)])
+
+        assert days == [
+            "2022-02-02",
+            "2023-05-02",
+            "2024-01-15",
+            "2025-06-01",
+            "2026-11-30",
+            "2026-12-06",
+            "2026-12-07",
+        ]
+
+    def test_no_corpus_is_an_empty_one(self, tmp_path: Path) -> None:
+        assert helpers.load_corpus(tmp_path / "none.json", "how") == {
+            "how_to_rederive": "how",
+            "snapshots": [],
+        }
+
+    def test_a_corpus_written_reads_back(self, tmp_path: Path) -> None:
+        corpus = {"how_to_rederive": "ü", "snapshots": [{"counts": {}}]}
+        helpers.write_json(tmp_path / "c.json", corpus)
+        assert helpers.load_corpus(tmp_path / "c.json", "other") == corpus
+        assert "ü" in (tmp_path / "c.json").read_text(encoding="utf-8")
+
+    def test_a_second_refused_snapshot_does_not_overwrite_the_first(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        out = tmp_path / "counts.json"
+        first = {"taken_at": "2026-12-07T08:10:54+00:00", "counts": {"a": {"2026-12-01": 1}}}
+        second = {"taken_at": "2026-12-07T14:00:00+05:00", "counts": {"a": {"2026-12-01": 2}}}
+
+        assert helpers.hold_refused(out, first, ["lost"]) == 1
+        assert helpers.hold_refused(out, second, ["lost"]) == 1
+
+        assert not out.exists()
+        held = {path.name: json.loads(path.read_text()) for path in tmp_path.iterdir()}
+        assert held == {
+            "counts.20261207T081054Z.unreportable.json": first,
+            "counts.20261207T090000Z.unreportable.json": second,  # read in UTC
+        }
+        err = capsys.readouterr().err.splitlines()
+        assert err[:2] == [
+            "ERROR: lost",
+            f"ERROR: the snapshot is in {tmp_path / 'counts.20261207T081054Z.unreportable.json'},"
+            " not the corpus",
+        ]
