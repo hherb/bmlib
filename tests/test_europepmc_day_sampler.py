@@ -55,6 +55,7 @@ _spec.loader.exec_module(sampler)
 CORPUS = Path(__file__).resolve().parent / "data" / "europepmc_day_counts.json"
 INDEX_DAY, FULL_TEXT_DAY, OPEN_ACCESS, FETCHED_DAY = sampler.DEFAULT_SEARCHES
 LIVE_GET = sampler.live_get  # before the fixture below replaces it
+MAX_PROBE_ATTEMPTS = sys.modules["_sampling"].MAX_PROBE_ATTEMPTS
 
 
 @pytest.fixture(autouse=True)
@@ -131,8 +132,19 @@ class TestACountNotTakenIsNotANumber:
             [7],
         ],
     )
-    def test_an_answer_with_no_count_is_none(self, answer: Any) -> None:
-        assert sampler.count(_answering({"q": answer}), "q") is None
+    def test_an_answer_with_no_count_is_a_reason(self, answer: Any) -> None:
+        assert isinstance(sampler.count(_answering({"q": answer}), "q"), str)
+
+    @pytest.mark.parametrize(
+        ("answer", "why"),
+        [
+            (RuntimeError("down"), "RuntimeError: down"),
+            ({"hitCount": "7"}, "the answer carries no hitCount"),
+            ([7], "the answer carries no hitCount"),
+        ],
+    )
+    def test_the_reason_says_why(self, answer: Any, why: str) -> None:
+        assert sampler.count(_answering({"q": answer}), "q") == why
 
     def test_a_snapshot_lists_it_and_stores_no_number(self) -> None:
         get = _answering(
@@ -146,27 +158,26 @@ class TestACountNotTakenIsNotANumber:
         assert snapshot == {
             "taken_at": "2026-12-06T01:02:03+00:00",
             "counts": {INDEX_DAY: {"2026-12-01": 5}},
-            "unmeasured": ["FIRST_IDATE:[2026-12-02 TO 2026-12-02]"],
+            "unmeasured": {f"{INDEX_DAY} 2026-12-02": "RuntimeError: timeout"},
         }
 
 
-class TestWhichDaysARunCounts:
-    def test_the_days_the_corpus_holds_the_recent_ones_and_the_named_ones(self) -> None:
-        corpus = {
-            "snapshots": [
-                {"counts": {INDEX_DAY: {"2026-10-01": 1}, OPEN_ACCESS: {"2026-10-02": 1}}},
-                {"counts": {INDEX_DAY: {"2026-11-30": 1}}},
-            ]
+class TestALostCountIsTakenAgain:
+    def test_the_next_run_counts_its_day(
+        self, monkeypatch: pytest.MonkeyPatch, no_live_run: Path
+    ) -> None:
+        earlier = {
+            "taken_at": "2026-01-10T00:00:00+00:00",
+            "counts": {INDEX_DAY: {}},
+            "unmeasured": {f"{INDEX_DAY} 2026-01-01": "ConnectError: x"},
         }
-        days = sampler.days_to_count(corpus, date(2026, 12, 6), 2, [date(2025, 12, 1)])
-        assert days == [
-            "2025-12-01",
-            "2026-10-01",
-            "2026-10-02",
-            "2026-11-30",
-            "2026-12-05",
-            "2026-12-06",
-        ]
+        no_live_run.write_text(json.dumps({"how_to_rederive": "x", "snapshots": [earlier]}))
+        monkeypatch.setattr(sampler, "live_get", lambda email: _by_day())
+
+        assert sampler.main(["--recent", "0"]) == 0
+
+        [_, added] = json.loads(no_live_run.read_text(encoding="utf-8"))["snapshots"]
+        assert added["counts"][INDEX_DAY] == {"2026-01-01": 1}
 
 
 class TestTheSummary:
@@ -251,7 +262,7 @@ class TestARun:
         earlier = {
             "taken_at": "2026-11-01T00:00:00+00:00",
             "counts": {INDEX_DAY: {"2026-10-01": 3}, "KW:x AND FIRST_IDATE:[{day} TO {day}]": {}},
-            "unmeasured": [],
+            "unmeasured": {},
         }
         no_live_run.write_text(json.dumps({"how_to_rederive": "x", "snapshots": [earlier]}))
         monkeypatch.setattr(sampler, "live_get", lambda email: _every_day(4))
@@ -266,12 +277,12 @@ class TestARun:
             search: {"2026-10-01": 4}
             for search in (*sampler.DEFAULT_SEARCHES, "KW:x AND FIRST_IDATE:[{day} TO {day}]")
         }
-        assert added["unmeasured"] == []
+        assert added["unmeasured"] == {}
 
     EARLIER = {
         "taken_at": "2026-01-10T00:00:00+00:00",
         "counts": {INDEX_DAY: {"2026-01-01": 3}},
-        "unmeasured": [],
+        "unmeasured": {},
     }
 
     def test_a_run_that_lost_too_many_of_one_searchs_counts_leaves_the_corpus_alone(
@@ -289,13 +300,13 @@ class TestARun:
         assert sampler.main(["--recent", "0", "--search", search]) == 1
 
         assert no_live_run.read_bytes() == before
-        unreportable = json.loads(no_live_run.with_suffix(".unreportable.json").read_text())
-        assert unreportable["unmeasured"] == ["FT_CDATE:[2026-01-01 TO 2026-01-01]"]
+        [held] = no_live_run.parent.glob("counts.*.unreportable.json")
+        unreportable = json.loads(held.read_text())
+        assert unreportable["unmeasured"] == {f"{FULL_TEXT_DAY} 2026-01-01": "RuntimeError: down"}
         assert capsys.readouterr().err.splitlines() == [
             "  not counted: FT_CDATE:[2026-01-01 TO 2026-01-01]: RuntimeError: down",
             "ERROR: 1 of 1 counts of FT_CDATE:[{day} TO {day}] could not be taken",
-            f"ERROR: the snapshot is in {no_live_run.with_suffix('.unreportable.json')},"
-            " not the corpus",
+            f"ERROR: the snapshot is in {held}, not the corpus",
         ]
 
     def test_a_search_that_counts_alike_on_every_day_is_refused(
@@ -334,7 +345,7 @@ class TestARun:
         assert sampler.main(["--recent", "0", *days]) == 0
 
         [snapshot] = json.loads(no_live_run.read_text(encoding="utf-8"))["snapshots"]
-        assert snapshot["unmeasured"] == ["FT_CDATE:[2026-01-01 TO 2026-01-01]"]
+        assert snapshot["unmeasured"] == {f"{FULL_TEXT_DAY} 2026-01-01": "RuntimeError: down"}
         assert snapshot["counts"][FULL_TEXT_DAY] == {f"2026-01-0{n}": n for n in range(2, 6)}
 
     def test_the_corpus_is_published_never_written_in_place(
@@ -389,7 +400,7 @@ class TestTheLiveClient:
     @pytest.fixture(autouse=True)
     def no_waiting(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(sampler, "_make_pacer", lambda interval: lambda url: None)
-        monkeypatch.setattr(sampler, "_sleep_for", lambda seconds: None)
+        monkeypatch.setattr(sys.modules["_sampling"], "_sleep_for", lambda seconds: None)
 
     @staticmethod
     def _client(answers: list[int]) -> tuple[Any, list[httpx.Request]]:
@@ -427,18 +438,41 @@ class TestTheLiveClient:
         assert "email" not in request.url.params
         assert request.headers["User-Agent"] == user_agent("unknown", httpx.__version__)
 
-    @pytest.mark.parametrize("status", [429, 503])
-    def test_a_throttled_request_is_asked_again(self, status: int) -> None:
+    @pytest.mark.parametrize("status", [429, 500, 502, 503, 504])
+    def test_a_throttled_or_failed_request_is_asked_again(self, status: int) -> None:
         transport, sent = self._client([status, 200])
 
         assert sampler.count(LIVE_GET(None, transport), "q") == 7
         assert len(sent) == 2
 
     def test_a_request_throttled_every_time_is_not_counted(self) -> None:
-        transport, sent = self._client([429] * sampler.MAX_PROBE_ATTEMPTS)
+        transport, sent = self._client([429] * MAX_PROBE_ATTEMPTS)
 
-        assert sampler.count(LIVE_GET(None, transport), "q") is None
-        assert len(sent) == sampler.MAX_PROBE_ATTEMPTS
+        found = sampler.count(LIVE_GET(None, transport), "q")
+
+        assert isinstance(found, str) and found.startswith("HTTPStatusError: ")
+        assert len(sent) == MAX_PROBE_ATTEMPTS
+
+    @pytest.mark.parametrize("status", [404, 503])
+    def test_a_failed_counts_reason_does_not_carry_the_address(self, status: int) -> None:
+        # The reason is committed in the corpus, and httpx's message quotes the URL.
+        transport, _ = self._client([status] * MAX_PROBE_ATTEMPTS)
+
+        found = sampler.count(LIVE_GET("me@example.org", transport), "q")
+
+        assert found == f"HTTPStatusError: HTTP {status}"
+
+    def test_a_dropped_connection_is_asked_again(self) -> None:
+        sent: list[httpx.Request] = []
+
+        def answer(request: httpx.Request) -> httpx.Response:
+            sent.append(request)
+            if len(sent) == 1:
+                raise httpx.RemoteProtocolError("Server disconnected", request=request)
+            return httpx.Response(200, json={"hitCount": 7})
+
+        assert sampler.count(LIVE_GET(None, httpx.MockTransport(answer)), "q") == 7
+        assert len(sent) == 2
 
 
 class TestTheSearchIsTheFetchers:
@@ -471,7 +505,7 @@ class TestTheSearchIsTheFetchers:
 
 class TestTheCommittedCorpus:
     def test_it_is_one_the_summary_reads(self) -> None:
-        corpus = sampler.load_corpus(CORPUS)
+        corpus = sampler.load_corpus(CORPUS, sampler.HOW_TO_REDERIVE)
         assert corpus["how_to_rederive"] == sampler.HOW_TO_REDERIVE
         assert corpus["snapshots"]
         for snapshot in corpus["snapshots"]:
@@ -481,4 +515,9 @@ class TestTheCommittedCorpus:
                 for day, found in per_day.items():
                     date.fromisoformat(day)
                     assert type(found) is int and found >= 0
+            assert isinstance(snapshot["unmeasured"], dict)
+            for key, why in snapshot["unmeasured"].items():
+                search, day = key.rsplit(" ", 1)
+                assert day not in snapshot["counts"][search]
+                assert isinstance(why, str) and why
         sampler.summarise(corpus)

@@ -44,12 +44,14 @@ clause of ``fetch_europepmc``:
     uv run python scripts/sample_europepmc_days.py
     uv run python scripts/sample_europepmc_days.py --summary   # no requests
 
-A count that could not be taken is never stored as a number. Each search is
-its own population: when more than ``UNMEASURED_SHARE_ERROR_THRESHOLD`` of one
-search's counts could not be taken, or one search counts the same on every day
-(a misspelt field matches nothing, and an unbalanced bracket drops the date
-clause, both with HTTP 200), the snapshot is written to ``*.unreportable.json``
-instead of the corpus and the exit code is 1.
+A count that could not be taken is never stored as a number; the snapshot
+lists it under ``unmeasured`` with the reason, and the next run counts that
+day again. Each search is its own population: when more than
+``UNMEASURED_SHARE_ERROR_THRESHOLD`` of one search's counts could not be taken,
+or one search counts the same on every day (a misspelt field matches nothing,
+and an unbalanced bracket drops the date clause, both with HTTP 200), the
+snapshot is written to ``*.<YYYYMMDDTHHMMSSZ>.unreportable.json`` instead of
+the corpus and the exit code is 1.
 
 What it does not measure: which records a day gained or lost (a day that lost
 one record and gained another counts the same), and a search other than the
@@ -59,22 +61,21 @@ ones it is given.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from collections.abc import Callable
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 from _sampling import (
-    MAX_PROBE_ATTEMPTS,
     UNMEASURED_SHARE_ERROR_THRESHOLD,
     _make_pacer,
-    _sleep_for,
-    _throttle_delay,
+    days_to_count,
+    get_with_retries,
+    hold_refused,
+    load_corpus,
+    write_json,
 )
-
-from bmlib._atomic import atomic_write
 
 # The request is the fetcher's own: its address, and its reading of `hitCount`.
 from bmlib.publications.fetchers.europepmc import _SEARCH_URL, _hit_count
@@ -98,51 +99,46 @@ HOW_TO_REDERIVE = (
     " the hitCount (resultType=idlist, pageSize=1) of each search under `counts`, with"
     " the day in place of {day}, for every day the corpus holds, each of the last"
     " --recent days (35 unless given) and each --day, under the default searches, every"
-    " search an earlier snapshot holds and each --search. The counts are Europe PMC's at"
-    " `taken_at`; a later run cannot reproduce an earlier snapshot, only add to it."
+    " search an earlier snapshot holds and each --search, and every day an earlier"
+    " snapshot lists under `unmeasured` (keyed '<search> <day>', with why it was not"
+    " counted). The counts are Europe PMC's at `taken_at`; a later run cannot reproduce"
+    " an earlier snapshot, only add to it."
 )
 
 Get = Callable[[dict[str, Any]], Any]
 
 
-def count(get: Get, query: str) -> int | None:
-    """Europe PMC's ``hitCount`` for *query*, or ``None`` when it could not be read.
+def count(get: Get, query: str) -> int | str:
+    """Europe PMC's ``hitCount`` for *query*, or why it could not be read.
 
-    ``None`` is not zero: an empty day is a finding, and a failed request or an
+    A reason is not zero: an empty day is a finding, and a failed request or an
     answer carrying no count is not one.
     """
     try:
         data = get({"query": query, "resultType": "idlist", "format": "json", "pageSize": 1})
+    # Broad on purpose: the remote's content can raise more than httpx's own
+    # errors (SESSION-RULES, #460), and the type is kept in the reason.
     except Exception as exc:
-        print(f"  not counted: {query}: {type(exc).__name__}: {exc}", file=sys.stderr)
-        return None
-    found = _hit_count(data) if isinstance(data, dict) else None
-    if found is None:
-        print(f"  not counted: {query}: the answer carries no hitCount", file=sys.stderr)
-    return found
-
-
-def days_to_count(corpus: dict[str, Any], today: date, recent: int, extra: list[date]) -> list[str]:
-    """Every day a snapshot already holds, the last *recent* days, and *extra*, in order."""
-    days = {(today - timedelta(days=age)).isoformat() for age in range(recent)}
-    days.update(day.isoformat() for day in extra)
-    for snapshot in corpus["snapshots"]:
-        for per_day in snapshot["counts"].values():
-            days.update(per_day)
-    return sorted(days)
+        why = f"{type(exc).__name__}: {exc}"
+    else:
+        found = _hit_count(data) if isinstance(data, dict) else None
+        if found is not None:
+            return found
+        why = "the answer carries no hitCount"
+    print(f"  not counted: {query}: {why}", file=sys.stderr)
+    return why
 
 
 def take_snapshot(get: Get, days: list[str], searches: list[str], now: datetime) -> dict[str, Any]:
-    """Count every day under every search. A count not taken is listed, never stored."""
+    """Count every day under every search. A count not taken is listed with why, never stored."""
     counts: dict[str, dict[str, int]] = {}
-    unmeasured: list[str] = []
+    unmeasured: dict[str, str] = {}
     for search in searches:
         counts[search] = {}
         for day in days:
-            query = search.replace("{day}", day)
-            found = count(get, query)
-            if found is None:
-                unmeasured.append(query)
+            found = count(get, search.replace("{day}", day))
+            if isinstance(found, str):
+                unmeasured[f"{search} {day}"] = found
             else:
                 counts[search][day] = found
     return {
@@ -174,11 +170,6 @@ def refusals(snapshot: dict[str, Any], days: list[str]) -> list[str]:
                 " clause)"
             )
     return lines
-
-
-def _write_json(path: Path, value: Any) -> None:
-    """Publish *value* at *path*: the corpus cannot be re-derived, so never half written."""
-    atomic_write(path, (json.dumps(value, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
 def summarise(corpus: dict[str, Any]) -> list[dict[str, Any]]:
@@ -227,16 +218,8 @@ def print_summary(corpus: dict[str, Any]) -> None:
         print("no day has been counted twice yet: run again on a later day")
 
 
-def load_corpus(path: Path) -> dict[str, Any]:
-    """The corpus at *path*, or an empty one when the file does not exist."""
-    if not path.exists():
-        return {"how_to_rederive": HOW_TO_REDERIVE, "snapshots": []}
-    corpus: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return corpus
-
-
 def live_get(email: str | None, transport: Any = None) -> Get:
-    """A paced, throttle-aware GET of the fetcher's search URL, headed as ``sync()`` heads it.
+    """A paced, retrying GET of the fetcher's search URL, headed as ``sync()`` heads it.
 
     *transport* is httpx's, for a test to answer the requests offline.
     """
@@ -252,15 +235,13 @@ def live_get(email: str | None, transport: Any = None) -> Get:
     def get(params: dict[str, Any]) -> Any:
         if email:
             params = params | {"email": email}
-        for attempt in range(1, MAX_PROBE_ATTEMPTS + 1):
-            pace(_SEARCH_URL)
-            response = client.get(_SEARCH_URL, params=params)
-            if response.status_code in (429, 503) and attempt < MAX_PROBE_ATTEMPTS:
-                _sleep_for(_throttle_delay(response, attempt))
-                continue
-            break
-        response.raise_for_status()
-        return response.json()
+        try:
+            return get_with_retries(client, _SEARCH_URL, pace, params=params).json()
+        except httpx.HTTPStatusError as exc:
+            # httpx's message quotes the URL, address and all, and the reason is committed.
+            raise httpx.HTTPStatusError(
+                f"HTTP {exc.response.status_code}", request=exc.request, response=exc.response
+            ) from None
 
     return get
 
@@ -282,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.summary and not args.out.exists():
         parser.error(f"no corpus at {args.out}")
-    corpus = load_corpus(args.out)
+    corpus = load_corpus(args.out, HOW_TO_REDERIVE)
     if args.summary:
         print_summary(corpus)
         return 0
@@ -301,15 +282,10 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = refusals(snapshot, days)
     if problems:
-        unreportable = args.out.with_suffix(".unreportable.json")
-        _write_json(unreportable, snapshot)
-        for problem in problems:
-            print(f"ERROR: {problem}", file=sys.stderr)
-        print(f"ERROR: the snapshot is in {unreportable}, not the corpus", file=sys.stderr)
-        return 1
+        return hold_refused(args.out, snapshot, problems)
 
     corpus["snapshots"].append(snapshot)
-    _write_json(args.out, corpus)
+    write_json(args.out, corpus)
     print_summary(corpus)
     return 0
 

@@ -17,14 +17,18 @@
 """Sampling helpers shared by the live runners in this directory.
 
 The scripts in ``scripts/`` measure real API populations to settle questions
-bmlib's code then encodes — a log level, an allow-list, a heuristic. Three
-concerns recur in every one of them and are answered here once:
+bmlib's code then encodes — a log level, an allow-list, a heuristic. These
+concerns recur across them and are answered here once:
 
 * **Pacing** per host, not globally (:func:`_make_pacer`).
 * **Throttling** honoured through a ``Retry-After`` clamped at *both* ends
   (:func:`_throttle_delay`).
 * **Intervals** rather than point estimates, wherever a rule has a threshold
   in it (:func:`wilson`).
+* **A day sampler's corpus**: retrying a lost count (:func:`get_with_retries`),
+  counting a lost day again (:func:`days_to_count`), publishing the corpus
+  whole (:func:`write_json`) and never overwriting a refused snapshot
+  (:func:`hold_refused`).
 
 Each rule was learned the expensive way — ``sample_free_pdf_urls.py``'s first
 live run sampled one host 300 times in 300 seconds and measured its own
@@ -39,10 +43,14 @@ insert it explicitly.
 
 from __future__ import annotations
 
+import json
 import math
+import sys
 import threading
 import time
 from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -53,9 +61,10 @@ from urllib.parse import urlsplit
 # this share of unmeasured attempts, a summary reports ERROR instead of a
 # number that looks precise but is not evidence of anything.
 UNMEASURED_SHARE_ERROR_THRESHOLD = 0.20
-# Retry budget for a throttled (429/503) request, and the backoff used when
-# the server gives no usable Retry-After. Index 0 is the wait before the 2nd
-# attempt, index 1 the wait before the 3rd.
+# Attempts for a throttled (429/503) request, and in a day sampler for any 5xx
+# or transport error too, and the backoff used when the server gives no usable
+# Retry-After. Index 0 is the wait before the 2nd attempt, index 1 the wait
+# before the 3rd.
 MAX_PROBE_ATTEMPTS = 3
 RETRY_BACKOFF_SECONDS = (2.0, 4.0)
 # Both ends of `Retry-After` are clamped, because both ends lose the run. A
@@ -116,7 +125,8 @@ def _throttle_delay(resp: Any, attempt: int) -> float:
     """Seconds to wait before retrying a throttled request, clamped at both ends.
 
     Args:
-        resp: The 429/503 response, read for its ``Retry-After``.
+        resp: The failed response, read for its ``Retry-After``, or ``None``
+            after a transport error.
         attempt: Which attempt just failed, 1-based, indexing the backoff.
 
     Returns:
@@ -237,3 +247,97 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     centre = (p + z * z / (2 * n)) / denominator
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
     return max(0.0, centre - half), min(1.0, centre + half)
+
+
+# --- Day samplers -----------------------------------------------------------
+# `sample_europepmc_days.py` and `sample_biorxiv_details_days.py` keep a corpus
+# of snapshots that a later run cannot re-take, so what loses a count, or a
+# snapshot, is decided here once (#844).
+
+
+def get_with_retries(client: Any, url: str, pace: Callable[[str], None], **kwargs: Any) -> Any:
+    """GET *url* through *client*, asking again after a throttle, a 5xx or a transport error.
+
+    A count lost now cannot be taken at this age again, so a transport error
+    (a dropped connection, a timeout) or a server error is asked again, as a
+    throttle is. A 4xx other
+    than 429 is not. The last failure is raised, so the caller keeps its reason.
+
+    Returns:
+        The successful ``httpx.Response``.
+    """
+    import httpx
+
+    for attempt in range(1, MAX_PROBE_ATTEMPTS + 1):
+        pace(url)
+        try:
+            response = client.get(url, **kwargs)
+        except httpx.TransportError:
+            if attempt == MAX_PROBE_ATTEMPTS:
+                raise
+            _sleep_for(_throttle_delay(None, attempt))
+            continue
+        retry = response.status_code == 429 or response.status_code >= 500
+        if retry and attempt < MAX_PROBE_ATTEMPTS:
+            _sleep_for(_throttle_delay(response, attempt))
+            continue
+        break
+    response.raise_for_status()
+    return response
+
+
+def days_to_count(corpus: dict[str, Any], today: date, recent: int, extra: list[date]) -> list[str]:
+    """Every day a snapshot counted or could not count, the last *recent* days, and *extra*.
+
+    In order. A snapshot's ``unmeasured`` is keyed ``"<population> <day>"``, and
+    a day not counted is asked again, so a ``--day`` lost everywhere is not
+    dropped.
+
+    Raises:
+        ValueError: If a snapshot lists lost counts in the list form used before
+            #844, whose entries do not end in their day.
+    """
+    days = {(today - timedelta(days=age)).isoformat() for age in range(recent)}
+    days.update(day.isoformat() for day in extra)
+    for snapshot in corpus["snapshots"]:
+        for per_day in snapshot["counts"].values():
+            days.update(per_day)
+        lost = snapshot["unmeasured"]
+        if isinstance(lost, list) and lost:
+            # Before #844 an entry was the whole query, and its last word is not a day.
+            raise ValueError(
+                f"the snapshot taken at {snapshot.get('taken_at')} lists lost counts"
+                f" without their day ({lost[0]!r}): give those days with --day"
+            )
+        days.update(key.rsplit(" ", 1)[1] for key in lost)
+    return sorted(days)
+
+
+def load_corpus(path: Path, how_to_rederive: str) -> dict[str, Any]:
+    """The corpus at *path*, or an empty one when the file does not exist."""
+    if not path.exists():
+        return {"how_to_rederive": how_to_rederive, "snapshots": []}
+    corpus: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return corpus
+
+
+def write_json(path: Path, value: Any) -> None:
+    """Publish *value* at *path*: a corpus cannot be re-derived, so never half written."""
+    from bmlib._atomic import atomic_write
+
+    atomic_write(path, (json.dumps(value, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+
+
+def hold_refused(out: Path, snapshot: dict[str, Any], problems: list[str]) -> int:
+    """Keep a refused *snapshot* beside the corpus *out*, say why, and return exit code 1.
+
+    The file is named for the snapshot's ``taken_at``, so a second refusal
+    does not overwrite the first: it is the only copy of those counts.
+    """
+    stamp = datetime.fromisoformat(snapshot["taken_at"]).astimezone(UTC)
+    held = out.with_name(f"{out.stem}.{stamp:%Y%m%dT%H%M%SZ}.unreportable.json")
+    write_json(held, snapshot)
+    for problem in problems:
+        print(f"ERROR: {problem}", file=sys.stderr)
+    print(f"ERROR: the snapshot is in {held}, not the corpus", file=sys.stderr)
+    return 1
