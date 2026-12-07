@@ -31,6 +31,7 @@ from bmlib.publications.fetchers.biorxiv import (
     DETAILS_PAGE_SIZE,
     DETAILS_SETTLE_DAYS,
     PAGE_SIZE,
+    _declared_total,
     _normalize,
     fetch_biorxiv,
 )
@@ -1642,6 +1643,34 @@ class TestBiorxivWalkIsReconciledAgainstTheTotal:
         assert result.status == "failed"
         assert result.error is not None
         assert "biorxiv reported a non-numeric total inf for 2024-06-15" in result.error
+
+    @pytest.mark.parametrize(
+        ("total", "shown"),
+        [
+            (207.9, "207.9"),  # int() truncated it to 207
+            (207.0, "207.0"),
+            ("1_000", "'1_000'"),  # int() read 1000
+            ("٣", "'٣'"),  # an Arabic-Indic digit; int() read 3
+            (2**63, "9223372036854775808"),  # past i64, as Rust's as_i64 refuses
+            ("9223372036854775808", "'9223372036854775808'"),
+            # str.strip() takes U+001C; Rust's trim keeps it, so parse fails.
+            # Pinned here only: Rust's repr_str does not escape it (#843).
+            ("\x1c1", "'\\x1c1'"),
+        ],
+    )
+    def test_a_total_rust_refuses_is_refused(self, total, shown):
+        """Python reads a ``total`` as Rust's ``parse_page`` does (#843)."""
+        with pytest.raises(ValueError) as caught:
+            _declared_total([{"total": total}], "biorxiv", "2024-06-15")
+        assert str(caught.value) == (f"biorxiv reported a non-numeric total {shown} for 2024-06-15")
+
+    @pytest.mark.parametrize(
+        ("total", "count"),
+        [(5, 5), ("5", 5), (" +5　", 5), ("-0", 0), (-(2**63), -(2**63))],
+    )
+    def test_a_total_rust_reads_is_read(self, total, count):
+        """An integer, or ASCII digits with a sign once White_Space is trimmed."""
+        assert _declared_total([{"total": total}], "biorxiv", "2024-06-15") == count
 
     def test_a_non_numeric_total_fails_rather_than_raising(self):
         mock_resp = MagicMock()

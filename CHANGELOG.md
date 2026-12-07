@@ -8,6 +8,18 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A bioRxiv/medRxiv `total` is read as the Rust port reads it** (#843).
+  Python read the first message's `total` with `int()`, so it truncated
+  `207.9` to 207 and read `207.0`, `"1_000"`, `"٣"` and totals past `i64`,
+  each a promise the source never made; Rust refused them all. Python now
+  takes an integer (not a `bool`) or a string of ASCII digits with an
+  optional sign, trimmed of Unicode `White_Space` as Rust's `trim` is, within
+  `i64`, and refuses anything else with the named "non-numeric total" error.
+  Eight oracle cases (`biorxiv_cases.json`) hold both languages to it; a
+  separator-edged total (`"\x1c1"`) is pinned in Python only, since Rust's
+  `repr_str` does not escape it. `scripts/sample_biorxiv_details_days.py`
+  reads totals through the same function.
+
 - **The day samplers lose no count or snapshot they could keep** (#844).
   `scripts/sample_europepmc_days.py` now does what PR #842 gave the
   `/details` sampler: a dropped connection or any 5xx answer is asked again

@@ -1051,6 +1051,182 @@
     }
   },
   {
+    "name": "fetch/fractional-total-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": 207.9
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/integral-float-total-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": 207.0
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/exponent-total-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": 1000.0
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/underscored-string-total-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": "1_000"
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/non-ascii-digit-total-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": "\u0663"
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/total-past-i64-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": 9223372036854775808
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/string-total-past-i64-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": "9223372036854775808"
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/signed-white-spaced-total-843",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": [
+            {
+              "preprint_doi": "10.1101/R1",
+              "title": "R1"
+            }
+          ],
+          "messages": [
+            {
+              "total": "\u3000+1 "
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
     "name": "fetch/numeric-string-total",
     "fn": "fetch",
     "args": {

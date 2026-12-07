@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-07 (**#844, the day samplers keep every count and
-snapshot they can; branch `fix/day-samplers-844`**). **0.14.0 is tagged
+_Last updated: 2026-12-07 (**#843, a bioRxiv/medRxiv `total` read as Rust
+reads it; branch `fix/biorxiv-total-843`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,13 +9,14 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #844 (PR #842's review follow-ups)
+## This branch: #843, and #844 (PR #845, merged)
 
-All four items are done; what changed is in the CHANGELOG (*Fixed*) and the
-PR body. The Europe PMC sampler now retries, keeps reasons and recounts lost
-days, so **#833's 2026-12-09 run uses it**. Not done: the Europe PMC summary
-does not flag a fall to 0 (the issue asked it of `/details` only; a Europe
-PMC outage answering `hitCount: 0` for one day would read as a shrink).
+#843: Python's `_declared_total` follows Rust's `parse_page`, held by eight
+new oracle cases; Rust's `repr_str` does not escape U+001C (a documented
+approximation), so that case is a Python test only. #844: the Europe PMC
+sampler retries and recounts lost days, so **#833's 2026-12-09 run uses it**;
+its summary does not flag a fall to 0 (an outage's `hitCount: 0` reads as a
+shrink).
 
 ## Left open by #759 (PR #842, merged)
 
@@ -38,9 +39,7 @@ PMC outage answering `hitCount: 0` for one day would read as a shrink).
   (12-05: 92) is far above older Saturdays (4-9); a weekend day that later
   shrinks would mean postings are re-dated. bioRxiv Sunday 2026-11-08
   declares 3, against 46-88 on other weekend days but 2026-11-28's 165.
-- **Deferred from PR #842's review**: #843 (Python's `_declared_total` reads
-  totals Rust refuses, such as `207.9` and `"1_000"`; Python should follow
-  Rust, with oracle cases); #844 is this branch.
+- **Deferred from PR #842's review**: #843 is this branch; #844 is merged.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -64,7 +63,7 @@ What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
   fixed before measurement; if a first-index or full-text day grows after it
   is four days old, raise the constant in both languages. Day 1's findings are
   in ROADMAP's #833 row and PR #841.
-- **Next:** #833's and #759's later sampler runs; #843; StudyAnalyzer re-pins
+- **Next:** #833's and #759's later sampler runs; StudyAnalyzer re-pins
   on #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
   maintainer's pick from *Next up*.
 
@@ -278,9 +277,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/day-samplers-844`** (2026-12-07, PostgreSQL 18 required;
-  scripts, their tests and docs only, so Rust and the oracle are as on PR
-  #842, 2,005 and 46 of 46): Python 11,766 passed + 24 skipped
+- **Tests on `fix/biorxiv-total-843`** (2026-12-07, PostgreSQL 18 required;
+  Rust unchanged but for its bioRxiv corpus, whose test passes 28 of 28; the
+  oracle 46 of 46 clean): Python 11,778 passed + 24 skipped
   (environmental, as before); ruff 0.15.20, ruff format and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -308,8 +307,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open** (2026-12-07, `gh issue list --state open --limit 400 --json
-number`; #844 closes with this branch). The newest are #843, #833, #778, #776,
+**123 open** (2026-12-07, `gh issue list --state open --limit 400 --json
+number`; #843 closes with this branch, leaving 122). The newest are #843, #833, #778, #776,
 #762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a

@@ -998,6 +998,134 @@
     }
   },
   {
+    "name": "fetch/fractional-total-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total 207.9 for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/integral-float-total-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total 207.0 for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/exponent-total-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total 1000.0 for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/underscored-string-total-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total '1_000' for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/non-ascii-digit-total-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total '٣' for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/total-past-i64-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total 9223372036854775808 for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/string-total-past-i64-843",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv reported a non-numeric total '9223372036854775808' for 2024-06-10",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/signed-white-spaced-total-843",
+    "ok": true,
+    "value": {
+      "error": null,
+      "note": null,
+      "progress": [
+        [
+          1,
+          1,
+          "in_progress"
+        ]
+      ],
+      "record_count": 1,
+      "records": [
+        "R1"
+      ],
+      "status": "completed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
     "name": "fetch/numeric-string-total",
     "ok": true,
     "value": {
