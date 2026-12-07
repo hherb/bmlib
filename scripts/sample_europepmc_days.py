@@ -50,8 +50,8 @@ day again. Each search is its own population: when more than
 ``UNMEASURED_SHARE_ERROR_THRESHOLD`` of one search's counts could not be taken,
 or one search counts the same on every day (a misspelt field matches nothing,
 and an unbalanced bracket drops the date clause, both with HTTP 200), the
-snapshot is written to ``*.<taken_at>.unreportable.json`` instead of the corpus
-and the exit code is 1.
+snapshot is written to ``*.<YYYYMMDDTHHMMSSZ>.unreportable.json`` instead of
+the corpus and the exit code is 1.
 
 What it does not measure: which records a day gained or lost (a day that lost
 one record and gained another counts the same), and a search other than the
@@ -235,7 +235,13 @@ def live_get(email: str | None, transport: Any = None) -> Get:
     def get(params: dict[str, Any]) -> Any:
         if email:
             params = params | {"email": email}
-        return get_with_retries(client, _SEARCH_URL, pace, params=params).json()
+        try:
+            return get_with_retries(client, _SEARCH_URL, pace, params=params).json()
+        except httpx.HTTPStatusError as exc:
+            # httpx's message quotes the URL, address and all, and the reason is committed.
+            raise httpx.HTTPStatusError(
+                f"HTTP {exc.response.status_code}", request=exc.request, response=exc.response
+            ) from None
 
     return get
 

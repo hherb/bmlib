@@ -45,8 +45,8 @@ collection and no total, and is stored as 0, since an unfilled day is the
 finding. Each server is its own population: when more than
 ``UNMEASURED_SHARE_ERROR_THRESHOLD`` of one server's totals could not be read,
 or one server declares the same total on every day, the snapshot is written
-to ``*.<taken_at>.unreportable.json`` instead of the corpus and the exit code
-is 1.
+to ``*.<YYYYMMDDTHHMMSSZ>.unreportable.json`` instead of the corpus and the
+exit code is 1.
 
 What it does not measure: which postings a day gained or lost (a day that lost
 one and gained another counts the same), and whether a page walk delivers the
@@ -245,7 +245,7 @@ def print_summary(corpus: dict[str, Any]) -> None:
 
 
 def live_get(email: str | None, transport: Any = None) -> Get:
-    """A paced, throttle-aware GET of a day's first ``/details`` page, headed as ``sync()`` is.
+    """A paced, retrying GET of a day's first ``/details`` page, headed as ``sync()`` is.
 
     *transport* is httpx's, for a test to answer the requests offline.
     """

@@ -26,8 +26,9 @@ concerns recur across them and are answered here once:
 * **Intervals** rather than point estimates, wherever a rule has a threshold
   in it (:func:`wilson`).
 * **A day sampler's corpus**: retrying a lost count (:func:`get_with_retries`),
-  counting a lost day again (:func:`days_to_count`), and never overwriting a
-  snapshot (:func:`write_json`, :func:`hold_refused`).
+  counting a lost day again (:func:`days_to_count`), publishing the corpus
+  whole (:func:`write_json`) and never overwriting a refused snapshot
+  (:func:`hold_refused`).
 
 Each rule was learned the expensive way — ``sample_free_pdf_urls.py``'s first
 live run sampled one host 300 times in 300 seconds and measured its own
@@ -60,9 +61,10 @@ from urllib.parse import urlsplit
 # this share of unmeasured attempts, a summary reports ERROR instead of a
 # number that looks precise but is not evidence of anything.
 UNMEASURED_SHARE_ERROR_THRESHOLD = 0.20
-# Retry budget for a throttled (429/503) request, and the backoff used when
-# the server gives no usable Retry-After. Index 0 is the wait before the 2nd
-# attempt, index 1 the wait before the 3rd.
+# Attempts for a throttled (429/503) request, and in a day sampler for any 5xx
+# or transport error too, and the backoff used when the server gives no usable
+# Retry-After. Index 0 is the wait before the 2nd attempt, index 1 the wait
+# before the 3rd.
 MAX_PROBE_ATTEMPTS = 3
 RETRY_BACKOFF_SECONDS = (2.0, 4.0)
 # Both ends of `Retry-After` are clamped, because both ends lose the run. A
@@ -123,7 +125,8 @@ def _throttle_delay(resp: Any, attempt: int) -> float:
     """Seconds to wait before retrying a throttled request, clamped at both ends.
 
     Args:
-        resp: The 429/503 response, read for its ``Retry-After``.
+        resp: The failed response, read for its ``Retry-After``, or ``None``
+            after a transport error.
         attempt: Which attempt just failed, 1-based, indexing the backoff.
 
     Returns:
@@ -253,10 +256,11 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def get_with_retries(client: Any, url: str, pace: Callable[[str], None], **kwargs: Any) -> Any:
-    """GET *url* through *client*, asking again after a throttle, a 5xx or a dropped connection.
+    """GET *url* through *client*, asking again after a throttle, a 5xx or a transport error.
 
-    A count lost now cannot be taken at this age again, so a dropped
-    connection or a server error is asked again, as a throttle is. A 4xx other
+    A count lost now cannot be taken at this age again, so a transport error
+    (a dropped connection, a timeout) or a server error is asked again, as a
+    throttle is. A 4xx other
     than 429 is not. The last failure is raised, so the caller keeps its reason.
 
     Returns:
@@ -288,13 +292,24 @@ def days_to_count(corpus: dict[str, Any], today: date, recent: int, extra: list[
     In order. A snapshot's ``unmeasured`` is keyed ``"<population> <day>"``, and
     a day not counted is asked again, so a ``--day`` lost everywhere is not
     dropped.
+
+    Raises:
+        ValueError: If a snapshot lists lost counts in the list form used before
+            #844, whose entries do not end in their day.
     """
     days = {(today - timedelta(days=age)).isoformat() for age in range(recent)}
     days.update(day.isoformat() for day in extra)
     for snapshot in corpus["snapshots"]:
         for per_day in snapshot["counts"].values():
             days.update(per_day)
-        days.update(key.rsplit(" ", 1)[1] for key in snapshot["unmeasured"])
+        lost = snapshot["unmeasured"]
+        if isinstance(lost, list) and lost:
+            # Before #844 an entry was the whole query, and its last word is not a day.
+            raise ValueError(
+                f"the snapshot taken at {snapshot.get('taken_at')} lists lost counts"
+                f" without their day ({lost[0]!r}): give those days with --day"
+            )
+        days.update(key.rsplit(" ", 1)[1] for key in lost)
     return sorted(days)
 
 

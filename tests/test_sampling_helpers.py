@@ -35,6 +35,7 @@ import json
 import sys
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -312,7 +313,7 @@ class TestADaySamplersCorpus:
                     "counts": {"FIRST_IDATE:[{day} TO {day}]": {"2026-11-30": 1}},
                     "unmeasured": {"FIRST_IDATE:[{day} TO {day}] 2022-02-02": "x"},
                 },
-                # Snapshots taken before #844 list no reasons.
+                # An empty pre-#844 list still reads; a non-empty one is refused.
                 {"counts": {}, "unmeasured": []},
             ]
         }
@@ -328,6 +329,21 @@ class TestADaySamplersCorpus:
             "2026-12-06",
             "2026-12-07",
         ]
+
+    def test_a_lost_count_listed_without_its_day_is_refused(self) -> None:
+        # Before #844 a lost Europe PMC count was listed as its whole query.
+        corpus = {
+            "snapshots": [
+                {
+                    "taken_at": "2026-12-02T08:00:00+00:00",
+                    "counts": {},
+                    "unmeasured": ["FIRST_IDATE:[2026-12-02 TO 2026-12-02]"],
+                }
+            ]
+        }
+
+        with pytest.raises(ValueError, match="without their day"):
+            helpers.days_to_count(corpus, date(2026, 12, 7), 0, [])
 
     def test_no_corpus_is_an_empty_one(self, tmp_path: Path) -> None:
         assert helpers.load_corpus(tmp_path / "none.json", "how") == {
@@ -363,3 +379,70 @@ class TestADaySamplersCorpus:
             f"ERROR: the snapshot is in {tmp_path / 'counts.20261207T081054Z.unreportable.json'},"
             " not the corpus",
         ]
+
+
+class TestADaySamplersGetAsksAgainOnlyWhenItShould:
+    """``get_with_retries`` (#844): a lost count cannot be re-taken at its age."""
+
+    @staticmethod
+    def _get(
+        monkeypatch: pytest.MonkeyPatch, answers: list[int | Exception]
+    ) -> tuple[Any, list[str], list[float]]:
+        import httpx
+
+        paced: list[str] = []
+        sleeps: list[float] = []
+        monkeypatch.setattr(helpers, "_sleep_for", sleeps.append)
+
+        def answer(request: httpx.Request) -> httpx.Response:
+            found = answers.pop(0)
+            if isinstance(found, Exception):
+                raise httpx.RemoteProtocolError(str(found), request=request)
+            return httpx.Response(found, json={})
+
+        client = httpx.Client(transport=httpx.MockTransport(answer))
+        return (
+            lambda: helpers.get_with_retries(client, "https://example.org/x", paced.append),
+            paced,
+            sleeps,
+        )
+
+    @pytest.mark.parametrize("first", [429, 500, 522, Exception("Server disconnected")])
+    def test_a_throttle_a_5xx_or_a_drop_is_asked_again_after_a_wait(
+        self, monkeypatch: pytest.MonkeyPatch, first: int | Exception
+    ) -> None:
+        get, paced, sleeps = self._get(monkeypatch, [first, 200])
+
+        assert get().status_code == 200
+        assert paced == ["https://example.org/x"] * 2
+        assert sleeps == [helpers.RETRY_BACKOFF_SECONDS[0]]
+
+    def test_another_4xx_is_not_asked_again(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import httpx
+
+        get, paced, sleeps = self._get(monkeypatch, [404])
+
+        with pytest.raises(httpx.HTTPStatusError):
+            get()
+        assert (len(paced), sleeps) == (1, [])
+
+    def test_a_5xx_every_time_raises_after_the_last_attempt(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import httpx
+
+        get, paced, sleeps = self._get(monkeypatch, [503] * helpers.MAX_PROBE_ATTEMPTS)
+
+        with pytest.raises(httpx.HTTPStatusError):
+            get()
+        assert len(paced) == helpers.MAX_PROBE_ATTEMPTS
+        assert sleeps == list(helpers.RETRY_BACKOFF_SECONDS)
+
+    def test_a_drop_every_time_raises_the_drop(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import httpx
+
+        get, paced, _ = self._get(monkeypatch, [Exception("gone")] * helpers.MAX_PROBE_ATTEMPTS)
+
+        with pytest.raises(httpx.RemoteProtocolError, match="gone"):
+            get()
+        assert len(paced) == helpers.MAX_PROBE_ATTEMPTS

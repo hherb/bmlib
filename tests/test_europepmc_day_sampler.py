@@ -453,6 +453,15 @@ class TestTheLiveClient:
         assert isinstance(found, str) and found.startswith("HTTPStatusError: ")
         assert len(sent) == MAX_PROBE_ATTEMPTS
 
+    @pytest.mark.parametrize("status", [404, 503])
+    def test_a_failed_counts_reason_does_not_carry_the_address(self, status: int) -> None:
+        # The reason is committed in the corpus, and httpx's message quotes the URL.
+        transport, _ = self._client([status] * MAX_PROBE_ATTEMPTS)
+
+        found = sampler.count(LIVE_GET("me@example.org", transport), "q")
+
+        assert found == f"HTTPStatusError: HTTP {status}"
+
     def test_a_dropped_connection_is_asked_again(self) -> None:
         sent: list[httpx.Request] = []
 

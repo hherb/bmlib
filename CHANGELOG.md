@@ -20,7 +20,11 @@ All notable changes to bmlib are documented here. The format is based on
   since an outage answers `"no posts found"` too. The retrying GET,
   `days_to_count`, `load_corpus`, `write_json` and the refusal's write moved
   to `scripts/_sampling.py`, with their tests. The committed Europe PMC
-  corpus's three empty `unmeasured` lists became empty objects.
+  corpus's three empty `unmeasured` lists became empty objects; a corpus
+  whose list names a lost count is refused, since its entries end in no day.
+  A Europe PMC reason for a failed status is `HTTP <code>` alone: httpx's
+  message quotes the URL, and with `--email` the address, into a committed
+  file.
 
 ### Added
 

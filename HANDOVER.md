@@ -138,8 +138,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 
 - **Europe PMC** (PR #790) and **`/details`** (#341, PR #760): #833 and #759
   measure their settle periods (above); neither constant, nor `hitCount`'s
-  exactness, is measured yet, so cite none as measured. `/details` full-text tests script
-  `content`, not `json()`; the maintainer closed #835.
+  exactness, is measured yet, so cite none as measured. `/details` full-text
+  tests script `content`, not `json()`; #835 was closed by the maintainer.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
   cut-short names. #778 items 2-4 and #755 items 1 and 4 come after 0.14
@@ -280,8 +280,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   number must still read this list.
 - **Tests on `fix/day-samplers-844`** (2026-12-07, PostgreSQL 18 required;
   scripts, their tests and docs only, so Rust and the oracle are as on PR
-  #842, 2,005 and 46 of 46): Python 11,756 passed + 24 skipped (environmental, as before); ruff 0.15.20, ruff format
-  and mypy clean.
+  #842, 2,005 and 46 of 46): Python 11,766 passed + 24 skipped
+  (environmental, as before); ruff 0.15.20, ruff format and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
