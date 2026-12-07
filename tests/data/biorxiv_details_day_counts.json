@@ -1,5 +1,5 @@
 {
- "how_to_rederive": "uv run python scripts/sample_biorxiv_details_days.py — each run appends one snapshot: under `counts`, the `total` in `messages[0]` of https://api.biorxiv.org/details/{server}/{day}/{day}/0 for each server and every day the corpus holds, each of the last --recent days (35 unless given) and each --day; 0 where the answer is 'no posts found' with an empty collection. The totals are the servers' at `taken_at`; a later run cannot reproduce an earlier snapshot, only add to it.",
+ "how_to_rederive": "uv run python scripts/sample_biorxiv_details_days.py — each run appends one snapshot: under `counts`, the `total` in `messages[0]` of https://api.biorxiv.org/details/{server}/{day}/{day}/0 for each server and every day the corpus holds, each of the last --recent days (35 unless given) and each --day, and every day an earlier snapshot lists under `unmeasured` (with why it was not read); of answers with no total, only 'no posts found' with an empty collection is stored, as 0. The totals are read in the minutes after `taken_at` (about 12 s a request); a later run cannot reproduce an earlier snapshot, only add to it.",
  "snapshots": [
   {
    "taken_at": "2026-12-07T08:10:54+00:00",
@@ -79,12 +79,12 @@
      "2026-12-07": 0
     }
    },
-   "unmeasured": [
-    "biorxiv 2026-11-07",
-    "biorxiv 2026-11-21",
-    "medrxiv 2026-11-15",
-    "medrxiv 2026-11-28"
-   ]
+   "unmeasured": {
+    "biorxiv 2026-11-07": "not kept by this run; its console read a dropped connection",
+    "biorxiv 2026-11-21": "not kept by this run; its console read a dropped connection",
+    "medrxiv 2026-11-15": "not kept by this run; its console read a dropped connection",
+    "medrxiv 2026-11-28": "not kept by this run; its console read a dropped connection"
+   }
   }
  ]
 }

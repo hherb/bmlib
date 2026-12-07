@@ -13,18 +13,28 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 
 - **Owed: run `scripts/sample_biorxiv_details_days.py` again**, ideally on
   #833's days (2026-12-09, 12-13, 12-20, 2027-01-05), about fifteen minutes a
-  run, **at several times of day, one near 12:00 UTC** (age 0.5, `sync()`'s
-  first fetch), and read `--summary`. Then set `DETAILS_SETTLE_DAYS` (7, a
-  bound) to a margin over the plateau in both languages and close #759.
-- **Run 1** (2026-12-07 08:10 UTC, 70 of 74 totals, 4 lost to server
-  disconnects, which are not retried): the control days hold (2024-01-15
-  207/28, 2025-06-01 195/26), as does 2026-11-04's 378. bioRxiv 2026-12-06
-  read 56 by hand at 07:58 and 60 in the run at 08:10, and 2026-12-07 read 0:
-  bioRxiv's day looks like a US-time day, ending near 08:00 UTC, so a 12:00
-  UTC fetch comes about four hours after it. **To watch**: medRxiv's latest
-  weekend (12-05: 92, 12-06: 27) is far above older Saturdays (4-9); a
-  weekend day that later shrinks would mean postings are re-dated. bioRxiv
-  2026-11-08 declares 3, against 46-88 on other weekend days.
+  run, **at several times of day**, and read `--summary`. Its ages run from
+  midnight UTC at the day's end; `sync()` counts a day over at age 0.5, and a
+  day is final from the first fetch at age 0.5 + `DETAILS_SETTLE_DAYS`, so the
+  summary's change and tally count only from age 0.5. Then set
+  `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
+  margin, in both languages; #759 is then done.
+- **Run 1** (taken from 2026-12-07 08:10 UTC, 70 of 74 totals, 4 lost to
+  dropped connections, which that run did not retry; later runs retry them
+  and 5xx answers, record each loss's reason, and count a lost day again): the
+  control days hold (2024-01-15 207/28, 2025-06-01 195/26), as does
+  2026-11-04's 378. bioRxiv 2026-12-06 read 56 by hand at 07:58 and 60 in the
+  run (its 36th request, so about 08:17), and 2026-12-07 read 0: bioRxiv's day
+  looks like a US-time day, ending near 08:00 UTC, so 12:00 UTC (age 0.5)
+  comes about four hours after it. **To watch**: medRxiv's latest Saturday
+  (12-05: 92) is far above older Saturdays (4-9); a weekend day that later
+  shrinks would mean postings are re-dated. bioRxiv Sunday 2026-11-08
+  declares 3, against 46-88 on other weekend days but 2026-11-28's 165.
+- **Deferred from PR #842's review**: #843 (Python's `_declared_total` reads
+  totals Rust refuses, such as `207.9` and `"1_000"`; Python should follow
+  Rust) and #844 (the Europe PMC day sampler lacks this sampler's loss
+  handling; both overwrite a refused snapshot; shared helpers copied; a fall
+  to 0 on an old day is not flagged).
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -44,9 +54,9 @@ What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
   7, 14 and 30 days after 2026-12-06, so 2026-12-09, 12-13, 12-20 and
   2027-01-05; about twenty minutes each; the day-1 run was 2026-12-07) and
   read `--summary`, including the `PUB_TYPE:"randomized controlled trial"`
-  series run 1 started (#833 item 2). `EUROPEPMC_SETTLE_DAYS` = 3 is still fixed before
-  measurement; if a first-index or full-text day grows after it is four days
-  old, raise the constant in both languages. **Day 1** (detail in ROADMAP's
+  series run 1 started (#833 item 2). `EUROPEPMC_SETTLE_DAYS` = 3 is still
+  fixed before measurement; if a first-index or full-text day grows after it
+  is four days old, raise the constant in both languages. **Day 1** (detail in ROADMAP's
   #833 row and PR #841): nothing older than one day grew but 2026-11-27's
   open-access count (+1 at age 10, likely a record turning open access; a
   count cannot say which record, so IDs per day would be needed to tell).
@@ -129,7 +139,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
   #831 are fixed, and the maintainer closed #835 (`FT_CDATE` matching
   nothing; the sampler fails such a run).
 - **bioRxiv/medRxiv `/details`** (#341, PR #760): `DETAILS_SETTLE_DAYS` = 7
-  is a bound; #759 measures it (`sample_biorxiv_details_days.py`, above). Full-text tests script `content`, not `json()`.
+  is a bound; #759 measures it (`sample_biorxiv_details_days.py`, above).
+  Full-text tests script `content`, not `json()`.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
   cut-short names. #778 items 2-4 and #755 items 1 and 4 come after 0.14
@@ -270,7 +281,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   number must still read this list.
 - **Tests on `measure/details-days-759`** (2026-12-07, PostgreSQL 18
   required; a sampler, a pure extraction in `biorxiv.py`, and docs, so Rust
-  is as on #830's branch): Python 11,722 passed + 24 skipped (all environmental: the
+  is as on #830's branch): Python 11,744 passed + 24 skipped (all environmental: the
   embedder's live tests, OS-specific names, interop binaries; `pytest-xdist`
   is not installed, so no `-n`); ruff 0.15.20, ruff format and mypy clean;
   the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,005

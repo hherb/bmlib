@@ -263,7 +263,7 @@ def _declared_total(messages: list[Any], server: str, date_str: str) -> int | No
     """The day's ``total`` as the first message declares it, or ``None`` when none is sent.
 
     ``scripts/sample_biorxiv_details_days.py`` reads a day's total through this
-    too, so what it measures is what the walk is held to.
+    too, so the total it stores is the one the walk is held to.
 
     Raises:
         ValueError: The total is sent but is not a count.
@@ -277,7 +277,8 @@ def _declared_total(messages: list[Any], server: str, date_str: str) -> int | No
         if isinstance(first["total"], bool):
             raise TypeError("a boolean is not a count")
         return int(first["total"])
-    except (TypeError, ValueError) as exc:
+    # OverflowError: ``json.loads`` reads ``1e999`` and ``Infinity`` as an infinite float.
+    except (TypeError, ValueError, OverflowError) as exc:
         # Named, because the day retries on every run until the cause is fixed
         # and a bare int() message ("invalid literal for int() with base 10")
         # says neither which source nor which field is at fault.
