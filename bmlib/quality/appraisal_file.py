@@ -340,7 +340,11 @@ class _Wire:
     """Mixin: ``to_dict`` is the wire form, members in declaration (table) order."""
 
     def to_dict(self) -> dict[str, Any]:
-        """The JSON-ready dict of this record (``Lost`` merged in, enums as text)."""
+        """The JSON-ready dict of this record (``Lost`` merged in, enums as text).
+
+        A ``num`` is a float, or the int it was if too large for one, which the
+        reader refuses.
+        """
         return _to_wire(self)
 
 
@@ -1643,13 +1647,20 @@ def write_appraisal_file(file: AppraisalFile) -> bytes:
             ``num`` that is not finite is named, ``<path>: is not a number``;
             what cannot be written elsewhere is ``file: is not JSON``.
     """
-    wire = file.to_dict()
-    AppraisalFile.from_dict(wire)  # the fields' checks, so a NaN is named (#830)
+    wire: dict[str, Any] | None = None
+    data: bytes | None = None
     try:
-        out = json.dumps(wire, ensure_ascii=False, indent=2, allow_nan=False)
-        data = out.encode("utf-8")
-    # NaN in ladder_settings, a lone surrogate, a value JSON cannot hold
+        wire = file.to_dict()
+        data = json.dumps(wire, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
+    # a num not finite, NaN in ladder_settings, a lone surrogate, a value JSON cannot hold
     except (ValueError, TypeError, RecursionError, OverflowError):
-        _fail("", "is not JSON")
-    read_appraisal_file(data)  # the reader's checks, on the very bytes (size cap included)
+        pass
+    try:
+        if data is None:
+            _fail("", "is not JSON")
+        read_appraisal_file(data)  # the reader's checks, on the very bytes (size cap first)
+    except AppraisalFileError as exc:
+        if wire is not None and exc.reason == "is not JSON":
+            AppraisalFile.from_dict(wire)  # names a num not finite or too large (#830)
+        raise
     return data

@@ -62,7 +62,13 @@ def test_not_utf8_is_refused() -> None:
 
 @pytest.mark.parametrize(
     ("data", "detail"),
-    [(b"\xff", "byte 0"), (b'{"a": "\xc3\xa9\xff"}', "byte 9"), (b'{"a": "\xc3', "byte 7")],
+    [
+        (b"\xff", "byte 0"),
+        (b'{"a": "\xc3\xa9\xff"}', "byte 9"),
+        (b'{"a": "\xc3', "byte 7"),
+        (b"\xed\xa0\x80", "byte 0"),  # an encoded surrogate
+        (b"\xc0\x80", "byte 0"),  # an overlong encoding
+    ],
 )
 def test_not_utf8_says_at_which_byte(data: bytes, detail: str) -> None:
     """The first byte that is not UTF-8, counted from 0, as Rust's ``valid_up_to`` (#830)."""
@@ -145,7 +151,7 @@ def test_nesting_one_short_of_the_limit_is_not_refused_as_json() -> None:
 def test_nesting_at_the_limit_is_refused_as_json() -> None:
     with pytest.raises(AppraisalFileError) as e:
         read_appraisal_file(_nested(128))
-    assert str(e.value) == "file: is not JSON"
+    assert (str(e.value), e.value.detail) == ("file: is not JSON", None)
 
 
 def test_a_repeat_at_the_deepest_nesting_needs_none_of_the_callers_stack() -> None:
@@ -217,6 +223,26 @@ def test_writer_names_a_num_that_is_not_finite(bad: float) -> None:
     with pytest.raises(AppraisalFileError) as e:
         write_appraisal_file(replace(file, machine_runs=(bad_run, *file.machine_runs[1:])))
     assert str(e.value) == "machine_runs[0].steps[0].result.quotes[0].similarity: is not a number"
+
+
+def test_writer_refuses_a_mistyped_lost_as_not_json() -> None:
+    """What ``to_dict`` cannot build is a refusal, never a bare ``TypeError``."""
+    file = _read()
+    run = file.machine_runs[0]
+    step = replace(run.steps[0], result=replace(run.steps[0].result, lost=None))
+    bad_run = replace(run, steps=(step, *run.steps[1:]))
+    with pytest.raises(AppraisalFileError) as e:
+        write_appraisal_file(replace(file, machine_runs=(bad_run, *file.machine_runs[1:])))
+    assert str(e.value) == "file: is not JSON"
+
+
+def test_writer_checks_the_size_cap_before_the_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    """In the reader's order, as Rust's writer: the size, then the field."""
+    file = _read()
+    monkeypatch.setattr("bmlib.quality.appraisal_file.MAX_APPRAISAL_FILE_BYTES", 100)
+    with pytest.raises(AppraisalFileError) as e:
+        write_appraisal_file(replace(file, export=replace(file.export, uuid="nope")))
+    assert str(e.value) == "file: is larger than 100 bytes"
 
 
 def test_a_refusal_survives_pickle_and_copy() -> None:

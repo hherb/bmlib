@@ -2404,9 +2404,17 @@ pub fn read_appraisal_file(data: &[u8]) -> Result<AppraisalFileRead, AppraisalFi
 /// [`read_appraisal_file`] would say of the file when it is refused: a `num`
 /// that is not finite as `<path>: is not a number`, as Python's writer says.
 pub fn write_appraisal_file(file: &AppraisalFile) -> Result<Vec<u8>, AppraisalFileError> {
+    /// Clears the flag on every exit, an unwinding panic included.
+    struct Naming;
+    impl Drop for Naming {
+        fn drop(&mut self) {
+            NAME_NOT_FINITE.set(false);
+        }
+    }
     NAME_NOT_FINITE.set(true);
+    let naming = Naming;
     let written = serde_json::to_vec_pretty(file);
-    NAME_NOT_FINITE.set(false);
+    drop(naming);
     let Ok(data) = written else {
         return fail("", "is not JSON");
     };
@@ -2471,10 +2479,12 @@ mod tests {
     /// The first byte that is not UTF-8, from 0, as Python's `start` (#830).
     #[test]
     fn not_utf8_says_at_which_byte() {
-        let cases: [(&[u8], &str); 3] = [
+        let cases: [(&[u8], &str); 5] = [
             (b"\xff", "byte 0"),
             (b"{\"a\": \"\xc3\xa9\xff\"}", "byte 9"),
             (b"{\"a\": \"\xc3", "byte 7"),
+            (b"\xed\xa0\x80", "byte 0"), // an encoded surrogate
+            (b"\xc0\x80", "byte 0"),     // an overlong encoding
         ];
         for (data, detail) in cases {
             let error = read_appraisal_file(data).expect_err("refused");

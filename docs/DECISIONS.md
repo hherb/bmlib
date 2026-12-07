@@ -6725,12 +6725,21 @@ maintainer's call (2026-12-07):
   language's unit tests on the same inputs (the fixture cannot hold bytes
   that are not UTF-8). Tests:
   `test_not_utf8_says_at_which_byte` / `not_utf8_says_at_which_byte`.
-- **The writer names a `num` that is not finite.** Python runs the fields'
-  checks on the dict before dumping it; Rust writes a non-finite `num` as
-  text, only while `write_appraisal_file` serializes (a thread-local flag),
-  so the reader refuses it at its path. A plain `serde_json::to_vec` of the
-  types still fails, as before. A NaN inside `ladder_settings`, which only
-  Python can hold, is still `file: is not JSON`.
+- **The writer names a `num` that is not finite.** Python dumps the dict,
+  runs the reader on the bytes (size cap first, as Rust), and only when that
+  says `file: is not JSON`, or the dump fails, runs the fields' checks on
+  the dict to name the `num`; a field checked before the size cap would say
+  something other than Rust for a file over it. Rust writes a non-finite
+  `num` as text, only while `write_appraisal_file` serializes (a
+  thread-local flag, cleared by a drop guard), so the reader refuses it at
+  its path. A plain `serde_json::to_vec` of the types still fails, as
+  before. A NaN inside `ladder_settings`, which only Python can hold, is
+  still `file: is not JSON`. One case still differs: a file over the size
+  cap that also holds a non-finite `num` is named by its `num` in Python,
+  which cannot dump it to measure it, and by its size in Rust. Tests:
+  `test_writer_checks_the_size_cap_before_the_fields`,
+  `test_writer_names_a_num_that_is_not_finite`,
+  `the_writer_names_a_similarity_that_is_not_finite`.
 - **Numbers stay as lossy as serde_json.** Refusing an integer past 64 bits
   would need Rust's second walk over the text to spot such literals, since
   serde_json hands back an `f64`; both languages already lose the same

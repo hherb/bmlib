@@ -275,10 +275,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/appraisal-refusal-detail-830`** (2026-12-07, PostgreSQL 18
-  required): Python 11,684 passed + 24 skipped (all environmental: the
+  required): Python 11,688 passed + 24 skipped (all environmental: the
   embedder's live tests, OS-specific names, interop binaries; `pytest-xdist`
   is not installed, so no `-n`); ruff 0.15.20, ruff format and mypy clean;
-  the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,004
+  the Rust oracle 46 of 46 clean; Rust `cargo test -p bmlib` 2,005
   passed, clippy (`--workspace --all-targets`), `cargo doc` and
   `cargo fmt --check` clean (`postgres_live` and `--no-default-features` not
   re-run: nothing they reach changed).
