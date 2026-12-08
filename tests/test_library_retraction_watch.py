@@ -7,6 +7,7 @@ Asserts against ``tests/fixtures/library_retraction_watch.json``, the file Rust'
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -14,12 +15,14 @@ import pytest
 
 from bmlib.library import (
     RETRACTION_WATCH_DIR,
+    BadInstallation,
     BadName,
     DigestMismatch,
     ExportCopy,
     ExportProblem,
     ExportStore,
     Installation,
+    Io,
     LibraryError,
     NotDownloaded,
     RecordProblem,
@@ -95,6 +98,12 @@ def _error_name(err: LibraryError) -> str:
         return "digest_mismatch"
     if isinstance(err, NotDownloaded):
         return "not_downloaded"
+    if isinstance(err, Io):
+        return "io"
+    if isinstance(err, BadName):
+        return "bad_name"
+    if isinstance(err, BadInstallation):
+        return "bad_installation"
     raise AssertionError(f"unexpected error {err!r}")
 
 
@@ -107,8 +116,35 @@ def _copy_named(seen: dict[str, ExportCopy], name: str) -> ExportCopy:
     return ExportCopy(name, parsed[0], parsed[1], 0, False)
 
 
+def _step_copy(seen: dict[str, ExportCopy], step: dict[str, Any]) -> ExportCopy:
+    """The step's copy: built unchecked from ``raw_copy`` when given, else by name."""
+    raw = step.get("raw_copy")
+    if raw is None:
+        return _copy_named(seen, step["copy"])
+    return ExportCopy(step["copy"], raw["downloaded_on"], raw["digest_prefix"], 0, False)
+
+
+def _step_who(step: dict[str, Any]) -> Installation:
+    """The step's installation: built unchecked when ``raw_installation``, else by ``new``."""
+    if step.get("raw_installation"):
+        return Installation(step["app"], step["id"], step.get("label", "Test Mac"))
+    return Installation.new(step["app"], step["id"], "Test Mac")
+
+
+def _expect_error(want: Any, call: Any) -> bool:
+    """Run *call* expecting the error *want* names, when it names one; True if it did."""
+    if not (isinstance(want, dict) and "error" in want):
+        return False
+    with pytest.raises(LibraryError) as caught:
+        call()
+    assert _error_name(caught.value) == want["error"]
+    return True
+
+
 @pytest.mark.parametrize("case", _cases("scenarios"))
 def test_scenarios_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> None:
+    if case.get("unix_only") and sys.platform == "win32":
+        pytest.skip("symbolic links")
     store = ExportStore(tmp_path / RETRACTION_WATCH_DIR)
     seen: dict[str, ExportCopy] = {}
     for step in case["steps"]:
@@ -119,20 +155,21 @@ def test_scenarios_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> No
             assert copy.name == want
             seen[copy.name] = copy
         elif op == "record_use":
-            who = Installation.new(step["app"], step["id"], "Test Mac")
-            copy = _copy_named(seen, step["copy"])
-            if want and "error" in want:
-                with pytest.raises(LibraryError) as caught:
-                    store.record_use(who, copy, step["sha256"])
-                assert _error_name(caught.value) == want["error"]
-            else:
+            who = _step_who(step)
+            copy = _step_copy(seen, step)
+            if not _expect_error(want, lambda: store.record_use(who, copy, step["sha256"])):
                 store.record_use(who, copy, step["sha256"])
         elif op == "remove_unused":
-            got = store.remove_unused(_copy_named(seen, step["keep"]))
+            keep = _copy_named(seen, step["keep"])
+            if _expect_error(want, lambda: store.remove_unused(keep)):
+                continue
+            got = store.remove_unused(keep)
             assert list(got.removed) == want["removed"]
             assert (got.withheld is not None) == want["withheld"]
             assert not got.failed
         elif op == "list":
+            if _expect_error(want, store.list):
+                continue
             listed = store.list()
             assert [c.name for c in listed.copies] == want["copies"]
             assert [c.name for c in listed.copies if c.not_downloaded] == want["not_downloaded"]
@@ -141,17 +178,25 @@ def test_scenarios_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> No
             assert _as_set([_problem(p) for p in listed.problems]) == _as_set(want["problems"])
             seen.update({c.name: c for c in listed.copies})
         elif op == "read":
-            copy = _copy_named(seen, step["copy"])
-            if "error" in want:
-                with pytest.raises(LibraryError) as caught:
-                    store.read(copy)
-                assert _error_name(caught.value) == want["error"]
-            else:
+            copy = _step_copy(seen, step)
+            if not _expect_error(want, lambda: store.read(copy)):
                 assert store.read(copy).sha256 == want["sha256"]
         elif op == "write_raw":
             path = store.dir / step["path"]
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(step["text"], encoding="utf-8")
+        elif op == "write_outside":
+            path = tmp_path / step["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(step["text"], encoding="utf-8")
+        elif op == "symlink":
+            link = store.dir / step["path"] if step["path"] else store.dir
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(tmp_path / step["target"])
+        elif op == "remove_dir":
+            (store.dir / step["path"]).rmdir()
+        elif op == "exists_outside":
+            assert (tmp_path / step["path"]).is_file()
         else:
             raise AssertionError(f"unknown op {op}")
     if "paths" in case:

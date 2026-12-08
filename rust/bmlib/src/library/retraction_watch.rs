@@ -20,8 +20,9 @@
 //! storage) holds copies of the export's CSV exactly as downloaded, each
 //! written once under `export-YYYY-MM-DD-<first 12 hex of SHA-256>.csv`, and
 //! `records/<app>-<installation>.json`, one per installation, naming the copy
-//! it uses. A copy no record names is removed by whoever records a newer one
-//! (StudyAnalyzer's design `2026-12-08-overview-retraction-design.md` §4).
+//! it uses. A copy older than the one an installation has just recorded, and
+//! named by no record, is removed by that installation (StudyAnalyzer's design
+//! `2026-12-08-overview-retraction-design.md` §4).
 //! Python's `bmlib.library.retraction_watch` is the twin, held to this by
 //! `tests/fixtures/library_retraction_watch.json`.
 
@@ -33,8 +34,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::files::{
-    create_dir_new, io_error, listing, read_bytes, remove_file, sha256_hex, write_once,
-    write_replace,
+    check_folder, component, create_dir_new, io_error, listing, read_bytes, remove_file,
+    sha256_hex, write_once, write_replace,
 };
 use super::ids::Installation;
 use super::open::Library;
@@ -395,13 +396,37 @@ impl ExportStore {
         &self.dir
     }
 
+    /// Refuse a folder or `records/` that is a link or a file, so nothing is
+    /// read, written or removed through one (#761). A missing one passes.
+    fn check_folders(&self) -> Result<(), LibraryError> {
+        check_folder(&self.dir)?;
+        check_folder(&self.dir.join(RECORDS_DIR))
+    }
+
+    /// The path of `copy`, once its name is a copy's name and agrees with its
+    /// fields; [`LibraryError::BadName`] otherwise (a name from a caller
+    /// becomes a path).
+    fn check_copy(&self, copy: &ExportCopy) -> Result<PathBuf, LibraryError> {
+        let parsed = parse_export_name(&copy.name);
+        if parsed.as_ref().map(|(d, p)| (d.as_str(), p.as_str()))
+            != Some((copy.downloaded_on.as_str(), copy.digest_prefix.as_str()))
+        {
+            return Err(LibraryError::BadName {
+                name: copy.name.clone(),
+            });
+        }
+        Ok(self.dir.join(&copy.name))
+    }
+
     /// Every copy, record and problem in the folder. A folder that does not
     /// exist lists nothing and is not made.
     ///
     /// # Errors
     ///
-    /// The folder, or its `records/`, exists but cannot be listed.
+    /// The folder, or its `records/`, exists but cannot be listed, or is a
+    /// link or a file ([`LibraryError::Io`]); a copy cannot be examined.
     pub fn list(&self) -> Result<ExportListing, LibraryError> {
+        self.check_folders()?;
         let mut out = ExportListing::default();
         let found = match listing(&self.dir) {
             Ok(found) => found,
@@ -414,12 +439,19 @@ impl ExportStore {
             }
             match parse_export_name(&name) {
                 Some((downloaded_on, digest_prefix)) => {
-                    let size = fs::metadata(self.dir.join(&name)).map_or(0, |m| m.len());
+                    let path = self.dir.join(&name);
+                    let seen =
+                        fs::symlink_metadata(&path).map_err(|e| io_error(&path, &e, false))?;
+                    if !seen.is_file() {
+                        // A link or a folder under a copy's name is never read or removed.
+                        out.problems.push(ExportProblem::StrayEntry { name });
+                        continue;
+                    }
                     out.copies.push(ExportCopy {
                         name,
                         downloaded_on,
                         digest_prefix,
-                        size,
+                        size: seen.len(),
                         not_downloaded: false,
                     });
                 }
@@ -469,10 +501,7 @@ impl ExportStore {
             let problem = match text {
                 Ok(Ok(text)) => match parse_export_record(&text) {
                     Ok(record) => {
-                        let own = format!(
-                            "{}-{}.json",
-                            record.installation.app, record.installation.id
-                        );
+                        let own = record.installation.record_file_name();
                         if own == file {
                             out.records.push(record);
                             continue;
@@ -558,9 +587,12 @@ impl ExportStore {
     ///
     /// [`LibraryError::NotDownloaded`] for a placeholder;
     /// [`LibraryError::DigestMismatch`] when the bytes are not the ones saved
-    /// (changed, or cut short); a read that fails.
+    /// (changed, or cut short); [`LibraryError::BadName`] for a copy whose
+    /// name is not a copy's with its own day and digest prefix;
+    /// [`LibraryError::Io`] for a folder that is a link; a read that fails.
     pub fn read(&self, copy: &ExportCopy) -> Result<ExportRead, LibraryError> {
-        let path = self.dir.join(&copy.name);
+        let path = self.check_copy(copy)?;
+        self.check_folders()?;
         if copy.not_downloaded {
             return Err(LibraryError::NotDownloaded {
                 folder: self.dir.display().to_string(),
@@ -587,13 +619,19 @@ impl ExportStore {
     /// # Errors
     ///
     /// [`LibraryError::DigestMismatch`] when `sha256` is not 64 lowercase hex
-    /// digits starting with the copy's prefix; a write that fails.
+    /// digits starting with the copy's prefix; [`LibraryError::BadInstallation`]
+    /// or [`LibraryError::BadName`] for an installation [`Installation::new`]
+    /// refuses or a copy that is not what its name says;
+    /// [`LibraryError::Io`] for a folder that is a link; a write that fails.
     pub fn record_use(
         &self,
         who: &Installation,
         copy: &ExportCopy,
         sha256: &str,
     ) -> Result<(), LibraryError> {
+        super::save::check_who(who)?;
+        self.check_copy(copy)?;
+        self.check_folders()?;
         if !is_hex(sha256, 64) || sha256[..DIGEST_PREFIX_HEX] != copy.digest_prefix {
             return Err(LibraryError::DigestMismatch {
                 folder: folder_label(&self.dir),
@@ -613,13 +651,15 @@ impl ExportStore {
         let dir = self.dir.join(RECORDS_DIR);
         create_dir_new(&dir).map_err(|e| io_error(&dir, &e, true))?;
         write_replace(
-            &dir.join(format!("{}-{}.json", who.app, who.id)),
+            &dir.join(component(&who.record_file_name())?),
             render_export_record(&record).as_bytes(),
         )
     }
 
-    /// Remove every downloaded copy no record names, except `keep` (the copy
-    /// just recorded, which a synced folder may not show a record for yet).
+    /// Remove every downloaded copy older than `keep` (the copy just recorded,
+    /// which a synced folder may not show a record for yet) that no record
+    /// names. A copy of `keep`'s day or later is never removed: another app may
+    /// have just saved it and not yet recorded it.
     /// Nothing is removed when any record cannot be accounted for (unreadable,
     /// newer, misnamed or not downloaded): `withheld` says which. A copy
     /// that cannot be removed is listed in `failed`, never an error.
@@ -635,7 +675,7 @@ impl ExportStore {
             return Ok(out);
         }
         for copy in found.copies {
-            let used = copy.name == keep.name
+            let used = copy.downloaded_on >= keep.downloaded_on
                 || copy.not_downloaded
                 || found.records.iter().any(|r| r.name == copy.name);
             if used {

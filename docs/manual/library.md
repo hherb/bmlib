@@ -261,9 +261,12 @@ download it once. It lives in its own folder beside `papers/`:
   lists nothing and is not made.
 - **`read`** checks the bytes against the digest in the name, so a copy that
   was changed or cut short is refused with `DigestMismatch`, never used.
-- **`remove_unused(keep)`** removes every copy no record names, except `keep`
-  (the copy just recorded, which a synced folder may not show a record for
-  yet). It removes nothing when a record cannot be accounted for: unreadable,
+  A folder or `records/` that is a link is refused (`Io`), as is a copy name
+  that is not one `export_name` makes (`BadName`).
+- **`remove_unused(keep)`** removes every copy older than `keep` (the copy
+  just recorded, which a synced folder may not show a record for yet) that no
+  record names. A copy of `keep`'s day or later stays: another app may have
+  just saved it. It removes nothing when a record cannot be accounted for: unreadable,
   newer, misnamed (a sync service's *copy of*) or not downloaded. `withheld`
   then says which. A copy not downloaded, a person's own file and a temporary
   are never removed. A failed removal is in `failed`, not raised. This is the

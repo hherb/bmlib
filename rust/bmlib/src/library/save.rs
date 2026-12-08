@@ -286,7 +286,7 @@ fn load_own_record(path: &Path, folder: &str) -> Result<Option<Record>, LibraryE
 /// Refuse an installation [`Installation::new`] would refuse. Its fields are
 /// public, so a caller can build one unchecked, and its record name becomes a
 /// path.
-fn check_who(who: &Installation) -> Result<(), LibraryError> {
+pub(super) fn check_who(who: &Installation) -> Result<(), LibraryError> {
     Installation::new(&who.app, &who.id, &who.label)?;
     component(&who.record_file_name())?;
     Ok(())

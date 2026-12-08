@@ -19,15 +19,17 @@
 A library's ``retraction-watch/`` folder (or one an app keeps in its own storage) holds
 copies of the export's CSV exactly as downloaded, each written once under
 ``export-YYYY-MM-DD-<first 12 hex of SHA-256>.csv``, and ``records/<app>-<installation>.json``,
-one per installation, naming the copy it uses. A copy no record names is removed by whoever
-records a newer one. Rust's ``bmlib::library::retraction_watch`` is the twin, held to this
-by ``tests/fixtures/library_retraction_watch.json``.
+one per installation, naming the copy it uses. A copy older than the one an installation
+has just recorded, and named by no record, is removed by that installation. Rust's
+``bmlib::library::retraction_watch`` is the twin, held to this by
+``tests/fixtures/library_retraction_watch.json``.
 """
 
 from __future__ import annotations
 
 import builtins
 import json
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,6 +42,8 @@ from bmlib.library.constants import (
 )
 from bmlib.library.errors import BadName, DigestMismatch, LibraryError, NotDownloaded
 from bmlib.library.files import (
+    check_folder,
+    component,
     create_dir_new,
     io_error,
     is_not_downloaded,
@@ -52,7 +56,7 @@ from bmlib.library.files import (
 )
 from bmlib.library.ids import Installation
 from bmlib.library.records import RecordProblem, _bad, _is_int, _string, _whole
-from bmlib.library.save import _now
+from bmlib.library.save import _check_who, _now
 
 _EXPORT_PREFIX = "export-"
 _EXPORT_SUFFIX = ".csv"
@@ -283,13 +287,36 @@ class ExportStore:
 
     dir: Path
 
+    def _check_folders(self) -> None:
+        """Refuse a folder or ``records/`` that is a link or a file, so nothing is read,
+        written or removed through one (#761). A missing one passes.
+
+        Raises:
+            Io: one of them is not a directory itself.
+        """
+        check_folder(self.dir)
+        check_folder(self.dir / RECORDS_DIR)
+
+    def _check_copy(self, copy: ExportCopy) -> Path:
+        """The path of *copy*, once its name is a copy's name and agrees with its fields.
+
+        Raises:
+            BadName: the name is not one :func:`export_name` makes, or its day or digest
+                prefix is not the copy's.
+        """
+        if parse_export_name(copy.name) != (copy.downloaded_on, copy.digest_prefix):
+            raise BadName(copy.name)
+        return self.dir / copy.name
+
     def list(self) -> ExportListing:
         """Every copy, record and problem in the folder. A folder that does not exist lists
         nothing and is not made.
 
         Raises:
-            LibraryError: the folder, or its ``records/``, exists but cannot be listed.
+            LibraryError: the folder, or its ``records/``, exists but cannot be listed, or
+                is a link or a file (``Io``), or a copy cannot be examined.
         """
+        self._check_folders()
         try:
             found = listing(self.dir)
         except FileNotFoundError:
@@ -305,11 +332,16 @@ class ExportStore:
             if parsed is None:
                 problems.append(ExportProblem("stray_entry", name=name))
                 continue
+            path = self.dir / name
             try:
-                size = (self.dir / name).stat().st_size
-            except OSError:
-                size = 0
-            copies.append(ExportCopy(name, parsed[0], parsed[1], size, False))
+                seen = path.lstat()
+            except OSError as err:
+                raise io_error(path, err, write=False) from err
+            if not stat.S_ISREG(seen.st_mode):
+                # A link or a folder under a copy's name is never read or removed.
+                problems.append(ExportProblem("stray_entry", name=name))
+                continue
+            copies.append(ExportCopy(name, parsed[0], parsed[1], seen.st_size, False))
         for name in found.placeholders:
             parsed = parse_export_name(name)
             if parsed is None:
@@ -356,7 +388,7 @@ class ExportStore:
                         ExportProblem("unreadable_record", file=file, reason=problem.reason)
                     )
                 continue
-            if file != f"{record.installation.app}-{record.installation.id}.json":
+            if file != record.installation.record_file_name():
                 problems.append(ExportProblem("misnamed_record", file=file))
                 continue
             records.append(record)
@@ -394,9 +426,11 @@ class ExportStore:
         Raises:
             NotDownloaded: the copy is only a placeholder.
             DigestMismatch: the bytes are not the ones saved (changed, or cut short).
-            LibraryError: the read failed.
+            BadName: *copy* is not a copy's name with its own day and digest prefix.
+            LibraryError: the read failed, or the folder is a link (``Io``).
         """
-        path = self.dir / copy.name
+        path = self._check_copy(copy)
+        self._check_folders()
         if copy.not_downloaded:
             raise NotDownloaded(str(self.dir), copy.name)
         try:
@@ -416,8 +450,13 @@ class ExportStore:
         Raises:
             DigestMismatch: *sha256* is not 64 lowercase hex digits starting with the
                 copy's prefix.
-            LibraryError: the write failed.
+            BadInstallation: *who* is not an installation :meth:`Installation.new` makes.
+            BadName: *copy* is not a copy's name with its own day and digest prefix.
+            LibraryError: the write failed, or the folder is a link (``Io``).
         """
+        _check_who(who)
+        self._check_copy(copy)
+        self._check_folders()
         if not _is_hex(sha256, 64) or sha256[:DIGEST_PREFIX_HEX] != copy.digest_prefix:
             raise DigestMismatch(self.dir.name, copy.name, copy.digest_prefix, sha256)
         record = ExportRecord(
@@ -434,13 +473,15 @@ class ExportStore:
         except OSError as err:
             raise io_error(directory, err, write=True) from err
         write_replace(
-            directory / f"{who.app}-{who.id}.json",
+            directory / component(who.record_file_name()),
             render_export_record(record).encode("utf-8"),
         )
 
     def remove_unused(self, keep: ExportCopy) -> ExportRemoval:
-        """Remove every downloaded copy no record names, except *keep* (the copy just
-        recorded, which a synced folder may not show a record for yet). Nothing is removed
+        """Remove every downloaded copy older than *keep* (the copy just recorded, which a
+        synced folder may not show a record for yet) that no record names. A copy of
+        *keep*'s day or later is never removed: another app may have just saved it and not
+        yet recorded it. Nothing is removed
         when any record cannot be accounted for (unreadable, newer, misnamed or not
         downloaded): ``withheld`` says which. A copy that cannot be removed is listed in
         ``failed``, never raised.
@@ -456,7 +497,8 @@ class ExportStore:
         removed: builtins.list[str] = []
         failed: builtins.list[tuple[str, str]] = []
         for copy in found.copies:
-            if copy.name == keep.name or copy.not_downloaded or copy.name in named:
+            older = copy.downloaded_on < keep.downloaded_on
+            if not older or copy.not_downloaded or copy.name in named:
                 continue
             try:
                 remove_file(self.dir / copy.name)

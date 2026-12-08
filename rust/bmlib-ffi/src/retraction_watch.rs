@@ -19,8 +19,8 @@
 //! ([`PaperLibrary::retraction_watch`]) or a folder an app keeps in its own
 //! storage ([`RetractionWatchStore::at`]). Copies are the CSV exactly as
 //! downloaded, written once; each installation's record names the copy it
-//! uses; [`RetractionWatchStore::remove_unused`] removes copies no record
-//! names. Build the lookup from a copy's bytes with [`RetractionIndex`].
+//! uses; [`RetractionWatchStore::remove_unused`] removes older copies no
+//! record names. Build the lookup from a copy's bytes with [`RetractionIndex`].
 
 use std::path::Path;
 use std::sync::Arc;
@@ -297,8 +297,8 @@ impl RetractionWatchStore {
         Ok(self.0.record_use(&who.try_into()?, &copy.into(), &sha256)?)
     }
 
-    /// Remove every downloaded copy no record names, except `keep`; nothing
-    /// when a record cannot be accounted for (`withheld` says which).
+    /// Remove every downloaded copy older than `keep` that no record names;
+    /// nothing when a record cannot be accounted for (`withheld` says which).
     ///
     /// # Errors
     ///

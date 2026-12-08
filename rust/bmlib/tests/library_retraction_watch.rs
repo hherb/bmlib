@@ -157,6 +157,9 @@ fn error_name(e: &LibraryError) -> &'static str {
     match e {
         LibraryError::DigestMismatch { .. } => "digest_mismatch",
         LibraryError::NotDownloaded { .. } => "not_downloaded",
+        LibraryError::Io { .. } => "io",
+        LibraryError::BadName { .. } => "bad_name",
+        LibraryError::BadInstallation { .. } => "bad_installation",
         other => panic!("unexpected error {other:?}"),
     }
 }
@@ -175,6 +178,38 @@ fn copy_named(seen: &HashMap<String, ExportCopy>, name: &str) -> ExportCopy {
     })
 }
 
+/// The step's copy: built unchecked from `raw_copy` when given, else by name.
+fn step_copy(seen: &HashMap<String, ExportCopy>, step: &Value) -> ExportCopy {
+    match step.get("raw_copy") {
+        Some(raw) => ExportCopy {
+            name: text(step, "copy").to_owned(),
+            downloaded_on: text(raw, "downloaded_on").to_owned(),
+            digest_prefix: text(raw, "digest_prefix").to_owned(),
+            size: 0,
+            not_downloaded: false,
+        },
+        None => copy_named(seen, text(step, "copy")),
+    }
+}
+
+/// The step's installation: built unchecked when `raw_installation`, else by `new`.
+fn step_who(step: &Value) -> Installation {
+    if step["raw_installation"].as_bool() == Some(true) {
+        Installation {
+            app: text(step, "app").to_owned(),
+            id: text(step, "id").to_owned(),
+            label: step["label"].as_str().unwrap_or("Test Mac").to_owned(),
+        }
+    } else {
+        Installation::new(text(step, "app"), text(step, "id"), "Test Mac").unwrap()
+    }
+}
+
+/// The error a step's `expect` names, if it names one.
+fn want_error(want: &Value) -> Option<&str> {
+    want.get("error").and_then(Value::as_str)
+}
+
 /// A fresh empty folder for one case.
 fn scratch(case: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
@@ -191,6 +226,9 @@ fn scratch(case: &str) -> PathBuf {
 fn scenarios_match_the_fixture() {
     for case in section("scenarios") {
         let name = text(&case, "name");
+        if cfg!(windows) && case["unix_only"].as_bool() == Some(true) {
+            continue;
+        }
         let root = scratch(name);
         let store = ExportStore::at(&root.join(RETRACTION_WATCH_DIR));
         let mut seen: HashMap<String, ExportCopy> = HashMap::new();
@@ -205,9 +243,8 @@ fn scenarios_match_the_fixture() {
                     seen.insert(copy.name.clone(), copy);
                 }
                 "record_use" => {
-                    let who =
-                        Installation::new(text(step, "app"), text(step, "id"), "Test Mac").unwrap();
-                    let copy = copy_named(&seen, text(step, "copy"));
+                    let who = step_who(step);
+                    let copy = step_copy(&seen, step);
                     let got = store.record_use(&who, &copy, text(step, "sha256"));
                     match want.get("error") {
                         Some(e) => {
@@ -217,9 +254,12 @@ fn scenarios_match_the_fixture() {
                     }
                 }
                 "remove_unused" => {
-                    let got = store
-                        .remove_unused(&copy_named(&seen, text(step, "keep")))
-                        .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+                    let got = store.remove_unused(&copy_named(&seen, text(step, "keep")));
+                    if let Some(e) = want_error(want) {
+                        assert_eq!(got.as_ref().map_err(error_name).err(), Some(e), "{name}");
+                        continue;
+                    }
+                    let got = got.unwrap_or_else(|e| panic!("{name}: {e:?}"));
                     assert_eq!(json!(got.removed), want["removed"], "{name}");
                     assert_eq!(
                         got.withheld.is_some(),
@@ -229,7 +269,12 @@ fn scenarios_match_the_fixture() {
                     assert!(got.failed.is_empty(), "{name}: {:?}", got.failed);
                 }
                 "list" => {
-                    let got = store.list().unwrap_or_else(|e| panic!("{name}: {e:?}"));
+                    let got = store.list();
+                    if let Some(e) = want_error(want) {
+                        assert_eq!(got.as_ref().map_err(error_name).err(), Some(e), "{name}");
+                        continue;
+                    }
+                    let got = got.unwrap_or_else(|e| panic!("{name}: {e:?}"));
                     let names: Vec<&str> = got.copies.iter().map(|c| c.name.as_str()).collect();
                     assert_eq!(json!(names), want["copies"], "{name}");
                     let dataless: Vec<&str> = got
@@ -255,7 +300,7 @@ fn scenarios_match_the_fixture() {
                     }
                 }
                 "read" => {
-                    let got = store.read(&copy_named(&seen, text(step, "copy")));
+                    let got = store.read(&step_copy(&seen, step));
                     match want.get("error") {
                         Some(e) => {
                             assert_eq!(got.as_ref().map_err(error_name).err(), e.as_str(), "{name}")
@@ -271,6 +316,26 @@ fn scenarios_match_the_fixture() {
                     let path = store.dir().join(text(step, "path"));
                     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
                     std::fs::write(&path, text(step, "text")).unwrap();
+                }
+                "write_outside" => {
+                    let path = root.join(text(step, "path"));
+                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                    std::fs::write(&path, text(step, "text")).unwrap();
+                }
+                #[cfg(unix)]
+                "symlink" => {
+                    let rel = text(step, "path");
+                    let link = if rel.is_empty() {
+                        store.dir().to_owned()
+                    } else {
+                        store.dir().join(rel)
+                    };
+                    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+                    std::os::unix::fs::symlink(root.join(text(step, "target")), &link).unwrap();
+                }
+                "remove_dir" => std::fs::remove_dir(store.dir().join(text(step, "path"))).unwrap(),
+                "exists_outside" => {
+                    assert!(root.join(text(step, "path")).is_file(), "{name}");
                 }
                 other => panic!("{name}: unknown op {other}"),
             }

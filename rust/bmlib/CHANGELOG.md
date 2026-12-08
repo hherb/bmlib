@@ -17,8 +17,8 @@ The Python library is documented separately, in the repository's
   `retraction-watch/` or an app's own folder) with `list`, `save` (written
   once as `export-YYYY-MM-DD-<12 hex>.csv`), `read` (digest-checked),
   `record_use` (one `bmlib-retraction-watch-record` per installation) and
-  `remove_unused`, which removes copies no record names and nothing while a
-  record cannot be accounted for; `export_name`, `parse_export_name`,
+  `remove_unused`, which removes copies older than the one kept that no
+  record names, and nothing while a record cannot be accounted for; `export_name`, `parse_export_name`,
   `parse_export_record`, `render_export_record`. Held together by
   `tests/fixtures/library_retraction_watch.json`. bmlib-ffi:
   `RetractionWatchStore`, `PaperLibrary.retraction_watch()`.

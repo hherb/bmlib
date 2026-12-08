@@ -62,6 +62,9 @@ fn error_name(e: &LibraryError) -> &'static str {
     match e {
         LibraryError::DigestMismatch { .. } => "digest_mismatch",
         LibraryError::NotDownloaded { .. } => "not_downloaded",
+        LibraryError::Io { .. } => "io",
+        LibraryError::BadName { .. } => "bad_name",
+        LibraryError::BadInstallation { .. } => "bad_installation",
         other => panic!("unexpected error {other:?}"),
     }
 }
@@ -79,6 +82,23 @@ fn copy_named(seen: &HashMap<String, ExportCopy>, name: &str) -> ExportCopy {
     })
 }
 
+fn step_copy(seen: &HashMap<String, ExportCopy>, step: &Value) -> ExportCopy {
+    match step.get("raw_copy") {
+        Some(raw) => ExportCopy {
+            name: text(step, "copy").to_owned(),
+            downloaded_on: text(raw, "downloaded_on").to_owned(),
+            digest_prefix: text(raw, "digest_prefix").to_owned(),
+            size: 0,
+            not_downloaded: false,
+        },
+        None => copy_named(seen, text(step, "copy")),
+    }
+}
+
+fn want_error(want: &Value) -> Option<&str> {
+    want.get("error").and_then(Value::as_str)
+}
+
 fn scratch(case: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
         "bmlib-ffi-rw-{}-{}",
@@ -94,6 +114,9 @@ fn scratch(case: &str) -> PathBuf {
 fn scenarios_match_the_fixture_through_the_ffi() {
     for case in section("scenarios") {
         let name = text(&case, "name");
+        if cfg!(windows) && case["unix_only"].as_bool() == Some(true) {
+            continue;
+        }
         let root = scratch(name);
         let store =
             RetractionWatchStore::at(root.join(lib::RETRACTION_WATCH_DIR).display().to_string());
@@ -115,11 +138,11 @@ fn scenarios_match_the_fixture_through_the_ffi() {
                     let who = Installation {
                         app: text(step, "app").to_owned(),
                         id: text(step, "id").to_owned(),
-                        label: "Test Mac".to_owned(),
+                        label: step["label"].as_str().unwrap_or("Test Mac").to_owned(),
                     };
                     let got = store.record_use(
                         who,
-                        copy_named(&seen, text(step, "copy")),
+                        step_copy(&seen, step),
                         text(step, "sha256").to_owned(),
                     );
                     match want.get("error") {
@@ -130,9 +153,12 @@ fn scenarios_match_the_fixture_through_the_ffi() {
                     }
                 }
                 "remove_unused" => {
-                    let got = store
-                        .remove_unused(copy_named(&seen, text(step, "keep")))
-                        .unwrap();
+                    let got = store.remove_unused(copy_named(&seen, text(step, "keep")));
+                    if let Some(e) = want_error(want) {
+                        assert_eq!(got.as_ref().map_err(error_name).err(), Some(e), "{name}");
+                        continue;
+                    }
+                    let got = got.unwrap();
                     assert_eq!(json!(got.removed), want["removed"], "{name}");
                     assert_eq!(
                         got.withheld.is_some(),
@@ -142,7 +168,12 @@ fn scenarios_match_the_fixture_through_the_ffi() {
                     assert!(got.failed.is_empty(), "{name}");
                 }
                 "list" => {
-                    let got = store.list().unwrap();
+                    let got = store.list();
+                    if let Some(e) = want_error(want) {
+                        assert_eq!(got.as_ref().map_err(error_name).err(), Some(e), "{name}");
+                        continue;
+                    }
+                    let got = got.unwrap();
                     let names: Vec<&str> = got.copies.iter().map(|c| c.name.as_str()).collect();
                     assert_eq!(json!(names), want["copies"], "{name}");
                     let dataless: Vec<&str> = got
@@ -168,7 +199,7 @@ fn scenarios_match_the_fixture_through_the_ffi() {
                     }
                 }
                 "read" => {
-                    let got = store.read(copy_named(&seen, text(step, "copy")));
+                    let got = store.read(step_copy(&seen, step));
                     match want.get("error") {
                         Some(e) => {
                             assert_eq!(got.as_ref().map_err(error_name).err(), e.as_str(), "{name}")
@@ -181,6 +212,24 @@ fn scenarios_match_the_fixture_through_the_ffi() {
                     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
                     std::fs::write(&path, text(step, "text")).unwrap();
                 }
+                "write_outside" => {
+                    let path = root.join(text(step, "path"));
+                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                    std::fs::write(&path, text(step, "text")).unwrap();
+                }
+                #[cfg(unix)]
+                "symlink" => {
+                    let rel = text(step, "path");
+                    let dir = PathBuf::from(store.dir());
+                    let link = if rel.is_empty() { dir } else { dir.join(rel) };
+                    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+                    std::os::unix::fs::symlink(root.join(text(step, "target")), &link).unwrap();
+                }
+                "remove_dir" => {
+                    std::fs::remove_dir(PathBuf::from(store.dir()).join(text(step, "path")))
+                        .unwrap();
+                }
+                "exists_outside" => assert!(root.join(text(step, "path")).is_file(), "{name}"),
                 other => panic!("{name}: unknown op {other}"),
             }
         }
