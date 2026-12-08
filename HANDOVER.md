@@ -49,14 +49,15 @@ them); #844's Europe PMC summary does not flag a fall to 0.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1 and 2** (2026-12-07 08:10 and 12-08 00:22 UTC; detail in the
-  corpus, `tests/data/biorxiv_details_day_counts.json`): the control days
-  hold, and of the 33 days per server counted twice from age 0.5 **none
-  changed**, so nothing moves after age 1.3. bioRxiv's day looks like a
-  US-time day ending near 08:00 UTC. **To watch**: medRxiv's Saturday 12-05
-  (92, against 4-9 on older Saturdays) and bioRxiv's Sunday 11-08 (3); a
-  weekend day that later shrinks would mean postings are re-dated. **Next**:
-  a run near 12:00 UTC, to bracket ages 0.5 to 1.3; then 12-13 and 12-20.
+- **Runs 1-3** (2026-12-07 08:10, 12-08 00:22 and 12-08 12:00 UTC; detail in
+  the corpus, `tests/data/biorxiv_details_day_counts.json`): the control days
+  hold, and of the 36 days per server counted twice from age 0.5 **none
+  changed** (bioRxiv 12-06 held 61 from age 1.0 to 1.5). bioRxiv's Monday
+  12-07 grew 67 → 286 between ages 0.0 and 0.5 (a US-time day filling
+  through the US night); medRxiv's held 64. The weekend days watched (medRxiv
+  12-05 at 92, bioRxiv 11-08 at 3) still hold. **Next**: any run from
+  2026-12-09 recounts 12-07, whose first count was at age 0.5 (a growth
+  there would place the plateau past 0.5); then 12-13 and 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
