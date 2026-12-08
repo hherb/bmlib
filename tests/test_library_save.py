@@ -742,3 +742,23 @@ def test_foreign_jats_is_a_library_error_naming_the_file() -> None:
         "F holds jats-x.xml, the JATS of another paper: its own doi 10.1/a is not this "
         "paper's 10.1/b; nothing was written"
     )
+
+
+def test_a_latin1_foreign_jats_stops_the_save(lib: Library) -> None:
+    # The twin of Rust's test (#762): an ISO-8859-1 JATS names its paper in both languages.
+    latin1 = (
+        b'<?xml version="1.0" encoding="ISO-8859-1"?><article><front><article-meta>'
+        b'<article-id pub-id-type="doi">10.1/a</article-id><title-group>'
+        b"<article-title>Caf\xe9</article-title></title-group></article-meta></front></article>"
+    )
+    jats = lib.save(_ME, _PAPER, latin1, SourceKind.JATS, "test")
+    with pytest.raises(ForeignJats) as err:
+        lib.save(_YOU, _OTHER_DOI, _BYTES, SourceKind.PDF, "test")
+    e = err.value
+    assert (e.folder, e.name, e.field, e.theirs, e.ours) == (
+        jats.folder,
+        jats.name,
+        "doi",
+        "10.1/a",
+        "10.1/b",
+    )

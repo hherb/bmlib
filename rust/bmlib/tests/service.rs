@@ -4103,3 +4103,54 @@ fn the_three_json_bodies_are_refused_as_python_refuses_them() {
     // The control: the same shape, readable, is an absence at each.
     assert!(chain(format!(r#"{{"x": "é", {rest}"#).into_bytes()).is_empty());
 }
+
+/// A JATS body is decoded as Python's expat decodes it (#762): one it
+/// refuses, by its bytes or its declared encoding, is the `SAXParseException`
+/// Python's tier records, not a `TransportError`, and the chain goes on.
+#[test]
+fn a_jats_body_expat_refuses_is_a_parse_fault() {
+    let empty = r#"{"resultList": {"result": []}, "records": []}"#;
+    let chain = |jats: Vec<u8>| {
+        let client = RoutedClient::new(move |url: &str| {
+            if url == "https://pub/x.xml" {
+                return HttpResponse::ok(jats.clone());
+            }
+            HttpResponse::ok_text(empty)
+        });
+        let request = FullTextRequest {
+            fulltext_sources: vec![FullTextSourceEntry {
+                format: "xml".to_string(),
+                ..html_entry("https://pub/x.xml", "publisher")
+            }],
+            doi: Some("10.1/x".to_string()),
+            ..FullTextRequest::default()
+        };
+        FullTextService::new(client, "test@example.com")
+            .fetch_fulltext(&request)
+            .expect("the DOI link")
+    };
+    let latin1 = |declaration: &str| {
+        let text = format!("{declaration}{FULL_JATS_BODY_ONLY}");
+        text.chars()
+            .map(|c| u8::try_from(u32::from(c)).expect("Latin-1"))
+            .collect::<Vec<u8>>()
+    };
+    for bad in [
+        latin1(""),
+        latin1(r#"<?xml version="1.0" encoding="windows-1252"?>"#),
+    ] {
+        let result = chain(bad);
+        assert_eq!(result.source, "doi");
+        assert_eq!(result.tier_faults, ["SAXParseException"]);
+    }
+    // The control: the same bytes declared ISO-8859-1 are the article.
+    let result = chain(latin1(r#"<?xml version="1.0" encoding="ISO-8859-1"?>"#));
+    assert_eq!(result.source, "publisher");
+    assert!(result.tier_faults.is_empty(), "{:?}", result.tier_faults);
+    assert!(result.html.expect("html").contains("Café prose here."));
+}
+
+/// [`FULL_JATS`] without its declaration, with a non-ASCII character.
+const FULL_JATS_BODY_ONLY: &str = "<article><front><article-meta><title-group>\
+<article-title>An article with a body</article-title></title-group></article-meta>\
+</front><body><sec><title>Introduction</title><p>Café prose here.</p></sec></body></article>";
