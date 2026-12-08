@@ -448,9 +448,10 @@ false, which names no kind, is `"engine"`.
 
 The JATS document `html` was rendered from, byte for byte as served, so a
 caller can build its own structure from it rather than parse bmlib's HTML
-back (`JATSParser(result.jats_xml)` reads the bytes and honours the declared
-encoding — in Python; the Rust tiers refuse a non-UTF-8 body before keeping
-it, so Rust's bytes are always UTF-8). Set for `"fulltext"` and `"abstract"`
+back (`JATSParser(result.jats_xml)` reads the bytes as expat does, in UTF-8,
+UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 or US-ASCII, and refuses any other
+declared name, as Rust does, #762; both keep the bytes as served, so
+`jats_xml` need not be UTF-8). Set for `"fulltext"` and `"abstract"`
 results that came from JATS, including a cache hit on an HTML entry, or an
 abstract beside a PDF, this version wrote. `None` for extracted PDF text, a
 link, and a cache hit on an entry an earlier bmlib wrote or whose XML cannot
@@ -546,6 +547,8 @@ class JATSParser:
 |-----------|------|-------------|
 | `data` | `bytes` | Raw JATS XML content — **bytes, not `str`** |
 | `known_pmc_id` | `str` | Optional PMC ID, used to resolve a figure's or table's `<graphic>` href at render time. A bare numeric ID is prefixed with `PMC` |
+
+**Encodings** *(#762)*: the bytes are decoded as expat decodes them, by the byte-order mark and the XML declaration, in the six encodings expat knows itself: UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII. Any other declared name (`windows-1252`, `latin1`, `utf8`, `Shift_JIS`, …) raises `xml.sax.SAXParseException` before expat reads the document; before, it raised `LookupError` or `ValueError`, or was read through a Python codec. The Rust port's `jats_reader::decode` follows the same rule.
 
 **Security:** external entity loading is disabled on the SAX parser (`feature_external_ges` and `feature_external_pes` are both set to `False`), so hostile XML cannot pull in external resources.
 

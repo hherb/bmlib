@@ -707,3 +707,37 @@ fn a_library_jats_hit_seeks_no_pdf_after_a_final_failure() {
     assert!(client.requests.lock().unwrap().is_empty());
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// #762's own case: a JATS another app kept in ISO-8859-1 is read as Python's
+/// expat reads it, and ends the lookup; read as strict UTF-8 it was unusable
+/// and the chain fetched the paper again.
+#[test]
+fn a_latin1_jats_in_library_ends_the_lookup() {
+    let dir = scratch("jats-latin1");
+    // Its Greek mu (U+03BC) has no Latin-1 byte; the micro sign (U+00B5) has.
+    let text = SAMPLE
+        .replacen("encoding=\"UTF-8\"", "encoding=\"ISO-8859-1\"", 1)
+        .replace('\u{3bc}', "\u{b5}");
+    let latin1: Vec<u8> = text
+        .chars()
+        .map(|c| u8::try_from(u32::from(c)).expect("the sample is Latin-1"))
+        .collect();
+    assert!(latin1.contains(&0xb5), "the sample keeps its non-ASCII µ");
+    let jats = saved_by_other(
+        &dir,
+        &sample_info(pmid_ids(SAMPLE_PMID)),
+        &latin1,
+        SourceKind::Jats,
+    );
+    let client = ScriptedClient::new(vec![]);
+    let svc = service(&dir, client.clone());
+    let result = svc.fetch_fulltext(&by_pmid(SAMPLE_PMID)).unwrap();
+    assert_eq!(client.call_count(), 0, "{:?}", client.requests());
+    assert_eq!(result.source, LIBRARY_SOURCE);
+    let html = result.html.as_deref().unwrap();
+    assert!(html.contains(SAMPLE_TITLE));
+    assert!(html.contains('\u{b5}'), "µ decoded from Latin-1");
+    assert_eq!(result.jats_xml.as_deref(), Some(latin1.as_slice()));
+    assert_eq!(result.library_files, vec![jats]);
+    let _ = fs::remove_dir_all(&dir);
+}

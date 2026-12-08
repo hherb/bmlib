@@ -81,6 +81,20 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A JATS document's bytes are decoded as Python's expat decodes them**
+  (#762): the new `fulltext::jats_reader::decode` reads UTF-8, UTF-16 (by
+  byte-order mark, or a zero first or second byte; LE and BE), ISO-8859-1
+  and US-ASCII by the byte-order mark and the XML declaration, and refuses
+  any other declared name, as Python's `JATSParser` now does (the argument
+  is the root `CHANGELOG.md`'s). Before, every JATS was read as strict UTF-8, so a
+  library JATS in Latin-1 was refused here and served by Python. It is used
+  by `FullTextService`'s library read (`usable_library_jats`), its re-read
+  of a fetched JATS to file it (`keep_jats`), the library's foreign-JATS
+  check, and the four JATS tiers. A body those tiers cannot
+  decode is now the `SAXParseException` fault Python records, not
+  `TransportError`. The shared `tests/fixtures/jats_encodings.json` holds
+  both languages to it (`tests/jats_encoding_contract.rs`).
+
 - **A Europe PMC record is fetched on the day its full text arrives**
   (#792), as in Python (the measurement and the argument are the root
   `CHANGELOG.md`'s). `europepmc::page_params` asks
