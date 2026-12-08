@@ -9,18 +9,13 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## #778 items 2-4 (this branch)
+## #778 items 2-4 (this branch; detail in the CHANGELOGs)
 
-A link, FIFO or device in a paper folder is a `special_file` scan problem and
-out of `files_on_disk`, as `read` refuses it; `read_bytes` opens with
-`O_NOFOLLOW | O_NONBLOCK` on Unix in both languages (Rust gains a unix-only
-`libc` dependency); the `special_entries` runners match a reason exactly,
-refuse an expectation they do not read, and check `files_on_disk`. Rust's
-`release` now prefixes an OS error's reason as Python does. **Breaking for
-Rust and the FFI**: `Problem` and `LibraryProblem` gain `SpecialFile`, so
-StudyAnalyzer and MedicalFactChecker add the arm on re-pinning. With item 1
-(PR #798) done earlier, #778 closes with this PR. Windows still follows a
-link swapped in after the `lstat` (the `shortcut:`).
+A link, FIFO or device in a paper folder is a `special_file` scan problem, out
+of `files_on_disk`; reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (Rust:
+unix-only `libc`). **Breaking**: Rust's `Problem` and the FFI's
+`LibraryProblem` gain `SpecialFile`; StudyAnalyzer and MedicalFactChecker add
+the arm on re-pinning. Windows still follows a swapped-in link (`shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
