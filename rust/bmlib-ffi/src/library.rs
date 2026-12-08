@@ -805,6 +805,13 @@ impl std::error::Error for LibraryError {}
 #[derive(Debug, uniffi::Object)]
 pub struct PaperLibrary(lib::Library);
 
+impl PaperLibrary {
+    /// The core library, for this crate's other modules.
+    pub(crate) fn inner(&self) -> &lib::Library {
+        &self.0
+    }
+}
+
 #[uniffi::export]
 impl PaperLibrary {
     /// Open the library at `root`, creating it in an empty folder. On macOS and

@@ -50,6 +50,9 @@ pub use retraction::*;
 mod library;
 pub use library::*;
 
+mod retraction_watch;
+pub use retraction_watch::*;
+
 #[cfg(feature = "http-sketch")]
 mod http_sketch;
 #[cfg(feature = "http-sketch")]
