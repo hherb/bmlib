@@ -30,7 +30,7 @@ the existing `library::files` helpers.
 - A copy is written once (`files::write_once`); a record only by its own installation (`files::write_replace`).
 - Copies listed newest first: by `downloaded_on` descending, a tie by name descending.
 - `remove_unused` removes nothing when any record cannot be read or is newer; never removes the copy it is told to keep.
-- No feature gate (bmlib-ffi builds the library with `default-features = false`). FFI bindings are not in this PR (lite's issue adds them when its phones need them).
+- No feature gate (bmlib-ffi builds the library with `default-features = false`). The FFI exports it in this PR (MedicalFactChecker's next build needs it): error and problem fields are named `reason`, never `message`, and no exported type is named `Library`, `Pointer`, `Structure`, `List` or `String` (`scripts/check_kotlin_binding_names.py`).
 - Gates (bmlib CLAUDE.md, and mypy): `uv run pytest tests/ -v`, `uvx ruff@0.15.20 check .`, `uvx ruff@0.15.20 format --check .`, `uv run mypy`; from `rust/`: `cargo test`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo fmt --check`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`. Use `set -o pipefail` in chains.
 
 ## Review Focus
@@ -52,6 +52,7 @@ the existing `library::files` helpers.
 - Create `bmlib/library/retraction_watch.py`; modify `bmlib/library/__init__.py`, `bmlib/library/library.py`, `bmlib/library/constants.py`.
 - Create `tests/test_library_retraction_watch.py`: runs the fixture.
 - Create `tests/fixtures/library_retraction_watch.json`.
+- Create `rust/bmlib-ffi/src/retraction_watch.rs` and `rust/bmlib-ffi/src/retraction_watch_tests.rs`; modify `rust/bmlib-ffi/src/lib.rs`, `src/library.rs` (`PaperLibrary::retraction_watch`), `rust/bmlib-ffi/README.md`.
 - Docs: `docs/manual/library.md`, `rust/bmlib/docs/manual/library.md`, both CHANGELOGs, `HANDOVER.md`, `ROADMAP.md`.
 
 ## Interfaces (Rust; Python mirrors them in snake_case, dataclasses frozen)
@@ -159,7 +160,32 @@ Python: `ExportStore(dir: Path)`, `Library.retraction_watch() -> ExportStore`,
 - [ ] **Step 3: Run** the runner, then the Python gates. Expected: all pass.
 - [ ] **Step 4: Commit** `feat(library): the Retraction Watch export's folder in Python`.
 
-### Task 4: Docs and the PR
+### Task 4: The FFI
+
+**Files:** Create `rust/bmlib-ffi/src/retraction_watch.rs`,
+`rust/bmlib-ffi/src/retraction_watch_tests.rs`; modify `lib.rs`,
+`library.rs`, `README.md` (a section *The Retraction Watch export* beside
+*The shared paper library*).
+
+**Interfaces:** Consumes Task 2. Produces, in the style of `library.rs`:
+`#[uniffi::Object] RetractionWatchStore` with `#[uniffi::constructor] at(dir: String)`,
+`dir() -> String`, `list() -> Result<ExportListing, LibraryError>`,
+`save(bytes: Vec<u8>, downloaded_on: String) -> Result<ExportCopy, LibraryError>`,
+`read(copy: ExportCopy) -> Result<ExportRead, LibraryError>`,
+`record_use(who: Installation, copy: ExportCopy, sha256: String) -> Result<(), LibraryError>`,
+`remove_unused(keep: ExportCopy) -> Result<ExportRemoval, LibraryError>`;
+`PaperLibrary::retraction_watch() -> Arc<RetractionWatchStore>`;
+`uniffi::Record`s `ExportCopy`, `ExportRecord`, `ExportListing`, `ExportRead`,
+`ExportRemoval { removed: Vec<String>, failed: Vec<FailedRemoval>, withheld: Option<String> }`,
+`FailedRemoval { name: String, reason: String }`; `uniffi::Enum ExportProblem`
+with every core variant and field; the existing FFI `LibraryError`.
+
+- [ ] **Step 1: Write the tests** in `retraction_watch_tests.rs`: `scenarios_match_the_fixture_through_the_ffi` (the fixture's `scenarios`, as `library_tests.rs` runs `save_scenarios`), and `every_export_problem_keeps_its_fields` (each core variant converts with every field, as `problems_keep_every_field`). Run: `cargo test -p bmlib-ffi retraction_watch`. Expected: FAIL.
+- [ ] **Step 2: Implement** the conversions and the object.
+- [ ] **Step 3: Run** the tests, then generate the Kotlin binding (README's *Android* commands) and `python3 rust/bmlib-ffi/scripts/check_kotlin_binding_names.py <the generated .kt>`. Expected: PASS, no name reported.
+- [ ] **Step 4: Commit** `feat(ffi): the Retraction Watch export's folder`.
+
+### Task 5: Docs and the PR
 
 **Files:** `docs/manual/library.md`, `rust/bmlib/docs/manual/library.md` (a
 section *The Retraction Watch export* naming the layout, the functions and
