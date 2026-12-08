@@ -215,6 +215,15 @@ of magnitude smaller. The stripped static archives carry every dependency's
 objects until the app's linker dead-strips them. The totals are under
 "Sizes".
 
+### The Retraction Watch export
+
+`PaperLibrary.retractionWatch()` (or `RetractionWatchStore.at(dir)` in the
+app's own storage without a library) is the export's folder: `list`, `save`,
+`read` (digest-checked; build the lookup with `RetractionIndex` from
+`ExportRead.bytes`), `recordUse` and `removeUnused`. Every call does disk I/O
+on the calling thread. `src/retraction_watch_tests.rs` runs the scenarios of
+bmlib's `tests/fixtures/library_retraction_watch.json` through the FFI.
+
 ### Android: .so files + Kotlin bindings
 
 ```bash

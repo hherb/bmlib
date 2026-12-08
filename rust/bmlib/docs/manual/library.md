@@ -240,6 +240,58 @@ Every fallible call returns `Result<_, LibraryError>`. The variants:
 
 `Display` for each variant is a sentence an app can show as it is.
 
+## The Retraction Watch export
+
+A library also keeps the Retraction Watch export (the CC0 CSV that
+`retraction_status` reads, about 65 MB, monthly), so the apps on one machine
+download it once. It lives in its own folder beside `papers/`:
+
+```text
+<library>/
+  retraction-watch/
+    export-2026-12-08-3f9a1c2e7b40.csv     the CSV exactly as downloaded
+    records/
+      studyanalyzer-7c1e….json             this installation uses that copy
+```
+
+- **A copy** is named by its download day and the first 12 hex digits of its
+  SHA-256, and written once. Two apps saving the same bytes the same day make
+  one file. A newer month's export is a new file beside the old one.
+- **A record** is one installation's: it names the copy it uses (name, whole
+  digest, size, download day) and when it was written. Each installation
+  writes only its own.
+- **`list`** gives the copies newest first (by download day, a tie by name),
+  the readable records, and every problem. A copy present only as an iCloud
+  placeholder is listed as `not_downloaded`. A folder that does not exist
+  lists nothing and is not made.
+- **`read`** checks the bytes against the digest in the name, so a copy that
+  was changed or cut short is refused with `DigestMismatch`, never used.
+- **`remove_unused(keep)`** removes every copy no record names, except `keep`
+  (the copy just recorded, which a synced folder may not show a record for
+  yet). It removes nothing when a record cannot be accounted for: unreadable,
+  newer, misnamed (a sync service's *copy of*) or not downloaded. `withheld`
+  then says which. A copy not downloaded, a person's own file and a temporary
+  are never removed. A failed removal is in `failed`, not raised. This is the
+  one place bmlib removes a file on its own, allowed because the export is not
+  a paper and can always be downloaded again.
+- **Without a library**, an app keeps the same layout in its own storage with
+  `ExportStore` rooted at a folder of its choosing.
+
+What an app does with a copy (build `RetractionIndex` from it, refuse one
+that shrank, when to download a new one) is its own; StudyAnalyzer's design
+`2026-12-08-overview-retraction-design.md` is the first user.
+
+```rust,no_run
+# use bmlib::library::{Installation, Library};
+# fn demo(root: &std::path::Path, csv: &[u8], me: &Installation) -> Result<(), bmlib::library::LibraryError> {
+let store = Library::open(root)?.retraction_watch(); // or ExportStore::at(&app_dir)
+let copy = store.save(csv, "2026-12-08")?;
+let read = store.read(&copy)?; // read.bytes, read.sha256
+store.record_use(me, &copy, &read.sha256)?;
+let removal = store.remove_unused(&copy)?;
+# let _ = removal; Ok(()) }
+```
+
 ## FullTextService on a library
 
 `FullTextService` can read papers from a shared library before its cache and
@@ -419,3 +471,7 @@ identifier, the cache keeps everything, as without a library.
 | `SourceKind::Pdf` | `SourceKind.PDF` (a `str` enum with the same values) |
 | `lib.save(.., bytes, ..)` | `lib.save(.., data, ..)` |
 | `find`, `find_digest`, `group`, `folder_name`, `folder_name_numbered`, `sha256_hex`, `parse_record`, `render_record` | the same names |
+| `ExportStore::at(dir)` | `ExportStore(dir)` |
+| `ExportRead.bytes` | `ExportRead.data` |
+| `ExportProblem::UnreadableRecord { .. }` | `ExportProblem(kind="unreadable_record", ..)` (one dataclass) |
+| `export_name`, `parse_export_name`, `parse_export_record`, `render_export_record`, `Library::retraction_watch` | the same names |

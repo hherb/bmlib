@@ -1,13 +1,19 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-08 (**#759's second `/details` sampler run; branch
-`data/biorxiv-details-run2-759`**). **0.14.0 is tagged
+_Last updated: 2026-12-08 (**the Retraction Watch export in a library;
+branch `feat/library-retraction-watch`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
 on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
+
+## The Retraction Watch export in a library (this branch)
+
+`retraction-watch/` beside `papers/`, both languages and the FFI (manual
+*library*, *The Retraction Watch export*); StudyAnalyzer re-pins on it next.
+**Owed**: bmlibrarian_lite to read and write the shared copy (its issue).
 
 ## #843 (PR #846) and #844 (PR #845), both merged
 
