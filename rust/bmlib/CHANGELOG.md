@@ -93,6 +93,11 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- `Library::release` gives an own record it cannot read for an OS reason
+  (one that is a link, say) the same `the record is not readable: ` prefix
+  as Python, as it already did for a record that is not UTF-8 or does not
+  parse. The shared `special_entries` case now matches that reason exactly.
+
 - **A library save beside a JATS in an encoding bmlib does not read fails
   closed** (#849, both languages; the argument is the root `CHANGELOG.md`'s).
   `Library::save` and `record_use` return `LibraryError::Io` when the JATS
@@ -225,7 +230,7 @@ The Python library is documented separately, in the repository's
   matching `read`, which refuses it. The library's file reads open with
   `O_NOFOLLOW | O_NONBLOCK` on Unix, so a link or FIFO swapped in after the
   `lstat` is refused, not followed or waited on; `libc` becomes a Unix
-  dependency (it was already in the tree).
+  dependency (it was already in the default build's tree, through `ureq`).
 
 ### Changed
 

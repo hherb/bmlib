@@ -59,9 +59,16 @@ NOT_A_FOLDER = "not a folder"
 """The reason :func:`check_folder` and :func:`create_dir_new` give for a link or a file where
 the library needs a folder (#761)."""
 
-_OPEN_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+_OPEN_FLAGS = (
+    os.O_RDONLY
+    | getattr(os, "O_BINARY", 0)
+    | getattr(os, "O_NOFOLLOW", 0)
+    | getattr(os, "O_NONBLOCK", 0)
+)
 """How :func:`read_bytes` opens: a link swapped in after its ``lstat`` fails the open, and a
-FIFO swapped in is opened without waiting for a writer (#778). Windows has neither flag."""
+FIFO swapped in is opened without waiting for a writer (#778). Windows has neither flag, and
+needs ``O_BINARY``: ``open(fd, "rb")`` does not add it to a descriptor opened in text mode, which
+would turn CRLF into LF and stop at the first 0x1A byte (as ``bmlib._atomic`` notes)."""
 
 _NAME_SURROGATE = 0x20000000
 """The reparse-tag bit of a Windows entry that names another path (a link or a junction)."""
@@ -348,7 +355,9 @@ def read_bytes(path: Path) -> bytes:
             if e.errno == errno.ELOOP:  # O_NOFOLLOW met a link swapped in after the lstat
                 raise OSError(NOT_A_REGULAR_FILE) from e
             raise
-        with open(fd, "rb") as f:
+        # Checked on the bare descriptor: open() would raise for a folder swapped in, and a
+        # FileIO handed a descriptor does not close it when its constructor fails.
+        try:
             opened = os.fstat(fd)
             # shortcut: on Windows a link swapped in is followed, with no file identity to
             # compare (Rust's std has none there); settle it with the Windows build.
@@ -358,6 +367,11 @@ def read_bytes(path: Path) -> bytes:
                 raise OSError(NOT_A_REGULAR_FILE)
             if os.name != "nt":
                 os.set_blocking(fd, True)  # only the open was not to wait
+            f = open(fd, "rb")
+        except BaseException:
+            os.close(fd)
+            raise
+        with f:
             return f.read()
 
 

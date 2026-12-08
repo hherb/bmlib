@@ -4862,7 +4862,7 @@
       "op": "release",
       "expect": {
         "error": "io",
-        "reason_contains": "not a regular file"
+        "reason": "the record is not readable: not a regular file"
       }
     },
     {
@@ -5083,6 +5083,9 @@
       "with": "symlink",
       "op": "scan",
       "expect": {
+        "files_on_disk": [
+          []
+        ],
         "folders": [
           "2024 Smith – Metformin (PMID 111)"
         ],
@@ -5101,6 +5104,9 @@
       "with": "fifo",
       "op": "scan",
       "expect": {
+        "files_on_disk": [
+          []
+        ],
         "folders": [
           "2024 Smith – Metformin (PMID 111)"
         ],
@@ -5119,6 +5125,11 @@
       "with": "linked_folder",
       "op": "scan",
       "expect": {
+        "files_on_disk": [
+          [
+            "pdf-1361ac06c419.pdf"
+          ]
+        ],
         "folders": [
           "2024 Smith – Metformin (PMID 111)"
         ],

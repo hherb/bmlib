@@ -6995,8 +6995,9 @@ undo.
   one: telling an in-flight write from a crash's leftover would need a clock
   rule, and the app can show it as harmless.
 - **A scan never fails on one bad folder and drops nothing.** Every oddity is a
-  `Problem` (unreadable or newer or misnamed record, an unrecorded file, an
-  unreadable folder, a stray entry) for the app to show.
+  `Problem` (an unreadable, newer, misnamed or not-downloaded record, an
+  unrecorded, leftover-temporary or special file, an unreadable folder, a stray
+  entry, a bad folder name, an undecodable name) for the app to show.
 - **A negative zero is read as 0** for a record's `size` and `year`, in both
   languages, so a record re-renders to the same bytes.
 - **Links inside the library are refused; the root may be one** (#761). A
@@ -7005,27 +7006,28 @@ undo.
   and off Windows the same device and inode). A paper folder or `records/`
   counts as a folder only if it is one itself (a Windows junction counts as a
   link), and `papers/` is checked on every scan, every call that addresses a
-  file and `remove_folder`, not only by `open`. So a sync service or another
-  app cannot make a save write, or a remove delete, outside the library. The
-  root is reached through links, because a user may well keep the library
-  behind one, and anything at it is the user's choice. `remove_folder` reports
-  a linked paper folder as `Missing` and deletes nothing: it is not a paper's
-  folder, and the user can remove the link. An `Io` with a fixed reason
+  file and `remove_folder`, not only by `open`. So a sync service or another app
+  cannot make a save write, or a remove delete, outside the library. The root is
+  reached through links, because a user may well keep the library behind one,
+  and anything at it is the user's choice. `remove_folder` reports a linked
+  paper folder as `Missing` and deletes nothing: it is not a paper's folder, and
+  the user can remove the link. An `Io` with a fixed reason
   (`not a regular file`, `not a folder`) was chosen over a new error kind, so
   the FFI and the apps need no new arm. Only nothing being there (`ENOENT`,
   `ENOTDIR`) reads as absent. Any other `lstat` failure is reported (a scan's
   `unreadable_folder`, otherwise `Io` or `ReadOnly`), because reading it as
   absent dropped a folder's records and let a save pass over the paper's own
-  folder (PR #777's review; what a save does with an unreadable folder is
-  #778). A FIFO, or a link to one, swapped in between the `lstat` and the open
-  used to block that open; since #778 both languages open with
-  `O_NOFOLLOW | O_NONBLOCK` on Unix (Rust through `libc`, whose constants are
-  per platform, so none is written by hand), and each has a test that swaps
-  the entry in at that moment. On Windows a link swapped in is still followed:
-  neither flag exists there, std gives Rust no stable file identity, and
-  Python skips the check to match (the `shortcut:` in `read_bytes`). A scan
-  reports a source file `read` would refuse as `special_file` and leaves it
-  out of `files_on_disk` (#778), so the two never disagree. Pinned by
+  folder (PR #777's review; what a save does with an unreadable folder is the
+  save-fork rule, #778 item 1). A FIFO, or a link to one, swapped in between the
+  `lstat` and the open used to block that open; since #778 both languages open
+  with `O_NOFOLLOW | O_NONBLOCK` on Unix (Rust through `libc`, whose constants
+  are per platform, so none is written by hand), and each has a test of that
+  moment (Rust swaps the entry in through a test hook, Python fakes the
+  `lstat`'s answer). On Windows a link swapped in is still followed: neither
+  flag exists there, std gives Rust no stable file identity, and Python skips
+  the check to match (the `shortcut:` in `read_bytes`). A scan reports a source
+  file `read` would refuse as `special_file` and leaves it out of
+  `files_on_disk` (#778), so the two never disagree. Pinned by
   `library_cases.json`'s `special_entries`, and by each language's own tests
   where an error's text differs between them.
 

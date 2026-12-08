@@ -756,17 +756,17 @@ impl Library {
             .join(RECORDS_DIR)
             .join(component(&who.record_file_name())?);
         let _guard = record_guard();
+        let unreadable = |reason: String| LibraryError::Io {
+            path: path.clone(),
+            reason: format!("the record is not readable: {reason}"),
+        };
         let bytes = match read_bytes(&path) {
             Ok(b) => b,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
                 return check_not_evicted(&path, &file.folder);
             }
             Err(e) if is_not_downloaded(&e) => return Err(not_downloaded(&path, &file.folder)),
-            Err(e) => return Err(io_error(&path, &e, false)),
-        };
-        let unreadable = |reason: String| LibraryError::Io {
-            path: path.clone(),
-            reason: format!("the record is not readable: {reason}"),
+            Err(e) => return Err(unreadable(e.to_string())),
         };
         let text = String::from_utf8(bytes).map_err(|e| unreadable(e.to_string()))?;
         let mut record = match parse_record(&text) {

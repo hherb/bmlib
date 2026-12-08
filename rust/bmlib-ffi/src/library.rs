@@ -309,9 +309,9 @@ pub struct PaperFolder {
     pub records: Vec<LibraryRecord>,
     /// The source files present, by name. A name that is not UTF-8 is left
     /// out and shown only as a [`LibraryProblem::UndecodableName`]; such a
-    /// file is still deleted with its folder by `remove_folder` (#796). A link,
-    /// FIFO or device is left out too, shown as a
-    /// [`LibraryProblem::SpecialFile`] (#778).
+    /// file is still deleted with its folder by `remove_folder` (#796). A
+    /// symbolic link (to a file or a folder), FIFO, device or socket is left
+    /// out too, shown as a [`LibraryProblem::SpecialFile`] (#778).
     pub files_on_disk: Vec<String>,
 }
 
@@ -471,7 +471,7 @@ pub enum LibraryProblem {
     },
     /// An entry of a paper folder that is neither a regular file nor a folder
     /// itself: a symbolic link, a FIFO, a device or a socket. It is not among
-    /// the folder's files, since reading, noting or releasing it is refused
+    /// the folder's files, since reading, noting or saving over it is refused
     /// (`not a regular file`); `remove_file` removes the entry itself, never
     /// what a link points to (#778).
     SpecialFile {

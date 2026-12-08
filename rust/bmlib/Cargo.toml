@@ -125,7 +125,8 @@ keyring = { version = "4.2", optional = true }
 # The library's open flags (`O_NOFOLLOW`, `O_NONBLOCK`, #778) and `fcntl`: std
 # names neither flag, and their values differ by OS and architecture (Linux's
 # `O_NOFOLLOW` is 0o400000 on x86-64, 0o100000 on arm64, macOS's 0x100), so a
-# hand-written constant would fail silently. Already in the tree through `ureq`.
+# hand-written constant would fail silently. Already in the default build's tree
+# (through `ureq`'s `ring`).
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]

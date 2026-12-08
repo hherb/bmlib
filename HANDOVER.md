@@ -14,11 +14,13 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 A link, FIFO or device in a paper folder is a `special_file` scan problem and
 out of `files_on_disk`, as `read` refuses it; `read_bytes` opens with
 `O_NOFOLLOW | O_NONBLOCK` on Unix in both languages (Rust gains a unix-only
-`libc` dependency); the `special_entries` runners match a reason exactly or by
-`reason_contains`. **Breaking for Rust and the FFI**: `Problem` and
-`LibraryProblem` gain `SpecialFile`, so StudyAnalyzer and MedicalFactChecker
-add the arm on re-pinning. With item 1 (PR #798) done earlier, #778 is closed.
-Windows still follows a link swapped in after the `lstat` (the `shortcut:`).
+`libc` dependency); the `special_entries` runners match a reason exactly,
+refuse an expectation they do not read, and check `files_on_disk`. Rust's
+`release` now prefixes an OS error's reason as Python does. **Breaking for
+Rust and the FFI**: `Problem` and `LibraryProblem` gain `SpecialFile`, so
+StudyAnalyzer and MedicalFactChecker add the arm on re-pinning. With item 1
+(PR #798) done earlier, #778 closes with this PR. Windows still follows a
+link swapped in after the `lstat` (the `shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
@@ -199,7 +201,9 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   on Windows a `con` folder may read as the device (a `stray_entry`, out of
   `folders`, which re-opens #789's fork) and an `x.` folder as its sibling
   `x`; judge the name before the path there, and plant #789's
-  `save_scenarios` case under another refused name (PR #791's review).
+  `save_scenarios` case under another refused name (PR #791's review);
+  (6) `read_bytes` follows a link swapped in after its `lstat` and has no
+  file identity to compare (the `shortcut:`, #778).
 - **Owed by Android (phase 4)**: the file operations are free functions on
   `&Path` in `files.rs` (and a few in `scan.rs`); Kotlin's storage access needs
   them behind a trait passed into `Library`. Measured by bmlibrarian_lite's
@@ -282,9 +286,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/library-special-files-778`** (2026-12-08, PostgreSQL 18 required):
-  Python 11,935 passed + 23 skipped (environmental); Rust workspace 2,058
+  Python 11,938 passed + 23 skipped (environmental); Rust workspace 2,060
   passed, clippy `-D warnings` clean (also for the Windows and Linux targets
-  locally); the oracle 46 of 46 clean; ruff 0.15.20, format, mypy clean.
+  locally, `-p bmlib --no-default-features`); the oracle 46 of 46 clean; ruff
+  0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -311,8 +316,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**120 open** once #778 closes (2026-12-08, `gh issue list --state open --limit 400
---json number`). The newest are #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** once #778 closes (2026-12-08, `gh issue list --state open --limit 400
+--json number`). The newest are #855 (a real folder inside a paper folder or `records/` is dropped by a scan with no problem; from PR #854's review), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

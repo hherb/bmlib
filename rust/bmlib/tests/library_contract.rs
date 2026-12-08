@@ -801,6 +801,21 @@ fn special_entries_match_the_fixture() {
         }
         let before = outside(&out);
         let want = &case["expect"];
+        // A key no runner reads would check nothing.
+        for key in want.as_object().unwrap().keys() {
+            assert!(
+                [
+                    "error",
+                    "reason",
+                    "folder",
+                    "folders",
+                    "problems",
+                    "files_on_disk"
+                ]
+                .contains(&key.as_str()),
+                "{name}: unknown expectation {key}"
+            );
+        }
         let got: Result<Option<String>, LibraryError> = match case["op"].as_str().unwrap() {
             "scan" => {
                 let scan = lib.scan().unwrap();
@@ -808,6 +823,14 @@ fn special_entries_match_the_fixture() {
                 assert_eq!(serde_json::json!(folders), want["folders"], "{name}");
                 let problems: Vec<Value> = scan.problems.iter().map(problem_json).collect();
                 assert_eq!(Value::Array(problems), want["problems"], "{name}");
+                if !want["files_on_disk"].is_null() {
+                    let on_disk: Vec<Vec<String>> = scan
+                        .folders
+                        .iter()
+                        .map(|f| f.files_on_disk.clone())
+                        .collect();
+                    assert_eq!(serde_json::json!(on_disk), want["files_on_disk"], "{name}");
+                }
                 Ok(None)
             }
             "read" => lib.read(&file).map(|_| None),
@@ -823,9 +846,6 @@ fn special_entries_match_the_fixture() {
             (Some("io"), Err(LibraryError::Io { reason, .. })) => {
                 if let Some(exact) = want["reason"].as_str() {
                     assert_eq!(reason, exact, "{name}");
-                }
-                if let Some(part) = want["reason_contains"].as_str() {
-                    assert!(reason.contains(part), "{name}: {reason}");
                 }
             }
             (Some("missing"), Err(LibraryError::Missing { .. })) => {}

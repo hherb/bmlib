@@ -680,10 +680,41 @@ mod tests {
             });
             let _ = tx.send(got.map_err(|e| e.to_string()));
         });
-        let got = rx
-            .recv_timeout(std::time::Duration::from_secs(10))
-            .expect("the open waited on the FIFO");
+        let got = match rx.recv_timeout(std::time::Duration::from_secs(10)) {
+            Ok(got) => got,
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                panic!("the open waited on the FIFO")
+            }
+            Err(e) => panic!("the reading thread panicked: {e}"),
+        };
         assert_eq!(got.unwrap_err(), NOT_A_REGULAR_FILE);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Only `O_NOFOLLOW`'s `ELOOP` reads as [`NOT_A_REGULAR_FILE`]: a file gone
+    /// before the open is still not found, as in Python.
+    #[cfg(unix)]
+    #[test]
+    fn a_file_gone_before_the_open_is_still_not_found() {
+        let dir = scratch("swap-gone");
+        fs::write(dir.join("mine"), b"mine").unwrap();
+        let got = read_swapped(&dir.join("mine"), |p| fs::remove_file(p).unwrap());
+        assert_eq!(got.unwrap_err().kind(), io::ErrorKind::NotFound);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A folder swapped in after the lstat opens read-only, and is refused by
+    /// the check on the open file, as in Python.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_swapped_in_after_the_lstat_is_refused() {
+        let dir = scratch("swap-folder");
+        fs::write(dir.join("mine"), b"mine").unwrap();
+        let got = read_swapped(&dir.join("mine"), |p| {
+            fs::remove_file(p).unwrap();
+            fs::create_dir(p).unwrap();
+        });
+        assert_eq!(got.unwrap_err().to_string(), NOT_A_REGULAR_FILE);
         fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -118,8 +118,8 @@ class Problem:
       user to rename it;
     - ``special_file`` (``folder``, ``name``): an entry of a paper folder that is neither a
       regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a
-      device or a socket. :meth:`Library.read`, ``record_use``, ``save`` and ``release`` refuse
-      it (``not a regular file``), so it is not in ``files_on_disk`` either (#778).
+      device or a socket. :meth:`Library.read`, ``record_use`` and ``save`` refuse it
+      (``not a regular file``), so it is not in ``files_on_disk`` either (#778).
       :meth:`Library.remove_file` removes the entry itself, never what a link points to.
 
     Fields a kind does not use are ``None``.

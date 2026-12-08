@@ -188,7 +188,7 @@ pub enum Problem {
     },
     /// An entry of a paper folder that is neither a regular file nor a folder
     /// itself: a symbolic link (to a file or a folder), a FIFO, a device or a
-    /// socket. [`Library::read`], `record_use`, `save` and `release` refuse it
+    /// socket. [`Library::read`], `record_use` and `save` refuse it
     /// (`not a regular file`), so it is not in [`PaperFolder::files_on_disk`]
     /// either (#778). [`Library::remove_file`] removes the entry itself, never
     /// what a link points to.

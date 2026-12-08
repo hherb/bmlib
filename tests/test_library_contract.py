@@ -579,9 +579,13 @@ def _run_special_entry(
     lib: Library, op: str, want: dict[str, Any], calls: dict[str, Callable[[], object]]
 ) -> None:
     """Run one ``special_entries`` op and check its outcome against *want*."""
+    # A key no runner reads would check nothing.
+    assert set(want) <= {"error", "reason", "folder", "folders", "problems", "files_on_disk"}
     if op == "scan":
         scan = lib.scan()
         assert [f.folder for f in scan.folders] == want["folders"]
+        if "files_on_disk" in want:
+            assert [list(f.files_on_disk) for f in scan.folders] == want["files_on_disk"]
         got = [
             {
                 "kind": p.kind,
@@ -598,10 +602,7 @@ def _run_special_entry(
         kind: type[LibraryError] = {"io": Io, "missing": Missing}[want["error"]]
         with pytest.raises(kind) as err:
             calls[op]()
-        reason = getattr(err.value, "reason", None)
         if "reason" in want:
-            assert reason == want["reason"]
-        if "reason_contains" in want:
-            assert want["reason_contains"] in reason
+            assert getattr(err.value, "reason", None) == want["reason"]
     else:
         assert getattr(calls[op](), "folder", None) == want.get("folder")
