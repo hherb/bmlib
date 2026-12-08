@@ -62,7 +62,11 @@ All notable changes to bmlib are documented here. The format is based on
   infinite total (`1e999`) now fails the day with the named "non-numeric
   total" error, not a bare `OverflowError`. A run takes about fifteen minutes
   (each request about 12 s). Run it on several days at several times of day
-  before changing the constant.
+  before changing the constant. Its second run (from 2026-12-08 00:22 UTC,
+  76 of 76 totals) found none of the 33 days per server counted twice from
+  age 0.5 changed, so nothing moved after age 1.3; bioRxiv 2026-12-06 grew
+  60 → 61 between ages 0.3 and 1.0, which the counts cannot place either
+  side of 0.5.
 - **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
   evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause (#792). Each run
   appends one snapshot of day counts to `tests/data/europepmc_day_counts.json`
