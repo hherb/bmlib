@@ -1,0 +1,174 @@
+{
+  "_comment": "Contract for bmlib.library.retraction_watch and Rust's library::retraction_watch (StudyAnalyzer design 2026-12-08-overview-retraction-design.md section 4). Both languages' tests run every section.",
+  "export_names": [
+    {
+      "name": "design example",
+      "downloaded_on": "2026-12-08",
+      "sha256": "3f9a1c2e7b400000000000000000000000000000000000000000000000000000",
+      "expect": "export-2026-12-08-3f9a1c2e7b40.csv"
+    },
+    {
+      "name": "unpadded date",
+      "downloaded_on": "2026-2-8",
+      "sha256": "3f9a1c2e7b400000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    },
+    {
+      "name": "a time is not a date",
+      "downloaded_on": "2026-12-08T00:00Z",
+      "sha256": "3f9a1c2e7b400000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    },
+    {
+      "name": "full-width digits",
+      "downloaded_on": "２０２６-12-08",
+      "sha256": "3f9a1c2e7b400000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    },
+    {
+      "name": "blank date",
+      "downloaded_on": "",
+      "sha256": "3f9a1c2e7b400000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    },
+    {
+      "name": "month 13",
+      "downloaded_on": "2026-13-01",
+      "sha256": "3f9a1c2e7b400000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    },
+    {
+      "name": "upper-case digest",
+      "downloaded_on": "2026-12-08",
+      "sha256": "3F9A1C2E7B400000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    },
+    {
+      "name": "63-digit digest",
+      "downloaded_on": "2026-12-08",
+      "sha256": "3f9a1c2e7b40000000000000000000000000000000000000000000000000000",
+      "expect": "bad_name"
+    }
+  ],
+  "parse_export_names": [
+    {
+      "name": "design example",
+      "file": "export-2026-12-08-3f9a1c2e7b40.csv",
+      "parse": [
+        "2026-12-08",
+        "3f9a1c2e7b40"
+      ]
+    },
+    {
+      "name": "upper-case extension",
+      "file": "export-2026-12-08-3f9a1c2e7b40.CSV",
+      "parse": null
+    },
+    {
+      "name": "short digest",
+      "file": "export-2026-12-08-3f9a1c2e7b4.csv",
+      "parse": null
+    },
+    {
+      "name": "another file",
+      "file": "notes.txt",
+      "parse": null
+    },
+    {
+      "name": "month 13 day 40",
+      "file": "export-2026-13-40-3f9a1c2e7b40.csv",
+      "parse": null
+    },
+    {
+      "name": "day 00",
+      "file": "export-2026-12-00-3f9a1c2e7b40.csv",
+      "parse": null
+    },
+    {
+      "name": "upper-case digest",
+      "file": "export-2026-12-08-3F9A1C2E7B40.csv",
+      "parse": null
+    }
+  ],
+  "export_records": [
+    {
+      "name": "example parses and renders",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "ok",
+      "rendered": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n"
+    },
+    {
+      "name": "not JSON",
+      "text": "{",
+      "expect": "unreadable"
+    },
+    {
+      "name": "a list",
+      "text": "[]",
+      "expect": "unreadable"
+    },
+    {
+      "name": "a paper record",
+      "text": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "version 0",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 0,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "digest not the name's",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"aaaaaaaaaaaa0000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "upper-case digest",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3F9A1C2E7B400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "name not a copy name",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"notes.txt\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "date not the name's",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-09\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "negative size",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": -1,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "size a string",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": \"1\",\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "no recorded_at",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "bad installation",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"Study Analyzer\",\n    \"id\": \"x\",\n    \"label\": \"y\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "unreadable"
+    },
+    {
+      "name": "newer version",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 2,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"whatever\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 68000000,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": {
+        "newer": 2
+      }
+    },
+    {
+      "name": "negative zero size reads as 0",
+      "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": -0,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n",
+      "expect": "ok",
+      "rendered": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 0,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n"
+    }
+  ]
+}

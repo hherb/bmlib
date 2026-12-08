@@ -62,7 +62,7 @@ pub enum RecordProblem {
 
 /// An integer as an `i64`. serde_json reads `-0` as the float `-0.0`; Python reads it as the
 /// integer 0, so negative zero counts as 0 here and in `records.py`.
-fn whole(v: &Value) -> Option<i64> {
+pub(super) fn whole(v: &Value) -> Option<i64> {
     v.as_i64().or_else(|| {
         v.as_f64()
             .filter(|f| *f == 0.0 && f.is_sign_negative())
@@ -71,13 +71,13 @@ fn whole(v: &Value) -> Option<i64> {
 }
 
 /// Refuse the record as [`RecordProblem::Unreadable`] with `reason`.
-fn bad<T>(reason: impl Into<String>) -> Result<T, RecordProblem> {
+pub(super) fn bad<T>(reason: impl Into<String>) -> Result<T, RecordProblem> {
     Err(RecordProblem::Unreadable(reason.into()))
 }
 
 /// The string at `obj[key]`; anything else (absent, null, another type) is
 /// refused, naming it as `{what}.{key}`.
-fn string<'a>(obj: &'a Value, key: &str, what: &str) -> Result<&'a str, RecordProblem> {
+pub(super) fn string<'a>(obj: &'a Value, key: &str, what: &str) -> Result<&'a str, RecordProblem> {
     match obj.get(key) {
         Some(Value::String(s)) => Ok(s),
         _ => bad(format!("{what}.{key} must be a string")),
