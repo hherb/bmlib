@@ -22,7 +22,13 @@ import json
 from pathlib import Path
 
 from bmlib._strict_json import strict_json_loads
-from bmlib.library.constants import LIBRARY_FORMAT, LIBRARY_VERSION, MARKER_FILE, PAPERS_DIR
+from bmlib.library.constants import (
+    LIBRARY_FORMAT,
+    LIBRARY_VERSION,
+    MARKER_FILE,
+    PAPERS_DIR,
+    RETRACTION_WATCH_DIR,
+)
 from bmlib.library.errors import FileClash, NewerLibrary, NotALibrary, Unreachable
 from bmlib.library.files import (
     create_dir_new,
@@ -35,6 +41,7 @@ from bmlib.library.files import (
     write_once,
 )
 from bmlib.library.ids import Installation, PaperInfo, SourceKind
+from bmlib.library.retraction_watch import ExportStore
 from bmlib.library.save import (
     record_file_use,
     release_file,
@@ -97,6 +104,10 @@ class Library:
     def remove_folder(self, folder: str) -> None:
         """Delete a paper's whole folder, the manual clear (see :func:`remove_paper_folder`)."""
         remove_paper_folder(self._root, folder)
+
+    def retraction_watch(self) -> ExportStore:
+        """The library's Retraction Watch folder (made by the first save)."""
+        return ExportStore(self.root / RETRACTION_WATCH_DIR)
 
 
 def _check_marker(root: Path, data: bytes) -> None:

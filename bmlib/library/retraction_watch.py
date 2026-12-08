@@ -26,18 +26,33 @@ by ``tests/fixtures/library_retraction_watch.json``.
 
 from __future__ import annotations
 
+import builtins
 import json
 from dataclasses import dataclass
+from pathlib import Path
 
 from bmlib._strict_json import strict_json_loads
 from bmlib.library.constants import (
     DIGEST_PREFIX_HEX,
     EXPORT_RECORD_FORMAT,
     EXPORT_RECORD_VERSION,
+    RECORDS_DIR,
 )
-from bmlib.library.errors import BadName, LibraryError
+from bmlib.library.errors import BadName, DigestMismatch, LibraryError, NotDownloaded
+from bmlib.library.files import (
+    create_dir_new,
+    io_error,
+    is_not_downloaded,
+    listing,
+    read_bytes,
+    remove_file,
+    sha256_hex,
+    write_once,
+    write_replace,
+)
 from bmlib.library.ids import Installation
 from bmlib.library.records import RecordProblem, _bad, _is_int, _string, _whole
+from bmlib.library.save import _now
 
 _EXPORT_PREFIX = "export-"
 _EXPORT_SUFFIX = ".csv"
@@ -182,3 +197,271 @@ def render_export_record(record: ExportRecord) -> str:
         "recorded_at": record.recorded_at,
     }
     return json.dumps(out, indent=2, ensure_ascii=False) + "\n"
+
+
+@dataclass(frozen=True)
+class ExportCopy:
+    """One copy of the export in the folder."""
+
+    name: str  # as :func:`export_name` makes it
+    downloaded_on: str  # ``YYYY-MM-DD``, from the name
+    digest_prefix: str  # the first 12 hex digits of its SHA-256, from the name
+    size: int  # 0 while it is not downloaded
+    not_downloaded: bool  # only an iCloud placeholder: listed, never read or removed
+
+
+@dataclass(frozen=True)
+class ExportProblem:
+    """Something in the folder that is neither a copy nor a readable record.
+
+    ``kind`` is one of (with the fields it uses): ``stray_entry`` (``name``): not a copy and
+    not ``records/``, a person's own, left alone; ``leftover_temp`` (``name``, as
+    ``records/<name>`` there); ``unreadable_record`` (``file``, ``reason``);
+    ``newer_record`` (``file``, ``version``); ``misnamed_record`` (``file``): a readable
+    record not named ``<app>-<id>.json`` after its installation; ``record_not_downloaded``
+    (``file``). Every kind but the first two withholds :meth:`ExportStore.remove_unused`.
+    """
+
+    kind: str
+    name: str | None = None
+    file: str | None = None
+    reason: str = ""
+    version: int = 0
+
+    def hides_a_user(self) -> bool:
+        """Whether some installation's use cannot be known, so no copy may be removed."""
+        return self.kind not in ("stray_entry", "leftover_temp")
+
+    def describe(self) -> str:
+        """The problem in a few words, naming the file. Rust's ``describe`` says the same."""
+        return {
+            "stray_entry": f"{self.name} is not a copy of the export",
+            "leftover_temp": f"{self.name} is a temporary file",
+            "unreadable_record": f"the record {self.file} cannot be read: {self.reason}",
+            "newer_record": (
+                f"the record {self.file} is version {self.version}, newer than this bmlib reads"
+            ),
+            "misnamed_record": f"the record {self.file} is not named after its installation",
+            "record_not_downloaded": f"the record {self.file} is not downloaded",
+        }[self.kind]
+
+
+@dataclass(frozen=True)
+class ExportListing:
+    """What :meth:`ExportStore.list` found: the copies newest first (by download day, a tie
+    by name, both descending), the readable records by file name, and every problem."""
+
+    copies: tuple[ExportCopy, ...] = ()
+    records: tuple[ExportRecord, ...] = ()
+    problems: tuple[ExportProblem, ...] = ()
+
+
+@dataclass(frozen=True)
+class ExportRead:
+    """A copy's bytes, exactly as saved, and their SHA-256 (64 lowercase hex digits)."""
+
+    data: bytes
+    sha256: str
+
+
+@dataclass(frozen=True)
+class ExportRemoval:
+    """What :meth:`ExportStore.remove_unused` did: the copies removed by name, those that
+    could not be removed with what the system said, and why nothing was removed when a
+    record could not be accounted for."""
+
+    removed: tuple[str, ...] = ()
+    failed: tuple[tuple[str, str], ...] = ()
+    withheld: str | None = None
+
+
+@dataclass(frozen=True)
+class ExportStore:
+    """The export's folder: a library's ``retraction-watch/`` (:meth:`Library.retraction_watch`)
+    or one an app keeps in its own storage. *dir* need not exist yet; its parent must, by
+    the first save."""
+
+    dir: Path
+
+    def list(self) -> ExportListing:
+        """Every copy, record and problem in the folder. A folder that does not exist lists
+        nothing and is not made.
+
+        Raises:
+            LibraryError: the folder, or its ``records/``, exists but cannot be listed.
+        """
+        try:
+            found = listing(self.dir)
+        except FileNotFoundError:
+            return ExportListing()
+        except OSError as err:
+            raise io_error(self.dir, err, write=False) from err
+        copies: list[ExportCopy] = []
+        problems: builtins.list[ExportProblem] = []
+        for name in found.names:
+            if name == RECORDS_DIR:
+                continue
+            parsed = parse_export_name(name)
+            if parsed is None:
+                problems.append(ExportProblem("stray_entry", name=name))
+                continue
+            try:
+                size = (self.dir / name).stat().st_size
+            except OSError:
+                size = 0
+            copies.append(ExportCopy(name, parsed[0], parsed[1], size, False))
+        for name in found.placeholders:
+            parsed = parse_export_name(name)
+            if parsed is None:
+                problems.append(ExportProblem("stray_entry", name=name))
+            else:
+                copies.append(ExportCopy(name, parsed[0], parsed[1], 0, True))
+        problems += [ExportProblem("stray_entry", name=n) for n in found.undecodable]
+        problems += [ExportProblem("leftover_temp", name=n) for n in found.temps]
+        copies.sort(key=lambda c: (c.downloaded_on, c.name), reverse=True)
+        records = self._list_records(problems)
+        return ExportListing(tuple(copies), tuple(records), tuple(problems))
+
+    def _list_records(self, problems: builtins.list[ExportProblem]) -> builtins.list[ExportRecord]:
+        """Read ``records/``, adding what cannot be read to *problems*."""
+        directory = self.dir / RECORDS_DIR
+        try:
+            found = listing(directory)
+        except FileNotFoundError:
+            return []
+        except OSError as err:
+            raise io_error(directory, err, write=False) from err
+        records: builtins.list[ExportRecord] = []
+        for file in found.names:
+            try:
+                text = read_bytes(directory / file).decode("utf-8")
+            except UnicodeDecodeError:
+                problems.append(ExportProblem("unreadable_record", file=file, reason="not UTF-8"))
+                continue
+            except OSError as err:
+                if is_not_downloaded(err):
+                    problems.append(ExportProblem("record_not_downloaded", file=file))
+                else:
+                    problems.append(ExportProblem("unreadable_record", file=file, reason=str(err)))
+                continue
+            try:
+                record = parse_export_record(text)
+            except RecordProblem as problem:
+                if problem.kind == "newer":
+                    problems.append(
+                        ExportProblem("newer_record", file=file, version=problem.version)
+                    )
+                else:
+                    problems.append(
+                        ExportProblem("unreadable_record", file=file, reason=problem.reason)
+                    )
+                continue
+            if file != f"{record.installation.app}-{record.installation.id}.json":
+                problems.append(ExportProblem("misnamed_record", file=file))
+                continue
+            records.append(record)
+        problems += [ExportProblem("record_not_downloaded", file=f) for f in found.placeholders]
+        problems += [
+            ExportProblem("unreadable_record", file=f, reason="its name is not UTF-8")
+            for f in found.undecodable
+        ]
+        problems += [ExportProblem("leftover_temp", name=f"{RECORDS_DIR}/{n}") for n in found.temps]
+        return records
+
+    def save(self, data: bytes, downloaded_on: str) -> ExportCopy:
+        """Save a downloaded copy, written once under the name :func:`export_name` gives
+        it; the same bytes saved again the same day are found there and not written twice.
+        Makes the folder and its ``records/`` when absent.
+
+        Raises:
+            BadName: *downloaded_on* is not ``YYYY-MM-DD``.
+            FileClash: other bytes hold the name.
+            LibraryError: a write failed.
+        """
+        sha = sha256_hex(data)
+        name = export_name(downloaded_on, sha)
+        for directory in (self.dir, self.dir / RECORDS_DIR):
+            try:
+                create_dir_new(directory)
+            except OSError as err:
+                raise io_error(directory, err, write=True) from err
+        write_once(self.dir / name, data, sha)
+        return ExportCopy(name, downloaded_on, sha[:DIGEST_PREFIX_HEX], len(data), False)
+
+    def read(self, copy: ExportCopy) -> ExportRead:
+        """A copy's bytes, checked against the digest in its name.
+
+        Raises:
+            NotDownloaded: the copy is only a placeholder.
+            DigestMismatch: the bytes are not the ones saved (changed, or cut short).
+            LibraryError: the read failed.
+        """
+        path = self.dir / copy.name
+        if copy.not_downloaded:
+            raise NotDownloaded(str(self.dir), copy.name)
+        try:
+            data = read_bytes(path)
+        except OSError as err:
+            raise io_error(path, err, write=False) from err
+        sha = sha256_hex(data)
+        if sha[:DIGEST_PREFIX_HEX] != copy.digest_prefix:
+            raise DigestMismatch(self.dir.name, copy.name, copy.digest_prefix, sha)
+        return ExportRead(data, sha)
+
+    def record_use(self, who: Installation, copy: ExportCopy, sha256: str) -> None:
+        """Write *who*'s record: it uses *copy*, whose whole digest is *sha256* (from
+        :meth:`read` or the bytes saved). Replaces its earlier record; no other
+        installation's record is touched.
+
+        Raises:
+            DigestMismatch: *sha256* is not 64 lowercase hex digits starting with the
+                copy's prefix.
+            LibraryError: the write failed.
+        """
+        if not _is_hex(sha256, 64) or sha256[:DIGEST_PREFIX_HEX] != copy.digest_prefix:
+            raise DigestMismatch(self.dir.name, copy.name, copy.digest_prefix, sha256)
+        record = ExportRecord(
+            installation=who,
+            name=copy.name,
+            sha256=sha256,
+            size=copy.size,
+            downloaded_on=copy.downloaded_on,
+            recorded_at=_now(),
+        )
+        directory = self.dir / RECORDS_DIR
+        try:
+            create_dir_new(directory)
+        except OSError as err:
+            raise io_error(directory, err, write=True) from err
+        write_replace(
+            directory / f"{who.app}-{who.id}.json",
+            render_export_record(record).encode("utf-8"),
+        )
+
+    def remove_unused(self, keep: ExportCopy) -> ExportRemoval:
+        """Remove every downloaded copy no record names, except *keep* (the copy just
+        recorded, which a synced folder may not show a record for yet). Nothing is removed
+        when any record cannot be accounted for (unreadable, newer, misnamed or not
+        downloaded): ``withheld`` says which. A copy that cannot be removed is listed in
+        ``failed``, never raised.
+
+        Raises:
+            LibraryError: the folder cannot be listed.
+        """
+        found = self.list()
+        hiding = next((p for p in found.problems if p.hides_a_user()), None)
+        if hiding is not None:
+            return ExportRemoval(withheld=hiding.describe())
+        named = {r.name for r in found.records}
+        removed: builtins.list[str] = []
+        failed: builtins.list[tuple[str, str]] = []
+        for copy in found.copies:
+            if copy.name == keep.name or copy.not_downloaded or copy.name in named:
+                continue
+            try:
+                remove_file(self.dir / copy.name)
+            except OSError as err:
+                failed.append((copy.name, str(err)))
+            else:
+                removed.append(copy.name)
+        return ExportRemoval(tuple(sorted(removed)), tuple(failed))
