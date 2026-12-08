@@ -19,7 +19,7 @@
 //! are decoded as expat decodes them, for expat's six encodings, and any other
 //! declared name is refused.
 
-use bmlib::fulltext::jats_reader::{decode, parse};
+use bmlib::fulltext::jats_reader::{decode, parse, refused_encoding};
 use serde_json::Value;
 
 const FIXTURE: &str = include_str!("../../../tests/fixtures/jats_encodings.json");
@@ -61,14 +61,26 @@ fn document(fixture: &Value, case: &Value) -> Vec<u8> {
 fn contract_case() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("the fixture is JSON");
     let cases = fixture["cases"].as_array().expect("cases");
-    assert!(cases.len() >= 31, "the fixture lost its cases");
+    assert!(cases.len() >= 35, "the fixture lost its cases");
+    let named = cases
+        .iter()
+        .filter(|c| c["expect"].get("refused_encoding").is_some())
+        .count();
+    assert!(named >= 9, "the fixture lost its refused names");
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let bytes = document(&fixture, case);
+        // The name the library's identifier check fails closed on (#849).
+        assert_eq!(
+            refused_encoding(&bytes).as_deref(),
+            case["expect"]["refused_encoding"].as_str(),
+            "{name}"
+        );
         if case["expect"]["refused"].as_bool() == Some(true) {
-            // Every refusal is the decoder's: the template itself parses.
-            let decoded = decode(&bytes);
-            assert!(decoded.is_err(), "{name}: decoded as {decoded:?}");
+            // The decoder's refusal, or the parser's for a processing
+            // instruction named `xml` (#850): the template itself parses.
+            let parsed = decode(&bytes).and_then(|xml| parse(&xml));
+            assert!(parsed.is_err(), "{name}: parsed as {parsed:?}");
         } else {
             let parsed = decode(&bytes).and_then(|xml| parse(&xml));
             let title = case["expect"]["title"].as_str().unwrap();
@@ -92,4 +104,17 @@ fn utf16_bytes_that_do_not_decode_are_refused() {
 fn a_utf8_document_is_borrowed_not_copied() {
     let bytes = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><a>Caf\xc3\xa9</a>";
     assert!(matches!(decode(bytes), Ok(std::borrow::Cow::Borrowed(_))));
+}
+
+#[test]
+fn a_processing_instruction_named_xml_is_refused_anywhere() {
+    // #850: expat refuses the target `xml` in any case, in the body and after
+    // the root too; `xml-stylesheet` is an ordinary target.
+    for xml in [
+        "<article><body><?XmL x?><p>x</p></body></article>",
+        "<article><body><p>x</p></body></article><?Xml x?>",
+    ] {
+        assert!(parse(xml).is_err(), "{xml}");
+    }
+    assert!(parse("<article><body><?xml-stylesheet x?><p>x</p></body></article>").is_ok());
 }

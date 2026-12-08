@@ -236,7 +236,7 @@ Every fallible call returns `Result<_, LibraryError>`. The variants:
 | `FileClash` | A file of that name holds other bytes | A damaged file; nothing was written |
 | `ForeignJats` | A JATS whose own identifiers name another paper: the one being saved (`folder` is none), or one in the folder the paper goes in (#766) | With a `folder`: "This folder holds another paper's JATS"; name `folder` and `name` and offer the manual clear. With none: "This file is another paper's JATS" (its own `field` `theirs`, not `ours`), and keep nothing. Nothing was written |
 | `NewerRecord` | A record, or every record of the folder the paper belongs in, is from a newer layout | "Update this app" |
-| `Io` | Another file-system failure | Show `reason` and the path |
+| `Io` | Another file-system failure, or a JATS whose identifiers cannot be checked for its declared encoding *(unreleased, #849)* | Show `reason` and the path |
 
 `Display` for each variant is a sentence an app can show as it is.
 
@@ -425,7 +425,9 @@ there again later. The cache is a staging area in that case, not a second
 store: the app copies the bytes out, as StudyAnalyzer does today.
 
 A library JATS that has no body or does not parse is not a failure of the
-library: it is warned of, not served, and the lookup goes on.
+library: it is warned of, not served, and the lookup goes on. One that
+declares an encoding outside expat's six is the exception: every later
+keep into its folder fails with `Io` (`library_failure`, #849).
 
 ### A folder whose JATS is another paper's
 
@@ -444,9 +446,12 @@ refuse a JATS being saved whose own identifiers contradict the paper's, which
 is how such a folder comes about. A JATS that does not parse names no paper;
 one that cannot be read now (`NotDownloaded`, `DigestMismatch`) fails the call,
 since it cannot be checked, and is named; one that is missing (as after the
-manual clear) is passed over. A JATS that does not parse is warned of. For
-the lookup this means a JATS the chain fetches that names another paper is
-served but not kept, and `library_failure` says why.
+manual clear) is passed over. A JATS that does not parse is warned of, but one
+that declares an encoding outside expat's six (#762) fails the call with `Io`,
+naming the file (`papers` for the JATS being saved), since its identifiers
+cannot be read *(unreleased, #849)*. For the lookup this means a JATS the chain
+fetches that names another paper is served but not kept, and `library_failure`
+says why.
 
 ### Identifiers
 

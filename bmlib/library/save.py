@@ -389,14 +389,30 @@ def _locate(root: Path, file: FileRef) -> tuple[Path, Path]:
     return directory, directory / component(file.name)
 
 
-def _jats_ids(at: str, data: bytes) -> PaperIds | None:
+def _jats_ids(root: Path, folder: str | None, name: str, data: bytes) -> PaperIds | None:
     """A JATS's own identifiers as the full-text service reads them (its parser, without
     rendering or the parse's warnings, then ``library_ids``), or ``None`` when it does not parse:
-    such a file names no paper, and is warned of as *at*."""
+    such a file names no paper, and is warned of.
+
+    :raises Io: the JATS declares an encoding outside expat's six, which this version does not
+        read (#762), so whether it names another paper cannot be known (#849). The path is the
+        file in *folder*, or ``papers`` for a JATS being saved, which has no folder yet.
+    """
     # Imported here: bmlib.fulltext imports this package, so it cannot be imported at load.
-    from bmlib.fulltext.jats_parser import JATSParser
+    from bmlib.fulltext.jats_parser import JATSParser, _refused_encoding
     from bmlib.fulltext.library_store import library_ids
 
+    at = name if folder is None else f"{folder}/{name}"
+    refused = _refused_encoding(data)
+    if refused is not None:
+        # Fail closed, as beside an unreadable record (#778): skipped, a foreign JATS in such an
+        # encoding would be filed beside, which is what #766 refuses (#849, the maintainer's).
+        papers = root / PAPERS_DIR
+        raise Io(
+            papers if folder is None else papers / folder / name,
+            f"the JATS {at} declares the encoding {refused!r}, which this version does not "
+            "read, so whether it names another paper cannot be checked; nothing was written",
+        )
     try:
         pmid, doi, pmc_id = JATSParser(data)._own_identifiers()
     except Exception as exc:
@@ -411,12 +427,13 @@ def _jats_ids(at: str, data: bytes) -> PaperIds | None:
     return library_ids(pmid, doi, pmc_id)[0]
 
 
-def _refuse_foreign(folder: str | None, name: str, data: bytes, ids: PaperIds) -> None:
+def _refuse_foreign(root: Path, folder: str | None, name: str, data: bytes, ids: PaperIds) -> None:
     """Refuse the JATS *data* when its own identifiers contradict *ids* (#766).
 
     :raises ForeignJats: naming the first contradicting field (``pmid``, ``doi``, ``pmcid``).
+    :raises Io: the JATS's identifiers cannot be read for its declared encoding (#849).
     """
-    own = _jats_ids(name if folder is None else f"{folder}/{name}", data)
+    own = _jats_ids(root, folder, name, data)
     conflicts = own.merged(ids)[1] if own is not None else []
     if conflicts:
         field = conflicts[0]
@@ -433,6 +450,7 @@ def _refuse_foreign_folder(root: Path, found: PaperFolder, ids: PaperIds, skip: 
     :raises ForeignJats: a JATS there names another paper.
     :raises NotDownloaded: a JATS there is only an iCloud placeholder.
     :raises DigestMismatch: a JATS there has changed.
+    :raises Io: a JATS there declares an encoding this version does not read (#849).
     """
     seen = {skip}
     for record in found.records:
@@ -444,7 +462,7 @@ def _refuse_foreign_folder(root: Path, found: PaperFolder, ids: PaperIds, skip: 
                 data = read_file(root, FileRef(found.folder, e.name, e.sha256, e.kind))
             except Missing:
                 continue
-            _refuse_foreign(found.folder, e.name, data, ids)
+            _refuse_foreign(root, found.folder, e.name, data, ids)
 
 
 def save_file(
@@ -484,6 +502,8 @@ def save_file(
         folder holds one (#766; nothing is written).
     :raises NotDownloaded, DigestMismatch: a JATS in the folder cannot be checked (nothing is
         written).
+    :raises Io: *data*, or a JATS in the folder, declares an encoding outside expat's six, so
+        its identifiers cannot be checked (#849; nothing is written).
     :raises Io: no folder holds the paper, and a new one would be made while one named for
         one of its identifiers has a record that cannot be listed, read or downloaded, or is
         misnamed (#778, #755; nothing is written).
@@ -498,7 +518,7 @@ def save_file(
     fresh = Record(who, paper, (entry,))
     _record_bytes(fresh, root)  # before anything is written: the record must read back
     if kind is SourceKind.JATS:
-        _refuse_foreign(None, name, data, paper.ids)
+        _refuse_foreign(root, None, name, data, paper.ids)
     # shortcut: save rescans the whole library per call, so a full-text lookup costs one scan
     # plus one per file saved (and one more when it uses a held PDF); when that shows in a
     # lookup's time, let the caller pass its Scan.
@@ -550,6 +570,8 @@ def record_file_use(root: Path, who: Installation, paper: PaperInfo, file: FileR
     :raises ForeignJats: the file is a JATS whose own identifiers contradict ``paper.ids``, or
         its folder holds one (#766; nothing is written); another JATS there that cannot be read
         raises as reading it does.
+    :raises Io: the file, or a JATS in its folder, declares an encoding outside expat's six, so
+        its identifiers cannot be checked (#849; nothing is written).
     :raises ReadOnly: the library cannot be written.
     :raises Io: any other failure.
     """
@@ -562,7 +584,7 @@ def record_file_use(root: Path, who: Installation, paper: PaperInfo, file: FileR
     found = _scan_folder(directory, file.folder, [])
     skip = ""
     if file.kind is SourceKind.JATS:
-        _refuse_foreign(file.folder, file.name, data, paper.ids)
+        _refuse_foreign(root, file.folder, file.name, data, paper.ids)
         skip = file.sha256
     _refuse_foreign_folder(root, found, paper.ids, skip)
     origin = next(

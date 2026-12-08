@@ -93,6 +93,24 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A library save beside a JATS in an encoding bmlib does not read fails
+  closed** (#849, both languages; the argument is the root `CHANGELOG.md`'s).
+  `Library::save` and `record_use` return `LibraryError::Io` when the JATS
+  being saved, or one a record in the folder lists, declares a name outside
+  expat's six, where they warned and passed over it; nothing is written.
+  The new `fulltext::jats_reader::refused_encoding` gives that name, held to
+  Python's `_refused_encoding` by `jats_encodings.json`.
+
+- **A processing instruction named `xml` in any case is refused** (#850):
+  roxmltree read `<?XML …?>` (and `<?XmL x?>` anywhere) as an ordinary
+  processing instruction, so the reader parsed a document Python's expat
+  refuses. The reader now refuses one wherever it stands (XML 1.0, section
+  2.6); `xml-stylesheet` and the like are unchanged. A declaration with a
+  tab or line break after `<?xml`, which roxmltree reads as such an
+  instruction too, is still read as the declaration. Six
+  `jats_encodings.json` cases and `a_processing_instruction_named_xml_is_refused_anywhere`
+  pin it.
+
 - **A JATS document's bytes are decoded as Python's expat decodes them**
   (#762): the new `fulltext::jats_reader::decode` reads UTF-8, UTF-16 (by
   byte-order mark, or a zero first or second byte; LE and BE), ISO-8859-1

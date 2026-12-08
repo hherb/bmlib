@@ -26,7 +26,7 @@ from typing import Any
 
 import pytest
 
-from bmlib.fulltext.jats_parser import JATSParser
+from bmlib.fulltext.jats_parser import JATSParser, _refused_encoding
 
 _FIXTURE = json.loads(
     (Path(__file__).parent / "fixtures" / "jats_encodings.json").read_text(encoding="utf-8")
@@ -55,8 +55,15 @@ def test_contract_case(case: dict[str, Any]) -> None:
         assert parser.parse().title == case["expect"]["title"]
 
 
+@pytest.mark.parametrize("case", _FIXTURE["cases"], ids=lambda c: c["name"])
+def test_contract_refused_encoding(case: dict[str, Any]) -> None:
+    """The name the library's identifier check fails closed on (#849), or none."""
+    assert _refused_encoding(_document(case)) == case["expect"].get("refused_encoding")
+
+
 def test_the_fixture_keeps_its_cases() -> None:
-    assert len(_FIXTURE["cases"]) >= 31
+    assert len(_FIXTURE["cases"]) >= 35
+    assert sum("refused_encoding" in c["expect"] for c in _FIXTURE["cases"]) >= 9
 
 
 @pytest.mark.parametrize(
@@ -76,4 +83,17 @@ def test_a_refused_name_is_refused_before_expat_reads_it() -> None:
     """Expat would read a Python codec's name through the codec; the refusal says why."""
     data = b'<?xml version="1.0" encoding="latin1"?><article><body><p>Caf\xe9</p></body></article>'
     with pytest.raises(xml.sax.SAXParseException, match="latin1"):
+        JATSParser(data).parse()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"<article><body><?XmL x?><p>x</p></body></article>",
+        b"<article><body><p>x</p></body></article><?Xml x?>",
+    ],
+)
+def test_a_processing_instruction_named_xml_is_refused_anywhere(data: bytes) -> None:
+    """The twin of Rust's test of the same name (#850): expat refuses the target in any case."""
+    with pytest.raises(xml.sax.SAXParseException):
         JATSParser(data).parse()
