@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-07 (**#843, a bioRxiv/medRxiv `total` read as Rust
-reads it; branch `fix/biorxiv-total-843`**). **0.14.0 is tagged
+_Last updated: 2026-12-08 (**#759's second `/details` sampler run; branch
+`data/biorxiv-details-run2-759`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,15 +9,12 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #843, and #844 (PR #845, merged)
+## #843 (PR #846) and #844 (PR #845), both merged
 
-#843: Python's `_declared_total` follows Rust's `read_page_body`, held by
-eleven new oracle cases; Rust now reads a negative zero as 0, as Python does
-(the library records' rule). Rust's `repr_str` does not escape U+001C to
-U+001F (a documented approximation), so those cases are Python tests only. #844: the Europe PMC
-sampler retries and recounts lost days, so **#833's 2026-12-09 run uses it**;
-its summary does not flag a fall to 0 (an outage's `hitCount: 0` reads as a
-shrink).
+Rust's `repr_str` does not escape U+001C to U+001F (a documented
+approximation), so #843's cases for them are Python tests only. #844's Europe
+PMC sampler summary does not flag a fall to 0 (an outage's `hitCount: 0`
+reads as a shrink).
 
 ## Left open by #759 (PR #842, merged)
 
@@ -29,22 +26,26 @@ shrink).
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Run 1** (taken from 2026-12-07 08:10 UTC, 70 of 74 totals, 4 lost to
-  dropped connections, which that run did not retry; later runs retry them
-  and 5xx answers, record each loss's reason, and count a lost day again): the
-  control days hold (2024-01-15 207/28, 2025-06-01 195/26), as does
-  2026-11-04's 378. bioRxiv 2026-12-06 read 56 by hand at 07:58 and 60 in the
-  run (its 36th request, so about 08:17), and 2026-12-07 read 0: bioRxiv's day
-  looks like a US-time day, ending near 08:00 UTC, so 12:00 UTC (age 0.5)
-  comes about four hours after it. **To watch**: medRxiv's latest Saturday
-  (12-05: 92) is far above older Saturdays (4-9); a weekend day that later
-  shrinks would mean postings are re-dated. bioRxiv Sunday 2026-11-08
-  declares 3, against 46-88 on other weekend days but 2026-11-28's 165.
-- **Deferred from PR #842's review**: #843 is this branch; #844 is merged.
+- **Run 1** (from 2026-12-07 08:10 UTC, 70 of 74 totals): the control days
+  hold (2024-01-15 207/28, 2025-06-01 195/26), as does 2026-11-04's 378.
+  bioRxiv 2026-12-06 read 56 by hand at 07:58 and 60 in the run (its 36th
+  request, so about 08:17), and 2026-12-07 read 0: bioRxiv's day looks like a
+  US-time day, ending near 08:00 UTC, so 12:00 UTC (age 0.5) comes about four
+  hours after it. **To watch**: medRxiv's latest Saturday (12-05: 92) is far
+  above older Saturdays (4-9); a weekend day that later shrinks would mean
+  postings are re-dated. bioRxiv Sunday 2026-11-08 declares 3, against 46-88
+  on other weekend days but 2026-11-28's 165.
+- **Run 2** (this branch; from 2026-12-08 00:22 UTC, 76 of 76 totals, run
+  1's four lost days counted): of the 33 days per server counted twice from
+  age 0.5, **none changed**, so nothing moved after age 1.3. bioRxiv
+  2026-12-06 grew 60 → 61 between age 0.3 (run 1) and 1.0, which the counts
+  cannot place either side of 0.5; medRxiv's 12-06 held 27. medRxiv's
+  Saturday 12-05 held 92, bioRxiv's 11-08 held 3. 2026-12-07 read 67
+  (bioRxiv) and 64 (medRxiv) at age 0.0. **Next**: a run near 12:00 UTC
+  (age 0.5 for the day before), to bracket ages 0.5 to 1.3, where the
+  plateau's age is still open; then the 12-13 and 12-20 runs.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
-
-What they did is in the CHANGELOG and DECISIONS (*#838*, *#830*).
 
 - **Owed downstream (StudyAnalyzer, on re-pinning)**: its plan 4a and
   DECISIONS list "a run's `appraisal` and an appraisal's `paired_runs` are
@@ -278,10 +279,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/biorxiv-total-843`** (2026-12-07, PostgreSQL 18 required;
-  Rust changed in `read_page_body` only, and its bioRxiv test passes 28 of 28;
-  the oracle 46 of 46 clean): Python 11,790 passed + 24 skipped
-  (environmental, as before); ruff 0.15.20, ruff format and mypy clean.
+- **Tests on `data/biorxiv-details-run2-759`** (2026-12-08, PostgreSQL 18
+  required; data and docs only): Python 11,790 passed + 24 skipped
+  (environmental); the oracle 46 of 46 clean; ruff 0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -308,9 +308,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**123 open** (2026-12-07, `gh issue list --state open --limit 400 --json
-number`; #843 closes with this branch, leaving 122). The newest besides #843
-are #833, #778, #776, #762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**122 open** (2026-12-08, `gh issue list --state open --limit 400 --json
+number`). The newest are #833, #778, #776, #762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
