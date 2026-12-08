@@ -447,7 +447,7 @@ All notable changes to bmlib are documented here. The format is based on
   (#849, under *Fixed*). Measured first: 0 of
   97,909 PMC baseline articles, 1,661 Europe PMC articles and 12 sampled
   served bundles declare anything but UTF-8 or nothing, so no known document
-  moves. The shared `tests/fixtures/jats_encodings.json` (31 cases) holds
+  moves. The shared `tests/fixtures/jats_encodings.json` (38 cases) holds
   both languages to it. `RENDERER_VERSION` and `JATS_CANONICAL_VERSION` are
   not bumped, because no document that still parses renders differently.
 

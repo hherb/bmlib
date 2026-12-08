@@ -360,6 +360,36 @@
       "expect": {
         "title": "Cafe"
       }
+    },
+    {
+      "name": "a_tab_after_xml_in_the_declaration",
+      "bom": "utf-8",
+      "declaration": "<?xml\tversion=\"1.0\"?>",
+      "encode": "utf-8",
+      "title": "Café",
+      "expect": {
+        "title": "Café"
+      }
+    },
+    {
+      "name": "a_line_break_after_xml_in_the_declaration",
+      "bom": "",
+      "declaration": "<?xml\r\nversion=\"1.0\" encoding=\"ISO-8859-1\"?>",
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "title": "Café"
+      }
+    },
+    {
+      "name": "lower_case_xml_processing_instruction_with_a_tab_after_the_declaration",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\"?><?xml\tx?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "refused": true
+      }
     }
   ]
 }

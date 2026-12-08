@@ -889,7 +889,10 @@ must not be re-done.
   section 2.6); roxmltree read `<?XML …?>` as an ordinary one, so Rust read
   a document Python refused. `xml-stylesheet` and the like are not reserved.
   Rust checks the parsed tree, since `decode` looks for a lower-case
-  `<?xml` only, as expat's own declaration does.
+  `<?xml` only, as expat's own declaration does. roxmltree takes the
+  declaration only from `<?xml ` with a space, so a tab, CR or LF there is
+  made a space before the parse; otherwise the check would refuse a
+  declaration expat reads.
 - **Python refuses with `SAXParseException`**, the type expat raises for
   every other malformed document, so the full-text tiers record one fault
   name in both languages (Rust's tiers already named a parse failure so).
@@ -7097,7 +7100,7 @@ undo.
   languages read the JATS in expat's six encodings alone (#762), so one
   declaring any other encoding fails the check closed with `Io` (#849, the
   #762 entry above).
-  Pinned by `library_cases.json`'s twelve #766 `save_scenarios` and by
+  Pinned by `library_cases.json`'s seven #766 and two #849 `save_scenarios` and by
   `test_library_save.py` / `library_save.rs` (the evicted and changed JATS, an
   unreadable PDF beside, an evicted JATS saved again).
 - **A held library PDF makes Tier 0 skip the caller's `pdf` entries.** The PDF

@@ -105,7 +105,9 @@ The Python library is documented separately, in the repository's
   roxmltree read `<?XML …?>` (and `<?XmL x?>` anywhere) as an ordinary
   processing instruction, so the reader parsed a document Python's expat
   refuses. The reader now refuses one wherever it stands (XML 1.0, section
-  2.6); `xml-stylesheet` and the like are unchanged. Three
+  2.6); `xml-stylesheet` and the like are unchanged. A declaration with a
+  tab or line break after `<?xml`, which roxmltree reads as such an
+  instruction too, is still read as the declaration. Six
   `jats_encodings.json` cases and `a_processing_instruction_named_xml_is_refused_anywhere`
   pin it.
 

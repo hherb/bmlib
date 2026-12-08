@@ -15,7 +15,8 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 of) a JATS declaring an encoding outside expat's six fails closed with `Io`,
 naming the file (`papers` for the JATS being saved); any other JATS that does
 not parse is still only warned of. #850: Rust refuses a processing
-instruction named `xml` in any case, as expat does. The argument is in
+instruction named `xml` in any case, as expat does, but still reads a
+declaration with a tab or line break after `<?xml`. The argument is in
 `docs/DECISIONS.md` (the #762 entry). Nothing owed.
 
 ## The Retraction Watch export in a library (PR #852, merged)
@@ -30,7 +31,8 @@ instruction named `xml` in any case, as expat does. The argument is in
 UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII) and refuse any other declared name,
 the maintainer's choice over full parity and over UTF-8 only; the argument
 and expat's kept quirks are in `docs/DECISIONS.md`. `RENDERER_VERSION` and
-`JATS_CANONICAL_VERSION` re-pinned unbumped. `transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
+`JATS_CANONICAL_VERSION` re-pinned unbumped. `transparency/` still decodes
+Europe PMC bodies by HTTP charset (#467).
 #843's U+001C-U+001F cases are Python-only (Rust's `repr_str` does not escape
 them); #844's Europe PMC summary does not flag a fall to 0.
 
@@ -163,8 +165,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 ## The shared paper library (1a #754, 1b #763, 1c #764, all merged)
 
 `bmlib/library/` and `rust/bmlib/src/library/`, held together by
-`tests/fixtures/library_cases.json` and `library/sample/`; manuals
-`docs/manual/library.md` and the doc-tested Rust one; the FFI's
+`tests/fixtures/library_cases.json` and `tests/fixtures/library/sample/`;
+manuals `docs/manual/library.md` and the doc-tested Rust one; the FFI's
 `PaperLibrary`/`LibraryScan` (its `find_digest`, `used_by` and `release`
 differ on purpose: DECISIONS, *step 1c*; Swift needs
 `extension LibraryError: CustomStringConvertible {}`). `FullTextService`'s
@@ -280,7 +282,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/jats-encoding-followups-849-850`** (2026-12-08, PostgreSQL
-  18 required): Python 11,922 passed + 23 skipped (environmental); Rust
+  18 required): Python 11,928 passed + 23 skipped (environmental); Rust
   workspace green, clippy `-D warnings` clean; the oracle 46 of 46 clean;
   ruff 0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with

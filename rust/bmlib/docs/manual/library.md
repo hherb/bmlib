@@ -425,7 +425,9 @@ there again later. The cache is a staging area in that case, not a second
 store: the app copies the bytes out, as StudyAnalyzer does today.
 
 A library JATS that has no body or does not parse is not a failure of the
-library: it is warned of, not served, and the lookup goes on.
+library: it is warned of, not served, and the lookup goes on. One that
+declares an encoding outside expat's six is the exception: every later
+keep into its folder fails with `Io` (`library_failure`, #849).
 
 ### A folder whose JATS is another paper's
 

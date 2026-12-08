@@ -540,6 +540,9 @@ pub fn refused_encoding(bytes: &[u8]) -> Option<String> {
         [0xfe, 0xff, ..] | [0, b'<', ..] => utf16(u16::from_be_bytes),
         _ => {
             let body = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+            if !body.starts_with(b"<?xml") {
+                return None;
+            }
             let end = body
                 .windows(2)
                 .position(|pair| pair == b"?>")
@@ -740,7 +743,7 @@ pub(crate) fn parse_unwarned(xml: &str, known_pmc_id: &str) -> Result<JatsReport
 ///
 /// A document that fails for any other reason is refused as it always was.
 fn walk_document(xml: &str, handler: &mut Handler) -> Result<(), JatsError> {
-    let mut source = std::borrow::Cow::Borrowed(xml);
+    let mut source = declaration_space(xml);
     let mut budget = MAX_UNDECLARED_PREFIXES;
     loop {
         let options = ParsingOptions {
@@ -781,6 +784,28 @@ fn walk_document(xml: &str, handler: &mut Handler) -> Result<(), JatsError> {
                 budget -= 1;
             }
         }
+    }
+}
+
+/// `xml` with the tab, CR or LF after an opening `<?xml` (past a BOM) made a
+/// space. XML 1.0 and expat take any of the four there, but `roxmltree` takes
+/// the declaration only from `<?xml ` and reads any other as a processing
+/// instruction named `xml`, which `walk_document` refuses (#850). One byte for
+/// one, so every offset is unchanged.
+fn declaration_space(xml: &str) -> std::borrow::Cow<'_, str> {
+    let start = if xml.starts_with('\u{feff}') {
+        '\u{feff}'.len_utf8()
+    } else {
+        0
+    };
+    let at = start + "<?xml".len();
+    match xml.as_bytes().get(start..=at) {
+        Some([b'<', b'?', b'x', b'm', b'l', b'\t' | b'\r' | b'\n']) => {
+            let mut fixed = xml.to_owned();
+            fixed.replace_range(at..=at, " ");
+            std::borrow::Cow::Owned(fixed)
+        }
+        _ => std::borrow::Cow::Borrowed(xml),
     }
 }
 
