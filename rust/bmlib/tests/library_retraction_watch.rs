@@ -19,10 +19,12 @@
 //! `tests/test_library_retraction_watch.py` asserts against.
 
 use bmlib::library::{
-    export_name, parse_export_name, parse_export_record, render_export_record, LibraryError,
-    RecordProblem,
+    export_name, parse_export_name, parse_export_record, render_export_record, ExportCopy,
+    ExportProblem, ExportStore, Installation, LibraryError, RecordProblem, RETRACTION_WATCH_DIR,
 };
-use serde_json::Value;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 const FIXTURE: &str = include_str!("../../../tests/fixtures/library_retraction_watch.json");
 
@@ -98,5 +100,193 @@ fn export_records_match_the_fixture() {
                 );
             }
         }
+    }
+}
+
+/// Every entry under `root`, relative, folders ending in `/`, sorted.
+fn tree(root: &Path) -> Vec<String> {
+    fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let rel = path
+                .strip_prefix(root)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned();
+            if path.is_dir() {
+                out.push(format!("{rel}/"));
+                walk(root, &path, out);
+            } else {
+                out.push(rel);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(root, root, &mut out);
+    out.sort();
+    out
+}
+
+/// A problem as the fixture writes it.
+fn problem_json(problem: &ExportProblem) -> Value {
+    match problem {
+        ExportProblem::StrayEntry { name } => json!({"kind": "stray_entry", "name": name}),
+        ExportProblem::LeftoverTemp { name } => json!({"kind": "leftover_temp", "name": name}),
+        ExportProblem::UnreadableRecord { file, .. } => {
+            json!({"kind": "unreadable_record", "file": file})
+        }
+        ExportProblem::NewerRecord { file, version } => {
+            json!({"kind": "newer_record", "file": file, "version": version})
+        }
+        ExportProblem::MisnamedRecord { file } => json!({"kind": "misnamed_record", "file": file}),
+        ExportProblem::RecordNotDownloaded { file } => {
+            json!({"kind": "record_not_downloaded", "file": file})
+        }
+    }
+}
+
+/// The values of `v`, sorted by their JSON text: an unordered comparison.
+fn as_set(v: Vec<Value>) -> Vec<String> {
+    let mut all: Vec<String> = v.iter().map(Value::to_string).collect();
+    all.sort();
+    all
+}
+
+/// An error's name as the fixture writes it.
+fn error_name(e: &LibraryError) -> &'static str {
+    match e {
+        LibraryError::DigestMismatch { .. } => "digest_mismatch",
+        LibraryError::NotDownloaded { .. } => "not_downloaded",
+        other => panic!("unexpected error {other:?}"),
+    }
+}
+
+/// The copy the runner has seen by `name`, or one made from the name alone.
+fn copy_named(seen: &HashMap<String, ExportCopy>, name: &str) -> ExportCopy {
+    seen.get(name).cloned().unwrap_or_else(|| {
+        let (downloaded_on, digest_prefix) = parse_export_name(name).unwrap();
+        ExportCopy {
+            name: name.to_owned(),
+            downloaded_on,
+            digest_prefix,
+            size: 0,
+            not_downloaded: false,
+        }
+    })
+}
+
+/// A fresh empty folder for one case.
+fn scratch(case: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "bmlib-rw-{}-{}",
+        std::process::id(),
+        case.replace(' ', "-")
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+#[test]
+fn scenarios_match_the_fixture() {
+    for case in section("scenarios") {
+        let name = text(&case, "name");
+        let root = scratch(name);
+        let store = ExportStore::at(&root.join(RETRACTION_WATCH_DIR));
+        let mut seen: HashMap<String, ExportCopy> = HashMap::new();
+        for step in case["steps"].as_array().unwrap() {
+            let want = &step["expect"];
+            match text(step, "op") {
+                "save" => {
+                    let copy = store
+                        .save(text(step, "text").as_bytes(), text(step, "downloaded_on"))
+                        .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+                    assert_eq!(copy.name, want.as_str().unwrap(), "{name}");
+                    seen.insert(copy.name.clone(), copy);
+                }
+                "record_use" => {
+                    let who =
+                        Installation::new(text(step, "app"), text(step, "id"), "Test Mac").unwrap();
+                    let copy = copy_named(&seen, text(step, "copy"));
+                    let got = store.record_use(&who, &copy, text(step, "sha256"));
+                    match want.get("error") {
+                        Some(e) => {
+                            assert_eq!(got.as_ref().map_err(error_name).err(), e.as_str(), "{name}")
+                        }
+                        None => got.unwrap_or_else(|e| panic!("{name}: {e:?}")),
+                    }
+                }
+                "remove_unused" => {
+                    let got = store
+                        .remove_unused(&copy_named(&seen, text(step, "keep")))
+                        .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+                    assert_eq!(json!(got.removed), want["removed"], "{name}");
+                    assert_eq!(
+                        got.withheld.is_some(),
+                        want["withheld"].as_bool().unwrap(),
+                        "{name}"
+                    );
+                    assert!(got.failed.is_empty(), "{name}: {:?}", got.failed);
+                }
+                "list" => {
+                    let got = store.list().unwrap_or_else(|e| panic!("{name}: {e:?}"));
+                    let names: Vec<&str> = got.copies.iter().map(|c| c.name.as_str()).collect();
+                    assert_eq!(json!(names), want["copies"], "{name}");
+                    let dataless: Vec<&str> = got
+                        .copies
+                        .iter()
+                        .filter(|c| c.not_downloaded)
+                        .map(|c| c.name.as_str())
+                        .collect();
+                    assert_eq!(json!(dataless), want["not_downloaded"], "{name}");
+                    let records: Vec<String> = got
+                        .records
+                        .iter()
+                        .map(|r| format!("{}-{}", r.installation.app, r.installation.id))
+                        .collect();
+                    assert_eq!(json!(records), want["records"], "{name}");
+                    assert_eq!(
+                        as_set(got.problems.iter().map(problem_json).collect()),
+                        as_set(want["problems"].as_array().unwrap().clone()),
+                        "{name}"
+                    );
+                    for copy in got.copies {
+                        seen.insert(copy.name.clone(), copy);
+                    }
+                }
+                "read" => {
+                    let got = store.read(&copy_named(&seen, text(step, "copy")));
+                    match want.get("error") {
+                        Some(e) => {
+                            assert_eq!(got.as_ref().map_err(error_name).err(), e.as_str(), "{name}")
+                        }
+                        None => assert_eq!(
+                            got.unwrap_or_else(|e| panic!("{name}: {e:?}")).sha256,
+                            text(want, "sha256"),
+                            "{name}"
+                        ),
+                    }
+                }
+                "write_raw" => {
+                    let path = store.dir().join(text(step, "path"));
+                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                    std::fs::write(&path, text(step, "text")).unwrap();
+                }
+                other => panic!("{name}: unknown op {other}"),
+            }
+        }
+        if let Some(paths) = case.get("paths") {
+            assert_eq!(json!(tree(&root)), *paths, "{name}");
+        }
+        if let Some(records) = case.get("records").and_then(Value::as_object) {
+            for (rel, want) in records {
+                let mut got: Value =
+                    serde_json::from_str(&std::fs::read_to_string(root.join(rel)).unwrap())
+                        .unwrap();
+                got.as_object_mut().unwrap().remove("recorded_at");
+                assert_eq!(&got, want, "{name}: {rel}");
+            }
+        }
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }

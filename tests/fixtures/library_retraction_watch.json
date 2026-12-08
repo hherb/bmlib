@@ -170,5 +170,637 @@
       "expect": "ok",
       "rendered": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 0,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n"
     }
+  ],
+  "_scenarios": "Each case runs in an empty temporary folder; the store is its 'retraction-watch/' sub-folder. write_raw writes text at a path relative to the store (making its folder), 'copy' names a copy the runner has seen saved or listed. Problems compare as an unordered set; copies in order. 'paths' is every entry under the temporary folder, folders ending in '/'; 'records' compares a record's JSON without recorded_at.",
+  "scenarios": [
+    {
+      "name": "first save into an empty folder",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/"
+      ]
+    },
+    {
+      "name": "the same bytes saved twice the same day",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": []
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/"
+      ]
+    },
+    {
+      "name": "copies are listed newest first, a tie by name",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec again",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-b9aa40a05d8e.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec third",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-f46b63885a14.csv"
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-f46b63885a14.csv",
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-12-08-b9aa40a05d8e.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "an old copy goes once no record names it",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "record_use",
+          "app": "studyanalyzer",
+          "id": "aaaa",
+          "copy": "export-2026-11-01-d6c743f8f551.csv",
+          "sha256": "d6c743f8f55119990fb450f50008fccb66b741e2d717463d241bfd4eb96ee287"
+        },
+        {
+          "op": "record_use",
+          "app": "medicalfactchecker",
+          "id": "bbbb",
+          "copy": "export-2026-11-01-d6c743f8f551.csv",
+          "sha256": "d6c743f8f55119990fb450f50008fccb66b741e2d717463d241bfd4eb96ee287"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "record_use",
+          "app": "studyanalyzer",
+          "id": "aaaa",
+          "copy": "export-2026-12-08-e13b3ce83ced.csv",
+          "sha256": "e13b3ce83ced2e89596c914d302859ab438c6e0348491420e3dd44e2364c97a9"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": false
+          }
+        },
+        {
+          "op": "record_use",
+          "app": "medicalfactchecker",
+          "id": "bbbb",
+          "copy": "export-2026-12-08-e13b3ce83ced.csv",
+          "sha256": "e13b3ce83ced2e89596c914d302859ab438c6e0348491420e3dd44e2364c97a9"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "withheld": false
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv"
+            ],
+            "not_downloaded": [],
+            "records": [
+              "medicalfactchecker-bbbb",
+              "studyanalyzer-aaaa"
+            ],
+            "problems": []
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/",
+        "retraction-watch/records/medicalfactchecker-bbbb.json",
+        "retraction-watch/records/studyanalyzer-aaaa.json"
+      ],
+      "records": {
+        "retraction-watch/records/studyanalyzer-aaaa.json": {
+          "format": "bmlib-retraction-watch-record",
+          "version": 1,
+          "installation": {
+            "app": "studyanalyzer",
+            "id": "aaaa",
+            "label": "Test Mac"
+          },
+          "name": "export-2026-12-08-e13b3ce83ced.csv",
+          "sha256": "e13b3ce83ced2e89596c914d302859ab438c6e0348491420e3dd44e2364c97a9",
+          "size": 6,
+          "downloaded_on": "2026-12-08"
+        }
+      }
+    },
+    {
+      "name": "an unreadable record withholds every removal",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": "records/medicalfactchecker-bbbb.json",
+          "text": "{"
+        },
+        {
+          "op": "record_use",
+          "app": "studyanalyzer",
+          "id": "aaaa",
+          "copy": "export-2026-12-08-e13b3ce83ced.csv",
+          "sha256": "e13b3ce83ced2e89596c914d302859ab438c6e0348491420e3dd44e2364c97a9"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": true
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [],
+            "records": [
+              "studyanalyzer-aaaa"
+            ],
+            "problems": [
+              {
+                "kind": "unreadable_record",
+                "file": "medicalfactchecker-bbbb.json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a newer record withholds every removal",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": "records/medicalfactchecker-bbbb.json",
+          "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 2,\n  \"installation\": {\n    \"app\": \"medicalfactchecker\",\n    \"id\": \"bbbb\",\n    \"label\": \"Test Mac\"\n  },\n  \"name\": \"export-2026-12-08-e13b3ce83ced.csv\",\n  \"sha256\": \"e13b3ce83ced2e89596c914d302859ab438c6e0348491420e3dd44e2364c97a9\",\n  \"size\": 6,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": true
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": [
+              {
+                "kind": "newer_record",
+                "file": "medicalfactchecker-bbbb.json",
+                "version": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a misnamed record withholds every removal",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": "records/copy of medicalfactchecker-bbbb.json",
+          "text": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"medicalfactchecker\",\n    \"id\": \"bbbb\",\n    \"label\": \"Test Mac\"\n  },\n  \"name\": \"export-2026-11-01-d6c743f8f551.csv\",\n  \"sha256\": \"d6c743f8f55119990fb450f50008fccb66b741e2d717463d241bfd4eb96ee287\",\n  \"size\": 6,\n  \"downloaded_on\": \"2026-11-01\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": true
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": [
+              {
+                "kind": "misnamed_record",
+                "file": "copy of medicalfactchecker-bbbb.json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a record not downloaded withholds every removal",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": "records/.medicalfactchecker-bbbb.json.icloud",
+          "text": "placeholder"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": true
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": [
+              {
+                "kind": "record_not_downloaded",
+                "file": "medicalfactchecker-bbbb.json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the copy to keep is kept though no record names it",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec again",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-b9aa40a05d8e.csv"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [
+              "export-2026-11-01-d6c743f8f551.csv",
+              "export-2026-12-08-b9aa40a05d8e.csv"
+            ],
+            "withheld": false
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/"
+      ]
+    },
+    {
+      "name": "a stray file and a temporary are reported and never removed",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": "notes.txt",
+          "text": "mine"
+        },
+        {
+          "op": "write_raw",
+          "path": "export-2026-12-08-e13b3ce83ced.csv.bmlib-tmp-uuid4hex0000000000000000-00000000-0000000000000000",
+          "text": "half"
+        },
+        {
+          "op": "write_raw",
+          "path": "records/.studyanalyzer-aaaa.json.0123456789abcdef0123456789abcdef.tmp",
+          "text": "half"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": false
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": [
+              {
+                "kind": "stray_entry",
+                "name": "notes.txt"
+              },
+              {
+                "kind": "leftover_temp",
+                "name": "export-2026-12-08-e13b3ce83ced.csv.bmlib-tmp-uuid4hex0000000000000000-00000000-0000000000000000"
+              },
+              {
+                "kind": "leftover_temp",
+                "name": "records/.studyanalyzer-aaaa.json.0123456789abcdef0123456789abcdef.tmp"
+              }
+            ]
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv.bmlib-tmp-uuid4hex0000000000000000-00000000-0000000000000000",
+        "retraction-watch/notes.txt",
+        "retraction-watch/records/",
+        "retraction-watch/records/.studyanalyzer-aaaa.json.0123456789abcdef0123456789abcdef.tmp"
+      ]
+    },
+    {
+      "name": "a changed copy is listed but never read",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "read",
+          "copy": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "sha256": "e13b3ce83ced2e89596c914d302859ab438c6e0348491420e3dd44e2364c97a9"
+          }
+        },
+        {
+          "op": "write_raw",
+          "path": "export-2026-12-08-e13b3ce83ced.csv",
+          "text": "tampered"
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": []
+          }
+        },
+        {
+          "op": "read",
+          "copy": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "error": "digest_mismatch"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a copy not downloaded is listed, not read and not removed",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": ".export-2026-11-01-d6c743f8f551.csv.icloud",
+          "text": "placeholder"
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "records": [],
+            "problems": []
+          }
+        },
+        {
+          "op": "read",
+          "copy": "export-2026-11-01-d6c743f8f551.csv",
+          "expect": {
+            "error": "not_downloaded"
+          }
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a missing folder lists empty and is not made",
+      "steps": [
+        {
+          "op": "list",
+          "expect": {
+            "copies": [],
+            "not_downloaded": [],
+            "records": [],
+            "problems": []
+          }
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": false
+          }
+        }
+      ],
+      "paths": []
+    },
+    {
+      "name": "a record of a digest not the copy's is refused",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "record_use",
+          "app": "studyanalyzer",
+          "id": "aaaa",
+          "copy": "export-2026-12-08-e13b3ce83ced.csv",
+          "sha256": "d6c743f8f55119990fb450f50008fccb66b741e2d717463d241bfd4eb96ee287",
+          "expect": {
+            "error": "digest_mismatch"
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/"
+      ]
+    }
   ]
 }

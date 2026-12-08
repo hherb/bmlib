@@ -25,12 +25,21 @@
 //! Python's `bmlib.library.retraction_watch` is the twin, held to this by
 //! `tests/fixtures/library_retraction_watch.json`.
 
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
 use serde::Serialize;
 use serde_json::Value;
 
+use super::files::{
+    create_dir_new, io_error, listing, read_bytes, remove_file, sha256_hex, write_once,
+    write_replace,
+};
 use super::ids::Installation;
+use super::open::Library;
 use super::record::{bad, string, whole};
-use super::{LibraryError, RecordProblem, DIGEST_PREFIX_HEX};
+use super::{LibraryError, RecordProblem, DIGEST_PREFIX_HEX, RECORDS_DIR};
 
 /// The folder in a library holding the export's copies.
 pub const RETRACTION_WATCH_DIR: &str = "retraction-watch";
@@ -230,4 +239,414 @@ pub fn render_export_record(record: &ExportRecord) -> String {
     let mut text = serde_json::to_string_pretty(&out).expect("record serialises");
     text.push('\n');
     text
+}
+
+/// One copy of the export in the folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportCopy {
+    /// Its file name, as [`export_name`] makes it.
+    pub name: String,
+    /// The day it was downloaded, `YYYY-MM-DD`, from its name.
+    pub downloaded_on: String,
+    /// The first 12 hex digits of its SHA-256, from its name.
+    pub digest_prefix: String,
+    /// Its size in bytes; 0 while it is not downloaded.
+    pub size: u64,
+    /// Only an iCloud placeholder is there: listed, never read or removed.
+    pub not_downloaded: bool,
+}
+
+/// Something in the folder that is neither a copy nor a readable record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ExportProblem {
+    /// A file or folder that is not a copy and not `records/`: a person's own,
+    /// left alone.
+    StrayEntry {
+        /// Its name.
+        name: String,
+    },
+    /// A temporary of an atomic write, in flight or left by a crash
+    /// (`records/` ones named with that prefix).
+    LeftoverTemp {
+        /// Its name.
+        name: String,
+    },
+    /// A record that cannot be read; the reason says why.
+    UnreadableRecord {
+        /// Its file name in `records/`.
+        file: String,
+        /// Why.
+        reason: String,
+    },
+    /// A record a newer bmlib wrote.
+    NewerRecord {
+        /// Its file name in `records/`.
+        file: String,
+        /// The version it carries.
+        version: u32,
+    },
+    /// A readable record under a name that is not its installation's
+    /// (`<app>-<id>.json`), such as a sync service's conflicted copy.
+    MisnamedRecord {
+        /// Its file name in `records/`.
+        file: String,
+    },
+    /// A record present only as an iCloud placeholder.
+    RecordNotDownloaded {
+        /// Its file name in `records/`.
+        file: String,
+    },
+}
+
+impl ExportProblem {
+    /// Whether this problem means some installation's use cannot be known, so
+    /// no copy may be removed.
+    fn hides_a_user(&self) -> bool {
+        !matches!(self, Self::StrayEntry { .. } | Self::LeftoverTemp { .. })
+    }
+
+    /// The problem in a few words, naming the file.
+    #[must_use]
+    pub fn describe(&self) -> String {
+        match self {
+            Self::StrayEntry { name } => format!("{name} is not a copy of the export"),
+            Self::LeftoverTemp { name } => format!("{name} is a temporary file"),
+            Self::UnreadableRecord { file, reason } => {
+                format!("the record {file} cannot be read: {reason}")
+            }
+            Self::NewerRecord { file, version } => {
+                format!("the record {file} is version {version}, newer than this bmlib reads")
+            }
+            Self::MisnamedRecord { file } => {
+                format!("the record {file} is not named after its installation")
+            }
+            Self::RecordNotDownloaded { file } => {
+                format!("the record {file} is not downloaded")
+            }
+        }
+    }
+}
+
+/// What [`ExportStore::list`] found.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ExportListing {
+    /// The copies, newest first: by download day, a tie by name, both
+    /// descending.
+    pub copies: Vec<ExportCopy>,
+    /// The readable records, by file name.
+    pub records: Vec<ExportRecord>,
+    /// Everything else found.
+    pub problems: Vec<ExportProblem>,
+}
+
+/// A copy's bytes, and their SHA-256.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportRead {
+    /// The bytes, exactly as saved.
+    pub bytes: Vec<u8>,
+    /// Their SHA-256, 64 lowercase hex digits.
+    pub sha256: String,
+}
+
+/// What [`ExportStore::remove_unused`] did.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ExportRemoval {
+    /// The copies removed, by name.
+    pub removed: Vec<String>,
+    /// The copies that could not be removed, each with what the system said.
+    pub failed: Vec<(String, String)>,
+    /// Why nothing was removed, when a record could not be accounted for.
+    pub withheld: Option<String>,
+}
+
+/// The export's folder: a library's `retraction-watch/`, or one an app keeps
+/// in its own storage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportStore {
+    dir: PathBuf,
+}
+
+impl Library {
+    /// The library's Retraction Watch folder (made by the first save).
+    #[must_use]
+    pub fn retraction_watch(&self) -> ExportStore {
+        ExportStore::at(&self.root().join(RETRACTION_WATCH_DIR))
+    }
+}
+
+/// The folder's name, for errors that name a folder.
+fn folder_label(dir: &Path) -> String {
+    super::files::file_name(dir)
+}
+
+impl ExportStore {
+    /// The store in `dir`, which need not exist yet (its parent must, by the
+    /// first save).
+    #[must_use]
+    pub fn at(dir: &Path) -> ExportStore {
+        ExportStore {
+            dir: dir.to_owned(),
+        }
+    }
+
+    /// The store's folder.
+    #[must_use]
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    /// Every copy, record and problem in the folder. A folder that does not
+    /// exist lists nothing and is not made.
+    ///
+    /// # Errors
+    ///
+    /// The folder, or its `records/`, exists but cannot be listed.
+    pub fn list(&self) -> Result<ExportListing, LibraryError> {
+        let mut out = ExportListing::default();
+        let found = match listing(&self.dir) {
+            Ok(found) => found,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(out),
+            Err(e) => return Err(io_error(&self.dir, &e, false)),
+        };
+        for name in found.names {
+            if name == RECORDS_DIR {
+                continue;
+            }
+            match parse_export_name(&name) {
+                Some((downloaded_on, digest_prefix)) => {
+                    let size = fs::metadata(self.dir.join(&name)).map_or(0, |m| m.len());
+                    out.copies.push(ExportCopy {
+                        name,
+                        downloaded_on,
+                        digest_prefix,
+                        size,
+                        not_downloaded: false,
+                    });
+                }
+                None => out.problems.push(ExportProblem::StrayEntry { name }),
+            }
+        }
+        for name in found.placeholders {
+            match parse_export_name(&name) {
+                Some((downloaded_on, digest_prefix)) => out.copies.push(ExportCopy {
+                    name,
+                    downloaded_on,
+                    digest_prefix,
+                    size: 0,
+                    not_downloaded: true,
+                }),
+                None => out.problems.push(ExportProblem::StrayEntry { name }),
+            }
+        }
+        out.problems.extend(
+            found
+                .undecodable
+                .into_iter()
+                .map(|name| ExportProblem::StrayEntry { name }),
+        );
+        out.problems.extend(
+            found
+                .temps
+                .into_iter()
+                .map(|name| ExportProblem::LeftoverTemp { name }),
+        );
+        out.copies
+            .sort_by(|a, b| (&b.downloaded_on, &b.name).cmp(&(&a.downloaded_on, &a.name)));
+        self.list_records(&mut out)?;
+        Ok(out)
+    }
+
+    /// Read `records/` into `out`.
+    fn list_records(&self, out: &mut ExportListing) -> Result<(), LibraryError> {
+        let dir = self.dir.join(RECORDS_DIR);
+        let found = match listing(&dir) {
+            Ok(found) => found,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(io_error(&dir, &e, false)),
+        };
+        for file in found.names {
+            let text = read_bytes(&dir.join(&file)).map(String::from_utf8);
+            let problem = match text {
+                Ok(Ok(text)) => match parse_export_record(&text) {
+                    Ok(record) => {
+                        let own = format!(
+                            "{}-{}.json",
+                            record.installation.app, record.installation.id
+                        );
+                        if own == file {
+                            out.records.push(record);
+                            continue;
+                        }
+                        ExportProblem::MisnamedRecord { file }
+                    }
+                    Err(RecordProblem::Newer(version)) => {
+                        ExportProblem::NewerRecord { file, version }
+                    }
+                    Err(RecordProblem::Unreadable(reason)) => {
+                        ExportProblem::UnreadableRecord { file, reason }
+                    }
+                },
+                Ok(Err(_)) => ExportProblem::UnreadableRecord {
+                    file,
+                    reason: "not UTF-8".to_owned(),
+                },
+                Err(e) if super::files::is_not_downloaded(&e) => {
+                    ExportProblem::RecordNotDownloaded { file }
+                }
+                Err(e) => ExportProblem::UnreadableRecord {
+                    file,
+                    reason: e.to_string(),
+                },
+            };
+            out.problems.push(problem);
+        }
+        out.problems.extend(
+            found
+                .placeholders
+                .into_iter()
+                .map(|file| ExportProblem::RecordNotDownloaded { file }),
+        );
+        out.problems
+            .extend(
+                found
+                    .undecodable
+                    .into_iter()
+                    .map(|file| ExportProblem::UnreadableRecord {
+                        file,
+                        reason: "its name is not UTF-8".to_owned(),
+                    }),
+            );
+        out.problems.extend(
+            found
+                .temps
+                .into_iter()
+                .map(|name| ExportProblem::LeftoverTemp {
+                    name: format!("{RECORDS_DIR}/{name}"),
+                }),
+        );
+        Ok(())
+    }
+
+    /// Save a downloaded copy, written once under the name [`export_name`]
+    /// gives it; the same bytes saved again the same day are found there and
+    /// not written twice. Makes the folder and its `records/` when absent.
+    ///
+    /// # Errors
+    ///
+    /// [`LibraryError::BadName`] for a `downloaded_on` that is not
+    /// `YYYY-MM-DD`; [`LibraryError::FileClash`] when other bytes hold the
+    /// name; a write that fails.
+    pub fn save(&self, bytes: &[u8], downloaded_on: &str) -> Result<ExportCopy, LibraryError> {
+        let sha256 = sha256_hex(bytes);
+        let name = export_name(downloaded_on, &sha256)?;
+        for dir in [self.dir.clone(), self.dir.join(RECORDS_DIR)] {
+            create_dir_new(&dir).map_err(|e| io_error(&dir, &e, true))?;
+        }
+        write_once(&self.dir.join(&name), bytes, &sha256)?;
+        Ok(ExportCopy {
+            name,
+            downloaded_on: downloaded_on.to_owned(),
+            digest_prefix: sha256[..DIGEST_PREFIX_HEX].to_owned(),
+            size: bytes.len() as u64,
+            not_downloaded: false,
+        })
+    }
+
+    /// A copy's bytes, checked against the digest in its name.
+    ///
+    /// # Errors
+    ///
+    /// [`LibraryError::NotDownloaded`] for a placeholder;
+    /// [`LibraryError::DigestMismatch`] when the bytes are not the ones saved
+    /// (changed, or cut short); a read that fails.
+    pub fn read(&self, copy: &ExportCopy) -> Result<ExportRead, LibraryError> {
+        let path = self.dir.join(&copy.name);
+        if copy.not_downloaded {
+            return Err(LibraryError::NotDownloaded {
+                folder: self.dir.display().to_string(),
+                name: copy.name.clone(),
+            });
+        }
+        let bytes = read_bytes(&path).map_err(|e| io_error(&path, &e, false))?;
+        let sha256 = sha256_hex(&bytes);
+        if sha256[..DIGEST_PREFIX_HEX] != copy.digest_prefix {
+            return Err(LibraryError::DigestMismatch {
+                folder: folder_label(&self.dir),
+                name: copy.name.clone(),
+                expected: copy.digest_prefix.clone(),
+                found: sha256,
+            });
+        }
+        Ok(ExportRead { bytes, sha256 })
+    }
+
+    /// Write `who`'s record: it uses `copy`, whose whole digest is `sha256`
+    /// (from [`ExportStore::read`] or the bytes saved). Replaces its earlier
+    /// record; no other installation's record is touched.
+    ///
+    /// # Errors
+    ///
+    /// [`LibraryError::DigestMismatch`] when `sha256` is not 64 lowercase hex
+    /// digits starting with the copy's prefix; a write that fails.
+    pub fn record_use(
+        &self,
+        who: &Installation,
+        copy: &ExportCopy,
+        sha256: &str,
+    ) -> Result<(), LibraryError> {
+        if !is_hex(sha256, 64) || sha256[..DIGEST_PREFIX_HEX] != copy.digest_prefix {
+            return Err(LibraryError::DigestMismatch {
+                folder: folder_label(&self.dir),
+                name: copy.name.clone(),
+                expected: copy.digest_prefix.clone(),
+                found: sha256.to_owned(),
+            });
+        }
+        let record = ExportRecord {
+            installation: who.clone(),
+            name: copy.name.clone(),
+            sha256: sha256.to_owned(),
+            size: copy.size,
+            downloaded_on: copy.downloaded_on.clone(),
+            recorded_at: super::save::now(),
+        };
+        let dir = self.dir.join(RECORDS_DIR);
+        create_dir_new(&dir).map_err(|e| io_error(&dir, &e, true))?;
+        write_replace(
+            &dir.join(format!("{}-{}.json", who.app, who.id)),
+            render_export_record(&record).as_bytes(),
+        )
+    }
+
+    /// Remove every downloaded copy no record names, except `keep` (the copy
+    /// just recorded, which a synced folder may not show a record for yet).
+    /// Nothing is removed when any record cannot be accounted for (unreadable,
+    /// newer, misnamed or not downloaded): `withheld` says which. A copy
+    /// that cannot be removed is listed in `failed`, never an error.
+    ///
+    /// # Errors
+    ///
+    /// The folder cannot be listed.
+    pub fn remove_unused(&self, keep: &ExportCopy) -> Result<ExportRemoval, LibraryError> {
+        let found = self.list()?;
+        let mut out = ExportRemoval::default();
+        if let Some(problem) = found.problems.iter().find(|p| p.hides_a_user()) {
+            out.withheld = Some(problem.describe());
+            return Ok(out);
+        }
+        for copy in found.copies {
+            let used = copy.name == keep.name
+                || copy.not_downloaded
+                || found.records.iter().any(|r| r.name == copy.name);
+            if used {
+                continue;
+            }
+            match remove_file(&self.dir.join(&copy.name)) {
+                Ok(()) => out.removed.push(copy.name),
+                Err(e) => out.failed.push((copy.name, e.to_string())),
+            }
+        }
+        out.removed.sort();
+        Ok(out)
+    }
 }

@@ -376,7 +376,7 @@ fn stored_name(kind: SourceKind, digest: &str) -> String {
 
 /// The time a file is noted, as records write it: `YYYY-MM-DDTHH:MM:SSZ` in
 /// UTC.
-fn now() -> String {
+pub(super) fn now() -> String {
     chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
