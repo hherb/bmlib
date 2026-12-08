@@ -59,6 +59,10 @@ NOT_A_FOLDER = "not a folder"
 """The reason :func:`check_folder` and :func:`create_dir_new` give for a link or a file where
 the library needs a folder (#761)."""
 
+_OPEN_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+"""How :func:`read_bytes` opens: a link swapped in after its ``lstat`` fails the open, and a
+FIFO swapped in is opened without waiting for a writer (#778). Windows has neither flag."""
+
 _NAME_SURROGATE = 0x20000000
 """The reparse-tag bit of a Windows entry that names another path (a link or a junction)."""
 
@@ -257,6 +261,17 @@ def is_dir(path: Path) -> bool:
     )
 
 
+def is_special(path: Path) -> bool:
+    """Whether something neither a regular file nor a directory itself is at *path*: a
+    symbolic link (a Windows junction included), a FIFO, a device or a socket, all of which
+    :func:`read_bytes` refuses (#778).
+
+    :raises OSError: *path* cannot be examined (:func:`_lstat`).
+    """
+    st = _lstat(path)
+    return st is not None and not stat.S_ISREG(st.st_mode) and not is_dir(path)
+
+
 def is_dir_following_links(path: Path) -> bool:
     """Whether *path* is a directory or a link to one: only for the library's root, which a
     user may well reach through a link."""
@@ -319,23 +334,30 @@ def read_bytes(path: Path) -> bytes:
 
     Only a regular file is read: a symbolic link (to a file outside the library, or to
     ``/dev/zero``), a FIFO or a device raises ``OSError`` with :data:`NOT_A_REGULAR_FILE`, so
-    a scan or read can neither hang nor leave the library (#761), short of the race in the
-    ``shortcut:`` below.
+    a scan or read can neither hang nor leave the library (#761). One swapped in after the
+    ``lstat`` is refused too (#778): the open neither follows a link nor waits on a FIFO, and
+    the open file must be the one ``lstat`` saw, short of the Windows ``shortcut:`` below.
     """
     with _materialisation_off(path):
         seen = os.lstat(path)
         if not stat.S_ISREG(seen.st_mode):
             raise OSError(NOT_A_REGULAR_FILE)
-        # shortcut: a FIFO (or a link to one) swapped in between the lstat and the open still
-        # blocks the open, and on Windows a link swapped in is followed; elsewhere the open
-        # file must be the one lstat saw. Open with O_NONBLOCK | O_NOFOLLOW if a writer ever
-        # races this.
-        with open(path, "rb") as f:
-            opened = os.fstat(f.fileno())
+        try:
+            fd = os.open(path, _OPEN_FLAGS)
+        except OSError as e:
+            if e.errno == errno.ELOOP:  # O_NOFOLLOW met a link swapped in after the lstat
+                raise OSError(NOT_A_REGULAR_FILE) from e
+            raise
+        with open(fd, "rb") as f:
+            opened = os.fstat(fd)
+            # shortcut: on Windows a link swapped in is followed, with no file identity to
+            # compare (Rust's std has none there); settle it with the Windows build.
             if not stat.S_ISREG(opened.st_mode) or (
                 os.name != "nt" and (opened.st_dev, opened.st_ino) != (seen.st_dev, seen.st_ino)
             ):
                 raise OSError(NOT_A_REGULAR_FILE)
+            if os.name != "nt":
+                os.set_blocking(fd, True)  # only the open was not to wait
             return f.read()
 
 

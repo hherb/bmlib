@@ -107,6 +107,10 @@ fn every_core_problem() -> Vec<lib::Problem> {
             folder: f(),
             name: "name-j".into(),
         },
+        P::SpecialFile {
+            folder: f(),
+            name: "name-k".into(),
+        },
     ]
 }
 
@@ -316,6 +320,9 @@ fn problem_json(p: &LibraryProblem) -> Value {
         LibraryProblem::UndecodableName { folder, name } => {
             json!({"kind": "undecodable_name", "folder": folder, "name": name})
         }
+        LibraryProblem::SpecialFile { folder, name } => {
+            json!({"kind": "special_file", "folder": folder, "name": name})
+        }
     }
 }
 
@@ -425,7 +432,7 @@ fn every_problem_variant_decides_whether_uses_are_complete() {
     let a = Some("folder-a");
     assert_eq!(
         uncounted,
-        [a, a, a, a, None, a, None, None, None, None, None]
+        [a, a, a, a, None, a, None, None, None, None, None, None]
     );
     let temp = |name: &str| P::LeftoverTemp {
         folder: "f".into(),
@@ -1162,7 +1169,8 @@ fn outside(dir: &Path) -> std::collections::BTreeMap<String, Option<Vec<u8>>> {
 }
 
 /// One paper is saved, then one of its entries is replaced by a FIFO, a file,
-/// or a link to a copy outside the library (#761). Unix only: Windows needs
+/// or a link to a copy outside the library (#761), or a link to a folder
+/// outside is planted at a name that was free (#778). Unix only: Windows needs
 /// Developer Mode for a link and has no FIFOs.
 #[cfg(unix)]
 #[test]
@@ -1199,6 +1207,10 @@ fn special_entries_match_the_fixture() {
         let file = save().unwrap();
         let target = root.join(case["replace"].as_str().unwrap());
         match case["with"].as_str().unwrap() {
+            "linked_folder" => {
+                assert!(!target.exists(), "{name}");
+                std::os::unix::fs::symlink(&out, &target).unwrap();
+            }
             with @ ("symlink" | "dangling_symlink") => {
                 let moved = out.join(target.file_name().unwrap());
                 std::fs::rename(&target, &moved).unwrap();
@@ -1245,7 +1257,10 @@ fn special_entries_match_the_fixture() {
         };
         match (want["error"].as_str(), got) {
             (Some("io"), Err(LibraryError::Io { reason, .. })) => {
-                if let Some(part) = want["reason"].as_str() {
+                if let Some(exact) = want["reason"].as_str() {
+                    assert_eq!(reason, exact, "{name}");
+                }
+                if let Some(part) = want["reason_contains"].as_str() {
                     assert!(reason.contains(part), "{name}: {reason}");
                 }
             }

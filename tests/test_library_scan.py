@@ -225,6 +225,23 @@ def test_non_utf8_names_inside_a_folder_are_each_reported(
     ]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="symbolic links need Developer Mode")
+def test_a_linked_source_file_is_not_on_disk_nor_found_by_digest(tmp_path: Path) -> None:
+    # #778: read refuses it, so the scan must not offer it: neither in files_on_disk nor to
+    # find_digest, though a record lists it.
+    (tmp_path / "lib").mkdir()
+    lib = open_library(tmp_path / "lib")
+    who = Installation.new("studyanalyzer", "aaaa", "Mac")
+    ref = lib.save(who, PaperInfo(canonical_ids("111", None, None)), b"pdf", SourceKind.PDF, "t")
+    path = lib.root / "papers" / ref.folder / ref.name
+    path.rename(tmp_path / "outside.pdf")
+    path.symlink_to(tmp_path / "outside.pdf")
+    scan = lib.scan()
+    assert scan.folders[0].files_on_disk == ()
+    assert find_digest(scan, ref.sha256) is None
+    assert [(p.kind, p.name) for p in scan.problems] == [("special_file", ref.name)]
+
+
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="only Linux allows such names")
 def test_a_non_utf8_file_is_not_listed_beside_one_with_its_lossy_name(tmp_path: Path) -> None:
     # #796: the lossy name of b"x\xe9.pdf" is a real sibling's "x\ufffd.pdf". Listed as a file,

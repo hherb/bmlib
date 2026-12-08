@@ -4862,7 +4862,7 @@
       "op": "release",
       "expect": {
         "error": "io",
-        "reason": "not a regular file"
+        "reason_contains": "not a regular file"
       }
     },
     {
@@ -5076,6 +5076,79 @@
       "with": "symlink",
       "op": "remove_folder",
       "expect": {}
+    },
+    {
+      "name": "a source file linked outside is a special file, not a file on disk",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "symlink",
+      "op": "scan",
+      "expect": {
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "special_file",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "pdf-1361ac06c419.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a source file that is a FIFO is a special file, not a file on disk",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "fifo",
+      "op": "scan",
+      "expect": {
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "special_file",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "pdf-1361ac06c419.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a linked folder in a paper folder is a special file",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/linked",
+      "with": "linked_folder",
+      "op": "scan",
+      "expect": {
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "special_file",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "linked"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a linked folder in records is an unreadable record",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/records/linked",
+      "with": "linked_folder",
+      "op": "scan",
+      "expect": {
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "unreadable_record",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "file": "linked",
+            "reason": "not a regular file"
+          }
+        ]
+      }
     }
   ]
 }

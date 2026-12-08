@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import errno
 import os
+import signal
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -300,6 +301,44 @@ def test_a_file_swapped_in_after_the_lstat_is_not_read(
     assert str(err.value) == NOT_A_REGULAR_FILE
     monkeypatch.setattr(files_module.os, "fstat", real_fstat)
     assert read_bytes(tmp_path / "mine") == b"mine"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no O_NOFOLLOW")
+def test_a_link_swapped_in_after_the_lstat_is_not_followed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # #778: the lstat saw the regular file the link now points to (as if the link were swapped
+    # in just after it), so only the open's O_NOFOLLOW can refuse it.
+    (tmp_path / "theirs").write_bytes(b"theirs")
+    (tmp_path / "mine").symlink_to(tmp_path / "theirs")
+    monkeypatch.setattr(files_module.os, "lstat", lambda p, **kw: os.stat(p))
+    with pytest.raises(OSError) as err:
+        read_bytes(tmp_path / "mine")
+    assert str(err.value) == NOT_A_REGULAR_FILE
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no FIFOs")
+def test_a_fifo_swapped_in_after_the_lstat_is_not_waited_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # #778: the lstat saw a regular file, a FIFO is there by the open: without O_NONBLOCK the
+    # open waits for a writer that never comes.
+    (tmp_path / "regular").write_bytes(b"x")
+    seen = os.stat(tmp_path / "regular")
+    os.mkfifo(tmp_path / "mine")
+    monkeypatch.setattr(files_module.os, "lstat", lambda p, **kw: seen)
+
+    def blocked(signum: int, frame: object) -> None:
+        raise AssertionError("the open waited on the FIFO")  # not an OSError, unlike a timeout
+
+    signal.signal(signal.SIGALRM, blocked)
+    signal.alarm(10)
+    try:
+        with pytest.raises(OSError) as err:
+            read_bytes(tmp_path / "mine")
+    finally:
+        signal.alarm(0)
+    assert str(err.value) == NOT_A_REGULAR_FILE
 
 
 @pytest.mark.skipif(os.name != "nt", reason="junctions are Windows'")

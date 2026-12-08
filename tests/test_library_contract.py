@@ -518,7 +518,8 @@ def _outside(directory: Path) -> dict[str, bytes | None]:
 @pytest.mark.parametrize("case", _cases("special_entries"))
 def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> None:
     # One paper is saved, then one of its entries is replaced by a FIFO, or moved outside the
-    # library and linked back to (same bytes, so only the link is refused, #761).
+    # library and linked back to (same bytes, so only the link is refused, #761), or a link to
+    # a folder outside is planted at a name that was free (#778).
     (tmp_path / "lib").mkdir()
     lib = open_library(tmp_path / "lib")
     who = Installation.new("studyanalyzer", "aaaa", "Test Mac")
@@ -529,7 +530,10 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     outside = tmp_path / "outside"
     outside.mkdir()
     target = lib.root / case["replace"]
-    if case["with"] in ("symlink", "dangling_symlink"):
+    if case["with"] == "linked_folder":
+        assert not target.exists(), case["replace"]
+        target.symlink_to(outside, target_is_directory=True)
+    elif case["with"] in ("symlink", "dangling_symlink"):
         moved = outside / target.name
         target.rename(moved)
         target.symlink_to(moved, target_is_directory=moved.is_dir())
@@ -594,7 +598,10 @@ def _run_special_entry(
         kind: type[LibraryError] = {"io": Io, "missing": Missing}[want["error"]]
         with pytest.raises(kind) as err:
             calls[op]()
+        reason = getattr(err.value, "reason", None)
         if "reason" in want:
-            assert want["reason"] in err.value.reason  # type: ignore[attr-defined]
+            assert reason == want["reason"]
+        if "reason_contains" in want:
+            assert want["reason_contains"] in reason
     else:
         assert getattr(calls[op](), "folder", None) == want.get("folder")

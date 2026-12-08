@@ -37,6 +37,7 @@ from bmlib.library.files import (
     io_error,
     is_dir,
     is_not_downloaded,
+    is_special,
     listing,
     paper_dir,
     read_bytes,
@@ -51,8 +52,9 @@ class PaperFolder:
     """One paper's folder as found on disk.
 
     ``records`` are the valid, correctly named records (by file name, bytes); ``files_on_disk``
-    the source files present, with placeholders, ``records/`` and names that are not UTF-8
-    (each an ``undecodable_name`` problem) left out.
+    the source files present, with placeholders, ``records/``, names that are not UTF-8
+    (each an ``undecodable_name`` problem) and entries :meth:`Library.read` refuses (each a
+    ``special_file`` problem) left out.
     """
 
     folder: str
@@ -113,7 +115,12 @@ class Problem:
       is not UTF-8, shown lossily (with U+FFFD). It is not in ``files_on_disk``: the lossy name
       may be a real sibling's spelling, which :meth:`Library.read` or
       :meth:`Library.remove_file` would reach instead, so it is only ever shown (#796). Ask the
-      user to rename it.
+      user to rename it;
+    - ``special_file`` (``folder``, ``name``): an entry of a paper folder that is neither a
+      regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a
+      device or a socket. :meth:`Library.read`, ``record_use``, ``save`` and ``release`` refuse
+      it (``not a regular file``), so it is not in ``files_on_disk`` either (#778).
+      :meth:`Library.remove_file` removes the entry itself, never what a link points to.
 
     Fields a kind does not use are ``None``.
     """
@@ -167,6 +174,15 @@ def _listed_dir(path: Path) -> bool:
     the error is still reported: reading it as a record does, and a source file's read does."""
     try:
         return is_dir(path)
+    except OSError:
+        return False
+
+
+def _listed_special(path: Path) -> bool:
+    """:func:`is_special` for a name just listed; one that cannot be examined is not, so it
+    stays a file and reading it reports the error, as :func:`_listed_dir` does."""
+    try:
+        return is_special(path)
     except OSError:
         return False
 
@@ -227,7 +243,10 @@ def _scan_folder(directory: Path, folder: str, problems: list[Problem]) -> Paper
         problems.extend(
             Problem("undecodable_name", folder=folder, name=n) for n in here.undecodable
         )
-        on_disk = [n for n in here.names if n != RECORDS_DIR and not _listed_dir(directory / n)]
+        entries = [n for n in here.names if n != RECORDS_DIR and not _listed_dir(directory / n)]
+        special = [n for n in entries if _listed_special(directory / n)]
+        problems.extend(Problem("special_file", folder=folder, name=n) for n in special)
+        on_disk = [n for n in entries if n not in special]
     except OSError as e:
         on_disk = []
         problems.append(Problem("unreadable_folder", folder=folder, reason=str(e)))

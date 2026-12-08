@@ -156,9 +156,10 @@ A `FileRef` is `(folder, name, sha256, kind)`.
   file reads as `NotDownloaded`, and an evicted record as a placeholder record
   does. A read never waits for the network (#769).
 - **Only real files and folders are used** (#761). A record, a source file or
-  the marker that is a symbolic link, a FIFO or a device is never read. A scan
-  reports such a record as `unreadable_record` with the reason
-  `not a regular file`; `read`, `record_use`, `save` and `release` fail with
+  the marker that is a symbolic link, a FIFO or a device is never read, even
+  when it was swapped in after bmlib looked (on Unix; #778). A scan reports
+  such a record as `unreadable_record` with the reason `not a regular file`,
+  and such a source file, or a link to a folder, as `special_file`; `read`, `record_use`, `save` and `release` fail with
   `Io` and that reason, and `open` does for the marker. A paper folder that is
   a link is a `stray_entry` in a scan, and `read`, `record_use`, `release` and
   `remove_file` refuse it with `Io` (`not a folder`), so nothing is read,
@@ -210,6 +211,7 @@ versions, so some will be real).
 | `"stray_entry"` | Something in `papers/` that is not a folder, a symbolic link to one included, or whose name is not UTF-8 *(0.14.0)* |
 | `"bad_folder_name"` | A paper folder whose name bmlib refuses as a path component, such as `con` or `Con .x (PMID 1)` (from before the device rule of #788), both of which Windows reads as a device. It is still listed, so `find` sees the paper and `save` refuses with `BadName` rather than making a second folder; ask the user to rename it *(0.14.0)* |
 | `"undecodable_name"` | A file or folder in a paper folder whose name is not UTF-8, shown lossily. It is not in `files_on_disk`, since its lossy name may be a real sibling's; show it, never pass it to `read` or `remove_file`, and ask the user to rename it *(0.14.0)* |
+| `"special_file"` | An entry of a paper folder that is neither a regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a device or a socket. It is not in `files_on_disk`, since `read`, `record_use`, `save` and `release` refuse it (`not a regular file`); `remove_file` removes the entry itself, never what a link points to *(unreleased)* |
 
 ## Errors and what to tell the user
 

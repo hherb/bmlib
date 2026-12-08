@@ -7018,11 +7018,14 @@ undo.
   absent dropped a folder's records and let a save pass over the paper's own
   folder (PR #777's review; what a save does with an unreadable folder is
   #778). A FIFO, or a link to one, swapped in between the `lstat` and the open
-  still blocks that open, and on Windows a link swapped in is followed: std
-  gives Rust no stable file identity there, and Python skips the check to match
-  (the `shortcut:` in `read_bytes`). `O_NONBLOCK | O_NOFOLLOW` would close
-  both, but the flags differ by platform and Rust's std exports neither, and
-  the writer this guards against does not race. Pinned by
+  used to block that open; since #778 both languages open with
+  `O_NOFOLLOW | O_NONBLOCK` on Unix (Rust through `libc`, whose constants are
+  per platform, so none is written by hand), and each has a test that swaps
+  the entry in at that moment. On Windows a link swapped in is still followed:
+  neither flag exists there, std gives Rust no stable file identity, and
+  Python skips the check to match (the `shortcut:` in `read_bytes`). A scan
+  reports a source file `read` would refuse as `special_file` and leaves it
+  out of `files_on_disk` (#778), so the two never disagree. Pinned by
   `library_cases.json`'s `special_entries`, and by each language's own tests
   where an error's text differs between them.
 

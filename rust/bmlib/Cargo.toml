@@ -121,6 +121,13 @@ md-5 = "0.10"
 hmac = { version = "0.12", optional = true }
 keyring = { version = "4.2", optional = true }
 
+[target.'cfg(unix)'.dependencies]
+# The library's open flags (`O_NOFOLLOW`, `O_NONBLOCK`, #778) and `fcntl`: std
+# names neither flag, and their values differ by OS and architecture (Linux's
+# `O_NOFOLLOW` is 0o400000 on x86-64, 0o100000 on arm64, macOS's 0x100), so a
+# hand-written constant would fail silently. Already in the tree through `ureq`.
+libc = "0.2"
+
 [target.'cfg(windows)'.dependencies]
 # For the `target` modifier that names the Windows credential as Python's
 # `keyring` names it (#686): the `keyring` crate does not re-export it.

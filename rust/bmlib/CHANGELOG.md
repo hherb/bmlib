@@ -216,6 +216,17 @@ The Python library is documented separately, in the repository's
   struct literal of `FetchedRecord` (use `FetchedRecord::new`) and an
   exhaustive `match` on `ReplaceError`, which gains `EmptyRecordId`.
 
+### Changed — breaking
+
+- **`library::Problem` gains `SpecialFile { folder, name }`** (#778, as in
+  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
+  the arm. A link, FIFO, device or socket in a paper folder is reported as
+  one and left out of `files_on_disk` (so `find_digest` no longer finds it),
+  matching `read`, which refuses it. The library's file reads open with
+  `O_NOFOLLOW | O_NONBLOCK` on Unix, so a link or FIFO swapped in after the
+  `lstat` is refused, not followed or waited on; `libc` becomes a Unix
+  dependency (it was already in the tree).
+
 ### Changed
 
 - `Rob2Agent::assess` now reads the stop before every domain, so a stop set
