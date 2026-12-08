@@ -311,7 +311,8 @@ pub struct PaperFolder {
     /// out and shown only as a [`LibraryProblem::UndecodableName`]; such a
     /// file is still deleted with its folder by `remove_folder` (#796). A
     /// symbolic link (to a file or a folder), FIFO, device or socket is left
-    /// out too, shown as a [`LibraryProblem::SpecialFile`] (#778).
+    /// out too, shown as a [`LibraryProblem::SpecialFile`] (#778), and so is a
+    /// folder, shown as a [`LibraryProblem::StrayFolder`] (#855).
     pub files_on_disk: Vec<String>,
 }
 
@@ -362,7 +363,8 @@ fn uncounted_record(p: &lib::Problem) -> Option<&str> {
         | P::StrayEntry { .. }
         | P::BadFolderName { .. }
         | P::UndecodableName { .. }
-        | P::SpecialFile { .. } => None,
+        | P::SpecialFile { .. }
+        | P::StrayFolder { .. } => None,
     }
 }
 
@@ -480,6 +482,16 @@ pub enum LibraryProblem {
         /// The entry.
         name: String,
     },
+    /// A folder itself in a paper folder (`records/` aside) or in its
+    /// `records/`. bmlib never makes one, so its contents are no paper's files
+    /// or records and are not read; `remove_folder` still deletes them with
+    /// the paper (#855).
+    StrayFolder {
+        /// The paper's folder.
+        folder: String,
+        /// The folder's name, as `records/<name>` when in `records/`.
+        name: String,
+    },
 }
 
 impl From<&lib::Problem> for LibraryProblem {
@@ -517,6 +529,7 @@ impl From<&lib::Problem> for LibraryProblem {
             P::BadFolderName { folder } => Self::BadFolderName { folder },
             P::UndecodableName { folder, name } => Self::UndecodableName { folder, name },
             P::SpecialFile { folder, name } => Self::SpecialFile { folder, name },
+            P::StrayFolder { folder, name } => Self::StrayFolder { folder, name },
         }
     }
 }

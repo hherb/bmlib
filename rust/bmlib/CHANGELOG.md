@@ -223,6 +223,13 @@ The Python library is documented separately, in the repository's
 
 ### Changed — breaking
 
+- **`library::Problem` gains `StrayFolder { folder, name }`** (#855, as in
+  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
+  the arm. A real folder in a paper folder, or in its `records/` (`name` is
+  then `records/<name>`), was dropped by a scan with no problem; it is now
+  reported, its contents still unread. It does not make `used_by`'s answer
+  incomplete.
+
 - **`library::Problem` gains `SpecialFile { folder, name }`** (#778, as in
   Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
   the arm. A link, FIFO, device or socket in a paper folder is reported as

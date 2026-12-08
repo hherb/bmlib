@@ -333,6 +333,9 @@ fn problem_json(p: &Problem) -> Value {
         Problem::SpecialFile { folder, name } => {
             json!({"kind": "special_file", "folder": folder, "name": name})
         }
+        Problem::StrayFolder { folder, name } => {
+            json!({"kind": "stray_folder", "folder": folder, "name": name})
+        }
     }
 }
 
@@ -751,8 +754,8 @@ fn outside(dir: &std::path::Path) -> std::collections::BTreeMap<String, Option<V
 
 /// One paper is saved, then one of its entries is replaced by a FIFO, or moved
 /// outside the library and linked back to (same bytes, so only the link is
-/// refused, #761), or a link to a folder outside is planted at a name that was
-/// free (#778). Unix only: Windows needs Developer Mode for a link and has no
+/// refused, #761), or a link to a folder outside (#778) or a real folder holding
+/// a file (#855) is planted at a name that was free. Unix only: Windows needs Developer Mode for a link and has no
 /// FIFOs.
 #[cfg(unix)]
 #[test]
@@ -787,6 +790,10 @@ fn special_entries_match_the_fixture() {
             if case["with"] == "dangling_symlink" {
                 std::fs::remove_dir_all(&moved).unwrap();
             }
+        } else if case["with"] == "folder" {
+            assert!(!target.exists(), "{name}");
+            std::fs::create_dir(&target).unwrap();
+            std::fs::write(target.join("inner.json"), b"{}").unwrap();
         } else if case["with"] == "file" {
             std::fs::remove_dir_all(&target).unwrap();
             std::fs::write(&target, b"not a folder").unwrap();

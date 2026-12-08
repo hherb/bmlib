@@ -5160,6 +5160,52 @@
           }
         ]
       }
+    },
+    {
+      "name": "a folder in a paper folder is a stray folder, its files no paper's",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/supplementary",
+      "with": "folder",
+      "op": "scan",
+      "expect": {
+        "files_on_disk": [
+          [
+            "pdf-1361ac06c419.pdf"
+          ]
+        ],
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "stray_folder",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "supplementary"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a folder in records is a stray folder, not a record",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/records/sub",
+      "with": "folder",
+      "op": "scan",
+      "expect": {
+        "files_on_disk": [
+          [
+            "pdf-1361ac06c419.pdf"
+          ]
+        ],
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "stray_folder",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "records/sub"
+          }
+        ]
+      }
     }
   ]
 }
