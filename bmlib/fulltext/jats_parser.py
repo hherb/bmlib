@@ -23,6 +23,7 @@ figures, tables, references, and inline formatting.
 
 from __future__ import annotations
 
+import codecs
 import logging
 import re
 import xml.sax
@@ -9352,6 +9353,34 @@ def _report_zero_authors(handler: _JATSHandler, article: str) -> None:
         )
 
 
+#: The encoding names expat knows itself, folded to lower case (#762). Python's expat reads
+#: any other declared name through a Python codec (about fifty single-byte ones); the Rust
+#: port decodes these six alone (``jats_reader::decode``), so ``JATSParser`` refuses the rest.
+_EXPAT_ENCODINGS = frozenset({"utf-8", "utf-16", "utf-16le", "utf-16be", "iso-8859-1", "us-ascii"})
+
+_DECLARED_ENCODING_RE = re.compile(
+    r"\ufeff?<\?xml[ \t\r\n][^?]*?encoding\s*=\s*(['\"])(.*?)\1", re.DOTALL
+)
+
+
+def _declared_encoding(data: bytes) -> str | None:
+    """The encoding name an XML declaration at the very start of *data* gives, if any.
+
+    A document is read as UTF-16 where expat reads it so (a UTF-16 byte-order mark, or ``<``
+    as its first UTF-16 unit); any other is read as bytes, after an optional UTF-8 mark,
+    since the declaration is ASCII. Rust's ``jats_reader::declared_encoding`` reads the same
+    head.
+    """
+    if data[:2] in (codecs.BOM_UTF16_LE, b"<\x00"):
+        head = data[:1024].decode("utf-16-le", errors="replace")
+    elif data[:2] in (codecs.BOM_UTF16_BE, b"\x00<"):
+        head = data[:1024].decode("utf-16-be", errors="replace")
+    else:
+        head = data.removeprefix(codecs.BOM_UTF8)[:512].decode("latin-1")
+    match = _DECLARED_ENCODING_RE.match(head)
+    return match.group(2) if match else None
+
+
 class JATSParser:
     """Parse JATS XML to structured data or HTML.
 
@@ -9376,6 +9405,16 @@ class JATSParser:
         # Disable external entity loading for security
         parser.setFeature(xml.sax.handler.feature_external_ges, False)
         parser.setFeature(xml.sax.handler.feature_external_pes, False)
+        declared = _declared_encoding(self._data)
+        if declared is not None and not (
+            declared.isascii() and declared.lower() in _EXPAT_ENCODINGS
+        ):
+            raise xml.sax.SAXParseException(
+                f"the declared encoding {declared!r} is not one expat knows itself (UTF-8, "
+                "UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII)",
+                None,
+                xml.sax.xmlreader.Locator(),
+            )
         parser.parse(BytesIO(self._data))
         _audit_parse(handler, warn=warn)
         return handler

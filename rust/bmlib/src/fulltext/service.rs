@@ -94,7 +94,7 @@
 //!   it.
 
 use crate::fulltext::cache::{safe_filename, sanitize_identifier, FullTextCache, PDF_MAGIC_BYTES};
-use crate::fulltext::jats_reader::{author_full_name, parse_with_pmc_id};
+use crate::fulltext::jats_reader::{self, author_full_name, parse_with_pmc_id};
 use crate::fulltext::library_store::{contradiction, library_ids, paper_info, Held, LibraryStore};
 use crate::fulltext::models::{
     join_citation_parts, ContentKind, FullTextResult, FullTextSourceEntry, JATSArticle,
@@ -886,16 +886,16 @@ fn md5_hex(content: &[u8]) -> String {
         .collect()
 }
 
-/// One response body read as **strict** UTF-8, for the text tiers.
+/// One response body parsed as JATS, for the text tiers.
 ///
-/// The counterpart of `FullTextService::http_get` for the callers that read
-/// JATS XML. A body that is not valid UTF-8 is a fault about the fetch rather
-/// than something to decode lossily — the PDF tiers never come through here,
-/// which is exactly why they keep the raw bytes.
-fn response_text(response: &HttpResponse) -> Result<&str, TierFault> {
-    response
-        .text()
-        .map_err(|error| TierFault::fault(fetch_error_name(&error), error.to_string()))
+/// The bytes are decoded as Python's expat decodes them
+/// ([`jats_reader::decode`], #762), so a body expat refuses, by its encoding
+/// or its markup, is the `SAXParseException` Python's tier records. The PDF
+/// tiers never come through here, which is why they keep the raw bytes.
+fn parse_response(response: &HttpResponse, known_pmc_id: &str) -> Result<JATSArticle, TierFault> {
+    jats_reader::decode(&response.body)
+        .and_then(|xml| parse_with_pmc_id(&xml, known_pmc_id))
+        .map_err(|error| TierFault::fault("SAXParseException", error.to_string()))
 }
 
 // ---------------------------------------------------------------------------
@@ -2099,11 +2099,9 @@ impl FullTextService {
         library: &mut FromLibrary,
     ) {
         if let Some(store) = self.keeper(library) {
-            let parsed = std::str::from_utf8(xml)
-                .map_err(|error| error.to_string())
-                .and_then(|text| {
-                    parse_with_pmc_id(text, known_pmc_id).map_err(|error| error.to_string())
-                });
+            let parsed = jats_reader::decode(xml)
+                .and_then(|text| parse_with_pmc_id(&text, known_pmc_id))
+                .map_err(|error| error.to_string());
             let article = match parsed {
                 Ok(article) => Some(article),
                 Err(error) => {
@@ -2194,9 +2192,9 @@ impl FullTextService {
     /// identifier, which the caller warns of once as the lookup's failure.
     fn usable_library_jats(&self, held: &Held, ids: &PaperIds) -> LibraryJats {
         let at = format!("{}/{}", held.file.folder, held.file.name);
-        let parsed = std::str::from_utf8(&held.bytes)
-            .map_err(|error| error.to_string())
-            .and_then(|xml| parse_with_pmc_id(xml, "").map_err(|error| error.to_string()));
+        let parsed = jats_reader::decode(&held.bytes)
+            .and_then(|xml| parse_with_pmc_id(&xml, ""))
+            .map_err(|error| error.to_string());
         let article = match parsed {
             Ok(article) => article,
             Err(error) => {
@@ -3763,8 +3761,7 @@ impl FullTextService {
                 format!("JATS XML fetch failed: HTTP {}", response.status),
             ));
         }
-        let article = parse_with_pmc_id(response_text(&response)?, "")
-            .map_err(|error| TierFault::fault("SAXParseException", error.to_string()))?;
+        let article = parse_response(&response, "")?;
         Ok((
             render_jats_html(&article),
             article.has_body,
@@ -4208,8 +4205,7 @@ impl FullTextService {
             ));
         }
 
-        let article = parse_with_pmc_id(response_text(&response)?, &normalized)
-            .map_err(|error| TierFault::fault("SAXParseException", error.to_string()))?;
+        let article = parse_response(&response, &normalized)?;
         Ok((
             render_jats_html(&article),
             article.has_body,
@@ -4253,8 +4249,7 @@ impl FullTextService {
             ));
         }
 
-        let article = parse_with_pmc_id(response_text(&response)?, &normalized)
-            .map_err(|error| TierFault::fault("SAXParseException", error.to_string()))?;
+        let article = parse_response(&response, &normalized)?;
         if !article.has_body && article.abstract_sections.is_empty() {
             return Err(TierFault::unavailable(format!(
                 "NCBI PMC returned no article content for {normalized}"
@@ -4358,8 +4353,7 @@ impl FullTextService {
                 format!("{stem}.xml does not match the md5 its record gives"),
             ));
         }
-        let article = parse_with_pmc_id(response_text(&response)?, &record.pmc_id)
-            .map_err(|error| TierFault::fault("SAXParseException", error.to_string()))?;
+        let article = parse_response(&response, &record.pmc_id)?;
         if !article.has_body && article.abstract_sections.is_empty() {
             return Err(TierFault::unavailable(format!(
                 "{stem}.xml holds no article content"
@@ -4481,7 +4475,7 @@ impl FullTextService {
     /// One response body decoded as JSON.
     ///
     /// A body that is not UTF-8 is a `UnicodeDecodeError`, the name Python's
-    /// `resp.content.decode("utf-8")` gives it, not `response_text`'s
+    /// `resp.content.decode("utf-8")` gives it, not `HttpResponse::text`'s
     /// `TransportError`: `tier_faults` carries Python's names (#753).
     fn json_body(&self, response: &HttpResponse) -> Result<Value, TierFault> {
         let text = std::str::from_utf8(&response.body)

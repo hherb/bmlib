@@ -1,0 +1,246 @@
+{
+  "about": "How a JATS document's bytes are decoded (#762): as expat decodes them, for the six encodings expat knows itself (UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII); any other declared name is refused. Each case's bytes are `bom` (none, or that encoding's byte-order mark) then `declaration` (or nothing) followed by `template` with `{title}` replaced by `title`, encoded as `encode`. `expect` is the parsed article's title, or a refusal. Python: tests/test_jats_encoding_contract.py; Rust: rust/bmlib/tests/jats_encoding_contract.rs.",
+  "template": "<article><front><article-meta><title-group><article-title>{title}</article-title></title-group></article-meta></front><body><p>x</p></body></article>",
+  "cases": [
+    {
+      "name": "utf8_no_declaration",
+      "bom": "",
+      "declaration": null,
+      "encode": "utf-8",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "utf8_declared",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "encode": "utf-8",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "utf8_bom_no_declaration",
+      "bom": "utf-8",
+      "declaration": null,
+      "encode": "utf-8",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "latin1_declared",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>",
+      "encode": "latin-1",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "latin1_declared_lower_case_single_quotes",
+      "bom": "",
+      "declaration": "<?xml version='1.0' encoding = 'iso-8859-1' standalone='yes'?>",
+      "encode": "latin-1",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "utf8_bytes_declared_latin1_read_as_latin1",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>",
+      "encode": "utf-8",
+      "title": "Café",
+      "expect": {
+        "title": "CafÃ©"
+      }
+    },
+    {
+      "name": "utf8_bom_then_latin1_declaration",
+      "bom": "utf-8",
+      "declaration": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>",
+      "encode": "latin-1",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "latin1_bytes_undeclared",
+      "bom": "",
+      "declaration": null,
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "latin1_bytes_declared_utf8",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "ascii_declared",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"US-ASCII\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "title": "Cafe"
+      }
+    },
+    {
+      "name": "eight_bit_byte_declared_ascii",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"US-ASCII\"?>",
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf16le_bom_no_declaration",
+      "bom": "utf-16-le",
+      "declaration": null,
+      "encode": "utf-16-le",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "utf16be_bom_declared_utf16",
+      "bom": "utf-16-be",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-16\"?>",
+      "encode": "utf-16-be",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "utf16le_no_bom_declared_utf16le",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"utf-16le\"?>",
+      "encode": "utf-16-le",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "utf16be_no_bom_declared_utf16",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-16\"?>",
+      "encode": "utf-16-be",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "utf16le_no_bom_no_declaration",
+      "bom": "",
+      "declaration": null,
+      "encode": "utf-16-le",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "utf16le_bom_declared_utf16be",
+      "bom": "utf-16-le",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-16BE\"?>",
+      "encode": "utf-16-le",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf16le_bom_declared_utf8",
+      "bom": "utf-16-le",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "encode": "utf-16-le",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf8_declared_utf16",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"UTF-16\"?>",
+      "encode": "utf-8",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "a_python_codec_name_latin1",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"latin1\"?>",
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "a_python_codec_name_windows_1252",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"windows-1252\"?>",
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf8_spelt_without_hyphen_even_ascii",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"utf8\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf16le_declaring_a_python_codec",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"latin1\"?>",
+      "encode": "utf-16-le",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "an_unknown_name",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"bogus\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "refused": true
+      }
+    }
+  ]
+}

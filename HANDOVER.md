@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-08 (**#759's second `/details` sampler run; branch
-`data/biorxiv-details-run2-759`**). **0.14.0 is tagged
+_Last updated: 2026-12-08 (**#762, a JATS document's encoding; branch
+`fix/jats-encoding-762`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,12 +9,15 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## #843 (PR #846) and #844 (PR #845), both merged
+## #762 (this branch), and #843/#844 (PRs #846/#845, merged)
 
-Rust's `repr_str` does not escape U+001C to U+001F (a documented
-approximation), so #843's cases for them are Python tests only. #844's Europe
-PMC sampler summary does not flag a fall to 0 (an outage's `hitCount: 0`
-reads as a shrink).
+#762: both languages read exactly expat's six encodings (UTF-8, UTF-16 LE/BE,
+ISO-8859-1, US-ASCII) and refuse any other declared name, the maintainer's
+choice over full parity and over UTF-8 only; the argument and expat's kept
+quirks are in `docs/DECISIONS.md`. `RENDERER_VERSION` re-pinned unbumped.
+`transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
+#843's U+001C-U+001F cases are Python-only (Rust's `repr_str` does not escape
+them); #844's Europe PMC summary does not flag a fall to 0.
 
 ## Left open by #759 (PR #842, merged)
 
@@ -205,8 +208,7 @@ MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   replacing, so `atomic_write` has no equivalent there. Record replacement
   is a decision owed before the trait is designed.
 - **Open library issues**: #778 (PR #777's deferrals; items 2-4 left, item 1
-  fixed above), #762 (a non-UTF-8 library JATS, Python serves it, Rust
-  refuses; the #766 check inherits the gap), #755 (items 1, 4 and 6's noise;
+  fixed above), #755 (items 1, 4 and 6's noise;
   item 2 fixed above except its DOI-only example, the known miss).
 - **Left open on purpose**: separate processes of one installation writing one
   record (out of scope; an app has one process per installation).
@@ -279,9 +281,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `data/biorxiv-details-run2-759`** (2026-12-08, PostgreSQL 18
-  required; data and docs only): Python 11,790 passed + 24 skipped
-  (environmental); the oracle 46 of 46 clean; ruff 0.15.20, format, mypy clean.
+- **Tests on `fix/jats-encoding-762`** (2026-12-08, PostgreSQL 18
+  required): Python 11,815 passed + 24 skipped (environmental); Rust
+  workspace green, clippy `-D warnings` clean; the oracle 46 of 46 clean;
+  ruff 0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -308,8 +311,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**122 open** (2026-12-08, `gh issue list --state open --limit 400 --json
-number`). The newest are #833, #778, #776, #762, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** once #762 closes (2026-12-08, `gh issue list --state open --limit 400 --json
+number`). The newest are #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
@@ -435,9 +438,7 @@ samplers.
 #453 used it (record-level texts cached in a scratch directory for the
 counterfactuals, since the corpus holds hashes only).
 
-### Worth doing, not yet an issue
-
-- Widen bmlibrarian's `<0.6.0` pin; wire in the segmenter and extractors (abstracts only, until #454); feed the stored grants to `transparency/` (moves stored values).
+**Worth doing, not yet an issue**: widen bmlibrarian's `<0.6.0` pin; wire in the segmenter and extractors (abstracts only, until #454); feed the stored grants to `transparency/` (moves stored values).
 
 ### bmlibrarian → bmlib porting (Phase 3 is next)
 

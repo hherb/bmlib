@@ -840,6 +840,34 @@ must not be re-done.
   `test_a_stub_with_no_article_raises` and
   `test_a_body_less_article_with_an_abstract_is_returned`.
 
+## fulltext — a JATS document is read in expat's own six encodings (#762)
+
+- **Both languages read UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 and
+  US-ASCII, as expat reads them, and refuse every other declared name.**
+  Python's expat reads any other name through a Python codec (about fifty
+  single-byte ones). Rust followed none of them: it read strict UTF-8. Of
+  the issue's two answers, "decode by the declaration in Rust" and "refuse in
+  both", the maintainer chose this middle one (2026-12-08). It admits the
+  issue's Latin-1 case without porting fifty codec tables and Python's alias
+  rules, for documents no corpus holds (0 of 97,909 PMC baseline articles
+  and 1,661 Europe PMC ones declare anything but UTF-8 or nothing). **Do not
+  "simplify" Rust's `decode` to strict UTF-8 or Python's pre-check away**:
+  either reopens the split. Do not widen the list to `windows-1252` or
+  `latin1` in one language alone.
+- **Expat's quirks are kept, not tidied.** A declaration of `ISO-8859-1`
+  after a UTF-8 byte-order mark is believed (the bytes are read as Latin-1).
+  `utf8` (no hyphen) is not one of expat's names, so it is refused even for
+  a pure-ASCII document. A document is UTF-16 only by a UTF-16 mark or a
+  first `<` unit (`3C 00` / `00 3C`), as expat detects it. Each is a case in
+  `tests/fixtures/jats_encodings.json`, measured against Python's expat
+  before it was written down.
+- **Python refuses with `SAXParseException`**, the type expat raises for
+  every other malformed document, so the full-text tiers record one fault
+  name in both languages (Rust's tiers already named a parse failure so).
+  Before, Python raised `LookupError` for an unknown name and `ValueError`
+  for a multi-byte one. Pinned by `tests/test_jats_encoding_contract.py` and
+  `rust/bmlib/tests/jats_encoding_contract.rs`.
+
 ## fulltext — a formula is not one more `_INLINE_ELEMENTS` member (#147)
 
 **Do not "fix" a dropped formula by adding `<tex-math>` to

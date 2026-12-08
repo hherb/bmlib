@@ -479,6 +479,116 @@ pub fn author_is_named(author: &JATSAuthorInfo) -> bool {
     !author_full_name(author).trim().is_empty()
 }
 
+/// The encoding names expat knows itself, folded to lower case. Python's
+/// expat reads any other declared name through a Python codec (about fifty
+/// single-byte ones); `JATSParser` refuses those (#762), so both languages read
+/// exactly these.
+const EXPAT_ENCODINGS: [&str; 6] = [
+    "utf-8",
+    "utf-16",
+    "utf-16le",
+    "utf-16be",
+    "iso-8859-1",
+    "us-ascii",
+];
+
+/// The encoding an XML declaration at the very start of `head` names, if any.
+fn declared_encoding(head: &str) -> Option<&str> {
+    let head = head.strip_prefix('\u{feff}').unwrap_or(head);
+    let rest = head.strip_prefix("<?xml")?;
+    if !rest.starts_with([' ', '\t', '\r', '\n']) {
+        return None;
+    }
+    let declaration = &rest[..rest.find("?>")?];
+    let after = &declaration[declaration.find("encoding")? + "encoding".len()..];
+    let value = after.trim_start().strip_prefix('=')?.trim_start();
+    let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+    let value = &value[1..];
+    Some(&value[..value.find(quote)?])
+}
+
+/// A JATS document's bytes as text, decoded as expat decodes them (#762).
+///
+/// Python hands `JATSParser` the bytes and expat follows the byte-order mark
+/// and the XML declaration; this is that rule, for the six encodings in
+/// `EXPAT_ENCODINGS`. A UTF-16 byte-order mark, or `<` as the first UTF-16
+/// unit, makes the document UTF-16 of that order, and its declaration may
+/// name only UTF-16 or that order. Any other document, after an optional
+/// UTF-8 byte-order mark, is UTF-8 unless its declaration names ISO-8859-1
+/// (every byte one character, even after that mark, as expat reads it) or
+/// US-ASCII (no byte above 0x7F). Every other name, and bytes the encoding
+/// cannot decode, are refused.
+///
+/// # Errors
+///
+/// [`JatsError::Xml`] where the encoding is not one of expat's own or the
+/// bytes do not decode under it.
+pub fn decode(bytes: &[u8]) -> Result<std::borrow::Cow<'_, str>, JatsError> {
+    use std::borrow::Cow;
+    let refuse = |why: String| Err(JatsError::Xml(why));
+    let utf16 = match bytes {
+        [0xff, 0xfe, ..] | [b'<', 0, ..] => Some(false),
+        [0xfe, 0xff, ..] | [0, b'<', ..] => Some(true),
+        _ => None,
+    };
+    if let Some(big_endian) = utf16 {
+        let body = bytes
+            .strip_prefix(if big_endian {
+                &[0xfe, 0xff]
+            } else {
+                &[0xff, 0xfe]
+            })
+            .unwrap_or(bytes);
+        if body.len() % 2 != 0 {
+            return refuse("an odd number of bytes in a UTF-16 document".to_owned());
+        }
+        let units = body.chunks_exact(2).map(|pair| {
+            let pair = [pair[0], pair[1]];
+            if big_endian {
+                u16::from_be_bytes(pair)
+            } else {
+                u16::from_le_bytes(pair)
+            }
+        });
+        let Ok(text) = String::from_utf16(&units.collect::<Vec<_>>()) else {
+            return refuse("an unpaired surrogate in a UTF-16 document".to_owned());
+        };
+        let order = if big_endian { "utf-16be" } else { "utf-16le" };
+        if let Some(name) = declared_encoding(&text) {
+            let folded = name.to_ascii_lowercase();
+            if folded != "utf-16" && folded != order {
+                return refuse(format!(
+                    "the UTF-16 document declares the encoding {name:?}"
+                ));
+            }
+        }
+        return Ok(Cow::Owned(text));
+    }
+    let body = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+    // The declaration is ASCII, so a Latin-1 reading of the head finds it.
+    let head: String = body.iter().take(512).map(|&b| char::from(b)).collect();
+    let declared = declared_encoding(&head);
+    match declared.map(str::to_ascii_lowercase).as_deref() {
+        None | Some("utf-8") => match std::str::from_utf8(bytes) {
+            Ok(text) => Ok(Cow::Borrowed(text)),
+            Err(error) => refuse(format!("not UTF-8: {error}")),
+        },
+        Some("iso-8859-1") => Ok(Cow::Owned(body.iter().map(|&b| char::from(b)).collect())),
+        Some("us-ascii") => match body.iter().position(|b| !b.is_ascii()) {
+            None => Ok(Cow::Borrowed(std::str::from_utf8(body).expect("ASCII is UTF-8"))),
+            Some(at) => refuse(format!("byte {at} is not US-ASCII")),
+        },
+        Some(folded) if EXPAT_ENCODINGS.contains(&folded) => refuse(format!(
+            "a document without a UTF-16 start declares the encoding {:?}",
+            declared.unwrap_or_default()
+        )),
+        Some(_) => refuse(format!(
+            "the declared encoding {:?} is not one expat knows itself (UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII)",
+            declared.unwrap_or_default()
+        )),
+    }
+}
+
 /// Parse a JATS document with no known PMC id.
 ///
 /// # Errors
