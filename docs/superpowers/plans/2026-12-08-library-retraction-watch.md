@@ -182,7 +182,7 @@ with every core variant and field; the existing FFI `LibraryError`.
 
 - [ ] **Step 1: Write the tests** in `retraction_watch_tests.rs`: `scenarios_match_the_fixture_through_the_ffi` (the fixture's `scenarios`, as `library_tests.rs` runs `save_scenarios`), and `every_export_problem_keeps_its_fields` (each core variant converts with every field, as `problems_keep_every_field`). Run: `cargo test -p bmlib-ffi retraction_watch`. Expected: FAIL.
 - [ ] **Step 2: Implement** the conversions and the object.
-- [ ] **Step 3: Run** the tests, then generate the Kotlin binding (README's *Android* commands) and `python3 rust/bmlib-ffi/scripts/check_kotlin_binding_names.py <the generated .kt>`. Expected: PASS, no name reported.
+- [ ] **Step 3: Run** the tests, then generate the Kotlin binding (README's *Android* commands) and `python3 scripts/check_kotlin_binding_names.py <the generated .kt>`. Expected: PASS, no name reported.
 - [ ] **Step 4: Commit** `feat(ffi): the Retraction Watch export's folder`.
 
 ### Task 5: Docs and the PR
