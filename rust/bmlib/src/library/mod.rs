@@ -33,6 +33,7 @@ mod ids;
 mod names;
 mod open;
 mod record;
+mod retraction_watch;
 mod save;
 mod scan;
 
@@ -44,6 +45,11 @@ pub use ids::{Installation, PaperIds, PaperInfo, SourceKind};
 pub use names::{folder_name, folder_name_numbered};
 pub use open::Library;
 pub use record::{parse_record, render_record, FileEntry, Record, RecordProblem};
+pub use retraction_watch::{
+    export_name, parse_export_name, parse_export_record, render_export_record, ExportCopy,
+    ExportListing, ExportProblem, ExportRead, ExportRecord, ExportRemoval, ExportStore,
+    EXPORT_RECORD_FORMAT, EXPORT_RECORD_VERSION, RETRACTION_WATCH_DIR,
+};
 pub use scan::{find, find_digest, group, FileRef, PaperFolder, Problem, Scan};
 
 /// The `format` value of a library's marker file.

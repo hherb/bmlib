@@ -30,6 +30,8 @@ from __future__ import annotations
 from bmlib.library.constants import (
     CORRUPT_SUFFIX,
     DIGEST_PREFIX_HEX,
+    EXPORT_RECORD_FORMAT,
+    EXPORT_RECORD_VERSION,
     ICLOUD_PLACEHOLDER,
     IGNORED_NAMES,
     LIBRARY_FORMAT,
@@ -44,6 +46,7 @@ from bmlib.library.constants import (
     RECORD_FORMAT,
     RECORD_VERSION,
     RECORDS_DIR,
+    RETRACTION_WATCH_DIR,
 )
 from bmlib.library.errors import (
     BadIdentifier,
@@ -78,6 +81,19 @@ from bmlib.library.records import (
     RecordProblem,
     parse_record,
     render_record,
+)
+from bmlib.library.retraction_watch import (
+    ExportCopy,
+    ExportListing,
+    ExportProblem,
+    ExportRead,
+    ExportRecord,
+    ExportRemoval,
+    ExportStore,
+    export_name,
+    parse_export_name,
+    parse_export_record,
+    render_export_record,
 )
 from bmlib.library.scan import (
     FileRef,
@@ -143,4 +159,18 @@ __all__ = [
     "open_library",
     "parse_record",
     "render_record",
+    "EXPORT_RECORD_FORMAT",
+    "EXPORT_RECORD_VERSION",
+    "ExportCopy",
+    "ExportListing",
+    "ExportProblem",
+    "ExportRead",
+    "ExportRecord",
+    "ExportRemoval",
+    "ExportStore",
+    "RETRACTION_WATCH_DIR",
+    "export_name",
+    "parse_export_name",
+    "parse_export_record",
+    "render_export_record",
 ]

@@ -61,3 +61,9 @@ PY_TEMP_HEX = 32
 """The hex digits in a temporary name of Python's ``atomic_write``, ``.{name}.{hex}.tmp``."""
 PY_TEMP_EXT = ".tmp"
 """The extension of Python's ``atomic_write`` temporaries."""
+RETRACTION_WATCH_DIR = "retraction-watch"
+"""The folder in a library holding the Retraction Watch export's copies."""
+EXPORT_RECORD_FORMAT = "bmlib-retraction-watch-record"
+"""The ``format`` value of an installation's record of the export copy it uses."""
+EXPORT_RECORD_VERSION = 1
+"""The export record layout version this code reads and writes."""

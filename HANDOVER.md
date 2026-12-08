@@ -1,5 +1,7 @@
 # HANDOVER — bmlib development
 
+_Last updated: 2026-12-08 (**the Retraction Watch export in a library;
+branch `feat/library-retraction-watch`**). **0.14.0 is tagged
 _Last updated: 2026-12-08 (**#762, a JATS document's encoding; branch
 `fix/jats-encoding-762`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
@@ -9,6 +11,13 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
+## The Retraction Watch export in a library (this branch)
+
+`retraction-watch/` beside `papers/`, both languages and the FFI (manual
+*library*, *The Retraction Watch export*); StudyAnalyzer re-pins on it next.
+**Owed**: bmlibrarian_lite to read and write the shared copy (its issue).
+
+## #843 (PR #846) and #844 (PR #845), both merged
 ## #762 (this branch), and #843/#844 (PRs #846/#845, merged)
 
 #762: both languages read exactly expat's six encodings (UTF-8, UTF-16,

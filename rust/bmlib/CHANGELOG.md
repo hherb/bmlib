@@ -11,6 +11,18 @@ The Python library is documented separately, in the repository's
 
 ### Added
 
+- **The Retraction Watch export in a library** (StudyAnalyzer's design
+  `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:
+  `Library.retraction_watch()` and `ExportStore` (a library's
+  `retraction-watch/` or an app's own folder) with `list`, `save` (written
+  once as `export-YYYY-MM-DD-<12 hex>.csv`), `read` (digest-checked),
+  `record_use` (one `bmlib-retraction-watch-record` per installation) and
+  `remove_unused`, which removes copies older than the one kept that no
+  record names, and nothing while a record cannot be accounted for; `export_name`, `parse_export_name`,
+  `parse_export_record`, `render_export_record`. Held together by
+  `tests/fixtures/library_retraction_watch.json`. bmlib-ffi:
+  `RetractionWatchStore`, `PaperLibrary.retraction_watch()`.
+
 - **`quality::appraisal_file`** (as in Python; the argument is the root
   `CHANGELOG.md`'s): `read_appraisal_file` returning
   `Result<AppraisalFileRead, AppraisalFileError>`, `write_appraisal_file`, the
