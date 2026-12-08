@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-08 (**#849 and #850, #762's follow-ups; branch
-`fix/jats-encoding-followups-849-850`**). **0.14.0 is tagged
+_Last updated: 2026-12-08 (**#778 items 2-4, the library's special files;
+branch `fix/library-special-files-778`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,21 +9,18 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## #849 and #850 (this branch)
+## #778 items 2-4 (this branch; detail in the CHANGELOGs)
 
-#849, the maintainer's option 1: a library `save` or `record_use` beside (or
-of) a JATS declaring an encoding outside expat's six fails closed with `Io`,
-naming the file (`papers` for the JATS being saved); any other JATS that does
-not parse is still only warned of. #850: Rust refuses a processing
-instruction named `xml` in any case, as expat does, but still reads a
-declaration with a tab or line break after `<?xml`. The argument is in
-`docs/DECISIONS.md` (the #762 entry). Nothing owed.
+A link, FIFO or device in a paper folder is a `special_file` scan problem, out
+of `files_on_disk`; reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (Rust:
+unix-only `libc`). **Breaking**: Rust's `Problem` and the FFI's
+`LibraryProblem` gain `SpecialFile`; StudyAnalyzer and MedicalFactChecker add
+the arm on re-pinning. Windows still follows a swapped-in link (`shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
-`retraction-watch/` beside `papers/`, both languages and the FFI (manual
-*library*, *The Retraction Watch export*); StudyAnalyzer re-pins on it next.
-**Owed**: bmlibrarian_lite to read and write the shared copy (its issue).
+`retraction-watch/` beside `papers/`, both languages and the FFI; StudyAnalyzer
+re-pins next. **Owed**: bmlibrarian_lite reads and writes the shared copy.
 
 ## #762 (PR #848), and #843/#844 (PRs #846/#845), all merged
 
@@ -46,14 +43,15 @@ them); #844's Europe PMC summary does not flag a fall to 0.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1 and 2** (2026-12-07 08:10 and 12-08 00:22 UTC; detail in the
-  corpus, `tests/data/biorxiv_details_day_counts.json`): the control days
-  hold, and of the 33 days per server counted twice from age 0.5 **none
-  changed**, so nothing moves after age 1.3. bioRxiv's day looks like a
-  US-time day ending near 08:00 UTC. **To watch**: medRxiv's Saturday 12-05
-  (92, against 4-9 on older Saturdays) and bioRxiv's Sunday 11-08 (3); a
-  weekend day that later shrinks would mean postings are re-dated. **Next**:
-  a run near 12:00 UTC, to bracket ages 0.5 to 1.3; then 12-13 and 12-20.
+- **Runs 1-3** (2026-12-07 08:10, 12-08 00:22 and 12-08 12:00 UTC; detail in
+  the corpus, `tests/data/biorxiv_details_day_counts.json`): the control days
+  hold, and of the 36 days per server counted twice from age 0.5 **none
+  changed** (bioRxiv 12-06 held 61 from age 1.0 to 1.5). bioRxiv's Monday
+  12-07 grew 67 → 286 between ages 0.0 and 0.5 (a US-time day filling
+  through the US night); medRxiv's held 64. The weekend days watched (medRxiv
+  12-05 at 92, bioRxiv 11-08 at 3) still hold. **Next**: any run from
+  2026-12-09 recounts 12-07, whose first count was at age 0.5 (a growth
+  there would place the plateau past 0.5); then 12-13 and 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -153,8 +151,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
   tests script `content`, not `json()`; #835 was closed by the maintainer.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
-  cut-short names. #778 items 2-4 and #755 items 1 and 4 come after 0.14
-  (the maintainer's call), with #755 item 2's own example and item 6's noise.
+  cut-short names. #755 items 1 and 4 are open (item 1 needs the maintainer's
+  design call), with #755 item 2's own example and item 6's noise.
 - **Linux-only pins**: #796's data-loss tests (a real `x\ufffd.pdf`) run only
   in CI (ubuntu); macOS cannot hold such names. #787's `NotDownloaded` half is
   pinned in Rust only by the opt-in iCloud test, which was not run. A dataless
@@ -198,7 +196,9 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   on Windows a `con` folder may read as the device (a `stray_entry`, out of
   `folders`, which re-opens #789's fork) and an `x.` folder as its sibling
   `x`; judge the name before the path there, and plant #789's
-  `save_scenarios` case under another refused name (PR #791's review).
+  `save_scenarios` case under another refused name (PR #791's review);
+  (6) `read_bytes` follows a link swapped in after its `lstat` and has no
+  file identity to compare (the `shortcut:`, #778).
 - **Owed by Android (phase 4)**: the file operations are free functions on
   `&Path` in `files.rs` (and a few in `scan.rs`); Kotlin's storage access needs
   them behind a trait passed into `Library`. Measured by bmlibrarian_lite's
@@ -207,9 +207,8 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   rename onto an existing name suffixes it (`rec (1).json`) instead of
   replacing, so `atomic_write` has no equivalent there. Record replacement
   is a decision owed before the trait is designed.
-- **Open library issues**: #778 (PR #777's deferrals; items 2-4 left, item 1
-  fixed above), #755 (items 1, 4 and 6's noise;
-  item 2 fixed above except its DOI-only example, the known miss).
+- **Open library issues**: #755 (items 1, 4 and 6's noise; item 2 fixed above
+  except its DOI-only example, the known miss). #778 is done.
 - **Left open on purpose**: separate processes of one installation writing one
   record (out of scope; an app has one process per installation).
 
@@ -281,10 +280,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/jats-encoding-followups-849-850`** (2026-12-08, PostgreSQL
-  18 required): Python 11,928 passed + 23 skipped (environmental); Rust
-  workspace green, clippy `-D warnings` clean; the oracle 46 of 46 clean;
-  ruff 0.15.20, format, mypy clean.
+- **Tests on `fix/library-special-files-778`** (2026-12-08, PostgreSQL 18 required):
+  Python 11,938 passed + 23 skipped (environmental); Rust workspace 2,060
+  passed, clippy `-D warnings` clean (also for the Windows and Linux targets
+  locally, `-p bmlib --no-default-features`); the oracle 46 of 46 clean; ruff
+  0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -311,8 +311,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**121 open** once #849 and #850 close (2026-12-08, `gh issue list --state open --limit 400
---json number`). The newest are #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** once #778 closes (2026-12-08, `gh issue list --state open --limit 400
+--json number`). The newest are #855 (a real folder inside a paper folder or `records/` is dropped by a scan with no problem; from PR #854's review), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

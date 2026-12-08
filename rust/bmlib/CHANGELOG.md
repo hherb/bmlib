@@ -93,6 +93,11 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- `Library::release` gives an own record it cannot read for an OS reason
+  (one that is a link, say) the same `the record is not readable: ` prefix
+  as Python, as it already did for a record that is not UTF-8 or does not
+  parse. The shared `special_entries` case now matches that reason exactly.
+
 - **A library save beside a JATS in an encoding bmlib does not read fails
   closed** (#849, both languages; the argument is the root `CHANGELOG.md`'s).
   `Library::save` and `record_use` return `LibraryError::Io` when the JATS
@@ -215,6 +220,17 @@ The Python library is documented separately, in the repository's
   upgrade). `store_publication` keeps its signature. **Breaking** for a
   struct literal of `FetchedRecord` (use `FetchedRecord::new`) and an
   exhaustive `match` on `ReplaceError`, which gains `EmptyRecordId`.
+
+### Changed — breaking
+
+- **`library::Problem` gains `SpecialFile { folder, name }`** (#778, as in
+  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
+  the arm. A link, FIFO, device or socket in a paper folder is reported as
+  one and left out of `files_on_disk` (so `find_digest` no longer finds it),
+  matching `read`, which refuses it. The library's file reads open with
+  `O_NOFOLLOW | O_NONBLOCK` on Unix, so a link or FIFO swapped in after the
+  `lstat` is refused, not followed or waited on; `libc` becomes a Unix
+  dependency (it was already in the default build's tree, through `ureq`).
 
 ### Changed
 

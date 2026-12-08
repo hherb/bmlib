@@ -258,6 +258,14 @@ pub(crate) fn is_dir_following_links(path: &Path) -> bool {
     path.is_dir()
 }
 
+/// Whether something neither a regular file nor a directory itself is at
+/// `path`: a symbolic link (a Windows junction included), a FIFO, a device or
+/// a socket, all of which [`read_bytes`] refuses (#778). An error when `path`
+/// cannot be examined ([`lstat`]).
+pub(crate) fn is_special(path: &Path) -> io::Result<bool> {
+    Ok(lstat(path)?.is_some_and(|m| !m.is_file() && !m.is_dir()))
+}
+
 /// Whether anything exists at `path`, a dangling symbolic link included. An
 /// error when `path` cannot be examined ([`lstat`]).
 pub(crate) fn exists(path: &Path) -> io::Result<bool> {
@@ -330,18 +338,56 @@ pub(crate) fn read_bytes(path: &Path) -> io::Result<Vec<u8>> {
     if !seen.is_file() {
         return Err(not_regular());
     }
-    // shortcut: a FIFO (or a link to one) swapped in between the lstat and the
-    // open still blocks the open, and on Windows a link swapped in is followed;
-    // elsewhere the open file must be the one lstat saw. Open with
-    // O_NONBLOCK | O_NOFOLLOW if a writer ever races this.
-    let mut file = fs::File::open(path)?;
+    #[cfg(test)]
+    tests::after_lstat(path);
+    let mut file = open_no_follow(path)?;
+    // shortcut: on Windows a link swapped in after the lstat is followed, with
+    // no file identity to compare (std gives none there); settle it with the
+    // Windows build.
     let opened = file.metadata()?;
     if !opened.is_file() || !same_file(&seen, &opened) {
         return Err(not_regular());
     }
+    #[cfg(unix)]
+    set_blocking(&file)?;
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes)?;
     Ok(bytes)
+}
+
+/// Open `path` to read without following a link at it or waiting on a FIFO
+/// for a writer: a link or FIFO swapped in after [`read_bytes`]' lstat is
+/// refused ([`NOT_A_REGULAR_FILE`] for the link's `ELOOP`), not followed or
+/// waited on (#778). Windows has neither flag.
+fn open_no_follow(path: &Path) -> io::Result<fs::File> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(path)
+            .map_err(|e| match e.raw_os_error() {
+                Some(libc::ELOOP) => io::Error::other(NOT_A_REGULAR_FILE),
+                _ => e,
+            })
+    }
+    #[cfg(not(unix))]
+    fs::File::open(path)
+}
+
+/// Clear the `O_NONBLOCK` [`open_no_follow`] set: only the open was not to wait.
+#[cfg(unix)]
+fn set_blocking(file: &fs::File) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+    let fd = file.as_raw_fd();
+    // SAFETY: `fd` is open for the life of `file`; F_GETFL and F_SETFL read and
+    // set its status flags and touch no memory.
+    let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+    if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags & !libc::O_NONBLOCK) } < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 /// Whether `err`, from [`read_bytes`], means the file is dataless: present but
@@ -566,12 +612,110 @@ mod tests {
     use std::collections::BTreeSet;
     use std::path::PathBuf;
 
+    /// A test's step between [`read_bytes`]' lstat and its open.
+    type Hook = Box<dyn Fn(&Path)>;
+
     thread_local! {
+        /// What [`read_bytes`] does between its lstat and its open, on this
+        /// thread: a test swaps the file there (#778).
+        static AFTER_LSTAT: RefCell<Option<Hook>> = const { RefCell::new(None) };
         /// Each directory [`sync_dir`] was asked to sync on this thread, with
         /// the names it held at that moment.
         static SYNCED: RefCell<Vec<(PathBuf, BTreeSet<String>)>> = const { RefCell::new(Vec::new()) };
         /// The index in [`SYNCED`] of the sync to fail, if any.
         static FAIL_AT: Cell<Option<usize>> = const { Cell::new(None) };
+    }
+
+    pub(super) fn after_lstat(path: &Path) {
+        AFTER_LSTAT.with(|h| {
+            if let Some(hook) = h.borrow().as_ref() {
+                hook(path);
+            }
+        });
+    }
+
+    /// Read `path` with `swap` run between [`read_bytes`]' lstat and its open.
+    #[cfg(unix)]
+    fn read_swapped(path: &Path, swap: impl Fn(&Path) + 'static) -> io::Result<Vec<u8>> {
+        AFTER_LSTAT.with(|h| *h.borrow_mut() = Some(Box::new(swap)));
+        let got = read_bytes(path);
+        AFTER_LSTAT.with(|h| *h.borrow_mut() = None);
+        got
+    }
+
+    /// #778: a link swapped in after the lstat is refused by the open itself.
+    /// The file is moved aside and linked back to, so the open, if it followed
+    /// the link, would find the very inode the lstat saw: only `O_NOFOLLOW`
+    /// can refuse it.
+    #[cfg(unix)]
+    #[test]
+    fn a_link_swapped_in_after_the_lstat_is_not_followed() {
+        let dir = scratch("swap-link");
+        fs::write(dir.join("mine"), b"mine").unwrap();
+        let got = read_swapped(&dir.join("mine"), |p| {
+            fs::rename(p, p.with_file_name("moved")).unwrap();
+            std::os::unix::fs::symlink(p.with_file_name("moved"), p).unwrap();
+        });
+        assert_eq!(got.unwrap_err().to_string(), NOT_A_REGULAR_FILE);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// #778: a FIFO swapped in after the lstat is opened without waiting for a
+    /// writer, and refused. Without `O_NONBLOCK` the open would block for
+    /// ever, so it runs on a thread given ten seconds.
+    #[cfg(unix)]
+    #[test]
+    fn a_fifo_swapped_in_after_the_lstat_is_not_waited_on() {
+        let dir = scratch("swap-fifo");
+        let path = dir.join("mine");
+        fs::write(&path, b"mine").unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let reader = path.clone();
+        std::thread::spawn(move || {
+            let got = read_swapped(&reader, |p| {
+                fs::remove_file(p).unwrap();
+                let c = std::ffi::CString::new(p.as_os_str().as_encoded_bytes()).unwrap();
+                // SAFETY: `c` is a valid NUL-terminated path.
+                assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+            });
+            let _ = tx.send(got.map_err(|e| e.to_string()));
+        });
+        let got = match rx.recv_timeout(std::time::Duration::from_secs(10)) {
+            Ok(got) => got,
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                panic!("the open waited on the FIFO")
+            }
+            Err(e) => panic!("the reading thread panicked: {e}"),
+        };
+        assert_eq!(got.unwrap_err(), NOT_A_REGULAR_FILE);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Only `O_NOFOLLOW`'s `ELOOP` reads as [`NOT_A_REGULAR_FILE`]: a file gone
+    /// before the open is still not found, as in Python.
+    #[cfg(unix)]
+    #[test]
+    fn a_file_gone_before_the_open_is_still_not_found() {
+        let dir = scratch("swap-gone");
+        fs::write(dir.join("mine"), b"mine").unwrap();
+        let got = read_swapped(&dir.join("mine"), |p| fs::remove_file(p).unwrap());
+        assert_eq!(got.unwrap_err().kind(), io::ErrorKind::NotFound);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A folder swapped in after the lstat opens read-only, and is refused by
+    /// the check on the open file, as in Python.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_swapped_in_after_the_lstat_is_refused() {
+        let dir = scratch("swap-folder");
+        fs::write(dir.join("mine"), b"mine").unwrap();
+        let got = read_swapped(&dir.join("mine"), |p| {
+            fs::remove_file(p).unwrap();
+            fs::create_dir(p).unwrap();
+        });
+        assert_eq!(got.unwrap_err().to_string(), NOT_A_REGULAR_FILE);
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     pub(super) fn note_sync(dir: &Path) -> io::Result<()> {

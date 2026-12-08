@@ -309,7 +309,9 @@ pub struct PaperFolder {
     pub records: Vec<LibraryRecord>,
     /// The source files present, by name. A name that is not UTF-8 is left
     /// out and shown only as a [`LibraryProblem::UndecodableName`]; such a
-    /// file is still deleted with its folder by `remove_folder` (#796).
+    /// file is still deleted with its folder by `remove_folder` (#796). A
+    /// symbolic link (to a file or a folder), FIFO, device or socket is left
+    /// out too, shown as a [`LibraryProblem::SpecialFile`] (#778).
     pub files_on_disk: Vec<String>,
 }
 
@@ -359,7 +361,8 @@ fn uncounted_record(p: &lib::Problem) -> Option<&str> {
         | P::UnrecordedFile { .. }
         | P::StrayEntry { .. }
         | P::BadFolderName { .. }
-        | P::UndecodableName { .. } => None,
+        | P::UndecodableName { .. }
+        | P::SpecialFile { .. } => None,
     }
 }
 
@@ -466,6 +469,17 @@ pub enum LibraryProblem {
         /// The entry's name, lossily.
         name: String,
     },
+    /// An entry of a paper folder that is neither a regular file nor a folder
+    /// itself: a symbolic link, a FIFO, a device or a socket. It is not among
+    /// the folder's files, since reading, noting or saving over it is refused
+    /// (`not a regular file`); `remove_file` removes the entry itself, never
+    /// what a link points to (#778).
+    SpecialFile {
+        /// The paper's folder.
+        folder: String,
+        /// The entry.
+        name: String,
+    },
 }
 
 impl From<&lib::Problem> for LibraryProblem {
@@ -502,6 +516,7 @@ impl From<&lib::Problem> for LibraryProblem {
             P::StrayEntry { name } => Self::StrayEntry { name },
             P::BadFolderName { folder } => Self::BadFolderName { folder },
             P::UndecodableName { folder, name } => Self::UndecodableName { folder, name },
+            P::SpecialFile { folder, name } => Self::SpecialFile { folder, name },
         }
     }
 }

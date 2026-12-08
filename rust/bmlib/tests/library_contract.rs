@@ -330,6 +330,9 @@ fn problem_json(p: &Problem) -> Value {
         Problem::UndecodableName { folder, name } => {
             json!({"kind": "undecodable_name", "folder": folder, "name": name})
         }
+        Problem::SpecialFile { folder, name } => {
+            json!({"kind": "special_file", "folder": folder, "name": name})
+        }
     }
 }
 
@@ -748,8 +751,9 @@ fn outside(dir: &std::path::Path) -> std::collections::BTreeMap<String, Option<V
 
 /// One paper is saved, then one of its entries is replaced by a FIFO, or moved
 /// outside the library and linked back to (same bytes, so only the link is
-/// refused, #761). Unix only: Windows needs Developer Mode for a link and has
-/// no FIFOs.
+/// refused, #761), or a link to a folder outside is planted at a name that was
+/// free (#778). Unix only: Windows needs Developer Mode for a link and has no
+/// FIFOs.
 #[cfg(unix)]
 #[test]
 fn special_entries_match_the_fixture() {
@@ -773,7 +777,10 @@ fn special_entries_match_the_fixture() {
         let save = || lib.save(&who, &paper, b"pdf bytes one", SourceKind::Pdf, "unit test");
         let file = save().unwrap();
         let target = root.join(case["replace"].as_str().unwrap());
-        if case["with"] == "symlink" || case["with"] == "dangling_symlink" {
+        if case["with"] == "linked_folder" {
+            assert!(!target.exists(), "{name}");
+            std::os::unix::fs::symlink(&out, &target).unwrap();
+        } else if case["with"] == "symlink" || case["with"] == "dangling_symlink" {
             let moved = out.join(target.file_name().unwrap());
             std::fs::rename(&target, &moved).unwrap();
             std::os::unix::fs::symlink(&moved, &target).unwrap();
@@ -794,6 +801,21 @@ fn special_entries_match_the_fixture() {
         }
         let before = outside(&out);
         let want = &case["expect"];
+        // A key no runner reads would check nothing.
+        for key in want.as_object().unwrap().keys() {
+            assert!(
+                [
+                    "error",
+                    "reason",
+                    "folder",
+                    "folders",
+                    "problems",
+                    "files_on_disk"
+                ]
+                .contains(&key.as_str()),
+                "{name}: unknown expectation {key}"
+            );
+        }
         let got: Result<Option<String>, LibraryError> = match case["op"].as_str().unwrap() {
             "scan" => {
                 let scan = lib.scan().unwrap();
@@ -801,6 +823,14 @@ fn special_entries_match_the_fixture() {
                 assert_eq!(serde_json::json!(folders), want["folders"], "{name}");
                 let problems: Vec<Value> = scan.problems.iter().map(problem_json).collect();
                 assert_eq!(Value::Array(problems), want["problems"], "{name}");
+                if !want["files_on_disk"].is_null() {
+                    let on_disk: Vec<Vec<String>> = scan
+                        .folders
+                        .iter()
+                        .map(|f| f.files_on_disk.clone())
+                        .collect();
+                    assert_eq!(serde_json::json!(on_disk), want["files_on_disk"], "{name}");
+                }
                 Ok(None)
             }
             "read" => lib.read(&file).map(|_| None),
@@ -814,8 +844,8 @@ fn special_entries_match_the_fixture() {
         };
         match (want["error"].as_str(), got) {
             (Some("io"), Err(LibraryError::Io { reason, .. })) => {
-                if let Some(part) = want["reason"].as_str() {
-                    assert!(reason.contains(part), "{name}: {reason}");
+                if let Some(exact) = want["reason"].as_str() {
+                    assert_eq!(reason, exact, "{name}");
                 }
             }
             (Some("missing"), Err(LibraryError::Missing { .. })) => {}

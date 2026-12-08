@@ -20,9 +20,11 @@ from __future__ import annotations
 
 import errno
 import os
+import signal
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -300,6 +302,91 @@ def test_a_file_swapped_in_after_the_lstat_is_not_read(
     assert str(err.value) == NOT_A_REGULAR_FILE
     monkeypatch.setattr(files_module.os, "fstat", real_fstat)
     assert read_bytes(tmp_path / "mine") == b"mine"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no O_NOFOLLOW")
+def test_a_link_swapped_in_after_the_lstat_is_not_followed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # #778: the lstat saw the regular file the link now points to (as if the link were swapped
+    # in just after it), so only the open's O_NOFOLLOW can refuse it.
+    (tmp_path / "theirs").write_bytes(b"theirs")
+    (tmp_path / "mine").symlink_to(tmp_path / "theirs")
+    monkeypatch.setattr(files_module.os, "lstat", lambda p, **kw: os.stat(p))
+    with pytest.raises(OSError) as err:
+        read_bytes(tmp_path / "mine")
+    assert str(err.value) == NOT_A_REGULAR_FILE
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no FIFOs")
+def test_a_fifo_swapped_in_after_the_lstat_is_not_waited_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # #778: the lstat saw a regular file, a FIFO is there by the open: without O_NONBLOCK the
+    # open waits for a writer that never comes.
+    (tmp_path / "regular").write_bytes(b"x")
+    seen = os.stat(tmp_path / "regular")
+    os.mkfifo(tmp_path / "mine")
+    monkeypatch.setattr(files_module.os, "lstat", lambda p, **kw: seen)
+
+    def blocked(signum: int, frame: object) -> None:
+        raise AssertionError("the open waited on the FIFO")  # not an OSError, unlike a timeout
+
+    previous = signal.signal(signal.SIGALRM, blocked)
+    signal.alarm(10)
+    try:
+        with pytest.raises(OSError) as err:
+            read_bytes(tmp_path / "mine")
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+    assert str(err.value) == NOT_A_REGULAR_FILE
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot open a folder as a file")
+def test_a_folder_swapped_in_after_the_lstat_is_refused_and_not_left_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The lstat saw a regular file, a folder is there by the open, which succeeds read-only: the
+    # check must refuse it as Rust does, and close the descriptor it was given.
+    (tmp_path / "regular").write_bytes(b"x")
+    seen = os.stat(tmp_path / "regular")
+    (tmp_path / "mine").mkdir()
+    monkeypatch.setattr(files_module.os, "lstat", lambda p, **kw: seen)
+    opened: list[int] = []
+    real_open = os.open
+
+    def spy(*args: Any, **kwargs: Any) -> int:
+        opened.append(real_open(*args, **kwargs))
+        return opened[-1]
+
+    monkeypatch.setattr(files_module.os, "open", spy)
+    with pytest.raises(OSError) as err:
+        read_bytes(tmp_path / "mine")
+    assert str(err.value) == NOT_A_REGULAR_FILE
+    with pytest.raises(OSError) as closed:
+        os.fstat(opened[0])
+    assert closed.value.errno == errno.EBADF
+
+
+def test_a_file_gone_before_the_open_is_still_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Only O_NOFOLLOW's ELOOP reads as "not a regular file": any other failure of the open is
+    # its own error.
+    (tmp_path / "regular").write_bytes(b"x")
+    seen = os.stat(tmp_path / "regular")
+    monkeypatch.setattr(files_module.os, "lstat", lambda p, **kw: seen)
+    with pytest.raises(FileNotFoundError):
+        read_bytes(tmp_path / "gone")
+
+
+def test_every_byte_is_read_back_as_written(tmp_path: Path) -> None:
+    # A descriptor opened without O_BINARY reads in text mode on Windows: CRLF would become LF
+    # and the read would stop at 0x1A.
+    data = bytes(range(256)) + b"\r\n\x1a\r\n"
+    (tmp_path / "mine").write_bytes(data)
+    assert read_bytes(tmp_path / "mine") == data
 
 
 @pytest.mark.skipif(os.name != "nt", reason="junctions are Windows'")

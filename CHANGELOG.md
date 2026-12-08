@@ -22,6 +22,20 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A scan no longer lists a file `read` refuses** (#778 items 2-4, both
+  languages and the FFI). A source file that is a symbolic link, a FIFO or a
+  device, and a link to a folder inside a paper folder, were listed in
+  `files_on_disk` like any other file (found by `find_digest`, and an
+  `unrecorded_file` when no record listed them), while `read`, `record_use`
+  and `save` refuse them (`not a regular file`). Each is now a `special_file`
+  problem (`folder`, `name`), in place of any `unrecorded_file`, and left out
+  of `files_on_disk`; a record that is one stays an `unreadable_record`.
+  `read_bytes` opens with `O_NOFOLLOW | O_NONBLOCK`, so a link swapped in after
+  its `lstat` is refused rather than followed and a FIFO swapped in is refused
+  rather than waited on (Unix; Windows keeps its `shortcut:`). The shared
+  `special_entries` cases match a reason exactly, refuse an expectation no
+  runner reads, and check `files_on_disk` for the `special_file` cases.
+
 - **A library save beside a JATS in an encoding bmlib does not read fails
   closed** (#849, both languages). Since #762 such a JATS (one declaring
   `windows-1252`, `latin1`, `utf8`, …) does not parse, so the #766 check

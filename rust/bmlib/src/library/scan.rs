@@ -28,8 +28,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use super::files::{
-    check_folder, component, exists, has_placeholder, io_error, is_dir, is_not_downloaded, listing,
-    paper_dir, read_bytes, sha256_hex,
+    check_folder, component, exists, has_placeholder, io_error, is_dir, is_not_downloaded,
+    is_special, listing, paper_dir, read_bytes, sha256_hex,
 };
 use super::{
     parse_record, Installation, Library, LibraryError, PaperIds, Record, RecordProblem, SourceKind,
@@ -52,8 +52,9 @@ pub struct PaperFolder {
     pub folder: String,
     /// The valid, correctly named records, by file name (bytes).
     pub records: Vec<Record>,
-    /// The source files present, by name (bytes); placeholders, `records/` and
-    /// names that are not UTF-8 ([`Problem::UndecodableName`]) are left out.
+    /// The source files present, by name (bytes); placeholders, `records/`,
+    /// names that are not UTF-8 ([`Problem::UndecodableName`]) and entries
+    /// [`Library::read`] refuses ([`Problem::SpecialFile`]) are left out.
     pub files_on_disk: Vec<String>,
 }
 
@@ -185,6 +186,18 @@ pub enum Problem {
         /// The entry's name, lossily.
         name: String,
     },
+    /// An entry of a paper folder that is neither a regular file nor a folder
+    /// itself: a symbolic link (to a file or a folder), a FIFO, a device or a
+    /// socket. [`Library::read`], `record_use` and `save` refuse it
+    /// (`not a regular file`), so it is not in [`PaperFolder::files_on_disk`]
+    /// either (#778). [`Library::remove_file`] removes the entry itself, never
+    /// what a link points to.
+    SpecialFile {
+        /// The paper's folder.
+        folder: String,
+        /// The entry.
+        name: String,
+    },
 }
 
 /// The result of scanning a library.
@@ -214,6 +227,12 @@ pub struct FileRef {
 /// source file's read does.
 fn listed_dir(path: &Path) -> bool {
     is_dir(path).unwrap_or(false)
+}
+
+/// [`is_special`] for a name just listed; one that cannot be examined is not,
+/// so it stays a file and reading it reports the error, as [`listed_dir`] does.
+fn listed_special(path: &Path) -> bool {
+    is_special(path).unwrap_or(false)
 }
 
 /// Scan one paper folder, adding what is odd to `problems`.
@@ -331,11 +350,18 @@ pub(super) fn scan_folder(dir: &Path, folder: &str, problems: &mut Vec<Problem>)
                     name,
                 });
             }
-            found
+            let (special, on_disk): (Vec<String>, Vec<String>) = found
                 .names
                 .into_iter()
                 .filter(|n| n != RECORDS_DIR && !listed_dir(&dir.join(n)))
-                .collect()
+                .partition(|n| listed_special(&dir.join(n)));
+            for name in special {
+                problems.push(Problem::SpecialFile {
+                    folder: folder.to_owned(),
+                    name,
+                });
+            }
+            on_disk
         }
         Err(e) => {
             problems.push(unreadable_folder(e.to_string()));

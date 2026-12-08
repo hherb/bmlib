@@ -518,7 +518,8 @@ def _outside(directory: Path) -> dict[str, bytes | None]:
 @pytest.mark.parametrize("case", _cases("special_entries"))
 def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> None:
     # One paper is saved, then one of its entries is replaced by a FIFO, or moved outside the
-    # library and linked back to (same bytes, so only the link is refused, #761).
+    # library and linked back to (same bytes, so only the link is refused, #761), or a link to
+    # a folder outside is planted at a name that was free (#778).
     (tmp_path / "lib").mkdir()
     lib = open_library(tmp_path / "lib")
     who = Installation.new("studyanalyzer", "aaaa", "Test Mac")
@@ -529,7 +530,10 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     outside = tmp_path / "outside"
     outside.mkdir()
     target = lib.root / case["replace"]
-    if case["with"] in ("symlink", "dangling_symlink"):
+    if case["with"] == "linked_folder":
+        assert not target.exists(), case["replace"]
+        target.symlink_to(outside, target_is_directory=True)
+    elif case["with"] in ("symlink", "dangling_symlink"):
         moved = outside / target.name
         target.rename(moved)
         target.symlink_to(moved, target_is_directory=moved.is_dir())
@@ -575,9 +579,13 @@ def _run_special_entry(
     lib: Library, op: str, want: dict[str, Any], calls: dict[str, Callable[[], object]]
 ) -> None:
     """Run one ``special_entries`` op and check its outcome against *want*."""
+    # A key no runner reads would check nothing.
+    assert set(want) <= {"error", "reason", "folder", "folders", "problems", "files_on_disk"}
     if op == "scan":
         scan = lib.scan()
         assert [f.folder for f in scan.folders] == want["folders"]
+        if "files_on_disk" in want:
+            assert [list(f.files_on_disk) for f in scan.folders] == want["files_on_disk"]
         got = [
             {
                 "kind": p.kind,
@@ -595,6 +603,6 @@ def _run_special_entry(
         with pytest.raises(kind) as err:
             calls[op]()
         if "reason" in want:
-            assert want["reason"] in err.value.reason  # type: ignore[attr-defined]
+            assert getattr(err.value, "reason", None) == want["reason"]
     else:
         assert getattr(calls[op](), "folder", None) == want.get("folder")
