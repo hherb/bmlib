@@ -19,9 +19,8 @@ the arm on re-pinning. Windows still follows a swapped-in link (`shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
-`retraction-watch/` beside `papers/`, both languages and the FFI (manual
-*library*, *The Retraction Watch export*); StudyAnalyzer re-pins on it next.
-**Owed**: bmlibrarian_lite to read and write the shared copy (its issue).
+`retraction-watch/` beside `papers/`, both languages and the FFI; StudyAnalyzer
+re-pins next. **Owed**: bmlibrarian_lite reads and writes the shared copy.
 
 ## #762 (PR #848), and #843/#844 (PRs #846/#845), all merged
 
