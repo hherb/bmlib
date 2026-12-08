@@ -11,10 +11,14 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 
 ## #762 (this branch), and #843/#844 (PRs #846/#845, merged)
 
-#762: both languages read exactly expat's six encodings (UTF-8, UTF-16 LE/BE,
-ISO-8859-1, US-ASCII) and refuse any other declared name, the maintainer's
-choice over full parity and over UTF-8 only; the argument and expat's kept
-quirks are in `docs/DECISIONS.md`. `RENDERER_VERSION` re-pinned unbumped.
+#762: both languages read exactly expat's six encodings (UTF-8, UTF-16,
+UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII) and refuse any other declared name,
+the maintainer's choice over full parity and over UTF-8 only; the argument
+and expat's kept quirks are in `docs/DECISIONS.md`. `RENDERER_VERSION` and
+`JATS_CANONICAL_VERSION` re-pinned unbumped. **Owed, the maintainer's call:
+#849**, a foreign JATS in a refused encoding now passes the #766 check with a
+warning (three options in the issue). #850: Rust reads a document opening
+`<?XML`, which expat refuses (older than #762).
 `transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
 #843's U+001C-U+001F cases are Python-only (Rust's `repr_str` does not escape
 them); #844's Europe PMC summary does not flag a fall to 0.
@@ -282,9 +286,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/jats-encoding-762`** (2026-12-08, PostgreSQL 18
-  required): Python 11,815 passed + 24 skipped (environmental); Rust
-  workspace green, clippy `-D warnings` clean; the oracle 46 of 46 clean;
-  ruff 0.15.20, format, mypy clean.
+  required, after PR #848's review): Python 11,829 passed + 24 skipped
+  (environmental); Rust workspace green, clippy `-D warnings` clean; the
+  oracle 46 of 46 clean; ruff 0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -311,8 +315,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**121 open** once #762 closes (2026-12-08, `gh issue list --state open --limit 400 --json
-number`). The newest are #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**124 open** once #762 closes (2026-12-08, `gh issue list --state open --limit 400 --json
+number`). The newest are #851, #850, #849, #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

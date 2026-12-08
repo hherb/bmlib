@@ -1,5 +1,5 @@
 {
-  "about": "How a JATS document's bytes are decoded (#762): as expat decodes them, for the six encodings expat knows itself (UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII); any other declared name is refused. Each case's bytes are `bom` (none, or that encoding's byte-order mark) then `declaration` (or nothing) followed by `template` with `{title}` replaced by `title`, encoded as `encode`. `expect` is the parsed article's title, or a refusal. Python: tests/test_jats_encoding_contract.py; Rust: rust/bmlib/tests/jats_encoding_contract.rs.",
+  "about": "How a JATS document's bytes are decoded (#762): as expat decodes them, for the six encodings expat knows itself (UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII); any other declared name is refused. Each case's bytes are `bom` (none, or that encoding's byte-order mark) then `declaration` (an XML declaration, other leading text, or nothing) followed by `template` with `{title}` replaced by `title`, encoded as `encode`. `expect` is the parsed article's title, or a refusal. Python: tests/test_jats_encoding_contract.py; Rust: rust/bmlib/tests/jats_encoding_contract.rs.",
   "template": "<article><front><article-meta><title-group><article-title>{title}</article-title></title-group></article-meta></front><body><p>x</p></body></article>",
   "cases": [
     {
@@ -236,6 +236,76 @@
       "name": "an_unknown_name",
       "bom": "",
       "declaration": "<?xml version=\"1.0\" encoding=\"bogus\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf16le_no_bom_leading_newline",
+      "bom": "",
+      "declaration": "\n",
+      "encode": "utf-16-le",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "utf16be_no_bom_leading_space",
+      "bom": "",
+      "declaration": " ",
+      "encode": "utf-16-be",
+      "title": "Café €",
+      "expect": {
+        "title": "Café €"
+      }
+    },
+    {
+      "name": "latin1_declared_past_512_bytes",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ?>",
+      "encode": "latin-1",
+      "title": "Café ½",
+      "expect": {
+        "title": "Café ½"
+      }
+    },
+    {
+      "name": "a_python_codec_name_past_512_bytes",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        encoding=\"windows-1252\"?>",
+      "encode": "latin-1",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf8_bom_then_python_codec_name",
+      "bom": "utf-8",
+      "declaration": "<?xml version=\"1.0\" encoding=\"windows-1252\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "utf8_bytes_declared_ascii",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"US-ASCII\"?>",
+      "encode": "utf-8",
+      "title": "Café",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "a_multi_byte_codec_name",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\" encoding=\"Shift_JIS\"?>",
       "encode": "utf-8",
       "title": "Cafe",
       "expect": {

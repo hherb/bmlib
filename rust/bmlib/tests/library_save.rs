@@ -1059,3 +1059,24 @@ fn another_paper_beside_a_folder_that_cannot_be_examined_is_saved() {
     }
     fs::remove_dir_all(dir).unwrap();
 }
+
+/// #762: a foreign JATS in ISO-8859-1 is read as expat reads it, so it stops a
+/// save beside it as it does in Python; read as strict UTF-8 it named no paper.
+#[test]
+fn a_latin1_foreign_jats_stops_the_save() {
+    let (dir, lib) = scratch("foreign-latin1");
+    let latin1: &[u8] = b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><article><front>\
+<article-meta><article-id pub-id-type=\"doi\">10.1/a</article-id><title-group>\
+<article-title>Caf\xe9</article-title></title-group></article-meta></front></article>";
+    let jats = lib
+        .save(&me(), &paper(), latin1, SourceKind::Jats, "test")
+        .unwrap();
+    let got = lib.save(&you(), &other_doi(), BYTES, SourceKind::Pdf, "test");
+    assert!(
+        matches!(&got, Err(LibraryError::ForeignJats { folder, name, field, theirs, ours })
+            if folder.as_deref() == Some(jats.folder.as_str()) && *name == jats.name
+                && *field == "doi" && theirs == "10.1/a" && ours == "10.1/b"),
+        "{got:?}"
+    );
+    let _ = fs::remove_dir_all(&dir);
+}

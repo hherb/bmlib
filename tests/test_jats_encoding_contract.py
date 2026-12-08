@@ -55,6 +55,23 @@ def test_contract_case(case: dict[str, Any]) -> None:
         assert parser.parse().title == case["expect"]["title"]
 
 
+def test_the_fixture_keeps_its_cases() -> None:
+    assert len(_FIXTURE["cases"]) >= 31
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"\xff\xfe<\x00a\x00/\x00>\x00\x00",  # an odd byte count
+        b"\xff\xfe\x00\xd8<\x00a\x00/\x00>\x00",  # a lone high surrogate (U+D800)
+    ],
+)
+def test_utf16_bytes_that_do_not_decode_are_refused(data: bytes) -> None:
+    """The twin of Rust's test of the same name: expat refuses both."""
+    with pytest.raises(xml.sax.SAXParseException):
+        JATSParser(data).parse()
+
+
 def test_a_refused_name_is_refused_before_expat_reads_it() -> None:
     """Expat would read a Python codec's name through the codec; the refusal says why."""
     data = b'<?xml version="1.0" encoding="latin1"?><article><body><p>Caf\xe9</p></body></article>'

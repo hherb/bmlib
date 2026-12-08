@@ -492,43 +492,61 @@ const EXPAT_ENCODINGS: [&str; 6] = [
     "us-ascii",
 ];
 
-/// The encoding an XML declaration at the very start of `head` names, if any.
-fn declared_encoding(head: &str) -> Option<&str> {
+/// The encoding an XML declaration at the very start of `text` names, if any.
+///
+/// The twin of Python's `_declared_encoding` and its regex, read up to the
+/// first `?>` however long the declaration is: `encoding` must come before
+/// the first `?`, and `=` may have Python's `\s` around it.
+fn declared_encoding(text: &str) -> Option<&str> {
+    let head = &text[..text.find("?>")? + 2];
     let head = head.strip_prefix('\u{feff}').unwrap_or(head);
     let rest = head.strip_prefix("<?xml")?;
     if !rest.starts_with([' ', '\t', '\r', '\n']) {
         return None;
     }
-    let declaration = &rest[..rest.find("?>")?];
-    let after = &declaration[declaration.find("encoding")? + "encoding".len()..];
-    let value = after.trim_start().strip_prefix('=')?.trim_start();
-    let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''))?;
-    let value = &value[1..];
-    Some(&value[..value.find(quote)?])
+    // Python's `str.isspace`: Unicode's White_Space and the four separators.
+    let space = |c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c);
+    let unquestioned = &rest[..rest.find('?').unwrap_or(rest.len())];
+    unquestioned
+        .match_indices("encoding")
+        .find_map(|(at, word)| {
+            let value = rest[at + word.len()..]
+                .trim_start_matches(space)
+                .strip_prefix('=')?
+                .trim_start_matches(space);
+            let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+            let value = &value[1..];
+            Some(&value[..value.find(quote)?])
+        })
 }
 
 /// A JATS document's bytes as text, decoded as expat decodes them (#762).
 ///
 /// Python hands `JATSParser` the bytes and expat follows the byte-order mark
 /// and the XML declaration; this is that rule, for the six encodings in
-/// `EXPAT_ENCODINGS`. A UTF-16 byte-order mark, or `<` as the first UTF-16
-/// unit, makes the document UTF-16 of that order, and its declaration may
-/// name only UTF-16 or that order. Any other document, after an optional
-/// UTF-8 byte-order mark, is UTF-8 unless its declaration names ISO-8859-1
-/// (every byte one character, even after that mark, as expat reads it) or
-/// US-ASCII (no byte above 0x7F). Every other name, and bytes the encoding
-/// cannot decode, are refused.
+/// `EXPAT_ENCODINGS`. A UTF-16 byte-order mark, or else a zero first byte
+/// (big-endian) or second byte (little-endian), makes the document UTF-16 of
+/// that order, and its declaration may name only UTF-16 or that order. Any
+/// other document, after an optional UTF-8 byte-order mark, is UTF-8 unless
+/// its declaration names ISO-8859-1 (every byte one character, even after
+/// that mark, as expat reads it) or US-ASCII (no byte above 0x7F). Every
+/// other name, and bytes the encoding cannot decode, are refused.
 ///
 /// # Errors
 ///
-/// [`JatsError::Xml`] where the encoding is not one of expat's own or the
-/// bytes do not decode under it.
+/// [`JatsError::Xml`] where the encoding is not one of expat's own, where
+/// the declaration names one the document's start contradicts (UTF-8 in a
+/// UTF-16 document, the other byte order, UTF-16 without a UTF-16 start), or
+/// where the bytes do not decode under it.
 pub fn decode(bytes: &[u8]) -> Result<std::borrow::Cow<'_, str>, JatsError> {
     use std::borrow::Cow;
     let refuse = |why: String| Err(JatsError::Xml(why));
+    // Expat's `initScan`: a byte-order mark, else a zero first byte (big-endian)
+    // or a zero second byte (little-endian), since a document starts in ASCII.
     let utf16 = match bytes {
-        [0xff, 0xfe, ..] | [b'<', 0, ..] => Some(false),
-        [0xfe, 0xff, ..] | [0, b'<', ..] => Some(true),
+        [0xff, 0xfe, ..] => Some(false),
+        [0xfe, 0xff, ..] | [0, _, ..] => Some(true),
+        [_, 0, ..] => Some(false),
         _ => None,
     };
     if let Some(big_endian) = utf16 {
@@ -565,8 +583,17 @@ pub fn decode(bytes: &[u8]) -> Result<std::borrow::Cow<'_, str>, JatsError> {
         return Ok(Cow::Owned(text));
     }
     let body = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
-    // The declaration is ASCII, so a Latin-1 reading of the head finds it.
-    let head: String = body.iter().take(512).map(|&b| char::from(b)).collect();
+    // The declaration is ASCII, so a Latin-1 reading of it finds the name;
+    // only a document that opens with one is read that far.
+    let head: String = if body.starts_with(b"<?xml") {
+        let end = body
+            .windows(2)
+            .position(|pair| pair == b"?>")
+            .map_or(0, |at| at + 2);
+        body[..end].iter().map(|&b| char::from(b)).collect()
+    } else {
+        String::new()
+    };
     let declared = declared_encoding(&head);
     match declared.map(str::to_ascii_lowercase).as_deref() {
         None | Some("utf-8") => match std::str::from_utf8(bytes) {

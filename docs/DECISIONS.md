@@ -856,11 +856,20 @@ must not be re-done.
   `latin1` in one language alone.
 - **Expat's quirks are kept, not tidied.** A declaration of `ISO-8859-1`
   after a UTF-8 byte-order mark is believed (the bytes are read as Latin-1).
-  `utf8` (no hyphen) is not one of expat's names, so it is refused even for
-  a pure-ASCII document. A document is UTF-16 only by a UTF-16 mark or a
-  first `<` unit (`3C 00` / `00 3C`), as expat detects it. Each is a case in
-  `tests/fixtures/jats_encodings.json`, measured against Python's expat
-  before it was written down.
+  A document is UTF-16 by a UTF-16 mark, or else by a zero first byte
+  (big-endian) or second byte (little-endian), as expat's `initScan` detects
+  it, so BOM-less UTF-16 opening with whitespace is read too (PR #848's
+  review). The declaration is read up to its `?>` however long it is (the
+  first version read 512 bytes, and the two languages split past them). Each
+  is a case in `tests/fixtures/jats_encodings.json`, measured against
+  Python's expat before it was written down.
+- **`utf8` (no hyphen) is refused by bmlib's rule, not by expat.** It is not
+  one of expat's own names: Python's expat reads it through the `utf_8` codec
+  one byte at a time, so a pure-ASCII document parses and only a non-ASCII
+  one fails. bmlib refuses it outright, as any name outside the six.
+- **A foreign JATS in a refused encoding passes the #766 check with a
+  warning**, as any JATS that does not parse does; Python used to read it
+  and refuse the save. Open as #849, for the maintainer to decide.
 - **Python refuses with `SAXParseException`**, the type expat raises for
   every other malformed document, so the full-text tiers record one fault
   name in both languages (Rust's tiers already named a parse failure so).
@@ -7064,8 +7073,9 @@ undo.
   Only a JATS being saved is passed over as already checked: the same bytes
   saved as another kind skip nothing, or saving a foreign JATS's bytes as text
   would land beside it. The field is the library's name
-  (`pmcid`), not the request's (`pmc_id`) the service's message uses. Rust
-  skips a non-UTF-8 JATS that Python might parse, the gap #762 is about.
+  (`pmcid`), not the request's (`pmc_id`) the service's message uses. Both
+  languages read the JATS in expat's six encodings alone (#762), so one in
+  any other declared encoding is skipped with a warning (#849).
   Pinned by `library_cases.json`'s twelve #766 `save_scenarios` and by
   `test_library_save.py` / `library_save.rs` (the evicted and changed JATS, an
   unreadable PDF beside, an evicted JATS saved again).

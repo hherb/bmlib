@@ -61,14 +61,16 @@ fn document(fixture: &Value, case: &Value) -> Vec<u8> {
 fn contract_case() {
     let fixture: Value = serde_json::from_str(FIXTURE).expect("the fixture is JSON");
     let cases = fixture["cases"].as_array().expect("cases");
-    assert!(cases.len() >= 20, "the fixture lost its cases");
+    assert!(cases.len() >= 31, "the fixture lost its cases");
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let bytes = document(&fixture, case);
-        let parsed = decode(&bytes).and_then(|xml| parse(&xml));
         if case["expect"]["refused"].as_bool() == Some(true) {
-            assert!(parsed.is_err(), "{name}: read as {parsed:?}");
+            // Every refusal is the decoder's: the template itself parses.
+            let decoded = decode(&bytes);
+            assert!(decoded.is_err(), "{name}: decoded as {decoded:?}");
         } else {
+            let parsed = decode(&bytes).and_then(|xml| parse(&xml));
             let title = case["expect"]["title"].as_str().unwrap();
             assert_eq!(parsed.expect(name).title, title, "{name}");
         }

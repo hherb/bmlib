@@ -9366,18 +9366,22 @@ _DECLARED_ENCODING_RE = re.compile(
 def _declared_encoding(data: bytes) -> str | None:
     """The encoding name an XML declaration at the very start of *data* gives, if any.
 
-    A document is read as UTF-16 where expat reads it so (a UTF-16 byte-order mark, or ``<``
-    as its first UTF-16 unit); any other is read as bytes, after an optional UTF-8 mark,
-    since the declaration is ASCII. Rust's ``jats_reader::declared_encoding`` reads the same
-    head.
+    A document is read as UTF-16 where it has a UTF-16 byte-order mark or ``<`` as its first
+    UTF-16 unit (expat takes any zero first or second byte as UTF-16, but only these can open
+    with a declaration); any other is read as bytes, after an optional UTF-8 mark, since the
+    declaration is ASCII. The declaration is read up to its ``?>``, however long it is. Rust's
+    ``jats_reader::declared_encoding`` finds the same declaration.
     """
     if data[:2] in (codecs.BOM_UTF16_LE, b"<\x00"):
-        head = data[:1024].decode("utf-16-le", errors="replace")
+        head = data.decode("utf-16-le", errors="replace")
     elif data[:2] in (codecs.BOM_UTF16_BE, b"\x00<"):
-        head = data[:1024].decode("utf-16-be", errors="replace")
+        head = data.decode("utf-16-be", errors="replace")
     else:
-        head = data.removeprefix(codecs.BOM_UTF8)[:512].decode("latin-1")
-    match = _DECLARED_ENCODING_RE.match(head)
+        body = data.removeprefix(codecs.BOM_UTF8)
+        opens = body.startswith(b"<?xml")
+        head = body[: body.find(b"?>") + 2].decode("latin-1") if opens else ""
+    end = head.find("?>")
+    match = _DECLARED_ENCODING_RE.match(head, 0, end + 2) if end >= 0 else None
     return match.group(2) if match else None
 
 

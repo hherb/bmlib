@@ -7775,3 +7775,46 @@ class TestJsonBodiesAreReadAsSerdeJsonReadsThem:
             with pytest.raises(FullTextUnavailableError):
                 service._fetch_unpaywall("10.1/x")
         assert failures.faults == []
+
+
+class TestAJatsBodyExpatRefusesIsAParseFault:
+    """The twin of Rust's ``a_jats_body_expat_refuses_is_a_parse_fault`` (#762).
+
+    A JATS body is read in expat's six encodings alone: one refused by its bytes or by its
+    declared name is a ``SAXParseException`` at its tier, and the chain goes on.
+    """
+
+    ARTICLE = (
+        "<article><front><article-meta><title-group><article-title>An article with a body"
+        "</article-title></title-group></article-meta></front><body><sec><title>Introduction"
+        "</title><p>Café prose here.</p></sec></body></article>"
+    )
+    EMPTY = b'{"resultList": {"result": []}, "records": []}'
+
+    def _chain(self, jats: bytes):
+        service = FullTextService(email="test@example.com")
+        sources = [FullTextSourceEntry(url="https://pub/x.xml", format="xml", source="publisher")]
+
+        def answer(url, *args, **kwargs):
+            body = jats if url == "https://pub/x.xml" else self.EMPTY
+            return MagicMock(status_code=200, content=body)
+
+        with patch.object(service, "_http_get", side_effect=answer):
+            return service.fetch_fulltext(fulltext_sources=sources, doi="10.1/x")
+
+    @pytest.mark.parametrize(
+        "declaration",
+        ["", '<?xml version="1.0" encoding="windows-1252"?>'],
+        ids=["undeclared", "a-python-codec"],
+    )
+    def test_a_refused_body_is_a_parse_fault(self, declaration):
+        result = self._chain((declaration + self.ARTICLE).encode("latin-1"))
+        assert result.source == "doi"
+        assert result.tier_faults == ["SAXParseException"]
+
+    def test_the_same_bytes_declared_iso_8859_1_are_the_article(self):
+        declaration = '<?xml version="1.0" encoding="ISO-8859-1"?>'
+        result = self._chain((declaration + self.ARTICLE).encode("latin-1"))
+        assert result.source == "publisher"
+        assert result.tier_faults == []
+        assert "Café prose here." in result.html

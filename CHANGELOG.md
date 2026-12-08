@@ -410,11 +410,14 @@ All notable changes to bmlib are documented here. The format is based on
   served by Python and refused by Rust. Both now read UTF-8, UTF-16,
   UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII exactly as expat does
   (byte-order mark, declaration, and expat's own quirks: `ISO-8859-1` is
-  believed even after a UTF-8 mark). `JATSParser` refuses any other declared
-  name with a `SAXParseException` before expat reads it. Measured first: 0 of
+  believed even after a UTF-8 mark, and a document whose first or second
+  byte is zero is UTF-16). `JATSParser` refuses any other declared name, a
+  declaration however long, with a `SAXParseException` before expat reads
+  it. A foreign JATS in a refused encoding now passes the library's #766
+  check with a warning (#849, open). Measured first: 0 of
   97,909 PMC baseline articles, 1,661 Europe PMC articles and 12 sampled
   served bundles declare anything but UTF-8 or nothing, so no known document
-  moves. The shared `tests/fixtures/jats_encodings.json` (24 cases) holds
+  moves. The shared `tests/fixtures/jats_encodings.json` (31 cases) holds
   both languages to it. `RENDERER_VERSION` and `JATS_CANONICAL_VERSION` are
   not bumped, because no document that still parses renders differently.
 
