@@ -9385,6 +9385,16 @@ def _declared_encoding(data: bytes) -> str | None:
     return match.group(2) if match else None
 
 
+def _refused_encoding(data: bytes) -> str | None:
+    """The encoding name *data*'s XML declaration gives when it is not one of expat's own six,
+    which :class:`JATSParser` refuses (#762), else ``None``. The library's check of a JATS's
+    identifiers fails closed on such a document rather than skipping it (#849). Rust's
+    ``jats_reader::refused_encoding`` is its twin."""
+    declared = _declared_encoding(data)
+    known = declared is None or (declared.isascii() and declared.lower() in _EXPAT_ENCODINGS)
+    return None if known else declared
+
+
 class JATSParser:
     """Parse JATS XML to structured data or HTML.
 
@@ -9409,12 +9419,10 @@ class JATSParser:
         # Disable external entity loading for security
         parser.setFeature(xml.sax.handler.feature_external_ges, False)
         parser.setFeature(xml.sax.handler.feature_external_pes, False)
-        declared = _declared_encoding(self._data)
-        if declared is not None and not (
-            declared.isascii() and declared.lower() in _EXPAT_ENCODINGS
-        ):
+        refused = _refused_encoding(self._data)
+        if refused is not None:
             raise xml.sax.SAXParseException(
-                f"the declared encoding {declared!r} is not one expat knows itself (UTF-8, "
+                f"the declared encoding {refused!r} is not one expat knows itself (UTF-8, "
                 "UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII)",
                 None,
                 xml.sax.xmlreader.Locator(),

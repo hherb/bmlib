@@ -867,9 +867,29 @@ must not be re-done.
   one of expat's own names: Python's expat reads it through the `utf_8` codec
   one byte at a time, so a pure-ASCII document parses and only a non-ASCII
   one fails. bmlib refuses it outright, as any name outside the six.
-- **A foreign JATS in a refused encoding passes the #766 check with a
-  warning**, as any JATS that does not parse does; Python used to read it
-  and refuse the save. Open as #849, for the maintainer to decide.
+- **A JATS in a refused encoding fails the library's #766 check closed**
+  (#849; the maintainer's choice, 2026-12-08, of the issue's three options).
+  Warned of and skipped, as any JATS that does not parse is, a foreign one
+  would be filed beside, the folder #766 exists to refuse; Python used to
+  read it and refuse the save. So `save` and `record_use` raise `Io` (no new
+  error variant) when the JATS being saved, or one a record in the folder
+  lists, declares a name outside the six: `papers/<folder>/<name>` for a
+  folder's JATS, `papers` for the one being saved, which has no folder yet;
+  nothing is written. Only the declared name decides
+  (`_refused_encoding` / `jats_reader::refused_encoding`, held together by
+  `refused_encoding` in `jats_encodings.json`): bytes that do not decode
+  under one of the six did not parse before #762 either, and are still
+  warned of. **Do not "simplify" it into the broad parse-failure warning**,
+  and do not read such a document's identifiers through a Python codec
+  (the issue's option 2): Rust cannot, and the languages would split again.
+  The full-text service needs nothing of its own: its keep fails, which it
+  records as `library_failure` and caches the JATS instead.
+- **A processing instruction named `xml` in any case is refused in both
+  languages** (#850), wherever it stands, as expat refuses it (XML 1.0,
+  section 2.6); roxmltree read `<?XML …?>` as an ordinary one, so Rust read
+  a document Python refused. `xml-stylesheet` and the like are not reserved.
+  Rust checks the parsed tree, since `decode` looks for a lower-case
+  `<?xml` only, as expat's own declaration does.
 - **Python refuses with `SAXParseException`**, the type expat raises for
   every other malformed document, so the full-text tiers record one fault
   name in both languages (Rust's tiers already named a parse failure so).
@@ -7074,8 +7094,9 @@ undo.
   saved as another kind skip nothing, or saving a foreign JATS's bytes as text
   would land beside it. The field is the library's name
   (`pmcid`), not the request's (`pmc_id`) the service's message uses. Both
-  languages read the JATS in expat's six encodings alone (#762), so one in
-  any other declared encoding is skipped with a warning (#849).
+  languages read the JATS in expat's six encodings alone (#762), so one
+  declaring any other encoding fails the check closed with `Io` (#849, the
+  #762 entry above).
   Pinned by `library_cases.json`'s twelve #766 `save_scenarios` and by
   `test_library_save.py` / `library_save.rs` (the evicted and changed JATS, an
   unreadable PDF beside, an evicted JATS saved again).

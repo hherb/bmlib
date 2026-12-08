@@ -1,5 +1,5 @@
 {
-  "about": "How a JATS document's bytes are decoded (#762): as expat decodes them, for the six encodings expat knows itself (UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII); any other declared name is refused. Each case's bytes are `bom` (none, or that encoding's byte-order mark) then `declaration` (an XML declaration, other leading text, or nothing) followed by `template` with `{title}` replaced by `title`, encoded as `encode`. `expect` is the parsed article's title, or a refusal. Python: tests/test_jats_encoding_contract.py; Rust: rust/bmlib/tests/jats_encoding_contract.rs.",
+  "about": "How a JATS document's bytes are decoded (#762): as expat decodes them, for the six encodings expat knows itself (UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII); any other declared name is refused. Each case's bytes are `bom` (none, or that encoding's byte-order mark) then `declaration` (an XML declaration, other leading text, or nothing) followed by `template` with `{title}` replaced by `title`, encoded as `encode`. `expect` is the parsed article's title, or a refusal; `refused_encoding`, where present, is the declared name outside the six that `_refused_encoding` / `jats_reader::refused_encoding` return, on which the library's identifier check fails closed (#849), and every other case returns none. A refusal is the decoder's, or for a processing instruction named `xml` in any case the parser's (#850). Python: tests/test_jats_encoding_contract.py; Rust: rust/bmlib/tests/jats_encoding_contract.rs.",
   "template": "<article><front><article-meta><title-group><article-title>{title}</article-title></title-group></article-meta></front><body><p>x</p></body></article>",
   "cases": [
     {
@@ -199,7 +199,8 @@
       "encode": "latin-1",
       "title": "Café",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "latin1"
       }
     },
     {
@@ -209,7 +210,8 @@
       "encode": "latin-1",
       "title": "Café",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "windows-1252"
       }
     },
     {
@@ -219,7 +221,8 @@
       "encode": "utf-8",
       "title": "Cafe",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "utf8"
       }
     },
     {
@@ -229,7 +232,19 @@
       "encode": "utf-16-le",
       "title": "Café",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "latin1"
+      }
+    },
+    {
+      "name": "utf16be_bom_declaring_a_python_codec",
+      "bom": "utf-16-be",
+      "declaration": "<?xml version=\"1.0\" encoding=\"cp1252\"?>",
+      "encode": "utf-16-be",
+      "title": "Café",
+      "expect": {
+        "refused": true,
+        "refused_encoding": "cp1252"
       }
     },
     {
@@ -239,7 +254,8 @@
       "encode": "utf-8",
       "title": "Cafe",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "bogus"
       }
     },
     {
@@ -279,7 +295,8 @@
       "encode": "latin-1",
       "title": "Café",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "windows-1252"
       }
     },
     {
@@ -289,7 +306,8 @@
       "encode": "utf-8",
       "title": "Cafe",
       "expect": {
-        "refused": true
+        "refused": true,
+        "refused_encoding": "windows-1252"
       }
     },
     {
@@ -309,7 +327,38 @@
       "encode": "utf-8",
       "title": "Cafe",
       "expect": {
+        "refused": true,
+        "refused_encoding": "Shift_JIS"
+      }
+    },
+    {
+      "name": "upper_case_xml_declaration",
+      "bom": "",
+      "declaration": "<?XML version=\"1.0\" encoding=\"latin2\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
         "refused": true
+      }
+    },
+    {
+      "name": "xml_named_processing_instruction_after_the_declaration",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\"?><?XmL x?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "refused": true
+      }
+    },
+    {
+      "name": "xml_prefixed_processing_instruction_is_not_reserved",
+      "bom": "",
+      "declaration": "<?xml version=\"1.0\"?><?xml-stylesheet href=\"a.xsl\"?>",
+      "encode": "utf-8",
+      "title": "Cafe",
+      "expect": {
+        "title": "Cafe"
       }
     }
   ]

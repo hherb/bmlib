@@ -520,6 +520,38 @@ fn declared_encoding(text: &str) -> Option<&str> {
         })
 }
 
+/// The encoding name the XML declaration at the very start of `bytes` gives
+/// when it is not one of expat's own six, which [`decode`] refuses (#762),
+/// else `None`. The library's check of a JATS's identifiers fails closed on
+/// such a document rather than skipping it (#849).
+///
+/// The twin of Python's `_refused_encoding`, which reads the declaration as
+/// `_declared_encoding` does: as UTF-16 where the document has a UTF-16
+/// byte-order mark or `<` as its first UTF-16 unit (only these can open with a
+/// declaration), and otherwise as bytes, after an optional UTF-8 mark.
+#[must_use]
+pub fn refused_encoding(bytes: &[u8]) -> Option<String> {
+    let utf16 = |unit: fn([u8; 2]) -> u16| {
+        let units: Vec<u16> = bytes.chunks_exact(2).map(|p| unit([p[0], p[1]])).collect();
+        String::from_utf16_lossy(&units)
+    };
+    let head = match bytes {
+        [0xff, 0xfe, ..] | [b'<', 0, ..] => utf16(u16::from_le_bytes),
+        [0xfe, 0xff, ..] | [0, b'<', ..] => utf16(u16::from_be_bytes),
+        _ => {
+            let body = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+            let end = body
+                .windows(2)
+                .position(|pair| pair == b"?>")
+                .map_or(0, |at| at + 2);
+            body[..end].iter().map(|&b| char::from(b)).collect()
+        }
+    };
+    let name = declared_encoding(&head)?;
+    let known = EXPAT_ENCODINGS.contains(&name.to_ascii_lowercase().as_str());
+    (!known).then(|| name.to_owned())
+}
+
 /// A JATS document's bytes as text, decoded as expat decodes them (#762).
 ///
 /// Python hands `JATSParser` the bytes and expat follows the byte-order mark
@@ -717,6 +749,20 @@ fn walk_document(xml: &str, handler: &mut Handler) -> Result<(), JatsError> {
         };
         match Document::parse_with_options(source.as_ref(), options) {
             Ok(document) => {
+                // XML 1.0 section 2.6 reserves the target `xml` in any case,
+                // and expat refuses one anywhere; roxmltree reads `<?XML …?>`
+                // as an ordinary processing instruction (#850).
+                let reserved = document
+                    .root()
+                    .descendants()
+                    .filter_map(|node| node.pi())
+                    .find(|pi| pi.target.eq_ignore_ascii_case("xml"));
+                if let Some(pi) = reserved {
+                    return Err(JatsError::Xml(format!(
+                        "a processing instruction may not be named {:?}",
+                        pi.target
+                    )));
+                }
                 handler.walk(document.root_element());
                 return Ok(());
             }

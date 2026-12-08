@@ -22,6 +22,22 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A library save beside a JATS in an encoding bmlib does not read fails
+  closed** (#849, both languages). Since #762 such a JATS (one declaring
+  `windows-1252`, `latin1`, `utf8`, …) does not parse, so the #766 check
+  warned and passed over it, and a foreign one let the paper's files be
+  filed beside it, the folder #766 refuses. `Library.save` and `record_use`
+  now raise `Io` when the JATS being saved, or one a record in the folder
+  lists, declares a name outside expat's six (the path names the file, or
+  `papers` for the JATS being saved); nothing is written. Any other JATS
+  that does not parse is still warned of. The full-text service records the
+  failed keep as `library_failure` and caches the JATS instead. The new
+  `refused_encoding` expectation in `jats_encodings.json` holds both
+  languages' helpers together; two `library_cases.json` scenarios pin the
+  refusals through Python, Rust and the FFI. `RENDERER_VERSION` and
+  `JATS_CANONICAL_VERSION` are re-pinned unbumped (a refactor of the same
+  refusal).
+
 - **A bioRxiv/medRxiv `total` is read as the Rust port reads it** (#843).
   Python read the first message's `total` with `int()`, so it truncated
   `207.9` to 207 and read `207.0`, `"1_000"`, `"٣"` and totals past `i64`,
@@ -427,8 +443,8 @@ All notable changes to bmlib are documented here. The format is based on
   believed even after a UTF-8 mark, and a document whose first or second
   byte is zero is UTF-16). `JATSParser` refuses any other declared name, a
   declaration however long, with a `SAXParseException` before expat reads
-  it. A foreign JATS in a refused encoding now passes the library's #766
-  check with a warning (#849, open). Measured first: 0 of
+  it. A JATS in a refused encoding fails the library's #766 check closed
+  (#849, under *Fixed*). Measured first: 0 of
   97,909 PMC baseline articles, 1,661 Europe PMC articles and 12 sampled
   served bundles declare anything but UTF-8 or nothing, so no known document
   moves. The shared `tests/fixtures/jats_encodings.json` (31 cases) holds

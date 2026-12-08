@@ -3716,6 +3716,159 @@
    }
   },
   {
+   "name": "a JATS in an encoding this version does not read is refused before anything is written: its identifiers cannot be checked (#849)",
+   "steps": [
+    {
+     "op": "save",
+     "app": "studyanalyzer",
+     "id": "aaaa",
+     "paper": {
+      "pmid": "222",
+      "year": 2024,
+      "first_author": "Smith",
+      "title": "Metformin"
+     },
+     "text": "<?xml version=\"1.0\" encoding=\"windows-1252\"?><article><front><article-meta><article-id pub-id-type=\"pmid\">111</article-id></article-meta></front></article>",
+     "kind": "jats",
+     "origin": "unit test",
+     "expect": {
+      "error": "io",
+      "path": "papers"
+     }
+    }
+   ],
+   "expect": {
+    "paths": [
+     "bmlib-library.json",
+     "papers/"
+    ],
+    "records": {}
+   }
+  },
+  {
+   "name": "a save or record_use beside a JATS in an encoding this version does not read is refused, naming the JATS (#849)",
+   "steps": [
+    {
+     "op": "save",
+     "app": "studyanalyzer",
+     "id": "aaaa",
+     "paper": {
+      "pmid": "222",
+      "year": 2024,
+      "first_author": "Smith",
+      "title": "Metformin"
+     },
+     "text": "pdf bytes one",
+     "kind": "pdf",
+     "origin": "unit test"
+    },
+    {
+     "op": "plant",
+     "path": "papers/2024 Smith – Metformin (PMID 222)/jats-cc7761b207d5.xml",
+     "text": "<?xml version=\"1.0\" encoding=\"windows-1252\"?><article><front><article-meta><article-id pub-id-type=\"pmid\">111</article-id></article-meta></front></article>"
+    },
+    {
+     "op": "plant",
+     "path": "papers/2024 Smith – Metformin (PMID 222)/records/bmlibrarian-cccc.json",
+     "text": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"bmlibrarian\",\n    \"id\": \"cccc\",\n    \"label\": \"Test Mac\"\n  },\n  \"paper\": {\n    \"pmid\": \"222\",\n    \"doi\": null,\n    \"pmcid\": null,\n    \"title\": \"Metformin\",\n    \"year\": 2024,\n    \"first_author\": \"Smith\"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"cc7761b207d5fcab857212dec2e17818f73013a10ed9d66a376bcbad2292fb0e\",\n      \"kind\": \"jats\",\n      \"name\": \"jats-cc7761b207d5.xml\",\n      \"origin\": \"another app\",\n      \"size\": 155,\n      \"saved_at\": \"2026-12-01T00:00:00Z\"\n    }\n  ]\n}\n"
+    },
+    {
+     "op": "save",
+     "app": "medicalfactchecker",
+     "id": "bbbb",
+     "paper": {
+      "pmid": "222"
+     },
+     "text": "pdf bytes two",
+     "kind": "pdf",
+     "origin": "unit test",
+     "expect": {
+      "error": "io",
+      "path": "papers/2024 Smith – Metformin (PMID 222)/jats-cc7761b207d5.xml"
+     }
+    },
+    {
+     "op": "record_use",
+     "app": "medicalfactchecker",
+     "id": "bbbb",
+     "of": 0,
+     "paper": {
+      "pmid": "222"
+     },
+     "expect": {
+      "error": "io",
+      "path": "papers/2024 Smith – Metformin (PMID 222)/jats-cc7761b207d5.xml"
+     }
+    }
+   ],
+   "expect": {
+    "paths": [
+     "bmlib-library.json",
+     "papers/",
+     "papers/2024 Smith – Metformin (PMID 222)/",
+     "papers/2024 Smith – Metformin (PMID 222)/jats-cc7761b207d5.xml",
+     "papers/2024 Smith – Metformin (PMID 222)/pdf-1361ac06c419.pdf",
+     "papers/2024 Smith – Metformin (PMID 222)/records/",
+     "papers/2024 Smith – Metformin (PMID 222)/records/bmlibrarian-cccc.json",
+     "papers/2024 Smith – Metformin (PMID 222)/records/studyanalyzer-aaaa.json"
+    ],
+    "records": {
+     "papers/2024 Smith – Metformin (PMID 222)/records/bmlibrarian-cccc.json": {
+      "format": "bmlib-library-record",
+      "version": 1,
+      "installation": {
+       "app": "bmlibrarian",
+       "id": "cccc",
+       "label": "Test Mac"
+      },
+      "paper": {
+       "pmid": "222",
+       "doi": null,
+       "pmcid": null,
+       "title": "Metformin",
+       "year": 2024,
+       "first_author": "Smith"
+      },
+      "files": [
+       {
+        "sha256": "cc7761b207d5fcab857212dec2e17818f73013a10ed9d66a376bcbad2292fb0e",
+        "kind": "jats",
+        "name": "jats-cc7761b207d5.xml",
+        "origin": "another app",
+        "size": 155
+       }
+      ]
+     },
+     "papers/2024 Smith – Metformin (PMID 222)/records/studyanalyzer-aaaa.json": {
+      "format": "bmlib-library-record",
+      "version": 1,
+      "installation": {
+       "app": "studyanalyzer",
+       "id": "aaaa",
+       "label": "Test Mac"
+      },
+      "paper": {
+       "pmid": "222",
+       "doi": null,
+       "pmcid": null,
+       "title": "Metformin",
+       "year": 2024,
+       "first_author": "Smith"
+      },
+      "files": [
+       {
+        "sha256": "1361ac06c419ffaeea9b011999434601765e50da97904ea3890dd9ce896d969d",
+        "kind": "pdf",
+        "name": "pdf-1361ac06c419.pdf",
+        "origin": "unit test",
+        "size": 13
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
    "name": "a JATS's unusable identifier is set aside: agreeing",
    "steps": [
     {

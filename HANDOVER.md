@@ -1,9 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-08 (**the Retraction Watch export in a library;
-branch `feat/library-retraction-watch`**). **0.14.0 is tagged
-_Last updated: 2026-12-08 (**#762, a JATS document's encoding; branch
-`fix/jats-encoding-762`**). **0.14.0 is tagged
+_Last updated: 2026-12-08 (**#849 and #850, #762's follow-ups; branch
+`fix/jats-encoding-followups-849-850`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -11,24 +9,28 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## The Retraction Watch export in a library (this branch)
+## #849 and #850 (this branch)
+
+#849, the maintainer's option 1: a library `save` or `record_use` beside (or
+of) a JATS declaring an encoding outside expat's six fails closed with `Io`,
+naming the file (`papers` for the JATS being saved); any other JATS that does
+not parse is still only warned of. #850: Rust refuses a processing
+instruction named `xml` in any case, as expat does. The argument is in
+`docs/DECISIONS.md` (the #762 entry). Nothing owed.
+
+## The Retraction Watch export in a library (PR #852, merged)
 
 `retraction-watch/` beside `papers/`, both languages and the FFI (manual
 *library*, *The Retraction Watch export*); StudyAnalyzer re-pins on it next.
 **Owed**: bmlibrarian_lite to read and write the shared copy (its issue).
 
-## #843 (PR #846) and #844 (PR #845), both merged
-## #762 (this branch), and #843/#844 (PRs #846/#845, merged)
+## #762 (PR #848), and #843/#844 (PRs #846/#845), all merged
 
 #762: both languages read exactly expat's six encodings (UTF-8, UTF-16,
 UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII) and refuse any other declared name,
 the maintainer's choice over full parity and over UTF-8 only; the argument
 and expat's kept quirks are in `docs/DECISIONS.md`. `RENDERER_VERSION` and
-`JATS_CANONICAL_VERSION` re-pinned unbumped. **Owed, the maintainer's call:
-#849**, a foreign JATS in a refused encoding now passes the #766 check with a
-warning (three options in the issue). #850: Rust reads a document opening
-`<?XML`, which expat refuses (older than #762).
-`transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
+`JATS_CANONICAL_VERSION` re-pinned unbumped. `transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
 #843's U+001C-U+001F cases are Python-only (Rust's `repr_str` does not escape
 them); #844's Europe PMC summary does not flag a fall to 0.
 
@@ -42,24 +44,14 @@ them); #844's Europe PMC summary does not flag a fall to 0.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Run 1** (from 2026-12-07 08:10 UTC, 70 of 74 totals): the control days
-  hold (2024-01-15 207/28, 2025-06-01 195/26), as does 2026-11-04's 378.
-  bioRxiv 2026-12-06 read 56 by hand at 07:58 and 60 in the run (its 36th
-  request, so about 08:17), and 2026-12-07 read 0: bioRxiv's day looks like a
-  US-time day, ending near 08:00 UTC, so 12:00 UTC (age 0.5) comes about four
-  hours after it. **To watch**: medRxiv's latest Saturday (12-05: 92) is far
-  above older Saturdays (4-9); a weekend day that later shrinks would mean
-  postings are re-dated. bioRxiv Sunday 2026-11-08 declares 3, against 46-88
-  on other weekend days but 2026-11-28's 165.
-- **Run 2** (this branch; from 2026-12-08 00:22 UTC, 76 of 76 totals, run
-  1's four lost days counted): of the 33 days per server counted twice from
-  age 0.5, **none changed**, so nothing moved after age 1.3. bioRxiv
-  2026-12-06 grew 60 → 61 between age 0.3 (run 1) and 1.0, which the counts
-  cannot place either side of 0.5; medRxiv's 12-06 held 27. medRxiv's
-  Saturday 12-05 held 92, bioRxiv's 11-08 held 3. 2026-12-07 read 67
-  (bioRxiv) and 64 (medRxiv) at age 0.0. **Next**: a run near 12:00 UTC
-  (age 0.5 for the day before), to bracket ages 0.5 to 1.3, where the
-  plateau's age is still open; then the 12-13 and 12-20 runs.
+- **Runs 1 and 2** (2026-12-07 08:10 and 12-08 00:22 UTC; detail in the
+  corpus, `tests/data/biorxiv_details_day_counts.json`): the control days
+  hold, and of the 33 days per server counted twice from age 0.5 **none
+  changed**, so nothing moves after age 1.3. bioRxiv's day looks like a
+  US-time day ending near 08:00 UTC. **To watch**: medRxiv's Saturday 12-05
+  (92, against 4-9 on older Saturdays) and bioRxiv's Sunday 11-08 (3); a
+  weekend day that later shrinks would mean postings are re-dated. **Next**:
+  a run near 12:00 UTC, to bracket ages 0.5 to 1.3; then 12-13 and 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -170,21 +162,14 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 
 ## The shared paper library (1a #754, 1b #763, 1c #764, all merged)
 
-StudyAnalyzer's design
-(`docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`): one
-folder of papers shared by several apps, `bmlib/library/` and
-`rust/bmlib/src/library/`, held together by `tests/fixtures/library_cases.json`
-and `tests/fixtures/library/sample/`; manuals `docs/manual/library.md` and the
-doc-tested `rust/bmlib/docs/manual/library.md`. 1b: `FullTextService` reads
-and fills a library (`library=`/`installation=`, Rust `with_library`; source
-`"library"`). 1c: bmlib-ffi's `PaperLibrary`/`LibraryScan`
-(`rust/bmlib-ffi/src/library.rs`); Swift needs
-`extension LibraryError: CustomStringConvertible {}` (UniFFI 0.32.2); the
-FFI's `find_digest`, `used_by` and `release` differ from bmlib on purpose
-(DECISIONS, *step 1c*). Not exposed: `FullTextService`'s library use
-through the FFI (MedicalFactChecker fetches in Swift; the FFI's service is
-the #492 sketch). **Next**: StudyAnalyzer's step 2 and
-MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
+`bmlib/library/` and `rust/bmlib/src/library/`, held together by
+`tests/fixtures/library_cases.json` and `library/sample/`; manuals
+`docs/manual/library.md` and the doc-tested Rust one; the FFI's
+`PaperLibrary`/`LibraryScan` (its `find_digest`, `used_by` and `release`
+differ on purpose: DECISIONS, *step 1c*; Swift needs
+`extension LibraryError: CustomStringConvertible {}`). `FullTextService`'s
+library use is not exposed through the FFI. **Next**: StudyAnalyzer's step 2
+and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 
 - **Rules to keep** (the reasoning is in `docs/DECISIONS.md`, "library"):
   files are write-once; one record per installation; **nothing is deleted
@@ -294,10 +279,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/jats-encoding-762`** (2026-12-08, PostgreSQL 18
-  required, after PR #848's review): Python 11,829 passed + 24 skipped
-  (environmental); Rust workspace green, clippy `-D warnings` clean; the
-  oracle 46 of 46 clean; ruff 0.15.20, format, mypy clean.
+- **Tests on `fix/jats-encoding-followups-849-850`** (2026-12-08, PostgreSQL
+  18 required): Python 11,922 passed + 23 skipped (environmental); Rust
+  workspace green, clippy `-D warnings` clean; the oracle 46 of 46 clean;
+  ruff 0.15.20, format, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -324,8 +309,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open** once #762 closes (2026-12-08, `gh issue list --state open --limit 400 --json
-number`). The newest are #851, #850, #849, #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** once #849 and #850 close (2026-12-08, `gh issue list --state open --limit 400
+--json number`). The newest are #833, #778, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

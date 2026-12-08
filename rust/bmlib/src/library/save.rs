@@ -429,34 +429,59 @@ fn locate(root: &Path, file: &FileRef) -> Result<(PathBuf, PathBuf), LibraryErro
 /// A JATS's own identifiers as the full-text service reads them (its reader,
 /// without logging the parse's warnings, then `library_ids`), or `None` when it
 /// does not decode as expat would decode it (`jats_reader::decode`) or does not
-/// parse: such a file names no paper, and is warned of as `at`.
-fn jats_ids(at: &str, bytes: &[u8]) -> Option<PaperIds> {
+/// parse: such a file names no paper, and is warned of.
+///
+/// [`LibraryError::Io`] when the JATS declares an encoding outside expat's six,
+/// which this version does not read (#762), so whether it names another paper
+/// cannot be known (#849). The path is the file in `folder`, or `papers` for a
+/// JATS being saved, which has no folder yet.
+fn jats_ids(
+    root: &Path,
+    folder: Option<&str>,
+    name: &str,
+    bytes: &[u8],
+) -> Result<Option<PaperIds>, LibraryError> {
+    let at = folder.map_or_else(|| name.to_owned(), |folder| format!("{folder}/{name}"));
+    if let Some(refused) = jats_reader::refused_encoding(bytes) {
+        // Fail closed, as beside an unreadable record (#778): skipped, a foreign
+        // JATS in such an encoding would be filed beside, which is what #766
+        // refuses (#849, the maintainer's).
+        let papers = root.join(PAPERS_DIR);
+        return Err(LibraryError::Io {
+            path: folder.map_or_else(|| papers.clone(), |f| papers.join(f).join(name)),
+            reason: format!(
+                "the JATS {at} declares the encoding {refused:?}, which this version does not read, so whether it names another paper cannot be checked; nothing was written"
+            ),
+        });
+    }
     let parsed = jats_reader::decode(bytes)
         .and_then(|xml| jats_reader::parse_unwarned(&xml, ""))
         .map_err(|error| error.to_string());
     match parsed {
-        Ok(jats_reader::JatsReport { article, .. }) => {
-            Some(library_ids(&article.pmid, Some(&article.doi), Some(&article.pmc_id)).0)
-        }
+        Ok(jats_reader::JatsReport { article, .. }) => Ok(Some(
+            library_ids(&article.pmid, Some(&article.doi), Some(&article.pmc_id)).0,
+        )),
         Err(error) => {
             log::warn!(
                 "Not checking the JATS {at} for another paper's identifiers: it does not parse ({error})."
             );
-            None
+            Ok(None)
         }
     }
 }
 
 /// [`LibraryError::ForeignJats`] when the JATS `bytes`' own identifiers
-/// contradict `ids` (#766), naming the first contradicting field.
+/// contradict `ids` (#766), naming the first contradicting field;
+/// [`LibraryError::Io`] when they cannot be read for its declared encoding
+/// (#849).
 fn refuse_foreign(
+    root: &Path,
     folder: Option<&str>,
     name: &str,
     bytes: &[u8],
     ids: &PaperIds,
 ) -> Result<(), LibraryError> {
-    let at = folder.map_or_else(|| name.to_owned(), |folder| format!("{folder}/{name}"));
-    let Some(own) = jats_ids(&at, bytes) else {
+    let Some(own) = jats_ids(root, folder, name, bytes)? else {
         return Ok(());
     };
     let Some(&field) = own.merged(ids).1.first() else {
@@ -481,7 +506,8 @@ fn refuse_foreign(
 /// digest `skip`, already checked by the caller. One that is missing (as after
 /// the manual clear) is passed over; one that cannot be read now is an error,
 /// since it cannot be checked ([`LibraryError::NotDownloaded`],
-/// [`LibraryError::DigestMismatch`]).
+/// [`LibraryError::DigestMismatch`]), as is one in an encoding this version
+/// does not read ([`LibraryError::Io`], #849).
 fn refuse_foreign_folder(
     library: &Library,
     found: &PaperFolder,
@@ -501,7 +527,13 @@ fn refuse_foreign_folder(
             kind: entry.kind,
         };
         match library.read(&file) {
-            Ok(bytes) => refuse_foreign(Some(&found.folder), &entry.name, &bytes, ids)?,
+            Ok(bytes) => refuse_foreign(
+                library.root(),
+                Some(&found.folder),
+                &entry.name,
+                &bytes,
+                ids,
+            )?,
             Err(LibraryError::Missing { .. }) => {}
             Err(e) => return Err(e),
         }
@@ -544,10 +576,12 @@ impl Library {
     /// `bytes` are a JATS naming another paper or the folder holds one, and
     /// [`LibraryError::NotDownloaded`] or [`LibraryError::DigestMismatch`] when
     /// a JATS there cannot be checked (nothing is written);
-    /// [`LibraryError::Io`] when no folder holds the paper, and a new one would
-    /// be made while one named for one of its identifiers has a record that
-    /// cannot be listed, read or downloaded, or is misnamed (#778, #755; nothing
-    /// is written);
+    /// [`LibraryError::Io`] when `bytes`, or a JATS in the folder, declares an
+    /// encoding outside expat's six, so its identifiers cannot be checked
+    /// (#849; nothing is written), and when no folder holds the paper and a
+    /// new one would be made while one named for one of its identifiers has a
+    /// record that cannot be listed, read or downloaded, or is misnamed (#778,
+    /// #755; nothing is written);
     /// [`LibraryError::ReadOnly`]; [`LibraryError::Io`].
     pub fn save(
         &self,
@@ -577,7 +611,7 @@ impl Library {
         };
         record_text(&fresh, self.root())?;
         if kind == SourceKind::Jats {
-            refuse_foreign(None, &name, bytes, &paper.ids)?;
+            refuse_foreign(self.root(), None, &name, bytes, &paper.ids)?;
         }
         // shortcut: save rescans the whole library per call, so a full-text
         // lookup costs one scan plus one per file saved (and one more when it
@@ -646,8 +680,10 @@ impl Library {
     /// written); [`LibraryError::ForeignJats`] when the file is a JATS naming
     /// another paper or its folder holds one, another JATS there that cannot be
     /// read failing as reading it does (nothing is written);
-    /// [`LibraryError::NewerRecord`]; [`LibraryError::ReadOnly`];
-    /// [`LibraryError::Io`].
+    /// [`LibraryError::Io`] when the file, or a JATS in its folder, declares an
+    /// encoding outside expat's six, so its identifiers cannot be checked
+    /// (#849; nothing is written); [`LibraryError::NewerRecord`];
+    /// [`LibraryError::ReadOnly`]; [`LibraryError::Io`].
     pub fn record_use(
         &self,
         who: &Installation,
@@ -667,7 +703,13 @@ impl Library {
         let found = scan_folder(&dir, &file.folder, &mut Vec::new());
         let mut skip = "";
         if file.kind == SourceKind::Jats {
-            refuse_foreign(Some(&file.folder), &file.name, &bytes, &paper.ids)?;
+            refuse_foreign(
+                self.root(),
+                Some(&file.folder),
+                &file.name,
+                &bytes,
+                &paper.ids,
+            )?;
             skip = &file.sha256;
         }
         refuse_foreign_folder(self, &found, &paper.ids, skip)?;

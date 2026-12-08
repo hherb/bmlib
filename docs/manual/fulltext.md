@@ -548,7 +548,7 @@ class JATSParser:
 | `data` | `bytes` | Raw JATS XML content — **bytes, not `str`** |
 | `known_pmc_id` | `str` | Optional PMC ID, used to resolve a figure's or table's `<graphic>` href at render time. A bare numeric ID is prefixed with `PMC` |
 
-**Encodings** *(#762)*: the bytes are decoded as expat decodes them, by the byte-order mark and the XML declaration, in the six encodings expat knows itself: UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII. Any other declared name (`windows-1252`, `latin1`, `utf8`, `Shift_JIS`, …) raises `xml.sax.SAXParseException` before expat reads the document; before, it raised `LookupError` or `ValueError`, or was read through a Python codec. The Rust port's `jats_reader::decode` follows the same rule.
+**Encodings** *(#762)*: the bytes are decoded as expat decodes them, by the byte-order mark and the XML declaration, in the six encodings expat knows itself: UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII. Any other declared name (`windows-1252`, `latin1`, `utf8`, `Shift_JIS`, …) raises `xml.sax.SAXParseException` before expat reads the document; before, it raised `LookupError` or `ValueError`, or was read through a Python codec. The Rust port's `jats_reader::decode` follows the same rule. Apart from the XML declaration at the very start, a processing instruction whose target is `xml` in any case (`<?XML …?>` anywhere, `<?xml …?>` after the start) is refused, as expat refuses it; Rust's reader refuses it too *(unreleased, #850)*.
 
 **Security:** external entity loading is disabled on the SAX parser (`feature_external_ges` and `feature_external_pes` are both set to `False`), so hostile XML cannot pull in external resources.
 
