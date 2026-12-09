@@ -9,14 +9,15 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## The transparency agent (branch `feat/transparency-agent`, Tasks 1-4)
+## The transparency agent (branch `feat/transparency-agent`, done)
 
 `bmlib.quality.transparency_agent` (`assess`, `recheck`) and
 `transparency_models` read a paper's five statements (funding, conflicts,
 data, contributions, registration) under the strict-evidence rule;
-`registry_ids` finds registry IDs; Rust and Python on par. StudyAnalyzer's plan Transparency 2 (the tab; design
-`2026-12-09-transparency-design.md`) consumes them. **Owed**: Task 5 (CRediT
-roles in the JATS canonical text, `jats-2`).
+`registry_ids` finds registry IDs; Rust and Python on par. CRediT roles are
+in the JATS canonical text too (`jats-2`, `RENDERER_VERSION` 8). StudyAnalyzer's
+plan Transparency 2 (the tab) consumes them. **Owed**: the PR, and issues for
+unanchored registry patterns and `<role>` edge cases.
 
 ## #855 and #778 items 2-4 (PRs #856, #854, merged)
 
@@ -282,9 +283,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/library-stray-folder-855`** (2026-12-09, PostgreSQL 18 required):
-  Python 11,942 passed + 23 skipped (environmental); Rust workspace 2,061 passed,
-  clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
+- **Tests on `feat/transparency-agent`** (2026-12-09, no PostgreSQL): Python
+  11,781 passed + 214 skipped; Rust 2,086 passed, clippy, ruff, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -311,7 +311,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**121 open** once #855 closes (2026-12-09, `gh issue list --state open --limit 400
+**121 open** (2026-12-09, `gh issue list --state open --limit 400
 --json number`). The newest are #857 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a

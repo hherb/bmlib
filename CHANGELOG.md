@@ -34,10 +34,11 @@ All notable changes to bmlib are documented here. The format is based on
   `jats-1` texts, and the chunks, embeddings and citations pointing into
   them, re-derive. A `<role>` is no part of a name it sits in
   (`<collab>WHO<role>Analysis</role></collab>` is `WHO`), so a collaboration
-  name in `to_html()` can move: `RENDERER_VERSION` is 8. Rust now cuts a
-  marker, an affiliation, a roster and a role from a contributor's own name as
-  Python does (a `<collab>` kept them all), so the name each block opens with
-  is the same in both languages. bmlib-ffi: `JatsAuthor.roles`.
+  name in `to_html()` can move: `RENDERER_VERSION` is 8, so every cached
+  full text re-renders once, on its next read. Rust now cuts a marker, an
+  affiliation, a roster and a role from a contributor's own name as Python
+  does (a `<collab>` kept them all), so the name each block opens with is the
+  same in both languages. bmlib-ffi: `JatsAuthor.roles`.
 
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:

@@ -504,6 +504,32 @@ let prepared = agent.prepare_part(title, &full_text, &ids)?;
 around the paper, as Python's do. The results carry `to_json`, Python's
 `to_dict`, key for key.
 
+## Transparency agent
+
+*(unreleased)* `TransparencyAgent` reads what a paper says about five
+statements (funding, conflicts of interest, data availability, author
+contributions, registration), every judgement backed by a quote located in the
+paper. It is the model's reading; `bmlib::transparency` is the API analyzer.
+The rules (the strict-evidence rule, the reply, the registry IDs) are
+Python's, in
+[quality.md](../../../../docs/manual/quality.md#transparency-agent-unreleased);
+this section gives the Rust shapes.
+
+`TransparencyAgent::new(&mut chat)` takes `PicoAgent`'s builders
+(`with_stop`, `with_condenser`, `with_temperature`, `with_max_tokens`,
+`with_max_retries`, `with_condense_config`). `assess(title, text,
+min_similarity)` asks all five statements and `recheck(title, text,
+statement, min_similarity)` one, each returning
+`Result<TransparencyReply, ProposalError>`. The modules are reached by path
+(`bmlib::quality::transparency_agent`, `transparency_models`,
+`registry_ids`), not from the `quality` root. `transparency_prompt_chars(&asked)`
+measures the prompt around the paper. `registry_ids` offers
+`find_registry_ids`, `is_registry_id` and `registry_ids_found`, with
+`REGISTRY_PATTERNS` and `WHOLE_ONLY_PATTERNS` pinned to
+`tests/fixtures/registry_ids.json`. `TransparencyReply::to_json` is Python's
+`to_dict`, key for key, and `tests/fixtures/transparency_replies.json` holds
+the reader and the prompts to both languages.
+
 ## Evidence weight
 
 *(0.14.0)* `assess_unattended` takes one paper from full text to a number,

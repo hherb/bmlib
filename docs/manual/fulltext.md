@@ -2826,7 +2826,7 @@ doc.converter_version                     # "jats-2"
   caption, notes); `Tables` (label: caption, header rows, body rows, notes);
   `References`, one block per reference, its deposited label followed by its
   `formatted_citation` (so a body citation `[12]` finds reference 12, and a
-  reference that formats as nothing keeps its label). These headings, but
+  reference that formats as nothing keeps its label). These headings, except
   `Author contributions`, are the labels `to_html()` prints; nothing else is
   invented, so unheaded prose is an untitled section. Exhibits follow the
   body, as in `to_html()`. Cross-reference links (`[Fig 1](#f1)`) read as
