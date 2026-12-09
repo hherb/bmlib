@@ -132,7 +132,7 @@ TEXT_ACCUMULATING = frozenset(
         "inline-formula", "institution-id", "issue", "italic", "journal-title", "kwd",
         "label", "list-item", "long-desc", "lpage", "mixed-citation", "monospace",
         "named-content", "nlm-citation", "object-id", "p", "permissions", "person-group",
-        "pub-id", "sec", "source", "string-name", "sub", "sup", "support-source",
+        "pub-id", "role", "sec", "source", "string-name", "sub", "sup", "support-source",
         "surname", "td", "term", "tex-math", "th", "title", "uri", "volume", "xref",
         "year",
     }
@@ -151,10 +151,11 @@ INLINE_ELEMENTS = frozenset(
 FORMULA_PARTS = frozenset({"inline-formula", "disp-formula", "tex-math"})
 # What a name arm cuts out of its buffer (`_without_notes(name=True)`): what
 # merges out of an `<fn>` (`_NOTE_ELEMENTS`), and every `<xref>`,
-# `<contrib-group>` and `<aff>` (`_NOT_A_NAMES_TEXT`), #423, #425, #429, #145. A note-type `<xref>`
-# (`_NOTE_XREF_TYPES`) is an `<xref>` already and adds nothing to a name's cut.
+# `<contrib-group>`, `<aff>` and `<role>` (`_NOT_A_NAMES_TEXT`), #423, #425, #429,
+# #145. A note-type `<xref>` (`_NOTE_XREF_TYPES`) is an `<xref>` already and adds
+# nothing to a name's cut.
 NOTE_ELEMENTS = frozenset({"fn"})
-NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff"})
+NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff", "role"})
 # An `<xref>` whose text `endElement` replaces with a link rather than merging
 # (its `is_fig_table_xref`, a literal there and so not pinned).
 FIG_TABLE_XREF_TYPES = frozenset({"fig", "figure", "table", "table-wrap"})
@@ -799,8 +800,8 @@ def _push_content(
 def _merges(tag: str, above: tuple[str, ...]) -> bool:
     """Mirror ``endElement``'s ``merge_with_parent`` for an accumulating element
     whose strict ancestors are ``above``, under a cited name: inline, a
-    ``<contrib-group>``, or anything below a mixed-content citation or a
-    related work — never a formula part or a cell.
+    ``<contrib-group>``, an ``<aff>`` or a ``<role>``, or anything below a
+    mixed-content citation or a related work — never a formula part or a cell.
 
     Three more terms cannot arise under a name a reference's arm reads, and
     are left out: a prose ``<citation>`` (a ``<ref>`` is open), declined
@@ -812,7 +813,7 @@ def _merges(tag: str, above: tuple[str, ...]) -> bool:
         return False
     return (
         tag in INLINE_ELEMENTS
-        or tag in ("contrib-group", "aff")
+        or tag in ("contrib-group", "aff", "role")
         or any(ancestor in MIXED_CITATIONS for ancestor in above)
         or any(ancestor in RELATED_WORK for ancestor in above)
     )

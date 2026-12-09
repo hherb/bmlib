@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
       }
     },
     {
@@ -1425,7 +1425,182 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-1"
+        "converter_version": "jats-2"
+      }
+    },
+    {
+      "name": "jats/contributions",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article xmlns:xlink=\"http://www.w3.org/1999/xlink\"><front><article-meta>\n<title-group><article-title>Roles reported</article-title></title-group>\n<contrib-group><contrib contrib-type=\"author\"><name><surname>Smith</surname><given-names>Jane</given-names></name><role vocab=\"credit\" vocab-term=\"Conceptualization\">Conceptualization</role><role vocab=\"credit\" vocab-term=\"Writing – original draft\">Writing –\n  original   draft</role></contrib>\n<contrib contrib-type=\"author\"><collab>The ABC Group</collab><role vocab=\"credit\">Formal analysis</role></contrib>\n<contrib contrib-type=\"author\"><name><surname>Roe</surname><given-names>Ann</given-names></name></contrib></contrib-group>\n<contrib-group><contrib contrib-type=\"editor\"><name><surname>Ed</surname><given-names>Itor</given-names></name><role>Editor</role></contrib></contrib-group>\n<author-notes><fn fn-type=\"COI-statement\"><p>The authors have declared that no competing interests exist.</p></fn></author-notes>\n<funding-group><funding-statement>Funded by the Wellcome Trust.</funding-statement></funding-group>\n</article-meta></front>\n<body><sec><title>Methods</title><p>We counted.</p></sec></body>\n<back><ack><p>We thank the participants.</p></ack>\n<sec sec-type=\"data-availability\"><title>Data Availability</title><p>All data are in the supplement.</p></sec></back>\n<sub-article article-type=\"aggregated-review-documents\"><front-stub><contrib-group><contrib contrib-type=\"author\"><name><surname>Rev</surname><given-names>Iew</given-names></name><role>Academic Editor</role></contrib></contrib-group></front-stub><body><p>Decision letter.</p></body></sub-article>\n</article>\n",
+      "expected": {
+        "text": "Roles reported\n\nThe authors have declared that no competing interests exist.\n\nMethods\n\nWe counted.\n\nWe thank the participants.\n\nData Availability\n\nAll data are in the supplement.\n\nFunding\n\nFunded by the Wellcome Trust.\n\nAuthor contributions\n\nJane Smith: Conceptualization, Writing – original draft\n\nThe ABC Group: Formal analysis",
+        "title_span": {
+          "start": 0,
+          "end": 14
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": null,
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 16,
+                  "end": 76
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 78,
+              "end": 85
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 87,
+                  "end": 98
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": null,
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 100,
+                  "end": 126
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 128,
+              "end": 145
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 147,
+                  "end": 178
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 180,
+              "end": 187
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 189,
+                  "end": 218
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 220,
+              "end": 240
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 242,
+                  "end": 297
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 299,
+                  "end": 329
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-2"
+      }
+    },
+    {
+      "name": "jats/consortium-contributions",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article xmlns:xlink=\"http://www.w3.org/1999/xlink\"><front><article-meta>\n<title-group><article-title>Consortium roles</article-title></title-group>\n<contrib-group>\n<contrib contrib-type=\"author\"><collab>The ABC<xref ref-type=\"aff\" rid=\"a1\">1</xref> Group<aff id=\"a2\">Geneva</aff>\n  <contrib-group><contrib contrib-type=\"author\"><name><surname>Member</surname><given-names>Mo</given-names></name><role vocab=\"credit\">Data curation</role></contrib></contrib-group>\n</collab><role vocab=\"credit\">Formal analysis</role></contrib>\n<contrib contrib-type=\"author\"><collab>The XYZ Network<role vocab=\"credit\">Investigation</role></collab></contrib>\n</contrib-group>\n<aff id=\"a1\">Somewhere</aff>\n</article-meta></front>\n<body><sec><title>Methods</title><p>We counted.</p></sec></body>\n</article>\n",
+      "expected": {
+        "text": "Consortium roles\n\nMethods\n\nWe counted.\n\nAuthor contributions\n\nThe ABC Group: Formal analysis\n\nMo Member: Data curation\n\nThe XYZ Network: Investigation",
+        "title_span": {
+          "start": 0,
+          "end": 16
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 18,
+              "end": 25
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 27,
+                  "end": 38
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 40,
+              "end": 60
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 62,
+                  "end": 92
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 94,
+                  "end": 118
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 120,
+                  "end": 150
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-2"
       }
     },
     {

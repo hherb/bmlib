@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-09 (**#857 and the day samplers' 2026-12-09 runs; branch
-`sessions/2026-12-09-samplers-857`**). **0.14.0 is tagged
+_Last updated: 2026-12-09 (**the transparency agent; branch
+`feat/transparency-agent`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,6 +9,25 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
+## The transparency agent (branch `feat/transparency-agent`, done)
+
+`bmlib.quality.transparency_agent` (`assess`, `recheck`) and
+`transparency_models` read a paper's five statements (funding, conflicts,
+data, contributions, registration) under the strict-evidence rule;
+`registry_ids` finds registry IDs; Rust and Python on par. CRediT roles are
+in the JATS canonical text too (`jats-2`, `RENDERER_VERSION` 8). StudyAnalyzer's
+plan Transparency 2 (the tab) consumes them. **Owed**: the PR, and issues for
+unanchored registry patterns and `<role>` edge cases.
+
+## #855 and #778 items 2-4 (PRs #856, #854, merged)
+
+A real folder in a paper folder or its `records/` is a `stray_folder` scan
+problem (#855); a link, FIFO or device there is a `special_file`, out of
+`files_on_disk`, and reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (#778).
+**Breaking**: Rust's `Problem` and the FFI's `LibraryProblem` gain `SpecialFile`
+and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both arms on
+re-pinning. Windows still follows a swapped-in link (`shortcut:`); remainders
+in #857.
 ## This branch: #857, and the samplers' 2026-12-09 runs
 
 - **#857** (PR #856's review): `remove_file` on a folder at a source file's
@@ -31,14 +50,17 @@ re-pinning. Windows still follows a swapped-in link (`shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
-`retraction-watch/` beside `papers/`, both languages and the FFI; StudyAnalyzer
-re-pins next. **Owed**: bmlibrarian_lite reads and writes the shared copy.
+`retraction-watch/` beside `papers/`, both languages and the FFI.
+**Owed**: bmlibrarian_lite reads and writes the shared copy.
 
 ## #762 (PR #848), and #843/#844 (PRs #846/#845), all merged
 
-#762: both languages read exactly expat's six encodings (argument in
-`docs/DECISIONS.md`). `transparency/` still decodes Europe PMC bodies by HTTP
-charset (#467). #843's U+001C-U+001F cases are Python-only.
+#762: both languages read exactly expat's six encodings and refuse any other
+declared name (the maintainer's choice; argument in `docs/DECISIONS.md`);
+`RENDERER_VERSION` and `JATS_CANONICAL_VERSION` re-pinned unbumped.
+`transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
+#843's U+001C-U+001F cases are Python-only; #844's Europe PMC summary does
+not flag a fall to 0.
 
 ## Left open by #759 (PR #842, merged)
 
@@ -50,11 +72,11 @@ charset (#467). #843's U+001C-U+001F cases are Python-only.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-4** (2026-12-07 08:10 to 12-09 01:28 UTC; detail in ROADMAP's
-  #759 row and the corpus): of the 37 days per server counted twice from age
-  0.5 **none changed**; bioRxiv's Monday 12-07 grew 67 → 286 before age 0.5
-  and held 286 to age 1.1. **Next**: a run near 12:00 UTC (12-08 at age 0.5),
-  then 12-13 and 12-20.
+- **Runs 1-3** (2026-12-07 to 12-08; corpus
+  `tests/data/biorxiv_details_day_counts.json`): control days hold; of 36
+  days per server counted twice from age 0.5 **none changed**; bioRxiv's
+  12-07 grew 67 → 286 by age 0.5. **Next**: a run from 2026-12-09 recounts
+  12-07 (growth past age 0.5 would move the plateau); then 12-13, 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -107,20 +129,18 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   a PMID naming two papers never merge them; a record's child rows go to the
   row that agrees with it. Papers already merged away stay merged.
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802,
-  `publication_record_ids`). The table arrives empty, so each such record
-  gains one more row on its first re-fetch after the upgrade. **Not pinned**:
-  Rust has no test of the concurrent-writer insert (Python's
+  `publication_record_ids`); each gains one more row on its first re-fetch.
+  **Not pinned**: Rust has no test of the concurrent-writer insert (Python's
   `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
 - **RoB 2 a step at a time** (PRs #815, #817, #820, #821): `plan_rob2`,
-  `Rob2Step`, `assess_domain`, `escalate_outcome`, `combine_outcome`,
-  `assess_outcome`, `allowed_answers`; a stored evidence weight is rebuilt on
-  read (#813); Rust's invalid `LadderSettings` are `InvalidSettings` (#818).
+  `assess_domain`, `escalate_outcome`, `combine_outcome`, `assess_outcome`;
+  a stored evidence weight is rebuilt on read (#813); invalid Rust
+  `LadderSettings` are `InvalidSettings` (#818).
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
-Read the CHANGELOG's `[0.14.0]` summary and *Changed — breaking*, and the
-crate's `[0.5.0]`. **Nothing stored goes stale.** The points an app must act
-on:
+Read the CHANGELOG's `[0.14.0]` summary, *Changed — breaking*, and the
+crate's `[0.5.0]`. **Nothing stored goes stale.** An app must act on:
 
 - **Rust struct literals and exhaustive matches**: `SourceDescriptor` names
   `opt_in`; `JatsReport` names `debug` (#782), as does bmlib-ffi's
@@ -136,8 +156,7 @@ on:
 - **Python**: `ALL_SOURCES` lists the opt-in `europepmc`, which fails without
   a `query`; `sync(sources=None)` fetches `*-details`; a caller's `pdf` source
   no longer ends the full-text chain; Tier 1c adds one scripted request.
-- **BMLibrarian** bumps its pin for `/details`; MECA bulk is its expected
-  next request (#776).
+- **BMLibrarian** bumps its pin for `/details`; MECA bulk is next (#776).
 
 ## Open since the merges of 2026-11-14 to 11-17 (#778, #789, #790, #795, #796)
 
@@ -279,9 +298,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `sessions/2026-12-09-samplers-857`** (2026-12-09, PostgreSQL 18 required):
-  Python 11,951 passed + 24 skipped (environmental); Rust workspace 2,061 passed,
-  clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
+- **Tests on `feat/transparency-agent`** (2026-12-09, no PostgreSQL): Python
+  11,781 passed + 214 skipped; Rust 2,086 passed, clippy, ruff, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -308,8 +326,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**121 open** once #857 closes (2026-12-09, `gh issue list --state open --limit 400
---json number`). The newest are #858, #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** (2026-12-09, `gh issue list --state open --limit 400
+--json number`). The newest are #857 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

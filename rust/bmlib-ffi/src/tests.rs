@@ -89,6 +89,7 @@ fn every_field_set() -> m::JATSArticle {
                 affiliations: vec!["aff one".into(), "aff two".into()],
                 collab: "the Y Group".into(),
                 string_name: "J Q Smith".into(),
+                roles: vec!["Conceptualization".into()],
             },
             m::JATSAuthorInfo {
                 surname: "Doe".into(),
@@ -96,6 +97,7 @@ fn every_field_set() -> m::JATSArticle {
                 affiliations: vec!["aff three".into()],
                 collab: "the Z Consortium".into(),
                 string_name: "John Doe".into(),
+                roles: vec!["Formal analysis".into()],
             },
         ],
         journal: "journal".into(),

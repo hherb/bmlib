@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 7
+RENDERER_VERSION = 8
 
 MAX_HEADING_LEVEL = 6
 
@@ -92,6 +92,8 @@ class _AuthorBuilder:
     given_names: str = ""
     collab: str = ""
     string_name: str = ""
+    #: Each ``<role>`` this contributor holds as its own, normalised.
+    roles: list[str] = field(default_factory=list)
     #: Every ``<aff>`` this contributor holds and every IDREF of an ``<xref>``
     #: it carries as its own — not one in its ``<bio>``, its
     #: ``<author-comment>`` or an ``<aff>`` (`_offer_affiliation_link`) — in
@@ -129,6 +131,7 @@ class _AuthorBuilder:
             given_names=self.given_names,
             collab=self.collab,
             string_name=self.string_name,
+            roles=list(self.roles),
         )
         return info if info.is_named else None
 
@@ -2285,6 +2288,9 @@ _TEXT_ACCUMULATING = frozenset(
         # So its arm reads its own text for `JATSAuthorInfo.affiliations`
         # (issue #145); it merges back everywhere, as `<contrib-group>` does.
         "aff",
+        # So its arm reads its own text for `JATSAuthorInfo.roles`; it merges
+        # back everywhere, as `<aff>` does.
+        "role",
         # A CELL ACCUMULATES SO THAT ITS CHILDREN HAVE SOMEWHERE TO MERGE, AND
         # THE BUFFER IS THEN DISCARDED. A cell fills
         # `_TableBuilder.current_cell_text` from `characters()` directly, so
@@ -2640,10 +2646,12 @@ _NOTE_XREF_TYPES = frozenset({"fn", "table-fn", "author-notes", "author-note"})
 # `<aff>` is admitted directly in a `<collab>` as the consortium's own
 # affiliation, so it is the consortium contributor's (#145) and no part of its
 # name, own or cited: `<collab>WHO<aff>Geneva</aff></collab>` is `WHO`. Measured
-# 0 on both artifacts; the Rust port, carrying no marked spans yet (#426),
-# still welds it.
+# 0 on both artifacts. A `<role>` there is the contributor's role
+# (`JATSAuthorInfo.roles`), not its name either: `<collab>WHO<role>Analysis
+# </role></collab>` is `WHO`. The Rust port cuts these from a contributor's own
+# name alike.
 _NAME_ELEMENTS = frozenset({"collab", "string-name", "surname", "given-names"})
-_NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff"})
+_NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff", "role"})
 
 # A marked span of a text buffer: `(start, end, is_note)`. A note's span
 # (`_NOTE_ELEMENTS`) is cut by a title arm and a name arm alike; any other is a
@@ -7085,11 +7093,15 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             # #145), and merges back wherever it stands for the same reason, so
             # no route its text took before moves.
             is_affiliation = name == "aff"
+            # A <role> takes a buffer for `JATSAuthorInfo.roles` and merges
+            # back for the same reason.
+            is_role = name == "role"
             merges = (
                 (
                     is_inline
                     or is_contrib_group
                     or is_affiliation
+                    or is_role
                     or is_prose_citation
                     or self._inside_mixed_citation()
                     or self._inside_related_work()
@@ -8460,6 +8472,10 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
                 # A collaboration is not a person and gets a field of its own;
                 # see JATSAuthorInfo for why it is not folded into `surname`.
                 self.current_author.collab = collab.strip()
+        elif name == "role":
+            role = _normalize_whitespace(element_text)
+            if self.current_author and role:
+                self.current_author.roles.append(role)
         elif name == "on-behalf-of":
             # Counted, not extracted. A fourth spelling: JATS 1.2 admits
             # <on-behalf-of> as a <contrib>'s name, and an article naming its

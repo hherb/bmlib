@@ -239,6 +239,7 @@ fn article_from(spec: &Value) -> JATSArticle {
                     affiliations: strings(author, "affiliations"),
                     collab: string(author, "collab"),
                     string_name: string(author, "string_name"),
+                    roles: strings(author, "roles"),
                 })
                 .collect()
         })

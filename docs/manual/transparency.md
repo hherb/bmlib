@@ -870,7 +870,7 @@ Note that the score is a *transparency* measure, not a quality measure, and it i
 
 ### Signal 1 — structured CrossRef funders (confidence 0.8)
 
-Each CrossRef funder `name` is passed to `_is_industry_funder()`, the single predicate behind both structured funder sources. A hit is recorded through `_Analysis.note_industry_funder()`, which appends the indicator `f"Industry funder: {name}"` and sets `industry_funding_confidence` to `DEFAULT_INDUSTRY_CONFIDENCE` (0.8). It is applied **only** to funder names — short org strings, never running prose.
+Each CrossRef funder `name` is passed to `is_industry_funder()`, the single predicate behind both structured funder sources. A hit is recorded through `_Analysis.note_industry_funder()`, which appends the indicator `f"Industry funder: {name}"` and sets `industry_funding_confidence` to `DEFAULT_INDUSTRY_CONFIDENCE` (0.8). It is applied **only** to funder names — short org strings, never running prose.
 
 **The vocabulary is two kinds of thing, and merging them back into one is a bug.**
 
@@ -922,7 +922,7 @@ The corpus overturned two intuitive members:
 
 ### Signal 2 — PubMed grant agencies (confidence 0.8)
 
-`<Grant><Agency>` names from the PubMed record go through the same `_is_industry_funder()` predicate, append the same `f"Industry funder: {name}"` indicator, and carry the same 0.8 confidence: a grant agency is structured publisher-supplied metadata, the same class of evidence as a CrossRef funder record.
+`<Grant><Agency>` names from the PubMed record go through the same `is_industry_funder()` predicate, append the same `f"Industry funder: {name}"` indicator, and carry the same 0.8 confidence: a grant agency is structured publisher-supplied metadata, the same class of evidence as a CrossRef funder record.
 
 In practice PubMed's `GrantList` is dominated by public funders, so this signal fires rarely. Its real value is the funder *information* it supplies for papers CrossRef cannot be asked about — a PMID-only analysis had no funder signal at all before it.
 
@@ -936,7 +936,7 @@ A paper can be industry-entangled without an industry funder record: the relatio
 _INDUSTRY_COI_KEYWORDS = ["employee of", "speaker fee", "consultant for", "advisory board"]
 ```
 
-A hit sets `industry_funding_detected = True`, raises `industry_funding_confidence` to at least `TEXT_INDUSTRY_CONFIDENCE` (0.5), and appends the indicator `"Industry ties disclosed in COI statement"`. The two vocabularies are **not** interchangeable, and `_is_industry_funder()` is deliberately not applied here: the org suffixes of signals 1 and 2 match far too freely in running prose, while these phrases never occur in a funder or agency name. COI prose is a different corpus with different failure modes, and it was left untouched by the #36 recalibration for that reason.
+A hit sets `industry_funding_detected = True`, raises `industry_funding_confidence` to at least `TEXT_INDUSTRY_CONFIDENCE` (0.5), and appends the indicator `"Industry ties disclosed in COI statement"`. The two vocabularies are **not** interchangeable, and `is_industry_funder()` is deliberately not applied here: the org suffixes of signals 1 and 2 match far too freely in running prose, while these phrases never occur in a funder or agency name. COI prose is a different corpus with different failure modes, and it was left untouched by the #36 recalibration for that reason.
 
 The lower confidence is the honest label on a text heuristic. Where several signals fire, the highest (0.8) is kept.
 

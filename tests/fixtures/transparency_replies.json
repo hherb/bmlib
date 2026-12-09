@@ -1,0 +1,915 @@
+{
+ "min_similarity": 0.9,
+ "cases": [
+  {
+   "name": "whole",
+   "asked": [
+    "funding",
+    "conflicts_of_interest",
+    "data_availability",
+    "author_contributions",
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     },
+     {
+      "statement": "conflicts_of_interest",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ],
+      "data_level": null
+     },
+     {
+      "statement": "data_availability",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The data are available on request from the corresponding author."
+      ],
+      "data_level": null
+     },
+     {
+      "statement": "author_contributions",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "AB designed the study and CD analysed the data."
+      ],
+      "data_level": null
+     },
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "statement": "conflicts_of_interest",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 68,
+         "end": 118,
+         "text": "Dr Smith reports consulting fees from Acme Pharma.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "statement": "data_availability",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 119,
+         "end": 183,
+         "text": "The data are available on request from the corresponding author.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "statement": "author_contributions",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 184,
+         "end": 231,
+         "text": "AB designed the study and CD analysed the data.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "unbacked",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "Money came from somewhere."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "reported",
+      "judgement": "not_reported",
+      "unbacked": true,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [
+        "Money came from somewhere."
+       ],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "na_outside_registration",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "not_applicable",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "not_applicable",
+      "judgement": "not_reported",
+      "unbacked": true,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "na_registration_unquoted",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "not_applicable",
+      "explanation": "Stated in the paper.",
+      "quotes": [],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "not_applicable",
+      "judgement": "not_reported",
+      "unbacked": true,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "na_registration_quoted",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "not_applicable",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "not_applicable",
+      "judgement": "not_applicable",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "refused_id",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ]
+     },
+     {
+      "id": "NCT123",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ]
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "refused_ids": [
+     "NCT123"
+    ],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "industry_funder",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ],
+    "funders": [
+     {
+      "name": "Pfizer Inc.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ]
+     },
+     {
+      "name": "University of Leeds",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ]
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [
+     {
+      "name": "Pfizer Inc.",
+      "industry": true,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "name": "University of Leeds",
+      "industry": false,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "unbacked_funder",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ],
+    "funders": [
+     {
+      "name": "Wellcome Trust",
+      "quotes": [
+       "Wellcome paid."
+      ]
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [
+     {
+      "name": "Wellcome Trust",
+      "industry": false,
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [
+        "Wellcome paid."
+       ],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "missing_statement",
+   "asked": [
+    "funding",
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "error": "statement registration is missing"
+  },
+  {
+   "name": "duplicate_statement",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     },
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "error": "duplicate statement funding"
+  },
+  {
+   "name": "reported_elsewhere",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported_elsewhere",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "error": "funding: judgement reported_elsewhere is not accepted"
+  },
+  {
+   "name": "unknown_level",
+   "asked": [
+    "data_availability"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "data_availability",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The data are available on request from the corresponding author."
+      ],
+      "data_level": "sometimes"
+     }
+    ]
+   },
+   "warnings": 0,
+   "error": "data_availability: unknown data_level \"sometimes\""
+  },
+  {
+   "name": "fact_not_asked",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ],
+    "funders": [
+     {
+      "name": "Pfizer Inc.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ]
+     }
+    ]
+   },
+   "warnings": 1,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "level_on_other_statement",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": "open"
+     }
+    ]
+   },
+   "warnings": 1,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "level_kept_when_unbacked",
+   "asked": [
+    "data_availability"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "data_availability",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "Data are in a vault."
+      ],
+      "data_level": "open"
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "data_availability",
+      "model_judgement": "reported",
+      "judgement": "not_reported",
+      "unbacked": true,
+      "explanation": "Stated in the paper.",
+      "data_level": "open",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [
+        "Data are in a vault."
+       ],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  }
+ ],
+ "prompts": {
+  "prompt_version": 1,
+  "system_prompt": "You are an expert in research transparency, open science and publication ethics.\n\nCRITICAL RULES:\n1. Base everything ONLY on what is ACTUALLY PRESENT in the text\n2. DO NOT invent, assume or fabricate any information\n3. Judge only what the paper itself says; never what you know of the authors or the journal\n4. Return ONLY valid JSON, no explanation",
+  "task_prompt": "Assess how fully the research paper below reports the transparency statements listed here. Extract ONLY information that is ACTUALLY PRESENT in the text. The statements may sit anywhere: end-matter, author notes, footnotes, acknowledgements, the methods or the abstract.\n\nFor each statement give:\n- statement: its name, exactly as listed\n- judgement: \"reported\", \"partly_reported\" or \"not_reported\" as defined for it below (only \"registration\" may also be \"not_applicable\")\n- explanation: one or two sentences saying why\n- quotes: 1-3 passages copied VERBATIM from the paper that support your judgement. Copy them character for character; do not paraphrase, shorten with ellipses, or join sentences. A statement judged \"not_reported\" needs no quote.\n- data_level: for data_availability only, how open the data are as the paper says: \"open\" (a public repository or openly downloadable), \"on_request\" (from the authors on request), \"restricted\" (access under conditions such as ethics or a data-use agreement) or \"not_available\" (the paper says they are not available). Null when the paper does not say, and for every other statement.\n\nThe statements:\n\n{statements}\n\nBeside the statements, list the facts that belong to the statements asked:\n- funders (funding): each funder the paper names, with the passages that name it\n- conflicts (conflicts_of_interest): each conflict the paper declares, with the author it concerns (null if the paper does not say whose) and the passages that declare it. Do not list \"none declared\"; that is a judgement.\n- registry_ids (registration): each registry identifier the paper gives for this study, exactly as printed, with the passages that give it. Do not list identifiers of other studies.\nLeave a list empty when the paper gives none, or when its statement is not asked.\n\nGive exactly one entry in \"statements\" for each statement listed above, each once and no others, and facts only for the listed statements. Respond with JSON in exactly this shape, where the words in angle brackets stand for values you choose:\n\n{\n    \"statements\": [\n        {\n            \"statement\": \"<one of the listed statements>\",\n            \"judgement\": \"<one of the four judgements>\",\n            \"explanation\": \"<one or two sentences>\",\n            \"quotes\": [\"<a passage copied verbatim from the paper>\"],\n            \"data_level\": null\n        }\n    ],\n    \"funders\": [\n        {\n            \"name\": \"National Heart Foundation\",\n            \"quotes\": [\"This study was funded by the National Heart Foundation.\"]\n        }\n    ],\n    \"conflicts\": [\n        {\n            \"author\": \"A. Smith\",\n            \"declared\": \"consulting fees from Acme Pharma\",\n            \"quotes\": [\"A. Smith reports consulting fees from Acme Pharma.\"]\n        }\n    ],\n    \"registry_ids\": [\n        {\n            \"id\": \"NCT01234567\",\n            \"quotes\": [\"The trial was registered at ClinicalTrials.gov (NCT01234567).\"]\n        }\n    ]\n}",
+  "condense_query": "Every sentence that bears on the paper's transparency statements, kept verbatim, wherever it sits (end-matter, author notes, footnotes, acknowledgements, methods, abstract): who funded the study; the authors' conflicts or competing interests; whether and how the data can be had; what each author contributed; and the study's design with any registration, registry name or registry ID.",
+  "definitions": {
+   "funding": "funding: who paid for the study.\n  - reported: the paper names its funders, or says explicitly that there was no funding\n  - partly_reported: a vague mention only (for example \"supported by industry\")\n  - not_reported: nothing about funding",
+   "conflicts_of_interest": "conflicts_of_interest: the authors' declared conflicts or competing interests.\n  - reported: a statement for each author, or an explicit \"none\"\n  - partly_reported: a generic or incomplete statement\n  - not_reported: no declaration",
+   "data_availability": "data_availability: whether and how the data can be had.\n  - reported: the paper says whether the data can be had and how, at any level of openness (open, on request, restricted or not available)\n  - partly_reported: the paper says data exist or are available, but gives no route to them\n  - not_reported: nothing about the data",
+   "author_contributions": "author_contributions: what each author did.\n  - reported: each author's role is given (CRediT or similar)\n  - partly_reported: roles for some authors only\n  - not_reported: no roles given",
+   "registration": "registration: whether the study was registered. This applies to trials (a trial registry such as ClinicalTrials.gov, ISRCTN, the EU CTR or ANZCTR) and to systematic reviews (a protocol registry such as PROSPERO, OSF or INPLASY; PRISMA 2020 item 24a). For any other design (observational, case report, laboratory) it is \"not_applicable\": quote the sentence that shows the design. A registration the paper does report counts as reported whatever the design.\n  - reported: a registry and an ID\n  - partly_reported: a registry, or \"registered\", without an ID\n  - not_reported: a trial or systematic review with no registration given\n  - not_applicable: any other design, with the quote that shows it"
+  },
+  "condense_queries": {
+   "funding": "Keep verbatim every sentence that says who funded or supported the study, wherever it sits (for example the title page, abstract, end-matter, acknowledgements, author notes, footnotes or the methods): funding or financial-support statements, grants and grant numbers, sponsors, the role of the funder, and statements of no funding.",
+   "conflicts_of_interest": "Keep verbatim every sentence that declares or denies the authors' conflicts or competing interests, wherever it sits (for example end-matter, acknowledgements, author notes, footnotes, the methods or the title page): disclosure statements (per author or general), consulting fees, employment, shares, honoraria and statements of none.",
+   "data_availability": "Keep verbatim every sentence that says whether and how the study's data, code or materials can be had, wherever it sits (for example end-matter, acknowledgements, author notes, footnotes, the methods, the abstract or supplementary material): data availability statements, repositories and accession numbers, requests to the authors, access restrictions, and statements that data are not available.",
+   "author_contributions": "Keep verbatim every sentence that says what each author did, wherever it sits (for example end-matter, acknowledgements, author notes, footnotes, the methods or the title page): author contribution statements, CRediT roles, initials with tasks, and who designed, collected, analysed or wrote.",
+   "registration": "Keep verbatim every sentence that names the study's design (trial, systematic review, observational study, case report, laboratory study) and every sentence about registration or a protocol, wherever it sits (for example the title, abstract, methods, end-matter, acknowledgements or footnotes): registry names, registry IDs, PROSPERO, OSF, INPLASY, ClinicalTrials.gov, and statements that the study was not registered."
+  }
+ }
+}

@@ -1313,6 +1313,39 @@ Each part condenses for its own items, so a long paper costs one map-reduce per 
 
 `bmlib::quality::Prisma2020Agent` is the same agent, its prompts byte-identical: `Prisma2020Agent::new(&mut chat)` with `PicoAgent`'s builders, returning `Result<_, PrismaError>`. Where Python raises `ValueError`, Rust returns `PrismaError::InvalidItems`, `InvalidSimilarity`, `PreparedOverBudget` or `PreparedUnderBudget`, and `PartsError` is wrapped as `PrismaError::Parts`. Oversized text needs a condenser (`PrismaCondenser::new(&context_model, temperature, max_tokens)`). Without one it is `CondensationFailed`. See the [Rust manual](../../rust/bmlib/docs/manual/quality.md#prisma-2020). `tests/fixtures/prisma2020_checklist.json` and `prisma2020_parts.json` pin the checklist and the split in both languages, and `rust/oracle/dump_prisma2020_agent.py` holds the whole agent to the same results and messages over scripted replies.
 
+## Transparency agent *(unreleased)*
+
+`TransparencyAgent` (`bmlib.quality.transparency_agent`) reads what a paper says about five statements: `funding`, `conflicts_of_interest`, `data_availability`, `author_contributions` and `registration`. It was built for StudyAnalyzer's Transparency tab. It is the model's reading of the paper, and so differs from [`bmlib.transparency`](transparency.md), the API analyzer that scores a paper from CrossRef, Europe PMC and the registries. Reach the modules by path (`bmlib.quality.transparency_agent`, `bmlib.quality.transparency_models`, `bmlib.quality.registry_ids`); the `quality` root does not re-export them.
+
+The strict-evidence rule is PRISMA's: each quote the model gives is located by [`find_passage`](citations.md) in the text you passed, and a judgement no located quote backs is shown `not_reported` and flagged `unbacked`. A `registration` judged `not_applicable` needs no quote. The judgements are `reported`, `partly_reported`, `not_reported` and `not_applicable`; `reported_elsewhere` is refused in this reply. **The reply holds no number**, and none is read.
+
+```python
+from bmlib.quality.transparency_agent import TransparencyAgent
+from bmlib.quality.transparency_models import Statement
+
+agent = TransparencyAgent(llm=client, model="anthropic:claude-sonnet-5-5")
+reply = agent.assess(title, full_text, min_similarity=0.9)       # all five statements
+for s in reply.statements:
+    print(s.statement, s.judgement, s.unbacked, s.data_level)
+for f in reply.funders:
+    print(f.name, f.industry)                                     # industry: bmlib's own rule
+one = agent.recheck(title, full_text, Statement.FUNDING, min_similarity=0.9)
+```
+
+`assess` asks all five statements; `recheck` asks one, condensed for it alone if the paper does not fit. Text over `condense_config.max_context_chars` is condensed once by the [Cochrane map-reduce](#condensing-oversized-text); nothing is cut. Errors are `ProposalError`, as for the design agent. `transparency_prompt_chars(asked)` measures the prompt around the paper.
+
+### The reply
+
+`TransparencyReply` holds `statements` (one `StatementAssessment` per statement asked: `judgement`, the model's own `model_judgement`, `unbacked`, `explanation`, `data_level`, and the located quotes), and the facts that belong to the statements asked: `funders` (`name`, and `industry` from `is_industry_funder`, never the model), `conflicts` (`author`, `declared`) and `registry_ids`. Exactly the statements asked must come back, each once. Facts of a statement not asked, and a `data_level` on any statement but `data_availability`, are dropped with a WARNING. `data_level` is `open`, `on_request`, `restricted` or `not_available`.
+
+### Registry IDs
+
+`find_registry_ids(text)` finds trial and review IDs (ClinicalTrials.gov, ISRCTN, EudraCT, ANZCTR, ChiCTR, CTRI, DRKS, JPRN, KCT, PACTR, SLCTR, TCTR, UMIN, NTR, PROSPERO, INPLASY, OSF, EU CTR) as `RegistryMatch(id, start, end)`, code points, each distinct ID once. A leading `PROSPERO` or `EudraCT` word, and the connectors after `EudraCT` (`number:`, `No.`, `-Nr.`), do not make an ID distinct. `is_registry_id(s)` judges a whole string, and takes the bare `2004-000123-12` a model names, which running text must not. `registry_ids_found(text, named, skip)` lists what the text holds that the model did not name and outside the `skip` spans. A model's ID no pattern accepts is listed in `refused_ids`, not kept.
+
+### The Rust port
+
+`bmlib::quality::transparency_agent::TransparencyAgent` is the same agent, its prompts byte-identical, with `assess` and `recheck` returning `Result<_, ProposalError>`; see the [Rust manual](../../rust/bmlib/docs/manual/quality.md#transparency-agent). `tests/fixtures/registry_ids.json` pins the patterns and the finding rules, and `tests/fixtures/transparency_replies.json` (built byte for byte by `scripts/make_transparency_replies.py`) pins the reader and the prompts, in both languages.
+
 ## Unattended evidence weight *(0.14.0)*
 
 `assess_unattended` (`bmlib.quality.evidence_weight`) turns a randomised trial's full text into one number: how much weight its evidence deserves. It was built for StudyAnalyzer's evidence weight. The pipeline has five steps, and each is also usable on its own:

@@ -46,6 +46,9 @@
 //! | `quality/prisma2020_parts.py` | [`prisma2020_parts`] | on par (PRISMA 2020, the split) |
 //! | `quality/prisma2020_models.py` | [`prisma2020_models`] | on par (PRISMA 2020, reading a reply) |
 //! | `quality/prisma2020_agent.py` | [`prisma2020_agent`] | on par (PRISMA 2020, the agent) |
+//! | `quality/registry_ids.py` | [`registry_ids`] | new in bmlib, on par (transparency, registry IDs) |
+//! | `quality/transparency_models.py` | [`transparency_models`] | new in bmlib, on par (transparency, reading a reply) |
+//! | `quality/transparency_agent.py` | [`transparency_agent`] | new in bmlib, on par (transparency, the agent) |
 //!
 //! The three LLM tiers do not own a client. Each takes a
 //! [`agent_chat::JsonChat`] — the message-carrying form of
@@ -102,6 +105,7 @@ pub mod prisma2020_checklist;
 pub mod prisma2020_models;
 pub mod prisma2020_parts;
 pub mod quality_agent;
+pub mod registry_ids;
 pub mod rob2_agent;
 pub mod rob2_algorithm;
 pub mod rob2_d5_checks;
@@ -109,6 +113,8 @@ pub mod rob2_d5_facts;
 pub mod rob2_questions;
 pub mod scoring_models;
 pub mod study_classifier;
+pub mod transparency_agent;
+pub mod transparency_models;
 
 pub use agent_chat::{
     format_template, JsonChat, LlmChat, LlmContextModel, CONTEXT_MODEL_ATTEMPTS,

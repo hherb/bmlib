@@ -8,6 +8,43 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Added
 
+- **The transparency agent** (StudyAnalyzer's design
+  `2026-12-09-transparency-design.md`), both languages, held together by
+  `tests/fixtures/registry_ids.json` and
+  `tests/fixtures/transparency_replies.json` (written by
+  `scripts/make_transparency_replies.py`). Three modules, reached by module
+  path and not re-exported at the `quality` root: `registry_ids` (finds
+  clinical-trial and review registry IDs in a text), `transparency_models`
+  (reads a reply under the strict-evidence rule: five statements, in order
+  `funding`, `conflicts_of_interest`, `data_availability`,
+  `author_contributions`, `registration`; no number from the model) and
+  `transparency_agent` (`assess` and `recheck`; a paper too long is condensed
+  or refused, never cut). They are the model's reading of the paper;
+  `bmlib.transparency` remains the API analyzer.
+- **The registry-ID patterns widen** (Python and Rust): PROSPERO accepts a
+  bare `CRD` plus 11 digits, and INPLASY, OSF and EU CTR IDs are found.
+  EudraCT accepts connectors between the word and the number (`number:`,
+  `No.`, `-Nr.`, `#`). `is_registry_id` accepts the bare EudraCT number
+  through the new public `WHOLE_ONLY_PATTERNS` (both languages), which running
+  text never matches. A leading PROSPERO or EudraCT word is dropped when IDs
+  are compared.
+- **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
+  `_is_industry_funder` stays as an alias.
+- **CRediT roles in the JATS canonical text** (`jats-2`), both languages:
+  the reader reads each `<role>` in an author's own `<contrib>` into
+  `JATSAuthorInfo.roles` (PLOS deposits contributions only this way), and
+  `canonical_from_jats` lays them out under `AUTHOR_CONTRIBUTIONS_HEADING`
+  (`Author contributions`), after `Funding`, one `‹name›: ‹role›, ‹role›`
+  block per author with a role. `JATS_CANONICAL_VERSION` is 2, so stored
+  `jats-1` texts, and the chunks, embeddings and citations pointing into
+  them, re-derive. A `<role>` is no part of a name it sits in
+  (`<collab>WHO<role>Analysis</role></collab>` is `WHO`), so a collaboration
+  name in `to_html()` can move: `RENDERER_VERSION` is 8, so every cached
+  full text re-renders once, on its next read. Rust now cuts a marker, an
+  affiliation, a roster and a role from a contributor's own name as Python
+  does (a `<collab>` kept them all), so the name each block opens with is the
+  same in both languages. bmlib-ffi: `JatsAuthor.roles`.
+
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:
   `Library.retraction_watch()` and `ExportStore` (a library's

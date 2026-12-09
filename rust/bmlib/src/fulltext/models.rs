@@ -100,6 +100,12 @@ pub struct JATSAuthorInfo {
     /// and where it does those fill the structured fields instead; this one holds
     /// the undivided case.
     pub string_name: String,
+    /// The contributor's roles, each the text of one `<role>` in their
+    /// `<contrib>` (PLOS deposits its CRediT contributions only this way),
+    /// whitespace normalised, in document order. Only a contributor in the
+    /// article's own list has them read; empty means none was deposited.
+    #[serde(default)]
+    pub roles: Vec<String>,
 }
 
 /// Parsed abstract section (e.g. Background, Methods).
@@ -1335,6 +1341,7 @@ mod tests {
                 affiliations: vec!["Dept of Things".to_string()],
                 collab: "the INHERIT Trial Group".to_string(),
                 string_name: "Jane Q Smith".to_string(),
+                roles: vec!["Conceptualization".to_string()],
             }],
             "Journal of Measurements".to_string(),
             "12".to_string(),
