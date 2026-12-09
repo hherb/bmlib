@@ -4,7 +4,7 @@
   "ISRCTN\\d{8,}",
   "EudraCT(?:[\\s:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
   "ACTRN\\d{14}",
-  "ChiCTR[\\w-]+",
+  "ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
   "CTRI/\\d{4}/\\d+/\\d+",
   "DRKS\\d{8}",
   "JPRN-[A-Z]+\\d+",
@@ -14,7 +14,7 @@
   "TCTR\\d{11}",
   "UMIN\\d{9}",
   "NTR\\d{4,}",
-  "(?i:(?:PROSPERO\\s*)?CRD\\d{11})",
+  "(?i)(?:PROSPERO\\s*)?CRD\\d{11,12}",
   "INPLASY\\d{9,10}",
   "osf\\.io/[a-z0-9]{5}",
   "\\d{4}-\\d{6}-\\d{2}-\\d{2}"
@@ -411,51 +411,199 @@
    "is_id": {}
   },
   {
-   "name": "inside_a_longer_word_or_number",
-   "text": "NCT123456789, XNCT12345678, NCT12345678_a, 12004-000123-12-00 and 2004-000123-12-001.",
+   "name": "inside_a_longer_number",
+   "text": "NCT123456789, UMIN0000023420, CRD4202510123456, INPLASY20201000123, 12004-000123-12-00 and 2004-000123-12-001.",
    "named": [],
    "skip": [],
    "find": [],
    "found": [],
    "is_id": {
     "NCT123456789": false,
-    "2004-000123-12-001": false
+    "2004-000123-12-001": false,
+    "CRD4202510123456": false
    }
   },
   {
-   "name": "non_ascii_neighbours_do_not_hide_an_id",
-   "text": "注册号NCT12345678，then NCT87654321¹.",
+   "name": "a_letter_against_an_id_does_not_hide_it",
+   "text": "RecruitingNCT04248998, NCT03785964NCT04871282, ACTRN12620000034932p, Study 01912NCT00090220 and NCT01234567_SAP.",
    "named": [],
    "skip": [],
    "find": [
     [
-     "NCT12345678",
-     3,
-     14
+     "NCT04248998",
+     10,
+     21
     ],
     [
-     "NCT87654321",
-     20,
-     31
+     "NCT03785964",
+     23,
+     34
+    ],
+    [
+     "NCT04871282",
+     34,
+     45
+    ],
+    [
+     "ACTRN12620000034932",
+     47,
+     66
+    ],
+    [
+     "NCT00090220",
+     80,
+     91
+    ],
+    [
+     "NCT01234567",
+     96,
+     107
     ]
    ],
    "found": [
     [
-     "NCT12345678",
-     3,
-     14
+     "NCT04248998",
+     10,
+     21
     ],
     [
-     "NCT87654321",
-     20,
-     31
+     "NCT03785964",
+     23,
+     34
+    ],
+    [
+     "NCT04871282",
+     34,
+     45
+    ],
+    [
+     "ACTRN12620000034932",
+     47,
+     66
+    ],
+    [
+     "NCT00090220",
+     80,
+     91
+    ],
+    [
+     "NCT01234567",
+     96,
+     107
     ]
    ],
    "is_id": {}
   },
   {
-   "name": "no_trailing_hyphen",
-   "text": "ChiCTR-IPR-15006004- and ChiCTR- alone.",
+   "name": "a_longer_osf_path",
+   "text": "https://osf.io/preprints/socarxiv/ab3x9, https://osf.io/ab3x9/files and 10.31219/osf.io/kme7y_v1.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "osf.io/ab3x9",
+     49,
+     61
+    ],
+    [
+     "osf.io/kme7y",
+     81,
+     93
+    ]
+   ],
+   "found": [
+    [
+     "osf.io/ab3x9",
+     49,
+     61
+    ],
+    [
+     "osf.io/kme7y",
+     81,
+     93
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "non_ascii_neighbours_do_not_hide_an_id",
+   "text": "注册号NCT12345678，then NCT87654321¹ and osf.io/ab3xz号.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "NCT12345678",
+     3,
+     14
+    ],
+    [
+     "NCT87654321",
+     20,
+     31
+    ],
+    [
+     "osf.io/ab3xz",
+     37,
+     49
+    ]
+   ],
+   "found": [
+    [
+     "NCT12345678",
+     3,
+     14
+    ],
+    [
+     "NCT87654321",
+     20,
+     31
+    ],
+    [
+     "osf.io/ab3xz",
+     37,
+     49
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "prospero_twelve_digits",
+   "text": "PROSPERO CRD420251058284 and CRD42024512345.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "PROSPERO CRD420251058284",
+     0,
+     24
+    ],
+    [
+     "CRD42024512345",
+     29,
+     43
+    ]
+   ],
+   "found": [
+    [
+     "PROSPERO CRD420251058284",
+     0,
+     24
+    ],
+    [
+     "CRD42024512345",
+     29,
+     43
+    ]
+   ],
+   "is_id": {
+    "CRD420251058284": true,
+    "PROSPERO CRD420251058284": true,
+    "CRD4202510582": false
+   }
+  },
+  {
+   "name": "chictr_ends_at_an_ascii_letter_or_digit",
+   "text": "ChiCTR-IPR-15006004- and ChiCTR- alone, ChiCTR2300074053等 and ChiCTR2100000001¹.",
    "named": [],
    "skip": [],
    "find": [
@@ -463,6 +611,16 @@
      "ChiCTR-IPR-15006004",
      0,
      19
+    ],
+    [
+     "ChiCTR2300074053",
+     40,
+     56
+    ],
+    [
+     "ChiCTR2100000001",
+     62,
+     78
     ]
    ],
    "found": [
@@ -470,9 +628,23 @@
      "ChiCTR-IPR-15006004",
      0,
      19
+    ],
+    [
+     "ChiCTR2300074053",
+     40,
+     56
+    ],
+    [
+     "ChiCTR2100000001",
+     62,
+     78
     ]
    ],
-   "is_id": {}
+   "is_id": {
+    "ChiCTR-IPR-15006004": true,
+    "ChiCTR-IPR-15006004-": false,
+    "ChiCTR-": false
+   }
   }
  ]
 }

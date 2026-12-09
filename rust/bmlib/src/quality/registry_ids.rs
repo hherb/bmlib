@@ -26,14 +26,17 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 /// Source: bmlibrarian's `TRIAL_REGISTRY_PATTERNS`. PROSPERO is widened to
-/// take the bare CRD number; it alone is case-insensitive (scoped inline flag,
-/// so Python shares the string). The last three (INPLASY, OSF, EU CTR) are new.
+/// take the bare CRD number and the 12 digits it has issued since 2025; it
+/// alone is case-insensitive throughout (inline flag, so Python shares the
+/// string). ChiCTR's class is ASCII and ends at a letter or digit: `\w`
+/// differs between Python and Rust, and took the CJK word after an ID. The
+/// last three (INPLASY, OSF, EU CTR) are new.
 pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
     r"EudraCT(?:[\s:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"ACTRN\d{14}",
-    r"ChiCTR[\w-]+",
+    r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
     r"DRKS\d{8}",
     r"JPRN-[A-Z]+\d+",
@@ -43,7 +46,7 @@ pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"TCTR\d{11}",
     r"UMIN\d{9}",
     r"NTR\d{4,}",
-    r"(?i:(?:PROSPERO\s*)?CRD\d{11})",
+    r"(?i)(?:PROSPERO\s*)?CRD\d{11,12}",
     r"INPLASY\d{9,10}",
     r"osf\.io/[a-z0-9]{5}",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
@@ -67,10 +70,6 @@ pub struct RegistryMatch {
 /// The patterns, compiled once: (searching form, whole-string form). The
 /// whole-only patterns come last and are searched for nowhere, so
 /// [`searching`] takes the first [`REGISTRY_PATTERNS`] entries.
-///
-/// In running text an ID is no part of a longer word or number (#860). The
-/// boundary is ASCII on purpose: Python's and Rust's Unicode `\w` differ, and
-/// an ID beside CJK text or a superscript note marker is still an ID.
 fn compiled() -> &'static [(Regex, Regex)] {
     static CELL: OnceLock<Vec<(Regex, Regex)>> = OnceLock::new();
     CELL.get_or_init(|| {
@@ -79,8 +78,7 @@ fn compiled() -> &'static [(Regex, Regex)] {
             .chain(WHOLE_ONLY_PATTERNS.iter())
             .map(|p| {
                 (
-                    Regex::new(&format!(r"(?-u:\b)(?:{p})(?-u:\b)"))
-                        .expect("a fixed pattern compiles"),
+                    Regex::new(p).expect("a fixed pattern compiles"),
                     Regex::new(&format!("^(?:{p})$")).expect("a fixed pattern compiles"),
                 )
             })
@@ -107,12 +105,37 @@ pub fn is_registry_id(candidate: &str) -> bool {
     compiled().iter().any(|(_, whole)| whole.is_match(stripped))
 }
 
-/// Every match in text order; where two overlap, the earlier (then longer) wins.
+/// True if `text[start..end]` (bytes, a non-empty match) is cut out of a
+/// longer number or path (#860).
+///
+/// That is: an ASCII digit directly before its first digit or directly after
+/// its last (`NCT123456789`), or an ASCII letter directly after its last
+/// letter (`osf.io/prepr` of `osf.io/preprints`). A word boundary is not the
+/// test, on purpose: a letter against an ID's first letter, or after its last
+/// digit, is a lost space or a suffix (`RecruitingNCT04248998`,
+/// `ACTRN12620000034932p`), which real papers print far more often than a
+/// longer token. The figures are in `docs/DECISIONS.md` (*quality*, #860).
+fn cut_from_longer(text: &str, start: usize, end: usize) -> bool {
+    let both = |a: Option<char>, b: Option<char>, kind: fn(&char) -> bool| {
+        a.as_ref().is_some_and(kind) && b.as_ref().is_some_and(kind)
+    };
+    let id = &text[start..end];
+    let (before, first) = (text[..start].chars().next_back(), id.chars().next());
+    let (last, after) = (id.chars().next_back(), text[end..].chars().next());
+    both(before, first, char::is_ascii_digit)
+        || both(last, after, char::is_ascii_digit)
+        || both(last, after, char::is_ascii_alphabetic)
+}
+
+/// Every match in text order; where two overlap, the earlier (then longer)
+/// wins. A match cut out of a longer number or path is no match
+/// ([`cut_from_longer`]).
 fn scan(text: &str) -> Vec<RegistryMatch> {
     // (byte start, byte end) from every searched pattern.
     let mut hits: Vec<(usize, usize)> = searching()
         .iter()
         .flat_map(|(search, _)| search.find_iter(text).map(|m| (m.start(), m.end())))
+        .filter(|&(start, end)| !cut_from_longer(text, start, end))
         .collect();
     hits.sort_by_key(|&(s, e)| (s, std::cmp::Reverse(e)));
     // Byte offset -> code point offset, as find_passage does for its spans.
