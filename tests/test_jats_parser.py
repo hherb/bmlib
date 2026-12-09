@@ -22424,3 +22424,16 @@ class TestAContributorsRolesAreRead:
         assert roles["Member"] == ["Data curation"]
         assert "Ed" not in roles
         assert ["Academic Editor"] not in roles.values()
+
+    def test_a_role_inside_a_collab_is_its_role_and_not_its_name(self) -> None:
+        parser = JATSParser(
+            _article_with_meta(
+                """<contrib-group><contrib contrib-type="author">
+  <collab>The XYZ Network<role vocab="credit">Investigation</role></collab>
+</contrib></contrib-group>"""
+            )
+        )
+        (author,) = parser.parse().authors
+
+        assert (author.collab, author.roles) == ("The XYZ Network", ["Investigation"])
+        assert "Investigation" not in parser.to_html()

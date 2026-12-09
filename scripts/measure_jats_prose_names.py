@@ -151,10 +151,11 @@ INLINE_ELEMENTS = frozenset(
 FORMULA_PARTS = frozenset({"inline-formula", "disp-formula", "tex-math"})
 # What a name arm cuts out of its buffer (`_without_notes(name=True)`): what
 # merges out of an `<fn>` (`_NOTE_ELEMENTS`), and every `<xref>`,
-# `<contrib-group>` and `<aff>` (`_NOT_A_NAMES_TEXT`), #423, #425, #429, #145. A note-type `<xref>`
-# (`_NOTE_XREF_TYPES`) is an `<xref>` already and adds nothing to a name's cut.
+# `<contrib-group>`, `<aff>` and `<role>` (`_NOT_A_NAMES_TEXT`), #423, #425, #429,
+# #145. A note-type `<xref>` (`_NOTE_XREF_TYPES`) is an `<xref>` already and adds
+# nothing to a name's cut.
 NOTE_ELEMENTS = frozenset({"fn"})
-NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff"})
+NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff", "role"})
 # An `<xref>` whose text `endElement` replaces with a link rather than merging
 # (its `is_fig_table_xref`, a literal there and so not pinned).
 FIG_TABLE_XREF_TYPES = frozenset({"fig", "figure", "table", "table-wrap"})

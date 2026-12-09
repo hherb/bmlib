@@ -1641,8 +1641,9 @@ fn a_table_keeps_its_rows_as_data() {
 }
 
 /// `JATSAuthorInfo::roles`: each `<role>` in an author's own `<contrib>`, in
-/// order and normalised; a consortium member's role is the member's, and an
-/// editor's is not read (Python's `TestAContributorsRolesAreRead`).
+/// order and normalised; a consortium member's role is the member's, a role
+/// inside a `<collab>` is not its name, and an editor's is not read (Python's
+/// `TestAContributorsRolesAreRead`).
 #[test]
 fn a_contributors_roles_are_read() {
     let xml = "<article><front><article-meta><contrib-group>\
@@ -1652,21 +1653,73 @@ fn a_contributors_roles_are_read() {
         <contrib contrib-type=\"author\"><collab>The ABC Group<contrib-group>\
         <contrib contrib-type=\"author\"><name><surname>Member</surname></name>\
         <role>Data curation</role></contrib></contrib-group></collab></contrib>\
+        <contrib contrib-type=\"author\"><collab>The XYZ Network<role>Investigation</role>\
+        </collab></contrib>\
         <contrib contrib-type=\"author\"><name><surname>Roe</surname></name></contrib>\
         </contrib-group><contrib-group><contrib contrib-type=\"editor\">\
         <name><surname>Ed</surname></name><role>Academic Editor</role></contrib>\
         </contrib-group></article-meta></front></article>";
     let article = parse(xml).expect("parses");
-    // By position: the consortium's name still welds its roster's text (#426).
-    let roles: Vec<Vec<String>> = article.authors.iter().map(|a| a.roles.clone()).collect();
-    let expected: [&[&str]; 4] = [
-        &["Conceptualization", "Writing – review & editing"],
-        &[],
-        &["Data curation"],
-        &[],
+    let roles: Vec<(String, Vec<String>)> = article
+        .authors
+        .iter()
+        .map(|author| (author_full_name(author), author.roles.clone()))
+        .collect();
+    let expected: [(&str, &[&str]); 5] = [
+        (
+            "Smith",
+            &["Conceptualization", "Writing – review & editing"],
+        ),
+        ("The ABC Group", &[]),
+        ("Member", &["Data curation"]),
+        ("The XYZ Network", &["Investigation"]),
+        ("Roe", &[]),
     ];
+    let expected: Vec<(String, Vec<String>)> = expected
+        .iter()
+        .map(|(name, roles)| {
+            (
+                (*name).to_string(),
+                roles.iter().map(ToString::to_string).collect(),
+            )
+        })
+        .collect();
+    assert_eq!(roles, expected);
+}
+
+/// A contributor's own name, as Python's name arms read it: a marker, an
+/// affiliation and a roster are cut, leaving one space at a seam that had
+/// whitespace, none at one that did not.
+#[test]
+fn a_contributors_own_name_is_cut_as_pythons() {
+    let xml = "<article><front><article-meta><contrib-group>\
+        <contrib contrib-type=\"author\"><collab>WHO<xref ref-type=\"aff\" rid=\"a1\">1</xref>\
+        Europe <aff id=\"a1\">Copenhagen</aff> Office</collab></contrib>\
+        <contrib contrib-type=\"author\"><string-name>Jane Q Smith<xref rid=\"a1\">*</xref>\
+        </string-name></contrib>\
+        <contrib contrib-type=\"author\"><name><surname>Roe<xref rid=\"a1\">2</xref></surname>\
+        <given-names><xref rid=\"a1\">3</xref></given-names></name></contrib>\
+        </contrib-group></article-meta></front></article>";
+    let article = parse(xml).expect("parses");
+    let names: Vec<(&str, &str, &str, &str)> = article
+        .authors
+        .iter()
+        .map(|a| {
+            (
+                a.collab.as_str(),
+                a.string_name.as_str(),
+                a.surname.as_str(),
+                a.given_names.as_str(),
+            )
+        })
+        .collect();
     assert_eq!(
-        roles,
-        expected.map(|r| r.iter().map(ToString::to_string).collect::<Vec<_>>())
+        names,
+        [
+            ("WHOEurope Office", "", "", ""),
+            ("", "Jane Q Smith", "", ""),
+            // A part the cut would empty keeps its deposit.
+            ("", "", "Roe", "3"),
+        ]
     );
 }

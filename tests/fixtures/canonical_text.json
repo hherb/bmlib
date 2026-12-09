@@ -1542,6 +1542,68 @@
       }
     },
     {
+      "name": "jats/consortium-contributions",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article xmlns:xlink=\"http://www.w3.org/1999/xlink\"><front><article-meta>\n<title-group><article-title>Consortium roles</article-title></title-group>\n<contrib-group>\n<contrib contrib-type=\"author\"><collab>The ABC<xref ref-type=\"aff\" rid=\"a1\">1</xref> Group<aff id=\"a2\">Geneva</aff>\n  <contrib-group><contrib contrib-type=\"author\"><name><surname>Member</surname><given-names>Mo</given-names></name><role vocab=\"credit\">Data curation</role></contrib></contrib-group>\n</collab><role vocab=\"credit\">Formal analysis</role></contrib>\n<contrib contrib-type=\"author\"><collab>The XYZ Network<role vocab=\"credit\">Investigation</role></collab></contrib>\n</contrib-group>\n<aff id=\"a1\">Somewhere</aff>\n</article-meta></front>\n<body><sec><title>Methods</title><p>We counted.</p></sec></body>\n</article>\n",
+      "expected": {
+        "text": "Consortium roles\n\nMethods\n\nWe counted.\n\nAuthor contributions\n\nThe ABC Group: Formal analysis\n\nMo Member: Data curation\n\nThe XYZ Network: Investigation",
+        "title_span": {
+          "start": 0,
+          "end": 16
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 18,
+              "end": 25
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 27,
+                  "end": 38
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 40,
+              "end": 60
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 62,
+                  "end": 92
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 94,
+                  "end": 118
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 120,
+                  "end": 150
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-2"
+      }
+    },
+    {
       "name": "markdown/link-targets",
       "format": "markdown",
       "input": "See [1](the discussion in Smith (2019) and later) for more.\n\n[a](https://x.org \"Title\") and [e](a\\)b) and [s]( https://y.org ).",

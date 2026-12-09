@@ -175,6 +175,9 @@ const TEXT_ACCUMULATING: &[&str] = &[
     // So its arm reads its own text for `JATSAuthorInfo::roles`; it merges
     // back everywhere, as `<aff>` does.
     "role",
+    // So a consortium's roster merges into the `<collab>` as one cut (Python's
+    // #429); it merges back everywhere, as `<aff>` does.
+    "contrib-group",
 ];
 
 /// Elements whose buffer merges into the enclosing one when they close.
@@ -283,6 +286,15 @@ const CLAIMABLE_ELEMENTS: &[&str] = &[
 
 /// Elements that name a contributor without dividing the name.
 const UNDIVIDED_NAME_ELEMENTS: &[&str] = &["collab", "string-name"];
+
+/// What merges into a contributor's name without being part of it (Python's
+/// `_NOT_A_NAMES_TEXT`): a marker, a consortium's roster, its affiliation and
+/// a role. Cut from the name, with whatever merges out of an `<fn>`.
+const NOT_A_NAMES_TEXT: &[&str] = &["xref", "contrib-group", "aff", "role"];
+
+/// Note containers: what merges out of one is cut from a name (Python's
+/// `_NOTE_ELEMENTS`).
+const NOTE_ELEMENTS: &[&str] = &["fn"];
 
 /// A `<graphic>`'s print-master mime subtypes.
 const ARCHIVAL_MIME_SUBTYPES: &[&str] = &["tiff", "tif", "eps", "postscript"];
@@ -1871,6 +1883,11 @@ struct Handler {
     // Parsing state
     element_stack: Vec<String>,
     text_stack: Vec<String>,
+    /// Beside each `text_stack` buffer, the byte ranges of it a name arm cuts
+    /// (Python's marked spans, as a name arm reads them: every one).
+    text_cuts: Vec<Vec<(usize, usize)>>,
+    /// The cuts of the buffer popped last, for [`Self::without_cuts`].
+    popped_cuts: Vec<(usize, usize)>,
     nested_article_depth: u32,
     suppressed_nested_articles: u32,
     /// The `element_stack` length at which the injected block opened, while
@@ -1982,6 +1999,8 @@ impl Handler {
             references: Vec::new(),
             element_stack: Vec::new(),
             text_stack: vec![String::new()],
+            text_cuts: vec![Vec::new()],
+            popped_cuts: Vec::new(),
             nested_article_depth: 0,
             suppressed_nested_articles: 0,
             injected_block_stack_length: None,
@@ -2625,23 +2644,108 @@ impl Handler {
 
     fn push_text_buffer(&mut self) {
         self.text_stack.push(String::new());
+        self.text_cuts.push(Vec::new());
     }
 
-    fn pop_text_buffer(&mut self, merge_with_parent: bool) -> String {
+    /// Pop the top buffer, merging it into the one below if asked. `cut_whole`
+    /// marks all the merged text as a name's cut ([`Self::merges_as_cut`]);
+    /// otherwise its own cuts move down with it.
+    fn pop_text_buffer(&mut self, merge_with_parent: bool, cut_whole: bool) -> String {
         if self.text_stack.len() <= 1 {
             let text = self.text_stack.first().cloned().unwrap_or_default();
             if let Some(first) = self.text_stack.first_mut() {
                 first.clear();
             }
+            self.popped_cuts = self
+                .text_cuts
+                .first_mut()
+                .map(std::mem::take)
+                .unwrap_or_default();
             return text;
         }
         let text = self.text_stack.pop().unwrap_or_default();
+        self.popped_cuts = self.text_cuts.pop().unwrap_or_default();
         if merge_with_parent && !text.is_empty() {
-            if let Some(parent) = self.text_stack.last_mut() {
+            if let (Some(parent), Some(cuts)) =
+                (self.text_stack.last_mut(), self.text_cuts.last_mut())
+            {
+                let offset = parent.len();
+                if cut_whole {
+                    cuts.push((offset, offset + text.len()));
+                } else {
+                    cuts.extend(
+                        self.popped_cuts
+                            .iter()
+                            .map(|&(start, end)| (offset + start, offset + end)),
+                    );
+                }
                 parent.push_str(&text);
             }
         }
         text
+    }
+
+    /// A contributor's own `<surname>` or `<given-names>`, read from its buffer
+    /// without its cuts, unless that leaves it empty, when the deposited text
+    /// is kept (Python's `_name_part`).
+    fn name_part(&self, text: &str) -> String {
+        let part = self.without_cuts(text).trim().to_string();
+        if part.is_empty() {
+            text.trim().to_string()
+        } else {
+            part
+        }
+    }
+
+    /// Is the element now closing cut from any name it merges into? One of
+    /// [`NOT_A_NAMES_TEXT`], or anything an `<fn>` stands between and the
+    /// buffer it merges into (Python's `_merges_as_not_a_name` and
+    /// `_merges_as_note`, which a name arm cuts alike).
+    fn merges_as_cut(&self, name: &str) -> bool {
+        if NOT_A_NAMES_TEXT.contains(&name) {
+            return true;
+        }
+        let end = self.element_stack.len().saturating_sub(1);
+        for ancestor in self.element_stack[..end].iter().rev() {
+            if NOTE_ELEMENTS.contains(&ancestor.as_str()) {
+                return true;
+            }
+            if TEXT_ACCUMULATING.contains(&ancestor.as_str()) {
+                return false;
+            }
+        }
+        false
+    }
+
+    /// `text`, the buffer popped last, with its cuts taken out: a
+    /// contributor's own name without what merged into it unnamed (Python's
+    /// `_without_notes(name=True)`). A cut leaves at most one space at its
+    /// seam, and one only where whitespace stood on either side of it.
+    fn without_cuts(&self, text: &str) -> String {
+        let mut pieces = Vec::new();
+        let mut cursor = 0;
+        for &(start, end) in &self.popped_cuts {
+            pieces.push(text.get(cursor..start.max(cursor)).unwrap_or(""));
+            cursor = cursor.max(end);
+        }
+        pieces.push(text.get(cursor..).unwrap_or(""));
+        let mut kept = pieces[0].to_string();
+        let mut seam_had_space = false;
+        for piece in &pieces[1..] {
+            let stripped_len = kept.trim_end().len();
+            let lead = piece.trim_start();
+            seam_had_space =
+                seam_had_space || stripped_len != kept.len() || lead.len() != piece.len();
+            kept.truncate(stripped_len);
+            if !lead.is_empty() {
+                if seam_had_space && !kept.is_empty() {
+                    kept.push(' ');
+                }
+                kept.push_str(lead);
+                seam_had_space = false;
+            }
+        }
+        kept
     }
 
     // -- Ancestor and context tests -----------------------------------------
@@ -3632,9 +3736,13 @@ impl Handler {
             // A <role> takes a buffer for `JATSAuthorInfo::roles` and merges
             // back for the same reason.
             let is_role = name == "role";
+            // A <contrib-group> takes a buffer only so a roster is cut from a
+            // consortium's name, so it merges back wherever it stands.
+            let is_contrib_group = name == "contrib-group";
             let merge = (is_inline
                 || is_affiliation
                 || is_role
+                || is_contrib_group
                 || is_prose_citation
                 || self.inside_mixed_citation()
                 || self.inside_related_work()
@@ -3644,7 +3752,8 @@ impl Handler {
                 && !is_formula_part
                 && !is_cell
                 && !is_funder_identifier;
-            (self.pop_text_buffer(merge), merge)
+            let cut_whole = self.merges_as_cut(name);
+            (self.pop_text_buffer(merge, cut_whole), merge)
         } else {
             (self.current_text().to_string(), false)
         };
@@ -4223,8 +4332,9 @@ impl Handler {
                     reference.current_author_surname = text;
                 }
             } else if self.in_contrib() && self.contrib_owns_name() {
+                let part = self.name_part(&element_text);
                 if let Some(author) = self.current_author_mut() {
-                    author.surname = text;
+                    author.surname = part;
                 }
             }
         } else if name == "given-names" {
@@ -4233,8 +4343,9 @@ impl Handler {
                     reference.current_author_given_names = text;
                 }
             } else if self.in_contrib() && self.contrib_owns_name() {
+                let part = self.name_part(&element_text);
                 if let Some(author) = self.current_author_mut() {
-                    author.given_names = text;
+                    author.given_names = part;
                 }
             }
         } else if name == "name" {
@@ -4263,9 +4374,12 @@ impl Handler {
                 if let Some(reference) = self.current_reference.as_mut() {
                     reference.authors.push(normalized_text);
                 }
-            } else if self.in_contrib() && !text.is_empty() && self.contrib_owns_name() {
-                if let Some(author) = self.current_author_mut() {
-                    author.collab = text;
+            } else if self.in_contrib() && self.contrib_owns_name() {
+                let collab = self.without_cuts(&element_text).trim().to_string();
+                if !collab.is_empty() {
+                    if let Some(author) = self.current_author_mut() {
+                        author.collab = collab;
+                    }
                 }
             }
         } else if name == "role" {
@@ -4296,11 +4410,12 @@ impl Handler {
                         reference.authors.push(normalized_text);
                     }
                 }
-            } else if self.in_contrib() && !text.is_empty() && self.contrib_owns_name() {
+            } else if self.in_contrib() && self.contrib_owns_name() {
+                let text = self.without_cuts(&element_text).trim().to_string();
                 let structured = self
                     .current_author()
                     .is_some_and(|a| !a.surname.is_empty() || !a.given_names.is_empty());
-                if !structured {
+                if !structured && !text.is_empty() {
                     if let Some(author) = self.current_author_mut() {
                         author.string_name = text;
                     }

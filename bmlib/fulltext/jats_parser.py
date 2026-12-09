@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 7
+RENDERER_VERSION = 8
 
 MAX_HEADING_LEVEL = 6
 
@@ -2646,10 +2646,12 @@ _NOTE_XREF_TYPES = frozenset({"fn", "table-fn", "author-notes", "author-note"})
 # `<aff>` is admitted directly in a `<collab>` as the consortium's own
 # affiliation, so it is the consortium contributor's (#145) and no part of its
 # name, own or cited: `<collab>WHO<aff>Geneva</aff></collab>` is `WHO`. Measured
-# 0 on both artifacts; the Rust port, carrying no marked spans yet (#426),
-# still welds it.
+# 0 on both artifacts. A `<role>` there is the contributor's role
+# (`JATSAuthorInfo.roles`), not its name either: `<collab>WHO<role>Analysis
+# </role></collab>` is `WHO`. The Rust port cuts these from a contributor's own
+# name alike.
 _NAME_ELEMENTS = frozenset({"collab", "string-name", "surname", "given-names"})
-_NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff"})
+_NOT_A_NAMES_TEXT = frozenset({"xref", "contrib-group", "aff", "role"})
 
 # A marked span of a text buffer: `(start, end, is_note)`. A note's span
 # (`_NOTE_ELEMENTS`) is cut by a title arm and a name arm alike; any other is a
