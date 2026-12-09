@@ -141,7 +141,8 @@ def test_a_case_variant_records_is_records_itself_where_the_file_system_folds_ca
         assert got == []
         assert len(scan.folders[0].records) == 1
     else:
-        assert got == [("stray_folder", "Records")]
+        # The record is unread, so the saved file is no installation's.
+        assert got == [("stray_folder", "Records"), ("unrecorded_file", ref.name)]
         assert scan.folders[0].records == ()
 
 
