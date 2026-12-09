@@ -93,6 +93,20 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **Removing a folder that sits at a source file's name is an `Io` error,
+  not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
+  `FileRef` whose file had been replaced by a folder unlinked it, which macOS
+  refuses with `EPERM`, so the library was reported read-only; Linux said
+  `Io`. It now checks first and refuses with `Io` "not a regular file", as
+  `read` does, on every system. Nothing was ever deleted. The shared
+  `special_entries` cases now also pin that a folder at a source file's name
+  fails `save` and `record_use`, that a folder at the installation's own
+  record name fails `save` and `release` and is kept, that a link to a folder
+  at a source file's name is removed and not followed, and the order of
+  several problem kinds in one folder; `library_retraction_watch.json` pins
+  that a folder in the store's `records/` withholds `remove_unused`, now
+  through the FFI too.
+
 - `Library::release` gives an own record it cannot read for an OS reason
   (one that is a link, say) the same `the record is not readable: ` prefix
   as Python, as it already did for a record that is not UTF-8 or does not

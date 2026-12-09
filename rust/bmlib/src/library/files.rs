@@ -595,8 +595,13 @@ pub(crate) fn write_replace(path: &Path, bytes: &[u8]) -> Result<(), LibraryErro
     publish(path, bytes)
 }
 
-/// Delete one file.
+/// Delete one file (a link itself, never what it points to). A folder at
+/// `path` is [`NOT_A_REGULAR_FILE`]: unlinking one is `EPERM` on macOS, which
+/// would read as a read-only library (#857).
 pub(crate) fn remove_file(path: &Path) -> io::Result<()> {
+    if is_dir(path)? {
+        return Err(io::Error::other(NOT_A_REGULAR_FILE));
+    }
     fs::remove_file(path)
 }
 
