@@ -7012,6 +7012,24 @@ undo.
   in both languages).
 - **A negative zero is read as 0** for a record's `size` and `year`, in both
   languages, so a record re-renders to the same bytes.
+- **A record's display text is cleaned, its label refused** (#755 item 4). A
+  title, first author or origin holding a control or bidi character has each
+  one written and read as a space: the characters a folder name turns into a
+  space, one for one (a folder name also collapses runs and trims its edges;
+  display text does not). Refusing them, as the label is, would fail a save
+  for a real title holding a newline (`save` re-reads the record before
+  writing it). It would also make a record 0.14.0 wrote unreadable: the
+  installation's own is then put aside as `.corrupt` and replaced by one
+  that lists none of its files, and another installation's refuses a save
+  that would make a new folder beside it (#778). An installation chooses its
+  own label, so refusing that costs it nothing. Pinned by the `records` cases
+  "control and bidi characters in display text read as spaces (#755)" and
+  "the edges of the display-text character set (#755)", by
+  `display_text_is_written_clean` and by
+  `a_record_holding_a_bidi_character_is_rewritten_clean_by_the_next_save`,
+  in both languages. What the set leaves out (U+061C, U+2028, U+2029), that
+  a cleaned field leaves no trace, and a title that cleans to a lone space
+  are #865.
 - **Links inside the library are refused; the root may be one** (#761). A
   record, source file or marker is read only if `lstat` says it is a regular
   file, and the open file must be the one `lstat` saw (`fstat`: a regular file,

@@ -20,7 +20,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
-use super::ids::{Installation, PaperIds, PaperInfo, SourceKind};
+use super::ids::{display_text, Installation, PaperIds, PaperInfo, SourceKind};
 use super::{DIGEST_PREFIX_HEX, RECORD_FORMAT, RECORD_VERSION};
 
 /// One source file an installation saved in the paper's folder.
@@ -94,7 +94,8 @@ fn opt_string(obj: &Value, key: &str) -> Result<Option<String>, RecordProblem> {
 }
 
 /// The record's `paper` object: identifiers that must already be canonical,
-/// and an optional title, year (an `i32`) and first author.
+/// and an optional year (an `i32`), title and first author (the last two as
+/// `display_text`, #755).
 fn parse_paper(paper: &Value) -> Result<PaperInfo, RecordProblem> {
     if !paper.is_object() {
         return bad("paper must be an object");
@@ -118,14 +119,17 @@ fn parse_paper(paper: &Value) -> Result<PaperInfo, RecordProblem> {
     };
     Ok(PaperInfo {
         ids,
-        title: opt_string(paper, "title")?,
+        title: opt_string(paper, "title")?.as_deref().map(display_text),
         year,
-        first_author: opt_string(paper, "first_author")?,
+        first_author: opt_string(paper, "first_author")?
+            .as_deref()
+            .map(display_text),
     })
 }
 
 /// One entry of `files`: a 64-hex digest, a known kind, the name those two
-/// give, an origin, a non-negative size and the time it was saved.
+/// give, an origin (as `display_text`, #755), a non-negative size and the
+/// time it was saved.
 fn parse_file(file: &Value) -> Result<FileEntry, RecordProblem> {
     if !file.is_object() {
         return bad("a file entry must be an object");
@@ -165,7 +169,7 @@ fn parse_file(file: &Value) -> Result<FileEntry, RecordProblem> {
         sha256: sha256.to_owned(),
         kind,
         name: name.to_owned(),
-        origin: string(file, "origin", "file")?.to_owned(),
+        origin: display_text(string(file, "origin", "file")?),
         size,
         saved_at: string(file, "saved_at", "file")?.to_owned(),
     })
@@ -242,9 +246,9 @@ struct OutPaper<'a> {
     pmid: Option<&'a str>,
     doi: Option<&'a str>,
     pmcid: Option<&'a str>,
-    title: Option<&'a str>,
+    title: Option<String>,
     year: Option<i32>,
-    first_author: Option<&'a str>,
+    first_author: Option<String>,
 }
 
 /// One entry of `files` as written.
@@ -253,7 +257,7 @@ struct OutFile<'a> {
     sha256: &'a str,
     kind: &'static str,
     name: &'a str,
-    origin: &'a str,
+    origin: String,
     size: u64,
     saved_at: &'a str,
 }
@@ -269,8 +273,8 @@ struct OutRecord<'a> {
 }
 
 /// The record as JSON text: two-space indent, fixed key order, absent
-/// optionals as `null`, a trailing newline. Python's `render_record` writes
-/// the same bytes.
+/// optionals as `null`, a trailing newline; title, first author and origin
+/// as `display_text` (#755). Python's `render_record` writes the same bytes.
 #[must_use]
 pub fn render_record(record: &Record) -> String {
     let p = &record.paper;
@@ -286,9 +290,9 @@ pub fn render_record(record: &Record) -> String {
             pmid: p.ids.pmid.as_deref(),
             doi: p.ids.doi.as_deref(),
             pmcid: p.ids.pmcid.as_deref(),
-            title: p.title.as_deref(),
+            title: p.title.as_deref().map(display_text),
             year: p.year,
-            first_author: p.first_author.as_deref(),
+            first_author: p.first_author.as_deref().map(display_text),
         },
         files: record
             .files
@@ -297,7 +301,7 @@ pub fn render_record(record: &Record) -> String {
                 sha256: &f.sha256,
                 kind: f.kind.as_str(),
                 name: &f.name,
-                origin: &f.origin,
+                origin: display_text(&f.origin),
                 size: f.size,
                 saved_at: &f.saved_at,
             })

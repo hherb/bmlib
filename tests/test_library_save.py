@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import errno
+import json
 import logging
 import multiprocessing
 import os
@@ -282,6 +283,34 @@ def test_the_saved_ref_carries_the_full_digest(lib: Library) -> None:
     got = lib.save(_ME, _PAPER, _BYTES, SourceKind.PDF, "t")
     assert got.sha256 == sha256_hex(_BYTES)
     assert got.name == f"pdf-{got.sha256[:12]}.pdf"
+
+
+def test_display_text_is_written_clean(lib: Library) -> None:
+    # #755: a title, author and origin holding control or bidi characters are saved, not
+    # refused, and the record file itself carries spaces, for readers that do not clean.
+    paper = PaperInfo(_PAPER.ids, "A\u202etrial\nof x", 2024, "Sm\u0085ith\u2066")
+    ref = lib.save(_ME, paper, _BYTES, SourceKind.PDF, "Europe\u200fPMC\t")
+    written = json.loads(_record_path(lib, _ME, ref.folder).read_text(encoding="utf-8"))
+    assert written["paper"]["title"] == "A trial of x"
+    assert written["paper"]["first_author"] == "Sm ith "
+    assert written["files"][0]["origin"] == "Europe PMC "
+
+
+def test_a_record_holding_a_bidi_character_is_rewritten_clean_by_the_next_save(
+    lib: Library,
+) -> None:
+    # #755: a record written before the cleaning is read, merged and rewritten clean. It
+    # is not put aside as corrupt, which would lose the files it lists.
+    ref = lib.save(_ME, _PAPER, _BYTES, SourceKind.PDF, "t")
+    path = _record_path(lib, _ME, ref.folder)
+    dirty = path.read_text(encoding="utf-8").replace("Metformin", "Met\u202eformin")
+    assert "\u202e" in dirty
+    path.write_text(dirty, encoding="utf-8")
+    lib.save(_ME, _PAPER, b"second", SourceKind.TEXT, "t")
+    written = json.loads(path.read_text(encoding="utf-8"))
+    assert written["paper"]["title"] == "Met formin"
+    assert [f["kind"] for f in written["files"]] == ["pdf", "text"]
+    assert not list(path.parent.glob("*" + CORRUPT_SUFFIX))
 
 
 @pytest.mark.skipif(

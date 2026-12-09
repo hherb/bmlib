@@ -882,7 +882,9 @@ impl PaperLibrary {
 
     /// Save `bytes` for `paper` and note them in `who`'s record. Bytes already
     /// in the library are not written again: the use goes to the folder that
-    /// holds them. Returns where the file is.
+    /// holds them. Returns where the file is. The record holds the title,
+    /// first author and `origin` with each control or bidi character as a
+    /// space, so a scan can return text that differs from the text passed.
     ///
     /// # Errors
     ///

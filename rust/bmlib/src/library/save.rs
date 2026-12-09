@@ -558,6 +558,10 @@ impl Library {
     /// holding another paper's JATS fails every later lookup of the paper, so
     /// nothing more is put in it until the manual clear.
     ///
+    /// The record holds `paper`'s title and first author and `origin` with
+    /// each control or bidi character as a space (#755), so a scan can return
+    /// text that differs from the text passed here.
+    ///
     /// Within one process the update of a record is serialised, so threads of
     /// one installation never lose each other's entries; separate processes of
     /// one installation are out of scope.

@@ -406,6 +406,59 @@ fn the_saved_ref_carries_the_full_digest() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// #755: a title, author and origin holding control or bidi characters are
+/// saved, not refused, and the record file itself carries spaces, for readers
+/// that do not clean.
+#[test]
+fn display_text_is_written_clean() {
+    let (dir, lib) = scratch("display");
+    let info = PaperInfo {
+        title: Some("A\u{202E}trial\nof x".into()),
+        first_author: Some("Sm\u{85}ith\u{2066}".into()),
+        ..paper()
+    };
+    let got = lib
+        .save(&me(), &info, BYTES, SourceKind::Pdf, "Europe\u{200F}PMC\t")
+        .unwrap();
+    let text = fs::read_to_string(record_path(&dir, &me(), &got.folder)).unwrap();
+    let written: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(written["paper"]["title"], "A trial of x");
+    assert_eq!(written["paper"]["first_author"], "Sm ith ");
+    assert_eq!(written["files"][0]["origin"], "Europe PMC ");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+/// #755: a record written before the cleaning is read, merged and rewritten
+/// clean. It is not put aside as corrupt, which would lose the files it lists.
+#[test]
+fn a_record_holding_a_bidi_character_is_rewritten_clean_by_the_next_save() {
+    let (dir, lib) = scratch("display-rewrite");
+    let got = lib
+        .save(&me(), &paper(), BYTES, SourceKind::Pdf, "t")
+        .unwrap();
+    let path = record_path(&dir, &me(), &got.folder);
+    let dirty = fs::read_to_string(&path)
+        .unwrap()
+        .replace("Metformin", "Met\u{202E}formin");
+    assert!(dirty.contains('\u{202E}'));
+    fs::write(&path, dirty).unwrap();
+    lib.save(&me(), &paper(), b"second", SourceKind::Text, "t")
+        .unwrap();
+    let written: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+    assert_eq!(written["paper"]["title"], "Met formin");
+    assert_eq!(written["files"].as_array().unwrap().len(), 2);
+    let aside = fs::read_dir(path.parent().unwrap())
+        .unwrap()
+        .filter(|e| {
+            let name = e.as_ref().unwrap().file_name();
+            name.to_string_lossy().contains(CORRUPT_SUFFIX)
+        })
+        .count();
+    assert_eq!(aside, 0);
+    fs::remove_dir_all(dir).unwrap();
+}
+
 /// Skipped when the process ignores directory permissions (root): there is no
 /// uid without a new dependency, so this probes by writing into the folder.
 #[cfg(unix)]
