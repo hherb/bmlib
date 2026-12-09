@@ -24,6 +24,13 @@
 //! the rendering already prints for those modelled fields; no other heading is
 //! invented. Exhibits come after the body, where the rendering puts them: the
 //! article keeps them in lists of their own, not where the body cites them.
+//!
+//! One addition the rendering does not show: the contributors' roles
+//! (`JATSAuthorInfo::roles`), under `Author contributions` after `Funding`,
+//! one block per contributor with a role, `‹name›: ‹role›, ‹role›`. PLOS
+//! deposits its CRediT contributions only as `<role>` elements, so without
+//! them the text would read as reporting none.
+//!
 //! The reader writes a `[text](#id)` link for a cross-reference into whatever
 //! field holds it (body, abstract, captions, notes, funding), so every text
 //! read from the article goes through [`strip_links`]. Only a target starting
@@ -44,6 +51,7 @@ use regex::Regex;
 use crate::fulltext::canonical::model::{
     assemble, BlockDraft, CanonicalText, SectionDraft, SourceFormat, TOP_LEVEL,
 };
+use crate::fulltext::jats_reader::author_full_name;
 use crate::fulltext::jats_text::normalize_whitespace;
 use crate::fulltext::models::{JATSArticle, JATSBodySection};
 use crate::fulltext::service::format_award;
@@ -52,12 +60,14 @@ use crate::fulltext::service::format_award;
 /// article out differently. Python pins it against a digest of its own reader
 /// and converter; a change to the Rust reader alone is held only by the shared
 /// fixture.
-pub const JATS_CANONICAL_VERSION: u32 = 1;
+pub const JATS_CANONICAL_VERSION: u32 = 2;
 
 /// The label for the abstract's section.
 pub const ABSTRACT_HEADING: &str = "Abstract";
 /// The label for the funding section.
 pub const FUNDING_HEADING: &str = "Funding";
+/// The heading the contributors' roles are laid out under (not a rendering label).
+pub const AUTHOR_CONTRIBUTIONS_HEADING: &str = "Author contributions";
 /// The label for the figures section.
 pub const FIGURES_HEADING: &str = "Figures";
 /// The label for the tables section.
@@ -81,8 +91,9 @@ pub fn strip_links(text: &str) -> String {
 /// Convert a parsed JATS `article` to its canonical text.
 ///
 /// Order: title; `Abstract` with each abstract section beneath it; the body
-/// sections, nested by level; `Funding` (statements, then awards); `Figures`
-/// and `Tables`, each exhibit a section headed by its label; `References`, one
+/// sections, nested by level; `Funding` (statements, then awards); `Author
+/// contributions`, one block per contributor with a role; `Figures` and
+/// `Tables`, each exhibit a section headed by its label; `References`, one
 /// block per reference, its label first.
 ///
 /// A table carries rows only as the reader fills them; a [`JATSArticle`]
@@ -119,6 +130,25 @@ pub fn canonical_from_jats(article: &JATSArticle) -> CanonicalText {
         .collect();
     if !funding.is_empty() {
         sections.push(SectionDraft::new(FUNDING_HEADING, TOP_LEVEL, funding));
+    }
+    let contributions: Vec<BlockDraft> = article
+        .authors
+        .iter()
+        .filter(|author| !author.roles.is_empty())
+        .map(|author| {
+            para(&format!(
+                "{}: {}",
+                author_full_name(author),
+                author.roles.join(", ")
+            ))
+        })
+        .collect();
+    if !contributions.is_empty() {
+        sections.push(SectionDraft::new(
+            AUTHOR_CONTRIBUTIONS_HEADING,
+            TOP_LEVEL,
+            contributions,
+        ));
     }
     if !article.figures.is_empty() {
         sections.push(SectionDraft::new(FIGURES_HEADING, TOP_LEVEL, vec![]));
@@ -264,5 +294,27 @@ mod tests {
             strip_links("see [Fig 1](#f1) [95% CI] [Ru(bpy)3](ClO4) [Figs 1, 2](#f1 f2)"),
             "see Fig 1 [95% CI] [Ru(bpy)3](ClO4) Figs 1, 2"
         );
+    }
+
+    #[test]
+    fn the_statements_a_transparency_reading_needs_reach_the_text() {
+        // Author notes, acknowledgements and the data section come through as
+        // body prose; CRediT roles, deposited only inside each <contrib>, get a
+        // section.
+        let text = case_text("jats/contributions").text;
+        for statement in [
+            "The authors have declared that no competing interests exist.",
+            "We thank the participants.",
+            "All data are in the supplement.",
+            "Author contributions\n\nJane Smith: Conceptualization, Writing – original draft",
+        ] {
+            assert!(
+                text.contains(statement),
+                "{statement:?} missing from {text:?}"
+            );
+        }
+        for outside in ["Itor Ed", "Editor"] {
+            assert!(!text.contains(outside), "{outside:?} read into {text:?}");
+        }
     }
 }

@@ -24,6 +24,12 @@ and references. The headings ``Abstract``, ``Funding``, ``Figures``,
 those modelled fields; no other heading is invented, so prose the document
 heads with nothing stays an untitled section.
 
+One addition ``to_html`` does not show: the contributors' roles
+(``JATSAuthorInfo.roles``), under ``Author contributions`` after ``Funding``,
+one block per contributor with a role, ``‹name›: ‹role›, ‹role›``. PLOS
+deposits its CRediT contributions only as ``<role>`` elements, so without them
+the text would read as reporting none.
+
 The reader writes a ``[text](#id)`` link for a cross-reference into whatever
 field holds it (body, abstract, captions, notes, funding), so every text read
 from the article goes through :func:`strip_links`. Only a target starting with
@@ -60,11 +66,13 @@ from bmlib.fulltext.models import JATSArticle, JATSBodySection
 #: Bumped whenever this converter, :func:`assemble` or the JATS reader can lay
 #: an article out differently. ``tests/test_renderer_version.py`` pins it
 #: beside ``RENDERER_VERSION``, since a reader change can move both.
-JATS_CANONICAL_VERSION = 1
+JATS_CANONICAL_VERSION = 2
 
 #: The labels ``to_html`` prints for the modelled fields that carry no heading.
 ABSTRACT_HEADING = "Abstract"
 FUNDING_HEADING = "Funding"
+#: The heading the contributors' roles are laid out under (not a ``to_html`` label).
+AUTHOR_CONTRIBUTIONS_HEADING = "Author contributions"
 FIGURES_HEADING = "Figures"
 TABLES_HEADING = "Tables"
 REFERENCES_HEADING = "References"
@@ -84,6 +92,7 @@ def canonical_from_jats(article: JATSArticle) -> CanonicalText:
 
     Order: title; ``Abstract`` with each abstract section beneath it; the body
     sections, nested by level; ``Funding`` (statements, then awards);
+    ``Author contributions``, one block per contributor with a role;
     ``Figures`` and ``Tables``, each exhibit a section headed by its label;
     ``References``, one block per reference, its label first.
 
@@ -109,6 +118,11 @@ def canonical_from_jats(article: JATSArticle) -> CanonicalText:
     funding += [para(_format_award(a)) for a in article.funding_awards]
     if funding:
         sections.append(SectionDraft(FUNDING_HEADING, TOP_LEVEL, funding))
+    contributions = [
+        para(f"{a.full_name}: {', '.join(a.roles)}") for a in article.authors if a.roles
+    ]
+    if contributions:
+        sections.append(SectionDraft(AUTHOR_CONTRIBUTIONS_HEADING, TOP_LEVEL, contributions))
     if article.figures:
         sections.append(SectionDraft(FIGURES_HEADING, TOP_LEVEL))
         for figure in article.figures:

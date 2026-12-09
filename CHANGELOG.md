@@ -25,6 +25,15 @@ All notable changes to bmlib are documented here. The format is based on
   bare `CRD` plus 11 digits, and INPLASY, OSF and EU CTR IDs are found.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
+- **CRediT roles in the JATS canonical text** (`jats-2`), both languages:
+  the reader reads each `<role>` in an author's own `<contrib>` into
+  `JATSAuthorInfo.roles` (PLOS deposits contributions only this way), and
+  `canonical_from_jats` lays them out under `AUTHOR_CONTRIBUTIONS_HEADING`
+  (`Author contributions`), after `Funding`, one `‹name›: ‹role›, ‹role›`
+  block per author with a role. `JATS_CANONICAL_VERSION` is 2, so stored
+  `jats-1` texts, and the chunks, embeddings and citations pointing into
+  them, re-derive. `RENDERER_VERSION` is re-pinned unbumped: `to_html()`
+  does not show roles. bmlib-ffi: `JatsAuthor.roles`.
 
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:

@@ -172,6 +172,9 @@ const TEXT_ACCUMULATING: &[&str] = &[
     // So its arm reads its own text (Python's #145); it merges back wherever
     // it stands, so no route its text took before moves.
     "aff",
+    // So its arm reads its own text for `JATSAuthorInfo::roles`; it merges
+    // back everywhere, as `<aff>` does.
+    "role",
 ];
 
 /// Elements whose buffer merges into the enclosing one when they close.
@@ -945,6 +948,8 @@ struct AuthorBuilder {
     given_names: String,
     collab: String,
     string_name: String,
+    /// Each `<role>` this contributor holds as its own, normalised.
+    roles: Vec<String>,
     /// Every `<aff>` this contributor holds and every IDREF of an `<xref>` it
     /// carries as its own (not one in its `<bio>`, `<author-comment>` or an
     /// `<aff>`), in document order (#145). Resolved once the document has been read — a
@@ -970,6 +975,7 @@ impl AuthorBuilder {
             affiliations: Vec::new(),
             collab: self.collab.clone(),
             string_name: self.string_name.clone(),
+            roles: self.roles.clone(),
         };
         if author_is_named(&info) {
             Some(info)
@@ -3623,8 +3629,12 @@ impl Handler {
             // An <aff> takes a buffer so its arm reads its own text (#145), and
             // merges back wherever it stands, so no route moves.
             let is_affiliation = name == "aff";
+            // A <role> takes a buffer for `JATSAuthorInfo::roles` and merges
+            // back for the same reason.
+            let is_role = name == "role";
             let merge = (is_inline
                 || is_affiliation
+                || is_role
                 || is_prose_citation
                 || self.inside_mixed_citation()
                 || self.inside_related_work()
@@ -4256,6 +4266,12 @@ impl Handler {
             } else if self.in_contrib() && !text.is_empty() && self.contrib_owns_name() {
                 if let Some(author) = self.current_author_mut() {
                     author.collab = text;
+                }
+            }
+        } else if name == "role" {
+            if !normalized_text.is_empty() {
+                if let Some(author) = self.current_author_mut() {
+                    author.roles.push(normalized_text);
                 }
             }
         } else if name == "on-behalf-of" {

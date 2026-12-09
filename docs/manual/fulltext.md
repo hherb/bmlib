@@ -1662,6 +1662,7 @@ class JATSAuthorInfo:
     affiliations: list[str] = field(default_factory=list)  # each <aff>'s text (0.11.0, #145)
     collab: str = ""       # a collaboration, not a person       (0.11.0, #120)
     string_name: str = ""  # an undivided personal name          (0.11.0, #140)
+    roles: list[str] = field(default_factory=list)  # each <role>'s text, e.g. CRediT
 
     @property
     def full_name(self) -> str: ...  # "John A Smith"; the collaboration or the
@@ -2800,7 +2801,7 @@ for section in doc.sections:              # flat, in order; level 1 is top
     heading = section.heading_span and doc.span_text(section.heading_span)
     for block in section.blocks:          # kind: "paragraph" or "table_row"
         print(section.level, heading, block.kind.value, doc.span_text(block.span))
-doc.converter_version                     # "jats-1"
+doc.converter_version                     # "jats-2"
 ```
 
 - **Spans count Unicode code points**, half-open `[start, end)`: Python's
@@ -2819,18 +2820,19 @@ doc.converter_version                     # "jats-1"
 - **JATS**: title; `Abstract` with each abstract part as a level-2 section;
   the body sections, nested by level, back matter included (a section with
   neither heading nor prose is dropped and its subsections take its level);
-  `Funding`
-  (statements, then awards); `Figures` (each figure a level-2 section headed
-  by its label: caption, notes); `Tables` (label: caption, header rows, body
-  rows, notes); `References`, one block per reference, its deposited label
-  followed by its `formatted_citation` (so a body citation `[12]` finds
-  reference 12, and a reference that formats as nothing keeps its label). These
-  headings are the labels `to_html()` prints; nothing else is invented, so
-  unheaded prose is an untitled section. Exhibits follow the body, as in
-  `to_html()`. Cross-reference links (`[Fig 1](#f1)`) read as their text
-  wherever the reader wrote them: body, abstract, captions, notes, funding.
-  Only a `#` target is a link, so a literal `[Ru(bpy)3](ClO4)` in a caption
-  or a cell is kept.
+  `Funding` (statements, then awards); `Author contributions` (one
+  `‹name›: ‹role›, ‹role›` block per author with a `<role>`, as PLOS deposits
+  CRediT); `Figures` (each figure a level-2 section headed by its label:
+  caption, notes); `Tables` (label: caption, header rows, body rows, notes);
+  `References`, one block per reference, its deposited label followed by its
+  `formatted_citation` (so a body citation `[12]` finds reference 12, and a
+  reference that formats as nothing keeps its label). These headings, but
+  `Author contributions`, are the labels `to_html()` prints; nothing else is
+  invented, so unheaded prose is an untitled section. Exhibits follow the
+  body, as in `to_html()`. Cross-reference links (`[Fig 1](#f1)`) read as
+  their text wherever the reader wrote them: body, abstract, captions, notes,
+  funding. Only a `#` target is a link, so a literal `[Ru(bpy)3](ClO4)` in a
+  caption or a cell is kept.
 - **Markdown**: a small subset, hand-written in both languages: ATX and setext
   headings (a level-1 heading before any content is the title), paragraphs,
   list items (one block each; a bullet loses its marker, a number keeps it,

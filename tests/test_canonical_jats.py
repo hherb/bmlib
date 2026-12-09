@@ -75,5 +75,19 @@ def test_a_graphic_only_table_is_a_heading_only_section() -> None:
     assert table.blocks == ()
 
 
-def test_the_converter_version_is_jats_1() -> None:
-    assert case_text("jats/front-only").converter_version == "jats-1"
+def test_the_converter_version_is_jats_2() -> None:
+    assert case_text("jats/front-only").converter_version == "jats-2"
+
+
+def test_the_statements_a_transparency_reading_needs_reach_the_text() -> None:
+    # Author notes, acknowledgements and the data section come through as body
+    # prose; CRediT roles, deposited only inside each <contrib>, get a section.
+    text = case_text("jats/contributions").text
+    for statement in (
+        "The authors have declared that no competing interests exist.",
+        "We thank the participants.",
+        "All data are in the supplement.",
+        "Author contributions\n\nJane Smith: Conceptualization, Writing – original draft",
+    ):
+        assert statement in text
+    assert "Itor Ed" not in text and "Editor" not in text and "Academic Editor" not in text

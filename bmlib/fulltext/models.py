@@ -103,6 +103,11 @@ class JATSAuthorInfo:
     #: An undivided personal name, as deposited and unsplit (issue #140), less
     #: any cross-reference marker (#425).
     string_name: str = ""
+    #: The contributor's roles, each the text of one ``<role>`` in their
+    #: ``<contrib>`` (PLOS deposits its CRediT contributions only this way),
+    #: whitespace normalised, in document order. Only a contributor in the
+    #: article's own list has them read; empty means none was deposited.
+    roles: list[str] = field(default_factory=list)
 
     @property
     def full_name(self) -> str:

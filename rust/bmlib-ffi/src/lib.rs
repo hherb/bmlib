@@ -83,6 +83,9 @@ pub struct JatsAuthor {
     pub collab: String,
     /// An undivided personal name, exactly as deposited (`<string-name>`).
     pub string_name: String,
+    /// The contributor's roles (`<role>`, such as PLOS's CRediT terms), in
+    /// document order; empty where none was deposited.
+    pub roles: Vec<String>,
     /// bmlib's `author_full_name`, precomputed so the apps do not re-derive the
     /// rule: a structured name wins over both undivided spellings, then
     /// `collab`, then `string_name`.
@@ -360,6 +363,7 @@ impl From<&m::JATSAuthorInfo> for JatsAuthor {
             affiliations,
             collab,
             string_name,
+            roles,
         } = a;
         JatsAuthor {
             surname: surname.clone(),
@@ -367,6 +371,7 @@ impl From<&m::JATSAuthorInfo> for JatsAuthor {
             affiliations: affiliations.clone(),
             collab: collab.clone(),
             string_name: string_name.clone(),
+            roles: roles.clone(),
             full_name,
         }
     }

@@ -22379,3 +22379,48 @@ class TestATableKeepsItsRowsAsData:
 
         assert article.tables[0].header_rows == []
         assert article.tables[0].body_rows == []
+
+
+class TestAContributorsRolesAreRead:
+    """``JATSAuthorInfo.roles``: each ``<role>`` in an author's own ``<contrib>``.
+
+    PLOS deposits its CRediT contributions only this way, so a reader that
+    skipped them left the canonical text reporting no contributions.
+    """
+
+    def test_an_authors_roles_are_read_in_order_and_normalised(self) -> None:
+        article = JATSParser(
+            _article_with_meta(
+                """<contrib-group>
+  <contrib contrib-type="author"><name><surname>Smith</surname></name>
+    <role vocab="credit">Conceptualization</role>
+    <role vocab="credit">Writing –
+      review &amp;   editing</role><role> </role></contrib>
+  <contrib contrib-type="author"><name><surname>Roe</surname></name></contrib>
+</contrib-group>"""
+            )
+        ).parse()
+
+        assert [a.roles for a in article.authors] == [
+            ["Conceptualization", "Writing – review & editing"],
+            [],
+        ]
+
+    def test_a_members_role_is_the_members_and_an_editors_is_not_read(self) -> None:
+        article = JATSParser(
+            _article_with_meta(
+                """<contrib-group>
+  <contrib contrib-type="author"><collab>The ABC Group<contrib-group>
+    <contrib contrib-type="author"><name><surname>Member</surname></name>
+      <role>Data curation</role></contrib></contrib-group></collab></contrib>
+</contrib-group>
+<contrib-group><contrib contrib-type="editor"><name><surname>Ed</surname></name>
+  <role>Academic Editor</role></contrib></contrib-group>"""
+            )
+        ).parse()
+
+        roles = {a.full_name: a.roles for a in article.authors}
+        assert roles["The ABC Group"] == []
+        assert roles["Member"] == ["Data curation"]
+        assert "Ed" not in roles
+        assert ["Academic Editor"] not in roles.values()

@@ -411,7 +411,7 @@ A `CanonicalText` is one string, `text`, and every piece of it as a
 `sections` a `level` (1 is top), an optional `heading_span` and its `blocks`
 (each a `BlockKind::Paragraph` or `TableRow`, cells joined by a tab). Pieces
 are joined by `BLOCK_SEPARATOR` (`"\n\n"`) and nothing else.
-`source_format` and `converter_version` (`"jats-1"`, `"markdown-1"`,
+`source_format` and `converter_version` (`"jats-2"`, `"markdown-1"`,
 `"plain_text-1"`) say what made it.
 
 **Spans count Unicode code points** (`char`s), half-open, never bytes, as
@@ -452,7 +452,7 @@ The converters, each with its own version constant:
 
 | Function | From | Notes |
 |---|---|---|
-| `canonical_from_jats(&article)` | a parsed `JATSArticle` | title; `Abstract`; the body; `Funding`; `Figures`; `Tables`; `References` |
+| `canonical_from_jats(&article)` | a parsed `JATSArticle` | title; `Abstract`; the body; `Funding`; `Author contributions`; `Figures`; `Tables`; `References` |
 | `canonical_from_markdown(text)` | a hand-written Markdown subset | headings make sections, inline markup is stripped |
 | `canonical_from_plain_text(text, title)` | plain text | blank lines separate paragraphs; one untitled section |
 | `canonical_from_segmented(&doc)` | a `SegmentedDocument` | a soft hyphen at a line end is joined; an ordinary hyphen is kept |
