@@ -46,6 +46,7 @@
 //! | `quality/prisma2020_parts.py` | [`prisma2020_parts`] | on par (PRISMA 2020, the split) |
 //! | `quality/prisma2020_models.py` | [`prisma2020_models`] | on par (PRISMA 2020, reading a reply) |
 //! | `quality/prisma2020_agent.py` | [`prisma2020_agent`] | on par (PRISMA 2020, the agent) |
+//! | (new, no Python counterpart in the original) `quality/registry_ids.py` | [`registry_ids`] | on par (transparency, registry IDs) |
 //!
 //! The three LLM tiers do not own a client. Each takes a
 //! [`agent_chat::JsonChat`] — the message-carrying form of
@@ -102,6 +103,7 @@ pub mod prisma2020_checklist;
 pub mod prisma2020_models;
 pub mod prisma2020_parts;
 pub mod quality_agent;
+pub mod registry_ids;
 pub mod rob2_agent;
 pub mod rob2_algorithm;
 pub mod rob2_d5_checks;
