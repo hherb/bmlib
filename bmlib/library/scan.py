@@ -53,8 +53,8 @@ class PaperFolder:
 
     ``records`` are the valid, correctly named records (by file name, bytes); ``files_on_disk``
     the source files present, with placeholders, ``records/``, names that are not UTF-8
-    (each an ``undecodable_name`` problem) and entries :meth:`Library.read` refuses (each a
-    ``special_file`` problem) left out.
+    (each an ``undecodable_name`` problem), folders (each a ``stray_folder`` problem) and
+    entries :meth:`Library.read` refuses (each a ``special_file`` problem) left out.
     """
 
     folder: str
@@ -120,7 +120,12 @@ class Problem:
       regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a
       device or a socket. :meth:`Library.read`, ``record_use`` and ``save`` refuse it
       (``not a regular file``), so it is not in ``files_on_disk`` either (#778).
-      :meth:`Library.remove_file` removes the entry itself, never what a link points to.
+      :meth:`Library.remove_file` removes the entry itself, never what a link points to;
+    - ``stray_folder`` (``folder``, ``name``, as ``records/<name>`` when in ``records/``): a
+      folder itself in a paper folder (``records/`` aside) or in its ``records/``, its name not
+      starting with ``.`` (ignored, as a file's is). bmlib never makes one, so its contents are
+      no paper's files or records and are not read; they are still deleted with the paper by
+      :meth:`Library.remove_folder` (#855).
 
     Fields a kind does not use are ``None``.
     """
@@ -209,6 +214,9 @@ def _scan_folder(directory: Path, folder: str, problems: list[Problem]) -> Paper
         for file in found.names:
             path = records_dir / file
             if _listed_dir(path):
+                problems.append(
+                    Problem("stray_folder", folder=folder, name=f"{RECORDS_DIR}/{file}")
+                )
                 continue
             got = _read_record(path, folder, file)
             if isinstance(got, Problem):
@@ -243,7 +251,17 @@ def _scan_folder(directory: Path, folder: str, problems: list[Problem]) -> Paper
         problems.extend(
             Problem("undecodable_name", folder=folder, name=n) for n in here.undecodable
         )
-        entries = [n for n in here.names if n != RECORDS_DIR and not _listed_dir(directory / n)]
+        # `records` that answers with no entry of that exact name is a case-folding file
+        # system reaching `Records/`: that entry is records/ itself, read above (#855).
+        folded = present and RECORDS_DIR not in here.names
+        entries = [
+            n
+            for n in here.names
+            if n != RECORDS_DIR and not (folded and n.isascii() and n.lower() == RECORDS_DIR)
+        ]
+        stray = [n for n in entries if _listed_dir(directory / n)]
+        problems.extend(Problem("stray_folder", folder=folder, name=n) for n in stray)
+        entries = [n for n in entries if n not in stray]
         special = [n for n in entries if _listed_special(directory / n)]
         problems.extend(Problem("special_file", folder=folder, name=n) for n in special)
         on_disk = [n for n in entries if n not in special]

@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-08 (**#778 items 2-4, the library's special files;
-branch `fix/library-special-files-778`**). **0.14.0 is tagged
+_Last updated: 2026-12-09 (**#855, a folder inside a paper folder; branch
+`fix/library-stray-folder-855`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,13 +9,15 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## #778 items 2-4 (this branch; detail in the CHANGELOGs)
+## #855 (this branch) and #778 items 2-4 (PR #854, merged)
 
-A link, FIFO or device in a paper folder is a `special_file` scan problem, out
-of `files_on_disk`; reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (Rust:
-unix-only `libc`). **Breaking**: Rust's `Problem` and the FFI's
-`LibraryProblem` gain `SpecialFile`; StudyAnalyzer and MedicalFactChecker add
-the arm on re-pinning. Windows still follows a swapped-in link (`shortcut:`).
+A real folder in a paper folder or its `records/` is a `stray_folder` scan
+problem (#855); a link, FIFO or device there is a `special_file`, out of
+`files_on_disk`, and reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (#778).
+**Breaking**: Rust's `Problem` and the FFI's `LibraryProblem` gain `SpecialFile`
+and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both arms on
+re-pinning. Windows still follows a swapped-in link (`shortcut:`). Review: a
+case-folded `Records/` is `records/` itself; remainders in #857.
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
@@ -280,11 +282,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/library-special-files-778`** (2026-12-08, PostgreSQL 18 required):
-  Python 11,938 passed + 23 skipped (environmental); Rust workspace 2,060
-  passed, clippy `-D warnings` clean (also for the Windows and Linux targets
-  locally, `-p bmlib --no-default-features`); the oracle 46 of 46 clean; ruff
-  0.15.20, format, mypy clean.
+- **Tests on `fix/library-stray-folder-855`** (2026-12-09, PostgreSQL 18 required):
+  Python 11,942 passed + 23 skipped (environmental); Rust workspace 2,061 passed,
+  clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -311,8 +311,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**121 open** once #778 closes (2026-12-08, `gh issue list --state open --limit 400
---json number`). The newest are #855 (a real folder inside a paper folder or `records/` is dropped by a scan with no problem; from PR #854's review), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** once #855 closes (2026-12-09, `gh issue list --state open --limit 400
+--json number`). The newest are #857 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

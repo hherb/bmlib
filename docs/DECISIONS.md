@@ -6997,7 +6997,19 @@ undo.
 - **A scan never fails on one bad folder and drops nothing.** Every oddity is a
   `Problem` (an unreadable, newer, misnamed or not-downloaded record, an
   unrecorded, leftover-temporary or special file, an unreadable folder, a stray
-  entry, a bad folder name, an undecodable name) for the app to show.
+  entry or folder, a bad folder name, an undecodable name) for the app to show.
+  A name starting with `.` (and `IGNORED_NAMES`) is the one exception, file or
+  folder. A stray folder's contents are not read, and it hides no record: bmlib
+  never writes a folder there, so it is not one of the problems that refuse a
+  save beside the folder (`_hidden_because`) or leave `used_by` incomplete
+  (bmlib-ffi's `uncounted_record`). Pinned by the `library_cases.json`
+  scenario "a folder named for the paper whose records/ holds only a stray
+  folder ..." (#855). Where `records` answers but no entry has that exact name,
+  the file system folds case and the entry matching it in ASCII case is
+  `records/` itself, read, so it is not a stray folder an app might offer to
+  delete; on a case-sensitive file system `Records/` is one (both pinned by
+  `test_a_case_variant_records_is_records_itself_where_the_file_system_folds_case`,
+  in both languages).
 - **A negative zero is read as 0** for a record's `size` and `year`, in both
   languages, so a record re-renders to the same bytes.
 - **Links inside the library are refused; the root may be one** (#761). A

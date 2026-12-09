@@ -111,6 +111,10 @@ fn every_core_problem() -> Vec<lib::Problem> {
             folder: f(),
             name: "name-k".into(),
         },
+        P::StrayFolder {
+            folder: f(),
+            name: "name-l".into(),
+        },
     ]
 }
 
@@ -323,6 +327,9 @@ fn problem_json(p: &LibraryProblem) -> Value {
         LibraryProblem::SpecialFile { folder, name } => {
             json!({"kind": "special_file", "folder": folder, "name": name})
         }
+        LibraryProblem::StrayFolder { folder, name } => {
+            json!({"kind": "stray_folder", "folder": folder, "name": name})
+        }
     }
 }
 
@@ -432,7 +439,7 @@ fn every_problem_variant_decides_whether_uses_are_complete() {
     let a = Some("folder-a");
     assert_eq!(
         uncounted,
-        [a, a, a, a, None, a, None, None, None, None, None, None]
+        [a, a, a, a, None, a, None, None, None, None, None, None, None]
     );
     let temp = |name: &str| P::LeftoverTemp {
         folder: "f".into(),
@@ -1170,8 +1177,8 @@ fn outside(dir: &Path) -> std::collections::BTreeMap<String, Option<Vec<u8>>> {
 
 /// One paper is saved, then one of its entries is replaced by a FIFO, a file,
 /// or a link to a copy outside the library (#761), or a link to a folder
-/// outside is planted at a name that was free (#778). Unix only: Windows needs
-/// Developer Mode for a link and has no FIFOs.
+/// outside (#778) or a real folder holding a file (#855) is planted at a name
+/// that was free. Unix only: Windows needs Developer Mode for a link and has no FIFOs.
 #[cfg(unix)]
 #[test]
 fn special_entries_match_the_fixture() {
@@ -1218,6 +1225,11 @@ fn special_entries_match_the_fixture() {
                 if with == "dangling_symlink" {
                     std::fs::remove_dir_all(&moved).unwrap();
                 }
+            }
+            "folder" => {
+                assert!(!target.exists(), "{name}");
+                std::fs::create_dir(&target).unwrap();
+                std::fs::write(target.join("inner.json"), b"{}").unwrap();
             }
             "file" => {
                 std::fs::remove_dir_all(&target).unwrap();

@@ -228,6 +228,7 @@ versions, so some will be real).
 | `BadFolderName` | A paper folder whose name bmlib refuses as a path component, such as `con` or `Con .x (PMID 1)` (from before the device rule of #788), both of which Windows reads as a device. It is still listed, so `find` sees the paper and `save` refuses with `BadName` rather than making a second folder; ask the user to rename it *(0.5.0)* |
 | `UndecodableName` | A file or folder in a paper folder whose name is not UTF-8, shown lossily. It is not in `files_on_disk`, since its lossy name may be a real sibling's; show it, never pass it to `read` or `remove_file`, and ask the user to rename it *(0.5.0)* |
 | `SpecialFile` | An entry of a paper folder that is neither a regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a device or a socket. It is not in `files_on_disk`, since `read`, `record_use` and `save` refuse it (`not a regular file`); `remove_file` removes the entry itself, never what a link points to *(unreleased)* |
+| `StrayFolder` | A folder itself in a paper folder (`records/` aside) or in its `records/` (`name` is then `records/<name>`), unless its name starts with `.`, which a scan ignores as it does a file's. bmlib never makes one, so what it holds is no paper's file or record and is not read; `remove_folder` still deletes it with the paper, hidden entries too, so say so before offering that *(unreleased)* |
 
 ## Errors and what to tell the user
 
