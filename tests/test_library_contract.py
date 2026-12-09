@@ -520,7 +520,7 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     # One paper is saved, then one of its entries is replaced by a FIFO, or moved outside the
     # library and linked back to (same bytes, so only the link is refused, #761), or a link to
     # a folder outside (#778) or a real folder holding a file (#855) is planted at a name that
-    # was free.
+    # was free or in place of the entry (#857).
     (tmp_path / "lib").mkdir()
     lib = open_library(tmp_path / "lib")
     who = Installation.new("studyanalyzer", "aaaa", "Test Mac")
@@ -531,8 +531,11 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     outside = tmp_path / "outside"
     outside.mkdir()
     target = lib.root / case["replace"]
-    if case["with"] == "linked_folder":
-        assert not target.exists(), case["replace"]
+    if case["with"] in ("linked_folder", "linked_folder_instead"):
+        if case["with"] == "linked_folder":
+            assert not target.exists(), case["replace"]
+        else:
+            target.unlink()
         target.symlink_to(outside, target_is_directory=True)
     elif case["with"] in ("folder", "folder_instead"):
         if case["with"] == "folder":
@@ -542,7 +545,7 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
         target.mkdir()
         (target / "inner.json").write_bytes(b"{}")
     elif case["with"] == "several":
-        # One of each problem kind, named so byte order is not kind order (#857).
+        # Five problems of four kinds, named so byte order is not the scan's order (#857).
         (target / "records" / "sub").mkdir()
         (target / ".notes.txt.0123456789abcdef0123456789abcdef.tmp").write_bytes(b"half")
         (target / "zz").mkdir()
@@ -583,6 +586,8 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     assert _outside(outside) == before
     if case["with"] in ("folder", "folder_instead") and op != "remove_folder":
         assert (target / "inner.json").read_bytes() == b"{}"
+    if op in ("remove_file", "remove_folder") and "error" not in want:
+        assert not os.path.lexists(target)
 
 
 _BLOCK_SECONDS = 20

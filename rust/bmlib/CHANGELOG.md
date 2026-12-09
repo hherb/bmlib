@@ -99,10 +99,13 @@ The Python library is documented separately, in the repository's
   refuses with `EPERM`, so the library was reported read-only; Linux said
   `Io`. It now checks first and refuses with `Io` "not a regular file", as
   `read` does, on every system. Nothing was ever deleted. The shared
-  `special_entries` cases now also pin that a folder at the installation's own
-  record name fails `save` and `release` and is kept, and the order of
+  `special_entries` cases now also pin that a folder at a source file's name
+  fails `save` and `record_use`, that a folder at the installation's own
+  record name fails `save` and `release` and is kept, that a link to a folder
+  at a source file's name is removed and not followed, and the order of
   several problem kinds in one folder; `library_retraction_watch.json` pins
-  that a folder in the store's `records/` withholds `remove_unused`.
+  that a folder in the store's `records/` withholds `remove_unused`, now
+  through the FFI too.
 
 - `Library::release` gives an own record it cannot read for an OS reason
   (one that is a link, say) the same `the record is not readable: ` prefix

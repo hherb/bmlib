@@ -5294,6 +5294,33 @@
       }
     },
     {
+      "name": "a folder at a source file's name takes no save",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "folder_instead",
+      "op": "save",
+      "expect": {
+        "error": "io",
+        "reason": "not a regular file"
+      }
+    },
+    {
+      "name": "a folder at a source file's name is not noted for use",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "folder_instead",
+      "op": "record_use",
+      "expect": {
+        "error": "io",
+        "reason": "not a regular file"
+      }
+    },
+    {
+      "name": "a link to a folder at a source file's name is removed, not followed",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "linked_folder_instead",
+      "op": "remove_file",
+      "expect": {}
+    },
+    {
       "name": "a folder at a source file's name is a stray folder",
       "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
       "with": "folder_instead",
@@ -5335,7 +5362,7 @@
       }
     },
     {
-      "name": "problems of several kinds in one folder come in kind order, not name order",
+      "name": "problems of several kinds in one folder come records/ first, then by kind, not name order",
       "replace": "papers/2024 Smith – Metformin (PMID 111)",
       "with": "several",
       "op": "scan",

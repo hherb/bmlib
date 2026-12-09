@@ -14,12 +14,14 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 - **#857** (PR #856's review): `remove_file` on a folder at a source file's
   name is `Io` `not a regular file` (was `ReadOnly` on macOS), both languages;
   shared cases pin a folder at the own record name (`save`, `release`), the
-  order of five problem kinds, and a folder in the Retraction Watch
-  `records/`. No API change.
+  order of five problems of four kinds, and a folder in the Retraction
+  Watch `records/`. No API change.
 - **#833 run 4 found a durable miss, filed as #858** (the maintainer's design
-  call): no index day grows after age 4, but a full text was dated a year back
-  (+7 at age 368) and an RCT search grows to age 97. No settle period covers
-  it; the constant stays 3, its comment and the manual now say so.
+  call): no index day grows after age 4, but one full-text day did a year on
+  (+7, ages 368-370), open-access index days grew (records turning open
+  access later) and an RCT search grew on 21 of 40 days, to age 97. No settle
+  period covers it; the constant stays 3, its comment and the manual now say
+  so.
 - **#759 run 4**: nothing changed after age 0.5 (37 days per server).
 
 #855 (PR #856) and #778 items 2-4 (PR #854) are merged: `stray_folder` and
@@ -278,7 +280,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `sessions/2026-12-09-samplers-857`** (2026-12-09, PostgreSQL 18 required):
-  Python 11,948 passed + 24 skipped (environmental); Rust workspace 2,061 passed,
+  Python 11,951 passed + 24 skipped (environmental); Rust workspace 2,061 passed,
   clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;

@@ -780,8 +780,12 @@ fn special_entries_match_the_fixture() {
         let save = || lib.save(&who, &paper, b"pdf bytes one", SourceKind::Pdf, "unit test");
         let file = save().unwrap();
         let target = root.join(case["replace"].as_str().unwrap());
-        if case["with"] == "linked_folder" {
-            assert!(!target.exists(), "{name}");
+        if case["with"] == "linked_folder" || case["with"] == "linked_folder_instead" {
+            if case["with"] == "linked_folder" {
+                assert!(!target.exists(), "{name}");
+            } else {
+                std::fs::remove_file(&target).unwrap();
+            }
             std::os::unix::fs::symlink(&out, &target).unwrap();
         } else if case["with"] == "symlink" || case["with"] == "dangling_symlink" {
             let moved = out.join(target.file_name().unwrap());
@@ -799,7 +803,7 @@ fn special_entries_match_the_fixture() {
             std::fs::create_dir(&target).unwrap();
             std::fs::write(target.join("inner.json"), b"{}").unwrap();
         } else if case["with"] == "several" {
-            // One of each problem kind, named so byte order is not kind order (#857).
+            // Five problems of four kinds, named so byte order is not the scan's order (#857).
             std::fs::create_dir(target.join("records/sub")).unwrap();
             std::fs::write(
                 target.join(".notes.txt.0123456789abcdef0123456789abcdef.tmp"),
@@ -886,6 +890,10 @@ fn special_entries_match_the_fixture() {
                 b"{}",
                 "{name}"
             );
+        }
+        let removing = case["op"] == "remove_file" || case["op"] == "remove_folder";
+        if removing && case["expect"].get("error").is_none() {
+            assert!(std::fs::symlink_metadata(&target).is_err(), "{name}");
         }
         let _ = std::fs::remove_dir_all(&base);
     }

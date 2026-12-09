@@ -520,7 +520,8 @@ def remove_file(path: Path) -> None:
     """Delete one file (a link itself, never what it points to).
 
     :raises OSError: with :data:`NOT_A_REGULAR_FILE` for a folder at *path*, which unlinking
-        would refuse with ``EPERM`` on macOS and so read as a read-only library (#857).
+        would refuse with ``EPERM`` on macOS and so read as a read-only library (#857); or as
+        :func:`is_dir` or the unlink raises.
     """
     if is_dir(path):
         raise OSError(NOT_A_REGULAR_FILE)
