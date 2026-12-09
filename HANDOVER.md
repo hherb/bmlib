@@ -1,55 +1,51 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-09 (**#755 item 4; branch
-`fix/library-display-text-755`**). **0.14.0 is tagged
+_Last updated: 2026-12-09 (**#860 and the `/details` sampler's run 5; branch
+`fix/registry-ids-anchored-860`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
-(checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
-on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
+(checked 2026-12-09), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
+on crates.io** (it serves 0.4.0, checked 2026-12-09): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #755 item 4, a record's display text
+## This branch: #860, a registry ID inside a longer word or number
 
-A record's `title`, `first_author` and file `origin` have each control or bidi
-character written and read as a space, both languages (`display_text`); the
-`label` is still refused. Replacing rather than refusing is the maintainer's
-call (DECISIONS, *library*): a refusal would fail saves of real titles and make
-0.14.0 records unreadable. No API change. #755 is left with item 1, item 2's
-DOI-only example and item 6's noise. The review's three decisions are #865:
-U+061C, U+2028 and U+2029 are outside the cleaned set (shared with the label,
-where widening it can make a record unreadable), a cleaned field leaves no
-log line or `Problem`, and a title that cleans to a lone space still blocks a
-real one.
+`find_registry_ids` and `registry_ids_found` no longer take an ID out of a
+longer ASCII word or number (`NCT123456789` holds none), both languages. The
+boundary is **ASCII on purpose** (`(?a:\b)` in Python, `(?-u:\b)` in Rust):
+a Unicode `\b` hides an ID set against CJK text or a superscript marker, and
+differs between the languages. The cost (CHANGELOG): an ID with a plain digit
+set against it (`NCT123456781`) is no longer found. The same PR carries the
+`/details` sampler's run 5 (below).
 
 ## Merged earlier on 2026-12-09
 
+- **#755 item 4** (PR #864): a record's `title`, `first_author` and file
+  `origin` have each control or bidi character written and read as a space.
+  The review's decisions are #865: U+061C, U+2028 and U+2029 stay outside
+  the set, a cleaned field leaves no trace, and a title cleaned to a lone
+  space still blocks a real one.
 - **The transparency agent** (PR #863): `bmlib.quality.transparency_agent`
   (`assess`, `recheck`), `transparency_models`, `registry_ids`, both
   languages; CRediT roles in the JATS canonical text (`jats-2`,
   `RENDERER_VERSION` 8). StudyAnalyzer's plan Transparency 2 consumes it.
-  Its review's leftovers are #860 (unanchored registry patterns), #861 and
-  #862 (`<role>` edge cases; Rust's cited-name cutting).
+  Left by its review: #861, #862 (`<role>` edge cases; Rust's name cutting).
 - **#857** (PR #859): `remove_file` on a folder at a source file's name is
   `Io` "not a regular file" (was `ReadOnly` on macOS), both languages.
-- **#855** (PR #856) and **#778 items 2-4** (PR #854): `stray_folder` and
-  `special_file` problems. **Breaking** for Rust's `Problem` and the FFI's
-  `LibraryProblem`; StudyAnalyzer and MedicalFactChecker add both arms on
-  re-pinning. Windows still follows a swapped-in link (`shortcut:`).
+- **#855** (PR #856), **#778 items 2-4** (PR #854): `stray_folder` and
+  `special_file` problems, **breaking** for Rust's `Problem` and the FFI's
+  `LibraryProblem` (StudyAnalyzer and MedicalFactChecker add both arms on
+  re-pinning). Windows still follows a swapped-in link (`shortcut:`).
 
-## The Retraction Watch export in a library (PR #852, merged)
+## Merged 2026-12-07 and 12-08 (PRs #845, #846, #848, #852)
 
-`retraction-watch/` beside `papers/`, both languages and the FFI.
-**Owed**: bmlibrarian_lite reads and writes the shared copy.
-
-## #762 (PR #848), and #843/#844 (PRs #846/#845), all merged
-
-#762: both languages read exactly expat's six encodings and refuse any other
-declared name (the maintainer's choice; argument in `docs/DECISIONS.md`);
-`RENDERER_VERSION` and `JATS_CANONICAL_VERSION` re-pinned unbumped.
-`transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
-#843's U+001C-U+001F cases are Python-only; #844's Europe PMC summary does
-not flag a fall to 0.
+- **The Retraction Watch export in a library** (PR #852): `retraction-watch/`
+  beside `papers/`. **Owed**: bmlibrarian_lite reads and writes the shared copy.
+- **#762** (PR #848): both languages read exactly expat's six encodings and
+  refuse any other declared name (`docs/DECISIONS.md`). `transparency/` still
+  decodes Europe PMC bodies by HTTP charset (#467). #843's U+001C-U+001F
+  cases are Python-only; #844's Europe PMC summary does not flag a fall to 0.
 
 ## Left open by #759 (PR #842, merged)
 
@@ -61,10 +57,10 @@ not flag a fall to 0.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-4** (2026-12-07 08:10 to 12-09 01:28 UTC; corpus
+- **Runs 1-5** (2026-12-07 08:10 to 12-09 12:58 UTC; corpus
   `tests/data/biorxiv_details_day_counts.json`): of 37 days per server counted
-  twice from age 0.5 **none changed**. **Next**: a run near 12:00 UTC, then
-  12-13 and 12-20.
+  twice from age 0.5 **none changed**; run 5 read 2026-12-08 at age 0.5 (299
+  and 125). **Next**: 12-13 and 12-20, one of them near 12:00 UTC.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -89,13 +85,10 @@ not flag a fall to 0.
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 
 - **The appraisal file** (PR #827, format `bmlib.rob_appraisals` version 1,
-  unreleased; StudyAnalyzer's plans 4b and 4c consume it): its open issues
-  #828, #829, #830 and #838 are all fixed. The format is free to change until
-  a release ships it.
-- **#828** (PR #832): a repeated member name in an appraisal file is refused.
-  Owed downstream: StudyAnalyzer's design (the plan's R7) still says the last
-  copy wins; plans 4b and 4c should expect the refusal. Not done: Rust parses
-  the text twice on every read (matters only if a 128 MB file's read shows).
+  unreleased, so free to change; StudyAnalyzer's plans 4b and 4c consume it).
+  A repeated member name is refused (#828, PR #832); StudyAnalyzer's design
+  (the plan's R7) still says the last copy wins. Not done: Rust parses the
+  text twice on every read (matters only if a 128 MB file's read shows).
 - **#824** (PR #825), left as decided, worth a look: the record ID still
   follows the record to the DOI row (#803's DECISIONS item), so in #806's DOI
   case it moves to the other paper's row on the first re-fetch, apart from
@@ -287,8 +280,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/library-display-text-755`** (2026-12-09, PostgreSQL 18
-  required): Python 11,985 passed + 24 skipped (environmental); Rust workspace
+- **Tests on `fix/registry-ids-anchored-860`** (2026-12-09, PostgreSQL 18
+  required): Python 11,986 passed + 23 skipped (environmental); Rust workspace
   2,088 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -318,7 +311,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 ### Open GitHub issues
 
 **125 open** (2026-12-09, `gh issue list --state open --limit 400
---json number`). The newest are #865 (above), #860-#862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+--json number`; 124 once this branch's PR closes #860). The newest are #865,
+#861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
