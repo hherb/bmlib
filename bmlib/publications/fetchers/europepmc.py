@@ -56,9 +56,13 @@ _RATE_LIMIT_SECONDS = 1.0
 #: measured so far (#792) is thin. Index days are loaded in batches (none for 2026-11-16 on
 #: that day, 2,101 three weeks later), and two days counted at one day and at a week old
 #: had not grown three weeks on but had lost a few (6,093 to 6,089, 446 to 439). Full-text
-#: days are loaded in bursts (none for 2026-12-02, 15,582 for the day after), and whether
-#: one still grows after three days is not measured. ``scripts/sample_europepmc_days.py``
-#: counts both again on each run (#833).
+#: days are loaded in bursts (none for 2026-12-02, 15,582 for the day after).
+#: ``scripts/sample_europepmc_days.py`` counts both again on each run (#833). **No settle
+#: period makes a completed day whole** (#858). Counted from the day's end, no index day grew
+#: after age 4, but one full-text day did, between ages 368 and 370; open-access index days
+#: grew while the same days unfiltered did not (records that became open access later); and a
+#: search on later indexing (a publication type) grew on 21 of 40 days, at ages up to 97.
+#: Such records are never fetched without ``recheck_days``.
 EUROPEPMC_SETTLE_DAYS = 3
 _FIRST_CURSOR = "*"
 

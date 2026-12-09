@@ -28,6 +28,25 @@ problem (#855); a link, FIFO or device there is a `special_file`, out of
 and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both arms on
 re-pinning. Windows still follows a swapped-in link (`shortcut:`); remainders
 in #857.
+## This branch: #857, and the samplers' 2026-12-09 runs
+
+- **#857** (PR #856's review): `remove_file` on a folder at a source file's
+  name is `Io` `not a regular file` (was `ReadOnly` on macOS), both languages;
+  shared cases pin a folder at the own record name (`save`, `release`), the
+  order of five problems of four kinds, and a folder in the Retraction
+  Watch `records/`. No API change.
+- **#833 run 4 found a durable miss, filed as #858** (the maintainer's design
+  call): no index day grows after age 4, but one full-text day did a year on
+  (+7, ages 368-370), open-access index days grew (records turning open
+  access later) and an RCT search grew on 21 of 40 days, to age 97. No settle
+  period covers it; the constant stays 3, its comment and the manual now say
+  so.
+- **#759 run 4**: nothing changed after age 0.5 (37 days per server).
+
+#855 (PR #856) and #778 items 2-4 (PR #854) are merged: `stray_folder` and
+`special_file` problems. **Breaking** for Rust's `Problem` and the FFI's
+`LibraryProblem`; StudyAnalyzer and MedicalFactChecker add both arms on
+re-pinning. Windows still follows a swapped-in link (`shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
@@ -71,15 +90,11 @@ not flag a fall to 0.
 
 ## Left open by #792 (PR #834, merged)
 
-- **Owed, #833: run `scripts/sample_europepmc_days.py` on later days** (3,
-  7, 14 and 30 days after 2026-12-06, so 2026-12-09, 12-13, 12-20 and
-  2027-01-05; about twenty minutes each; the day-1 run was 2026-12-07) and
-  read `--summary`, including the `PUB_TYPE:"randomized controlled trial"`
-  series run 1 started (#833 item 2). `EUROPEPMC_SETTLE_DAYS` = 3 is still
-  fixed before measurement; if a first-index or full-text day grows after it
-  is four days old, raise the constant in both languages. Day 1's findings are
-  in ROADMAP's #833 row and PR #841.
-- **Next:** #833's and #759's later sampler runs; StudyAnalyzer re-pins
+- **Owed, #833: run `scripts/sample_europepmc_days.py` on 2026-12-13, 12-20
+  and 2027-01-05** (about twenty minutes each) and add its growth-after-age-4
+  tally to #858. Run 4 (2026-12-09) showed raising the constant cannot help;
+  do not raise it without the maintainer's answer on #858.
+- **Next:** #858's design answer; the later sampler runs; StudyAnalyzer re-pins
   on #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
   maintainer's pick from *Next up*.
 

@@ -59,6 +59,20 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Removing a folder that sits at a source file's name is an `Io` error,
+  not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
+  `FileRef` whose file had been replaced by a folder unlinked it, which macOS
+  refuses with `EPERM`, so the library was reported read-only; Linux said
+  `Io`. It now checks first and refuses with `Io` "not a regular file", as
+  `read` does, on every system. Nothing was ever deleted. The shared
+  `special_entries` cases now also pin that a folder at a source file's name
+  fails `save` and `record_use`, that a folder at the installation's own
+  record name fails `save` and `release` and is kept, that a link to a folder
+  at a source file's name is removed and not followed, and the order of
+  several problem kinds in one folder; `library_retraction_watch.json` pins
+  that a folder in the store's `records/` withholds `remove_unused`, now
+  through the FFI too.
+
 - **A folder inside a paper folder is reported** (#855, both languages and
   the FFI). A real folder in a paper folder (`supplementary/`, say) or in its
   `records/` was dropped by a scan with no problem: in neither
@@ -466,6 +480,17 @@ All notable changes to bmlib are documented here. The format is based on
   older `to_dict()` wrote) (#794).
 
 ### Documentation
+
+- **A completed `europepmc` day is not yet whole, measured** (#833's sampler
+  run 4, 2026-12-09; filed as #858). Counted from the day's end, no index day
+  grew after it was four days old, but one full-text day did (2025-12-03, +7
+  between ages 368 and 370), open-access index days grew while the same days
+  unfiltered did not (records that became open access later), and a
+  `PUB_TYPE:"randomized controlled trial"` search grew on 21 of 40 days at
+  ages 4 to 97. No `settle_days` value covers that, so
+  `EUROPEPMC_SETTLE_DAYS` stays 3; the constant's comment (both languages) and
+  the manual's *Known limits* now say a `europepmc` sync misses such records
+  without `recheck_days` over the whole window, until #858 is fixed.
 
 - **The unattended evidence weight is in both quality manuals** (#811).
   `docs/manual/quality.md` gains *Unattended evidence weight*:

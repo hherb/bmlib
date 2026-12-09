@@ -99,6 +99,30 @@ fn want_error(want: &Value) -> Option<&str> {
     want.get("error").and_then(Value::as_str)
 }
 
+/// Every entry under `root`, a folder with a trailing `/`, sorted.
+fn tree(root: &std::path::Path) -> Vec<String> {
+    fn walk(root: &std::path::Path, dir: &std::path::Path, out: &mut Vec<String>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let rel = path
+                .strip_prefix(root)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned();
+            if path.is_dir() {
+                out.push(format!("{rel}/"));
+                walk(root, &path, out);
+            } else {
+                out.push(rel);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(root, root, &mut out);
+    out.sort();
+    out
+}
+
 fn scratch(case: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
         "bmlib-ffi-rw-{}-{}",
@@ -232,6 +256,9 @@ fn scenarios_match_the_fixture_through_the_ffi() {
                 "exists_outside" => assert!(root.join(text(step, "path")).is_file(), "{name}"),
                 other => panic!("{name}: unknown op {other}"),
             }
+        }
+        if let Some(paths) = case.get("paths") {
+            assert_eq!(json!(tree(&root)), *paths, "{name}");
         }
         std::fs::remove_dir_all(&root).unwrap();
     }
