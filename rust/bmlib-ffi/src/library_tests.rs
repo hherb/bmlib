@@ -1226,10 +1226,30 @@ fn special_entries_match_the_fixture() {
                     std::fs::remove_dir_all(&moved).unwrap();
                 }
             }
-            "folder" => {
-                assert!(!target.exists(), "{name}");
+            with @ ("folder" | "folder_instead") => {
+                if with == "folder" {
+                    assert!(!target.exists(), "{name}");
+                } else {
+                    std::fs::remove_file(&target).unwrap();
+                }
                 std::fs::create_dir(&target).unwrap();
                 std::fs::write(target.join("inner.json"), b"{}").unwrap();
+            }
+            "several" => {
+                // One of each problem kind, named so byte order is not kind order (#857).
+                std::fs::create_dir(target.join("records/sub")).unwrap();
+                std::fs::write(
+                    target.join(".notes.txt.0123456789abcdef0123456789abcdef.tmp"),
+                    b"half",
+                )
+                .unwrap();
+                std::fs::create_dir(target.join("zz")).unwrap();
+                let made = std::process::Command::new("mkfifo")
+                    .arg(target.join("yy"))
+                    .status()
+                    .unwrap();
+                assert!(made.success(), "{name}: mkfifo");
+                std::fs::write(target.join("aa"), b"mine").unwrap();
             }
             "file" => {
                 std::fs::remove_dir_all(&target).unwrap();
@@ -1301,6 +1321,14 @@ fn special_entries_match_the_fixture() {
             (_, got) => panic!("{name}: got {got:?}"),
         }
         assert_eq!(outside(&out), before, "{name}");
+        let planted = case["with"] == "folder" || case["with"] == "folder_instead";
+        if planted && case["op"] != "remove_folder" {
+            assert_eq!(
+                std::fs::read(target.join("inner.json")).unwrap(),
+                b"{}",
+                "{name}"
+            );
+        }
         let _ = std::fs::remove_dir_all(&base);
     }
 }

@@ -534,10 +534,20 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     if case["with"] == "linked_folder":
         assert not target.exists(), case["replace"]
         target.symlink_to(outside, target_is_directory=True)
-    elif case["with"] == "folder":
-        assert not target.exists(), case["replace"]
+    elif case["with"] in ("folder", "folder_instead"):
+        if case["with"] == "folder":
+            assert not target.exists(), case["replace"]
+        else:
+            target.unlink()
         target.mkdir()
         (target / "inner.json").write_bytes(b"{}")
+    elif case["with"] == "several":
+        # One of each problem kind, named so byte order is not kind order (#857).
+        (target / "records" / "sub").mkdir()
+        (target / ".notes.txt.0123456789abcdef0123456789abcdef.tmp").write_bytes(b"half")
+        (target / "zz").mkdir()
+        os.mkfifo(target / "yy")
+        (target / "aa").write_bytes(b"mine")
     elif case["with"] in ("symlink", "dangling_symlink"):
         moved = outside / target.name
         target.rename(moved)
@@ -571,6 +581,8 @@ def test_special_entries_match_the_fixture(case: dict[str, Any], tmp_path: Path)
     finally:
         signal.alarm(0)
     assert _outside(outside) == before
+    if case["with"] in ("folder", "folder_instead") and op != "remove_folder":
+        assert (target / "inner.json").read_bytes() == b"{}"
 
 
 _BLOCK_SECONDS = 20

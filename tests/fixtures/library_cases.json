@@ -5272,6 +5272,111 @@
           }
         ]
       }
+    },
+    {
+      "name": "a folder at a source file's name is not removed, nor read as a read-only library",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "folder_instead",
+      "op": "remove_file",
+      "expect": {
+        "error": "io",
+        "reason": "not a regular file"
+      }
+    },
+    {
+      "name": "a folder at a source file's name is not read",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "folder_instead",
+      "op": "read",
+      "expect": {
+        "error": "io",
+        "reason": "not a regular file"
+      }
+    },
+    {
+      "name": "a folder at a source file's name is a stray folder",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/pdf-1361ac06c419.pdf",
+      "with": "folder_instead",
+      "op": "scan",
+      "expect": {
+        "files_on_disk": [
+          []
+        ],
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "stray_folder",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "pdf-1361ac06c419.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a folder at the own record's name fails the save and is kept",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/records/studyanalyzer-aaaa.json",
+      "with": "folder_instead",
+      "op": "save",
+      "expect": {
+        "error": "io",
+        "reason": "not a regular file"
+      }
+    },
+    {
+      "name": "a folder at the own record's name fails the release and is kept",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/records/studyanalyzer-aaaa.json",
+      "with": "folder_instead",
+      "op": "release",
+      "expect": {
+        "error": "io",
+        "reason": "the record is not readable: not a regular file"
+      }
+    },
+    {
+      "name": "problems of several kinds in one folder come in kind order, not name order",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)",
+      "with": "several",
+      "op": "scan",
+      "expect": {
+        "files_on_disk": [
+          [
+            "aa",
+            "pdf-1361ac06c419.pdf"
+          ]
+        ],
+        "folders": [
+          "2024 Smith – Metformin (PMID 111)"
+        ],
+        "problems": [
+          {
+            "kind": "stray_folder",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "records/sub"
+          },
+          {
+            "kind": "leftover_temp",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": ".notes.txt.0123456789abcdef0123456789abcdef.tmp"
+          },
+          {
+            "kind": "stray_folder",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "zz"
+          },
+          {
+            "kind": "special_file",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "yy"
+          },
+          {
+            "kind": "unrecorded_file",
+            "folder": "2024 Smith – Metformin (PMID 111)",
+            "name": "aa"
+          }
+        ]
+      }
     }
   ]
 }

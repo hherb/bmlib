@@ -517,7 +517,13 @@ def write_replace(path: Path, data: bytes) -> None:
 
 
 def remove_file(path: Path) -> None:
-    """Delete one file."""
+    """Delete one file (a link itself, never what it points to).
+
+    :raises OSError: with :data:`NOT_A_REGULAR_FILE` for a folder at *path*, which unlinking
+        would refuse with ``EPERM`` on macOS and so read as a read-only library (#857).
+    """
+    if is_dir(path):
+        raise OSError(NOT_A_REGULAR_FILE)
     path.unlink()
 
 

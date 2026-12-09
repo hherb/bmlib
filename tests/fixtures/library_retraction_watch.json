@@ -563,6 +563,61 @@
       ]
     },
     {
+      "name": "a folder in records withholds every removal and is kept",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw nov",
+          "downloaded_on": "2026-11-01",
+          "expect": "export-2026-11-01-d6c743f8f551.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "write_raw",
+          "path": "records/sub/inner.json",
+          "text": "{}"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-e13b3ce83ced.csv",
+          "expect": {
+            "removed": [],
+            "withheld": true
+          }
+        },
+        {
+          "op": "list",
+          "expect": {
+            "copies": [
+              "export-2026-12-08-e13b3ce83ced.csv",
+              "export-2026-11-01-d6c743f8f551.csv"
+            ],
+            "not_downloaded": [],
+            "records": [],
+            "problems": [
+              {
+                "kind": "unreadable_record",
+                "file": "sub"
+              }
+            ]
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-11-01-d6c743f8f551.csv",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/",
+        "retraction-watch/records/sub/",
+        "retraction-watch/records/sub/inner.json"
+      ]
+    },
+    {
       "name": "the copy to keep is kept though no record names it, and so is one of its day",
       "steps": [
         {
