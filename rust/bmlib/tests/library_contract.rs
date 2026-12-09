@@ -755,8 +755,8 @@ fn outside(dir: &std::path::Path) -> std::collections::BTreeMap<String, Option<V
 /// One paper is saved, then one of its entries is replaced by a FIFO, or moved
 /// outside the library and linked back to (same bytes, so only the link is
 /// refused, #761), or a link to a folder outside (#778) or a real folder holding
-/// a file (#855) is planted at a name that was free. Unix only: Windows needs Developer Mode for a link and has no
-/// FIFOs.
+/// a file (#855) is planted at a name that was free. Unix only: Windows needs
+/// Developer Mode for a link and has no FIFOs.
 #[cfg(unix)]
 #[test]
 fn special_entries_match_the_fixture() {

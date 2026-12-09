@@ -122,9 +122,10 @@ class Problem:
       (``not a regular file``), so it is not in ``files_on_disk`` either (#778).
       :meth:`Library.remove_file` removes the entry itself, never what a link points to;
     - ``stray_folder`` (``folder``, ``name``, as ``records/<name>`` when in ``records/``): a
-      folder itself in a paper folder (``records/`` aside) or in its ``records/``. bmlib never
-      makes one, so its contents are no paper's files or records and are not read; they are
-      still deleted with the paper by :meth:`Library.remove_folder` (#855).
+      folder itself in a paper folder (``records/`` aside) or in its ``records/``, its name not
+      starting with ``.`` (ignored, as a file's is). bmlib never makes one, so its contents are
+      no paper's files or records and are not read; they are still deleted with the paper by
+      :meth:`Library.remove_folder` (#855).
 
     Fields a kind does not use are ``None``.
     """
@@ -250,7 +251,14 @@ def _scan_folder(directory: Path, folder: str, problems: list[Problem]) -> Paper
         problems.extend(
             Problem("undecodable_name", folder=folder, name=n) for n in here.undecodable
         )
-        entries = [n for n in here.names if n != RECORDS_DIR]
+        # `records` that answers with no entry of that exact name is a case-folding file
+        # system reaching `Records/`: that entry is records/ itself, read above (#855).
+        folded = present and RECORDS_DIR not in here.names
+        entries = [
+            n
+            for n in here.names
+            if n != RECORDS_DIR and not (folded and n.isascii() and n.lower() == RECORDS_DIR)
+        ]
         stray = [n for n in entries if _listed_dir(directory / n)]
         problems.extend(Problem("stray_folder", folder=folder, name=n) for n in stray)
         entries = [n for n in entries if n not in stray]

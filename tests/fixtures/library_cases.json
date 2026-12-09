@@ -4472,6 +4472,72 @@
      }
     }
    }
+  },
+  {
+    "name": "a folder named for the paper whose records/ holds only a stray folder hides no record, so a save beside it is not refused (#855)",
+    "steps": [
+      {
+        "op": "plant",
+        "path": "papers/2024 Smith – Metformin (PMID 111)/records/sub/inner.json",
+        "text": "{}"
+      },
+      {
+        "op": "save",
+        "app": "medicalfactchecker",
+        "id": "bbbb",
+        "paper": {
+          "pmid": "111",
+          "year": 2024,
+          "first_author": "Smith",
+          "title": "Metformin revised"
+        },
+        "text": "pdf bytes one",
+        "kind": "pdf",
+        "origin": "unit test"
+      }
+    ],
+    "expect": {
+      "paths": [
+        "bmlib-library.json",
+        "papers/",
+        "papers/2024 Smith – Metformin (PMID 111)/",
+        "papers/2024 Smith – Metformin (PMID 111)/records/",
+        "papers/2024 Smith – Metformin (PMID 111)/records/sub/",
+        "papers/2024 Smith – Metformin (PMID 111)/records/sub/inner.json",
+        "papers/2024 Smith – Metformin revised (PMID 111)/",
+        "papers/2024 Smith – Metformin revised (PMID 111)/pdf-1361ac06c419.pdf",
+        "papers/2024 Smith – Metformin revised (PMID 111)/records/",
+        "papers/2024 Smith – Metformin revised (PMID 111)/records/medicalfactchecker-bbbb.json"
+      ],
+      "records": {
+        "papers/2024 Smith – Metformin revised (PMID 111)/records/medicalfactchecker-bbbb.json": {
+          "format": "bmlib-library-record",
+          "version": 1,
+          "installation": {
+            "app": "medicalfactchecker",
+            "id": "bbbb",
+            "label": "Test Mac"
+          },
+          "paper": {
+            "pmid": "111",
+            "doi": null,
+            "pmcid": null,
+            "title": "Metformin revised",
+            "year": 2024,
+            "first_author": "Smith"
+          },
+          "files": [
+            {
+              "sha256": "1361ac06c419ffaeea9b011999434601765e50da97904ea3890dd9ce896d969d",
+              "kind": "pdf",
+              "name": "pdf-1361ac06c419.pdf",
+              "origin": "unit test",
+              "size": 13
+            }
+          ]
+        }
+      }
+    }
   }
  ],
   "component": [

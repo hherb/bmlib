@@ -123,6 +123,28 @@ def test_a_records_that_is_a_file_is_an_unreadable_folder(tmp_path: Path) -> Non
     assert [(p.kind, p.folder) for p in problems] == [("unreadable_folder", "p")]
 
 
+def test_a_case_variant_records_is_records_itself_where_the_file_system_folds_case(
+    tmp_path: Path,
+) -> None:
+    # Where `records` reaches `Records/` (macOS, Windows), the scan reads its records, so it is
+    # not a stray folder an app might offer to delete; elsewhere it is one, and unread (#855).
+    (tmp_path / "lib").mkdir()
+    lib = open_library(tmp_path / "lib")
+    who = Installation.new("studyanalyzer", "aaaa", "Mac")
+    paper = PaperInfo(canonical_ids("111", None, None), "Metformin", 2024, "Smith")
+    ref = lib.save(who, paper, b"pdf bytes", SourceKind.PDF, "unit test")
+    d = lib.root / "papers" / ref.folder
+    (d / "records").rename(d / "Records")
+    scan = lib.scan()
+    got = [(p.kind, p.name) for p in scan.problems]
+    if (d / "records").exists():
+        assert got == []
+        assert len(scan.folders[0].records) == 1
+    else:
+        assert got == [("stray_folder", "Records")]
+        assert scan.folders[0].records == ()
+
+
 _NOT_ON_WINDOWS = pytest.mark.skipif(
     os.name == "nt", reason="Windows names are UTF-16: bytes that are not UTF-8 cannot be faked"
 )

@@ -200,8 +200,9 @@ pub enum Problem {
         name: String,
     },
     /// A folder itself in a paper folder (`records/` aside) or in its
-    /// `records/`. bmlib never makes one, so its contents are no paper's files
-    /// or records and are not read; they are still deleted with the paper by
+    /// `records/`, its name not starting with `.` (ignored, as a file's is).
+    /// bmlib never makes one, so its contents are no paper's files or records
+    /// and are not read; they are still deleted with the paper by
     /// [`Library::remove_folder`] (#855).
     StrayFolder {
         /// The paper's folder.
@@ -365,10 +366,14 @@ pub(super) fn scan_folder(dir: &Path, folder: &str, problems: &mut Vec<Problem>)
                     name,
                 });
             }
+            // `records` that answers with no entry of that exact name is a
+            // case-folding file system reaching `Records/`: that entry is
+            // records/ itself, read above (#855).
+            let folded = present && !found.names.iter().any(|n| n == RECORDS_DIR);
             let (stray, entries): (Vec<String>, Vec<String>) = found
                 .names
                 .into_iter()
-                .filter(|n| n != RECORDS_DIR)
+                .filter(|n| n != RECORDS_DIR && !(folded && n.eq_ignore_ascii_case(RECORDS_DIR)))
                 .partition(|n| listed_dir(&dir.join(n)));
             for name in stray {
                 problems.push(Problem::StrayFolder {
@@ -709,6 +714,30 @@ mod tests {
             scan.problems.as_slice(),
             [Problem::UnreadableFolder { folder, .. }] if folder == "p"
         ));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_case_variant_records_is_records_itself_where_the_file_system_folds_case() {
+        // Where `records` reaches `Records/` (macOS, Windows) the scan reads it,
+        // so it is no stray folder; elsewhere it is one, and unread (#855).
+        let base = std::env::temp_dir().join(format!("bmlib-scan-rc-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(base.join("papers/p/Records")).unwrap();
+        std::fs::write(
+            base.join("bmlib-library.json"),
+            "{\"format\":\"bmlib-library\",\"version\":1}",
+        )
+        .unwrap();
+        let scan = Library::open(&base).unwrap().scan().unwrap();
+        if base.join("papers/p/records").exists() {
+            assert_eq!(scan.problems, []);
+        } else {
+            assert!(matches!(
+                scan.problems.as_slice(),
+                [Problem::StrayFolder { folder, name }] if folder == "p" && name == "Records"
+            ));
+        }
         let _ = std::fs::remove_dir_all(&base);
     }
 

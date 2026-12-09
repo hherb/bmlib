@@ -27,8 +27,12 @@ All notable changes to bmlib are documented here. The format is based on
   `records/` was dropped by a scan with no problem: in neither
   `files_on_disk` nor `problems`, although `remove_folder` deletes it with
   the paper. Each is now a `stray_folder` problem (`folder`, `name`, as
-  `records/<name>` when in `records/`). Its contents are still not read. The
-  shared `special_entries` cases plant one of each.
+  `records/<name>` when in `records/`). Its contents are still not read, and
+  a name starting with `.` is still ignored, as a file's is. The shared
+  `special_entries` cases plant one of each, and a `save_scenarios` case pins
+  that such a folder does not refuse a save beside it. Where the file system
+  folds case (macOS, Windows), a `Records/` folder is `records/` itself, whose
+  records the scan reads, and not a stray folder.
 
 - **A scan no longer lists a file `read` refuses** (#778 items 2-4, both
   languages and the FFI). A source file that is a symbolic link, a FIFO or a

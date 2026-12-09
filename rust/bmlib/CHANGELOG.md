@@ -227,8 +227,11 @@ The Python library is documented separately, in the repository's
   Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
   the arm. A real folder in a paper folder, or in its `records/` (`name` is
   then `records/<name>`), was dropped by a scan with no problem; it is now
-  reported, its contents still unread. It does not make `used_by`'s answer
-  incomplete.
+  reported, its contents still unread (a name starting with `.` is still
+  ignored, as a file's is). It does not set bmlib-ffi's `FileUsers::complete`
+  to `false`, and it does not refuse a save beside its folder. Where the
+  file system folds case (macOS, Windows), a `Records/` folder is `records/`
+  itself, whose records the scan reads, and not a stray folder.
 
 - **`library::Problem` gains `SpecialFile { folder, name }`** (#778, as in
   Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs

@@ -14,9 +14,10 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 A real folder in a paper folder or its `records/` is a `stray_folder` scan
 problem (#855); a link, FIFO or device there is a `special_file`, out of
 `files_on_disk`, and reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (#778).
-**Breaking**: Rust's `Problem` and the FFI's `LibraryProblem` gain
-`SpecialFile` and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both
-arms on re-pinning. Windows still follows a swapped-in link (`shortcut:`).
+**Breaking**: Rust's `Problem` and the FFI's `LibraryProblem` gain `SpecialFile`
+and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both arms on
+re-pinning. Windows still follows a swapped-in link (`shortcut:`). Review: a
+case-folded `Records/` is `records/` itself; remainders in #857.
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
@@ -281,10 +282,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/library-stray-folder-855`** (2026-12-09, PostgreSQL 18
-  required): Python 11,940 passed + 23 skipped (environmental); Rust workspace
-  2,060 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
-  0.15.20, format, mypy clean.
+- **Tests on `fix/library-stray-folder-855`** (2026-12-09, PostgreSQL 18 required):
+  Python 11,942 passed + 23 skipped (environmental); Rust workspace 2,061 passed,
+  clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -311,8 +311,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**120 open** once #855 closes (2026-12-09, `gh issue list --state open --limit 400
---json number`). The newest are #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**121 open** once #855 closes (2026-12-09, `gh issue list --state open --limit 400
+--json number`). The newest are #857 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

@@ -483,9 +483,10 @@ pub enum LibraryProblem {
         name: String,
     },
     /// A folder itself in a paper folder (`records/` aside) or in its
-    /// `records/`. bmlib never makes one, so its contents are no paper's files
-    /// or records and are not read; `remove_folder` still deletes them with
-    /// the paper (#855).
+    /// `records/`, its name not starting with `.` (ignored, as a file's is).
+    /// bmlib never makes one, so its contents are no paper's files or records
+    /// and are not read; `remove_folder` still deletes them with the paper
+    /// (#855).
     StrayFolder {
         /// The paper's folder.
         folder: String,
@@ -958,7 +959,9 @@ impl PaperLibrary {
 
     /// Delete a paper's whole folder, records included: the user's manual
     /// clear, never automatic. Files whose names are not UTF-8 go with it,
-    /// though `files_on_disk` does not list them (#796).
+    /// though `files_on_disk` does not list them (#796), as do folders inside
+    /// it ([`LibraryProblem::StrayFolder`], #855) and entries whose names start
+    /// with `.`, which a scan does not list at all.
     ///
     /// # Errors
     ///
