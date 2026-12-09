@@ -93,6 +93,19 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A registry ID is not found inside a longer word or number** (#860, both
+  languages). `find_registry_ids` and `registry_ids_found` took the first
+  eight digits of `NCT123456789` as an ID, and an EU CTR number out of a
+  longer run of digits. An ID in running text must now start and end at an
+  ASCII word boundary: no ASCII letter, digit or underscore directly before
+  or after it. The boundary is ASCII so that an ID set directly against CJK
+  text or a superscript note marker (`NCT12345678¹`) is still found, and
+  because Python's and Rust's Unicode word characters differ. A `ChiCTR` ID
+  no longer keeps a trailing hyphen. `is_registry_id` is unchanged. The
+  PROSPERO string in `REGISTRY_PATTERNS` carries its case flag scoped
+  (`(?i:…)`) and matches what it did. The cost: an ID with a plain digit set
+  directly against it (a note marker printed as `NCT123456781`) is no longer
+  found, since nothing tells it from a longer number.
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a

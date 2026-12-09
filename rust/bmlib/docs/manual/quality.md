@@ -526,9 +526,11 @@ statement, min_similarity)` one, each returning
 measures the prompt around the paper. `registry_ids` offers
 `find_registry_ids`, `is_registry_id` and `registry_ids_found`, with
 `REGISTRY_PATTERNS` and `WHOLE_ONLY_PATTERNS` pinned to
-`tests/fixtures/registry_ids.json`. `TransparencyReply::to_json` is Python's
-`to_dict`, key for key, and `tests/fixtures/transparency_replies.json` holds
-the reader and the prompts to both languages.
+`tests/fixtures/registry_ids.json`. An ID is not taken from inside a longer
+ASCII word or number (`NCT123456789` holds none).
+`TransparencyReply::to_json` is Python's `to_dict`, key for key, and
+`tests/fixtures/transparency_replies.json` holds the reader and the prompts
+to both languages.
 
 ## Evidence weight
 

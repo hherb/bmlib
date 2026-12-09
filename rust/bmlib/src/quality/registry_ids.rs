@@ -26,8 +26,8 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 /// Source: bmlibrarian's `TRIAL_REGISTRY_PATTERNS`. PROSPERO is widened to
-/// take the bare CRD number; it alone is case-insensitive (inline flag, so
-/// Python shares the string). The last three (INPLASY, OSF, EU CTR) are new.
+/// take the bare CRD number; it alone is case-insensitive (scoped inline flag,
+/// so Python shares the string). The last three (INPLASY, OSF, EU CTR) are new.
 pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
@@ -43,7 +43,7 @@ pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"TCTR\d{11}",
     r"UMIN\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO\s*)?CRD\d{11}",
+    r"(?i:(?:PROSPERO\s*)?CRD\d{11})",
     r"INPLASY\d{9,10}",
     r"osf\.io/[a-z0-9]{5}",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
@@ -67,6 +67,10 @@ pub struct RegistryMatch {
 /// The patterns, compiled once: (searching form, whole-string form). The
 /// whole-only patterns come last and are searched for nowhere, so
 /// [`searching`] takes the first [`REGISTRY_PATTERNS`] entries.
+///
+/// In running text an ID is no part of a longer word or number (#860). The
+/// boundary is ASCII on purpose: Python's and Rust's Unicode `\w` differ, and
+/// an ID beside CJK text or a superscript note marker is still an ID.
 fn compiled() -> &'static [(Regex, Regex)] {
     static CELL: OnceLock<Vec<(Regex, Regex)>> = OnceLock::new();
     CELL.get_or_init(|| {
@@ -75,7 +79,8 @@ fn compiled() -> &'static [(Regex, Regex)] {
             .chain(WHOLE_ONLY_PATTERNS.iter())
             .map(|p| {
                 (
-                    Regex::new(p).expect("a fixed pattern compiles"),
+                    Regex::new(&format!(r"(?-u:\b)(?:{p})(?-u:\b)"))
+                        .expect("a fixed pattern compiles"),
                     Regex::new(&format!("^(?:{p})$")).expect("a fixed pattern compiles"),
                 )
             })

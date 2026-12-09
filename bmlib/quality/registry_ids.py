@@ -28,8 +28,8 @@ import re
 from dataclasses import dataclass
 
 # Source: bmlibrarian's TRIAL_REGISTRY_PATTERNS.  PROSPERO is widened to take
-# the bare CRD number; it alone is case-insensitive (inline flag, so Rust
-# shares the string).  The last three (INPLASY, OSF, EU CTR) are new.
+# the bare CRD number; it alone is case-insensitive (scoped inline flag, so
+# Rust shares the string).  The last three (INPLASY, OSF, EU CTR) are new.
 REGISTRY_PATTERNS: tuple[str, ...] = (
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
@@ -45,7 +45,7 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
     r"TCTR\d{11}",
     r"UMIN\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO\s*)?CRD\d{11}",
+    r"(?i:(?:PROSPERO\s*)?CRD\d{11})",
     r"INPLASY\d{9,10}",
     r"osf\.io/[a-z0-9]{5}",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
@@ -55,7 +55,10 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
 # whose quote backs it), never found in running text: EudraCT without its word.
 WHOLE_ONLY_PATTERNS: tuple[str, ...] = (r"\d{4}-\d{6}-\d{2}",)
 
-_COMPILED = tuple(re.compile(p) for p in REGISTRY_PATTERNS)
+# In running text an ID is no part of a longer word or number (#860).  The
+# boundary is ASCII on purpose: Python's and Rust's Unicode ``\w`` differ, and
+# an ID beside CJK text or a superscript note marker is still an ID.
+_COMPILED = tuple(re.compile(rf"(?a:\b)(?:{p})(?a:\b)") for p in REGISTRY_PATTERNS)
 _WHOLE = tuple(re.compile(p) for p in REGISTRY_PATTERNS + WHOLE_ONLY_PATTERNS)
 # A leading registry word and its connectors, which do not tell IDs apart.
 _PREFIX = re.compile(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)")

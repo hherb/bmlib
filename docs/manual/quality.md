@@ -1340,7 +1340,7 @@ one = agent.recheck(title, full_text, Statement.FUNDING, min_similarity=0.9)
 
 ### Registry IDs
 
-`find_registry_ids(text)` finds trial and review IDs (ClinicalTrials.gov, ISRCTN, EudraCT, ANZCTR, ChiCTR, CTRI, DRKS, JPRN, KCT, PACTR, SLCTR, TCTR, UMIN, NTR, PROSPERO, INPLASY, OSF, EU CTR) as `RegistryMatch(id, start, end)`, code points, each distinct ID once. A leading `PROSPERO` or `EudraCT` word, and the connectors after `EudraCT` (`number:`, `No.`, `-Nr.`), do not make an ID distinct. `is_registry_id(s)` judges a whole string, and takes the bare `2004-000123-12` a model names, which running text must not. `registry_ids_found(text, named, skip)` lists what the text holds that the model did not name and outside the `skip` spans. A model's ID no pattern accepts is listed in `refused_ids`, not kept.
+`find_registry_ids(text)` finds trial and review IDs (ClinicalTrials.gov, ISRCTN, EudraCT, ANZCTR, ChiCTR, CTRI, DRKS, JPRN, KCT, PACTR, SLCTR, TCTR, UMIN, NTR, PROSPERO, INPLASY, OSF, EU CTR) as `RegistryMatch(id, start, end)`, code points, each distinct ID once. An ID is not taken from inside a longer ASCII word or number (`NCT123456789` holds none). A leading `PROSPERO` or `EudraCT` word, and the connectors after `EudraCT` (`number:`, `No.`, `-Nr.`), do not make an ID distinct. `is_registry_id(s)` judges a whole string, and takes the bare `2004-000123-12` a model names, which running text must not. `registry_ids_found(text, named, skip)` lists what the text holds that the model did not name and outside the `skip` spans. A model's ID no pattern accepts is listed in `refused_ids`, not kept.
 
 ### The Rust port
 

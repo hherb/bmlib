@@ -14,7 +14,7 @@
   "TCTR\\d{11}",
   "UMIN\\d{9}",
   "NTR\\d{4,}",
-  "(?i)(?:PROSPERO\\s*)?CRD\\d{11}",
+  "(?i:(?:PROSPERO\\s*)?CRD\\d{11})",
   "INPLASY\\d{9,10}",
   "osf\\.io/[a-z0-9]{5}",
   "\\d{4}-\\d{6}-\\d{2}-\\d{2}"
@@ -406,6 +406,70 @@
      "NCT11111111",
      17,
      28
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "inside_a_longer_word_or_number",
+   "text": "NCT123456789, XNCT12345678, NCT12345678_a, 12004-000123-12-00 and 2004-000123-12-001.",
+   "named": [],
+   "skip": [],
+   "find": [],
+   "found": [],
+   "is_id": {
+    "NCT123456789": false,
+    "2004-000123-12-001": false
+   }
+  },
+  {
+   "name": "non_ascii_neighbours_do_not_hide_an_id",
+   "text": "注册号NCT12345678，then NCT87654321¹.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "NCT12345678",
+     3,
+     14
+    ],
+    [
+     "NCT87654321",
+     20,
+     31
+    ]
+   ],
+   "found": [
+    [
+     "NCT12345678",
+     3,
+     14
+    ],
+    [
+     "NCT87654321",
+     20,
+     31
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "no_trailing_hyphen",
+   "text": "ChiCTR-IPR-15006004- and ChiCTR- alone.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "ChiCTR-IPR-15006004",
+     0,
+     19
+    ]
+   ],
+   "found": [
+    [
+     "ChiCTR-IPR-15006004",
+     0,
+     19
     ]
    ],
    "is_id": {}
