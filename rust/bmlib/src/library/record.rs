@@ -94,7 +94,7 @@ fn opt_string(obj: &Value, key: &str) -> Result<Option<String>, RecordProblem> {
 }
 
 /// The record's `paper` object: identifiers that must already be canonical,
-/// and an optional title, year (an `i32`) and first author (both as
+/// and an optional year (an `i32`), title and first author (the last two as
 /// `display_text`, #755).
 fn parse_paper(paper: &Value) -> Result<PaperInfo, RecordProblem> {
     if !paper.is_object() {
@@ -128,7 +128,8 @@ fn parse_paper(paper: &Value) -> Result<PaperInfo, RecordProblem> {
 }
 
 /// One entry of `files`: a 64-hex digest, a known kind, the name those two
-/// give, an origin, a non-negative size and the time it was saved.
+/// give, an origin (as `display_text`, #755), a non-negative size and the
+/// time it was saved.
 fn parse_file(file: &Value) -> Result<FileEntry, RecordProblem> {
     if !file.is_object() {
         return bad("a file entry must be an object");

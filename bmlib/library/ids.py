@@ -32,7 +32,7 @@ _BIDI = frozenset("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\
 
 
 def is_bidi_control(c: str) -> bool:
-    """True for the bidirectional control characters that could disguise a label."""
+    """True for the bidirectional control characters that could disguise text shown to people."""
     return c in _BIDI
 
 

@@ -114,7 +114,8 @@ def _shown(v: str | None) -> str | None:
 
 def _parse_paper(paper: Any) -> PaperInfo:
     """The record's ``paper`` object: identifiers that must already be canonical, and an
-    optional title, year (within ``i32``) and first author (both as :func:`display_text`)."""
+    optional year (within ``i32``), title and first author (the last two as
+    :func:`display_text`)."""
     if not isinstance(paper, dict):
         _bad("paper must be an object")
     stored = (_opt_string(paper, "pmid"), _opt_string(paper, "doi"), _opt_string(paper, "pmcid"))

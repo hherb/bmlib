@@ -285,10 +285,6 @@ def test_the_saved_ref_carries_the_full_digest(lib: Library) -> None:
     assert got.name == f"pdf-{got.sha256[:12]}.pdf"
 
 
-@pytest.mark.skipif(
-    os.name == "nt" or os.geteuid() == 0,
-    reason="root ignores directory permissions; Windows has no geteuid or POSIX modes",
-)
 def test_display_text_is_written_clean(lib: Library) -> None:
     # #755: a title, author and origin holding control or bidi characters are saved, not
     # refused, and the record file itself carries spaces, for readers that do not clean.
@@ -300,6 +296,27 @@ def test_display_text_is_written_clean(lib: Library) -> None:
     assert written["files"][0]["origin"] == "Europe PMC "
 
 
+def test_a_record_holding_a_bidi_character_is_rewritten_clean_by_the_next_save(
+    lib: Library,
+) -> None:
+    # #755: a record written before the cleaning is read, merged and rewritten clean. It
+    # is not put aside as corrupt, which would lose the files it lists.
+    ref = lib.save(_ME, _PAPER, _BYTES, SourceKind.PDF, "t")
+    path = _record_path(lib, _ME, ref.folder)
+    dirty = path.read_text(encoding="utf-8").replace("Metformin", "Met\u202eformin")
+    assert "\u202e" in dirty
+    path.write_text(dirty, encoding="utf-8")
+    lib.save(_ME, _PAPER, b"second", SourceKind.TEXT, "t")
+    written = json.loads(path.read_text(encoding="utf-8"))
+    assert written["paper"]["title"] == "Met formin"
+    assert [f["kind"] for f in written["files"]] == ["pdf", "text"]
+    assert not list(path.parent.glob("*" + CORRUPT_SUFFIX))
+
+
+@pytest.mark.skipif(
+    os.name == "nt" or os.geteuid() == 0,
+    reason="root ignores directory permissions; Windows has no geteuid or POSIX modes",
+)
 def test_read_only_library_says_so(lib: Library) -> None:
     papers = lib.root / "papers"
     papers.chmod(0o555)

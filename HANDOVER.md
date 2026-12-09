@@ -15,7 +15,12 @@ A record's `title`, `first_author` and file `origin` have each control or bidi
 character written and read as a space, both languages (`display_text`); the
 `label` is still refused. Replacing rather than refusing is the maintainer's
 call (DECISIONS, *library*): a refusal would fail saves of real titles and make
-0.14.0 records unreadable. No API change. #755 is left with items 1 and 6.
+0.14.0 records unreadable. No API change. #755 is left with item 1, item 2's
+DOI-only example and item 6's noise. The review's three decisions are #865:
+U+061C, U+2028 and U+2029 are outside the cleaned set (shared with the label,
+where widening it can make a record unreadable), a cleaned field leaves no
+log line or `Problem`, and a title that cleans to a lone space still blocks a
+real one.
 
 ## Merged earlier on 2026-12-09
 
@@ -209,7 +214,8 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   replacing, so `atomic_write` has no equivalent there. Record replacement
   is a decision owed before the trait is designed.
 - **Open library issues**: #755 (items 1 and 6's noise; item 2 fixed above
-  except its DOI-only example, the known miss). #778 is done.
+  except its DOI-only example, the known miss); #865 (the display-text
+  review's three decisions, above). #778 is done.
 - **Left open on purpose**: separate processes of one installation writing one
   record (out of scope; an app has one process per installation).
 
@@ -282,8 +288,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/library-display-text-755`** (2026-12-09, PostgreSQL 18
-  required): Python 11,983 passed + 24 skipped (environmental); Rust workspace
-  2,087 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
+  required): Python 11,985 passed + 24 skipped (environmental); Rust workspace
+  2,088 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -311,8 +317,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open** (2026-12-09, `gh issue list --state open --limit 400
---json number`). The newest are #860-#862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**125 open** (2026-12-09, `gh issue list --state open --limit 400
+--json number`). The newest are #865 (above), #860-#862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

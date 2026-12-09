@@ -97,11 +97,15 @@ The Python library is documented separately, in the repository's
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a
   right-to-left override in a title could make a "remove this folder?"
-  prompt read as another paper. Each such character is now a space when a
-  record is written and when it is read, as in folder names, so no save is
-  refused and no record already written becomes unreadable; a record holding
-  them is rewritten clean at its installation's next save. The installation's
-  `label` is still refused.
+  prompt read as another paper. Each such character (Unicode Cc, U+200E,
+  U+200F, U+202A-202E and U+2066-2069: the ones a folder name turns into a
+  space) is now a space when a record is written and when it is read, so no
+  save is refused and no record already written becomes unreadable. Nothing
+  else is normalised: runs are not collapsed and edges are not trimmed. A
+  record holding such a character is rewritten clean the next time its
+  installation saves, records or releases a file of that paper. The
+  installation's `label` is still refused. U+061C, U+2028 and U+2029 are not
+  in the set (#865).
 - **Removing a folder that sits at a source file's name is an `Io` error,
   not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
   `FileRef` whose file had been replaced by a folder unlinked it, which macOS
