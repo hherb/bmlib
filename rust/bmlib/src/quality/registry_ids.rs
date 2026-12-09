@@ -30,11 +30,18 @@ use std::sync::OnceLock;
 /// alone is case-insensitive throughout (inline flag, so Python shares the
 /// string). ChiCTR's class is ASCII and ends at a letter or digit: `\w`
 /// differs between Python and Rust, and took the CJK word after an ID. The
-/// last three (INPLASY, OSF, EU CTR) are new.
-pub const REGISTRY_PATTERNS: [&str; 18] = [
+/// last three (INPLASY, OSF, EU CTR) are new. The second EudraCT pattern reads
+/// an EU CT number printed under that word (#867); it is its own pattern, not
+/// an optional tail, so that `EudraCT 2004-000123-12-001` still gives the
+/// first one's match. OSF spells out both cases (#869: its DOIs are printed in
+/// capitals), because a case-insensitive flag reads U+0131 as `i` in Python
+/// and not in Rust. `\x1c-\x1f` stands beside each `\s` because Python's `\s`
+/// holds those four and Rust's does not.
+pub const REGISTRY_PATTERNS: [&str; 19] = [
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
-    r"EudraCT(?:[\s:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
+    r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
+    r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
     r"ACTRN\d{14}",
     r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
@@ -46,15 +53,17 @@ pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"TCTR\d{11}",
     r"UMIN\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO\s*)?CRD\d{11,12}",
+    r"(?i)(?:PROSPERO[\s\x1c-\x1f]*)?CRD\d{11,12}",
     r"INPLASY\d{9,10}",
-    r"osf\.io/[a-z0-9]{5}",
+    r"[Oo][Ss][Ff]\.[Ii][Oo]/[A-Za-z0-9]{5}",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
 ];
 
 /// Forms that are an ID only when a whole string is judged (a model-named ID,
-/// whose quote backs it), never found in running text: EudraCT without its word.
-pub const WHOLE_ONLY_PATTERNS: [&str; 1] = [r"\d{4}-\d{6}-\d{2}"];
+/// whose quote backs it), never found in running text: EudraCT without its word,
+/// and ANZCTR's `p` (prospectively registered), which a text's ID is found
+/// without (#869).
+pub const WHOLE_ONLY_PATTERNS: [&str; 2] = [r"\d{4}-\d{6}-\d{2}", r"ACTRN\d{14}p"];
 
 /// One registry ID: its text and its span (code points, end exclusive).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,6 +106,12 @@ fn prefix() -> &'static Regex {
     CELL.get_or_init(|| {
         Regex::new(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)").expect("fixed pattern")
     })
+}
+
+/// ANZCTR's `p` after the number, upper-cased as [`normalise`] meets it.
+fn anzctr_p() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"^(ACTRN\d{14})P$").expect("fixed pattern"))
 }
 
 /// True if the whole stripped string matches one registry pattern.
@@ -172,14 +187,15 @@ pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
     distinct(scan(text))
 }
 
-/// Upper case, whitespace removed, a leading PROSPERO or EudraCT word dropped.
+/// Upper case, no whitespace (Python's), no leading PROSPERO or EudraCT word, no ANZCTR `p`.
 fn normalise(id: &str) -> String {
     let squashed: String = id
         .chars()
-        .filter(|c| !c.is_whitespace())
+        .filter(|c| !crate::pyvalue::is_python_space(*c))
         .collect::<String>()
         .to_uppercase();
-    prefix().replace(&squashed, "").into_owned()
+    let bare = prefix().replace(&squashed, "");
+    anzctr_p().replace(&bare, "$1").into_owned()
 }
 
 /// [`find_registry_ids`], minus matches overlapping a `skip` span (code

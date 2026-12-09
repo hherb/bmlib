@@ -2,7 +2,8 @@
  "patterns": [
   "NCT\\d{8}",
   "ISRCTN\\d{8,}",
-  "EudraCT(?:[\\s:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
+  "EudraCT(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
+  "EudraCT(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}-\\d{2}",
   "ACTRN\\d{14}",
   "ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
   "CTRI/\\d{4}/\\d+/\\d+",
@@ -14,13 +15,14 @@
   "TCTR\\d{11}",
   "UMIN\\d{9}",
   "NTR\\d{4,}",
-  "(?i)(?:PROSPERO\\s*)?CRD\\d{11,12}",
+  "(?i)(?:PROSPERO[\\s\\x1c-\\x1f]*)?CRD\\d{11,12}",
   "INPLASY\\d{9,10}",
-  "osf\\.io/[a-z0-9]{5}",
+  "[Oo][Ss][Ff]\\.[Ii][Oo]/[A-Za-z0-9]{5}",
   "\\d{4}-\\d{6}-\\d{2}-\\d{2}"
  ],
  "whole_only_patterns": [
-  "\\d{4}-\\d{6}-\\d{2}"
+  "\\d{4}-\\d{6}-\\d{2}",
+  "ACTRN\\d{14}p"
  ],
  "cases": [
   {
@@ -370,16 +372,16 @@
    "skip": [],
    "find": [
     [
-     "EudraCT 2004-000123-12",
+     "EudraCT 2004-000123-12-00",
      0,
-     22
+     25
     ]
    ],
    "found": [
     [
-     "EudraCT 2004-000123-12",
+     "EudraCT 2004-000123-12-00",
      0,
-     22
+     25
     ]
    ],
    "is_id": {}
@@ -644,6 +646,233 @@
     "ChiCTR-IPR-15006004": true,
     "ChiCTR-IPR-15006004-": false,
     "ChiCTR-": false
+   }
+  },
+  {
+   "name": "eu_ct_number_under_the_eudract_word",
+   "text": "Registered as EudraCT 2004-000123-12-00.",
+   "named": [
+    "2004-000123-12-00"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2004-000123-12-00",
+     14,
+     39
+    ]
+   ],
+   "found": [],
+   "is_id": {
+    "EudraCT 2004-000123-12-00": true,
+    "EudraCT No. 2004-000123-12-00": true,
+    "EudraCT 2004-000123-12-0": false
+   }
+  },
+  {
+   "name": "eudract_before_a_tail_that_is_no_eu_ct_number",
+   "text": "EudraCT 2004-000123-12-001, EudraCT 2005-000123-12-0 and EudraCT 2006-000123-12-00a.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2004-000123-12",
+     0,
+     22
+    ],
+    [
+     "EudraCT 2005-000123-12",
+     28,
+     50
+    ],
+    [
+     "EudraCT 2006-000123-12-00",
+     57,
+     82
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2004-000123-12",
+     0,
+     22
+    ],
+    [
+     "EudraCT 2005-000123-12",
+     28,
+     50
+    ],
+    [
+     "EudraCT 2006-000123-12-00",
+     57,
+     82
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "anzctr_p_suffix_named",
+   "text": "(ACTRN12620000034932p), again ACTRN12620000034932 and ACTRN12620000034933p.",
+   "named": [
+    "ACTRN12620000034932p"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "ACTRN12620000034932",
+     1,
+     20
+    ],
+    [
+     "ACTRN12620000034933",
+     54,
+     73
+    ]
+   ],
+   "found": [
+    [
+     "ACTRN12620000034933",
+     54,
+     73
+    ]
+   ],
+   "is_id": {
+    "ACTRN12620000034932p": true,
+    "ACTRN12620000034932": true,
+    "ACTRN12620000034932P": false,
+    "ACTRN12620000034932q": false,
+    "ACTRN12620000034932pp": false,
+    "ACTRN1262000003493p": false,
+    "NCT12345678p": false
+   }
+  },
+  {
+   "name": "anzctr_named_with_a_p_the_text_lacks",
+   "text": "ACTRN12620000034932 is on file.",
+   "named": [
+    " ACTRN12620000034932p "
+   ],
+   "skip": [],
+   "find": [
+    [
+     "ACTRN12620000034932",
+     0,
+     19
+    ]
+   ],
+   "found": [],
+   "is_id": {}
+  },
+  {
+   "name": "only_anzctr_drops_a_p",
+   "text": "ChiCTR2000012345P is another trial.",
+   "named": [
+    "ChiCTR2000012345"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "ChiCTR2000012345P",
+     0,
+     17
+    ]
+   ],
+   "found": [
+    [
+     "ChiCTR2000012345P",
+     0,
+     17
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "osf_doi_in_upper_case",
+   "text": "10.17605/OSF.IO/ABC12 and osf.io/abc12, then Osf.Io/Xy3Z9.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "OSF.IO/ABC12",
+     9,
+     21
+    ],
+    [
+     "Osf.Io/Xy3Z9",
+     45,
+     57
+    ]
+   ],
+   "found": [
+    [
+     "OSF.IO/ABC12",
+     9,
+     21
+    ],
+    [
+     "Osf.Io/Xy3Z9",
+     45,
+     57
+    ]
+   ],
+   "is_id": {
+    "OSF.IO/ABC12": true,
+    "Osf.io/aBc12": true,
+    "OSF.IO/ABC1": false
+   }
+  },
+  {
+   "name": "osf_letters_are_ascii",
+   "text": "osf.ıo/abc12, oſf.io/abc12 and osf.io/abK12.",
+   "named": [],
+   "skip": [],
+   "find": [],
+   "found": [],
+   "is_id": {
+    "osf.ıo/abc12": false,
+    "oſf.io/abc12": false,
+    "osf.io/abK12": false
+   }
+  },
+  {
+   "name": "pythons_white_space_in_both_languages",
+   "text": "EudraCT\u001c2004-000123-12, PROSPERO\u001fCRD42020123456 and NCT12345678.",
+   "named": [
+    "NCT\u001d12345678"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT\u001c2004-000123-12",
+     0,
+     22
+    ],
+    [
+     "PROSPERO\u001fCRD42020123456",
+     24,
+     47
+    ],
+    [
+     "NCT12345678",
+     52,
+     63
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT\u001c2004-000123-12",
+     0,
+     22
+    ],
+    [
+     "PROSPERO\u001fCRD42020123456",
+     24,
+     47
+    ]
+   ],
+   "is_id": {
+    "EudraCT\u001e2004-000123-12-00": true,
+    "PROSPERO\u001cCRD42020123456": true
    }
   }
  ]

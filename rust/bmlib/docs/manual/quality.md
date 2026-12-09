@@ -531,6 +531,10 @@ or path: a match with an ASCII digit directly before its first digit or after
 its last, or an ASCII letter directly after its last letter, is no ID
 (`NCT123456789` and `osf.io/preprints` hold none). A letter set against an ID
 otherwise does not hide it (`RecruitingNCT04248998`, `ACTRN12620000034932p`).
+An OSF ID is read in either case (`10.17605/OSF.IO/ABC12`), and an EU CT
+number printed under the EudraCT word is read whole
+(`EudraCT 2022-500123-12-00`). `is_registry_id` also takes ANZCTR's
+`ACTRN12620000034932p`, the same ID as the text's without the `p`.
 `TransparencyReply::to_json` is Python's `to_dict`, key for key, and
 `tests/fixtures/transparency_replies.json` holds the reader and the prompts
 to both languages.

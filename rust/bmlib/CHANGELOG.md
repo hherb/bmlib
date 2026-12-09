@@ -93,6 +93,17 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **Three printed forms of a registry ID are read** (#867, #869, as in
+  Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals
+  (`10.17605/OSF.IO/ABC12`) is found. An EU CT number under the EudraCT word
+  (`EudraCT 2023-507370-41-00`) is read whole, where it was read as the
+  EudraCT number `2023-507370-41`. `is_registry_id` accepts ANZCTR's
+  `ACTRN12620000034932p`, and the `p` no longer makes it a different ID from
+  the text's. `REGISTRY_PATTERNS` holds 19 patterns and `WHOLE_ONLY_PATTERNS`
+  2.
+  - **Rust only**: U+001C to U+001F between a registry word and its number,
+    or inside a named ID, are white space as in Python. `EudraCT`, U+001C
+    and a number held no ID in Rust and one in Python.
 - **A registry ID is not cut out of a longer number or path** (#860, both
   languages). `find_registry_ids` and `registry_ids_found` took the first
   eight digits of `NCT123456789` as an ID, an EU CT number out of a longer

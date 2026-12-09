@@ -32,11 +32,18 @@ from dataclasses import dataclass
 # case-insensitive throughout (inline flag, so Rust shares the string).
 # ChiCTR's class is ASCII and ends at a letter or digit: ``\w`` differs between
 # Python and Rust, and took the CJK word after an ID.  The last three (INPLASY,
-# OSF, EU CTR) are new.
+# OSF, EU CTR) are new.  The second EudraCT pattern reads an EU CT number
+# printed under that word (#867); it is its own pattern, not an optional tail,
+# so that ``EudraCT 2004-000123-12-001`` still gives the first one's match.
+# OSF spells out both cases (#869: its DOIs are printed in capitals), because a
+# case-insensitive flag reads U+0131 as ``i`` in Python and not in Rust.
+# ``\x1c-\x1f`` stands beside each ``\s`` because Python's ``\s`` holds those
+# four and Rust's does not.
 REGISTRY_PATTERNS: tuple[str, ...] = (
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
-    r"EudraCT(?:[\s:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
+    r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
+    r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
     r"ACTRN\d{14}",
     r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
@@ -48,20 +55,24 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
     r"TCTR\d{11}",
     r"UMIN\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO\s*)?CRD\d{11,12}",
+    r"(?i)(?:PROSPERO[\s\x1c-\x1f]*)?CRD\d{11,12}",
     r"INPLASY\d{9,10}",
-    r"osf\.io/[a-z0-9]{5}",
+    r"[Oo][Ss][Ff]\.[Ii][Oo]/[A-Za-z0-9]{5}",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
 )
 
 # Forms that are an ID only when a whole string is judged (a model-named ID,
-# whose quote backs it), never found in running text: EudraCT without its word.
-WHOLE_ONLY_PATTERNS: tuple[str, ...] = (r"\d{4}-\d{6}-\d{2}",)
+# whose quote backs it), never found in running text: EudraCT without its word,
+# and ANZCTR's ``p`` (prospectively registered), which a text's ID is found
+# without (#869).
+WHOLE_ONLY_PATTERNS: tuple[str, ...] = (r"\d{4}-\d{6}-\d{2}", r"ACTRN\d{14}p")
 
 _COMPILED = tuple(re.compile(p) for p in REGISTRY_PATTERNS)
 _WHOLE = tuple(re.compile(p) for p in REGISTRY_PATTERNS + WHOLE_ONLY_PATTERNS)
 # A leading registry word and its connectors, which do not tell IDs apart.
 _PREFIX = re.compile(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)")
+# ANZCTR's ``p`` after the number, upper-cased as `_normalise` meets it.
+_ANZCTR_P = re.compile(r"^(ACTRN\d{14})P$")
 
 
 @dataclass(frozen=True)
@@ -149,8 +160,8 @@ def find_registry_ids(text: str) -> list[RegistryMatch]:
 
 
 def _normalise(ident: str) -> str:
-    """Upper case, whitespace removed, a leading PROSPERO or EudraCT word dropped."""
-    return _PREFIX.sub("", "".join(ident.upper().split()), count=1)
+    """Upper case, no whitespace, no leading PROSPERO or EudraCT word, no ANZCTR ``p``."""
+    return _ANZCTR_P.sub(r"\1", _PREFIX.sub("", "".join(ident.upper().split()), count=1))
 
 
 def registry_ids_found(

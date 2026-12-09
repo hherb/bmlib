@@ -6859,11 +6859,41 @@ both languages replay.
   letter or digit**: `\w` took the CJK word after an ID and a trailing
   hyphen, and differs between Python and Rust (`¹`). Cases
   `prospero_twelve_digits` and `chictr_ends_at_an_ascii_letter_or_digit`.
-- **Left open.** #867: an EU CT number printed under the EudraCT word is
-  listed as unnamed (the issue's second item; no measured occurrence). #869:
-  `ACTRN…p` is refused when a model names it, and an upper-case OSF DOI is
-  not found. One OSF case is unpinned: five characters ending in a letter
-  and followed by a digit are still an ID.
+- **Left open.** One OSF case is unpinned: five characters ending in a
+  letter and followed by a digit are still an ID. #867 and #869 are settled
+  in the next section.
+
+## quality — three printed forms of a registry ID (#867, #869)
+
+Each choice below reads as a missed simplification. The cases named are in
+`tests/fixtures/registry_ids.json`; the figures are distinct IDs per article
+over the canonical text of the 97,909 articles of PMC's
+`oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` (23,865 on `main`, 24,411
+now, no article failing to parse).
+
+- **Two EudraCT patterns, not one with an optional `-\d{2}` tail.** The
+  second reads an EU CT number printed under the EudraCT word (3 articles;
+  the issue had found none in the served bundle). With an optional tail,
+  `EudraCT 2004-000123-12-001` matches up to `-00`, #860's digit rule refuses
+  that, and nothing is found; as two patterns the longer is refused and the
+  shorter stands, as on `main`. Case
+  `eudract_before_a_tail_that_is_no_eu_ct_number`. The overlap rule (the
+  earlier match, then the longer) is unchanged.
+- **OSF's pattern spells out `[Oo][Ss][Ff]`, with no `(?i)`.** Under a
+  case-insensitive flag Python reads `ı` (U+0131) as `i` and Rust does not,
+  and both read `ſ` and the Kelvin sign as `s` and `k`. Case
+  `osf_letters_are_ascii`. 578 IDs in capitals are found, 558 under
+  `10.17605/`; 11 sit under a preprint server's DOI prefix, and the pattern
+  cannot tell a preprint from a registration in either case.
+- **ANZCTR's `p` is accepted only when a whole string is judged**, and
+  dropped when IDs are compared. Searching text for it would refuse
+  `ACTRN…p` followed by a letter (a lost space), which is found today. The
+  pattern is case-sensitive, as `ACTRN` is. Only ANZCTR drops a trailing
+  `P`: case `only_anzctr_drops_a_p`.
+- **`\x1c-\x1f` stands beside each `\s`.** Python's `\s` and `str.split`
+  hold U+001C to U+001F and Rust's do not, so the shared pattern names them
+  and Rust's `normalise` uses `is_python_space`. Case
+  `pythons_white_space_in_both_languages`.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
