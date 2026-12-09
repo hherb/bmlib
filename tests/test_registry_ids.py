@@ -23,6 +23,7 @@ from pathlib import Path
 
 from bmlib.quality.registry_ids import (
     REGISTRY_PATTERNS,
+    WHOLE_ONLY_PATTERNS,
     RegistryMatch,
     find_registry_ids,
     is_registry_id,
@@ -40,6 +41,7 @@ def _triples(matches: list[RegistryMatch]) -> list[list[object]]:
 
 def test_patterns_match_fixture() -> None:
     assert list(REGISTRY_PATTERNS) == CONTRACT["patterns"]
+    assert list(WHOLE_ONLY_PATTERNS) == CONTRACT["whole_only_patterns"]
 
 
 def test_fixture_cases() -> None:

@@ -2,7 +2,7 @@
  "patterns": [
   "NCT\\d{8}",
   "ISRCTN\\d{8,}",
-  "EudraCT\\s*\\d{4}-\\d{6}-\\d{2}",
+  "EudraCT(?:[\\s:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
   "ACTRN\\d{14}",
   "ChiCTR[\\w-]+",
   "CTRI/\\d{4}/\\d+/\\d+",
@@ -18,6 +18,9 @@
   "INPLASY\\d{9,10}",
   "osf\\.io/[a-z0-9]{5}",
   "\\d{4}-\\d{6}-\\d{2}-\\d{2}"
+ ],
+ "whole_only_patterns": [
+  "\\d{4}-\\d{6}-\\d{2}"
  ],
  "cases": [
   {
@@ -234,6 +237,175 @@
      "EudraCT 2004-000123-12",
      35,
      57
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "prospero_word_named_bare",
+   "text": "Registered: PROSPERO CRD42020123456.",
+   "named": [
+    "CRD42020123456"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "PROSPERO CRD42020123456",
+     12,
+     35
+    ]
+   ],
+   "found": [],
+   "is_id": {}
+  },
+  {
+   "name": "prospero_and_bare_one_id",
+   "text": "PROSPERO CRD42020123456, later CRD42020123456.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "PROSPERO CRD42020123456",
+     0,
+     23
+    ]
+   ],
+   "found": [
+    [
+     "PROSPERO CRD42020123456",
+     0,
+     23
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "eudract_word_named_bare",
+   "text": "EudraCT 2004-000123-12.",
+   "named": [
+    "2004-000123-12"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2004-000123-12",
+     0,
+     22
+    ]
+   ],
+   "found": [],
+   "is_id": {}
+  },
+  {
+   "name": "eudract_connectors",
+   "text": "EudraCT number: 2004-000123-12; EudraCT No. 2005-000123-12; EudraCT-Nr. 2006-000123-12; EudraCT#2007-000123-12",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT number: 2004-000123-12",
+     0,
+     30
+    ],
+    [
+     "EudraCT No. 2005-000123-12",
+     32,
+     58
+    ],
+    [
+     "EudraCT-Nr. 2006-000123-12",
+     60,
+     86
+    ],
+    [
+     "EudraCT#2007-000123-12",
+     88,
+     110
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT number: 2004-000123-12",
+     0,
+     30
+    ],
+    [
+     "EudraCT No. 2005-000123-12",
+     32,
+     58
+    ],
+    [
+     "EudraCT-Nr. 2006-000123-12",
+     60,
+     86
+    ],
+    [
+     "EudraCT#2007-000123-12",
+     88,
+     110
+    ]
+   ],
+   "is_id": {
+    "EudraCT number: 2004-000123-12": true,
+    "EudraCT-Nr. 2006-000123-12": true,
+    "2004-000123-12": true,
+    "2004-000123": false
+   }
+  },
+  {
+   "name": "eudract_bare_not_found_in_text",
+   "text": "Trial 2004-000123-12 ran.",
+   "named": [],
+   "skip": [],
+   "find": [],
+   "found": [],
+   "is_id": {
+    "2004-000123-12": true
+   }
+  },
+  {
+   "name": "two_pattern_overlap_twice",
+   "text": "EudraCT 2004-000123-12-00 and again EudraCT 2004-000123-12-00.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2004-000123-12",
+     0,
+     22
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2004-000123-12",
+     0,
+     22
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "id_in_skip_span_then_body",
+   "text": "NCT11111111 then NCT11111111.",
+   "named": [],
+   "skip": [
+    [
+     0,
+     11
+    ]
+   ],
+   "find": [
+    [
+     "NCT11111111",
+     0,
+     11
+    ]
+   ],
+   "found": [
+    [
+     "NCT11111111",
+     17,
+     28
     ]
    ],
    "is_id": {}

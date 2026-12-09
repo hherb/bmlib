@@ -33,7 +33,7 @@ from dataclasses import dataclass
 REGISTRY_PATTERNS: tuple[str, ...] = (
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
-    r"EudraCT\s*\d{4}-\d{6}-\d{2}",
+    r"EudraCT(?:[\s:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"ACTRN\d{14}",
     r"ChiCTR[\w-]+",
     r"CTRI/\d{4}/\d+/\d+",
@@ -51,7 +51,14 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
     r"\d{4}-\d{6}-\d{2}-\d{2}",
 )
 
+# Forms that are an ID only when a whole string is judged (a model-named ID,
+# whose quote backs it), never found in running text: EudraCT without its word.
+WHOLE_ONLY_PATTERNS: tuple[str, ...] = (r"\d{4}-\d{6}-\d{2}",)
+
 _COMPILED = tuple(re.compile(p) for p in REGISTRY_PATTERNS)
+_WHOLE = tuple(re.compile(p) for p in REGISTRY_PATTERNS + WHOLE_ONLY_PATTERNS)
+# A leading registry word and its connectors, which do not tell IDs apart.
+_PREFIX = re.compile(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)")
 
 
 @dataclass(frozen=True)
@@ -66,7 +73,31 @@ class RegistryMatch:
 def is_registry_id(candidate: str) -> bool:
     """True if the whole stripped string matches one registry pattern."""
     stripped = candidate.strip()
-    return any(p.fullmatch(stripped) for p in _COMPILED)
+    return any(p.fullmatch(stripped) for p in _WHOLE)
+
+
+def _scan(text: str) -> list[RegistryMatch]:
+    """Every match in text order; where two overlap, the earlier (then longer) wins."""
+    hits = sorted((m.start(), -m.end(), m.group()) for p in _COMPILED for m in p.finditer(text))
+    out: list[RegistryMatch] = []
+    last_end = 0
+    for start, neg_end, ident in hits:
+        if start < last_end:
+            continue
+        last_end = -neg_end
+        out.append(RegistryMatch(ident, start, last_end))
+    return out
+
+
+def _distinct(matches: list[RegistryMatch]) -> list[RegistryMatch]:
+    """Each distinct ID (after normalising) once, at its first span."""
+    seen: set[str] = set()
+    out: list[RegistryMatch] = []
+    for m in matches:
+        if _normalise(m.id) not in seen:
+            seen.add(_normalise(m.id))
+            out.append(m)
+    return out
 
 
 def find_registry_ids(text: str) -> list[RegistryMatch]:
@@ -74,31 +105,28 @@ def find_registry_ids(text: str) -> list[RegistryMatch]:
 
     Where two patterns match overlapping text, the earlier (then longer) wins.
     """
-    hits = sorted((m.start(), -m.end(), m.group()) for p in _COMPILED for m in p.finditer(text))
-    out: list[RegistryMatch] = []
-    seen: set[str] = set()
-    last_end = 0
-    for start, neg_end, ident in hits:
-        if start < last_end or _normalise(ident) in seen:
-            continue
-        seen.add(_normalise(ident))
-        last_end = -neg_end
-        out.append(RegistryMatch(ident, start, -neg_end))
-    return out
+    return _distinct(_scan(text))
 
 
 def _normalise(ident: str) -> str:
-    """Upper case with all whitespace removed, for comparing IDs."""
-    return "".join(ident.upper().split())
+    """Upper case, whitespace removed, a leading PROSPERO or EudraCT word dropped."""
+    return _PREFIX.sub("", "".join(ident.upper().split()), count=1)
 
 
 def registry_ids_found(
     text: str, named: list[str], skip: list[tuple[int, int]]
 ) -> list[RegistryMatch]:
-    """`find_registry_ids`, minus matches overlapping a skip span or already named."""
+    """`find_registry_ids`, minus matches overlapping a skip span or already named.
+
+    The skip filter runs before the once-each rule, so an ID first seen in a skip
+    span still counts where it appears again in the body.
+    """
     named_set = {_normalise(n) for n in named}
-    return [
-        m
-        for m in find_registry_ids(text)
-        if _normalise(m.id) not in named_set and not any(m.start < e and s < m.end for s, e in skip)
-    ]
+    return _distinct(
+        [
+            m
+            for m in _scan(text)
+            if _normalise(m.id) not in named_set
+            and not any(m.start < e and s < m.end for s, e in skip)
+        ]
+    )

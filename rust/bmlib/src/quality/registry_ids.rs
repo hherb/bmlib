@@ -31,7 +31,7 @@ use std::sync::OnceLock;
 pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
-    r"EudraCT\s*\d{4}-\d{6}-\d{2}",
+    r"EudraCT(?:[\s:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"ACTRN\d{14}",
     r"ChiCTR[\w-]+",
     r"CTRI/\d{4}/\d+/\d+",
@@ -49,6 +49,10 @@ pub const REGISTRY_PATTERNS: [&str; 18] = [
     r"\d{4}-\d{6}-\d{2}-\d{2}",
 ];
 
+/// Forms that are an ID only when a whole string is judged (a model-named ID,
+/// whose quote backs it), never found in running text: EudraCT without its word.
+pub const WHOLE_ONLY_PATTERNS: [&str; 1] = [r"\d{4}-\d{6}-\d{2}"];
+
 /// One registry ID: its text and its span (code points, end exclusive).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegistryMatch {
@@ -60,12 +64,15 @@ pub struct RegistryMatch {
     pub end: usize,
 }
 
-/// The patterns, compiled once: (searching form, whole-string form).
+/// The patterns, compiled once: (searching form, whole-string form). The
+/// whole-only patterns come last and are searched for nowhere, so
+/// [`searching`] takes the first [`REGISTRY_PATTERNS`] entries.
 fn compiled() -> &'static [(Regex, Regex)] {
     static CELL: OnceLock<Vec<(Regex, Regex)>> = OnceLock::new();
     CELL.get_or_init(|| {
         REGISTRY_PATTERNS
             .iter()
+            .chain(WHOLE_ONLY_PATTERNS.iter())
             .map(|p| {
                 (
                     Regex::new(p).expect("a fixed pattern compiles"),
@@ -76,38 +83,44 @@ fn compiled() -> &'static [(Regex, Regex)] {
     })
 }
 
+/// The compiled patterns that are searched for in running text.
+fn searching() -> &'static [(Regex, Regex)] {
+    &compiled()[..REGISTRY_PATTERNS.len()]
+}
+
+/// A leading registry word and its connectors, which do not tell IDs apart.
+fn prefix() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    CELL.get_or_init(|| {
+        Regex::new(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)").expect("fixed pattern")
+    })
+}
+
 /// True if the whole stripped string matches one registry pattern.
 pub fn is_registry_id(candidate: &str) -> bool {
-    let stripped = candidate.trim();
+    let stripped = crate::pyvalue::python_strip(candidate);
     compiled().iter().any(|(_, whole)| whole.is_match(stripped))
 }
 
-/// Every registry ID in text order, each distinct ID (after normalising) once at its first span.
-///
-/// Where two patterns match overlapping text, the earlier (then longer) wins.
-pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
-    // (byte start, byte end, id) from every pattern.
-    let mut hits: Vec<(usize, usize, &str)> = compiled()
+/// Every match in text order; where two overlap, the earlier (then longer) wins.
+fn scan(text: &str) -> Vec<RegistryMatch> {
+    // (byte start, byte end) from every searched pattern.
+    let mut hits: Vec<(usize, usize)> = searching()
         .iter()
-        .flat_map(|(search, _)| {
-            search
-                .find_iter(text)
-                .map(|m| (m.start(), m.end(), m.as_str()))
-        })
+        .flat_map(|(search, _)| search.find_iter(text).map(|m| (m.start(), m.end())))
         .collect();
-    hits.sort_by_key(|&(s, e, _)| (s, std::cmp::Reverse(e)));
+    hits.sort_by_key(|&(s, e)| (s, std::cmp::Reverse(e)));
     // Byte offset -> code point offset, as find_passage does for its spans.
     let cp = |byte: usize| text[..byte].chars().count();
     let mut out = Vec::new();
-    let mut seen: HashSet<String> = HashSet::new();
     let mut last_end = 0;
-    for (start, end, id) in hits {
-        if start < last_end || !seen.insert(normalise(id)) {
+    for (start, end) in hits {
+        if start < last_end {
             continue;
         }
         last_end = end;
         out.push(RegistryMatch {
-            id: id.to_string(),
+            id: text[start..end].to_string(),
             start: cp(start),
             end: cp(end),
         });
@@ -115,27 +128,43 @@ pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
     out
 }
 
-/// Upper case with all whitespace removed, for comparing IDs.
+/// Each distinct ID (after normalising) once, at its first span.
+fn distinct(matches: impl IntoIterator<Item = RegistryMatch>) -> Vec<RegistryMatch> {
+    let mut seen: HashSet<String> = HashSet::new();
+    matches
+        .into_iter()
+        .filter(|m| seen.insert(normalise(&m.id)))
+        .collect()
+}
+
+/// Every registry ID in text order, each distinct ID (after normalising) once at its first span.
+///
+/// Where two patterns match overlapping text, the earlier (then longer) wins.
+pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
+    distinct(scan(text))
+}
+
+/// Upper case, whitespace removed, a leading PROSPERO or EudraCT word dropped.
 fn normalise(id: &str) -> String {
-    id.chars()
+    let squashed: String = id
+        .chars()
         .filter(|c| !c.is_whitespace())
         .collect::<String>()
-        .to_uppercase()
+        .to_uppercase();
+    prefix().replace(&squashed, "").into_owned()
 }
 
 /// [`find_registry_ids`], minus matches overlapping a `skip` span (code
-/// points) and IDs equal to a `named` one after normalising.
+/// points) and IDs equal to a `named` one after normalising. The skip filter
+/// runs before the once-each rule, so an ID first seen in a skip span still
+/// counts where it appears again in the body.
 pub fn registry_ids_found(
     text: &str,
     named: &[String],
     skip: &[(usize, usize)],
 ) -> Vec<RegistryMatch> {
     let named: HashSet<String> = named.iter().map(|n| normalise(n)).collect();
-    find_registry_ids(text)
-        .into_iter()
-        .filter(|m| {
-            !named.contains(&normalise(&m.id))
-                && !skip.iter().any(|&(s, e)| m.start < e && s < m.end)
-        })
-        .collect()
+    distinct(scan(text).into_iter().filter(|m| {
+        !named.contains(&normalise(&m.id)) && !skip.iter().any(|&(s, e)| m.start < e && s < m.end)
+    }))
 }

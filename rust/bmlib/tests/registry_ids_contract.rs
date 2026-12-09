@@ -18,6 +18,7 @@
 
 use bmlib::quality::registry_ids::{
     find_registry_ids, is_registry_id, registry_ids_found, RegistryMatch, REGISTRY_PATTERNS,
+    WHOLE_ONLY_PATTERNS,
 };
 use serde_json::Value;
 
@@ -58,6 +59,13 @@ fn patterns_match_fixture() {
         .map(|p| p.as_str().expect("pattern"))
         .collect();
     assert_eq!(REGISTRY_PATTERNS.to_vec(), patterns);
+    let whole_only: Vec<&str> = fixture["whole_only_patterns"]
+        .as_array()
+        .expect("whole_only_patterns")
+        .iter()
+        .map(|p| p.as_str().expect("pattern"))
+        .collect();
+    assert_eq!(WHOLE_ONLY_PATTERNS.to_vec(), whole_only);
 }
 
 #[test]
