@@ -265,7 +265,7 @@ def _compile_word_re(words: tuple[str, ...]) -> re.Pattern[str]:
 _INDUSTRY_WORD_RE = _compile_word_re(_INDUSTRY_WORDS)
 
 
-def _is_industry_funder(name: str) -> bool:
+def is_industry_funder(name: str) -> bool:
     """Report whether a structured funder name looks like a commercial entity.
 
     The single predicate behind both funder sources — CrossRef
@@ -286,6 +286,9 @@ def _is_industry_funder(name: str) -> bool:
     if any(stem in name.lower() for stem in _INDUSTRY_STEMS):
         return True
     return _INDUSTRY_WORD_RE.search(name) is not None
+
+
+_is_industry_funder = is_industry_funder  # the old private name, for existing callers
 
 
 # ---- Industry disclosure phrases ----
@@ -2074,7 +2077,7 @@ def _merge_pubmed_signals(pubmed: _PubMedSignals, analysis: _Analysis) -> None:
     if pubmed.funders:
         analysis.award_funder_info()
         for agency in pubmed.funders:
-            if _is_industry_funder(agency):
+            if is_industry_funder(agency):
                 # A grant agency is structured metadata, the same class of
                 # evidence as a CrossRef funder record — not the weaker
                 # signal inferred from COI prose. CrossRef may already have
@@ -3239,7 +3242,7 @@ class TransparencyAnalyzer:
                         _json_object(funder, "CrossRef funder[]").get("name"),
                         "CrossRef funder[].name",
                     )
-                    if _is_industry_funder(name):
+                    if is_industry_funder(name):
                         analysis.note_industry_funder(name)
             elif funders is None or funders == []:
                 # CrossRef answered and holds nothing — the only two shapes

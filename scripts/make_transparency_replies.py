@@ -1,0 +1,204 @@
+# bmlib — shared library for biomedical literature tools
+# Copyright (C) 2024-2026 Dr Horst Herb
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+"""Write ``tests/fixtures/transparency_replies.json`` from the Python reader.
+
+The shared contract Python and Rust both assert against: for each reply, the
+statements asked, and either the reading or the message it is refused with.
+The prompts join the file later, under a top-level ``"prompts"`` key.
+
+    python scripts/make_transparency_replies.py [tests/fixtures/transparency_replies.json]
+
+``tests/test_transparency_replies_contract.py`` checks that this script still
+builds the committed fixture, so add a case here and re-run it.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import sys
+from pathlib import Path
+from typing import Any
+
+from bmlib.quality.transparency_models import (
+    ALL_STATEMENTS,
+    Statement,
+    read_transparency_reply,
+)
+
+DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "tests/fixtures/transparency_replies.json"
+
+FUNDING = "This study was funded by Pfizer Inc. and the University of Leeds."
+COI = "Dr Smith reports consulting fees from Acme Pharma."
+DATA = "The data are available on request from the corresponding author."
+CONTRIB = "AB designed the study and CD analysed the data."
+REGISTRATION = "The trial was registered as NCT01234567 before enrolment."
+TEXT = " ".join([FUNDING, COI, DATA, CONTRIB, REGISTRATION])
+MIN_SIMILARITY = 0.9
+
+_QUOTES = {
+    "funding": FUNDING,
+    "conflicts_of_interest": COI,
+    "data_availability": DATA,
+    "author_contributions": CONTRIB,
+    "registration": REGISTRATION,
+}
+
+
+def _entry(statement: str, **overrides: Any) -> dict[str, Any]:
+    """A backed ``reported`` entry for *statement*, with fields overridden."""
+    value: dict[str, Any] = {
+        "statement": statement,
+        "judgement": "reported",
+        "explanation": "Stated in the paper.",
+        "quotes": [_QUOTES[statement]],
+        "data_level": None,
+    }
+    value.update(overrides)
+    return value
+
+
+def _reply(statements: list[Any] | None = None, **facts: Any) -> dict[str, Any]:
+    """A reply of all five backed statements unless *statements* is given."""
+    if statements is None:
+        statements = [_entry(s.value) for s in ALL_STATEMENTS]
+    return {"statements": statements, **facts}
+
+
+def _only(statement: str, **overrides: Any) -> list[Any]:
+    """A statements list holding one entry."""
+    return [_entry(statement, **overrides)]
+
+
+ALL = [s.value for s in ALL_STATEMENTS]
+REG = ["registration"]
+
+# (name, asked, reply, warnings); the expected side is whatever the reader makes of it.
+CASES: list[tuple[str, list[str], Any, int]] = [
+    ("whole", ALL, _reply(), 0),
+    ("unbacked", ["funding"], _reply(_only("funding", quotes=["Money came from somewhere."])), 0),
+    (
+        "na_outside_registration",
+        ["funding"],
+        _reply(_only("funding", judgement="not_applicable")),
+        0,
+    ),
+    (
+        "na_registration_unquoted",
+        REG,
+        _reply(_only("registration", judgement="not_applicable", quotes=[])),
+        0,
+    ),
+    ("na_registration_quoted", REG, _reply(_only("registration", judgement="not_applicable")), 0),
+    (
+        "refused_id",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {"id": "NCT01234567", "quotes": [REGISTRATION]},
+                {"id": "NCT123", "quotes": [REGISTRATION]},
+            ],
+        ),
+        0,
+    ),
+    (
+        "industry_funder",
+        ["funding"],
+        _reply(
+            _only("funding"),
+            funders=[
+                {"name": "Pfizer Inc.", "quotes": [FUNDING]},
+                {"name": "University of Leeds", "quotes": [FUNDING]},
+            ],
+        ),
+        0,
+    ),
+    (
+        "unbacked_funder",
+        ["funding"],
+        _reply(
+            _only("funding"), funders=[{"name": "Wellcome Trust", "quotes": ["Wellcome paid."]}]
+        ),
+        0,
+    ),
+    ("missing_statement", ["funding", "registration"], _reply(_only("funding")), 0),
+    (
+        "duplicate_statement",
+        ["funding"],
+        _reply([_entry("funding"), _entry("funding")]),
+        0,
+    ),
+    (
+        "reported_elsewhere",
+        ["funding"],
+        _reply(_only("funding", judgement="reported_elsewhere")),
+        0,
+    ),
+    (
+        "unknown_level",
+        ["data_availability"],
+        _reply(_only("data_availability", data_level="sometimes")),
+        0,
+    ),
+    (
+        "fact_not_asked",
+        REG,
+        _reply(_only("registration"), funders=[{"name": "Pfizer Inc.", "quotes": [FUNDING]}]),
+        1,
+    ),
+    (
+        "level_kept_when_unbacked",
+        ["data_availability"],
+        _reply(_only("data_availability", data_level="open", quotes=["Data are in a vault."])),
+        0,
+    ),
+]
+
+
+def build_contract() -> dict[str, Any]:
+    """Build the whole contract from the Python implementation."""
+    cases = []
+    for name, asked, reply, warnings in CASES:
+        case: dict[str, Any] = {
+            "name": name,
+            "asked": asked,
+            "text": TEXT,
+            "reply": reply,
+            "warnings": warnings,
+        }
+        try:
+            read = read_transparency_reply(
+                reply, [Statement(a) for a in asked], TEXT, MIN_SIMILARITY
+            )
+            case["expected"] = read.to_dict()
+        except ValueError as exc:
+            case["error"] = str(exc)
+        cases.append(case)
+    return {"min_similarity": MIN_SIMILARITY, "cases": cases}
+
+
+def main() -> None:
+    """Write the contract to the path given, or to the committed fixture."""
+    logging.disable(logging.WARNING)  # the cases log on purpose
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_OUTPUT
+    text = json.dumps(build_contract(), ensure_ascii=False, indent=1) + "\n"
+    output.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

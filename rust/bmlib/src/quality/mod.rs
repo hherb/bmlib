@@ -111,6 +111,7 @@ pub mod rob2_d5_facts;
 pub mod rob2_questions;
 pub mod scoring_models;
 pub mod study_classifier;
+pub mod transparency_models;
 
 pub use agent_chat::{
     format_template, JsonChat, LlmChat, LlmContextModel, CONTEXT_MODEL_ATTEMPTS,
