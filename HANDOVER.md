@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-09 (**#855, a folder inside a paper folder; branch
-`fix/library-stray-folder-855`**). **0.14.0 is tagged
+_Last updated: 2026-12-09 (**the transparency agent; branch
+`feat/transparency-agent`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -18,7 +18,7 @@ data, contributions, registration) under the strict-evidence rule;
 `2026-12-09-transparency-design.md`) consumes them. **Owed**: Task 5 (CRediT
 roles in the JATS canonical text, `jats-2`).
 
-## #855 (this branch) and #778 items 2-4 (PR #854, merged)
+## #855 and #778 items 2-4 (PRs #856, #854, merged)
 
 A real folder in a paper folder or its `records/` is a `stray_folder` scan
 problem (#855); a link, FIFO or device there is a `special_file`, out of
