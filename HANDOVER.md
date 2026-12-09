@@ -1,30 +1,31 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-10 (**#860 and the `/details` sampler's run 5; branch
-`fix/registry-ids-anchored-860`**). **0.14.0 is tagged
+_Last updated: 2026-12-10 (**#867 and #869; branch
+`fix/registry-ids-forms-867-869`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
-(checked 2026-12-09), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
-on crates.io** (it serves 0.4.0, checked 2026-12-09): publish it once PyPI
+(checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
+on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #860, a registry ID cut out of a longer number or path
+## This branch: #867 and #869, three printed forms of a registry ID
 
-`find_registry_ids` and `registry_ids_found` refuse a match the same kind of
-ASCII character runs on past (a digit before or after its digits, a letter
-after its last letter), both languages; PROSPERO takes 12 digits too.
-**Not a word boundary**, though the issue asked for one: the review measured
-it (DECISIONS, *quality*) and it lost 964 of 32,115 matches in 97,909 PMC
-articles, 632 of them IDs this rule keeps. **The maintainer may weigh the
-cost**: 54 IDs there, a superscript reference number set against them, are
-not found. Left by the review: **#867** (the issue's second item), **#869**
-(ANZCTR's `p`, upper-case OSF DOIs), **#868** (a `<break/>` welds the words
-beside it, in 577 of 8,118 served articles). The same PR carries the
-`/details` sampler's run 5 (below).
+`bmlib.quality.registry_ids`, both languages: an OSF ID in capitals is found
+(578 in the 97,909-article PMC package, where no other reading moves), an EU
+CT number under the EudraCT word is read whole (3 articles there; the issue
+had found none), and ANZCTR's `p` on a model-named ID is accepted and equals
+the text's ID. Rust reads U+001C to U+001F as white space, as Python does.
+What reads as a missed simplification is in DECISIONS (*quality*, #867).
+**Left by #860's review**: #868 (a `<break/>` welds the words beside it, in
+577 of 8,118 served articles; a JATS change, so `RENDERER_VERSION` moves).
 
-## Merged earlier on 2026-12-09
+## Merged on 2026-12-09 and 12-10
 
+- **#860** (PR #866): a registry ID is refused when the same kind of ASCII
+  character runs on past it, **not at a word boundary** (measured; DECISIONS,
+  *quality*). **The maintainer may weigh the cost**: 54 IDs in the PMC
+  package, a superscript reference number set against them, are not found.
 - **#755 item 4** (PR #864): a record's `title`, `first_author` and file
   `origin` have each control or bidi character written and read as a space.
   Its review's three decisions (what stays outside the set) are #865.
@@ -33,12 +34,9 @@ beside it, in 577 of 8,118 served articles). The same PR carries the
   languages; CRediT roles in the JATS canonical text (`jats-2`,
   `RENDERER_VERSION` 8). StudyAnalyzer's plan Transparency 2 consumes it.
   Left by its review: #861, #862 (`<role>` edge cases; Rust's name cutting).
-- **#857** (PR #859): `remove_file` on a folder at a source file's name is
-  `Io` "not a regular file" (was `ReadOnly` on macOS), both languages.
 - **#855** (PR #856), **#778 items 2-4** (PR #854): `stray_folder` and
-  `special_file` problems, **breaking** for Rust's `Problem` and the FFI's
-  `LibraryProblem` (StudyAnalyzer and MedicalFactChecker add both arms on
-  re-pinning). Windows still follows a swapped-in link (`shortcut:`).
+  `special_file`, **breaking** for Rust's `Problem` and the FFI's
+  `LibraryProblem`. Windows still follows a swapped-in link (`shortcut:`).
 
 ## Merged 2026-12-07 and 12-08 (PRs #845, #846, #848, #852)
 
@@ -282,7 +280,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/registry-ids-anchored-860`** (2026-12-10, PostgreSQL 18
+- **Tests on `fix/registry-ids-forms-867-869`** (2026-12-10, PostgreSQL 18
   required): Python 11,986 passed + 23 skipped (environmental); Rust workspace
   2,088 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
@@ -312,9 +310,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**128 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 127 once this branch's PR merges, #860 with it). The newest
-are #867, #868 and #869 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**127 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 125 once this branch's PR merges, #867 and #869 with it). The
+newest are #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
