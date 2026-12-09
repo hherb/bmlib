@@ -597,14 +597,16 @@ fn read_statement(
 /// Exactly the `asked` statements must come back, each once. Facts belong to a
 /// statement: funders to `funding`, conflicts to `conflicts_of_interest`,
 /// registry IDs to `registration`. Facts of a statement not asked are dropped
-/// with a WARN. A registry ID no pattern accepts is listed in `refused_ids`.
+/// with a WARN, as is a `data_level` on a statement other than
+/// `data_availability`, which is not read. A registry ID no pattern accepts is
+/// listed in `refused_ids`.
 /// `industry` comes from [`is_industry_funder`], never the model.
 ///
 /// # Errors
 ///
 /// A message naming what is wrong: a shape, an unknown, repeated, unasked or
-/// missing statement, an unknown judgement or data level, `reported_elsewhere`,
-/// a fact without its text, or `min_similarity` refused. The message lets a
+/// missing statement, an unknown judgement, `reported_elsewhere`, an unknown
+/// data level (only on `data_availability`), a fact without its text, or `min_similarity` refused. The message lets a
 /// re-ask name it.
 pub fn read_transparency_reply(
     data: &Value,

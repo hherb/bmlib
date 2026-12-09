@@ -23,6 +23,11 @@ All notable changes to bmlib are documented here. The format is based on
   `bmlib.transparency` remains the API analyzer.
 - **The registry-ID patterns widen** (Python and Rust): PROSPERO accepts a
   bare `CRD` plus 11 digits, and INPLASY, OSF and EU CTR IDs are found.
+  EudraCT accepts connectors between the word and the number (`number:`,
+  `No.`, `-Nr.`, `#`). `is_registry_id` accepts the bare EudraCT number
+  through the new public `WHOLE_ONLY_PATTERNS` (both languages), which running
+  text never matches. A leading PROSPERO or EudraCT word is dropped when IDs
+  are compared.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
 - **CRediT roles in the JATS canonical text** (`jats-2`), both languages:

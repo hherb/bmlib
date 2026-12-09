@@ -401,13 +401,15 @@ def read_transparency_reply(
     a statement: funders to ``funding``, conflicts to ``conflicts_of_interest``,
     registry IDs to ``registration``.  Facts of a statement not asked are
     dropped with a WARNING.  A registry ID no pattern accepts is listed in
-    ``refused_ids``.  ``industry`` comes from
+    ``refused_ids``.  A ``data_level`` on a statement other than
+    ``data_availability`` is dropped with a WARNING, unread.  ``industry`` comes from
     :func:`~bmlib.transparency.analyzer.is_industry_funder`, never the model.
 
     Raises:
         UnreadableReplyError: A ``ValueError`` naming what is wrong: a shape,
             an unknown, repeated, unasked or missing statement, an unknown
-            judgement or data level, ``reported_elsewhere``, or a fact without
+            judgement, ``reported_elsewhere``, an unknown data level (only on
+            ``data_availability``), or a fact without
             its text.  The message lets a re-ask name it.
     """
     if not isinstance(data, dict):

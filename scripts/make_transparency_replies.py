@@ -54,7 +54,8 @@ COI = "Dr Smith reports consulting fees from Acme Pharma."
 DATA = "The data are available on request from the corresponding author."
 CONTRIB = "AB designed the study and CD analysed the data."
 REGISTRATION = "The trial was registered as NCT01234567 before enrolment."
-# The leading é pins code-point (not byte or UTF-16) citation offsets.
+# The leading é (2 bytes in UTF-8, 1 code point) tells code-point offsets from byte offsets;
+# it is in the BMP, so it cannot tell them from UTF-16 ones.
 TEXT = "é " + " ".join([FUNDING, COI, DATA, CONTRIB, REGISTRATION])
 MIN_SIMILARITY = 0.9
 
