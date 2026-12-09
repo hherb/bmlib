@@ -157,7 +157,7 @@ pub const STATEMENT_DEFINITIONS: [(Statement, &str); 5] = [
     ),
     (
         Statement::Registration,
-        r##"registration: whether the study was registered in advance. This applies to trials (a trial registry such as ClinicalTrials.gov, ISRCTN, the EU CTR or ANZCTR) and to systematic reviews (a protocol registry such as PROSPERO, OSF or INPLASY; PRISMA 2020 item 24a). For any other design (observational, case report, laboratory) it is "not_applicable": quote the sentence that shows the design. A registration the paper does report counts as reported whatever the design.
+        r##"registration: whether the study was registered. This applies to trials (a trial registry such as ClinicalTrials.gov, ISRCTN, the EU CTR or ANZCTR) and to systematic reviews (a protocol registry such as PROSPERO, OSF or INPLASY; PRISMA 2020 item 24a). For any other design (observational, case report, laboratory) it is "not_applicable": quote the sentence that shows the design. A registration the paper does report counts as reported whatever the design.
   - reported: a registry and an ID
   - partly_reported: a registry, or "registered", without an ID
   - not_reported: a trial or systematic review with no registration given

@@ -183,7 +183,7 @@ author_contributions: what each author did.
   - partly_reported: roles for some authors only
   - not_reported: no roles given""",
     Statement.REGISTRATION: """\
-registration: whether the study was registered in advance. This applies to \
+registration: whether the study was registered. This applies to \
 trials (a trial registry such as ClinicalTrials.gov, ISRCTN, the EU CTR or \
 ANZCTR) and to systematic reviews (a protocol registry such as PROSPERO, OSF \
 or INPLASY; PRISMA 2020 item 24a). For any other design (observational, case \

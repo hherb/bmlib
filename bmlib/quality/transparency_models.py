@@ -67,34 +67,38 @@ class Statement(StrEnum):
 #: Each statement's condensation query; Rust's ``Statement::condense_query``.
 _CONDENSE_QUERIES: dict[Statement, str] = {
     Statement.FUNDING: (
-        "Every sentence that says who funded or supported the study: funding or financial-"
-        "support statements, grants and grant numbers, sponsors, the role of the funder, and "
-        "statements of no funding. These sit in end-matter, acknowledgements, author notes, "
-        "footnotes or the methods."
+        "Keep verbatim every sentence that says who funded or supported the study, wherever "
+        "it sits (for example the title page, abstract, end-matter, acknowledgements, author "
+        "notes, footnotes or the methods): funding or financial-support statements, grants "
+        "and grant numbers, sponsors, the role of the funder, and statements of no funding."
     ),
     Statement.CONFLICTS_OF_INTEREST: (
-        "Every sentence that declares or denies the authors' conflicts or competing "
-        "interests: conflict-of-interest and disclosure statements (per author or general), "
-        "consulting fees, employment, shares, honoraria and statements of none. These sit in "
-        "end-matter, author notes, footnotes or the methods."
+        "Keep verbatim every sentence that declares or denies the authors' conflicts or "
+        "competing interests, wherever it sits (for example end-matter, acknowledgements, "
+        "author notes, footnotes, the methods or the title page): disclosure statements (per "
+        "author or general), consulting fees, employment, shares, honoraria and statements of"
+        " none."
     ),
     Statement.DATA_AVAILABILITY: (
-        "Every sentence that says whether and how the study's data, code or materials can be "
-        "had: data availability statements, repositories and accession numbers, requests to "
-        "the authors, access restrictions, and statements that data are not available. These "
-        "sit in end-matter, author notes, footnotes or the methods."
+        "Keep verbatim every sentence that says whether and how the study's data, code or "
+        "materials can be had, wherever it sits (for example end-matter, acknowledgements, "
+        "author notes, footnotes, the methods, the abstract or supplementary material): data "
+        "availability statements, repositories and accession numbers, requests to the "
+        "authors, access restrictions, and statements that data are not available."
     ),
     Statement.AUTHOR_CONTRIBUTIONS: (
-        "Every sentence that says what each author did: author contribution statements, "
-        "CRediT roles, initials with tasks, and who designed, collected, analysed or wrote. "
-        "These sit in end-matter, author notes, footnotes or the title page."
+        "Keep verbatim every sentence that says what each author did, wherever it sits (for "
+        "example end-matter, acknowledgements, author notes, footnotes, the methods or the "
+        "title page): author contribution statements, CRediT roles, initials with tasks, and "
+        "who designed, collected, analysed or wrote."
     ),
     Statement.REGISTRATION: (
-        "Every sentence that names the study's design (trial, systematic review, "
-        "observational study, case report, laboratory study) and every sentence about "
-        "registration or a protocol: registry names, registry IDs, PROSPERO, OSF, INPLASY, "
-        "ClinicalTrials.gov, and statements that the study was not registered. These sit in "
-        "the abstract, methods, end-matter or footnotes."
+        "Keep verbatim every sentence that names the study's design (trial, systematic "
+        "review, observational study, case report, laboratory study) and every sentence about"
+        " registration or a protocol, wherever it sits (for example the title, abstract, "
+        "methods, end-matter, acknowledgements or footnotes): registry names, registry IDs, "
+        "PROSPERO, OSF, INPLASY, ClinicalTrials.gov, and statements that the study was not "
+        "registered."
     ),
 }
 
