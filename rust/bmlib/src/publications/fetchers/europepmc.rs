@@ -214,9 +214,12 @@ pub const RATE_LIMIT_SECONDS: f64 = 1.0;
 /// (none for 2026-11-16 on that day, 2,101 three weeks later), and two days
 /// counted at one day and at a week old had not grown three weeks on but had
 /// lost a few (6,093 to 6,089, 446 to 439). Full-text days are loaded in
-/// bursts (none for 2026-12-02, 15,582 for the day after), and whether one
-/// still grows after three days is not measured.
+/// bursts (none for 2026-12-02, 15,582 for the day after).
 /// `scripts/sample_europepmc_days.py` counts both again on each run (#833).
+/// **No settle period makes a completed day whole** (#858): no index day grew
+/// after age 4, but full-text days did, one at age 368, and a search on later
+/// indexing (a publication type) grows at every age measured, to 97 days. Such
+/// records are never fetched without `recheck_days`.
 pub const EUROPEPMC_SETTLE_DAYS: u32 = 3;
 
 /// The cursor that starts a walk.
