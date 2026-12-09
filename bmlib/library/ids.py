@@ -41,6 +41,16 @@ def _is_control(c: str) -> bool:
     return ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
 
 
+def display_text(s: str) -> str:
+    """*s* with each control or bidi character as a space.
+
+    A record's title, first author and origin are shown to people (the manual clear), and
+    another app may have written them, so they are cleaned when a record is read and when
+    it is written (#755). The installation's label is refused instead.
+    """
+    return "".join(" " if _is_control(c) or is_bidi_control(c) else c for c in s)
+
+
 class SourceKind(str, Enum):  # noqa: UP042 (the brief fixes str + Enum)
     """What a stored source file is. The values are the hand-off format's names."""
 

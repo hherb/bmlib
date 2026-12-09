@@ -239,6 +239,24 @@ pub(super) fn is_bidi_control(c: char) -> bool {
     matches!(c, '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
 }
 
+/// `s` with each control or bidi character as a space.
+///
+/// A record's title, first author and origin are shown to people (the
+/// manual clear), and another app may have written them, so they are
+/// cleaned when a record is read and when it is written (#755). The
+/// installation's label is refused instead.
+pub(super) fn display_text(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            if c.is_control() || is_bidi_control(c) {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 /// [`LibraryError::BadInstallation`] for `field`, saying why.
 fn bad_inst(field: &'static str, reason: &str) -> LibraryError {
     LibraryError::BadInstallation {

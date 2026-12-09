@@ -878,6 +878,13 @@
    "expect": "ok",
    "files": 2,
    "rendered": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"aaaa\",\n    \"label\": \"Test Mac\"\n  },\n  \"paper\": {\n    \"pmid\": \"111\",\n    \"doi\": null,\n    \"pmcid\": null,\n    \"title\": \"Metformin\",\n    \"year\": 2024,\n    \"first_author\": \"Smith\"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb\",\n      \"kind\": \"text\",\n      \"name\": \"text-58100dc8fc06.txt\",\n      \"origin\": \"a paste\",\n      \"size\": 10,\n      \"saved_at\": \"2026-11-14T10:00:00Z\"\n    },\n    {\n      \"sha256\": \"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb\",\n      \"kind\": \"markdown\",\n      \"name\": \"markdown-58100dc8fc06.md\",\n      \"origin\": \"a hand-off\",\n      \"size\": 10,\n      \"saved_at\": \"2026-11-14T10:00:00Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "name": "control and bidi characters in display text read as spaces (#755)",
+   "text": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"paper\": {\n    \"pmid\": \"38012345\",\n    \"doi\": \"10.1/x\",\n    \"pmcid\": null,\n    \"title\": \"A\\u202etrial\\nof x\\u0085y\",\n    \"year\": 2024,\n    \"first_author\": \"Sm\\u0007ith\\u2069\"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"kind\": \"pdf\",\n      \"name\": \"pdf-aaaaaaaaaaaa.pdf\",\n      \"origin\": \"Europe\\u200fPMC\\u007f\",\n      \"size\": 1234,\n      \"saved_at\": \"2026-11-13T10:00:00Z\"\n    }\n  ]\n}\n",
+   "expect": "ok",
+   "files": 1,
+   "rendered": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"paper\": {\n    \"pmid\": \"38012345\",\n    \"doi\": \"10.1/x\",\n    \"pmcid\": null,\n    \"title\": \"A trial of x y\",\n    \"year\": 2024,\n    \"first_author\": \"Sm ith \"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"kind\": \"pdf\",\n      \"name\": \"pdf-aaaaaaaaaaaa.pdf\",\n      \"origin\": \"Europe PMC \",\n      \"size\": 1234,\n      \"saved_at\": \"2026-11-13T10:00:00Z\"\n    }\n  ]\n}\n"
   }
  ],
   "open": [

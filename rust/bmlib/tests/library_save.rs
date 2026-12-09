@@ -406,6 +406,28 @@ fn the_saved_ref_carries_the_full_digest() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// #755: a title, author and origin holding control or bidi characters are
+/// saved, not refused, and the record file itself carries spaces, for readers
+/// that do not clean.
+#[test]
+fn display_text_is_written_clean() {
+    let (dir, lib) = scratch("display");
+    let info = PaperInfo {
+        title: Some("A\u{202E}trial\nof x".into()),
+        first_author: Some("Sm\u{85}ith\u{2066}".into()),
+        ..paper()
+    };
+    let got = lib
+        .save(&me(), &info, BYTES, SourceKind::Pdf, "Europe\u{200F}PMC\t")
+        .unwrap();
+    let text = fs::read_to_string(record_path(&dir, &me(), &got.folder)).unwrap();
+    let written: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(written["paper"]["title"], "A trial of x");
+    assert_eq!(written["paper"]["first_author"], "Sm ith ");
+    assert_eq!(written["files"][0]["origin"], "Europe PMC ");
+    fs::remove_dir_all(dir).unwrap();
+}
+
 /// Skipped when the process ignores directory permissions (root): there is no
 /// uid without a new dependency, so this probes by writing into the folder.
 #[cfg(unix)]

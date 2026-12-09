@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-09 (**the transparency agent; branch
-`feat/transparency-agent`**). **0.14.0 is tagged
+_Last updated: 2026-12-09 (**#755 item 4; branch
+`fix/library-display-text-755`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-06), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,44 +9,28 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## The transparency agent (branch `feat/transparency-agent`, done)
+## This branch: #755 item 4, a record's display text
 
-`bmlib.quality.transparency_agent` (`assess`, `recheck`) and
-`transparency_models` read a paper's five statements (funding, conflicts,
-data, contributions, registration) under the strict-evidence rule;
-`registry_ids` finds registry IDs; Rust and Python on par. CRediT roles are
-in the JATS canonical text too (`jats-2`, `RENDERER_VERSION` 8). StudyAnalyzer's
-plan Transparency 2 (the tab) consumes them. **Owed**: the PR, and issues for
-unanchored registry patterns and `<role>` edge cases.
+A record's `title`, `first_author` and file `origin` have each control or bidi
+character written and read as a space, both languages (`display_text`); the
+`label` is still refused. Replacing rather than refusing is the maintainer's
+call (DECISIONS, *library*): a refusal would fail saves of real titles and make
+0.14.0 records unreadable. No API change. #755 is left with items 1 and 6.
 
-## #855 and #778 items 2-4 (PRs #856, #854, merged)
+## Merged earlier on 2026-12-09
 
-A real folder in a paper folder or its `records/` is a `stray_folder` scan
-problem (#855); a link, FIFO or device there is a `special_file`, out of
-`files_on_disk`, and reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (#778).
-**Breaking**: Rust's `Problem` and the FFI's `LibraryProblem` gain `SpecialFile`
-and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both arms on
-re-pinning. Windows still follows a swapped-in link (`shortcut:`); remainders
-in #857.
-## This branch: #857, and the samplers' 2026-12-09 runs
-
-- **#857** (PR #856's review): `remove_file` on a folder at a source file's
-  name is `Io` `not a regular file` (was `ReadOnly` on macOS), both languages;
-  shared cases pin a folder at the own record name (`save`, `release`), the
-  order of five problems of four kinds, and a folder in the Retraction
-  Watch `records/`. No API change.
-- **#833 run 4 found a durable miss, filed as #858** (the maintainer's design
-  call): no index day grows after age 4, but one full-text day did a year on
-  (+7, ages 368-370), open-access index days grew (records turning open
-  access later) and an RCT search grew on 21 of 40 days, to age 97. No settle
-  period covers it; the constant stays 3, its comment and the manual now say
-  so.
-- **#759 run 4**: nothing changed after age 0.5 (37 days per server).
-
-#855 (PR #856) and #778 items 2-4 (PR #854) are merged: `stray_folder` and
-`special_file` problems. **Breaking** for Rust's `Problem` and the FFI's
-`LibraryProblem`; StudyAnalyzer and MedicalFactChecker add both arms on
-re-pinning. Windows still follows a swapped-in link (`shortcut:`).
+- **The transparency agent** (PR #863): `bmlib.quality.transparency_agent`
+  (`assess`, `recheck`), `transparency_models`, `registry_ids`, both
+  languages; CRediT roles in the JATS canonical text (`jats-2`,
+  `RENDERER_VERSION` 8). StudyAnalyzer's plan Transparency 2 consumes it.
+  Its review's leftovers are #860 (unanchored registry patterns), #861 and
+  #862 (`<role>` edge cases; Rust's cited-name cutting).
+- **#857** (PR #859): `remove_file` on a folder at a source file's name is
+  `Io` "not a regular file" (was `ReadOnly` on macOS), both languages.
+- **#855** (PR #856) and **#778 items 2-4** (PR #854): `stray_folder` and
+  `special_file` problems. **Breaking** for Rust's `Problem` and the FFI's
+  `LibraryProblem`; StudyAnalyzer and MedicalFactChecker add both arms on
+  re-pinning. Windows still follows a swapped-in link (`shortcut:`).
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
@@ -72,11 +56,10 @@ not flag a fall to 0.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-3** (2026-12-07 to 12-08; corpus
-  `tests/data/biorxiv_details_day_counts.json`): control days hold; of 36
-  days per server counted twice from age 0.5 **none changed**; bioRxiv's
-  12-07 grew 67 → 286 by age 0.5. **Next**: a run from 2026-12-09 recounts
-  12-07 (growth past age 0.5 would move the plateau); then 12-13, 12-20.
+- **Runs 1-4** (2026-12-07 08:10 to 12-09 01:28 UTC; corpus
+  `tests/data/biorxiv_details_day_counts.json`): of 37 days per server counted
+  twice from age 0.5 **none changed**. **Next**: a run near 12:00 UTC, then
+  12-13 and 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -169,8 +152,8 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
   tests script `content`, not `json()`; #835 was closed by the maintainer.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
-  cut-short names. #755 items 1 and 4 are open (item 1 needs the maintainer's
-  design call), with #755 item 2's own example and item 6's noise.
+  cut-short names. #755 item 1 is open (it needs the maintainer's design
+  call), with #755 item 2's own example and item 6's noise.
 - **Linux-only pins**: #796's data-loss tests (a real `x\ufffd.pdf`) run only
   in CI (ubuntu); macOS cannot hold such names. #787's `NotDownloaded` half is
   pinned in Rust only by the opt-in iCloud test, which was not run. A dataless
@@ -225,7 +208,7 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   rename onto an existing name suffixes it (`rec (1).json`) instead of
   replacing, so `atomic_write` has no equivalent there. Record replacement
   is a decision owed before the trait is designed.
-- **Open library issues**: #755 (items 1, 4 and 6's noise; item 2 fixed above
+- **Open library issues**: #755 (items 1 and 6's noise; item 2 fixed above
   except its DOI-only example, the known miss). #778 is done.
 - **Left open on purpose**: separate processes of one installation writing one
   record (out of scope; an app has one process per installation).
@@ -298,8 +281,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `feat/transparency-agent`** (2026-12-09, no PostgreSQL): Python
-  11,781 passed + 214 skipped; Rust 2,086 passed, clippy, ruff, mypy clean.
+- **Tests on `fix/library-display-text-755`** (2026-12-09, PostgreSQL 18
+  required): Python 11,983 passed + 24 skipped (environmental); Rust workspace
+  2,087 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
+  0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -326,8 +311,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**121 open** (2026-12-09, `gh issue list --state open --limit 400
---json number`). The newest are #857 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**124 open** (2026-12-09, `gh issue list --state open --limit 400
+--json number`). The newest are #860-#862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

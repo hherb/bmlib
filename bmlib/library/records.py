@@ -29,7 +29,7 @@ from typing import Any, NoReturn, TypeGuard
 from bmlib._strict_json import strict_json_loads
 from bmlib.library.constants import DIGEST_PREFIX_HEX, RECORD_FORMAT, RECORD_VERSION
 from bmlib.library.errors import LibraryError
-from bmlib.library.ids import Installation, PaperInfo, SourceKind, canonical_ids
+from bmlib.library.ids import Installation, PaperInfo, SourceKind, canonical_ids, display_text
 
 _HEX = frozenset("0123456789abcdef")
 _U32_MAX = 2**32 - 1
@@ -107,9 +107,14 @@ def _opt_string(obj: dict[str, Any], key: str) -> str | None:
     return v
 
 
+def _shown(v: str | None) -> str | None:
+    """:func:`display_text` of *v*, keeping ``None``."""
+    return None if v is None else display_text(v)
+
+
 def _parse_paper(paper: Any) -> PaperInfo:
     """The record's ``paper`` object: identifiers that must already be canonical, and an
-    optional title, year (within ``i32``) and first author."""
+    optional title, year (within ``i32``) and first author (both as :func:`display_text`)."""
     if not isinstance(paper, dict):
         _bad("paper must be an object")
     stored = (_opt_string(paper, "pmid"), _opt_string(paper, "doi"), _opt_string(paper, "pmcid"))
@@ -124,15 +129,16 @@ def _parse_paper(paper: Any) -> PaperInfo:
         _bad("paper.year must be an integer or null")
     return PaperInfo(
         ids=ids,
-        title=_opt_string(paper, "title"),
+        title=_shown(_opt_string(paper, "title")),
         year=year,
-        first_author=_opt_string(paper, "first_author"),
+        first_author=_shown(_opt_string(paper, "first_author")),
     )
 
 
 def _parse_file(file: Any) -> FileEntry:
     """One entry of ``files``: a 64-hex digest, a known kind, the name those two give, an
-    origin, a non-negative size (within ``u64``) and the time it was saved."""
+    origin (as :func:`display_text`), a non-negative size (within ``u64``) and the time it
+    was saved."""
     if not isinstance(file, dict):
         _bad("a file entry must be an object")
     sha = _string(file, "sha256", "file")
@@ -152,7 +158,7 @@ def _parse_file(file: Any) -> FileEntry:
         sha256=sha,
         kind=kind,
         name=name,
-        origin=_string(file, "origin", "file"),
+        origin=display_text(_string(file, "origin", "file")),
         size=size,
         saved_at=_string(file, "saved_at", "file"),
     )
@@ -206,7 +212,8 @@ def parse_record(text: str) -> Record:
 
 def render_record(record: Record) -> str:
     """The record as JSON text: two-space indent, fixed key order, ``null`` for absent
-    optionals, a trailing newline. Rust's ``render_record`` writes the same bytes."""
+    optionals, a trailing newline; title, first author and origin as :func:`display_text`.
+    Rust's ``render_record`` writes the same bytes."""
     p = record.paper
     out = {
         "format": RECORD_FORMAT,
@@ -220,16 +227,16 @@ def render_record(record: Record) -> str:
             "pmid": p.ids.pmid,
             "doi": p.ids.doi,
             "pmcid": p.ids.pmcid,
-            "title": p.title,
+            "title": _shown(p.title),
             "year": p.year,
-            "first_author": p.first_author,
+            "first_author": _shown(p.first_author),
         },
         "files": [
             {
                 "sha256": f.sha256,
                 "kind": f.kind.value,
                 "name": f.name,
-                "origin": f.origin,
+                "origin": display_text(f.origin),
                 "size": f.size,
                 "saved_at": f.saved_at,
             }

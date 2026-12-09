@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import errno
+import json
 import logging
 import multiprocessing
 import os
@@ -288,6 +289,17 @@ def test_the_saved_ref_carries_the_full_digest(lib: Library) -> None:
     os.name == "nt" or os.geteuid() == 0,
     reason="root ignores directory permissions; Windows has no geteuid or POSIX modes",
 )
+def test_display_text_is_written_clean(lib: Library) -> None:
+    # #755: a title, author and origin holding control or bidi characters are saved, not
+    # refused, and the record file itself carries spaces, for readers that do not clean.
+    paper = PaperInfo(_PAPER.ids, "A\u202etrial\nof x", 2024, "Sm\u0085ith\u2066")
+    ref = lib.save(_ME, paper, _BYTES, SourceKind.PDF, "Europe\u200fPMC\t")
+    written = json.loads(_record_path(lib, _ME, ref.folder).read_text(encoding="utf-8"))
+    assert written["paper"]["title"] == "A trial of x"
+    assert written["paper"]["first_author"] == "Sm ith "
+    assert written["files"][0]["origin"] == "Europe PMC "
+
+
 def test_read_only_library_says_so(lib: Library) -> None:
     papers = lib.root / "papers"
     papers.chmod(0o555)
