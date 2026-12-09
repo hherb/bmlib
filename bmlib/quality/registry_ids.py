@@ -70,7 +70,7 @@ def is_registry_id(candidate: str) -> bool:
 
 
 def find_registry_ids(text: str) -> list[RegistryMatch]:
-    """Every registry ID in text order, each distinct ID once at its first span.
+    """Every registry ID in text order, each distinct ID (after normalising) once at its first span.
 
     Where two patterns match overlapping text, the earlier (then longer) wins.
     """
@@ -79,9 +79,9 @@ def find_registry_ids(text: str) -> list[RegistryMatch]:
     seen: set[str] = set()
     last_end = 0
     for start, neg_end, ident in hits:
-        if start < last_end or ident in seen:
+        if start < last_end or _normalise(ident) in seen:
             continue
-        seen.add(ident)
+        seen.add(_normalise(ident))
         last_end = -neg_end
         out.append(RegistryMatch(ident, start, -neg_end))
     return out

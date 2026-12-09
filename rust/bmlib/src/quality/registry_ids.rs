@@ -82,7 +82,7 @@ pub fn is_registry_id(candidate: &str) -> bool {
     compiled().iter().any(|(_, whole)| whole.is_match(stripped))
 }
 
-/// Every registry ID in text order, each distinct ID once at its first span.
+/// Every registry ID in text order, each distinct ID (after normalising) once at its first span.
 ///
 /// Where two patterns match overlapping text, the earlier (then longer) wins.
 pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
@@ -99,10 +99,10 @@ pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
     // Byte offset -> code point offset, as find_passage does for its spans.
     let cp = |byte: usize| text[..byte].chars().count();
     let mut out = Vec::new();
-    let mut seen: HashSet<&str> = HashSet::new();
+    let mut seen: HashSet<String> = HashSet::new();
     let mut last_end = 0;
     for (start, end, id) in hits {
-        if start < last_end || !seen.insert(id) {
+        if start < last_end || !seen.insert(normalise(id)) {
             continue;
         }
         last_end = end;
