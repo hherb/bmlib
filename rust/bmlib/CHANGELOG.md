@@ -93,6 +93,42 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A registry ID is not cut out of a longer number or path** (#860, both
+  languages). `find_registry_ids` and `registry_ids_found` took the first
+  eight digits of `NCT123456789` as an ID, an EU CT number out of a longer
+  run of digits, and `osf.io/prepr` out of `osf.io/preprints`. A match is
+  now refused when the same kind of ASCII character runs on past it: a digit
+  directly before its first digit or after its last, or a letter directly
+  after its last letter. The checks are ASCII, so an ID set against CJK text
+  or a superscript note marker (`NCT12345678¹`) is still found.
+  - **Not a word boundary**, which the issue asked for and which was
+    measured. A letter set against an ID is, in real papers, a lost space, a
+    neighbouring ID or a suffix (`RecruitingNCT04248998`,
+    `NCT03785964NCT04871282`, `ACTRN12620000034932p`). Over the canonical
+    text of the 97,909 articles of PMC's
+    `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`, `main` finds 32,115
+    matches in 8,986 articles. A word boundary on both sides loses 964 of
+    them in 331 articles and gains none, and 632 of those are IDs this rule
+    keeps (544 `NCT`, 49 OSF, 24 `ACTRN`, 15 others). This rule refuses 144:
+    39 OSF site paths, 2 runs of dates and 103 with a digit directly after.
+    On the 8,118 articles of the served Europe PMC bundle
+    `PMC10030002_PMC10040000` the two lose 40 and 6 of 2,303.
+  - **PROSPERO's number is 11 or 12 digits** (`CRD420251058284`, as issued
+    since 2025), in running text and in `is_registry_id`. The 11-digit
+    pattern read a false ID out of each: 188 in that package are now read
+    in full.
+  - **A `ChiCTR` ID ends at an ASCII letter or digit**: it keeps no trailing
+    hyphen and no CJK word set against it, a bare `ChiCTR-` is no ID
+    (`is_registry_id` refuses both too), and Python and Rust no longer
+    differ on `ChiCTR2100000001¹`.
+  - **The cost**: an ID with a plain digit set directly against it is not
+    found, since nothing tells it from a longer number. That is 54 of the
+    package's 32,115 matches, most of them a reference number printed as a
+    superscript (`NCT01626495` and note 57 read `NCT0162649557`).
+  - Left open: #867 (an EU CT number printed under the EudraCT word, the
+    issue's second item), #869 (ANZCTR's `p` when a model names the ID, and
+    upper-case OSF DOIs) and #868 (a `<break/>` welds the words on either
+    side, which is where most of those welded IDs come from).
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a

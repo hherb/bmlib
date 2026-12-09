@@ -28,14 +28,17 @@ import re
 from dataclasses import dataclass
 
 # Source: bmlibrarian's TRIAL_REGISTRY_PATTERNS.  PROSPERO is widened to take
-# the bare CRD number; it alone is case-insensitive (inline flag, so Rust
-# shares the string).  The last three (INPLASY, OSF, EU CTR) are new.
+# the bare CRD number and the 12 digits it has issued since 2025; it alone is
+# case-insensitive throughout (inline flag, so Rust shares the string).
+# ChiCTR's class is ASCII and ends at a letter or digit: ``\w`` differs between
+# Python and Rust, and took the CJK word after an ID.  The last three (INPLASY,
+# OSF, EU CTR) are new.
 REGISTRY_PATTERNS: tuple[str, ...] = (
     r"NCT\d{8}",
     r"ISRCTN\d{8,}",
     r"EudraCT(?:[\s:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"ACTRN\d{14}",
-    r"ChiCTR[\w-]+",
+    r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
     r"DRKS\d{8}",
     r"JPRN-[A-Z]+\d+",
@@ -45,7 +48,7 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
     r"TCTR\d{11}",
     r"UMIN\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO\s*)?CRD\d{11}",
+    r"(?i)(?:PROSPERO\s*)?CRD\d{11,12}",
     r"INPLASY\d{9,10}",
     r"osf\.io/[a-z0-9]{5}",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
@@ -76,9 +79,46 @@ def is_registry_id(candidate: str) -> bool:
     return any(p.fullmatch(stripped) for p in _WHOLE)
 
 
+def _ascii_digit(char: str) -> bool:
+    return char.isascii() and char.isdigit()
+
+
+def _ascii_letter(char: str) -> bool:
+    return char.isascii() and char.isalpha()
+
+
+def _cut_from_longer(text: str, start: int, end: int) -> bool:
+    """True if ``text[start:end]`` is cut out of a longer number or path (#860).
+
+    That is: an ASCII digit directly before its first digit or directly after
+    its last (``NCT123456789``), or an ASCII letter directly after its last
+    letter (``osf.io/prepr`` of ``osf.io/preprints``).  A word boundary is not
+    the test, on purpose: a letter against an ID's first letter, or after its
+    last digit, is a lost space or a suffix (``RecruitingNCT04248998``,
+    ``ACTRN12620000034932p``), which real papers print far more often than a
+    longer token.  The figures are in ``docs/DECISIONS.md`` (*quality*, #860).
+    """
+    # An empty string, at either end of the text, is no digit and no letter.
+    before = text[start - 1 : start] if start else ""
+    first, last, after = text[start], text[end - 1], text[end : end + 1]
+    return (
+        (_ascii_digit(before) and _ascii_digit(first))
+        or (_ascii_digit(last) and _ascii_digit(after))
+        or (_ascii_letter(last) and _ascii_letter(after))
+    )
+
+
 def _scan(text: str) -> list[RegistryMatch]:
-    """Every match in text order; where two overlap, the earlier (then longer) wins."""
-    hits = sorted((m.start(), -m.end(), m.group()) for p in _COMPILED for m in p.finditer(text))
+    """Every match in text order; where two overlap, the earlier (then longer) wins.
+
+    A match cut out of a longer number or path is no match (`_cut_from_longer`).
+    """
+    hits = sorted(
+        (m.start(), -m.end(), m.group())
+        for p in _COMPILED
+        for m in p.finditer(text)
+        if not _cut_from_longer(text, m.start(), m.end())
+    )
     out: list[RegistryMatch] = []
     last_end = 0
     for start, neg_end, ident in hits:

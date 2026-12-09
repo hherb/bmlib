@@ -6810,6 +6810,61 @@ maintainer's call (2026-12-07):
   (`path()`, `reason()`, `detail()`; `Display` is the message), so no error
   can say one thing in its message and another in its fields.
 
+## quality — a registry ID is refused by what runs on past it, not at a word boundary (#860)
+
+The issue asked for `\b` on both sides of each pattern. PR #866 first did
+that, and its review measured it and took it out. Argued inline at
+`_cut_from_longer` in `bmlib/quality/registry_ids.py` (`cut_from_longer` in
+Rust). Every case named below is in `tests/fixtures/registry_ids.json`, which
+both languages replay.
+
+- **What ships.** A match is refused when the same kind of ASCII character
+  runs on past it: a digit directly before its first digit or after its last
+  (`NCT123456789`, `12004-000123-12-00`), or a letter directly after its last
+  letter (`osf.io/prepr` of `osf.io/preprints`). Cases
+  `inside_a_longer_number` and `a_longer_osf_path`.
+- **Do not add a word boundary.** Measured over the canonical text of the
+  97,909 articles of PMC's `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`:
+  `main` found 32,115 matches in 8,986 articles, and an ASCII word boundary
+  on both sides lost 964 of them in 331 articles and gained none. This rule
+  keeps 632 of the 964 (544 `NCT`, 49 OSF, 24 `ACTRN`, 15 others): an ID
+  welded to a word or to the next ID by a `<break/>` (#868) or a lost space
+  (`RecruitingNCT04248998`, `NCT03785964NCT04871282`), ANZCTR's `p` for a
+  prospective registration (`ACTRN12620000034932p`), an OSF preprint DOI's
+  `_v1`. Of the other 332, 188 are PROSPERO numbers now read in full and 144
+  are refused by this rule too. On the served Europe PMC bundle
+  `PMC10030002_PMC10040000` (8,118 articles) the boundary lost 40 of 2,303
+  matches, this rule 6. Case `a_letter_against_an_id_does_not_hide_it`.
+- **A letter before an ID's first letter is no reason, a letter after its
+  last letter is.** The first is a lost space nearly wherever it was found
+  (one DOI suffix, `SIRA.INTR0104`, still reads as `NTR0104`, as on `main`).
+  The second can only happen to the OSF pattern (every other one ends in a
+  digit, or takes the letters itself), and there it is a site path: all 39
+  such matches in the package (`osf.io/preprints/…`, `osf.io/registries`).
+- **The cost is the digit rule's, and the issue asks for it.** Of the 103
+  package matches refused for a digit directly after, 45 are one article's
+  `ENCT00000457686` identifiers, 3 are PROSPERO numbers longer than 12
+  digits and 1 is a run of binary digits. The other 54 are real IDs with a
+  reference number printed as a superscript behind them (`NCT01626495` and
+  note 57 read `NCT0162649557`) or a mistyped digit. Nothing in the text
+  tells those from a longer number. The other 41 refusals are the 39 OSF
+  paths and 2 runs of dates read as an EU CT number.
+- **The checks are ASCII.** An ID set against CJK text or a superscript
+  marker (`NCT12345678¹`) is found, and the two languages have no Unicode
+  class to disagree on. Case `non_ascii_neighbours_do_not_hide_an_id`. The
+  patterns' own `\d` is still Unicode in both.
+- **PROSPERO takes 11 or 12 digits**, since it has issued 12 since 2025
+  (`CRD420251058284`): 188 package matches are read in full where the
+  11-digit pattern gave a false ID. **ChiCTR's class is ASCII and ends at a
+  letter or digit**: `\w` took the CJK word after an ID and a trailing
+  hyphen, and differs between Python and Rust (`¹`). Cases
+  `prospero_twelve_digits` and `chictr_ends_at_an_ascii_letter_or_digit`.
+- **Left open.** #867: an EU CT number printed under the EudraCT word is
+  listed as unnamed (the issue's second item; no measured occurrence). #869:
+  `ACTRN…p` is refused when a model names it, and an upper-case OSF DOI is
+  not found. One OSF case is unpinned: five characters ending in a letter
+  and followed by a digit are still an ID.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;
