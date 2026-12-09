@@ -9,6 +9,15 @@ on crates.io** (it serves 0.4.0, checked 2026-12-06): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
+## The transparency agent (branch `feat/transparency-agent`, Tasks 1-4)
+
+`bmlib.quality.transparency_agent` (`assess`, `recheck`) and
+`transparency_models` read a paper's five statements (funding, conflicts,
+data, contributions, registration) under the strict-evidence rule;
+`registry_ids` finds registry IDs; Rust and Python on par. StudyAnalyzer's plan Transparency 2 (the tab; design
+`2026-12-09-transparency-design.md`) consumes them. **Owed**: Task 5 (CRediT
+roles in the JATS canonical text, `jats-2`).
+
 ## #855 (this branch) and #778 items 2-4 (PR #854, merged)
 
 A real folder in a paper folder or its `records/` is a `stray_folder` scan
@@ -16,24 +25,22 @@ problem (#855); a link, FIFO or device there is a `special_file`, out of
 `files_on_disk`, and reads open with `O_NOFOLLOW | O_NONBLOCK` on Unix (#778).
 **Breaking**: Rust's `Problem` and the FFI's `LibraryProblem` gain `SpecialFile`
 and `StrayFolder`; StudyAnalyzer and MedicalFactChecker add both arms on
-re-pinning. Windows still follows a swapped-in link (`shortcut:`). Review: a
-case-folded `Records/` is `records/` itself; remainders in #857.
+re-pinning. Windows still follows a swapped-in link (`shortcut:`); remainders
+in #857.
 
 ## The Retraction Watch export in a library (PR #852, merged)
 
-`retraction-watch/` beside `papers/`, both languages and the FFI; StudyAnalyzer
-re-pins next. **Owed**: bmlibrarian_lite reads and writes the shared copy.
+`retraction-watch/` beside `papers/`, both languages and the FFI.
+**Owed**: bmlibrarian_lite reads and writes the shared copy.
 
 ## #762 (PR #848), and #843/#844 (PRs #846/#845), all merged
 
-#762: both languages read exactly expat's six encodings (UTF-8, UTF-16,
-UTF-16LE, UTF-16BE, ISO-8859-1, US-ASCII) and refuse any other declared name,
-the maintainer's choice over full parity and over UTF-8 only; the argument
-and expat's kept quirks are in `docs/DECISIONS.md`. `RENDERER_VERSION` and
-`JATS_CANONICAL_VERSION` re-pinned unbumped. `transparency/` still decodes
-Europe PMC bodies by HTTP charset (#467).
-#843's U+001C-U+001F cases are Python-only (Rust's `repr_str` does not escape
-them); #844's Europe PMC summary does not flag a fall to 0.
+#762: both languages read exactly expat's six encodings and refuse any other
+declared name (the maintainer's choice; argument in `docs/DECISIONS.md`);
+`RENDERER_VERSION` and `JATS_CANONICAL_VERSION` re-pinned unbumped.
+`transparency/` still decodes Europe PMC bodies by HTTP charset (#467).
+#843's U+001C-U+001F cases are Python-only; #844's Europe PMC summary does
+not flag a fall to 0.
 
 ## Left open by #759 (PR #842, merged)
 
@@ -45,15 +52,11 @@ them); #844's Europe PMC summary does not flag a fall to 0.
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-3** (2026-12-07 08:10, 12-08 00:22 and 12-08 12:00 UTC; detail in
-  the corpus, `tests/data/biorxiv_details_day_counts.json`): the control days
-  hold, and of the 36 days per server counted twice from age 0.5 **none
-  changed** (bioRxiv 12-06 held 61 from age 1.0 to 1.5). bioRxiv's Monday
-  12-07 grew 67 → 286 between ages 0.0 and 0.5 (a US-time day filling
-  through the US night); medRxiv's held 64. The weekend days watched (medRxiv
-  12-05 at 92, bioRxiv 11-08 at 3) still hold. **Next**: any run from
-  2026-12-09 recounts 12-07, whose first count was at age 0.5 (a growth
-  there would place the plateau past 0.5); then 12-13 and 12-20.
+- **Runs 1-3** (2026-12-07 to 12-08; corpus
+  `tests/data/biorxiv_details_day_counts.json`): control days hold; of 36
+  days per server counted twice from age 0.5 **none changed**; bioRxiv's
+  12-07 grew 67 → 286 by age 0.5. **Next**: a run from 2026-12-09 recounts
+  12-07 (growth past age 0.5 would move the plateau); then 12-13, 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -110,20 +113,18 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   a PMID naming two papers never merge them; a record's child rows go to the
   row that agrees with it. Papers already merged away stay merged.
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802,
-  `publication_record_ids`). The table arrives empty, so each such record
-  gains one more row on its first re-fetch after the upgrade. **Not pinned**:
-  Rust has no test of the concurrent-writer insert (Python's
+  `publication_record_ids`); each gains one more row on its first re-fetch.
+  **Not pinned**: Rust has no test of the concurrent-writer insert (Python's
   `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
 - **RoB 2 a step at a time** (PRs #815, #817, #820, #821): `plan_rob2`,
-  `Rob2Step`, `assess_domain`, `escalate_outcome`, `combine_outcome`,
-  `assess_outcome`, `allowed_answers`; a stored evidence weight is rebuilt on
-  read (#813); Rust's invalid `LadderSettings` are `InvalidSettings` (#818).
+  `assess_domain`, `escalate_outcome`, `combine_outcome`, `assess_outcome`;
+  a stored evidence weight is rebuilt on read (#813); invalid Rust
+  `LadderSettings` are `InvalidSettings` (#818).
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
-Read the CHANGELOG's `[0.14.0]` summary and *Changed — breaking*, and the
-crate's `[0.5.0]`. **Nothing stored goes stale.** The points an app must act
-on:
+Read the CHANGELOG's `[0.14.0]` summary, *Changed — breaking*, and the
+crate's `[0.5.0]`. **Nothing stored goes stale.** An app must act on:
 
 - **Rust struct literals and exhaustive matches**: `SourceDescriptor` names
   `opt_in`; `JatsReport` names `debug` (#782), as does bmlib-ffi's
@@ -139,8 +140,7 @@ on:
 - **Python**: `ALL_SOURCES` lists the opt-in `europepmc`, which fails without
   a `query`; `sync(sources=None)` fetches `*-details`; a caller's `pdf` source
   no longer ends the full-text chain; Tier 1c adds one scripted request.
-- **BMLibrarian** bumps its pin for `/details`; MECA bulk is its expected
-  next request (#776).
+- **BMLibrarian** bumps its pin for `/details`; MECA bulk is next (#776).
 
 ## Open since the merges of 2026-11-14 to 11-17 (#778, #789, #790, #795, #796)
 

@@ -8,6 +8,24 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Added
 
+- **The transparency agent** (StudyAnalyzer's design
+  `2026-12-09-transparency-design.md`), both languages, held together by
+  `tests/fixtures/registry_ids.json` and
+  `tests/fixtures/transparency_replies.json` (written by
+  `scripts/make_transparency_replies.py`). Three modules, reached by module
+  path and not re-exported at the `quality` root: `registry_ids` (finds
+  clinical-trial and review registry IDs in a text), `transparency_models`
+  (reads a reply under the strict-evidence rule: five statements, in order
+  `funding`, `conflicts_of_interest`, `data_availability`,
+  `author_contributions`, `registration`; no number from the model) and
+  `transparency_agent` (`assess` and `recheck`; a paper too long is condensed
+  or refused, never cut). They are the model's reading of the paper;
+  `bmlib.transparency` remains the API analyzer.
+- **The registry-ID patterns widen** (Python and Rust): PROSPERO accepts a
+  bare `CRD` plus 11 digits, and INPLASY, OSF and EU CTR IDs are found.
+- **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
+  `_is_industry_funder` stays as an alias.
+
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:
   `Library.retraction_watch()` and `ExportStore` (a library's
