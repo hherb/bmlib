@@ -80,6 +80,30 @@ impl Statement {
         }
     }
 
+    /// What a digest must keep, verbatim, to judge this statement alone (the
+    /// re-check's query). Python's `Statement.condense_query`; the contract
+    /// pins it.
+    #[must_use]
+    pub fn condense_query(self) -> &'static str {
+        match self {
+            Statement::Funding => {
+                r##"Every sentence that says who funded or supported the study: funding or financial-support statements, grants and grant numbers, sponsors, the role of the funder, and statements of no funding. These sit in end-matter, acknowledgements, author notes, footnotes or the methods."##
+            }
+            Statement::ConflictsOfInterest => {
+                r##"Every sentence that declares or denies the authors' conflicts or competing interests: conflict-of-interest and disclosure statements (per author or general), consulting fees, employment, shares, honoraria and statements of none. These sit in end-matter, author notes, footnotes or the methods."##
+            }
+            Statement::DataAvailability => {
+                r##"Every sentence that says whether and how the study's data, code or materials can be had: data availability statements, repositories and accession numbers, requests to the authors, access restrictions, and statements that data are not available. These sit in end-matter, author notes, footnotes or the methods."##
+            }
+            Statement::AuthorContributions => {
+                r##"Every sentence that says what each author did: author contribution statements, CRediT roles, initials with tasks, and who designed, collected, analysed or wrote. These sit in end-matter, author notes, footnotes or the title page."##
+            }
+            Statement::Registration => {
+                r##"Every sentence that names the study's design (trial, systematic review, observational study, case report, laboratory study) and every sentence about registration or a protocol: registry names, registry IDs, PROSPERO, OSF, INPLASY, ClinicalTrials.gov, and statements that the study was not registered. These sit in the abstract, methods, end-matter or footnotes."##
+            }
+        }
+    }
+
     /// The statement a reply string names, or `None`.
     #[must_use]
     pub fn parse(value: &str) -> Option<Self> {

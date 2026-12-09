@@ -18,7 +18,7 @@
 
 The shared contract Python and Rust both assert against: for each reply, the
 statements asked, and either the reading or the message it is refused with.
-The prompts join the file later, under a top-level ``"prompts"`` key.
+The prompts are under a top-level ``"prompts"`` key.
 
     python scripts/make_transparency_replies.py [tests/fixtures/transparency_replies.json]
 
@@ -34,6 +34,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from bmlib.quality.transparency_agent import (
+    STATEMENT_DEFINITIONS,
+    TRANSPARENCY_CONDENSE_QUERY,
+    TRANSPARENCY_PROMPT_VERSION,
+    TRANSPARENCY_SYSTEM_PROMPT,
+    TRANSPARENCY_TASK_PROMPT,
+)
 from bmlib.quality.transparency_models import (
     ALL_STATEMENTS,
     Statement,
@@ -189,7 +196,15 @@ def build_contract() -> dict[str, Any]:
         except ValueError as exc:
             case["error"] = str(exc)
         cases.append(case)
-    return {"min_similarity": MIN_SIMILARITY, "cases": cases}
+    prompts = {
+        "prompt_version": TRANSPARENCY_PROMPT_VERSION,
+        "system_prompt": TRANSPARENCY_SYSTEM_PROMPT,
+        "task_prompt": TRANSPARENCY_TASK_PROMPT,
+        "condense_query": TRANSPARENCY_CONDENSE_QUERY,
+        "definitions": {s.value: STATEMENT_DEFINITIONS[s] for s in ALL_STATEMENTS},
+        "condense_queries": {s.value: s.condense_query() for s in ALL_STATEMENTS},
+    }
+    return {"min_similarity": MIN_SIMILARITY, "cases": cases, "prompts": prompts}
 
 
 def main() -> None:
