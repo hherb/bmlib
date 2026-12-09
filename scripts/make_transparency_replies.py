@@ -54,7 +54,8 @@ COI = "Dr Smith reports consulting fees from Acme Pharma."
 DATA = "The data are available on request from the corresponding author."
 CONTRIB = "AB designed the study and CD analysed the data."
 REGISTRATION = "The trial was registered as NCT01234567 before enrolment."
-TEXT = " ".join([FUNDING, COI, DATA, CONTRIB, REGISTRATION])
+# The leading é pins code-point (not byte or UTF-16) citation offsets.
+TEXT = "é " + " ".join([FUNDING, COI, DATA, CONTRIB, REGISTRATION])
 MIN_SIMILARITY = 0.9
 
 _QUOTES = {
@@ -166,6 +167,12 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         "fact_not_asked",
         REG,
         _reply(_only("registration"), funders=[{"name": "Pfizer Inc.", "quotes": [FUNDING]}]),
+        1,
+    ),
+    (
+        "level_on_other_statement",
+        ["funding"],
+        _reply(_only("funding", data_level="open")),
         1,
     ),
     (

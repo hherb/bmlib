@@ -125,15 +125,18 @@ identifiers of other studies.
 Leave a list empty when the paper gives none, or when its statement is not \
 asked.
 
-Respond with JSON in exactly this shape:
+Give exactly one entry in "statements" for each statement listed above, \
+each once and no others, and facts only for the listed statements. \
+Respond with JSON in exactly this shape, where the words in angle brackets \
+stand for values you choose:
 
 {
     "statements": [
         {
-            "statement": "funding",
-            "judgement": "reported",
-            "explanation": "The paper names its funders.",
-            "quotes": ["This study was funded by the National Heart Foundation."],
+            "statement": "<one of the listed statements>",
+            "judgement": "<one of the four judgements>",
+            "explanation": "<one or two sentences>",
+            "quotes": ["<a passage copied verbatim from the paper>"],
             "data_level": null
         }
     ],

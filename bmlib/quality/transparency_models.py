@@ -370,6 +370,13 @@ def _read_statement(
     if claimed is Judgement.REPORTED_ELSEWHERE:
         raise UnreadableReplyError(f"{name}: judgement reported_elsewhere is not accepted")
     level = entry.get("data_level")
+    if level is not None and statement is not Statement.DATA_AVAILABILITY:
+        logger.warning(
+            "transparency reply has a data_level for %s, which is not read; only "
+            "data_availability has one",
+            name,
+        )
+        level = None
     quoted = _quoted(entry.get("quotes"), text, min_similarity)
     judgement, unbacked = shown_judgement(
         claimed, len(quoted.citations), statement is Statement.REGISTRATION

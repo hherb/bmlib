@@ -38,6 +38,7 @@ use super::pico_models::{PicoCitation, PicoContradictedQuote};
 use super::prisma2020_models::{shown_judgement, Judgement};
 use super::registry_ids::is_registry_id;
 use crate::agents::json_type_name;
+use crate::pyvalue::python_strip;
 use crate::transparency::analyzer::is_industry_funder;
 
 /// The log target of this module's warnings (Python's logger name).
@@ -559,6 +560,14 @@ fn read_statement(
     }
     let data_level = match entry.get("data_level") {
         None | Some(Value::Null) => None,
+        Some(_) if statement != Statement::DataAvailability => {
+            log::warn!(
+                target: LOG_TARGET,
+                "transparency reply has a data_level for {name}, which is not read; only \
+                 data_availability has one"
+            );
+            None
+        }
         level => Some(reply_word(level, "data_level", &prefix, DataLevel::parse)?),
     };
     let quoted = quoted(entry, text, min_similarity)?;
@@ -657,7 +666,7 @@ pub fn read_transparency_reply(
     };
     for entry in facts("funders", Statement::Funding)? {
         let name = reply_text(entry.get("name"), "a funder's name", true)?.unwrap_or_default();
-        if name.trim().is_empty() {
+        if python_strip(&name).is_empty() {
             return Err("a funder's name is blank".to_string());
         }
         reply.funders.push(Funder {
@@ -678,7 +687,7 @@ pub fn read_transparency_reply(
         let raw = reply_text(entry.get("id"), "a registry id", true)?.unwrap_or_default();
         if is_registry_id(&raw) {
             reply.registry_ids.push(RegistryId {
-                id: raw.trim().to_string(),
+                id: python_strip(&raw).to_string(),
                 quoted: quoted(entry, text, min_similarity)?,
             });
         } else {
