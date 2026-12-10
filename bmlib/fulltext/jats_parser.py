@@ -65,7 +65,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 9
+RENDERER_VERSION = 10
 
 MAX_HEADING_LEVEL = 6
 
@@ -615,6 +615,8 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     body_rows: list[list[str]] = field(default_factory=list)
     current_row: list[str] = field(default_factory=list)
     current_cell_text: str = ""
+    # What parts the open cell's next text from what it holds (issue #877).
+    cell_gap: str = ""
     in_header: bool = False
     in_body: bool = False
     in_row: bool = False
@@ -669,6 +671,7 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     def start_cell(self, is_header: bool = False, colspan: int = 1) -> None:
         self.in_cell = True
         self.current_cell_text = ""
+        self.cell_gap = ""
         self.current_colspan = max(1, colspan)
         self.current_row_cell_count += 1
         if is_header or self.in_header:
@@ -685,9 +688,15 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
         self.current_cell_text = ""
         self.current_colspan = 1
 
+    def part_cell_text(self, gap: str) -> None:
+        """Part the open cell's next text from what it holds, once, by ``gap``."""
+        if self.current_cell_text and self.cell_gap != " ":
+            self.cell_gap = gap
+
     def append_cell_text(self, text: str) -> None:
         if self.in_cell:
-            self.current_cell_text += text.replace("\n", " ").replace("\r", " ")
+            self.current_cell_text += self.cell_gap + text.replace("\n", " ").replace("\r", " ")
+            self.cell_gap = ""
 
     def build(self) -> JATSTableInfo:
         # A cell's line breaks are decided here, the whole table being read
@@ -1890,7 +1899,7 @@ def _normalize_whitespace(text: str) -> str:
 #: (ASCII, U+2010, U+2011) or a slash (issue #874).
 _BREAK_JOINERS = "-\u2010\u2011/"
 
-#: A line break in a table cell, until its table ends and
+#: A line break or a paragraph's edge in a table cell, until its table ends and
 #: :func:`_settle_cell_breaks` decides it. U+0000 is no XML character, so no
 #: deposit's text holds one.
 _CELL_BREAK = "\x00"
@@ -3022,6 +3031,31 @@ _FORMULA_PARTS = _FORMULA_ELEMENTS | {"tex-math"}
 # _TEXT_ACCUMULATING membership is the one place the pair is still written
 # out, that set being defined above this one.
 _TABLE_CELL_ELEMENTS = frozenset({"td", "th"})
+
+# The elements that stand on a line of their own inside a table cell, so that
+# their start and end part the text beside them (issue #877). Read from the
+# Archiving Tag Library of JATS 1.4: of the block elements `<td>` and `<th>`
+# may hold, only `<preformat>` holds text directly; the text of the others (the
+# lists, quotes, verse, speeches, statements, notes and questions) stands in
+# the rest of this set. `<list-item>` holds none either, and is here because
+# its edge is firmer than the `<p>` inside it (`_part_cell_text`).
+_CELL_LINE_ELEMENTS = frozenset(
+    {
+        "p",
+        "preformat",
+        "label",
+        "title",
+        "subtitle",
+        "alt-title",
+        "list-item",
+        "term",
+        "term-head",
+        "def-head",
+        "speaker",
+        "verse-line",
+        "attrib",
+    }
+)
 
 # An object's metadata that is never a sentence of the article (issues #241,
 # #248): its text alternative, its long description, its identifier, and its
@@ -5612,6 +5646,30 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         if current_table is not None and not self._inside_declined_metadata():
             current_table.append_cell_text(text)
 
+    def _part_cell_text(self, name: str) -> None:
+        """Part the open cell's text where a line of its own starts or ends.
+
+        A cell is filled by ``characters()`` alone, so ``<p>(40%)</p><p>2
+        CNO</p>`` read ``(40%)2 CNO`` (issue #877). A ``<p>``'s edge is read
+        as a ``<break/>`` is, since deposits break a word over two paragraphs
+        as they do over two lines (``leuke-`` / ``mia``, issue #874); any
+        other line's is white space, a list's ``-`` being a bullet.
+
+        Parts nothing where :meth:`_offer_cell_text` or a formula holds the
+        line's text back from the cell.
+
+        Args:
+            name: The element now opening or closing.
+        """
+        current_table = self.current_table
+        if (
+            current_table is not None
+            and name in _CELL_LINE_ELEMENTS
+            and not self.formula_stack
+            and not self._inside_declined_metadata()
+        ):
+            current_table.part_cell_text(_CELL_BREAK if name == "p" else " ")
+
     def _owning_exhibit_footnote(
         self, *, including_self: bool = False
     ) -> _FigureBuilder | _TableBuilder | None:
@@ -6751,6 +6809,8 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             # there, since neither of these two handlers delivers text.
             return
 
+        self._part_cell_text(name)
+
         if self.affiliation_stack and name in ("sup", "target"):
             self._open_affiliation_marker(name, attrs)
 
@@ -7294,6 +7354,9 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             self.current_reference.fpage_join_mark = None
 
         # --- Handle element end ---
+
+        if not self.nested_article_depth:
+            self._part_cell_text(name)
 
         if self.affiliation_stack and not (self.nested_article_depth or closes_injected_block):
             self._close_affiliation_marker(name)

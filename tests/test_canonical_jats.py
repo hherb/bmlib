@@ -75,8 +75,8 @@ def test_a_graphic_only_table_is_a_heading_only_section() -> None:
     assert table.blocks == ()
 
 
-def test_the_converter_version_is_jats_3() -> None:
-    assert case_text("jats/front-only").converter_version == "jats-3"
+def test_the_converter_version_is_jats_4() -> None:
+    assert case_text("jats/front-only").converter_version == "jats-4"
 
 
 def test_a_quote_across_a_line_break_is_found_exactly() -> None:

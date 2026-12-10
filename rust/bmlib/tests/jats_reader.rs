@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 152, "the committed corpus is 152 documents");
+    assert_eq!(cases.len(), 153, "the committed corpus is 153 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -1950,4 +1950,81 @@ fn a_word_broken_at_a_line_break_goes_on() {
     let article = parse(xml).expect("parses");
     assert_eq!(article.tables[0].body_rows, [["ER+"]]);
     assert_eq!(article.tables[0].footnotes, ["ER-42 cells"]);
+}
+
+/// #877: the paragraphs, list items and other lines of one table cell are
+/// parted, where they were joined with nothing between them. A `<p>`'s edge is
+/// read as a `<break/>` is, so a word broken over two paragraphs goes on; any
+/// other line's is white space, a list's `-` being a bullet. Python's
+/// `TestTheBlocksOfACellAreParted`.
+#[test]
+fn the_blocks_of_a_cell_are_parted() {
+    let cells = [
+        ("<p>117 participants (40%)</p><p>2 CNO</p><p>LR-: 0.03</p>", "117 participants (40%) 2 CNO LR-: 0.03"),
+        ("8607.63<p>(31.52)</p>", "8607.63 (31.52)"),
+        ("<p>8607.63</p>(31.52)", "8607.63 (31.52)"),
+        ("<bold>Study</bold><p><italic>n</italic></p>", "Study n"),
+        ("a<p/>b", "a b"),
+        ("<p>a </p>\n<p> b</p>", "a b"),
+        ("in<p>H<sub>2</sub>O</p>", "in H2O"),
+        ("<p></p>", ""),
+        ("<p>lymphocytic leuke-</p><p>mia (CLL)</p>", "lymphocytic leuke-mia (CLL)"),
+        ("<p>Trimethoprim/</p><p>sulfamethoxazole</p>", "Trimethoprim/sulfamethoxazole"),
+        ("<p>0-</p><p>100,000</p>", "0-100,000"),
+        ("anti-<p>inflammatory</p>", "anti-inflammatory"),
+        ("<p>anti-</p>inflammatory", "anti-inflammatory"),
+        ("<p>0.81/-</p><p>0.86/-</p>", "0.81/- 0.86/-"),
+        ("<p>R-</p><p>(n = 151)</p>", "R- (n = 151)"),
+        ("<p>ER+</p><p>25 ER-</p><p>42 PR+</p>", "ER+ 25 ER- 42 PR+"),
+        ("<p>10-<break/></p><p>20</p>", "10-20"),
+        ("<list><list-item><p>one</p></list-item><list-item><p>two</p></list-item></list>", "one two"),
+        ("Reasons:<list><list-item><label>-</label><p>age</p></list-item><list-item><label>-</label><p>cost</p></list-item></list>none", "Reasons: - age - cost none"),
+        ("<list><list-item><p>ISO 27001:2022-</p></list-item><list-item><p>security</p></list-item></list>", "ISO 27001:2022- security"),
+        ("<list><list-item><label>2-</label><p>age</p></list-item></list>", "2- age"),
+        ("<list><list-item>a-</list-item><list-item>b</list-item></list>", "a- b"),
+        ("<list><title>Arms</title><list-item><p>A</p></list-item></list>", "Arms A"),
+        ("<def-list><term-head>Key</term-head><def-head>Sense</def-head><def-item><term>CI</term><def><p>interval</p></def></def-item></def-list>", "Key Sense CI interval"),
+        ("<disp-quote><p>\u{201c}talk.\u{201d}</p><attrib>(P2, HP)</attrib></disp-quote><disp-quote><p>\u{201c}no\u{201d}</p></disp-quote>", "\u{201c}talk.\u{201d} (P2, HP) \u{201c}no\u{201d}"),
+        ("<speech><speaker>Q:</speaker><p>Why?</p></speech>", "Q: Why?"),
+        ("<verse-group><title>V</title><subtitle>S</subtitle><verse-line>a</verse-line><verse-line>b</verse-line></verse-group>", "V S a b"),
+        ("<question><title>T</title><alt-title>U</alt-title><p>a</p></question>", "T U a"),
+        ("x<preformat>y</preformat>z", "x y z"),
+        ("12<fn><label>a</label><p>note</p></fn>", "12 a note"),
+        ("x<preformat>y-</preformat>z", "x y- z"),
+        ("x<label>y-</label>z", "x y- z"),
+        ("x<title>y-</title>z", "x y- z"),
+        ("x<subtitle>y-</subtitle>z", "x y- z"),
+        ("x<alt-title>y-</alt-title>z", "x y- z"),
+        ("x<list-item>y-</list-item>z", "x y- z"),
+        ("x<term>y-</term>z", "x y- z"),
+        ("x<term-head>y-</term-head>z", "x y- z"),
+        ("x<def-head>y-</def-head>z", "x y- z"),
+        ("x<speaker>y-</speaker>z", "x y- z"),
+        ("x<verse-line>y-</verse-line>z", "x y- z"),
+        ("x<attrib>y-</attrib>z", "x y- z"),
+    ];
+    for (cell, expected) in cells {
+        let xml = format!(
+            "<article><body><sec><title>R</title><table-wrap id=\"t1\"><table><tbody><tr>\
+             <td>{cell}</td></tr></tbody></table></table-wrap></sec></body></article>"
+        );
+        let article = parse(&xml).expect("parses");
+        assert_eq!(article.tables[0].body_rows, [[expected]], "{cell}");
+    }
+
+    let xml = "<article><body><sec><title>R</title><p>As<table-wrap id=\"t1\"><table>\
+        <thead><tr><th><p>Men</p><p>(n=375)</p></th><th><p>a-</p></th><th>b</th></tr></thead>\
+        <tbody><tr><td>12.3<graphic><permissions><license><p>CC BY</p></license></permissions>\
+        </graphic>mg</td><td>x<inline-formula><label>1</label><tex-math>y</tex-math>\
+        </inline-formula>z</td><td>a<response><body><p>No</p></body></response>b</td></tr></tbody></table></table-wrap>shown</p>\
+        </sec></body></article>";
+    let article = parse(xml).expect("parses");
+    let table = &article.tables[0];
+    // A boundary does not reach the next cell, and a line held back from the
+    // cell (a credit, a formula's label, a nested article) parts nothing.
+    assert_eq!(table.header_rows, [["Men (n=375)", "a-", "b"]]);
+    assert_eq!(table.body_rows, [["12.3mg", "x$y$z", "ab"]]);
+    assert!(table.html_content.contains("<th>Men (n=375)</th>"));
+    // The sentence around the table gains nothing.
+    assert_eq!(article.body_sections[0].paragraphs, ["Asshown"]);
 }

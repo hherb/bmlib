@@ -60,7 +60,7 @@ use crate::fulltext::service::format_award;
 /// article out differently. Python pins it against a digest of its own reader
 /// and converter; a change to the Rust reader alone is held only by the shared
 /// fixture.
-pub const JATS_CANONICAL_VERSION: u32 = 3;
+pub const JATS_CANONICAL_VERSION: u32 = 4;
 
 /// The label for the abstract's section.
 pub const ABSTRACT_HEADING: &str = "Abstract";

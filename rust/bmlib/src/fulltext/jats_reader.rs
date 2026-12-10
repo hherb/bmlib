@@ -326,6 +326,25 @@ const EXHIBIT_FOOTNOTE_BLOCKS: &[&str] = &["table-wrap-foot", "fn-group"];
 /// Table cell elements.
 const TABLE_CELL_ELEMENTS: &[&str] = &["td", "th"];
 
+/// The elements that stand on a line of their own inside a table cell (#877):
+/// Python's `_CELL_LINE_ELEMENTS`, whose comment says how they were read from
+/// the Tag Library.
+const CELL_LINE_ELEMENTS: &[&str] = &[
+    "p",
+    "preformat",
+    "label",
+    "title",
+    "subtitle",
+    "alt-title",
+    "list-item",
+    "term",
+    "term-head",
+    "def-head",
+    "speaker",
+    "verse-line",
+    "attrib",
+];
+
 /// The formula elements.
 const FORMULA_ELEMENTS: &[&str] = &["inline-formula", "disp-formula"];
 
@@ -1159,6 +1178,8 @@ struct TableBuilder {
     body_rows: Vec<Vec<String>>,
     current_row: Vec<String>,
     current_cell_text: String,
+    /// What parts the open cell's next text from what it holds (#877).
+    cell_gap: &'static str,
     in_header: bool,
     in_body: bool,
     in_row: bool,
@@ -1181,6 +1202,7 @@ impl Default for TableBuilder {
             body_rows: Vec::new(),
             current_row: Vec::new(),
             current_cell_text: String::new(),
+            cell_gap: "",
             in_header: false,
             in_body: false,
             in_row: false,
@@ -1244,6 +1266,7 @@ impl TableBuilder {
     fn start_cell(&mut self, is_header: bool, colspan: i128) {
         self.in_cell = true;
         self.current_cell_text = String::new();
+        self.cell_gap = "";
         self.current_colspan = colspan.max(1);
         self.current_row_cell_count += 1;
         if is_header || self.in_header {
@@ -1270,6 +1293,13 @@ impl TableBuilder {
         self.current_colspan = 1;
     }
 
+    /// Part the open cell's next text from what it holds, once, by `gap`.
+    fn part_cell_text(&mut self, gap: &'static str) {
+        if !self.current_cell_text.is_empty() && self.cell_gap != " " {
+            self.cell_gap = gap;
+        }
+    }
+
     // `#[allow]` is load-bearing and not tidiness: clippy would fold the two
     // ordered replaces into one pass over `['\n', '\r']`, which turns a CRLF
     // into ONE space where Python's two replaces turn it into two.
@@ -1280,6 +1310,8 @@ impl TableBuilder {
             // becomes two, because the two replaces run in this order and a
             // `\r\n` is hit twice. Python's `text.replace("\n", " ").replace(
             // "\r", " ")`, reproduced rather than tidied into one pass.
+            self.current_cell_text
+                .push_str(std::mem::take(&mut self.cell_gap));
             self.current_cell_text
                 .push_str(&text.replace('\n', " ").replace('\r', " "));
         }
@@ -1834,7 +1866,7 @@ fn python_isspace(text: &str) -> bool {
 /// (ASCII, U+2010, U+2011) or a slash (#874).
 const BREAK_JOINERS: [char; 4] = ['-', '\u{2010}', '\u{2011}', '/'];
 
-/// A line break in a table cell, until its table ends and
+/// A line break or a paragraph's edge in a table cell, until its table ends and
 /// [`settle_cell_breaks`] decides it. U+0000 is no XML character, so no
 /// deposit's text holds one.
 const CELL_BREAK: &str = "\0";
@@ -3155,6 +3187,27 @@ impl Handler {
         }
     }
 
+    /// Part the open cell's text where a line of its own starts or ends
+    /// (#877): Python's `_part_cell_text`. A `<p>`'s edge is read as a
+    /// `<break/>` is, since deposits break a word over two paragraphs
+    /// (`leuke-` / `mia`); any other line's is white space, a list's `-`
+    /// being a bullet. Nothing is parted where the line's text is held back
+    /// from the cell.
+    fn part_cell_text(&mut self, name: &str) {
+        if self.table_stack.is_empty()
+            || !CELL_LINE_ELEMENTS.contains(&name)
+            || !self.formula_stack.is_empty()
+            || self.inside_declined_metadata()
+        {
+            return;
+        }
+        if let Some(table) = self.table_stack.last_mut() {
+            table
+                .builder
+                .part_cell_text(if name == "p" { CELL_BREAK } else { " " });
+        }
+    }
+
     /// The exhibit whose footnote the element atop the stack sits in, if any.
     fn owning_exhibit_footnote(&self, including_self: bool) -> Option<ExhibitRef> {
         let end = if including_self {
@@ -3548,6 +3601,8 @@ impl Handler {
             return;
         }
 
+        self.part_cell_text(name);
+
         if !self.affiliation_stack.is_empty() && (name == "sup" || name == "target") {
             self.open_affiliation_marker(name, attrs);
         }
@@ -3921,6 +3976,10 @@ impl Handler {
             if let Some(reference) = self.current_reference.as_mut() {
                 reference.elocation_may_continue = false;
             }
+        }
+
+        if self.nested_article_depth == 0 {
+            self.part_cell_text(name);
         }
 
         if !self.affiliation_stack.is_empty()
