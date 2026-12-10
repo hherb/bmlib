@@ -1287,39 +1287,67 @@ impl TableBuilder {
 
     /// Build the model, rendering the markup to HTML.
     fn build(&self) -> JATSTableInfo {
+        // A cell's line breaks are decided here, the whole table being read
+        // (#874), before anything renders the rows.
+        let cells = || {
+            self.header_rows
+                .iter()
+                .chain(&self.body_rows)
+                .flatten()
+                .map(String::as_str)
+        };
+        let marked = cells().any(|cell| cell.contains(CELL_BREAK));
+        let signed = if marked {
+            signed_words(cells())
+        } else {
+            HashSet::new()
+        };
+        let settle = |rows: &[Vec<String>]| -> Vec<Vec<String>> {
+            if !marked {
+                return rows.to_vec();
+            }
+            rows.iter()
+                .map(|row| {
+                    row.iter()
+                        .map(|cell| settle_cell_breaks(cell, &signed))
+                        .collect()
+                })
+                .collect()
+        };
+        let (header_rows, body_rows) = (settle(&self.header_rows), settle(&self.body_rows));
         JATSTableInfo {
             id: self.id.clone(),
             label: self.label.clone(),
             caption: self.caption.clone(),
-            html_content: self.build_html_table(),
+            html_content: Self::build_html_table(&header_rows, &body_rows),
             graphic_url: if self.graphic.href.is_empty() {
                 None
             } else {
                 Some(self.graphic.href.clone())
             },
             footnotes: self.footnotes.footnotes.clone(),
-            header_rows: self.header_rows.clone(),
-            body_rows: self.body_rows.clone(),
+            header_rows,
+            body_rows,
         }
     }
 
     /// The `<table>` HTML, exactly the lines Python's `_build_html_table`
     /// joins.
-    fn build_html_table(&self) -> String {
-        if self.header_rows.is_empty() && self.body_rows.is_empty() {
+    fn build_html_table(header_rows: &[Vec<String>], body_rows: &[Vec<String>]) -> String {
+        if header_rows.is_empty() && body_rows.is_empty() {
             return String::new();
         }
         let col_count = std::cmp::max(
-            self.header_rows.first().map_or(0, Vec::len),
-            self.body_rows.first().map_or(0, Vec::len),
+            header_rows.first().map_or(0, Vec::len),
+            body_rows.first().map_or(0, Vec::len),
         );
         if col_count == 0 {
             return String::new();
         }
         let mut parts: Vec<String> = vec!["<table>".to_string()];
-        if !self.header_rows.is_empty() {
+        if !header_rows.is_empty() {
             parts.push("  <thead>".to_string());
-            for row in &self.header_rows {
+            for row in header_rows {
                 parts.push("    <tr>".to_string());
                 for cell in pad_row(row.clone(), col_count) {
                     parts.push(format!("      <th>{}</th>", html_escape(&cell)));
@@ -1329,7 +1357,7 @@ impl TableBuilder {
             parts.push("  </thead>".to_string());
         }
         parts.push("  <tbody>".to_string());
-        for row in &self.body_rows {
+        for row in body_rows {
             parts.push("    <tr>".to_string());
             for cell in pad_row(row.clone(), col_count) {
                 parts.push(format!("      <td>{}</td>", html_escape(&cell)));
@@ -1800,6 +1828,98 @@ fn parse_python_int(raw: &str) -> Option<i128> {
 /// citation as typeset; Python's `not "".isspace()` is `True`.
 fn python_isspace(text: &str) -> bool {
     !text.is_empty() && text.chars().all(char::is_whitespace)
+}
+
+/// What a word broken across a `<break/>` ends its first line with: a hyphen
+/// (ASCII, U+2010, U+2011) or a slash (#874).
+const BREAK_JOINERS: [char; 4] = ['-', '\u{2010}', '\u{2011}', '/'];
+
+/// A line break in a table cell, until its table ends and
+/// [`settle_cell_breaks`] decides it. U+0000 is no XML character, so no
+/// deposit's text holds one.
+const CELL_BREAK: &str = "\0";
+
+/// Is `c` a letter or a digit, as the line-break rule reads one? Python's
+/// `_is_word_char`: an ASCII letter or digit, or any other character outside
+/// the listed blocks of punctuation, symbols and spaces (the few letters and
+/// digits in those blocks, `µ` and `²` among them, count as non-word
+/// characters too). Ranges and not the Unicode tables, so the two languages
+/// agree on every code point.
+fn is_word_char(c: char) -> bool {
+    if c.is_ascii() {
+        return c.is_ascii_alphanumeric();
+    }
+    !(('\u{80}'..='\u{bf}').contains(&c)
+        || matches!(c, '\u{d7}' | '\u{f7}' | '\u{1680}')
+        || ('\u{2000}'..='\u{2bff}').contains(&c)
+        || ('\u{3000}'..='\u{303f}').contains(&c))
+}
+
+/// The run of word characters `text` ends with.
+fn word_before(text: &str) -> &str {
+    &text[text.trim_end_matches(is_word_char).len()..]
+}
+
+/// The words `texts` print with a `+` directly after them.
+fn signed_words<'a>(texts: impl Iterator<Item = &'a str>) -> HashSet<&'a str> {
+    let mut words = HashSet::new();
+    for text in texts {
+        for (at, _) in text.match_indices('+') {
+            words.insert(word_before(&text[..at]));
+        }
+    }
+    words.remove("");
+    words
+}
+
+/// Is a `<break/>` after `before` white space, or does the word go on?
+/// Python's `_break_is_white_space`: a word broken after a hyphen or a slash
+/// goes on (`anti-<break/>inflammatory`), so the break adds nothing, unless
+/// the hyphen or slash ends no word (it follows white space, another of them
+/// or nothing), or a hyphen-minus directly after a word that holds an ASCII
+/// letter is the minus sign on a marker: no word goes on after it (`after`
+/// is known and does not start with a letter or digit), or the word is
+/// printed with a `+` (in `signed`, else in `before`).
+///
+/// shortcut: a marker whose own `+` is nowhere in its table, followed by a
+/// letter or digit (`CD4-<break/>CD8+`), is joined; change both languages
+/// together.
+fn break_is_white_space(before: &str, after: Option<&str>, signed: Option<&HashSet<&str>>) -> bool {
+    let mut tail = before.chars().rev();
+    let (Some(last), Some(previous)) = (tail.next(), tail.next()) else {
+        return true;
+    };
+    if !BREAK_JOINERS.contains(&last)
+        || previous.is_whitespace()
+        || BREAK_JOINERS.contains(&previous)
+    {
+        return true;
+    }
+    let marker = word_before(&before[..before.len() - last.len_utf8()]);
+    if last != '-' || !marker.chars().any(|c| c.is_ascii_alphabetic()) {
+        return false;
+    }
+    if after.is_some_and(|after| !after.chars().next().is_some_and(is_word_char)) {
+        return true;
+    }
+    match signed {
+        Some(signed) => signed.contains(marker),
+        None => signed_words(std::iter::once(before)).contains(marker),
+    }
+}
+
+/// Decide each line break `cell` holds, its whole table being read: Python's
+/// `_settle_cell_breaks`. `signed` is the words the table prints with a `+`.
+fn settle_cell_breaks(cell: &str, signed: &HashSet<&str>) -> String {
+    let mut parts = cell.split(CELL_BREAK);
+    let mut text = parts.next().unwrap_or("").to_string();
+    for after in parts {
+        if break_is_white_space(&text, Some(after), Some(signed)) {
+            text.push(' ');
+        }
+        text.push_str(after);
+    }
+    normalize_whitespace(&text)
 }
 
 /// Which identifier field a cited `<pub-id>` writes.
@@ -3649,6 +3769,23 @@ impl Handler {
             self.current_xref_type = attrs.get("ref-type").map(str::to_string);
             self.current_xref_rid = attrs.get("rid").map(str::to_string);
             self.offer_affiliation_link(attrs);
+        } else if name == "break" && self.nested_article_depth == 0 {
+            // A line break is white space between the words beside it (#868).
+            // It goes where `characters` sends a space: the open buffer, and
+            // the open cell unless a formula holds text back. A word broken
+            // after a hyphen or a slash goes on instead (#874): the buffer
+            // decides at once, the cell is handed a mark and decides when
+            // its table ends (`settle_cell_breaks`), as in Python.
+            if break_is_white_space(
+                self.text_stack.last().map_or("", String::as_str),
+                None,
+                None,
+            ) {
+                self.append_text(" ");
+            }
+            if self.formula_stack.is_empty() {
+                self.offer_cell_text(CELL_BREAK);
+            }
         }
     }
 
