@@ -93,14 +93,17 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
-- **A `<break/>` is white space between the words beside it** (#868, as in
-  Python; the figures are in the root `CHANGELOG.md`). The reader had no arm
-  for the element, so `Recruiting<break/>NCT04248998` in a table cell read
-  `RecruitingNCT04248998`; it is now one space of character data, in a cell,
-  a title, a heading, an affiliation, a caption and a cited field alike.
-  `JATS_CANONICAL_VERSION` is 3, so stored `jats-2` canonical texts, and the
-  chunks, embeddings and citations pointing into them, re-derive. A word
-  broken after a hyphen gains a space there (`anti- inflammatory`, #874).
+- **A `<break/>` is white space between the words beside it** (#868, #874,
+  as in Python; the figures are in the root `CHANGELOG.md`). The reader had
+  no arm for the element, so `Recruiting<break/>NCT04248998` in a table cell
+  read `RecruitingNCT04248998`; it is now one space, in a cell, a title, a
+  heading, an affiliation, a caption and a cited field alike. A word broken
+  after a hyphen or a slash goes on (`anti-<break/>inflammatory` still reads
+  `anti-inflammatory`), and the minus sign on a marker keeps its space
+  (`47 ER+; 25 ER-<break/>42 PR+` reads `ER- 42`): a table cell's breaks
+  are settled when its table ends. `JATS_CANONICAL_VERSION` is 3, so stored
+  `jats-2` canonical texts, and the chunks, embeddings and citations
+  pointing into them, re-derive.
 
 - **Three printed forms of a registry ID are read** (#867, #869, as in
   Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals

@@ -22461,11 +22461,13 @@ class TestALineBreakIsWhiteSpace:
     among them, and not directly in ``<p>``, where expat reads it all the same.
 
     Diffed against ``main`` over every field, the HTML and the canonical text:
-    1,061 of the 8,118 articles of the served bundle
-    ``PMC10030002_PMC10040000.xml.gz`` move, 19,111 of the 97,909 of PMC's
-    ``oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`` and 2,212 of the 55,543
+    1,054 of the 8,118 articles of the served bundle
+    ``PMC10030002_PMC10040000.xml.gz`` move, 18,909 of the 97,909 of PMC's
+    ``oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`` and 2,202 of the 55,543
     served back-file articles, nearly all in table cells. Every moved value
-    holds the same characters with white space added (docs/DECISIONS.md).
+    is the old one with spaces inserted (docs/DECISIONS.md). Where a word
+    goes on across the break it adds nothing:
+    ``TestAWordBrokenAtALineBreakGoesOn``.
     """
 
     @pytest.mark.parametrize(
@@ -22612,6 +22614,9 @@ class TestAWordBrokenAtALineBreakGoesOn:
             ("D+/R-<break/>(n = 151)", "D+/R- (n = 151)"),
             ("7q-<break/>-11q23", "7q- -11q23"),
             ("R-<break/>≥5", "R- ≥5"),
+            ("R-<break/>±5", "R- ±5"),
+            ("R-<break/>×2", "R- ×2"),
+            ("R-<break/>、x", "R- 、x"),
             ("CD4-<break/>“low”", "CD4- “low”"),
             ("ERα-<break/>(n = 30)", "ERα- (n = 30)"),
             ("anti-<break/> inflammatory", "anti- inflammatory"),

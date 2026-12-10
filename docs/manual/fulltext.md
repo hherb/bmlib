@@ -585,11 +585,14 @@ the journal title: a no-break, thin or hair space the publisher put between
 *(0.12.0, #518)*. A `<break/>` is white space between the words beside it
 *(unreleased, #868)*: `Recruiting<break/>NCT04248998` in a table cell read
 `RecruitingNCT04248998`, and the same in a title, a heading, an affiliation
-and a cited field. `RENDERER_VERSION` is **9** at this writing: 4 for #497's
-`associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8 for a
-`<role>` that is no part of the name it sits in and 9 for #868 (both
-unreleased), so a cache written by an earlier release is re-fetched once
-after an upgrade.
+and a cited field. A word broken there after a hyphen or a slash goes on
+(`anti-<break/>inflammatory` reads `anti-inflammatory`), and in a table cell
+the minus sign on a marker keeps its space (`ER-<break/>42` beside an `ER+`
+reads `ER- 42`) *(unreleased, #874)*. `RENDERER_VERSION` is **9** at this
+writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7
+for #518, 8 for a `<role>` that is no part of the name it sits in and 9 for
+#868 and #874 (both unreleased), so a cache written by an earlier release is
+re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
 0.11.0 — #162)*. `to_html()` used to fill a missing `<label>` with
@@ -635,7 +638,7 @@ pass.
 | `p/mixed-citation`, `p/citation` outside a `<ref>` | A `<mixed-citation>`, or a typeset `<citation>`, is printed in the sentence; an element-only one is counted — see below *(0.11.0, #391, #255)* |
 | `inline-formula` / `disp-formula` | Formulas, as one chosen encoding — see below *(0.11.0, #147)* |
 | `bold/italic/sub/sup/monospace` | Inline formatting |
-| `break` | White space between the words beside it, wherever they land *(unreleased, #868)* |
+| `break` | White space between the words beside it, wherever they land; nothing directly after a word's hyphen or slash, unless the hyphen is the minus sign on a marker *(unreleased, #868, #874)* |
 | `xref` | Cross-reference anchor links |
 | `sub-article`, `response` | **Ignored** — a whole article of its own, see below |
 | `sec[@sec-type="associated-data"]` | **Ignored** — Europe PMC's injected copy of the supplementary legends and data-availability statement, see below *(0.12.0, #497)* |

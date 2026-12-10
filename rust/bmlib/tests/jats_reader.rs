@@ -1817,6 +1817,9 @@ fn a_word_broken_at_a_line_break_goes_on() {
         ("D+/R-<break/>(n = 151)", "D+/R- (n = 151)"),
         ("7q-<break/>-11q23", "7q- -11q23"),
         ("R-<break/>\u{2265}5", "R- \u{2265}5"),
+        ("R-<break/>\u{b1}5", "R- \u{b1}5"),
+        ("R-<break/>\u{d7}2", "R- \u{d7}2"),
+        ("R-<break/>\u{3001}x", "R- \u{3001}x"),
         (
             "CD4-<break/>\u{201c}low\u{201d}",
             "CD4- \u{201c}low\u{201d}",

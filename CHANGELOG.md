@@ -59,42 +59,54 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
-- **A `<break/>` is white space between the words beside it** (#868, both
-  languages; `bmlib.fulltext.jats_parser`). The reader had no arm for the
-  element, so a line break joined the words on either side:
+- **A `<break/>` is white space between the words beside it** (#868, #874,
+  both languages; `bmlib.fulltext.jats_parser`). The reader had no arm for
+  the element, so a line break joined the words on either side:
   `Recruiting<break/>NCT04248998` in a table cell read
   `RecruitingNCT04248998`, `Men<break/>(n=375)` read `Men(n=375)`. It is now
-  one space of character data, so it reaches whatever those words reach: a
-  table cell, a title, a heading, formatted prose, an affiliation, a caption,
-  a cited field.
+  one space, and it reaches whatever those words reach: a table cell, a
+  title, a heading, formatted prose, an affiliation, a caption, a cited
+  field.
+  - **A word broken at the break goes on** (#874). Directly after a word's
+    hyphen (`-`, U+2010, U+2011) or slash the break adds nothing, so
+    `anti-<break/>inflammatory` still reads `anti-inflammatory` and
+    `and/<break/>or` reads `and/or`. A hyphen or slash that ends no word (a
+    dash, a bullet, an empty value) keeps the space.
+  - **The minus sign on a marker keeps its space.** In a table cell,
+    `47 ER+; 25 ER-<break/>42 PR+` reads `ER- 42` and
+    `D+/R-<break/>(n = 151)` reads `D+/R- (n = 151)`: a hyphen-minus after a
+    word that holds a letter is a minus sign when no word goes on after it,
+    or when the word is printed with a `+` somewhere in its table. In the
+    archive package below, 41 spaces are kept this way in 20 articles; 35
+    are a minus sign on a marker. **Not caught**: a marker whose own `+` is
+    nowhere in its table, followed by a letter or digit
+    (`HIV-<break/>n = 14` in a table with no `HIV+` reads `HIV-n = 14`, as it
+    did before; three such breaks were found in the archive package).
   - **What moves**, diffed against `main` over every field of the article,
     the HTML and the canonical text:
 
     | Corpus | Articles | Hold a `<break>` | Move |
     |---|---|---|---|
-    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 1,524 | 1,061 |
-    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 30,487 | 19,111 |
-    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 2,934 | 2,212 |
+    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 1,524 | 1,054 |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 30,487 | 18,909 |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 2,934 | 2,202 |
 
-    Nearly all of it is table cells (in the archive package 190,318 body
-    cells and 49,505 header cells; affiliations in 22 articles, body prose
-    in 16, a section title in 3, the captions of four figures in one
-    article). Every moved value
-    holds the same characters as before with white space added, none gains
-    a doubled space or a space at its edge, and no article without a
+    Nearly all of it is table cells (in the archive package 188,620 body
+    cells and 48,558 header cells; affiliations in 22 articles, body prose
+    in 15, a section title in 3, the captions of four figures in one
+    article). Every moved value is the old one with spaces inserted, none
+    beside white space or at the value's edge, and no article without a
     `<break>` moves.
   - **Stored values**: `RENDERER_VERSION` is 9, so every cached full text
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 3, so
     stored `jats-2` canonical texts, and the chunks, embeddings and
     citations pointing into them, re-derive.
-  - **The cost**: a word the deposit broke after a hyphen gains a space
-    there (`anti-<break/>inflammatory` reads `anti- inflammatory`, where it
-    read `anti-inflammatory`). That is 368 of the 351,899 spaces added in the
-    archive package, in 187 articles. A PDF's canonical text reads a hyphen
-    at a line break the same way; whether to join instead is #874.
   - Left open: #873 (a table row wider than its table's first row is cut
     from `html_content`; found here, older than this change, and why the
-    HTML moves in 3 fewer archive articles than the canonical text).
+    HTML moves in 3 fewer archive articles than the canonical text), #877
+    (paragraphs inside one table cell are joined with nothing between
+    them) and #879 (many empty elements in one parent parse in quadratic
+    time), both found here and older than this change.
     Text the reader never read stays unread (`<corresp>`, `<sig>`, a short
     `<alt-title>`, a cell outside a `<table-wrap>`, #245).
 

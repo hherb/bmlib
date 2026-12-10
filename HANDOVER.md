@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-10 (**#868; branch `fix/jats-break-868`**). **0.14.0
+_Last updated: 2026-12-10 (**#868 and #874; branch `fix/jats-break-868`**). **0.14.0
 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -8,25 +8,31 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #868, a `<break/>` is white space
+## This branch: #868 and #874, a `<break/>` is white space unless a word goes on
 
-`bmlib.fulltext.jats_parser` and Rust's `jats_reader`: the reader had no arm
-for `<break/>`, so the words beside a line break were joined
-(`RecruitingNCT04248998`). It is now one space of character data. Diffed
-against `main`, 1,061 of 8,118 served, 19,111 of 97,909 archive and 2,212 of
-55,543 back-file articles move, nearly all in table cells, every move white
-space added. `RENDERER_VERSION` is 9 and the canonical text `jats-3`, so
-cached full texts re-render and stored canonical texts re-derive. What reads
-as an oversight is in DECISIONS (*fulltext*, #868).
+`bmlib.fulltext.jats_parser` and Rust's `jats_reader` (PR #875): the reader
+had no arm for `<break/>`, so the words beside a line break were joined
+(`RecruitingNCT04248998`). It is now one space. A word broken after a hyphen
+or a slash goes on (`anti-<break/>inflammatory` stays `anti-inflammatory`),
+and the minus sign on a marker keeps its space (`ER-<break/>42` beside an
+`ER+`, `D+/R-<break/>(n = 151)`): a table cell is handed a mark and decides
+when its table ends. Diffed against `main`, 1,054 of 8,118 served, 18,909 of
+97,909 archive and 2,202 of 55,543 back-file articles move, nearly all in
+table cells, every move spaces added. `RENDERER_VERSION` is 9 and the
+canonical text `jats-3`, so cached full texts re-render and stored canonical
+texts re-derive. What reads as an oversight, what the sign rule misses and
+what it costs are in DECISIONS (*fulltext*, #868, #874).
 
 - **Found here, filed**: #873 (a table row wider than its table's first row
-  is cut from `html_content`, in 22 served and 201 archive articles; in the
-  served bundle mostly a `<table-wrap>` holding several `<table>` elements,
-  whose rows are pooled) and #874 (**the maintainer's to weigh**: a word
-  broken after a hyphen now reads `anti- inflammatory`, 368 places in 187
-  archive articles; joining there is the alternative).
+  is cut from `html_content`, in 22 served and 201 archive articles), #877
+  (**the next thing of this kind**: paragraphs or list items inside one
+  table cell are joined with nothing between them, `(40%)2 CNO`, 69,427
+  cells in 5,742 archive articles) and #879 (every element end normalises
+  the whole open buffer, so 8,000 empty elements in one `<p>` take 6 s;
+  synthetic).
 - **Owed downstream**: bmlibrarian_lite's Swift parser has no arm for
-  `<break/>` either (read, not run): hherb/bmlibrarian_lite#855.
+  `<break/>` either (read, not run): hherb/bmlibrarian_lite#855. It needs
+  the hyphen and marker rules too.
 
 ## Merged 2026-12-07 to 12-10
 
@@ -37,26 +43,19 @@ as an oversight is in DECISIONS (*fulltext*, #868).
   maintainer's to weigh**) and #872 (the reply reader keeps an ID the model
   names in two spellings twice).
 - **#860** (PR #866): a registry ID is refused when the same kind of ASCII
-  character runs on past it, **not at a word boundary** (measured; DECISIONS,
+  character runs on past it, **not at a word boundary** (DECISIONS,
   *quality*). **The maintainer may weigh the cost**: 54 IDs in the PMC
   package, a superscript reference number set against them, are not found.
-- **#755 item 4** (PR #864): a record's display text carries no control or
-  bidi character. Its review's three decisions are #865.
-- **The transparency agent** (PR #863): `bmlib.quality.transparency_agent`
-  (`assess`, `recheck`), `transparency_models`, `registry_ids`, both
-  languages; CRediT roles in the JATS canonical text. StudyAnalyzer's plan
-  Transparency 2 consumes it. Left by its review: #861, #862.
+- **#755 item 4** (PR #864, review decisions in #865) and **the transparency
+  agent** (PR #863; `transparency_agent`, `transparency_models`,
+  `registry_ids`, both languages; left by its review: #861, #862).
 - **#855** (PR #856), **#778 items 2-4** (PR #854): `stray_folder` and
   `special_file`, **breaking** for Rust's `Problem` and the FFI's
   `LibraryProblem`. Windows still follows a swapped-in link (`shortcut:`).
-- **The Retraction Watch export in a library** (PR #852, 12-08):
-  `retraction-watch/` beside `papers/`. **Owed**: bmlibrarian_lite reads and
-  writes the shared copy.
-- **#762** (PR #848, 12-07): both languages read exactly expat's six
-  encodings and refuse any other declared name (DECISIONS). `transparency/`
-  still decodes Europe PMC bodies by HTTP charset (#467). #843's
-  U+001C-U+001F cases are Python-only; #844's Europe PMC summary does not
-  flag a fall to 0.
+- **The Retraction Watch export in a library** (PR #852): **owed**,
+  bmlibrarian_lite reads and writes the shared copy. **#762** (PR #848):
+  both languages read exactly expat's six encodings; `transparency/` still
+  decodes Europe PMC bodies by HTTP charset (#467); left open: #843, #844.
 
 ## Left open by #759 (PR #842, merged)
 
@@ -292,7 +291,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
 - **Tests on `fix/jats-break-868`** (2026-12-10, PostgreSQL 18 required):
-  Python 11,999 passed + 23 skipped (environmental); Rust workspace 2,089
+  Python 12,054 passed + 23 skipped (environmental); Rust workspace 2,090
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -321,9 +320,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**129 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 128 once this branch's PR merges, #868 with it). The
-newest are #874, #873, #872 and #871 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**132 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 130 once this branch's PR merges, #868 and #874 with it).
+The newest are #879, #877 and #873 (above), #876 (two registry-ID gaps left
+by #872), #872 and #871 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
