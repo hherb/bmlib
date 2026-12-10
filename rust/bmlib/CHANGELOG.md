@@ -93,6 +93,14 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A `<break/>` is white space between the words beside it** (#868, as in
+  Python; the figures are in the root `CHANGELOG.md`). The reader had no arm
+  for the element, so `Recruiting<break/>NCT04248998` in a table cell read
+  `RecruitingNCT04248998`; it is now one space of character data, in a cell,
+  a title, a heading, an affiliation, a caption and a cited field alike.
+  `JATS_CANONICAL_VERSION` is 3, so stored `jats-2` canonical texts, and the
+  chunks, embeddings and citations pointing into them, re-derive.
+
 - **Three printed forms of a registry ID are read** (#867, #869, as in
   Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals
   (`10.17605/OSF.IO/ABC12`) is found. An EU CT number under the EudraCT word
@@ -136,9 +144,8 @@ The Python library is documented separately, in the repository's
     found, since nothing tells it from a longer number. That is 54 of the
     package's 32,115 matches, most of them a reference number printed as a
     superscript (`NCT01626495` and note 57 read `NCT0162649557`).
-  - Left open: #868 (a `<break/>` welds the words on either side, which is
-    where most of those welded IDs come from). #867 and #869 are in the
-    entry above.
+  - #868 (a `<break/>` welds the words on either side, which is where most
+    of those welded IDs come from), #867 and #869 are in the entries above.
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a

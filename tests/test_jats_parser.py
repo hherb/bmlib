@@ -22455,9 +22455,16 @@ class TestALineBreakIsWhiteSpace:
     ``RecruitingNCT04248998``). It is delivered as one space of character
     data, so it reaches whatever the words beside it reach.
 
-    The element is legal in 44 elements (JATS 1.1 to 1.4, "May be contained
+    The element is legal in 45 elements (JATS 1.1 to 1.4, "May be contained
     in"), ``<td>``, ``<th>``, the titles and the inline formatting elements
     among them, and not directly in ``<p>``, where expat reads it all the same.
+
+    Diffed against ``main`` over every field, the HTML and the canonical text:
+    1,061 of the 8,118 articles of the served bundle
+    ``PMC10030002_PMC10040000.xml.gz`` move, 19,111 of the 97,909 of PMC's
+    ``oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`` and 2,212 of the 55,543
+    served back-file articles, nearly all in table cells. Every moved value
+    holds the same characters with white space added (docs/DECISIONS.md).
     """
 
     @pytest.mark.parametrize(

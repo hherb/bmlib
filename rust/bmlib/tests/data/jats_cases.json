@@ -598,5 +598,9 @@
  {
   "name": "inline/cited-source-518/test_a_wrapped_cited_source_is_whitespace_normalised",
   "xml": "<article><front><article-meta><title-group><article-title>T</article-title></title-group></article-meta></front><back><ref-list><ref id=\"r1\"><element-citation><source>J Am Dent\n      Assoc</source><year>2020</year></element-citation></ref><ref id=\"r2\"><mixed-citation><source>J\u00a0Clin Med</source>.</mixed-citation></ref><ref id=\"r3\"><mixed-citation><source>Int J Environ Res\u2009Public Health</source>.</mixed-citation></ref></ref-list></back></article>"
+ },
+ {
+  "name": "inline/break-868/a_line_break_is_white_space",
+  "xml": "<article><front><article-meta><title-group><article-title>Buy or Lease?<break/>A Trial</article-title></title-group><contrib-group><contrib contrib-type=\"author\"><name><surname>Roe</surname></name><aff>Department of Medicine<break/>University of Kentucky</aff></contrib></contrib-group></article-meta></front><body><sec><title>Trial<break/>registration</title><p>Registered as <italic>first<break/>second</italic> line.</p><table-wrap id=\"t1\"><label>Table<break/>1</label><caption><title>Status by<break/>registry</title></caption><table><thead><tr><th>Men<break/>(n=375)</th></tr></thead><tbody><tr><td>Recruiting<break/>NCT04248998</td><td>a <break/> b</td><td><break/>a<break/><break/>b<break/></td></tr></tbody></table></table-wrap></sec></body><back><ref-list><ref id=\"r1\"><element-citation><source>Annals of<break/>Medicine</source><article-title>A trial<break/>of two arms</article-title></element-citation></ref><ref id=\"r2\"><mixed-citation>Smith J. <article-title>One<break/>two</article-title>. <source>Lancet</source> 2020.</mixed-citation></ref></ref-list></back><sub-article><body><p>Reply<break/>text.</p></body></sub-article></article>"
  }
 ]

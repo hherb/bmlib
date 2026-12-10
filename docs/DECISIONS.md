@@ -6917,6 +6917,42 @@ now, no article failing to parse).
   `osf.io/ACTRN`), and a skip span over only an EU CT number's last group
   drops the whole ID.
 
+## fulltext — a `<break/>` is one space of character data (#868)
+
+One arm in `startElement` (`start_element` in Rust) calls `characters(" ")`.
+Pinned by `TestALineBreakIsWhiteSpace`, Rust's `a_line_break_is_white_space`,
+the shared fixture's `jats/line-breaks` and the oracle case
+`inline/break-868/a_line_break_is_white_space`. What reads as an oversight:
+
+- **Through `characters()`, not into the open buffer.** A table cell is
+  filled by `characters()` and not from a buffer, and a formula holds its
+  text back there, so that method is the one door every word goes through.
+  The break reaches what the words beside it reach, and inside a nested
+  article it reaches nothing, by the test already there.
+- **No list of the elements it is legal in.** The Archiving Tag Library of
+  JATS 1.1 to 1.4 admits it in 45 elements (`<td>`, `<th>`, the titles, the
+  inline formatting elements, `<aff>`, `<corresp>`, `<sig>`) and not
+  directly in `<p>`. A deposit that puts one there is read the same way. A
+  rule keyed on the parent could only leave some words joined.
+- **One space, and no normalising beside it.** Measured by diffing against
+  `main`, leaf by leaf over every field of the article, the HTML and the
+  canonical text: 1,061 of the 8,118 articles of the served bundle
+  `PMC10030002_PMC10040000.xml.gz` move, 19,111 of the 97,909 of PMC's
+  `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` and 2,212 of the 55,543 in
+  the 147 served bundles below `PMC2000000`. Every moved value holds the
+  same characters with white space added, none gains a doubled space or a
+  space at its edge, no article without a `<break>` moves, none fails to
+  parse and no article's count of WARNING or ERROR records changes. The
+  comparator reproduced the issue's own figure first (577 served articles
+  with a break directly between two ASCII letters or digits).
+- **Text the reader never read stays unread.** Of those 577, 5 do not move:
+  the breaks looked at stand in a `<corresp>`, a `<sig>` or a short
+  `<alt-title>`, whose text reaches no field.
+- **The HTML moves in 3 fewer archive articles than the canonical text**
+  (19,086 and 19,089). The three hold their breaks in cells of a row wider
+  than the table's first row, which `html_content` cuts (#873, older than
+  this change). The rows and the canonical text keep them.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;

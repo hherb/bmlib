@@ -1,58 +1,59 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-10 (**#867 and #869; branch
-`fix/registry-ids-forms-867-869`**). **0.14.0 is tagged
-and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
-run 44306259452 **still waits at the `pypi` gate for the maintainer**
-(checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
-on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it once PyPI
-has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+_Last updated: 2026-12-10 (**#868; branch `fix/jats-break-868`**). **0.14.0
+is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
+`release.yml` run 44306259452 **still waits at the `pypi` gate for the
+maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
+is not yet on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it
+once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #867 and #869, three printed forms of a registry ID
+## This branch: #868, a `<break/>` is white space
 
-`bmlib.quality.registry_ids`, both languages: an OSF ID in capitals is found
-(578 in the 97,909-article PMC package, where no other reading moves), an EU
-CT number under the EudraCT word is read whole (3 articles there; the issue
-had found none), and ANZCTR's `p` on a model-named ID is accepted and equals
-the text's ID. Rust reads U+001C to U+001F as white space, as Python does.
-What reads as a missed simplification is in DECISIONS (*quality*, #867).
-**Left by #860's review**: #868 (a `<break/>` welds the words beside it, in
-577 of 8,118 served articles; a JATS change, so `RENDERER_VERSION` moves).
-**Left by this branch's review** (PR #870): #871 (an EU CT number with and
-without its last two digits is two IDs, though the digits only count
-resubmissions of one trial; **the maintainer may weigh it before merging**,
-since a model naming `2023-507370-41` for a text's
-`EudraCT 2023-507370-41-00` now has the text's ID listed as unnamed, the
-mirror of what #867 reported) and #872 (the reply reader keeps an ID the
-model names in two spellings twice).
+`bmlib.fulltext.jats_parser` and Rust's `jats_reader`: the reader had no arm
+for `<break/>`, so the words beside a line break were joined
+(`RecruitingNCT04248998`). It is now one space of character data. Diffed
+against `main`, 1,061 of 8,118 served, 19,111 of 97,909 archive and 2,212 of
+55,543 back-file articles move, nearly all in table cells, every move white
+space added. `RENDERER_VERSION` is 9 and the canonical text `jats-3`, so
+cached full texts re-render and stored canonical texts re-derive. What reads
+as an oversight is in DECISIONS (*fulltext*, #868).
 
-## Merged on 2026-12-09 and 12-10
+- **Found here, filed**: #873 (a table row wider than its table's first row
+  is cut from `html_content`, in 22 served and 201 archive articles; mostly a
+  `<table-wrap>` holding several `<table>` elements, whose rows are pooled).
+- **Owed downstream**: bmlibrarian_lite's Swift parser has no arm for
+  `<break/>` either (read, not run): hherb/bmlibrarian_lite#855.
 
+## Merged 2026-12-07 to 12-10
+
+- **#867 and #869** (PR #870): an OSF ID in capitals, an EU CT number under
+  the EudraCT word and ANZCTR's `p` are read (`registry_ids`, DECISIONS,
+  *quality*, #867). **Left by its review**: #871 (an EU CT number with and
+  without its last two digits is two IDs, though they name one trial; **the
+  maintainer's to weigh**) and #872 (the reply reader keeps an ID the model
+  names in two spellings twice).
 - **#860** (PR #866): a registry ID is refused when the same kind of ASCII
   character runs on past it, **not at a word boundary** (measured; DECISIONS,
   *quality*). **The maintainer may weigh the cost**: 54 IDs in the PMC
   package, a superscript reference number set against them, are not found.
-- **#755 item 4** (PR #864): a record's `title`, `first_author` and file
-  `origin` have each control or bidi character written and read as a space.
-  Its review's three decisions (what stays outside the set) are #865.
+- **#755 item 4** (PR #864): a record's display text carries no control or
+  bidi character. Its review's three decisions are #865.
 - **The transparency agent** (PR #863): `bmlib.quality.transparency_agent`
   (`assess`, `recheck`), `transparency_models`, `registry_ids`, both
-  languages; CRediT roles in the JATS canonical text (`jats-2`,
-  `RENDERER_VERSION` 8). StudyAnalyzer's plan Transparency 2 consumes it.
-  Left by its review: #861, #862 (`<role>` edge cases; Rust's name cutting).
+  languages; CRediT roles in the JATS canonical text. StudyAnalyzer's plan
+  Transparency 2 consumes it. Left by its review: #861, #862.
 - **#855** (PR #856), **#778 items 2-4** (PR #854): `stray_folder` and
   `special_file`, **breaking** for Rust's `Problem` and the FFI's
   `LibraryProblem`. Windows still follows a swapped-in link (`shortcut:`).
-
-## Merged 2026-12-07 and 12-08 (PRs #845, #846, #848, #852)
-
-- **The Retraction Watch export in a library** (PR #852): `retraction-watch/`
-  beside `papers/`. **Owed**: bmlibrarian_lite reads and writes the shared copy.
-- **#762** (PR #848): both languages read exactly expat's six encodings and
-  refuse any other declared name (`docs/DECISIONS.md`). `transparency/` still
-  decodes Europe PMC bodies by HTTP charset (#467). #843's U+001C-U+001F
-  cases are Python-only; #844's Europe PMC summary does not flag a fall to 0.
+- **The Retraction Watch export in a library** (PR #852, 12-08):
+  `retraction-watch/` beside `papers/`. **Owed**: bmlibrarian_lite reads and
+  writes the shared copy.
+- **#762** (PR #848, 12-07): both languages read exactly expat's six
+  encodings and refuse any other declared name (DECISIONS). `transparency/`
+  still decodes Europe PMC bodies by HTTP charset (#467). #843's
+  U+001C-U+001F cases are Python-only; #844's Europe PMC summary does not
+  flag a fall to 0.
 
 ## Left open by #759 (PR #842, merged)
 
@@ -287,9 +288,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
   medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
   number must still read this list.
-- **Tests on `fix/registry-ids-forms-867-869`** (2026-12-10, PostgreSQL 18
-  required): Python 11,986 passed + 23 skipped (environmental); Rust workspace
-  2,088 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
+- **Tests on `fix/jats-break-868`** (2026-12-10, PostgreSQL 18 required):
+  Python 11,999 passed + 23 skipped (environmental); Rust workspace 2,089
+  passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -317,9 +318,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**129 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 127 once this branch's PR merges, #867 and #869 with it). The
-newest are #872, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**128 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 127 once this branch's PR merges, #868 with it). The
+newest are #873, #872 and #871 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

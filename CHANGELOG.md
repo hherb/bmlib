@@ -59,6 +59,39 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A `<break/>` is white space between the words beside it** (#868, both
+  languages; `bmlib.fulltext.jats_parser`). The reader had no arm for the
+  element, so a line break joined the words on either side:
+  `Recruiting<break/>NCT04248998` in a table cell read
+  `RecruitingNCT04248998`, `Men<break/>(n=375)` read `Men(n=375)`. It is now
+  one space of character data, so it reaches whatever those words reach: a
+  table cell, a title, a heading, formatted prose, an affiliation, a caption,
+  a cited field.
+  - **What moves**, diffed against `main` over every field of the article,
+    the HTML and the canonical text:
+
+    | Corpus | Articles | Hold a `<break>` | Move |
+    |---|---|---|---|
+    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 1,524 | 1,061 |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 30,487 | 19,111 |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 2,934 | 2,212 |
+
+    Nearly all of it is table cells (in the archive package 190,318 body
+    cells and 49,505 header cells; affiliations in 22 articles, body prose
+    in 16, a section title in 3, one figure's caption). Every moved value
+    holds the same characters as before with white space added, none gains
+    a doubled space or a space at its edge, and no article without a
+    `<break>` moves.
+  - **Stored values**: `RENDERER_VERSION` is 9, so every cached full text
+    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 3, so
+    stored `jats-2` canonical texts, and the chunks, embeddings and
+    citations pointing into them, re-derive.
+  - Left open: #873 (a table row wider than its table's first row is cut
+    from `html_content`; found here, older than this change, and why the
+    HTML moves in 3 fewer archive articles than the canonical text).
+    Text the reader never read stays unread (`<corresp>`, `<sig>`, a short
+    `<alt-title>`).
+
 - **Three printed forms of a registry ID are read** (#867, #869, both
   languages; `bmlib.quality.registry_ids`). Measured over the canonical text
   of the 97,909 articles of PMC's
@@ -122,9 +155,8 @@ All notable changes to bmlib are documented here. The format is based on
     found, since nothing tells it from a longer number. That is 54 of the
     package's 32,115 matches, most of them a reference number printed as a
     superscript (`NCT01626495` and note 57 read `NCT0162649557`).
-  - Left open: #868 (a `<break/>` welds the words on either side, which is
-    where most of those welded IDs come from). #867 and #869 are in the
-    entry above.
+  - #868 (a `<break/>` welds the words on either side, which is where most
+    of those welded IDs come from), #867 and #869 are in the entries above.
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a

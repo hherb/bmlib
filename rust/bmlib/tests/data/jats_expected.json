@@ -7368,5 +7368,107 @@
       "volume": "",
       "year": ""
     }
+  },
+  {
+    "name": "inline/break-868/a_line_break_is_white_space",
+    "ok": true,
+    "value": {
+      "abstract_sections": [],
+      "authors": [
+        {
+          "affiliations": [
+            "Department of Medicine University of Kentucky"
+          ],
+          "collab": "",
+          "full_name": "Roe",
+          "given_names": "",
+          "is_named": true,
+          "string_name": "",
+          "surname": "Roe"
+        }
+      ],
+      "body_sections": [
+        {
+          "paragraphs": [
+            "Registered as first second line."
+          ],
+          "subsections": [],
+          "title": "Trial registration"
+        }
+      ],
+      "doi": "",
+      "elocation_id": "",
+      "figures": [],
+      "funding_awards": [],
+      "funding_statements": [],
+      "has_body": true,
+      "issue": "",
+      "journal": "",
+      "pages": "",
+      "pmc_id": "",
+      "pmid": "",
+      "references": [
+        {
+          "article_title": "A trial of two arms",
+          "authors": [],
+          "citation": "",
+          "doi": "",
+          "elocation_id": "",
+          "first_page": "",
+          "formatted_citation": "A trial of two arms. Annals of Medicine",
+          "id": "r1",
+          "issue": "",
+          "label": "",
+          "last_page": "",
+          "pmid": "",
+          "source": "Annals of Medicine",
+          "volume": "",
+          "year": ""
+        },
+        {
+          "article_title": "One two",
+          "authors": [],
+          "citation": "Smith J. One two. Lancet 2020.",
+          "doi": "",
+          "elocation_id": "",
+          "first_page": "",
+          "formatted_citation": "One two. Lancet",
+          "id": "r2",
+          "issue": "",
+          "label": "",
+          "last_page": "",
+          "pmid": "",
+          "source": "Lancet",
+          "volume": "",
+          "year": ""
+        }
+      ],
+      "suppressed_nested_articles": 1,
+      "tables": [
+        {
+          "body_rows": [
+            [
+              "Recruiting NCT04248998",
+              "a b",
+              "a b"
+            ]
+          ],
+          "caption": "Status by registry",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Men (n=375)"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Men (n=375)</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Recruiting NCT04248998</td>\n      <td>a b</td>\n      <td>a b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t1",
+          "label": "Table 1"
+        }
+      ],
+      "title": "Buy or Lease? A Trial",
+      "volume": "",
+      "year": ""
+    }
   }
 ]
