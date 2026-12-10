@@ -6878,22 +6878,44 @@ now, no article failing to parse).
   that, and nothing is found; as two patterns the longer is refused and the
   shorter stands, as on `main`. Case
   `eudract_before_a_tail_that_is_no_eu_ct_number`. The overlap rule (the
-  earlier match, then the longer) is unchanged.
+  earlier match, then the longer) is unchanged. The second pattern takes the
+  first one's connectors: case `eu_ct_number_connectors`, which holds the
+  three forms the package prints.
 - **OSF's pattern spells out `[Oo][Ss][Ff]`, with no `(?i)`.** Under a
-  case-insensitive flag Python reads `ı` (U+0131) as `i` and Rust does not,
-  and both read `ſ` and the Kelvin sign as `s` and `k`. Case
-  `osf_letters_are_ascii`. 578 IDs in capitals are found, 558 under
+  case-insensitive flag Python reads `ı` (U+0131) and `İ` (U+0130) as `i`
+  and Rust does not, and both read `ſ` and the Kelvin sign as `s` and `k`.
+  Case `osf_letters_are_ascii`. 578 IDs in capitals are found, 558 under
   `10.17605/`; 11 sit under a preprint server's DOI prefix, and the pattern
-  cannot tell a preprint from a registration in either case.
+  cannot tell a preprint from a registration in either case. 32 of the 578
+  are an ID the same article also prints in lower case, so the count of
+  distinct IDs rises by 546; each of the 3 EU CT numbers stands where a
+  EudraCT number stood.
 - **ANZCTR's `p` is accepted only when a whole string is judged**, and
-  dropped when IDs are compared. Searching text for it would refuse
-  `ACTRN…p` followed by a letter (a lost space), which is found today. The
-  pattern is case-sensitive, as `ACTRN` is. Only ANZCTR drops a trailing
-  `P`: case `only_anzctr_drops_a_p`.
+  dropped when IDs are compared. A `p?` on the searched pattern would refuse
+  `ACTRN…p` followed by a letter (a lost space), which is found today. A
+  second searched pattern would still find it, but would report one ID with
+  its `p` before a full stop and without it before a letter. The pattern is
+  case-sensitive, as `ACTRN` is. The comparison is not, as for every ID, so
+  a named `actrn…P` equals the text's ID though `is_registry_id` refuses it:
+  case `a_named_id_is_compared_without_case`. Only ANZCTR drops a trailing
+  `P`, and only one: cases `only_anzctr_drops_a_p` and
+  `anzctr_named_with_another_tail`.
 - **`\x1c-\x1f` stands beside each `\s`.** Python's `\s` and `str.split`
   hold U+001C to U+001F and Rust's do not, so the shared pattern names them
-  and Rust's `normalise` uses `is_python_space`. Case
-  `pythons_white_space_in_both_languages`.
+  and Rust's `normalise` uses `is_python_space`. Cases
+  `pythons_white_space_in_both_languages` and
+  `all_four_of_pythons_extra_spaces`.
+- **Left open.** #871: an EU CT number's last two digits count the
+  resubmissions of one trial, and an ID with and without them is two IDs
+  here (case `eudract`, since the module was written). So a model naming
+  `2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's
+  ID listed as unnamed. Before #867 that happened to a model naming the
+  number as printed. #872: the reply reader keeps a registration the model
+  names in two spellings twice. Two readings are unpinned, and no paper is
+  known to print either: an upper-case OSF match takes the five letters of
+  a registry word set against it (`osf.io/ACTRN12620000034932` reads
+  `osf.io/ACTRN`), and a skip span over only an EU CT number's last group
+  drops the whole ID.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 

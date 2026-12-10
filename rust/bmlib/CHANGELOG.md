@@ -136,10 +136,9 @@ The Python library is documented separately, in the repository's
     found, since nothing tells it from a longer number. That is 54 of the
     package's 32,115 matches, most of them a reference number printed as a
     superscript (`NCT01626495` and note 57 read `NCT0162649557`).
-  - Left open: #867 (an EU CT number printed under the EudraCT word, the
-    issue's second item), #869 (ANZCTR's `p` when a model names the ID, and
-    upper-case OSF DOIs) and #868 (a `<break/>` welds the words on either
-    side, which is where most of those welded IDs come from).
+  - Left open: #868 (a `<break/>` welds the words on either side, which is
+    where most of those welded IDs come from). #867 and #869 are in the
+    entry above.
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a

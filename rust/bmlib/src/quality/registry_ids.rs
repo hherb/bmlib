@@ -27,8 +27,8 @@ use std::sync::OnceLock;
 
 /// Source: bmlibrarian's `TRIAL_REGISTRY_PATTERNS`. PROSPERO is widened to
 /// take the bare CRD number and the 12 digits it has issued since 2025; it
-/// alone is case-insensitive throughout (inline flag, so Python shares the
-/// string). ChiCTR's class is ASCII and ends at a letter or digit: `\w`
+/// alone is under a case-insensitive flag throughout (inline, so Python shares
+/// the string). ChiCTR's class is ASCII and ends at a letter or digit: `\w`
 /// differs between Python and Rust, and took the CJK word after an ID. The
 /// last three (INPLASY, OSF, EU CTR) are new. The second EudraCT pattern reads
 /// an EU CT number printed under that word (#867); it is its own pattern, not

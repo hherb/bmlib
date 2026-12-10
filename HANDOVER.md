@@ -19,6 +19,13 @@ the text's ID. Rust reads U+001C to U+001F as white space, as Python does.
 What reads as a missed simplification is in DECISIONS (*quality*, #867).
 **Left by #860's review**: #868 (a `<break/>` welds the words beside it, in
 577 of 8,118 served articles; a JATS change, so `RENDERER_VERSION` moves).
+**Left by this branch's review** (PR #870): #871 (an EU CT number with and
+without its last two digits is two IDs, though the digits only count
+resubmissions of one trial; **the maintainer may weigh it before merging**,
+since a model naming `2023-507370-41` for a text's
+`EudraCT 2023-507370-41-00` now has the text's ID listed as unnamed, the
+mirror of what #867 reported) and #872 (the reply reader keeps an ID the
+model names in two spellings twice).
 
 ## Merged on 2026-12-09 and 12-10
 
@@ -310,9 +317,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**127 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 125 once this branch's PR merges, #867 and #869 with it). The
-newest are #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**129 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 127 once this branch's PR merges, #867 and #869 with it). The
+newest are #872, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

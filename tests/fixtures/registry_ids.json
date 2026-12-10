@@ -823,7 +823,7 @@
   },
   {
    "name": "osf_letters_are_ascii",
-   "text": "osf.ıo/abc12, oſf.io/abc12 and osf.io/abK12.",
+   "text": "osf.ıo/abc12, oſf.io/abc12, osf.io/abK12 and osf.İo/abc12.",
    "named": [],
    "skip": [],
    "find": [],
@@ -831,7 +831,8 @@
    "is_id": {
     "osf.ıo/abc12": false,
     "oſf.io/abc12": false,
-    "osf.io/abK12": false
+    "osf.io/abK12": false,
+    "osf.İo/abc12": false
    }
   },
   {
@@ -873,6 +874,206 @@
    "is_id": {
     "EudraCT\u001e2004-000123-12-00": true,
     "PROSPERO\u001cCRD42020123456": true
+   }
+  },
+  {
+   "name": "eu_ct_number_connectors",
+   "text": "EudraCT 2023-507370-41-00; EudraCT No. 2024-513658-31-00; EudraCT:2023-508581-15-00; EudraCT number: 2022-500123-12-00; EudraCT-Nr. 2022-500124-13-01; EudraCT#2022-500125-14-00 and EudraCT2022-500126-15-00.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2023-507370-41-00",
+     0,
+     25
+    ],
+    [
+     "EudraCT No. 2024-513658-31-00",
+     27,
+     56
+    ],
+    [
+     "EudraCT:2023-508581-15-00",
+     58,
+     83
+    ],
+    [
+     "EudraCT number: 2022-500123-12-00",
+     85,
+     118
+    ],
+    [
+     "EudraCT-Nr. 2022-500124-13-01",
+     120,
+     149
+    ],
+    [
+     "EudraCT#2022-500125-14-00",
+     151,
+     176
+    ],
+    [
+     "EudraCT2022-500126-15-00",
+     181,
+     205
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2023-507370-41-00",
+     0,
+     25
+    ],
+    [
+     "EudraCT No. 2024-513658-31-00",
+     27,
+     56
+    ],
+    [
+     "EudraCT:2023-508581-15-00",
+     58,
+     83
+    ],
+    [
+     "EudraCT number: 2022-500123-12-00",
+     85,
+     118
+    ],
+    [
+     "EudraCT-Nr. 2022-500124-13-01",
+     120,
+     149
+    ],
+    [
+     "EudraCT#2022-500125-14-00",
+     151,
+     176
+    ],
+    [
+     "EudraCT2022-500126-15-00",
+     181,
+     205
+    ]
+   ],
+   "is_id": {
+    "EudraCT2004-000123-12-00": true,
+    "EudraCT numbers 2004-000123-12-00": true,
+    "EudraCT-Nr.2004-000123-12-00": true
+   }
+  },
+  {
+   "name": "anzctr_named_with_another_tail",
+   "text": "ACTRN12620000034932 and ACTRN12620000034933.",
+   "named": [
+    "ACTRN12620000034932q",
+    "ACTRN12620000034933pp"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "ACTRN12620000034932",
+     0,
+     19
+    ],
+    [
+     "ACTRN12620000034933",
+     24,
+     43
+    ]
+   ],
+   "found": [
+    [
+     "ACTRN12620000034932",
+     0,
+     19
+    ],
+    [
+     "ACTRN12620000034933",
+     24,
+     43
+    ]
+   ],
+   "is_id": {
+    "ACTRN126200000349321p": false,
+    "actrn12620000034932p": false,
+    "ACTRN12620000034932P": false
+   }
+  },
+  {
+   "name": "a_named_id_is_compared_without_case",
+   "text": "ACTRN12620000034932 and NCT01234567 are on file.",
+   "named": [
+    "actrn12620000034932P",
+    "nct01234567"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "ACTRN12620000034932",
+     0,
+     19
+    ],
+    [
+     "NCT01234567",
+     24,
+     35
+    ]
+   ],
+   "found": [],
+   "is_id": {
+    "actrn12620000034932P": false,
+    "nct01234567": false
+   }
+  },
+  {
+   "name": "all_four_of_pythons_extra_spaces",
+   "text": "EudraCT\u001c\u001d\u001e\u001f2004-000123-12, EudraCT\u001c\u001d\u001e\u001f2022-500123-12-00, PROSPERO\u001c\u001d\u001e\u001fCRD42020123456 and NCT12345678.",
+   "named": [
+    "NCT\u001c1234\u001d56\u001e7\u001f8"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT\u001c\u001d\u001e\u001f2004-000123-12",
+     0,
+     25
+    ],
+    [
+     "EudraCT\u001c\u001d\u001e\u001f2022-500123-12-00",
+     27,
+     55
+    ],
+    [
+     "PROSPERO\u001c\u001d\u001e\u001fCRD42020123456",
+     57,
+     83
+    ],
+    [
+     "NCT12345678",
+     88,
+     99
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT\u001c\u001d\u001e\u001f2004-000123-12",
+     0,
+     25
+    ],
+    [
+     "EudraCT\u001c\u001d\u001e\u001f2022-500123-12-00",
+     27,
+     55
+    ],
+    [
+     "PROSPERO\u001c\u001d\u001e\u001fCRD42020123456",
+     57,
+     83
+    ]
+   ],
+   "is_id": {
+    "EudraCT\u001c\u001d\u001e\u001f2004-000123-12": true,
+    "PROSPERO\u001c\u001d\u001e\u001fCRD42020123456": true
    }
   }
  ]
