@@ -28,6 +28,7 @@ import logging
 import re
 import xml.sax
 import xml.sax.handler
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from enum import IntEnum
 from html import escape as html_escape
@@ -64,7 +65,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 8
+RENDERER_VERSION = 9
 
 MAX_HEADING_LEVEL = 6
 
@@ -689,6 +690,14 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
             self.current_cell_text += text.replace("\n", " ").replace("\r", " ")
 
     def build(self) -> JATSTableInfo:
+        # A cell's line breaks are decided here, the whole table being read
+        # (issue #874), before anything renders the rows.
+        rows = self.header_rows + self.body_rows
+        cells = [cell for row in rows for cell in row]
+        if any(_CELL_BREAK in cell for cell in cells):
+            signed = _signed_words(cells)
+            for row in rows:
+                row[:] = [_settle_cell_breaks(cell, signed) for cell in row]
         return JATSTableInfo(
             id=self.id,
             label=self.label,
@@ -1875,6 +1884,115 @@ def _prints_as_page_range(since: str, page: str) -> bool:
 
 def _normalize_whitespace(text: str) -> str:
     return _WS_RE.sub(" ", text).strip()
+
+
+#: What a word broken across a ``<break/>`` ends its first line with: a hyphen
+#: (ASCII, U+2010, U+2011) or a slash (issue #874).
+_BREAK_JOINERS = "-\u2010\u2011/"
+
+#: A line break in a table cell, until its table ends and
+#: :func:`_settle_cell_breaks` decides it. U+0000 is no XML character, so no
+#: deposit's text holds one.
+_CELL_BREAK = "\x00"
+
+
+def _is_word_char(char: str) -> bool:
+    """Is ``char`` a letter or a digit, as the line-break rule reads one?
+
+    An ASCII letter or digit, or any other character outside the blocks of
+    punctuation, symbols and spaces listed here (``ERα`` is a word, ``≥`` is
+    not; the few letters and digits in those blocks, ``µ`` and ``²`` among
+    them, count as non-word characters too). Ranges and not the Unicode
+    tables, so that Rust agrees on every code point whatever version either
+    was built with.
+    """
+    if char.isascii():
+        return char.isalnum()
+    return not (
+        "\u0080" <= char <= "\u00bf"
+        or char in "\u00d7\u00f7\u1680"
+        or "\u2000" <= char <= "\u2bff"
+        or "\u3000" <= char <= "\u303f"
+    )
+
+
+def _word_before(text: str, end: int) -> str:
+    """The run of word characters of ``text`` that stops just before ``end``."""
+    start = end
+    while start and _is_word_char(text[start - 1]):
+        start -= 1
+    return text[start:end]
+
+
+def _signed_words(texts: Iterable[str]) -> set[str]:
+    """The words ``texts`` print with a ``+`` directly after them."""
+    words = set()
+    for text in texts:
+        at = text.find("+")
+        while at != -1:
+            words.add(_word_before(text, at))
+            at = text.find("+", at + 1)
+    words.discard("")
+    return words
+
+
+def _break_is_white_space(
+    before: str, after: str | None = None, signed: set[str] | None = None
+) -> bool:
+    """Is a ``<break/>`` after ``before`` white space, or does the word go on?
+
+    A word the deposit broke after a hyphen or a slash goes on
+    (``anti-<break/>inflammatory``, ``and/<break/>or``; issue #874), so the
+    break adds nothing there. Two cases keep the space:
+
+    * the hyphen or slash follows white space, another of them or nothing (a
+      dash, a bullet, an empty value), so it ends no word;
+    * a hyphen-minus directly after a word that holds an ASCII letter (not a
+      number, not a lone Greek prefix) is the minus sign on a marker: no word
+      goes on after it (``after`` is empty or does not start with a letter or
+      digit, ``D+/R-<break/>(n = 151)``), or the word is printed with a ``+``
+      (``47 ER+; 25 ER-<break/>42 PR+``).
+
+    shortcut: a marker whose own ``+`` is nowhere in its table, followed by a
+    letter or digit (``CD4-<break/>CD8+``), is joined, as it was before #868;
+    read the next word's sign once a corpus holds such a break.
+
+    Args:
+        before: The text the break follows, in the cell or the buffer it is in.
+        after: The text that follows the break, where that is known (a table
+            cell, settled when its table ends), else ``None``.
+        signed: The words the break's table prints with a ``+``
+            (:func:`_signed_words`); ``None`` reads them from ``before``.
+
+    Returns:
+        Whether the break is white space.
+    """
+    if len(before) < 2 or before[-1] not in _BREAK_JOINERS:
+        return True
+    if before[-2].isspace() or before[-2] in _BREAK_JOINERS:
+        return True
+    marker = _word_before(before, len(before) - 1) if before[-1] == "-" else ""
+    if not any(char.isascii() and char.isalpha() for char in marker):
+        return False
+    if after is not None and not (after and _is_word_char(after[0])):
+        return True
+    return marker in (_signed_words((before,)) if signed is None else signed)
+
+
+def _settle_cell_breaks(cell: str, signed: set[str]) -> str:
+    """Decide each line break ``cell`` holds, its whole table being read.
+
+    Args:
+        cell: A cell's text, a :data:`_CELL_BREAK` where each break stood.
+        signed: The words the table prints with a ``+``.
+
+    Returns:
+        The cell's text, each break a space or nothing, white space normalised.
+    """
+    text, *rest = cell.split(_CELL_BREAK)
+    for after in rest:
+        text += (" " if _break_is_white_space(text, after, signed) else "") + after
+    return _normalize_whitespace(text)
 
 
 #: What may wrap a ``<target>`` inside an ``<aff>`` and still be its marker:
@@ -6955,6 +7073,20 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             self.current_xref_type = attrs.get("ref-type")
             self.current_xref_rid = attrs.get("rid")
             self._offer_affiliation_link(attrs)
+        elif name == "break" and not self.nested_article_depth:
+            # A line break is white space between the words beside it (issue
+            # #868): with no arm, `Recruiting<break/>NCT04248998` read as one
+            # word. It goes where `characters()` sends a space (the open
+            # buffer, and the open cell unless a formula holds text back),
+            # and inside a nested article it reaches nothing.
+            # A word broken after a hyphen or a slash goes on instead (#874).
+            # The buffer decides at once, from the text before the break; the
+            # cell is handed a mark and decides when its table ends, where
+            # what follows the break is known (`_settle_cell_breaks`).
+            if _break_is_white_space(self.text_stack[-1] if self.text_stack else ""):
+                self._append_text(" ")
+            if not self.formula_stack:
+                self._offer_cell_text(_CELL_BREAK)
 
     def characters(self, content: str) -> None:
         if self.nested_article_depth:

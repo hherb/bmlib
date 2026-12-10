@@ -6924,6 +6924,121 @@ now, no article failing to parse).
   Cases `folded_ids`, `folded_results`, `folded_prefix_words` and
   `refused_not_folded` (`tests/fixtures/transparency_replies.json`).
 
+## fulltext — a `<break/>` is white space, unless a word goes on (#868, #874)
+
+One arm in `startElement` (`start_element` in Rust) gives the open buffer a
+space and the open table cell a mark that is settled when the table ends.
+Pinned by `TestALineBreakIsWhiteSpace`, `TestAWordBrokenAtALineBreakGoesOn`,
+Rust's `a_line_break_is_white_space` and
+`a_word_broken_at_a_line_break_goes_on`, the shared fixture's
+`jats/line-breaks` and the oracle cases `inline/break-868/...` and
+`inline/break-874/...`. What reads as an oversight:
+
+- **Where `characters()` sends a space, and nowhere else.** A table cell is
+  filled by `characters()` and not from a buffer, and a formula holds its
+  text back there. The arm writes to the same two places by the same tests
+  (the open buffer; the cell through `_offer_cell_text`, unless a formula is
+  open), so the break reaches what the words beside it reach, and inside a
+  nested article it reaches nothing.
+- **No list of the elements it is legal in.** The Archiving Tag Library of
+  JATS 1.1 to 1.4 admits it in 45 elements (`<td>`, `<th>`, the titles, the
+  inline formatting elements, `<aff>`, `<corresp>`, `<sig>`) and not
+  directly in `<p>`. A deposit that puts one there is read the same way,
+  and a rule keyed on the parent would leave those words joined. The other
+  side of that: an identifier that held one would gain a space (a PMID
+  `123<break/>45` reads `123 45`, where it read `12345`). No identifier,
+  year, volume or page moves in any of the three corpora, so that is a
+  direction and not a population.
+- **A word broken after a hyphen or a slash goes on (#874).** Directly
+  after a word's hyphen (`-`, U+2010, U+2011) or slash the break adds
+  nothing: `anti-<break/>inflammatory` reads `anti-inflammatory` and
+  `Density/<break/>(kg)` reads `Density/(kg)`, as on every release before.
+  A space everywhere would add 351,899 spaces to the stored fields of PMC's
+  `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`; the rule leaves out
+  3,330 of them in 1,169 articles (832 after a hyphen in 373 articles,
+  2,498 after a slash in 843). A hyphen or slash that ends no word (after
+  white space, after another of them, or alone in its cell: a dash, a
+  bullet, an empty value) keeps the space. Other dashes are no joiner: a
+  soft hyphen (U+00AD), an en dash or a minus sign (U+2212) before a break
+  keeps the space (`1.2–<break/>3.4` reads `1.2– 3.4`). The archive
+  package holds none of the three, literal or as a reference, directly
+  before a `<break`, so that is a direction, not a measured population
+  (PR #875's pre-merge review).
+- **The minus sign on a marker keeps its space, and a cell decides when
+  its table ends.** `47 ER+; 25 ER-<break/>42 PR+` must not read `ER-42`. A
+  hyphen-minus directly after a word that holds an ASCII letter is a minus
+  sign when no word goes on after it (the cell ends, or what follows is not
+  a letter or digit: `D+/R-<break/>(n = 151)`), or when the word is printed
+  with a `+` somewhere in its table. Both need text the stream has not
+  read yet (the `+` stands in a later row in `WRF-<break/>BUN inc+`), so a
+  cell is handed a mark (U+0000, which no XML text can hold) and
+  `_TableBuilder.build()` settles every mark before anything renders the
+  rows. A first cut that looked back along the row only kept 20 of the 41
+  spaces listed next.
+- **What it keeps, read one by one.** In the archive package 41 spaces are
+  kept after a word's hyphen, in 20 articles: 35 are a minus sign on a
+  marker (`pN- (n = 244)`, `HIV- (n = 14)`, `PCR+/EIA- N = 98`), one is a
+  deletion (`7q- -11q23`), five are not signs (`amygdalas- (2 ml /Kg/d)`, a
+  primer, a `tex-math` rendition, `Mi- % Crostrain`, `nT- (n Patients)`).
+  In the served bundle `PMC10030002_PMC10040000.xml.gz`, which the rule was
+  not designed on, 5 are kept in 3 articles and all five are minus signs
+  (`OSI- N=98`, `LGE- IVS 13 mm`, `DR+DKD- (n=1483)`).
+- **What it misses.** A marker whose own `+` is nowhere in its table,
+  followed by a letter or digit, is joined, as before #868. Reading the
+  146 joined archive breaks that have a capital-letter word before the
+  hyphen or a `+` near it found three, in two articles
+  (`HIV-<break/>n = 14` twice, in a table that prints no `HIV+`, and
+  `O111:H-<break/>O121:H19`); the other 686 were not read. `CD4-<break/>CD8+`
+  is the same case, and none was seen. Reading the next word's sign instead
+  gave one hit in the archive package, a false one
+  (`CoupleMDA-<break/>iattn+`).
+- **Its costs.** A compound broken after a word the table also prints with
+  a `+` gains a space (`ER-<break/>negative` beside an `ER+`); none of the
+  41 is one. A hyphen used as a dash at a line's end is joined
+  (`MD-<break/>Second ear` reads `MD-Second ear`), and a word hyphenated
+  only for the line keeps its hyphen (`Metro-nidazole`), both as before
+  #868.
+- **A number and a lone Greek letter are no marker**, so `50-<break/>59`
+  beside a `50+` stays a range and `β-<break/>(1→3)-glucan` a name. A
+  marker may end in a non-ASCII letter (`ERα-`).
+- **A letter or digit is read from ranges, not the Unicode tables**
+  (`_is_word_char`): ASCII letters and digits, and every other character
+  outside U+0080 to U+00BF, U+00D7, U+00F7, U+1680, U+2000 to U+2BFF and
+  U+3000 to U+303F. Python's `str.isalnum` and Rust's `is_alphanumeric`
+  disagree on some code points and move with the Unicode version; the
+  ranges are the same in both whatever they were built with.
+- **The table's `+` words are collected once**, and the word before a
+  hyphen is read by walking back, not by a regular expression. The pre-PR
+  review timed the first shape: 50 s for a table of 4,000 rows with one
+  hyphen break a row, and seconds for one long run of letters before a
+  hyphen. Both are 0.1 s or less now.
+- **Outside a cell the text before the break decides, at once.** A buffer
+  has several readers and none of them is the place to settle a mark, so
+  there the rule reads only the open buffer and never what follows. Known
+  from the review: `<p>anti-<italic><break/>inflammatory</italic></p>`
+  keeps the space (the italic's buffer is empty), a table note does not
+  see its table's `+`, and a `<fig>` caption inside a cell can read a
+  break one way where the cell reads it the other. In the archive package
+  the rule changes a value outside a cell in one article.
+- **One space, and no normalising beside it.** Measured by diffing against
+  `main`, leaf by leaf over every field of the article, the HTML and the
+  canonical text: 1,054 of the 8,118 articles of the served bundle move,
+  18,909 of the 97,909 of the archive package and 2,202 of the 55,543 in
+  the 147 served bundles below `PMC2000000`. Every moved value is the old
+  one with U+0020 inserted, none beside white space, at a string's end or
+  against a tag in the HTML; no article without a `<break>` moves, none
+  fails to parse and the WARNING and ERROR records are the same text. The
+  comparator reproduces the issue's own figure (577 served articles with a
+  break directly between two ASCII letters or digits).
+- **Text the reader never read stays unread.** Of those 577, 5 do not move:
+  their breaks stand in a `<corresp>`, a `<sig>` or a short `<alt-title>`,
+  whose text reaches no field. In the back-files, 3 more stand in a cell
+  outside any `<table-wrap>` (#245's drop).
+- **The HTML moves in 3 fewer archive articles than the canonical text**
+  (18,884 and 18,887). The three hold their breaks in cells of a row wider
+  than the table's first row, which `html_content` cuts (#873, older than
+  this change). The rows and the canonical text keep them.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;

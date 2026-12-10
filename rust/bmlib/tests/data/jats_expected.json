@@ -7368,5 +7368,391 @@
       "volume": "",
       "year": ""
     }
+  },
+  {
+    "name": "inline/break-868/a_line_break_is_white_space",
+    "ok": true,
+    "value": {
+      "abstract_sections": [],
+      "authors": [
+        {
+          "affiliations": [
+            "Department of Medicine University of Kentucky"
+          ],
+          "collab": "",
+          "full_name": "Roe",
+          "given_names": "",
+          "is_named": true,
+          "string_name": "",
+          "surname": "Roe"
+        }
+      ],
+      "body_sections": [
+        {
+          "paragraphs": [
+            "Registered as first second line."
+          ],
+          "subsections": [],
+          "title": "Trial registration"
+        }
+      ],
+      "doi": "",
+      "elocation_id": "",
+      "figures": [],
+      "funding_awards": [],
+      "funding_statements": [],
+      "has_body": true,
+      "issue": "",
+      "journal": "",
+      "pages": "",
+      "pmc_id": "",
+      "pmid": "",
+      "references": [
+        {
+          "article_title": "A trial of two arms",
+          "authors": [],
+          "citation": "",
+          "doi": "",
+          "elocation_id": "",
+          "first_page": "",
+          "formatted_citation": "A trial of two arms. Annals of Medicine",
+          "id": "r1",
+          "issue": "",
+          "label": "",
+          "last_page": "",
+          "pmid": "",
+          "source": "Annals of Medicine",
+          "volume": "",
+          "year": ""
+        },
+        {
+          "article_title": "One two",
+          "authors": [],
+          "citation": "Smith J. One two. Lancet 2020.",
+          "doi": "",
+          "elocation_id": "",
+          "first_page": "",
+          "formatted_citation": "One two. Lancet",
+          "id": "r2",
+          "issue": "",
+          "label": "",
+          "last_page": "",
+          "pmid": "",
+          "source": "Lancet",
+          "volume": "",
+          "year": ""
+        }
+      ],
+      "suppressed_nested_articles": 1,
+      "tables": [
+        {
+          "body_rows": [
+            [
+              "Recruiting NCT04248998",
+              "a b",
+              "a b"
+            ]
+          ],
+          "caption": "Status by registry",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Men (n=375)"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Men (n=375)</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Recruiting NCT04248998</td>\n      <td>a b</td>\n      <td>a b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t1",
+          "label": "Table 1"
+        }
+      ],
+      "title": "Buy or Lease? A Trial",
+      "volume": "",
+      "year": ""
+    }
+  },
+  {
+    "name": "inline/break-874/a_word_broken_at_a_line_break_goes_on",
+    "ok": true,
+    "value": {
+      "abstract_sections": [],
+      "authors": [],
+      "body_sections": [
+        {
+          "paragraphs": [
+            "ER+ and ER- cells and/or dose-response",
+            "non-(inferiority)"
+          ],
+          "subsections": [],
+          "title": "Anti-inflammatory drugs"
+        }
+      ],
+      "doi": "",
+      "elocation_id": "",
+      "figures": [],
+      "funding_awards": [],
+      "funding_statements": [],
+      "has_body": true,
+      "issue": "",
+      "journal": "",
+      "pages": "",
+      "pmc_id": "",
+      "pmid": "",
+      "references": [
+        {
+          "article_title": "A non-inferiority trial",
+          "authors": [],
+          "citation": "",
+          "doi": "",
+          "elocation_id": "",
+          "first_page": "",
+          "formatted_citation": "A non-inferiority trial. Annals of Anti-Infective Medicine",
+          "id": "r1",
+          "issue": "",
+          "label": "",
+          "last_page": "",
+          "pmid": "",
+          "source": "Annals of Anti-Infective Medicine",
+          "volume": "",
+          "year": ""
+        }
+      ],
+      "suppressed_nested_articles": 0,
+      "tables": [
+        {
+          "body_rows": [
+            [
+              "WRF+ BUN inc",
+              "PCR-12"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "WRF- BUN inc",
+              "LR-42"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>WRF- BUN inc</th>\n      <th>LR-42</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>WRF+ BUN inc</td>\n      <td>PCR-12</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t1",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "PCR+ and LR+"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>PCR+ and LR+</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t2",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "anti-inflammatory"
+            ],
+            [
+              "dose‐response"
+            ],
+            [
+              "non‑cleavable"
+            ],
+            [
+              "and/or"
+            ],
+            [
+              "IL-6"
+            ],
+            [
+              "TNF-α"
+            ],
+            [
+              "(1→3)-linked"
+            ],
+            [
+              "anti-inflammatory"
+            ],
+            [
+              "anti-inflammatory"
+            ],
+            [
+              "a-b c-d"
+            ],
+            [
+              "yes - no"
+            ],
+            [
+              "- 8 (26.7%)"
+            ],
+            [
+              "-- 8 (26.7%)"
+            ],
+            [
+              "0.81/- 0.86/-"
+            ],
+            [
+              "n / N"
+            ],
+            [
+              "/ N"
+            ],
+            [
+              "a// b"
+            ],
+            [
+              "10– 20"
+            ],
+            [
+              "CD4− CD8+"
+            ],
+            [
+              "ER+ PR+"
+            ],
+            [
+              "D+/R- (n = 151)"
+            ],
+            [
+              "7q- -11q23"
+            ],
+            [
+              "Density/(kg)"
+            ],
+            [
+              "and/or"
+            ],
+            [
+              "-CH(methyl)-(4R)"
+            ],
+            [
+              "dose‐(response)"
+            ],
+            [
+              "anti- inflammatory"
+            ],
+            [
+              "anti- inflammatory"
+            ],
+            [
+              "x anti-"
+            ],
+            [
+              "47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign"
+            ],
+            [
+              "61 hER2+ 247 hER2- 36 TN"
+            ],
+            [
+              "hER2+ and ER- alpha"
+            ],
+            [
+              "ER+ and hER- 2"
+            ],
+            [
+              "hER+ and ER- alpha"
+            ],
+            [
+              "er+ and ER- alpha"
+            ],
+            [
+              "ER+; ER/PR"
+            ],
+            [
+              "CD4-CD8+"
+            ],
+            [
+              "β-(1→3)-glucan"
+            ],
+            [
+              "R- ≥5"
+            ],
+            [
+              "CD4- “low”"
+            ],
+            [
+              "ERα- (n = 30)"
+            ],
+            [
+              "ERα+; ERα- 42"
+            ],
+            [
+              "50+ years; 50-59 years"
+            ],
+            [
+              "10-(20)"
+            ],
+            [
+              "β+; β-catenin"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>anti-inflammatory</td>\n    </tr>\n    <tr>\n      <td>dose‐response</td>\n    </tr>\n    <tr>\n      <td>non‑cleavable</td>\n    </tr>\n    <tr>\n      <td>and/or</td>\n    </tr>\n    <tr>\n      <td>IL-6</td>\n    </tr>\n    <tr>\n      <td>TNF-α</td>\n    </tr>\n    <tr>\n      <td>(1→3)-linked</td>\n    </tr>\n    <tr>\n      <td>anti-inflammatory</td>\n    </tr>\n    <tr>\n      <td>anti-inflammatory</td>\n    </tr>\n    <tr>\n      <td>a-b c-d</td>\n    </tr>\n    <tr>\n      <td>yes - no</td>\n    </tr>\n    <tr>\n      <td>- 8 (26.7%)</td>\n    </tr>\n    <tr>\n      <td>-- 8 (26.7%)</td>\n    </tr>\n    <tr>\n      <td>0.81/- 0.86/-</td>\n    </tr>\n    <tr>\n      <td>n / N</td>\n    </tr>\n    <tr>\n      <td>/ N</td>\n    </tr>\n    <tr>\n      <td>a// b</td>\n    </tr>\n    <tr>\n      <td>10– 20</td>\n    </tr>\n    <tr>\n      <td>CD4− CD8+</td>\n    </tr>\n    <tr>\n      <td>ER+ PR+</td>\n    </tr>\n    <tr>\n      <td>D+/R- (n = 151)</td>\n    </tr>\n    <tr>\n      <td>7q- -11q23</td>\n    </tr>\n    <tr>\n      <td>Density/(kg)</td>\n    </tr>\n    <tr>\n      <td>and/or</td>\n    </tr>\n    <tr>\n      <td>-CH(methyl)-(4R)</td>\n    </tr>\n    <tr>\n      <td>dose‐(response)</td>\n    </tr>\n    <tr>\n      <td>anti- inflammatory</td>\n    </tr>\n    <tr>\n      <td>anti- inflammatory</td>\n    </tr>\n    <tr>\n      <td>x anti-</td>\n    </tr>\n    <tr>\n      <td>47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign</td>\n    </tr>\n    <tr>\n      <td>61 hER2+ 247 hER2- 36 TN</td>\n    </tr>\n    <tr>\n      <td>hER2+ and ER- alpha</td>\n    </tr>\n    <tr>\n      <td>ER+ and hER- 2</td>\n    </tr>\n    <tr>\n      <td>hER+ and ER- alpha</td>\n    </tr>\n    <tr>\n      <td>er+ and ER- alpha</td>\n    </tr>\n    <tr>\n      <td>ER+; ER/PR</td>\n    </tr>\n    <tr>\n      <td>CD4-CD8+</td>\n    </tr>\n    <tr>\n      <td>β-(1→3)-glucan</td>\n    </tr>\n    <tr>\n      <td>R- ≥5</td>\n    </tr>\n    <tr>\n      <td>CD4- “low”</td>\n    </tr>\n    <tr>\n      <td>ERα- (n = 30)</td>\n    </tr>\n    <tr>\n      <td>ERα+; ERα- 42</td>\n    </tr>\n    <tr>\n      <td>50+ years; 50-59 years</td>\n    </tr>\n    <tr>\n      <td>10-(20)</td>\n    </tr>\n    <tr>\n      <td>β+; β-catenin</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t3",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "LGE- IVS 13 mm",
+              "x"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "LGE+",
+              "anti-inflammatory"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>LGE+</th>\n      <th>anti-inflammatory</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>LGE- IVS 13 mm</td>\n      <td>x</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t4",
+          "label": ""
+        },
+        {
+          "body_rows": [],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "anti-x",
+              "a b"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>anti-x</th>\n      <th>a b</th>\n    </tr>\n  </thead>\n  <tbody>\n  </tbody>\n</table>",
+          "id": "t5",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "12.3mg",
+              "a$x y$b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>12.3mg</td>\n      <td>a$x y$b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t6",
+          "label": ""
+        }
+      ],
+      "title": "Buy/Lease: a non-inferiority trial",
+      "volume": "",
+      "year": ""
+    }
   }
 ]

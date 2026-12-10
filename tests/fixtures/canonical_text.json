@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -1425,7 +1425,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -1538,7 +1538,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
       }
     },
     {
@@ -1600,7 +1600,77 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-2"
+        "converter_version": "jats-3"
+      }
+    },
+    {
+      "name": "jats/line-breaks",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article xmlns:xlink=\"http://www.w3.org/1999/xlink\"><front><article-meta>\n<title-group><article-title>Buy or lease?<break/>A randomised trial</article-title></title-group>\n</article-meta></front>\n<body><sec><title>Trial<break/>registration</title>\n<p>The trial was <italic>registered<break/>before</italic> enrolment.</p>\n<table-wrap id=\"t1\"><label>Table 1</label><caption><title>Status by<break/>registry ID</title></caption>\n<table><thead><tr><th>Status<break/>(ID)</th><th>Follow-up</th></tr></thead>\n<tbody><tr><td>Recruiting<break/>NCT04248998</td><td>10 y <break/> planned</td></tr></tbody></table></table-wrap>\n</sec></body>\n</article>\n",
+      "expected": {
+        "text": "Buy or lease? A randomised trial\n\nTrial registration\n\nThe trial was registered before enrolment.\n\nTables\n\nTable 1\n\nStatus by registry ID\n\nStatus (ID)\tFollow-up\n\nRecruiting NCT04248998\t10 y planned",
+        "title_span": {
+          "start": 0,
+          "end": 32
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 34,
+              "end": 52
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 54,
+                  "end": 96
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 98,
+              "end": 104
+            },
+            "blocks": []
+          },
+          {
+            "level": 2,
+            "heading_span": {
+              "start": 106,
+              "end": 113
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 115,
+                  "end": 136
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 138,
+                  "end": 159
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 161,
+                  "end": 196
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-3"
       }
     },
     {

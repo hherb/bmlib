@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 150, "the committed corpus is 150 documents");
+    assert_eq!(cases.len(), 152, "the committed corpus is 152 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -1722,4 +1722,232 @@ fn a_contributors_own_name_is_cut_as_pythons() {
             ("", "", "Roe", "3"),
         ]
     );
+}
+
+/// A `<break/>` is white space between the words beside it (#868), wherever
+/// they land: a cell, a title, a heading, formatted prose, an affiliation, a
+/// cited field. Beside white space the deposit holds it adds none, and inside
+/// a nested article it reaches nothing.
+#[test]
+fn a_line_break_is_white_space() {
+    let xml = "<article><front><article-meta><title-group>\
+        <article-title>Buy or Lease?<break/>A Trial</article-title></title-group>\
+        <contrib-group><contrib contrib-type=\"author\"><name><surname>Roe</surname></name>\
+        <aff>Department of Medicine<break/>University of Kentucky</aff></contrib></contrib-group>\
+        </article-meta></front><body><sec><title>Trial<break/>registration</title>\
+        <p>Registered as <italic>first<break/>second</italic> line.</p>\
+        <table-wrap id=\"t1\"><table><thead><tr><th>Men<break/>(n=375)</th></tr></thead>\
+        <tbody><tr><td>Recruiting<break/>NCT04248998</td><td>a <break/> b</td>\
+        <td><break/>a<break/><break/>b<break/></td></tr></tbody></table></table-wrap>\
+        </sec></body><back><ref-list><ref id=\"r1\"><element-citation>\
+        <source>Annals of<break/>Medicine</source>\
+        <article-title>A trial<break/>of two arms</article-title></element-citation></ref>\
+        </ref-list></back>\
+        <sub-article><body><p>Reply<break/>text.</p></body></sub-article></article>";
+    let article = parse(xml).expect("parses");
+
+    assert_eq!(article.title, "Buy or Lease? A Trial");
+    assert_eq!(
+        article.authors[0].affiliations,
+        ["Department of Medicine University of Kentucky"]
+    );
+    let section = &article.body_sections[0];
+    assert_eq!(section.title, "Trial registration");
+    // The nested article's prose is not the article's.
+    assert_eq!(section.paragraphs, ["Registered as first second line."]);
+    let table = &article.tables[0];
+    assert_eq!(table.header_rows, [["Men (n=375)"]]);
+    assert_eq!(table.body_rows, [["Recruiting NCT04248998", "a b", "a b"]]);
+    assert!(table.html_content.contains("Men (n=375)"));
+    let reference = &article.references[0];
+    assert_eq!(reference.source, "Annals of Medicine");
+    assert_eq!(reference.article_title, "A trial of two arms");
+    assert!(table.html_content.contains("Recruiting NCT04248998"));
+    assert_eq!(article.body_sections.len(), 1);
+}
+
+/// #874: a word the deposit broke after a hyphen or a slash is one word, so
+/// the break adds nothing there. A cell's breaks are settled when its table
+/// ends: the space is kept where the hyphen or slash ends no word, and on the
+/// minus sign of a marker (a hyphen-minus after a word holding an ASCII
+/// letter that no word goes on after, or whose word is printed with a `+`
+/// somewhere in the table). Outside a cell the text before the break decides.
+/// Python's `TestAWordBrokenAtALineBreakGoesOn`.
+#[test]
+fn a_word_broken_at_a_line_break_goes_on() {
+    let cells = [
+        ("anti-<break/>inflammatory", "anti-inflammatory"),
+        ("dose\u{2010}<break/>response", "dose\u{2010}response"),
+        ("non\u{2011}<break/>cleavable", "non\u{2011}cleavable"),
+        ("and/<break/>or", "and/or"),
+        ("IL-<break/>6", "IL-6"),
+        ("TNF-<break/>\u{3b1}", "TNF-\u{3b1}"),
+        (
+            "\u{3b2}-<break/>(1\u{2192}3)-glucan",
+            "\u{3b2}-(1\u{2192}3)-glucan",
+        ),
+        ("(1\u{2192}3)-<break/>linked", "(1\u{2192}3)-linked"),
+        (
+            "<italic>anti-</italic><break/>inflammatory",
+            "anti-inflammatory",
+        ),
+        (
+            "anti-<italic><break/>inflammatory</italic>",
+            "anti-inflammatory",
+        ),
+        ("a-<break/>b c-<break/>d", "a-b c-d"),
+        // What follows is read only after a letter or digit and a hyphen-minus.
+        ("Density/<break/>(kg)", "Density/(kg)"),
+        ("and/<break/><break/>or", "and/or"),
+        ("-CH(methyl)-<break/>(4R)", "-CH(methyl)-(4R)"),
+        ("dose\u{2010}<break/>(response)", "dose\u{2010}(response)"),
+        // The word-character ranges' edges.
+        ("R-<break/>\u{c0}b", "R-\u{c0}b"),
+        ("R-<break/>\u{ff08}n = 5\u{ff09}", "R-\u{ff08}n = 5\u{ff09}"),
+        // It ends no word.
+        ("yes -<break/>no", "yes - no"),
+        ("-<break/>8 (26.7%)", "- 8 (26.7%)"),
+        ("--<break/>8 (26.7%)", "-- 8 (26.7%)"),
+        ("0.81/-<break/>0.86/-", "0.81/- 0.86/-"),
+        ("n /<break/>N", "n / N"),
+        ("/<break/>N", "/ N"),
+        ("a//<break/>b", "a// b"),
+        // Other dashes and signs are not a word's hyphen.
+        ("10\u{2013}<break/>20", "10\u{2013} 20"),
+        ("CD4\u{2212}<break/>CD8+", "CD4\u{2212} CD8+"),
+        ("ER+<break/>PR+", "ER+ PR+"),
+        // No word goes on after a marker.
+        ("D+/R-<break/>(n = 151)", "D+/R- (n = 151)"),
+        ("7q-<break/>-11q23", "7q- -11q23"),
+        ("R-<break/>\u{2265}5", "R- \u{2265}5"),
+        ("R-<break/>\u{b1}5", "R- \u{b1}5"),
+        ("R-<break/>\u{d7}2", "R- \u{d7}2"),
+        ("R-<break/>\u{3001}x", "R- \u{3001}x"),
+        (
+            "CD4-<break/>\u{201c}low\u{201d}",
+            "CD4- \u{201c}low\u{201d}",
+        ),
+        ("ER\u{3b1}-<break/>(n = 30)", "ER\u{3b1}- (n = 30)"),
+        // Inside the ranges, though `char::is_alphanumeric` says ² and µ are one.
+        ("R-<break/>\u{b2}", "R- \u{b2}"),
+        ("R-<break/>\u{b5}g", "R- \u{b5}g"),
+        ("R-<break/>\u{f7}2", "R- \u{f7}2"),
+        ("anti-<break/> inflammatory", "anti- inflammatory"),
+        ("anti-<break/><break/>inflammatory", "anti- inflammatory"),
+        ("x anti-<break/>", "x anti-"),
+        // The minus sign on a marker printed with a plus, before or after.
+        (
+            "47 ER+; 25 ER-<break/>42 PR+; 30 PR-<break/>22 benign",
+            "47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign",
+        ),
+        (
+            "61 hER2+<break/>247 hER2-<break/>36 TN",
+            "61 hER2+ 247 hER2- 36 TN",
+        ),
+        (
+            "WRF-<break/>BUN inc; WRF+<break/>BUN inc",
+            "WRF- BUN inc; WRF+ BUN inc",
+        ),
+        ("hER2+ and ER-<break/>alpha", "hER2+ and ER-alpha"),
+        ("ER+ and hER-<break/>2", "ER+ and hER-2"),
+        ("hER+ and ER-<break/>alpha", "hER+ and ER-alpha"),
+        ("er+ and ER-<break/>alpha", "er+ and ER-alpha"),
+        (
+            "ER\u{3b1}+; ER\u{3b1}-<break/>42",
+            "ER\u{3b1}+; ER\u{3b1}- 42",
+        ),
+        // A slash is never a sign; a number or a lone Greek letter is no marker.
+        ("ER+; ER/<break/>PR", "ER+; ER/PR"),
+        ("50+ years; 50-<break/>59 years", "50+ years; 50-59 years"),
+        ("10-<break/>(20)", "10-(20)"),
+        (
+            "\u{3b2}+; \u{3b2}-<break/>catenin",
+            "\u{3b2}+; \u{3b2}-catenin",
+        ),
+        // The known limit: the plus stands on another marker.
+        ("CD4-<break/>CD8+", "CD4-CD8+"),
+    ];
+    for (cell, expected) in cells {
+        let xml = format!(
+            "<article><body><sec><title>R</title><table-wrap id=\"t1\"><table><tbody><tr>\
+             <td>{cell}</td></tr></tbody></table></table-wrap></sec></body></article>"
+        );
+        let article = parse(&xml).expect("parses");
+        assert_eq!(article.tables[0].body_rows, [[expected]], "{cell}");
+        assert!(
+            article.tables[0]
+                .html_content
+                .contains(&format!("<td>{expected}</td>")),
+            "{cell}"
+        );
+    }
+
+    let xml = "<article><front><article-meta><title-group>\
+        <article-title>Buy/<break/>Lease: a non-<break/>inferiority trial</article-title>\
+        </title-group></article-meta></front><body><sec>\
+        <title>Anti-<break/>inflammatory drugs</title>\
+        <p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response</italic></p>\
+        <p><italic>non-<break/>(inferiority)</italic></p>\
+        <p>yes\n-<break/>no</p><p>anti-<italic><break/>inflammatory</italic></p>\
+        <table-wrap id=\"t1\"><table><thead><tr><th>WRF-<break/>BUN inc</th>\
+        <th>LR-<break/>42</th></tr></thead><tbody><tr><td>WRF+<break/>BUN inc</td>\
+        <td>PCR-<break/>12</td></tr></tbody></table></table-wrap>\
+        <table-wrap id=\"t2\"><table><tbody><tr><td>PCR+ and LR+</td></tr></tbody></table>\
+        </table-wrap>\
+        <table-wrap id=\"t3\"><table><thead><tr><th>LGE+</th>\
+        <th>anti-<break/>inflammatory</th></tr></thead><tbody><tr>\
+        <td>LGE-<break/>IVS 13 mm</td><td>x</td></tr></tbody></table></table-wrap>\
+        <table-wrap id=\"t4\"><table><thead><tr><th>anti-<break/>x</th><th>a<break/>b</th>\
+        </tr></thead></table></table-wrap>\
+        <table-wrap id=\"t5\"><table><tbody><tr><td>12.3<inline-graphic>\
+        <alt-text>Image<break/>1</alt-text></inline-graphic>mg</td>\
+        <td>a<inline-formula><tex-math>x<break/>y</tex-math></inline-formula>b</td>\
+        </tr></tbody></table></table-wrap></sec></body><back><ref-list>\
+        <ref id=\"r1\"><element-citation><source>Annals of Anti-<break/>Infective Medicine\
+        </source><article-title>A non-<break/>inferiority trial</article-title>\
+        </element-citation></ref></ref-list></back></article>";
+    let article = parse(xml).expect("parses");
+
+    assert_eq!(article.title, "Buy/Lease: a non-inferiority trial");
+    let section = &article.body_sections[0];
+    assert_eq!(section.title, "Anti-inflammatory drugs");
+    // What follows is not known outside a cell, so a punctuation mark keeps no
+    // space there. Any white space before the hyphen ends the word; the text
+    // before a break that opens an element is that element's, so the space is kept.
+    assert_eq!(
+        section.paragraphs,
+        [
+            "ER+ and ER- cells and/or dose-response",
+            "non-(inferiority)",
+            "yes - no",
+            "anti- inflammatory"
+        ]
+    );
+    // A later row's plus is read; another table's is not.
+    let table = &article.tables[0];
+    assert_eq!(table.header_rows, [["WRF- BUN inc", "LR-42"]]);
+    assert_eq!(table.body_rows, [["WRF+ BUN inc", "PCR-12"]]);
+    assert!(table.html_content.contains("<th>WRF- BUN inc</th>"));
+    assert!(table.html_content.contains("<td>PCR-12</td>"));
+    assert_eq!(article.tables[1].body_rows, [["PCR+ and LR+"]]);
+    // A header row's plus and break are read, and a table of header rows only.
+    assert_eq!(
+        article.tables[2].header_rows,
+        [["LGE+", "anti-inflammatory"]]
+    );
+    assert_eq!(article.tables[2].body_rows, [["LGE- IVS 13 mm", "x"]]);
+    assert_eq!(article.tables[3].header_rows, [["anti-x", "a b"]]);
+    // A break in text held back from the cell is held back too.
+    assert_eq!(article.tables[4].body_rows, [["12.3mg", "a$x y$b"]]);
+    let reference = &article.references[0];
+    assert_eq!(reference.source, "Annals of Anti-Infective Medicine");
+    assert_eq!(reference.article_title, "A non-inferiority trial");
+
+    // A table note does not read its table's plus.
+    let xml = "<article><body><sec><title>R</title><table-wrap id=\"t1\"><table><tbody><tr>\
+        <td>ER+</td></tr></tbody></table><table-wrap-foot><fn id=\"f1\"><p>ER-<break/>42 cells\
+        </p></fn></table-wrap-foot></table-wrap></sec></body></article>";
+    let article = parse(xml).expect("parses");
+    assert_eq!(article.tables[0].body_rows, [["ER+"]]);
+    assert_eq!(article.tables[0].footnotes, ["ER-42 cells"]);
 }

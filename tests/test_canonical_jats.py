@@ -75,8 +75,19 @@ def test_a_graphic_only_table_is_a_heading_only_section() -> None:
     assert table.blocks == ()
 
 
-def test_the_converter_version_is_jats_2() -> None:
-    assert case_text("jats/front-only").converter_version == "jats-2"
+def test_the_converter_version_is_jats_3() -> None:
+    assert case_text("jats/front-only").converter_version == "jats-3"
+
+
+def test_a_quote_across_a_line_break_is_found_exactly() -> None:
+    # Issue #868: a <break/> is white space, so the words beside it stay two
+    # words and a quote that spaces them is the text's own.
+    doc = case_text("jats/line-breaks")
+    match = find_passage("Recruiting NCT04248998", doc.text, MIN_SIMILARITY)
+
+    assert match.exact
+    assert doc.text[match.start : match.end] == "Recruiting NCT04248998"
+    assert doc.text.startswith("Buy or lease? A randomised trial\n\nTrial registration\n\n")
 
 
 def test_the_statements_a_transparency_reading_needs_reach_the_text() -> None:

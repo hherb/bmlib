@@ -411,7 +411,7 @@ A `CanonicalText` is one string, `text`, and every piece of it as a
 `sections` a `level` (1 is top), an optional `heading_span` and its `blocks`
 (each a `BlockKind::Paragraph` or `TableRow`, cells joined by a tab). Pieces
 are joined by `BLOCK_SEPARATOR` (`"\n\n"`) and nothing else.
-`source_format` and `converter_version` (`"jats-2"`, `"markdown-1"`,
+`source_format` and `converter_version` (`"jats-3"`, `"markdown-1"`,
 `"plain_text-1"`) say what made it.
 
 **Spans count Unicode code points** (`char`s), half-open, never bytes, as
