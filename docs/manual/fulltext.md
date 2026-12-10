@@ -591,7 +591,7 @@ the minus sign on a marker keeps its space (`ER-<break/>42` beside an `ER+`
 reads `ER- 42`) *(unreleased, #874)*. `RENDERER_VERSION` is **9** at this
 writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7
 for #518, 8 for a `<role>` that is no part of the name it sits in and 9 for
-#868 and #874 (both unreleased), so a cache written by an earlier release is
+#868 and #874 (8 and 9 unreleased), so a cache written by an earlier release is
 re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,

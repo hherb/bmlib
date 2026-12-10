@@ -1901,8 +1901,10 @@ def _is_word_char(char: str) -> bool:
 
     An ASCII letter or digit, or any other character outside the blocks of
     punctuation, symbols and spaces listed here (``ERα`` is a word, ``≥`` is
-    not). Ranges and not the Unicode tables, so that Rust agrees on every code
-    point whatever version either was built with.
+    not; the few letters and digits in those blocks, ``µ`` and ``²`` among
+    them, count as non-word characters too). Ranges and not the Unicode
+    tables, so that Rust agrees on every code point whatever version either
+    was built with.
     """
     if char.isascii():
         return char.isalnum()

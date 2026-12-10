@@ -29,7 +29,15 @@ what it costs are in DECISIONS (*fulltext*, #868, #874).
   table cell are joined with nothing between them, `(40%)2 CNO`, 69,427
   cells in 5,742 archive articles) and #879 (every element end normalises
   the whole open buffer, so 8,000 empty elements in one `<p>` take 6 s;
-  synthetic).
+  synthetic; the pre-merge review added that the #874 rule's read of the
+  buffer outside a cell triples it, 25.6 s against 8.7 s, issue comment).
+- **Pre-merge review**: no Python/Rust divergence over 318 differential
+  documents. It added tests for the word-character ranges' edges (`²`, `µ`,
+  `÷`, `À`, a full-width parenthesis), for white space other than U+0020
+  before a hyphen, and for the two outside-cell readings DECISIONS names,
+  in both languages, and it corrected the wording of the docs. Other
+  dashes before a break keep the space (none in the archive package):
+  DECISIONS.
 - **Owed downstream**: bmlibrarian_lite's Swift parser has no arm for
   `<break/>` either (read, not run): hherb/bmlibrarian_lite#855. It needs
   the hyphen and marker rules too.

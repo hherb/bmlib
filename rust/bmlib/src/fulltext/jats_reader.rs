@@ -1841,8 +1841,10 @@ const CELL_BREAK: &str = "\0";
 
 /// Is `c` a letter or a digit, as the line-break rule reads one? Python's
 /// `_is_word_char`: an ASCII letter or digit, or any other character outside
-/// the listed blocks of punctuation, symbols and spaces. Ranges and not the
-/// Unicode tables, so the two languages agree on every code point.
+/// the listed blocks of punctuation, symbols and spaces (the few letters and
+/// digits in those blocks, `µ` and `²` among them, count as non-word
+/// characters too). Ranges and not the Unicode tables, so the two languages
+/// agree on every code point.
 fn is_word_char(c: char) -> bool {
     if c.is_ascii() {
         return c.is_ascii_alphanumeric();

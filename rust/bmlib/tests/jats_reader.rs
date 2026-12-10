@@ -1769,9 +1769,9 @@ fn a_line_break_is_white_space() {
 /// #874: a word the deposit broke after a hyphen or a slash is one word, so
 /// the break adds nothing there. A cell's breaks are settled when its table
 /// ends: the space is kept where the hyphen or slash ends no word, and on the
-/// minus sign of a marker (a hyphen-minus after a letter or digit that no
-/// word goes on after, or whose word is printed with a `+` somewhere in the
-/// table). Outside a cell the text before the break decides.
+/// minus sign of a marker (a hyphen-minus after a word holding an ASCII
+/// letter that no word goes on after, or whose word is printed with a `+`
+/// somewhere in the table). Outside a cell the text before the break decides.
 /// Python's `TestAWordBrokenAtALineBreakGoesOn`.
 #[test]
 fn a_word_broken_at_a_line_break_goes_on() {
@@ -1801,6 +1801,9 @@ fn a_word_broken_at_a_line_break_goes_on() {
         ("and/<break/><break/>or", "and/or"),
         ("-CH(methyl)-<break/>(4R)", "-CH(methyl)-(4R)"),
         ("dose\u{2010}<break/>(response)", "dose\u{2010}(response)"),
+        // The word-character ranges' edges.
+        ("R-<break/>\u{c0}b", "R-\u{c0}b"),
+        ("R-<break/>\u{ff08}n = 5\u{ff09}", "R-\u{ff08}n = 5\u{ff09}"),
         // It ends no word.
         ("yes -<break/>no", "yes - no"),
         ("-<break/>8 (26.7%)", "- 8 (26.7%)"),
@@ -1825,6 +1828,10 @@ fn a_word_broken_at_a_line_break_goes_on() {
             "CD4- \u{201c}low\u{201d}",
         ),
         ("ER\u{3b1}-<break/>(n = 30)", "ER\u{3b1}- (n = 30)"),
+        // Inside the ranges, though `char::is_alphanumeric` says ² and µ are one.
+        ("R-<break/>\u{b2}", "R- \u{b2}"),
+        ("R-<break/>\u{b5}g", "R- \u{b5}g"),
+        ("R-<break/>\u{f7}2", "R- \u{f7}2"),
         ("anti-<break/> inflammatory", "anti- inflammatory"),
         ("anti-<break/><break/>inflammatory", "anti- inflammatory"),
         ("x anti-<break/>", "x anti-"),
@@ -1881,6 +1888,7 @@ fn a_word_broken_at_a_line_break_goes_on() {
         <title>Anti-<break/>inflammatory drugs</title>\
         <p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response</italic></p>\
         <p><italic>non-<break/>(inferiority)</italic></p>\
+        <p>yes\n-<break/>no</p><p>anti-<italic><break/>inflammatory</italic></p>\
         <table-wrap id=\"t1\"><table><thead><tr><th>WRF-<break/>BUN inc</th>\
         <th>LR-<break/>42</th></tr></thead><tbody><tr><td>WRF+<break/>BUN inc</td>\
         <td>PCR-<break/>12</td></tr></tbody></table></table-wrap>\
@@ -1903,12 +1911,16 @@ fn a_word_broken_at_a_line_break_goes_on() {
     assert_eq!(article.title, "Buy/Lease: a non-inferiority trial");
     let section = &article.body_sections[0];
     assert_eq!(section.title, "Anti-inflammatory drugs");
-    // What follows is not known outside a cell, so a mark keeps no space there.
+    // What follows is not known outside a cell, so a punctuation mark keeps no
+    // space there. Any white space before the hyphen ends the word; the text
+    // before a break that opens an element is that element's, so the space is kept.
     assert_eq!(
         section.paragraphs,
         [
             "ER+ and ER- cells and/or dose-response",
-            "non-(inferiority)"
+            "non-(inferiority)",
+            "yes - no",
+            "anti- inflammatory"
         ]
     );
     // A later row's plus is read; another table's is not.
@@ -1930,4 +1942,12 @@ fn a_word_broken_at_a_line_break_goes_on() {
     let reference = &article.references[0];
     assert_eq!(reference.source, "Annals of Anti-Infective Medicine");
     assert_eq!(reference.article_title, "A non-inferiority trial");
+
+    // A table note does not read its table's plus.
+    let xml = "<article><body><sec><title>R</title><table-wrap id=\"t1\"><table><tbody><tr>\
+        <td>ER+</td></tr></tbody></table><table-wrap-foot><fn id=\"f1\"><p>ER-<break/>42 cells\
+        </p></fn></table-wrap-foot></table-wrap></sec></body></article>";
+    let article = parse(xml).expect("parses");
+    assert_eq!(article.tables[0].body_rows, [["ER+"]]);
+    assert_eq!(article.tables[0].footnotes, ["ER-42 cells"]);
 }

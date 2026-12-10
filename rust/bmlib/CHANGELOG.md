@@ -102,8 +102,8 @@ The Python library is documented separately, in the repository's
   `anti-inflammatory`), and the minus sign on a marker keeps its space
   (`47 ER+; 25 ER-<break/>42 PR+` reads `ER- 42`): a table cell's breaks
   are settled when its table ends. `JATS_CANONICAL_VERSION` is 3, so stored
-  `jats-2` canonical texts, and the chunks, embeddings and citations
-  pointing into them, re-derive.
+  `jats-1` and `jats-2` canonical texts, and the chunks, embeddings and
+  citations pointing into them, re-derive.
 
 - **Three printed forms of a registry ID are read** (#867, #869, as in
   Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals

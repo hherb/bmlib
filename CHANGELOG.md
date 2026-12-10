@@ -75,13 +75,13 @@ All notable changes to bmlib are documented here. The format is based on
   - **The minus sign on a marker keeps its space.** In a table cell,
     `47 ER+; 25 ER-<break/>42 PR+` reads `ER- 42` and
     `D+/R-<break/>(n = 151)` reads `D+/R- (n = 151)`: a hyphen-minus after a
-    word that holds a letter is a minus sign when no word goes on after it,
-    or when the word is printed with a `+` somewhere in its table. In the
-    archive package below, 41 spaces are kept this way in 20 articles; 35
-    are a minus sign on a marker. **Not caught**: a marker whose own `+` is
-    nowhere in its table, followed by a letter or digit
-    (`HIV-<break/>n = 14` in a table with no `HIV+` reads `HIV-n = 14`, as it
-    did before; three such breaks were found in the archive package).
+    word that holds an ASCII letter is a minus sign when no word goes on
+    after it, or when the word is printed with a `+` somewhere in its table.
+    In the archive package below, 41 spaces are kept this way in 20
+    articles; 35 are a minus sign on a marker. **Not caught**: a marker
+    whose own `+` is nowhere in its table, followed by a letter or digit
+    (`HIV-<break/>n = 14` in a table with no `HIV+` reads `HIV-n = 14`, as
+    it did before; three such breaks were found in the archive package).
   - **What moves**, diffed against `main` over every field of the article,
     the HTML and the canonical text:
 
@@ -99,16 +99,15 @@ All notable changes to bmlib are documented here. The format is based on
     `<break>` moves.
   - **Stored values**: `RENDERER_VERSION` is 9, so every cached full text
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 3, so
-    stored `jats-2` canonical texts, and the chunks, embeddings and
-    citations pointing into them, re-derive.
-  - Left open: #873 (a table row wider than its table's first row is cut
-    from `html_content`; found here, older than this change, and why the
-    HTML moves in 3 fewer archive articles than the canonical text), #877
-    (paragraphs inside one table cell are joined with nothing between
-    them) and #879 (many empty elements in one parent parse in quadratic
-    time), both found here and older than this change.
-    Text the reader never read stays unread (`<corresp>`, `<sig>`, a short
-    `<alt-title>`, a cell outside a `<table-wrap>`, #245).
+    stored `jats-1` and `jats-2` canonical texts, and the chunks, embeddings
+    and citations pointing into them, re-derive.
+  - Left open: #873 (a table row wider than its table's first row is cut from
+    `html_content`, and why the HTML moves in 3 fewer archive articles than
+    the canonical text), #877 (paragraphs inside one table cell are joined
+    with nothing between them) and #879 (many empty elements in one parent
+    parse in quadratic time), all three found here and older than this
+    change. Text the reader never read stays unread (`<corresp>`, `<sig>`, a
+    short `<alt-title>`, a cell outside a `<table-wrap>`, #245).
 
 - **Three printed forms of a registry ID are read** (#867, #869, both
   languages; `bmlib.quality.registry_ids`). Measured over the canonical text

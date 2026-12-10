@@ -22452,8 +22452,9 @@ class TestALineBreakIsWhiteSpace:
 
     The parser had no arm for the element, so the words on either side of a
     line break were joined (``Recruiting<break/>NCT04248998`` read
-    ``RecruitingNCT04248998``). It is delivered as one space of character
-    data, so it reaches whatever the words beside it reach.
+    ``RecruitingNCT04248998``). It gives the open buffer a space and the open
+    cell a mark settled when its table ends, so it reaches whatever the words
+    beside it reach.
 
     The element is legal in 45 elements (the Archiving Tag Library of JATS
     1.1 to 1.4, "May be contained in"), ``<td>``, ``<th>``, the titles and
@@ -22555,16 +22556,17 @@ class TestAWordBrokenAtALineBreakGoesOn:
 
     Read as a space everywhere (issue #868), ``anti-<break/>inflammatory`` read
     ``anti- inflammatory``. Where the text before the break ends in a hyphen
-    (``-``, U+2010, U+2011) or a slash that directly follows a word, the break
-    contributes nothing.
+    (``-``, U+2010, U+2011) or a slash that directly follows anything but white
+    space or another hyphen or slash, the break contributes nothing.
 
     A table cell's breaks are settled when its table ends, where what follows
-    is known. A hyphen-minus directly after a letter or digit keeps the space
-    where it is the minus sign on a marker: no word goes on after it (the cell
-    ends, or white space or an ASCII punctuation mark follows), or the word it
-    ends is printed with a ``+`` somewhere in the table (``47 ER+; 25
-    ER-<break/>42 PR+``). Outside a cell the break is decided at once, from the
-    text before it. The figures are in docs/DECISIONS.md.
+    is known. A hyphen-minus directly after a word that holds an ASCII letter
+    keeps the space where it is the minus sign on a marker: no word goes on
+    after it (the cell ends, or what follows is not a letter or digit as
+    ``_is_word_char`` reads one), or the word it ends is printed with a ``+``
+    somewhere in the table (``47 ER+; 25 ER-<break/>42 PR+``). Outside a cell
+    the break is decided at once, from the text before it. The figures are in
+    docs/DECISIONS.md.
     """
 
     @pytest.mark.parametrize(
@@ -22587,6 +22589,10 @@ class TestAWordBrokenAtALineBreakGoesOn:
             ("and/<break/><break/>or", "and/or"),
             ("-CH(methyl)-<break/>(4R)", "-CH(methyl)-(4R)"),
             ("dose‐<break/>(response)", "dose‐(response)"),
+            # The word-character ranges' edges: À is the first letter past ¿, and a
+            # full-width parenthesis is no punctuation the ranges hold.
+            ("R-<break/>Àb", "R-Àb"),
+            ("R-<break/>（n = 5）", "R-（n = 5）"),
         ],
     )
     def test_a_break_after_a_words_hyphen_or_slash_adds_nothing(
@@ -22618,6 +22624,11 @@ class TestAWordBrokenAtALineBreakGoesOn:
             ("R-<break/>×2", "R- ×2"),
             ("R-<break/>、x", "R- 、x"),
             ("CD4-<break/>“low”", "CD4- “low”"),
+            # Inside the ranges, so no word character, though str.isalnum() says
+            # ² and µ are one.
+            ("R-<break/>²", "R- ²"),
+            ("R-<break/>µg", "R- µg"),
+            ("R-<break/>÷2", "R- ÷2"),
             ("ERα-<break/>(n = 30)", "ERα- (n = 30)"),
             ("anti-<break/> inflammatory", "anti- inflammatory"),
             ("anti-<break/><break/>inflammatory", "anti- inflammatory"),
@@ -22687,6 +22698,16 @@ class TestAWordBrokenAtALineBreakGoesOn:
         (stored,) = JATSParser(_table_containing(only_header)).parse().tables
         assert stored.header_rows == [["anti-x", "a b"]]
 
+    def test_a_table_note_does_not_read_its_tables_plus(self) -> None:
+        table = (
+            "<table><tbody><tr><td>ER+</td></tr></tbody></table>"
+            '<table-wrap-foot><fn id="f1"><p>ER-<break/>42 cells</p></fn></table-wrap-foot>'
+        )
+        (stored,) = JATSParser(_table_containing(table)).parse().tables
+
+        assert stored.body_rows == [["ER+"]]
+        assert stored.footnotes == ["ER-42 cells"]
+
     def test_a_break_in_text_held_back_from_the_cell_is_held_back_too(self) -> None:
         table = (
             "<table><tbody><tr>"
@@ -22727,7 +22748,8 @@ class TestAWordBrokenAtALineBreakGoesOn:
                 body=(
                     "<sec><title>Anti-<break/>inflammatory drugs</title>"
                     "<p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response"
-                    "</italic></p><p><italic>non-<break/>(inferiority)</italic></p></sec>"
+                    "</italic></p><p><italic>non-<break/>(inferiority)</italic></p>"
+                    "<p>yes\n-<break/>no</p><p>anti-<italic><break/>inflammatory</italic></p></sec>"
                 )
             )
         ).parse()
@@ -22735,9 +22757,13 @@ class TestAWordBrokenAtALineBreakGoesOn:
 
         assert section.title == "Anti-inflammatory drugs"
         # What follows is not known there, so a punctuation mark does not keep the space.
+        # Any white space before the hyphen ends the word; the text before a break that
+        # opens an element is that element's, so the space is kept.
         assert section.paragraphs == [
             "ER+ and ER- cells and/or dose-response",
             "non-(inferiority)",
+            "yes - no",
+            "anti- inflammatory",
         ]
         assert _own_title("Buy/<break/>Lease: a non-<break/>inferiority trial") == (
             "Buy/Lease: a non-inferiority trial"

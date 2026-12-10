@@ -6951,7 +6951,12 @@ Rust's `a_line_break_is_white_space` and
   3,330 of them in 1,169 articles (832 after a hyphen in 373 articles,
   2,498 after a slash in 843). A hyphen or slash that ends no word (after
   white space, after another of them, or alone in its cell: a dash, a
-  bullet, an empty value) keeps the space.
+  bullet, an empty value) keeps the space. Other dashes are no joiner: a
+  soft hyphen (U+00AD), an en dash or a minus sign (U+2212) before a break
+  keeps the space (`1.2–<break/>3.4` reads `1.2– 3.4`). The archive
+  package holds none of the three, literal or as a reference, directly
+  before a `<break`, so that is a direction, not a measured population
+  (PR #875's pre-merge review).
 - **The minus sign on a marker keeps its space, and a cell decides when
   its table ends.** `47 ER+; 25 ER-<break/>42 PR+` must not read `ER-42`. A
   hyphen-minus directly after a word that holds an ASCII letter is a minus
