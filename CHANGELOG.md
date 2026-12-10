@@ -78,7 +78,8 @@ All notable changes to bmlib are documented here. The format is based on
 
     Nearly all of it is table cells (in the archive package 190,318 body
     cells and 49,505 header cells; affiliations in 22 articles, body prose
-    in 16, a section title in 3, one figure's caption). Every moved value
+    in 16, a section title in 3, the captions of four figures in one
+    article). Every moved value
     holds the same characters as before with white space added, none gains
     a doubled space or a space at its edge, and no article without a
     `<break>` moves.
@@ -86,11 +87,16 @@ All notable changes to bmlib are documented here. The format is based on
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 3, so
     stored `jats-2` canonical texts, and the chunks, embeddings and
     citations pointing into them, re-derive.
+  - **The cost**: a word the deposit broke after a hyphen gains a space
+    there (`anti-<break/>inflammatory` reads `anti- inflammatory`, where it
+    read `anti-inflammatory`). That is 368 of the 351,899 spaces added in the
+    archive package, in 187 articles. A PDF's canonical text reads a hyphen
+    at a line break the same way; whether to join instead is #874.
   - Left open: #873 (a table row wider than its table's first row is cut
     from `html_content`; found here, older than this change, and why the
     HTML moves in 3 fewer archive articles than the canonical text).
     Text the reader never read stays unread (`<corresp>`, `<sig>`, a short
-    `<alt-title>`).
+    `<alt-title>`, a cell outside a `<table-wrap>`, #245).
 
 - **Three printed forms of a registry ID are read** (#867, #869, both
   languages; `bmlib.quality.registry_ids`). Measured over the canonical text

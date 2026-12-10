@@ -6932,8 +6932,12 @@ the shared fixture's `jats/line-breaks` and the oracle case
 - **No list of the elements it is legal in.** The Archiving Tag Library of
   JATS 1.1 to 1.4 admits it in 45 elements (`<td>`, `<th>`, the titles, the
   inline formatting elements, `<aff>`, `<corresp>`, `<sig>`) and not
-  directly in `<p>`. A deposit that puts one there is read the same way. A
-  rule keyed on the parent could only leave some words joined.
+  directly in `<p>`. A deposit that puts one there is read the same way,
+  and a rule keyed on the parent would leave those words joined. The other
+  side of that: an identifier that held one would gain a space (a PMID
+  `123<break/>45` reads `123 45`, where it read `12345`). No identifier,
+  year, volume or page moves in any of the three corpora, so that is a
+  direction and not a population.
 - **One space, and no normalising beside it.** Measured by diffing against
   `main`, leaf by leaf over every field of the article, the HTML and the
   canonical text: 1,061 of the 8,118 articles of the served bundle
@@ -6943,11 +6947,22 @@ the shared fixture's `jats/line-breaks` and the oracle case
   same characters with white space added, none gains a doubled space or a
   space at its edge, no article without a `<break>` moves, none fails to
   parse and no article's count of WARNING or ERROR records changes. The
-  comparator reproduced the issue's own figure first (577 served articles
-  with a break directly between two ASCII letters or digits).
+  comparator reproduces the issue's own figure (577 served articles with a
+  break directly between two ASCII letters or digits). The pre-PR review
+  re-ran all three with a stricter test: every moved value is the old one
+  with U+0020 inserted, none beside white space, at a string's end or
+  against a tag in the HTML, and the log messages are the same text.
+- **A word broken after a hyphen gains a space, and no rule guesses.**
+  `anti-<break/>inflammatory` reads `anti- inflammatory`, where it read
+  `anti-inflammatory`: 368 of the 351,899 spaces added to the archive
+  package's stored fields, in 187 articles. Some are compounds that were
+  right before (`non- cleavable`), some a word hyphenated for the line that
+  was wrong before too (`Metro- nidazole`). The PDF converter reads a hyphen
+  at a line break the same way (`dose- response`). Joining instead is #874.
 - **Text the reader never read stays unread.** Of those 577, 5 do not move:
-  the breaks looked at stand in a `<corresp>`, a `<sig>` or a short
-  `<alt-title>`, whose text reaches no field.
+  their breaks stand in a `<corresp>`, a `<sig>` or a short `<alt-title>`,
+  whose text reaches no field. In the back-files, 3 more stand in a cell
+  outside any `<table-wrap>` (#245's drop).
 - **The HTML moves in 3 fewer archive articles than the canonical text**
   (19,086 and 19,089). The three hold their breaks in cells of a row wider
   than the table's first row, which `html_content` cuts (#873, older than

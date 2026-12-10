@@ -99,7 +99,8 @@ The Python library is documented separately, in the repository's
   `RecruitingNCT04248998`; it is now one space of character data, in a cell,
   a title, a heading, an affiliation, a caption and a cited field alike.
   `JATS_CANONICAL_VERSION` is 3, so stored `jats-2` canonical texts, and the
-  chunks, embeddings and citations pointing into them, re-derive.
+  chunks, embeddings and citations pointing into them, re-derive. A word
+  broken after a hyphen gains a space there (`anti- inflammatory`, #874).
 
 - **Three printed forms of a registry ID are read** (#867, #869, as in
   Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals

@@ -22455,8 +22455,9 @@ class TestALineBreakIsWhiteSpace:
     ``RecruitingNCT04248998``). It is delivered as one space of character
     data, so it reaches whatever the words beside it reach.
 
-    The element is legal in 45 elements (JATS 1.1 to 1.4, "May be contained
-    in"), ``<td>``, ``<th>``, the titles and the inline formatting elements
+    The element is legal in 45 elements (the Archiving Tag Library of JATS
+    1.1 to 1.4, "May be contained in"), ``<td>``, ``<th>``, the titles and
+    the inline formatting elements
     among them, and not directly in ``<p>``, where expat reads it all the same.
 
     Diffed against ``main`` over every field, the HTML and the canonical text:

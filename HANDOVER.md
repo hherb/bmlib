@@ -20,8 +20,11 @@ cached full texts re-render and stored canonical texts re-derive. What reads
 as an oversight is in DECISIONS (*fulltext*, #868).
 
 - **Found here, filed**: #873 (a table row wider than its table's first row
-  is cut from `html_content`, in 22 served and 201 archive articles; mostly a
-  `<table-wrap>` holding several `<table>` elements, whose rows are pooled).
+  is cut from `html_content`, in 22 served and 201 archive articles; in the
+  served bundle mostly a `<table-wrap>` holding several `<table>` elements,
+  whose rows are pooled) and #874 (**the maintainer's to weigh**: a word
+  broken after a hyphen now reads `anti- inflammatory`, 368 places in 187
+  archive articles; joining there is the alternative).
 - **Owed downstream**: bmlibrarian_lite's Swift parser has no arm for
   `<break/>` either (read, not run): hherb/bmlibrarian_lite#855.
 
@@ -318,9 +321,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**128 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 127 once this branch's PR merges, #868 with it). The
-newest are #873, #872 and #871 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**129 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 128 once this branch's PR merges, #868 with it). The
+newest are #874, #873, #872 and #871 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
