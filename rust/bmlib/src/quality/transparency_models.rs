@@ -616,9 +616,9 @@ fn read_statement(
 /// with a WARN, as is a `data_level` on a statement other than
 /// `data_availability`, which is not read. A registry ID no pattern accepts is
 /// listed in `refused_ids`. An accepted ID equal to an earlier one by the
-/// registry rules (case, white space, a PROSPERO or EudraCT word, ANZCTR's
-/// `p`) is folded into it: the first spelling is kept, with both IDs' quotes
-/// (#872).
+/// registry rules (case, white space, a PROSPERO word, EudraCT and its
+/// connectors, ANZCTR's `p`) is folded into it: the first spelling is kept,
+/// with both IDs' quotes (#872).
 /// `industry` comes from [`is_industry_funder`], never the model.
 ///
 /// # Errors

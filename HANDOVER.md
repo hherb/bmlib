@@ -14,9 +14,14 @@ has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 `read_transparency_reply`, both languages: an accepted registry ID equal
 to an earlier one by `registry_ids`' `normalise` is folded into it, the
 first spelling kept with both quote lists (each span once). Shared fixture
-case `folded_ids`. The issue's two smaller points (a refused ID that
-`normalise` equates; a kept ID not checked against its quote) need a call
-and are #876. StudyAnalyzer's Transparency tab is the consumer.
+cases `folded_ids`, `folded_results` (every result of the later spelling
+added), `folded_prefix_words` (PROSPERO and EudraCT words in either order,
+and two IDs that must not fold) and `refused_not_folded`, added by the
+pre-merge review: the first case alone let a fold that lost the later
+spelling's citations, contradicted quotes or not-found quotes pass in both
+languages. The issue's two smaller points (a refused ID that `normalise`
+equates; a kept ID not checked against its quote) need a call and are
+#876. StudyAnalyzer's Transparency tab is the consumer.
 
 ## Merged on 2026-12-10: #867 and #869 (PR #870)
 
@@ -323,9 +328,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**130 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 129 once this branch's PR merges, #872 with it). The
-newest are #876, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**132 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 131 once this branch's PR merges, #872 with it). The
+newest are #879, #877, #874 and #873 (JATS, from PR #875's work, which
+fixes #874 with #868), #876, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

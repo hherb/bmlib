@@ -585,6 +585,341 @@
    }
   },
   {
+   "name": "folded_results",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment.",
+       "Not in the paper at all.",
+       "The trial was registered as NCT01234568 before enrolment.",
+       7
+      ]
+     },
+     {
+      "id": "NCT01234567",
+      "quotes": [
+       "AB designed the study and CD analysed the data.",
+       "Also not in the paper.",
+       "The trial was registered as NCT01234569 before enrolment.",
+       ""
+      ]
+     },
+     {
+      "id": "ACTRN12620000034932",
+      "quotes": []
+     },
+     {
+      "id": "ACTRN12620000034932p",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ]
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        },
+        {
+         "start": 184,
+         "end": 231,
+         "text": "AB designed the study and CD analysed the data.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [
+        "Not in the paper at all.",
+        "Also not in the paper."
+       ],
+       "quotes_contradicted": [
+        {
+         "quote": "The trial was registered as NCT01234568 before enrolment.",
+         "contradiction": "number"
+        },
+        {
+         "quote": "The trial was registered as NCT01234569 before enrolment.",
+         "contradiction": "number"
+        }
+       ],
+       "quotes_dropped": 2
+      }
+     },
+     {
+      "id": "ACTRN12620000034932",
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "folded_prefix_words",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ],
+    "registry_ids": [
+     {
+      "id": "2004-000123-12",
+      "quotes": []
+     },
+     {
+      "id": "EudraCT 2004-000123-12",
+      "quotes": []
+     },
+     {
+      "id": "PROSPERO CRD42020123456",
+      "quotes": []
+     },
+     {
+      "id": "CRD42020123456",
+      "quotes": []
+     },
+     {
+      "id": "NCT01234568",
+      "quotes": []
+     },
+     {
+      "id": "2004-000123-12-01",
+      "quotes": []
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [
+     {
+      "id": "2004-000123-12",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "id": "PROSPERO CRD42020123456",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "id": "NCT01234568",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "id": "2004-000123-12-01",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "refused_not_folded",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quotes": []
+     },
+     {
+      "id": "NCT 01234567",
+      "quotes": []
+     },
+     {
+      "id": "NCT123",
+      "quotes": []
+     },
+     {
+      "id": "NCT123",
+      "quotes": []
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "refused_ids": [
+     "NCT 01234567",
+     "NCT123",
+     "NCT123"
+    ],
+    "condensed_from_chars": null
+   }
+  },
+  {
    "name": "industry_funder",
    "asked": [
     "funding"

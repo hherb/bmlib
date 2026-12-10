@@ -6910,9 +6910,9 @@ now, no article failing to parse).
   here (case `eudract`, since the module was written). So a model naming
   `2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's
   ID listed as unnamed. Before #867 that happened to a model naming the
-  number as printed. Two readings are unpinned, and no paper is
-  known to print either: an upper-case OSF match takes the five letters of
-  a registry word set against it (`osf.io/ACTRN12620000034932` reads
+  number as printed. Two readings are unpinned, and no paper is known to
+  print either: an upper-case OSF match takes the five letters of a
+  registry word set against it (`osf.io/ACTRN12620000034932` reads
   `osf.io/ACTRN`), and a skip span over only an EU CT number's last group
   drops the whole ID.
 - **The reply reader folds an ID named twice** (#872): an accepted ID
@@ -6921,6 +6921,8 @@ now, no article failing to parse).
   rather than exporting the normal form, so an app keyed on
   `RegistryId.id` needs no rule of its own. Refused IDs are kept as given,
   each, and a kept ID is still not checked against its quote (#876).
+  Cases `folded_ids`, `folded_results`, `folded_prefix_words` and
+  `refused_not_folded` (`tests/fixtures/transparency_replies.json`).
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 

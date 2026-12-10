@@ -95,11 +95,13 @@ The Python library is documented separately, in the repository's
 
 - **A registry ID the model names in two spellings is one entry** (#872,
   as in Python; `read_transparency_reply`). An accepted ID equal to an
-  earlier one by `registry_ids`' rules (case, white space, a PROSPERO or
-  EudraCT word, ANZCTR's `p`) is folded into it: the first spelling is
-  kept, with the quotes of both (each span once). `NCT01234567` named twice,
-  or `ACTRN12620000034932p` and `ACTRN12620000034932`, were two entries.
-  Shared fixture case `folded_ids`.
+  earlier one by `registry_ids`' rules (case, white space, a PROSPERO
+  word, EudraCT and its connectors, ANZCTR's `p`) is folded into it: the
+  first spelling is kept, with the quotes of both (each span once).
+  `NCT01234567` named twice, or `ACTRN12620000034932p` and
+  `ACTRN12620000034932`, were two entries. Shared fixture cases
+  `folded_ids`, `folded_results`, `folded_prefix_words` and
+  `refused_not_folded`.
 - **Three printed forms of a registry ID are read** (#867, #869, as in
   Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals
   (`10.17605/OSF.IO/ABC12`) is found. An EU CT number under the EudraCT word

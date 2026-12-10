@@ -411,8 +411,9 @@ def read_transparency_reply(
     registry IDs to ``registration``.  Facts of a statement not asked are
     dropped with a WARNING.  A registry ID no pattern accepts is listed in
     ``refused_ids``.  An accepted ID equal to an earlier one by the registry
-    rules (case, white space, a PROSPERO or EudraCT word, ANZCTR's ``p``) is
-    folded into it: the first spelling is kept, with both IDs' quotes (#872).
+    rules (case, white space, a PROSPERO word, EudraCT and its connectors,
+    ANZCTR's ``p``) is folded into it: the first spelling is kept, with both
+    IDs' quotes (#872).
     A ``data_level`` on a statement other than ``data_availability`` is
     dropped with a WARNING, unread.  ``industry`` comes from
     :func:`~bmlib.transparency.analyzer.is_industry_funder`, never the model.
