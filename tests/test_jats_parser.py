@@ -22556,10 +22556,13 @@ class TestAWordBrokenAtALineBreakGoesOn:
     (``-``, U+2010, U+2011) or a slash that directly follows a word, the break
     contributes nothing.
 
-    A hyphen-minus that is the minus sign on a marker keeps its space: the word
-    it ends is printed with a ``+`` earlier in the same cell or row (``47 ER+;
-    25 ER-<break/>42 PR+``). Looking back only, because the parser reads a
-    stream; the figures are in docs/DECISIONS.md.
+    A table cell's breaks are settled when its table ends, where what follows
+    is known. A hyphen-minus directly after a letter or digit keeps the space
+    where it is the minus sign on a marker: no word goes on after it (the cell
+    ends, or white space or an ASCII punctuation mark follows), or the word it
+    ends is printed with a ``+`` somewhere in the table (``47 ER+; 25
+    ER-<break/>42 PR+``). Outside a cell the break is decided at once, from the
+    text before it. The figures are in docs/DECISIONS.md.
     """
 
     @pytest.mark.parametrize(
@@ -22570,10 +22573,18 @@ class TestAWordBrokenAtALineBreakGoesOn:
             ("non‑<break/>cleavable", "non‑cleavable"),
             ("and/<break/>or", "and/or"),
             ("IL-<break/>6", "IL-6"),
+            ("TNF-<break/>α", "TNF-α"),
+            ("β-<break/>(1→3)-glucan", "β-(1→3)-glucan"),
             ("(1→3)-<break/>linked", "(1→3)-linked"),
             # A cell's text is one string, whatever formatting the break sits in.
             ("<italic>anti-</italic><break/>inflammatory", "anti-inflammatory"),
             ("anti-<italic><break/>inflammatory</italic>", "anti-inflammatory"),
+            ("a-<break/>b c-<break/>d", "a-b c-d"),
+            # What follows is read only after a letter or digit and a hyphen-minus.
+            ("Density/<break/>(kg)", "Density/(kg)"),
+            ("and/<break/><break/>or", "and/or"),
+            ("-CH(methyl)-<break/>(4R)", "-CH(methyl)-(4R)"),
+            ("dose‐<break/>(response)", "dose‐(response)"),
         ],
     )
     def test_a_break_after_a_words_hyphen_or_slash_adds_nothing(
@@ -22596,11 +22607,19 @@ class TestAWordBrokenAtALineBreakGoesOn:
             ("10–<break/>20", "10– 20"),
             ("CD4−<break/>CD8+", "CD4− CD8+"),
             ("ER+<break/>PR+", "ER+ PR+"),
+            # No word goes on after a marker: a punctuation mark, white space or
+            # nothing follows.
+            ("D+/R-<break/>(n = 151)", "D+/R- (n = 151)"),
+            ("7q-<break/>-11q23", "7q- -11q23"),
+            ("R-<break/>≥5", "R- ≥5"),
+            ("CD4-<break/>“low”", "CD4- “low”"),
+            ("ERα-<break/>(n = 30)", "ERα- (n = 30)"),
+            ("anti-<break/> inflammatory", "anti- inflammatory"),
+            ("anti-<break/><break/>inflammatory", "anti- inflammatory"),
+            ("x anti-<break/>", "x anti-"),
         ],
     )
-    def test_a_hyphen_or_slash_that_ends_no_word_keeps_the_space(
-        self, cell: str, expected: str
-    ) -> None:
+    def test_a_break_where_no_word_goes_on_keeps_the_space(self, cell: str, expected: str) -> None:
         assert _only_cell(cell) == expected
 
     @pytest.mark.parametrize(
@@ -22611,12 +22630,19 @@ class TestAWordBrokenAtALineBreakGoesOn:
                 "47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign",
             ),
             ("61 hER2+<break/>247 hER2-<break/>36 TN", "61 hER2+ 247 hER2- 36 TN"),
+            # The plus may come after the break.
+            ("WRF-<break/>BUN inc; WRF+<break/>BUN inc", "WRF- BUN inc; WRF+ BUN inc"),
             # The plus must stand on the same whole word, in the same case.
             ("hER2+ and ER-<break/>alpha", "hER2+ and ER-alpha"),
             ("ER+ and hER-<break/>2", "ER+ and hER-2"),
+            ("hER+ and ER-<break/>alpha", "hER+ and ER-alpha"),
             ("er+ and ER-<break/>alpha", "er+ and ER-alpha"),
-            # A slash is never a sign.
+            ("ERα+; ERα-<break/>42", "ERα+; ERα- 42"),
+            # A slash is never a sign; a number or a lone Greek letter is no marker.
             ("ER+; ER/<break/>PR", "ER+; ER/PR"),
+            ("50+ years; 50-<break/>59 years", "50+ years; 50-59 years"),
+            ("10-<break/>(20)", "10-(20)"),
+            ("β+; β-<break/>catenin", "β+; β-catenin"),
         ],
     )
     def test_a_minus_sign_on_a_marker_printed_with_a_plus_keeps_the_space(
@@ -22624,35 +22650,90 @@ class TestAWordBrokenAtALineBreakGoesOn:
     ) -> None:
         assert _only_cell(cell) == expected
 
-    def test_the_plus_is_read_from_the_cells_before_it_in_the_row(self) -> None:
+    def test_the_plus_is_read_from_the_whole_table_and_no_further(self) -> None:
+        tables = (
+            "<table><thead><tr><th>WRF-<break/>BUN inc</th><th>LR-<break/>42</th></tr></thead>"
+            "<tbody><tr><td>WRF+<break/>BUN inc</td><td>PCR-<break/>12</td></tr></tbody></table>"
+            '</table-wrap><table-wrap id="t2"><table><tbody><tr><td>PCR+ and LR+</td></tr>'
+            "</tbody></table>"
+        )
+        first, second = JATSParser(_table_containing(tables)).parse().tables
+
+        # A later row's plus is read; another table's is not.
+        assert first.header_rows == [["WRF- BUN inc", "LR-42"]]
+        assert first.body_rows == [["WRF+ BUN inc", "PCR-12"]]
+        assert "<th>WRF- BUN inc</th>" in first.html_content
+        assert "<td>PCR-12</td>" in first.html_content
+        assert second.body_rows == [["PCR+ and LR+"]]
+
+    def test_a_header_rows_plus_and_break_are_read(self) -> None:
         table = (
-            "<table><thead><tr><th>LR+<break/>(95% CI)</th><th>LR-<break/>(95% CI)</th></tr>"
-            "</thead><tbody><tr><td>LR-<break/>(95% CI)</td><td>x</td></tr></tbody></table>"
+            "<table><thead><tr><th>LGE+</th><th>anti-<break/>inflammatory</th></tr></thead>"
+            "<tbody><tr><td>LGE-<break/>IVS 13 mm</td><td>x</td></tr></tbody></table>"
         )
         (stored,) = JATSParser(_table_containing(table)).parse().tables
 
-        assert stored.header_rows == [["LR+ (95% CI)", "LR- (95% CI)"]]
-        # Another row's plus is not read: the row is as far as the rule looks.
-        assert stored.body_rows == [["LR-(95% CI)", "x"]]
+        assert stored.header_rows == [["LGE+", "anti-inflammatory"]]
+        assert stored.body_rows == [["LGE- IVS 13 mm", "x"]]
 
-    def test_a_marker_whose_plus_comes_only_after_it_is_joined(self) -> None:
-        # The known limit of looking back only (docs/DECISIONS.md).
+        only_header = (
+            "<table><thead><tr><th>anti-<break/>x</th><th>a<break/>b</th></tr></thead></table>"
+        )
+        (stored,) = JATSParser(_table_containing(only_header)).parse().tables
+        assert stored.header_rows == [["anti-x", "a b"]]
+
+    def test_a_break_in_text_held_back_from_the_cell_is_held_back_too(self) -> None:
+        table = (
+            "<table><tbody><tr>"
+            '<td>12.3<inline-graphic xlink:href="i.png"><alt-text>Image<break/>1</alt-text>'
+            "</inline-graphic>mg</td>"
+            "<td>a<inline-formula><tex-math>x<break/>y</tex-math></inline-formula>b</td>"
+            "</tr></tbody></table>"
+        )
+        doc = _table_containing(table).replace(
+            b"<article>", b'<article xmlns:xlink="http://www.w3.org/1999/xlink">'
+        )
+        (stored,) = JATSParser(doc).parse().tables
+
+        assert stored.body_rows[0][0] == "12.3mg"
+        assert stored.body_rows[0][1] == "a$x y$b"
+
+    def test_a_marker_whose_own_plus_is_not_in_the_table_is_joined(self) -> None:
+        # The known limit: the plus stands on another marker (docs/DECISIONS.md).
         assert _only_cell("CD4-<break/>CD8+") == "CD4-CD8+"
 
-    def test_outside_a_cell_the_open_text_decides(self) -> None:
+    def test_a_settled_break_reaches_every_rendering_of_the_table(self) -> None:
+        table = (
+            "<table><tbody><tr><td>anti-<break/>inflammatory</td>"
+            "<td>ER+<break/>ER-<break/>x</td></tr></tbody></table>"
+        )
+        article, html = JATSParser(_table_containing(table)).parse_with_html()
+        (stored,) = article.tables
+
+        assert stored.body_rows == [["anti-inflammatory", "ER+ ER- x"]]
+        assert "<td>anti-inflammatory</td>" in stored.html_content
+        assert "<td>ER+ ER- x</td>" in stored.html_content
+        assert "anti-inflammatory" in html
+        assert "\x00" not in html + stored.html_content
+
+    def test_outside_a_cell_the_text_before_the_break_decides(self) -> None:
         article = JATSParser(
             _article_with(
                 body=(
                     "<sec><title>Anti-<break/>inflammatory drugs</title>"
                     "<p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response"
-                    "</italic></p></sec>"
+                    "</italic></p><p><italic>non-<break/>(inferiority)</italic></p></sec>"
                 )
             )
         ).parse()
         (section,) = article.body_sections
 
         assert section.title == "Anti-inflammatory drugs"
-        assert section.paragraphs == ["ER+ and ER- cells and/or dose-response"]
+        # What follows is not known there, so a punctuation mark does not keep the space.
+        assert section.paragraphs == [
+            "ER+ and ER- cells and/or dose-response",
+            "non-(inferiority)",
+        ]
         assert _own_title("Buy/<break/>Lease: a non-<break/>inferiority trial") == (
             "Buy/Lease: a non-inferiority trial"
         )

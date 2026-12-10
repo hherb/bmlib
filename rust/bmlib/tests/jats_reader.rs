@@ -1767,9 +1767,12 @@ fn a_line_break_is_white_space() {
 }
 
 /// #874: a word the deposit broke after a hyphen or a slash is one word, so
-/// the break adds nothing there. A hyphen or slash that ends no word keeps the
-/// space, and so does the minus sign on a marker printed with a `+` earlier in
-/// the cell or the row. Python's `TestAWordBrokenAtALineBreakGoesOn`.
+/// the break adds nothing there. A cell's breaks are settled when its table
+/// ends: the space is kept where the hyphen or slash ends no word, and on the
+/// minus sign of a marker (a hyphen-minus after a letter or digit that no
+/// word goes on after, or whose word is printed with a `+` somewhere in the
+/// table). Outside a cell the text before the break decides.
+/// Python's `TestAWordBrokenAtALineBreakGoesOn`.
 #[test]
 fn a_word_broken_at_a_line_break_goes_on() {
     let cells = [
@@ -1777,6 +1780,12 @@ fn a_word_broken_at_a_line_break_goes_on() {
         ("dose\u{2010}<break/>response", "dose\u{2010}response"),
         ("non\u{2011}<break/>cleavable", "non\u{2011}cleavable"),
         ("and/<break/>or", "and/or"),
+        ("IL-<break/>6", "IL-6"),
+        ("TNF-<break/>\u{3b1}", "TNF-\u{3b1}"),
+        (
+            "\u{3b2}-<break/>(1\u{2192}3)-glucan",
+            "\u{3b2}-(1\u{2192}3)-glucan",
+        ),
         ("(1\u{2192}3)-<break/>linked", "(1\u{2192}3)-linked"),
         (
             "<italic>anti-</italic><break/>inflammatory",
@@ -1786,6 +1795,12 @@ fn a_word_broken_at_a_line_break_goes_on() {
             "anti-<italic><break/>inflammatory</italic>",
             "anti-inflammatory",
         ),
+        ("a-<break/>b c-<break/>d", "a-b c-d"),
+        // What follows is read only after a letter or digit and a hyphen-minus.
+        ("Density/<break/>(kg)", "Density/(kg)"),
+        ("and/<break/><break/>or", "and/or"),
+        ("-CH(methyl)-<break/>(4R)", "-CH(methyl)-(4R)"),
+        ("dose\u{2010}<break/>(response)", "dose\u{2010}(response)"),
         // It ends no word.
         ("yes -<break/>no", "yes - no"),
         ("-<break/>8 (26.7%)", "- 8 (26.7%)"),
@@ -1798,7 +1813,19 @@ fn a_word_broken_at_a_line_break_goes_on() {
         ("10\u{2013}<break/>20", "10\u{2013} 20"),
         ("CD4\u{2212}<break/>CD8+", "CD4\u{2212} CD8+"),
         ("ER+<break/>PR+", "ER+ PR+"),
-        // The minus sign on a marker printed with a plus.
+        // No word goes on after a marker.
+        ("D+/R-<break/>(n = 151)", "D+/R- (n = 151)"),
+        ("7q-<break/>-11q23", "7q- -11q23"),
+        ("R-<break/>\u{2265}5", "R- \u{2265}5"),
+        (
+            "CD4-<break/>\u{201c}low\u{201d}",
+            "CD4- \u{201c}low\u{201d}",
+        ),
+        ("ER\u{3b1}-<break/>(n = 30)", "ER\u{3b1}- (n = 30)"),
+        ("anti-<break/> inflammatory", "anti- inflammatory"),
+        ("anti-<break/><break/>inflammatory", "anti- inflammatory"),
+        ("x anti-<break/>", "x anti-"),
+        // The minus sign on a marker printed with a plus, before or after.
         (
             "47 ER+; 25 ER-<break/>42 PR+; 30 PR-<break/>22 benign",
             "47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign",
@@ -1807,11 +1834,27 @@ fn a_word_broken_at_a_line_break_goes_on() {
             "61 hER2+<break/>247 hER2-<break/>36 TN",
             "61 hER2+ 247 hER2- 36 TN",
         ),
+        (
+            "WRF-<break/>BUN inc; WRF+<break/>BUN inc",
+            "WRF- BUN inc; WRF+ BUN inc",
+        ),
         ("hER2+ and ER-<break/>alpha", "hER2+ and ER-alpha"),
         ("ER+ and hER-<break/>2", "ER+ and hER-2"),
+        ("hER+ and ER-<break/>alpha", "hER+ and ER-alpha"),
         ("er+ and ER-<break/>alpha", "er+ and ER-alpha"),
+        (
+            "ER\u{3b1}+; ER\u{3b1}-<break/>42",
+            "ER\u{3b1}+; ER\u{3b1}- 42",
+        ),
+        // A slash is never a sign; a number or a lone Greek letter is no marker.
         ("ER+; ER/<break/>PR", "ER+; ER/PR"),
-        // The known limit of looking back only.
+        ("50+ years; 50-<break/>59 years", "50+ years; 50-59 years"),
+        ("10-<break/>(20)", "10-(20)"),
+        (
+            "\u{3b2}+; \u{3b2}-<break/>catenin",
+            "\u{3b2}+; \u{3b2}-catenin",
+        ),
+        // The known limit: the plus stands on another marker.
         ("CD4-<break/>CD8+", "CD4-CD8+"),
     ];
     for (cell, expected) in cells {
@@ -1821,6 +1864,12 @@ fn a_word_broken_at_a_line_break_goes_on() {
         );
         let article = parse(&xml).expect("parses");
         assert_eq!(article.tables[0].body_rows, [[expected]], "{cell}");
+        assert!(
+            article.tables[0]
+                .html_content
+                .contains(&format!("<td>{expected}</td>")),
+            "{cell}"
+        );
     }
 
     let xml = "<article><front><article-meta><title-group>\
@@ -1828,9 +1877,21 @@ fn a_word_broken_at_a_line_break_goes_on() {
         </title-group></article-meta></front><body><sec>\
         <title>Anti-<break/>inflammatory drugs</title>\
         <p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response</italic></p>\
-        <table-wrap id=\"t1\"><table><thead><tr><th>LR+<break/>(95% CI)</th>\
-        <th>LR-<break/>(95% CI)</th></tr></thead><tbody><tr><td>LR-<break/>(95% CI)</td>\
-        <td>x</td></tr></tbody></table></table-wrap></sec></body><back><ref-list>\
+        <p><italic>non-<break/>(inferiority)</italic></p>\
+        <table-wrap id=\"t1\"><table><thead><tr><th>WRF-<break/>BUN inc</th>\
+        <th>LR-<break/>42</th></tr></thead><tbody><tr><td>WRF+<break/>BUN inc</td>\
+        <td>PCR-<break/>12</td></tr></tbody></table></table-wrap>\
+        <table-wrap id=\"t2\"><table><tbody><tr><td>PCR+ and LR+</td></tr></tbody></table>\
+        </table-wrap>\
+        <table-wrap id=\"t3\"><table><thead><tr><th>LGE+</th>\
+        <th>anti-<break/>inflammatory</th></tr></thead><tbody><tr>\
+        <td>LGE-<break/>IVS 13 mm</td><td>x</td></tr></tbody></table></table-wrap>\
+        <table-wrap id=\"t4\"><table><thead><tr><th>anti-<break/>x</th><th>a<break/>b</th>\
+        </tr></thead></table></table-wrap>\
+        <table-wrap id=\"t5\"><table><tbody><tr><td>12.3<inline-graphic>\
+        <alt-text>Image<break/>1</alt-text></inline-graphic>mg</td>\
+        <td>a<inline-formula><tex-math>x<break/>y</tex-math></inline-formula>b</td>\
+        </tr></tbody></table></table-wrap></sec></body><back><ref-list>\
         <ref id=\"r1\"><element-citation><source>Annals of Anti-<break/>Infective Medicine\
         </source><article-title>A non-<break/>inferiority trial</article-title>\
         </element-citation></ref></ref-list></back></article>";
@@ -1839,14 +1900,30 @@ fn a_word_broken_at_a_line_break_goes_on() {
     assert_eq!(article.title, "Buy/Lease: a non-inferiority trial");
     let section = &article.body_sections[0];
     assert_eq!(section.title, "Anti-inflammatory drugs");
+    // What follows is not known outside a cell, so a mark keeps no space there.
     assert_eq!(
         section.paragraphs,
-        ["ER+ and ER- cells and/or dose-response"]
+        [
+            "ER+ and ER- cells and/or dose-response",
+            "non-(inferiority)"
+        ]
     );
+    // A later row's plus is read; another table's is not.
     let table = &article.tables[0];
-    assert_eq!(table.header_rows, [["LR+ (95% CI)", "LR- (95% CI)"]]);
-    // Another row's plus is not read: the row is as far as the rule looks.
-    assert_eq!(table.body_rows, [["LR-(95% CI)", "x"]]);
+    assert_eq!(table.header_rows, [["WRF- BUN inc", "LR-42"]]);
+    assert_eq!(table.body_rows, [["WRF+ BUN inc", "PCR-12"]]);
+    assert!(table.html_content.contains("<th>WRF- BUN inc</th>"));
+    assert!(table.html_content.contains("<td>PCR-12</td>"));
+    assert_eq!(article.tables[1].body_rows, [["PCR+ and LR+"]]);
+    // A header row's plus and break are read, and a table of header rows only.
+    assert_eq!(
+        article.tables[2].header_rows,
+        [["LGE+", "anti-inflammatory"]]
+    );
+    assert_eq!(article.tables[2].body_rows, [["LGE- IVS 13 mm", "x"]]);
+    assert_eq!(article.tables[3].header_rows, [["anti-x", "a b"]]);
+    // A break in text held back from the cell is held back too.
+    assert_eq!(article.tables[4].body_rows, [["12.3mg", "a$x y$b"]]);
     let reference = &article.references[0];
     assert_eq!(reference.source, "Annals of Anti-Infective Medicine");
     assert_eq!(reference.article_title, "A non-inferiority trial");
