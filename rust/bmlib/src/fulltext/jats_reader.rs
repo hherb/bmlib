@@ -3649,6 +3649,10 @@ impl Handler {
             self.current_xref_type = attrs.get("ref-type").map(str::to_string);
             self.current_xref_rid = attrs.get("rid").map(str::to_string);
             self.offer_affiliation_link(attrs);
+        } else if name == "break" {
+            // A line break is white space between the words beside it (#868),
+            // delivered as character data so it reaches what they reach.
+            self.characters(" ");
         }
     }
 

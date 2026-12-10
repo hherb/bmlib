@@ -1723,3 +1723,45 @@ fn a_contributors_own_name_is_cut_as_pythons() {
         ]
     );
 }
+
+/// A `<break/>` is white space between the words beside it (#868), wherever
+/// they land: a cell, a title, a heading, formatted prose, an affiliation, a
+/// cited field. Beside white space the deposit holds it adds none, and inside
+/// a nested article it reaches nothing.
+#[test]
+fn a_line_break_is_white_space() {
+    let xml = "<article><front><article-meta><title-group>\
+        <article-title>Buy or Lease?<break/>A Trial</article-title></title-group>\
+        <contrib-group><contrib contrib-type=\"author\"><name><surname>Roe</surname></name>\
+        <aff>Department of Medicine<break/>University of Kentucky</aff></contrib></contrib-group>\
+        </article-meta></front><body><sec><title>Trial<break/>registration</title>\
+        <p>Registered as <italic>first<break/>second</italic> line.</p>\
+        <table-wrap id=\"t1\"><table><thead><tr><th>Men<break/>(n=375)</th></tr></thead>\
+        <tbody><tr><td>Recruiting<break/>NCT04248998</td><td>a <break/> b</td>\
+        <td><break/>a<break/><break/>b<break/></td></tr></tbody></table></table-wrap>\
+        </sec></body><back><ref-list><ref id=\"r1\"><element-citation>\
+        <source>Annals of<break/>Medicine</source>\
+        <article-title>A trial<break/>of two arms</article-title></element-citation></ref>\
+        </ref-list></back>\
+        <sub-article><body><p>Reply<break/>text.</p></body></sub-article></article>";
+    let article = parse(xml).expect("parses");
+
+    assert_eq!(article.title, "Buy or Lease? A Trial");
+    assert_eq!(
+        article.authors[0].affiliations,
+        ["Department of Medicine University of Kentucky"]
+    );
+    let section = &article.body_sections[0];
+    assert_eq!(section.title, "Trial registration");
+    // The nested article's prose is not the article's.
+    assert_eq!(section.paragraphs, ["Registered as first second line."]);
+    let table = &article.tables[0];
+    assert_eq!(table.header_rows, [["Men (n=375)"]]);
+    assert_eq!(table.body_rows, [["Recruiting NCT04248998", "a b", "a b"]]);
+    assert!(table.html_content.contains("Men (n=375)"));
+    let reference = &article.references[0];
+    assert_eq!(reference.source, "Annals of Medicine");
+    assert_eq!(reference.article_title, "A trial of two arms");
+    assert!(table.html_content.contains("Recruiting NCT04248998"));
+    assert_eq!(article.body_sections.len(), 1);
+}

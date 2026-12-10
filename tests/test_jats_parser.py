@@ -22437,3 +22437,104 @@ class TestAContributorsRolesAreRead:
 
         assert (author.collab, author.roles) == ("The XYZ Network", ["Investigation"])
         assert "Investigation" not in parser.to_html()
+
+
+def _only_cell(cell: str) -> str:
+    """The text of the one body cell of a table whose ``<td>`` holds ``cell``."""
+    table = f"<table><tbody><tr><td>{cell}</td></tr></tbody></table>"
+    (stored,) = JATSParser(_table_containing(table)).parse().tables
+    ((text,),) = stored.body_rows
+    return text
+
+
+class TestALineBreakIsWhiteSpace:
+    """Issue #868: a ``<break/>`` is white space between the words beside it.
+
+    The parser had no arm for the element, so the words on either side of a
+    line break were joined (``Recruiting<break/>NCT04248998`` read
+    ``RecruitingNCT04248998``). It is delivered as one space of character
+    data, so it reaches whatever the words beside it reach.
+
+    The element is legal in 44 elements (JATS 1.1 to 1.4, "May be contained
+    in"), ``<td>``, ``<th>``, the titles and the inline formatting elements
+    among them, and not directly in ``<p>``, where expat reads it all the same.
+    """
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            ("Recruiting<break/>NCT04248998", "Recruiting NCT04248998"),
+            (
+                "<bold>Study 019</bold><break/>NCT00090220<break/>[10 y]",
+                "Study 019 NCT00090220 [10 y]",
+            ),
+            # Beside white space the deposit already holds, it adds none.
+            ("a <break/> b", "a b"),
+            ("<break/>a<break/><break/>b<break/>", "a b"),
+        ],
+    )
+    def test_a_break_in_a_cell_separates_the_words_beside_it(
+        self, cell: str, expected: str
+    ) -> None:
+        assert _only_cell(cell) == expected
+
+    def test_a_break_in_a_cell_reaches_every_rendering_of_the_table(self) -> None:
+        table = (
+            "<table><thead><tr><th>Men<break/>(n=375)</th></tr></thead>"
+            "<tbody><tr><td>Recruiting<break/>NCT04248998</td></tr></tbody></table>"
+        )
+        article, html = JATSParser(_table_containing(table)).parse_with_html()
+        (stored,) = article.tables
+
+        assert stored.header_rows == [["Men (n=375)"]]
+        assert stored.body_rows == [["Recruiting NCT04248998"]]
+        assert "Men (n=375)" in stored.html_content
+        assert "Recruiting NCT04248998" in html
+
+    def test_a_break_in_a_title_separates_its_lines(self) -> None:
+        assert _own_title("Buy or Lease?<break/>A Trial") == "Buy or Lease? A Trial"
+
+    def test_a_break_in_a_heading_and_in_formatted_prose_separates_the_words(self) -> None:
+        article = JATSParser(
+            _article_with(
+                body=(
+                    "<sec><title>Trial<break/>registration</title>"
+                    "<p>Registered as <italic>first<break/>second</italic> line.</p></sec>"
+                )
+            )
+        ).parse()
+        (section,) = article.body_sections
+
+        assert section.title == "Trial registration"
+        assert section.paragraphs == ["Registered as first second line."]
+
+    def test_a_break_in_an_affiliation_separates_its_lines(self) -> None:
+        affiliations = _affiliations_of(
+            """<contrib-group><contrib contrib-type="author"><name><surname>Roe</surname></name>
+  <aff>Department of Medicine<break/>University of Kentucky<break/>Lexington</aff>
+</contrib></contrib-group>"""
+        )
+
+        assert affiliations == {"Roe": ["Department of Medicine University of Kentucky Lexington"]}
+
+    def test_a_break_in_a_cited_field_separates_its_words(self) -> None:
+        reference = _only_ref(
+            '<ref id="r1"><element-citation><source>Annals of<break/>Medicine</source>'
+            "<article-title>A trial<break/>of two arms</article-title></element-citation></ref>"
+        )
+
+        assert (reference.source, reference.article_title) == (
+            "Annals of Medicine",
+            "A trial of two arms",
+        )
+
+    def test_a_break_in_a_nested_article_reaches_nothing(self) -> None:
+        article, html = JATSParser(
+            _article_with(
+                body="<sec><title>Results</title><p>Own prose.</p></sec>",
+                back="</back><sub-article><body><p>Reply<break/>text.</p></body></sub-article><back>",
+            )
+        ).parse_with_html()
+
+        assert article.body_sections[0].paragraphs == ["Own prose."]
+        assert "Reply" not in html

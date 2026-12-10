@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 8
+RENDERER_VERSION = 9
 
 MAX_HEADING_LEVEL = 6
 
@@ -6955,6 +6955,12 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             self.current_xref_type = attrs.get("ref-type")
             self.current_xref_rid = attrs.get("rid")
             self._offer_affiliation_link(attrs)
+        elif name == "break":
+            # A line break is white space between the words beside it (issue
+            # #868): with no arm, `Recruiting<break/>NCT04248998` read as one
+            # word. Delivered as character data, so it reaches whatever the
+            # words beside it reach (a buffer, a cell) and nothing they do not.
+            self.characters(" ")
 
     def characters(self, content: str) -> None:
         if self.nested_article_depth:

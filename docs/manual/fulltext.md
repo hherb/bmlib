@@ -2801,7 +2801,7 @@ for section in doc.sections:              # flat, in order; level 1 is top
     heading = section.heading_span and doc.span_text(section.heading_span)
     for block in section.blocks:          # kind: "paragraph" or "table_row"
         print(section.level, heading, block.kind.value, doc.span_text(block.span))
-doc.converter_version                     # "jats-2"
+doc.converter_version                     # "jats-3"
 ```
 
 - **Spans count Unicode code points**, half-open `[start, end)`: Python's

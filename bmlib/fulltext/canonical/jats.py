@@ -66,7 +66,7 @@ from bmlib.fulltext.models import JATSArticle, JATSBodySection
 #: Bumped whenever this converter, :func:`assemble` or the JATS reader can lay
 #: an article out differently. ``tests/test_renderer_version.py`` pins it
 #: beside ``RENDERER_VERSION``, since a reader change can move both.
-JATS_CANONICAL_VERSION = 2
+JATS_CANONICAL_VERSION = 3
 
 #: The labels ``to_html`` prints for the modelled fields that carry no heading.
 ABSTRACT_HEADING = "Abstract"
