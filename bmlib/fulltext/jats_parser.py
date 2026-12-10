@@ -28,6 +28,7 @@ import logging
 import re
 import xml.sax
 import xml.sax.handler
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from enum import IntEnum
 from html import escape as html_escape
@@ -1875,6 +1876,46 @@ def _prints_as_page_range(since: str, page: str) -> bool:
 
 def _normalize_whitespace(text: str) -> str:
     return _WS_RE.sub(" ", text).strip()
+
+
+#: What a word broken across a ``<break/>`` ends its first line with: a hyphen
+#: (ASCII, U+2010, U+2011) or a slash (issue #874).
+_BREAK_JOINERS = "-\u2010\u2011/"
+_TRAILING_WORD_RE = re.compile(r"[A-Za-z0-9]+\Z")
+
+
+def _break_is_white_space(before: str, row: Sequence[str] = ()) -> bool:
+    """Is a ``<break/>`` after ``before`` white space, or does the word go on?
+
+    A word the deposit broke after a hyphen or a slash goes on
+    (``anti-<break/>inflammatory``, ``and/<break/>or``; issue #874), so the
+    break adds nothing there. Two cases keep the space:
+
+    * the hyphen or slash follows white space, another of them or nothing (a
+      dash, a bullet, an empty value), so it ends no word;
+    * the hyphen-minus is the minus sign on a marker: the word it ends is
+      printed with a ``+`` earlier in ``before`` or in ``row`` (``47 ER+; 25
+      ER-<break/>42 PR+``).
+
+    shortcut: a marker whose ``+`` comes only after it (``CD4-<break/>CD8+``)
+    is joined, as it was before #868; look ahead once a corpus holds one.
+
+    Args:
+        before: The text the break follows, in the cell or the buffer it is in.
+        row: The finished cells of the table row the break is in, if any.
+
+    Returns:
+        Whether the break is delivered as a space.
+    """
+    if len(before) < 2 or before[-1] not in _BREAK_JOINERS:
+        return True
+    if before[-2].isspace() or before[-2] in _BREAK_JOINERS:
+        return True
+    marker = _TRAILING_WORD_RE.search(before[:-1]) if before[-1] == "-" else None
+    if marker is None:
+        return False
+    signed = re.compile(rf"(?<![A-Za-z0-9]){marker.group()}\+")
+    return any(signed.search(text) for text in (before, *row))
 
 
 #: What may wrap a ``<target>`` inside an ``<aff>`` and still be its marker:
@@ -6960,7 +7001,16 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             # #868): with no arm, `Recruiting<break/>NCT04248998` read as one
             # word. Delivered as character data, so it reaches whatever the
             # words beside it reach (a buffer, a cell) and nothing they do not.
-            self.characters(" ")
+            # A word broken after a hyphen or a slash goes on instead (#874).
+            # A cell's text is read in place of the buffer, being the one
+            # string that holds what precedes the break whatever wraps it.
+            table = self.current_table
+            if table is not None and table.in_cell:
+                white = _break_is_white_space(table.current_cell_text, table.current_row)
+            else:
+                white = _break_is_white_space(self.text_stack[-1] if self.text_stack else "")
+            if white:
+                self.characters(" ")
 
     def characters(self, content: str) -> None:
         if self.nested_article_depth:

@@ -22546,3 +22546,125 @@ class TestALineBreakIsWhiteSpace:
 
         assert article.body_sections[0].paragraphs == ["Own prose."]
         assert "Reply" not in html
+
+
+class TestAWordBrokenAtALineBreakGoesOn:
+    """Issue #874: a word the deposit broke after a hyphen or a slash is one word.
+
+    Read as a space everywhere (issue #868), ``anti-<break/>inflammatory`` read
+    ``anti- inflammatory``. Where the text before the break ends in a hyphen
+    (``-``, U+2010, U+2011) or a slash that directly follows a word, the break
+    contributes nothing.
+
+    A hyphen-minus that is the minus sign on a marker keeps its space: the word
+    it ends is printed with a ``+`` earlier in the same cell or row (``47 ER+;
+    25 ER-<break/>42 PR+``). Looking back only, because the parser reads a
+    stream; the figures are in docs/DECISIONS.md.
+    """
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            ("anti-<break/>inflammatory", "anti-inflammatory"),
+            ("dose‐<break/>response", "dose‐response"),
+            ("non‑<break/>cleavable", "non‑cleavable"),
+            ("and/<break/>or", "and/or"),
+            ("IL-<break/>6", "IL-6"),
+            ("(1→3)-<break/>linked", "(1→3)-linked"),
+            # A cell's text is one string, whatever formatting the break sits in.
+            ("<italic>anti-</italic><break/>inflammatory", "anti-inflammatory"),
+            ("anti-<italic><break/>inflammatory</italic>", "anti-inflammatory"),
+        ],
+    )
+    def test_a_break_after_a_words_hyphen_or_slash_adds_nothing(
+        self, cell: str, expected: str
+    ) -> None:
+        assert _only_cell(cell) == expected
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            # After white space, another of them, or nothing, it ends no word.
+            ("yes -<break/>no", "yes - no"),
+            ("-<break/>8 (26.7%)", "- 8 (26.7%)"),
+            ("--<break/>8 (26.7%)", "-- 8 (26.7%)"),
+            ("0.81/-<break/>0.86/-", "0.81/- 0.86/-"),
+            ("n /<break/>N", "n / N"),
+            ("/<break/>N", "/ N"),
+            ("a//<break/>b", "a// b"),
+            # Other dashes and signs are not a word's hyphen.
+            ("10–<break/>20", "10– 20"),
+            ("CD4−<break/>CD8+", "CD4− CD8+"),
+            ("ER+<break/>PR+", "ER+ PR+"),
+        ],
+    )
+    def test_a_hyphen_or_slash_that_ends_no_word_keeps_the_space(
+        self, cell: str, expected: str
+    ) -> None:
+        assert _only_cell(cell) == expected
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            (
+                "47 ER+; 25 ER-<break/>42 PR+; 30 PR-<break/>22 benign",
+                "47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign",
+            ),
+            ("61 hER2+<break/>247 hER2-<break/>36 TN", "61 hER2+ 247 hER2- 36 TN"),
+            # The plus must stand on the same whole word, in the same case.
+            ("hER2+ and ER-<break/>alpha", "hER2+ and ER-alpha"),
+            ("ER+ and hER-<break/>2", "ER+ and hER-2"),
+            ("er+ and ER-<break/>alpha", "er+ and ER-alpha"),
+            # A slash is never a sign.
+            ("ER+; ER/<break/>PR", "ER+; ER/PR"),
+        ],
+    )
+    def test_a_minus_sign_on_a_marker_printed_with_a_plus_keeps_the_space(
+        self, cell: str, expected: str
+    ) -> None:
+        assert _only_cell(cell) == expected
+
+    def test_the_plus_is_read_from_the_cells_before_it_in_the_row(self) -> None:
+        table = (
+            "<table><thead><tr><th>LR+<break/>(95% CI)</th><th>LR-<break/>(95% CI)</th></tr>"
+            "</thead><tbody><tr><td>LR-<break/>(95% CI)</td><td>x</td></tr></tbody></table>"
+        )
+        (stored,) = JATSParser(_table_containing(table)).parse().tables
+
+        assert stored.header_rows == [["LR+ (95% CI)", "LR- (95% CI)"]]
+        # Another row's plus is not read: the row is as far as the rule looks.
+        assert stored.body_rows == [["LR-(95% CI)", "x"]]
+
+    def test_a_marker_whose_plus_comes_only_after_it_is_joined(self) -> None:
+        # The known limit of looking back only (docs/DECISIONS.md).
+        assert _only_cell("CD4-<break/>CD8+") == "CD4-CD8+"
+
+    def test_outside_a_cell_the_open_text_decides(self) -> None:
+        article = JATSParser(
+            _article_with(
+                body=(
+                    "<sec><title>Anti-<break/>inflammatory drugs</title>"
+                    "<p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response"
+                    "</italic></p></sec>"
+                )
+            )
+        ).parse()
+        (section,) = article.body_sections
+
+        assert section.title == "Anti-inflammatory drugs"
+        assert section.paragraphs == ["ER+ and ER- cells and/or dose-response"]
+        assert _own_title("Buy/<break/>Lease: a non-<break/>inferiority trial") == (
+            "Buy/Lease: a non-inferiority trial"
+        )
+
+    def test_a_cited_field_broken_after_a_hyphen_is_read_whole(self) -> None:
+        reference = _only_ref(
+            '<ref id="r1"><element-citation><source>Annals of Anti-<break/>Infective Medicine'
+            "</source><article-title>A non-<break/>inferiority trial</article-title>"
+            "</element-citation></ref>"
+        )
+
+        assert (reference.source, reference.article_title) == (
+            "Annals of Anti-Infective Medicine",
+            "A non-inferiority trial",
+        )

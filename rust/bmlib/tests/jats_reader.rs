@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 151, "the committed corpus is 151 documents");
+    assert_eq!(cases.len(), 152, "the committed corpus is 152 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -1764,4 +1764,90 @@ fn a_line_break_is_white_space() {
     assert_eq!(reference.article_title, "A trial of two arms");
     assert!(table.html_content.contains("Recruiting NCT04248998"));
     assert_eq!(article.body_sections.len(), 1);
+}
+
+/// #874: a word the deposit broke after a hyphen or a slash is one word, so
+/// the break adds nothing there. A hyphen or slash that ends no word keeps the
+/// space, and so does the minus sign on a marker printed with a `+` earlier in
+/// the cell or the row. Python's `TestAWordBrokenAtALineBreakGoesOn`.
+#[test]
+fn a_word_broken_at_a_line_break_goes_on() {
+    let cells = [
+        ("anti-<break/>inflammatory", "anti-inflammatory"),
+        ("dose\u{2010}<break/>response", "dose\u{2010}response"),
+        ("non\u{2011}<break/>cleavable", "non\u{2011}cleavable"),
+        ("and/<break/>or", "and/or"),
+        ("(1\u{2192}3)-<break/>linked", "(1\u{2192}3)-linked"),
+        (
+            "<italic>anti-</italic><break/>inflammatory",
+            "anti-inflammatory",
+        ),
+        (
+            "anti-<italic><break/>inflammatory</italic>",
+            "anti-inflammatory",
+        ),
+        // It ends no word.
+        ("yes -<break/>no", "yes - no"),
+        ("-<break/>8 (26.7%)", "- 8 (26.7%)"),
+        ("--<break/>8 (26.7%)", "-- 8 (26.7%)"),
+        ("0.81/-<break/>0.86/-", "0.81/- 0.86/-"),
+        ("n /<break/>N", "n / N"),
+        ("/<break/>N", "/ N"),
+        ("a//<break/>b", "a// b"),
+        // Other dashes and signs are not a word's hyphen.
+        ("10\u{2013}<break/>20", "10\u{2013} 20"),
+        ("CD4\u{2212}<break/>CD8+", "CD4\u{2212} CD8+"),
+        ("ER+<break/>PR+", "ER+ PR+"),
+        // The minus sign on a marker printed with a plus.
+        (
+            "47 ER+; 25 ER-<break/>42 PR+; 30 PR-<break/>22 benign",
+            "47 ER+; 25 ER- 42 PR+; 30 PR- 22 benign",
+        ),
+        (
+            "61 hER2+<break/>247 hER2-<break/>36 TN",
+            "61 hER2+ 247 hER2- 36 TN",
+        ),
+        ("hER2+ and ER-<break/>alpha", "hER2+ and ER-alpha"),
+        ("ER+ and hER-<break/>2", "ER+ and hER-2"),
+        ("er+ and ER-<break/>alpha", "er+ and ER-alpha"),
+        ("ER+; ER/<break/>PR", "ER+; ER/PR"),
+        // The known limit of looking back only.
+        ("CD4-<break/>CD8+", "CD4-CD8+"),
+    ];
+    for (cell, expected) in cells {
+        let xml = format!(
+            "<article><body><sec><title>R</title><table-wrap id=\"t1\"><table><tbody><tr>\
+             <td>{cell}</td></tr></tbody></table></table-wrap></sec></body></article>"
+        );
+        let article = parse(&xml).expect("parses");
+        assert_eq!(article.tables[0].body_rows, [[expected]], "{cell}");
+    }
+
+    let xml = "<article><front><article-meta><title-group>\
+        <article-title>Buy/<break/>Lease: a non-<break/>inferiority trial</article-title>\
+        </title-group></article-meta></front><body><sec>\
+        <title>Anti-<break/>inflammatory drugs</title>\
+        <p><italic>ER+ and ER-<break/>cells and/<break/>or dose-<break/>response</italic></p>\
+        <table-wrap id=\"t1\"><table><thead><tr><th>LR+<break/>(95% CI)</th>\
+        <th>LR-<break/>(95% CI)</th></tr></thead><tbody><tr><td>LR-<break/>(95% CI)</td>\
+        <td>x</td></tr></tbody></table></table-wrap></sec></body><back><ref-list>\
+        <ref id=\"r1\"><element-citation><source>Annals of Anti-<break/>Infective Medicine\
+        </source><article-title>A non-<break/>inferiority trial</article-title>\
+        </element-citation></ref></ref-list></back></article>";
+    let article = parse(xml).expect("parses");
+
+    assert_eq!(article.title, "Buy/Lease: a non-inferiority trial");
+    let section = &article.body_sections[0];
+    assert_eq!(section.title, "Anti-inflammatory drugs");
+    assert_eq!(
+        section.paragraphs,
+        ["ER+ and ER- cells and/or dose-response"]
+    );
+    let table = &article.tables[0];
+    assert_eq!(table.header_rows, [["LR+ (95% CI)", "LR- (95% CI)"]]);
+    // Another row's plus is not read: the row is as far as the rule looks.
+    assert_eq!(table.body_rows, [["LR-(95% CI)", "x"]]);
+    let reference = &article.references[0];
+    assert_eq!(reference.source, "Annals of Anti-Infective Medicine");
+    assert_eq!(reference.article_title, "A non-inferiority trial");
 }

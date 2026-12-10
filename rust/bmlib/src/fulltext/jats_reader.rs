@@ -1802,6 +1802,50 @@ fn python_isspace(text: &str) -> bool {
     !text.is_empty() && text.chars().all(char::is_whitespace)
 }
 
+/// What a word broken across a `<break/>` ends its first line with: a hyphen
+/// (ASCII, U+2010, U+2011) or a slash (#874).
+const BREAK_JOINERS: [char; 4] = ['-', '\u{2010}', '\u{2011}', '/'];
+
+/// Is a `<break/>` after `before` white space, or does the word go on?
+/// Python's `_break_is_white_space`: a word broken after a hyphen or a slash
+/// goes on (`anti-<break/>inflammatory`), so the break adds nothing, unless
+/// the hyphen or slash ends no word (it follows white space, another of them
+/// or nothing) or the hyphen-minus is the minus sign on a marker, the word it
+/// ends being printed with a `+` earlier in `before` or in `row`.
+///
+/// shortcut: a marker whose `+` comes only after it (`CD4-<break/>CD8+`) is
+/// joined, as Python's stream cannot look ahead; change both together.
+fn break_is_white_space(before: &str, row: &[String]) -> bool {
+    let mut tail = before.chars().rev();
+    let (Some(last), Some(previous)) = (tail.next(), tail.next()) else {
+        return true;
+    };
+    if !BREAK_JOINERS.contains(&last)
+        || previous.is_whitespace()
+        || BREAK_JOINERS.contains(&previous)
+    {
+        return true;
+    }
+    let stem = &before[..before.len() - last.len_utf8()];
+    let marker = &stem[stem
+        .trim_end_matches(|c: char| c.is_ascii_alphanumeric())
+        .len()..];
+    if last != '-' || marker.is_empty() {
+        return false;
+    }
+    let signed = format!("{marker}+");
+    std::iter::once(before)
+        .chain(row.iter().map(String::as_str))
+        .any(|text| {
+            text.match_indices(&signed).any(|(at, _)| {
+                !text[..at]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_alphanumeric())
+            })
+        })
+}
+
 /// Which identifier field a cited `<pub-id>` writes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum CitedId {
@@ -3651,8 +3695,18 @@ impl Handler {
             self.offer_affiliation_link(attrs);
         } else if name == "break" {
             // A line break is white space between the words beside it (#868),
-            // delivered as character data so it reaches what they reach.
-            self.characters(" ");
+            // delivered as character data so it reaches what they reach. A
+            // word broken after a hyphen or a slash goes on instead (#874);
+            // a cell's own text decides in place of the buffer, as in Python.
+            let white = match self.table_stack.last().map(|table| &table.builder) {
+                Some(builder) if builder.in_cell => {
+                    break_is_white_space(&builder.current_cell_text, &builder.current_row)
+                }
+                _ => break_is_white_space(self.text_stack.last().map_or("", String::as_str), &[]),
+            };
+            if white {
+                self.characters(" ");
+            }
         }
     }
 
