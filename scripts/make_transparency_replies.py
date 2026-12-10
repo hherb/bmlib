@@ -126,6 +126,23 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         0,
     ),
     (
+        # #872: the same ID in other spellings is one entry, its quotes added.
+        "folded_ids",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {"id": "NCT01234567", "quotes": [REGISTRATION]},
+                {"id": "ACTRN12620000034932p", "quotes": []},
+                {"id": "NCT01234567", "quotes": [REGISTRATION, "Registered on ClinicalTrials."]},
+                {"id": "ACTRN12620000034932", "quotes": ["The ANZCTR number is given."]},
+                {"id": "osf.io/abc12", "quotes": None},
+                {"id": " OSF.IO/ABC12 ", "quotes": 5},
+            ],
+        ),
+        0,
+    ),
+    (
         "industry_funder",
         ["funding"],
         _reply(

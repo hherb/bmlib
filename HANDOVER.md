@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-10 (**#867 and #869; branch
-`fix/registry-ids-forms-867-869`**). **0.14.0 is tagged
+_Last updated: 2026-12-10 (**#872; branch
+`fix/transparency-id-fold-872`**). **0.14.0 is tagged
 and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
 run 44306259452 **still waits at the `pypi` gate for the maintainer**
 (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
@@ -9,7 +9,16 @@ on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it once PyPI
 has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #867 and #869, three printed forms of a registry ID
+## This branch: #872, an ID named in two spellings is one entry
+
+`read_transparency_reply`, both languages: an accepted registry ID equal
+to an earlier one by `registry_ids`' `normalise` is folded into it, the
+first spelling kept with both quote lists (each span once). Shared fixture
+case `folded_ids`. The issue's two smaller points (a refused ID that
+`normalise` equates; a kept ID not checked against its quote) need a call
+and are #876. StudyAnalyzer's Transparency tab is the consumer.
+
+## Merged on 2026-12-10: #867 and #869 (PR #870)
 
 `bmlib.quality.registry_ids`, both languages: an OSF ID in capitals is found
 (578 in the 97,909-article PMC package, where no other reading moves), an EU
@@ -17,15 +26,12 @@ CT number under the EudraCT word is read whole (3 articles there; the issue
 had found none), and ANZCTR's `p` on a model-named ID is accepted and equals
 the text's ID. Rust reads U+001C to U+001F as white space, as Python does.
 What reads as a missed simplification is in DECISIONS (*quality*, #867).
-**Left by #860's review**: #868 (a `<break/>` welds the words beside it, in
-577 of 8,118 served articles; a JATS change, so `RENDERER_VERSION` moves).
-**Left by this branch's review** (PR #870): #871 (an EU CT number with and
+**Left by #860's review**: #868 (a `<break/>` welds the words beside it;
+PR #875 open). **Left by PR #870's review**: #871 (an EU CT number with and
 without its last two digits is two IDs, though the digits only count
-resubmissions of one trial; **the maintainer may weigh it before merging**,
-since a model naming `2023-507370-41` for a text's
-`EudraCT 2023-507370-41-00` now has the text's ID listed as unnamed, the
-mirror of what #867 reported) and #872 (the reply reader keeps an ID the
-model names in two spellings twice).
+resubmissions of one trial; **the maintainer's call**: a model naming
+`2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's
+ID listed as unnamed).
 
 ## Merged on 2026-12-09 and 12-10
 
@@ -317,9 +323,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**129 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 127 once this branch's PR merges, #867 and #869 with it). The
-newest are #872, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
+**130 open** (2026-12-10, `gh issue list --state open --limit 400
+--json number`; 129 once this branch's PR merges, #872 with it). The
+newest are #876, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
 (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

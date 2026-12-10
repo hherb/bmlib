@@ -6910,12 +6910,17 @@ now, no article failing to parse).
   here (case `eudract`, since the module was written). So a model naming
   `2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's
   ID listed as unnamed. Before #867 that happened to a model naming the
-  number as printed. #872: the reply reader keeps a registration the model
-  names in two spellings twice. Two readings are unpinned, and no paper is
+  number as printed. Two readings are unpinned, and no paper is
   known to print either: an upper-case OSF match takes the five letters of
   a registry word set against it (`osf.io/ACTRN12620000034932` reads
   `osf.io/ACTRN`), and a skip span over only an EU CT number's last group
   drops the whole ID.
+- **The reply reader folds an ID named twice** (#872): an accepted ID
+  equal to an earlier one by `normalise` is added to it, the first
+  spelling kept with both quote lists (each span once). The reader folds
+  rather than exporting the normal form, so an app keyed on
+  `RegistryId.id` needs no rule of its own. Refused IDs are kept as given,
+  each, and a kept ID is still not checked against its quote (#876).
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
