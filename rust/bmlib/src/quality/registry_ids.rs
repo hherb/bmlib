@@ -188,7 +188,7 @@ pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
 }
 
 /// Upper case, no whitespace (Python's), no leading PROSPERO or EudraCT word, no ANZCTR `p`.
-fn normalise(id: &str) -> String {
+pub(crate) fn normalise(id: &str) -> String {
     let squashed: String = id
         .chars()
         .filter(|c| !crate::pyvalue::is_python_space(*c))

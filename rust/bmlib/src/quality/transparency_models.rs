@@ -36,7 +36,7 @@ use serde_json::{json, Value};
 use super::pico_agent::verify_quotes;
 use super::pico_models::{PicoCitation, PicoContradictedQuote};
 use super::prisma2020_models::{shown_judgement, Judgement};
-use super::registry_ids::is_registry_id;
+use super::registry_ids::{is_registry_id, normalise};
 use crate::agents::json_type_name;
 use crate::pyvalue::python_strip;
 use crate::transparency::analyzer::is_industry_funder;
@@ -538,6 +538,22 @@ fn quoted(entry: &Value, text: &str, min_similarity: f64) -> Result<Quoted, Stri
     })
 }
 
+/// Add `other`'s results to `into`: each span once, as one item's are.
+fn fold_quoted(into: &mut Quoted, other: Quoted) {
+    for c in other.citations {
+        if !into
+            .citations
+            .iter()
+            .any(|k| (k.start, k.end) == (c.start, c.end))
+        {
+            into.citations.push(c);
+        }
+    }
+    into.quotes_not_found.extend(other.quotes_not_found);
+    into.quotes_contradicted.extend(other.quotes_contradicted);
+    into.quotes_dropped += other.quotes_dropped;
+}
+
 /// One statement's entry, under the strict-evidence rule.
 fn read_statement(
     entry: &Value,
@@ -599,7 +615,10 @@ fn read_statement(
 /// registry IDs to `registration`. Facts of a statement not asked are dropped
 /// with a WARN, as is a `data_level` on a statement other than
 /// `data_availability`, which is not read. A registry ID no pattern accepts is
-/// listed in `refused_ids`.
+/// listed in `refused_ids`. An accepted ID equal to an earlier one by the
+/// registry rules (case, white space, a PROSPERO word, EudraCT and its
+/// connectors, ANZCTR's `p`) is folded into it: the first spelling is kept,
+/// with both IDs' quotes (#872).
 /// `industry` comes from [`is_industry_funder`], never the model.
 ///
 /// # Errors
@@ -685,15 +704,25 @@ pub fn read_transparency_reply(
             quoted: quoted(entry, text, min_similarity)?,
         });
     }
+    // Each kept ID's normal form, at its index in `registry_ids`.
+    let mut kept: Vec<String> = Vec::new();
     for entry in facts("registry_ids", Statement::Registration)? {
         let raw = reply_text(entry.get("id"), "a registry id", true)?.unwrap_or_default();
-        if is_registry_id(&raw) {
-            reply.registry_ids.push(RegistryId {
-                id: python_strip(&raw).to_string(),
-                quoted: quoted(entry, text, min_similarity)?,
-            });
-        } else {
+        if !is_registry_id(&raw) {
             reply.refused_ids.push(raw);
+            continue;
+        }
+        let quoted = quoted(entry, text, min_similarity)?;
+        let key = normalise(&raw);
+        match kept.iter().position(|k| *k == key) {
+            Some(i) => fold_quoted(&mut reply.registry_ids[i].quoted, quoted),
+            None => {
+                kept.push(key);
+                reply.registry_ids.push(RegistryId {
+                    id: python_strip(&raw).to_string(),
+                    quoted,
+                });
+            }
         }
     }
     Ok(reply)

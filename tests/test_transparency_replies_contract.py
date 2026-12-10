@@ -77,6 +77,30 @@ def test_the_contract_covers_the_strict_evidence_rule() -> None:
     stands = cases["na_registration_quoted"]["expected"]["statements"][0]
     assert (stands["judgement"], stands["unbacked"]) == ("not_applicable", False)
     assert cases["refused_id"]["expected"]["refused_ids"] == ["NCT123"]
+    ids = cases["folded_ids"]["expected"]["registry_ids"]
+    assert [r["id"] for r in ids] == ["NCT01234567", "ACTRN12620000034932p", "osf.io/abc12"]
+    nct, actrn = cases["folded_results"]["expected"]["registry_ids"]
+    registered = "The trial was registered as NCT01234567 before enrolment."
+    assert [c["text"] for c in nct["quoted"]["citations"]] == [
+        registered,
+        "AB designed the study and CD analysed the data.",
+    ]
+    assert nct["quoted"]["quotes_not_found"] == [
+        "Not in the paper at all.",
+        "Also not in the paper.",
+    ]
+    assert [q["contradiction"] for q in nct["quoted"]["quotes_contradicted"]] == ["number"] * 2
+    assert nct["quoted"]["quotes_dropped"] == 2
+    assert [c["text"] for c in actrn["quoted"]["citations"]] == [registered]
+    assert [r["id"] for r in cases["folded_prefix_words"]["expected"]["registry_ids"]] == [
+        "2004-000123-12",
+        "PROSPERO CRD42020123456",
+        "NCT01234568",
+        "2004-000123-12-01",
+    ]
+    refused = cases["refused_not_folded"]["expected"]
+    assert [r["id"] for r in refused["registry_ids"]] == ["NCT01234567"]
+    assert refused["refused_ids"] == ["NCT 01234567", "NCT123", "NCT123"]
     assert [f["industry"] for f in cases["industry_funder"]["expected"]["funders"]] == [True, False]
     assert cases["fact_not_asked"]["expected"]["funders"] == []
     kept = cases["level_kept_when_unbacked"]["expected"]["statements"][0]

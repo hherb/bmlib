@@ -126,6 +126,87 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         0,
     ),
     (
+        # #872: the same ID, in the same or another spelling, is one entry, its quotes added.
+        "folded_ids",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {"id": "NCT01234567", "quotes": [REGISTRATION]},
+                {"id": "ACTRN12620000034932p", "quotes": []},
+                {"id": "NCT01234567", "quotes": [REGISTRATION, "Registered on ClinicalTrials."]},
+                {"id": "ACTRN12620000034932", "quotes": ["The ANZCTR number is given."]},
+                {"id": "osf.io/abc12", "quotes": None},
+                {"id": " OSF.IO/ABC12 ", "quotes": 5},
+            ],
+        ),
+        0,
+    ),
+    (
+        # #872: every result of the later spelling is added, in naming order; an unbacked
+        # first spelling gains the later one's citation.
+        "folded_results",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {
+                    "id": "NCT01234567",
+                    "quotes": [
+                        REGISTRATION,
+                        "Not in the paper at all.",
+                        "The trial was registered as NCT01234568 before enrolment.",
+                        7,
+                    ],
+                },
+                {
+                    "id": "NCT01234567",
+                    "quotes": [
+                        CONTRIB,
+                        "Also not in the paper.",
+                        "The trial was registered as NCT01234569 before enrolment.",
+                        "",
+                    ],
+                },
+                {"id": "ACTRN12620000034932", "quotes": []},
+                {"id": "ACTRN12620000034932p", "quotes": [REGISTRATION]},
+            ],
+        ),
+        0,
+    ),
+    (
+        # #872: a PROSPERO or EudraCT word folds in either order; other IDs do not.
+        "folded_prefix_words",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {"id": i, "quotes": []}
+                for i in [
+                    "2004-000123-12",
+                    "EudraCT 2004-000123-12",
+                    "PROSPERO CRD42020123456",
+                    "CRD42020123456",
+                    "NCT01234568",
+                    "2004-000123-12-01",
+                ]
+            ],
+        ),
+        0,
+    ),
+    (
+        # #872: a refused ID is never folded, into an accepted one or another refused one.
+        "refused_not_folded",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {"id": i, "quotes": []} for i in ["NCT01234567", "NCT 01234567", "NCT123", "NCT123"]
+            ],
+        ),
+        0,
+    ),
+    (
         "industry_funder",
         ["funding"],
         _reply(

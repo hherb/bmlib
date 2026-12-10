@@ -59,6 +59,15 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A registry ID the model names in two spellings is one entry** (#872,
+  both languages; `read_transparency_reply`). An accepted ID equal to an
+  earlier one by `registry_ids`' rules (case, white space, a PROSPERO
+  word, EudraCT and its connectors, ANZCTR's `p`) is folded into it: the
+  first spelling is kept, with the quotes of both (each span once).
+  `NCT01234567` named twice, or `ACTRN12620000034932p` and
+  `ACTRN12620000034932`, were two entries. Shared fixture cases
+  `folded_ids`, `folded_results`, `folded_prefix_words` and
+  `refused_not_folded`.
 - **A `<break/>` is white space between the words beside it** (#868, #874,
   both languages; `bmlib.fulltext.jats_parser`). The reader had no arm for
   the element, so a line break joined the words on either side:

@@ -44,7 +44,7 @@ from bmlib.quality._full_text_agent import UnreadableReplyError
 from bmlib.quality.pico_agent import verify_quotes
 from bmlib.quality.pico_models import PicoCitation, PicoContradictedQuote, _read
 from bmlib.quality.prisma2020_models import Judgement, shown_judgement
-from bmlib.quality.registry_ids import is_registry_id
+from bmlib.quality.registry_ids import _normalise, is_registry_id
 from bmlib.transparency.analyzer import is_industry_funder
 
 logger = logging.getLogger(__name__)
@@ -161,6 +161,15 @@ def _quoted(value: object, text: str, min_similarity: float) -> Quoted:
     """Verify a reply's ``quotes`` against the paper."""
     citations, not_found, contradicted, dropped = verify_quotes(value, text, min_similarity)
     return Quoted(citations, not_found, contradicted, dropped)
+
+
+def _fold_quoted(into: Quoted, other: Quoted) -> None:
+    """Add *other*'s results to *into*: each span once, as one item's are."""
+    spans = {(c.start, c.end) for c in into.citations}
+    into.citations += [c for c in other.citations if (c.start, c.end) not in spans]
+    into.quotes_not_found += other.quotes_not_found
+    into.quotes_contradicted += other.quotes_contradicted
+    into.quotes_dropped += other.quotes_dropped
 
 
 @dataclass
@@ -401,8 +410,12 @@ def read_transparency_reply(
     a statement: funders to ``funding``, conflicts to ``conflicts_of_interest``,
     registry IDs to ``registration``.  Facts of a statement not asked are
     dropped with a WARNING.  A registry ID no pattern accepts is listed in
-    ``refused_ids``.  A ``data_level`` on a statement other than
-    ``data_availability`` is dropped with a WARNING, unread.  ``industry`` comes from
+    ``refused_ids``.  An accepted ID equal to an earlier one by the registry
+    rules (case, white space, a PROSPERO word, EudraCT and its connectors,
+    ANZCTR's ``p``) is folded into it: the first spelling is kept, with both
+    IDs' quotes (#872).
+    A ``data_level`` on a statement other than ``data_availability`` is
+    dropped with a WARNING, unread.  ``industry`` comes from
     :func:`~bmlib.transparency.analyzer.is_industry_funder`, never the model.
 
     Raises:
@@ -460,12 +473,17 @@ def read_transparency_reply(
                 _quoted(e.get("quotes"), text, min_similarity),
             )
         )
+    kept: dict[str, RegistryId] = {}
     for e in facts("registry_ids", Statement.REGISTRATION):
         raw = _text(e.get("id"), "a registry id", required=True) or ""
-        if is_registry_id(raw):
-            reply.registry_ids.append(
-                RegistryId(raw.strip(), _quoted(e.get("quotes"), text, min_similarity))
-            )
-        else:
+        if not is_registry_id(raw):
             reply.refused_ids.append(raw)
+            continue
+        quoted = _quoted(e.get("quotes"), text, min_similarity)
+        first = kept.get(_normalise(raw))
+        if first is None:
+            kept[_normalise(raw)] = RegistryId(raw.strip(), quoted)
+            reply.registry_ids.append(kept[_normalise(raw)])
+        else:
+            _fold_quoted(first.quoted, quoted)
     return reply
