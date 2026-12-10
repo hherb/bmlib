@@ -59,6 +59,37 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Three printed forms of a registry ID are read** (#867, #869, both
+  languages; `bmlib.quality.registry_ids`). Measured over the canonical text
+  of the 97,909 articles of PMC's
+  `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`, where `find_registry_ids`
+  goes from 23,865 distinct IDs to 24,411 and no other reading moves.
+  - **An OSF ID in capitals** (`10.17605/OSF.IO/ABC12`), which is how OSF's
+    registration DOIs are printed: 578 IDs in 510 articles, 558 of them under
+    `10.17605/`, 11 under a preprint server's DOI prefix and 9 under none
+    (32 are an ID the same article also prints in lower case, now found at
+    its first span). The pattern spells out both cases, since a
+    case-insensitive flag reads `ı` (U+0131) as `i` in Python and not in
+    Rust.
+  - **An EU CT number under the EudraCT word** (`EudraCT 2023-507370-41-00`)
+    is read whole. It was read as the EudraCT number `2023-507370-41`, so the
+    number a model named in full was listed as found in the text and
+    unnamed. Three articles print it. `EudraCT 2004-000123-12-001` still
+    reads as `EudraCT 2004-000123-12`.
+  - **ANZCTR's `p`** (`ACTRN12620000034932p`, a prospective registration; 23
+    of the 254 ACTRN IDs printed there carry it): `is_registry_id` accepts
+    the ID with its `p`, where it sent a model's copy to `refused_ids`, and
+    the `p` no longer makes it a different ID from the text's, which is still
+    found without the letter. `WHOLE_ONLY_PATTERNS` gains the form.
+  - **U+001C to U+001F between a registry word and its number**, or inside a
+    named ID, read as white space in Rust as they do in Python (Rust found no
+    `EudraCT` ID across one). Found while pinning the above; no JATS text can
+    hold these characters.
+  - Left open: #871 (an EU CT number with and without its last two digits,
+    which count resubmissions of one trial, is two IDs, so a model naming
+    `2023-507370-41` for the text's `EudraCT 2023-507370-41-00` has the
+    text's ID listed as unnamed) and #872 (the reply reader keeps an ID the
+    model names in two spellings twice).
 - **A registry ID is not cut out of a longer number or path** (#860, both
   languages). `find_registry_ids` and `registry_ids_found` took the first
   eight digits of `NCT123456789` as an ID, an EU CT number out of a longer
@@ -91,10 +122,9 @@ All notable changes to bmlib are documented here. The format is based on
     found, since nothing tells it from a longer number. That is 54 of the
     package's 32,115 matches, most of them a reference number printed as a
     superscript (`NCT01626495` and note 57 read `NCT0162649557`).
-  - Left open: #867 (an EU CT number printed under the EudraCT word, the
-    issue's second item), #869 (ANZCTR's `p` when a model names the ID, and
-    upper-case OSF DOIs) and #868 (a `<break/>` welds the words on either
-    side, which is where most of those welded IDs come from).
+  - Left open: #868 (a `<break/>` welds the words on either side, which is
+    where most of those welded IDs come from). #867 and #869 are in the
+    entry above.
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a

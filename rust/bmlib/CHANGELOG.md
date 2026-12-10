@@ -93,6 +93,17 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **Three printed forms of a registry ID are read** (#867, #869, as in
+  Python; the figures are in the root `CHANGELOG.md`). An OSF ID in capitals
+  (`10.17605/OSF.IO/ABC12`) is found. An EU CT number under the EudraCT word
+  (`EudraCT 2023-507370-41-00`) is read whole, where it was read as the
+  EudraCT number `2023-507370-41`. `is_registry_id` accepts ANZCTR's
+  `ACTRN12620000034932p`, and the `p` no longer makes it a different ID from
+  the text's. `REGISTRY_PATTERNS` holds 19 patterns and `WHOLE_ONLY_PATTERNS`
+  2.
+  - **Rust only**: U+001C to U+001F between a registry word and its number,
+    or inside a named ID, are white space as in Python. `EudraCT`, U+001C
+    and a number held no ID in Rust and one in Python.
 - **A registry ID is not cut out of a longer number or path** (#860, both
   languages). `find_registry_ids` and `registry_ids_found` took the first
   eight digits of `NCT123456789` as an ID, an EU CT number out of a longer
@@ -125,10 +136,9 @@ The Python library is documented separately, in the repository's
     found, since nothing tells it from a longer number. That is 54 of the
     package's 32,115 matches, most of them a reference number printed as a
     superscript (`NCT01626495` and note 57 read `NCT0162649557`).
-  - Left open: #867 (an EU CT number printed under the EudraCT word, the
-    issue's second item), #869 (ANZCTR's `p` when a model names the ID, and
-    upper-case OSF DOIs) and #868 (a `<break/>` welds the words on either
-    side, which is where most of those welded IDs come from).
+  - Left open: #868 (a `<break/>` welds the words on either side, which is
+    where most of those welded IDs come from). #867 and #869 are in the
+    entry above.
 - **A record's title, first author and origin carry no control or bidi
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a
