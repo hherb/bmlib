@@ -15,7 +15,7 @@ items in one cell were joined (`64 (8.5)67 (9.6)`). A `<p>`'s edge now takes
 the `<break/>` mark and #874's rule, since deposits break a word over two
 paragraphs (`leuke-` / `mia`); a list item's, a label's, a title's and any
 other line's is always a space. 475 of 8,118 served, 5,889 of 97,909 archive
-and 90 of 55,543 back-file articles move, every move white space added inside
+and 91 of 55,543 back-file articles move, every move white space added inside
 a table. `RENDERER_VERSION` is 10 and the canonical text `jats-4`. The
 reasoning and what it misses are in DECISIONS (*fulltext*, #877).
 
@@ -282,7 +282,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
 - **Tests on `fix/jats-cell-blocks-877`** (2026-12-11, PostgreSQL 18 required):
-  Python 12,108 passed + 23 skipped (environmental); Rust workspace 2,091
+  Python 12,119 passed + 23 skipped (environmental); Rust workspace 2,091
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -309,57 +309,56 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**129 open** (2026-12-11, `gh issue list --state open --limit 400
---json number`; 128 once this branch's PR merges). The newest are #879 and
-#873 (JATS, above), #876 and #871 (above), #865, #861, #862 and #858 (above),
-#833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
-below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
-(pdf-4's review residuals: indent misses, a numbered quantity read as a
+**129 open** on 2026-12-11, 128 once this branch's PR merges
+(`gh issue list --state open --limit 400 --json number`). The newest are #879
+and #873 (JATS, above), #876 and #871 (above), #865, #861, #862 and #858
+(above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
+the lists below, and #577 stays open for its point 3. #651 is #632's residual.
+**#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
 is more than a warning; the maintainer's call) and **#595** (`render_html`'s
 weaker furniture rule; measure the move by diffing before choosing) and
-**#628**'s remaining causes are the PDF path's open work. **#528** and
-**#529** are PR #526's review's, both `find_passage` decisions: a superscript
-digit makes different numbers match exactly (`10³` vs `103`), and a quote
-whose seeds are all too common is rejected at 0.0. **#537** is #507's Rust/FFI
-half (refusing a non-ISO evidence date needs `retraction_status` to return a
-`Result`, an app API change); **#520** is the Rust store's import, which owes
-#522's nature rule too. **Five more filed on 2026-10-17 are in no list below
-yet**: the FFI spike's #491, #492, #493 and #496; and the Rust reader's #495
-(per-element recursion aborts on deep nesting). They are: the Rust audit's
-#314 (a decision), the Rust side's #332, **#467** (follow #463's port parity),
-**#468** (follow #227), **#471** (follow #470), **#476** (follow #474),
-**#483** (follow #475), #409 (follow #406), #411 (follow #407), #416 (follow
-#413/#415), #421 (follow #414), #426 (follow #423), #432 (follow #425/#429;
-now also #145's five Python-only fixtures) and #436 (follow #172), and the
-Python list: #92, #94, #128, #137, #142, #143, #144, #150, #154, #156, #157,
-#173, #174, #175, #177, #178, #179, #197, #201, #204, #207, #209, #212, #222,
-#233, #235, #240, #242, #244, #245, #247, #249, #251, #252, #253, #260, #273,
-#275, #278, #279, #281, #282, #283, #286, #287, #288, #290, #291, #342, #465
-(three local transport classes stay `transport-`; a decision), **#480**
-(render affiliations in the cached HTML? a decision), **#481** (strip an
-affiliation's trailing `;`/`,`? a decision), and — **not filed**, open by
-decision since PR #479 and recorded only in `docs/DECISIONS.md` — whether a
-malformed `pmc_id` should WARN rather than DEBUG (#304's level), #456 (a Rust
-regex-engine error still yields a determinate answer; a design decision), #451
-(label the phrase-search strata's protocols and phase-specific trials, a
-decision), #454 (full-text study typing reads a cited trial; a design
-question), #393 (an element-only citation whose text sits only in unread
-children renders blank), #396 (those children's text reaches no field and no
-counter), #419 and #420 (PR #418's review: count a replaced first page, count
-a partly tagged `<string-name>`'s bare text — both "count it?" decisions),
-#424 (#224's WARNING calls a citation note's `<p>` missing; measured 0), #430
-(a `<collab>`'s directly held `<email>`/`<ext-link>`/`<on-behalf-of>` welds
-into its name; a per-element decision), #431 (a `contrib-type="collab"`
-contributor, a consortium or its members, is not an author; a role decision),
-#434 (a cited roster's members become cited authors ahead of the group, and
-the `citation` string carries one spelling of a member and not the other),
-#435 (a double space where a roster sits mid-name), **#439** (an element-only
-citation printed in prose — every one an eLife dataset citation — is counted
-but its DOI reaches no field; a decision), #441 (a `<citation-alternatives>`
-group of two typeset renditions prints both) and #442 (an element-only
-citation inside a related work in prose prints its fields run together;
-invalid JATS), both decisions from PR #440's review. Re-count against `gh`.
+**#628**'s remaining causes are the PDF path's open work. **#528** and **#529**
+are PR #526's review's, both `find_passage` decisions: a superscript digit makes
+different numbers match exactly (`10³` vs `103`), and a quote whose seeds are
+all too common is rejected at 0.0. **#537** is #507's Rust/FFI half (refusing a
+non-ISO evidence date needs `retraction_status` to return a `Result`, an app API
+change); **#520** is the Rust store's import, which owes #522's nature rule too.
+**Five more filed on 2026-10-17 are in no list below yet**: the FFI spike's
+#491, #492, #493 and #496; and the Rust reader's #495 (per-element recursion
+aborts on deep nesting). They are: the Rust audit's #314 (a decision), the Rust
+side's #332, **#467** (follow #463's port parity), **#468** (follow #227),
+**#471** (follow #470), **#476** (follow #474), **#483** (follow #475), #409
+(follow #406), #411 (follow #407), #416 (follow #413/#415), #421 (follow #414),
+#426 (follow #423), #432 (follow #425/#429; now also #145's five Python-only
+fixtures) and #436 (follow #172), and the Python list: #92, #94, #128, #137,
+#142, #143, #144, #150, #154, #156, #157, #173, #174, #175, #177, #178, #179,
+#197, #201, #204, #207, #209, #212, #222, #233, #235, #240, #242, #244, #245,
+#247, #249, #251, #252, #253, #260, #273, #275, #278, #279, #281, #282, #283,
+#286, #287, #288, #290, #291, #342, #465 (three local transport classes stay
+`transport-`; a decision), **#480** (render affiliations in the cached HTML? a
+decision), **#481** (strip an affiliation's trailing `;`/`,`? a decision), and —
+**not filed**, open by decision since PR #479 and recorded only in
+`docs/DECISIONS.md` — whether a malformed `pmc_id` should WARN rather than DEBUG
+(#304's level), #456 (a Rust regex-engine error still yields a determinate
+answer; a design decision), #451 (label the phrase-search strata's protocols and
+phase-specific trials, a decision), #454 (full-text study typing reads a cited
+trial; a design question), #393 (an element-only citation whose text sits only
+in unread children renders blank), #396 (those children's text reaches no field
+and no counter), #419 and #420 (PR #418's review: count a replaced first page,
+count a partly tagged `<string-name>`'s bare text — both "count it?" decisions),
+#424 (#224's WARNING calls a citation note's `<p>` missing; measured 0), #430 (a
+`<collab>`'s directly held `<email>`/`<ext-link>`/`<on-behalf-of>` welds into
+its name; a per-element decision), #431 (a `contrib-type="collab"` contributor,
+a consortium or its members, is not an author; a role decision), #434 (a cited
+roster's members become cited authors ahead of the group, and the `citation`
+string carries one spelling of a member and not the other), #435 (a double space
+where a roster sits mid-name), **#439** (an element-only citation printed in
+prose — every one an eLife dataset citation — is counted but its DOI reaches no
+field; a decision), #441 (a `<citation-alternatives>` group of two typeset
+renditions prints both) and #442 (an element-only citation inside a related work
+in prose prints its fields run together; invalid JATS), both decisions from PR
+#440's review. Re-count against `gh`.
 
 **Presentation decisions left**: **#279**, the half #231 could not reach —
 front matter rarely deposits a heading (`<author-notes>` 25 of 2,444 served

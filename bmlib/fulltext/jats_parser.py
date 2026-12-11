@@ -695,6 +695,12 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
 
     def append_cell_text(self, text: str) -> None:
         if self.in_cell:
+            # A paragraph's edge beside a `<break/>` is one break, not two: the
+            # first of two would be settled as one that no word follows.
+            if self.cell_gap == _CELL_BREAK and (
+                text == _CELL_BREAK or self.current_cell_text.endswith(_CELL_BREAK)
+            ):
+                self.cell_gap = ""
             self.current_cell_text += self.cell_gap + text.replace("\n", " ").replace("\r", " ")
             self.cell_gap = ""
 
@@ -1950,6 +1956,8 @@ def _break_is_white_space(
 ) -> bool:
     """Is a ``<break/>`` after ``before`` white space, or does the word go on?
 
+    A ``<p>``'s edge in a table cell is read by the same rule (issue #877).
+
     A word the deposit broke after a hyphen or a slash goes on
     (``anti-<break/>inflammatory``, ``and/<break/>or``; issue #874), so the
     break adds nothing there. Two cases keep the space:
@@ -1989,10 +1997,10 @@ def _break_is_white_space(
 
 
 def _settle_cell_breaks(cell: str, signed: set[str]) -> str:
-    """Decide each line break ``cell`` holds, its whole table being read.
+    """Decide each line break and paragraph's edge ``cell`` holds, its table being read.
 
     Args:
-        cell: A cell's text, a :data:`_CELL_BREAK` where each break stood.
+        cell: A cell's text, a :data:`_CELL_BREAK` where each of them stood.
         signed: The words the table prints with a ``+``.
 
     Returns:
@@ -3034,15 +3042,17 @@ _TABLE_CELL_ELEMENTS = frozenset({"td", "th"})
 
 # The elements that stand on a line of their own inside a table cell, so that
 # their start and end part the text beside them (issue #877). Read from the
-# Archiving Tag Library of JATS 1.4: of the block elements `<td>` and `<th>`
-# may hold, only `<preformat>` holds text directly; the text of the others (the
-# lists, quotes, verse, speeches, statements, notes and questions) stands in
-# the rest of this set. `<list-item>` holds none either, and is here because
-# its edge is firmer than the `<p>` inside it (`_part_cell_text`).
+# Archiving Tag Library of JATS 1.4: the text of the lists, quotes, verse,
+# speeches, statements, notes and questions `<td>` and `<th>` may hold stands in
+# the members of this set. Two members hold none: `<hr>`, a rule across the
+# cell, and `<list-item>`, whose edge is firmer than that of the `<p>` inside it
+# (`_part_cell_text`). What is left out, `<code>`, `<disp-formula>`, the chemical
+# structures and `<address>`, is argued in docs/DECISIONS.md.
 _CELL_LINE_ELEMENTS = frozenset(
     {
         "p",
         "preformat",
+        "hr",
         "label",
         "title",
         "subtitle",
@@ -5649,11 +5659,12 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
     def _part_cell_text(self, name: str) -> None:
         """Part the open cell's text where a line of its own starts or ends.
 
-        A cell is filled by ``characters()`` alone, so ``<p>(40%)</p><p>2
-        CNO</p>`` read ``(40%)2 CNO`` (issue #877). A ``<p>``'s edge is read
-        as a ``<break/>`` is, since deposits break a word over two paragraphs
-        as they do over two lines (``leuke-`` / ``mia``, issue #874); any
-        other line's is white space, a list's ``-`` being a bullet.
+        Nothing else gives the cell white space there, so
+        ``<p>64 (8.5)</p><p>67 (9.6)</p>`` read ``64 (8.5)67 (9.6)`` (issue
+        #877). A ``<p>``'s edge is read as a ``<break/>`` is, since deposits
+        break a word over two paragraphs as they do over two lines
+        (``leuke-`` / ``mia``, issue #874); any other line's is white space, a
+        list's ``-`` being a bullet.
 
         Parts nothing where :meth:`_offer_cell_text` or a formula holds the
         line's text back from the cell.

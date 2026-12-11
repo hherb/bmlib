@@ -1977,6 +1977,16 @@ fn the_blocks_of_a_cell_are_parted() {
         ("<p>R-</p><p>(n = 151)</p>", "R- (n = 151)"),
         ("<p>ER+</p><p>25 ER-</p><p>42 PR+</p>", "ER+ 25 ER- 42 PR+"),
         ("<p>10-<break/></p><p>20</p>", "10-20"),
+        ("<p>10<sup>6</sup></p>", "106"),
+        ("x<code>y</code>z", "xyz"),
+        ("<p>leuke-<break/></p><p>mia</p>", "leuke-mia"),
+        ("<p>leuke-</p><break/><p>mia</p>", "leuke-mia"),
+        ("<p>leuke-</p><p><break/>mia</p>", "leuke-mia"),
+        ("anti-<break/><p>inflammatory</p>", "anti-inflammatory"),
+        ("<p>leuke-</p><inline-formula><inline-graphic/></inline-formula><p>mia</p>", "leuke-mia"),
+        ("<p>leuke-</p>\n<p>mia</p>", "leuke- mia"),
+        ("High exposure<hr/><xref>a</xref>", "High exposure a"),
+        ("12-<hr/>34", "12- 34"),
         ("<list><list-item><p>one</p></list-item><list-item><p>two</p></list-item></list>", "one two"),
         ("Reasons:<list><list-item><label>-</label><p>age</p></list-item><list-item><label>-</label><p>cost</p></list-item></list>none", "Reasons: - age - cost none"),
         ("<list><list-item><p>ISO 27001:2022-</p></list-item><list-item><p>security</p></list-item></list>", "ISO 27001:2022- security"),
@@ -1990,18 +2000,18 @@ fn the_blocks_of_a_cell_are_parted() {
         ("<question><title>T</title><alt-title>U</alt-title><p>a</p></question>", "T U a"),
         ("x<preformat>y</preformat>z", "x y z"),
         ("12<fn><label>a</label><p>note</p></fn>", "12 a note"),
-        ("x<preformat>y-</preformat>z", "x y- z"),
-        ("x<label>y-</label>z", "x y- z"),
-        ("x<title>y-</title>z", "x y- z"),
-        ("x<subtitle>y-</subtitle>z", "x y- z"),
-        ("x<alt-title>y-</alt-title>z", "x y- z"),
-        ("x<list-item>y-</list-item>z", "x y- z"),
-        ("x<term>y-</term>z", "x y- z"),
-        ("x<term-head>y-</term-head>z", "x y- z"),
-        ("x<def-head>y-</def-head>z", "x y- z"),
-        ("x<speaker>y-</speaker>z", "x y- z"),
-        ("x<verse-line>y-</verse-line>z", "x y- z"),
-        ("x<attrib>y-</attrib>z", "x y- z"),
+        ("x-<preformat>y-</preformat>z", "x- y- z"),
+        ("x-<label>y-</label>z", "x- y- z"),
+        ("x-<title>y-</title>z", "x- y- z"),
+        ("x-<subtitle>y-</subtitle>z", "x- y- z"),
+        ("x-<alt-title>y-</alt-title>z", "x- y- z"),
+        ("x-<list-item>y-</list-item>z", "x- y- z"),
+        ("x-<term>y-</term>z", "x- y- z"),
+        ("x-<term-head>y-</term-head>z", "x- y- z"),
+        ("x-<def-head>y-</def-head>z", "x- y- z"),
+        ("x-<speaker>y-</speaker>z", "x- y- z"),
+        ("x-<verse-line>y-</verse-line>z", "x- y- z"),
+        ("x-<attrib>y-</attrib>z", "x- y- z"),
     ];
     for (cell, expected) in cells {
         let xml = format!(
@@ -2020,11 +2030,20 @@ fn the_blocks_of_a_cell_are_parted() {
         </sec></body></article>";
     let article = parse(xml).expect("parses");
     let table = &article.tables[0];
-    // A boundary does not reach the next cell, and a line held back from the
-    // cell (a credit, a formula's label, a nested article) parts nothing.
+    // A line held back from the cell (a credit, a formula's label, a nested
+    // article) parts nothing.
     assert_eq!(table.header_rows, [["Men (n=375)", "a-", "b"]]);
     assert_eq!(table.body_rows, [["12.3mg", "x$y$z", "ab"]]);
     assert!(table.html_content.contains("<th>Men (n=375)</th>"));
     // The sentence around the table gains nothing.
     assert_eq!(article.body_sections[0].paragraphs, ["Asshown"]);
+
+    // A table inside a cell parts its own cell only.
+    let xml = "<article><body><sec><title>R</title><table-wrap><table><tbody><tr><td><p>a\
+        <table-wrap><table><tbody><tr><td><p>i</p><p>j</p></td></tr></tbody></table></table-wrap>\
+        b</p></td></tr></tbody></table></table-wrap></sec></body></article>";
+    let article = parse(xml).expect("parses");
+    let mut rows: Vec<_> = article.tables.iter().map(|t| &t.body_rows).collect();
+    rows.sort();
+    assert_eq!(rows, [&[["ab"]], &[["i j"]]]);
 }

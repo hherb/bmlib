@@ -22785,9 +22785,9 @@ class TestAWordBrokenAtALineBreakGoesOn:
 class TestTheBlocksOfACellAreParted:
     """Issue #877: two paragraphs or list items of one cell are not one word.
 
-    A cell collects its text from ``characters()`` alone, so a ``<p>`` or a
+    No element's start or end gave the cell white space, so a ``<p>`` or a
     ``<list-item>`` that closed inside it delivered nothing and
-    ``<p>117 participants (40%)</p><p>2 CNO</p>`` read ``(40%)2 CNO``. The
+    ``<p>64 (8.5)</p><p>67 (9.6)</p>`` read ``64 (8.5)67 (9.6)``. The
     start and end of an element set on a line of its own now part the text
     beside it: a ``<p>`` by the rule for a ``<break/>`` (a word the deposit
     broke over two paragraphs goes on, ``leuke-`` / ``mia``), the others by a
@@ -22812,6 +22812,9 @@ class TestTheBlocksOfACellAreParted:
             ("<p>a </p>\n<p> b</p>", "a b"),
             ("in<p>H<sub>2</sub>O</p>", "in H2O"),
             ("<p></p>", ""),
+            # Neither a raised run nor code stands on a line of its own.
+            ("<p>10<sup>6</sup></p>", "106"),
+            ("x<code>y</code>z", "xyz"),
         ],
     )
     def test_paragraphs_are_parted(self, cell: str, expected: str) -> None:
@@ -22829,8 +22832,21 @@ class TestTheBlocksOfACellAreParted:
             ("<p>0.81/-</p><p>0.86/-</p>", "0.81/- 0.86/-"),
             ("<p>R-</p><p>(n = 151)</p>", "R- (n = 151)"),
             ("<p>ER+</p><p>25 ER-</p><p>42 PR+</p>", "ER+ 25 ER- 42 PR+"),
-            # A line break beside the boundary leaves the deposit's own break.
+            # A line break beside the boundary is the only break there, so the
+            # first of the two does not read as one that nothing follows.
             ("<p>10-<break/></p><p>20</p>", "10-20"),
+            ("<p>leuke-<break/></p><p>mia</p>", "leuke-mia"),
+            ("<p>leuke-</p><break/><p>mia</p>", "leuke-mia"),
+            ("<p>leuke-</p><p><break/>mia</p>", "leuke-mia"),
+            ("anti-<break/><p>inflammatory</p>", "anti-inflammatory"),
+            # Nor does a formula that renders to nothing stand between them.
+            (
+                "<p>leuke-</p><inline-formula><inline-graphic/></inline-formula><p>mia</p>",
+                "leuke-mia",
+            ),
+            # White space the deposit puts between the two parts them, as after
+            # a `<break/>`.
+            ("<p>leuke-</p>\n<p>mia</p>", "leuke- mia"),
         ],
     )
     def test_a_word_broken_over_two_paragraphs_goes_on(self, cell: str, expected: str) -> None:
@@ -22886,9 +22902,12 @@ class TestTheBlocksOfACellAreParted:
             ),
             ("x<preformat>y</preformat>z", "x y z"),
             ("12<fn><label>a</label><p>note</p></fn>", "12 a note"),
-            # Each by itself, its hyphen no word's.
+            # A rule across the cell holds no text and parts what it stands between.
+            ("High exposure<hr/><xref>a</xref>", "High exposure a"),
+            ("12-<hr/>34", "12- 34"),
+            # Each by itself, at its start and its end, the hyphen no word's.
             *(
-                (f"x<{name}>y-</{name}>z", "x y- z")
+                (f"x-<{name}>y-</{name}>z", "x- y- z")
                 for name in (
                     "preformat",
                     "label",
@@ -22922,7 +22941,7 @@ class TestTheBlocksOfACellAreParted:
         assert "<td>one two</td>" in html
         assert "\x00" not in html
 
-    def test_a_boundary_does_not_reach_the_next_cell(self) -> None:
+    def test_each_cell_of_a_row_is_read_by_itself(self) -> None:
         table = (
             "<table><tbody><tr><td><p>a-</p></td><td>b</td></tr>"
             "<tr><td><p>c</p></td><td><p>d</p></td></tr></tbody></table>"
@@ -22930,6 +22949,16 @@ class TestTheBlocksOfACellAreParted:
         (stored,) = JATSParser(_table_containing(table)).parse().tables
 
         assert stored.body_rows == [["a-", "b"], ["c", "d"]]
+
+    def test_a_table_inside_a_cell_parts_its_own_cell_only(self) -> None:
+        inner = (
+            "<table-wrap><table><tbody><tr><td><p>i</p><p>j</p></td></tr></tbody></table>"
+            "</table-wrap>"
+        )
+        table = f"<table><tbody><tr><td><p>a{inner}b</p></td></tr></tbody></table>"
+        tables = JATSParser(_table_containing(table)).parse().tables
+
+        assert sorted(stored.body_rows for stored in tables) == [[["ab"]], [["i j"]]]
 
     def test_a_line_held_back_from_the_cell_parts_nothing(self) -> None:
         # A credit's <p>, a formula's <label> and a nested article's <p> never

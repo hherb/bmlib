@@ -66,14 +66,16 @@ All notable changes to bmlib are documented here. The format is based on
   `onetwo`. The start and end of an element that stands on a line of its own
   in a cell now part the text beside them: `<p>`, `<list-item>`, `<label>`,
   `<title>`, `<subtitle>`, `<alt-title>`, `<term>`, `<term-head>`,
-  `<def-head>`, `<speaker>`, `<verse-line>`, `<attrib>` and `<preformat>`.
+  `<def-head>`, `<speaker>`, `<verse-line>`, `<attrib>`, `<preformat>` and
+  `<hr>`.
   - **A word broken over two paragraphs goes on**, by the rule of a
     `<break/>` (#874): `leuke-` / `mia` reads `leuke-mia` and `0-` /
     `100,000` reads `0-100,000`, as before. Every other line is parted
     whatever ends it, since a list's `-` is a bullet. **Not caught**: a
-    paragraph that ends in a slash or a hyphen and breaks no word is still
-    joined (a URL ending in `/` followed by another URL, in 2 archive
-    articles).
+    paragraph that ends in a slash or a hyphen and breaks no word can still
+    be joined (a URL ending in `/` followed by another URL, in 2 archive
+    articles), and a word broken over two paragraphs with white space between
+    them in the file is still parted.
   - **What moves**, diffed against `main` over every field of the article,
     the HTML and the canonical text:
 
@@ -81,10 +83,11 @@ All notable changes to bmlib are documented here. The format is based on
     |---|---|---|---|
     | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 475 | 6,984 |
     | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 5,889 | 94,546 |
-    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 90 | 532 |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 91 | 532 |
 
     Every moved value is the old one with spaces inserted, all of them in
-    tables (10 header cells, in 5 archive articles; the rest body cells).
+    tables (11 header cells, in 5 archive articles and one back-file; the
+    rest body cells).
   - **Stored values**: `RENDERER_VERSION` is 10, so every cached full text
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 4, so
     stored `jats-1` to `jats-3` canonical texts, and the chunks, embeddings

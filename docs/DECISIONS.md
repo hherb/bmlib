@@ -7041,11 +7041,11 @@ Rust's `a_line_break_is_white_space` and
 
 ## fulltext — the blocks of a table cell are parted (#877)
 
-A cell is filled by `characters()` alone, so a block that ended inside it left
-nothing behind and `<p>64 (8.5)</p><p>67 (9.6)</p>` read `64 (8.5)67 (9.6)`.
-`_part_cell_text` runs at the start and the end of every element
-in `_CELL_LINE_ELEMENTS`, and the gap it asks for is written before the cell's
-next text. Pinned by `TestTheBlocksOfACellAreParted`, Rust's
+No element's start or end gave a cell white space, so a block that ended inside
+it left nothing behind and `<p>64 (8.5)</p><p>67 (9.6)</p>` read
+`64 (8.5)67 (9.6)`. `_part_cell_text` acts at the start and the end of every
+element in `_CELL_LINE_ELEMENTS`, and the gap it asks for is written before the
+cell's next text. Pinned by `TestTheBlocksOfACellAreParted`, Rust's
 `the_blocks_of_a_cell_are_parted`, the shared fixture's `jats/cell-blocks` and
 the oracle case `inline/cell-blocks-877/...`. What reads as an oversight:
 
@@ -7062,22 +7062,38 @@ the oracle case `inline/cell-blocks-877/...`. What reads as an oversight:
   list's bullet (`-Fever-Nausea-Vomiting`, 3,250 boundaries in 189 archive
   articles), so there the gap is always a space, and it wins over a
   paragraph's at the same place.
+- **A paragraph's edge beside a `<break/>` is one break.** Two marks side by
+  side would settle the first as a break that no word follows, so
+  `<p>leuke-<break/></p><p>mia</p>` would read `leuke- mia` where it read
+  `leuke-mia` before #877 (found by the pre-merge review, in no measured
+  article). Two `<break/>`s stay two: an empty line ends the word (#874).
 - **What it misses.** A paragraph that ends in a hyphen or slash and breaks
-  no word is joined, as before: a URL ending in `/` before another URL (4
-  boundaries in 2 archive articles, 3 in 2 served), and a trailing dash
-  (`Older Adults who fell-` / `Hospital Admission`).
-- **The set was read from the Tag Library, not from the corpus.** Of the
-  block elements the Archiving Tag Library of JATS 1.4 admits in `<td>` and
-  `<th>`, `<preformat>` alone holds text directly; the others' text stands in
-  the members of the set. The two corpora above join text only at `<p>`,
-  `<list-item>`, `<label>`, `<attrib>` and the `<list>` and `<disp-quote>`
-  around them; the rest pin a direction. `<list>`, `<disp-quote>`, `<fn>` and
-  the other containers are absent because every edge of theirs that has text
-  beside it has a member's edge there too. `<list-item>` is the one container
-  in the set, for the firmer gap.
+  no word is joined, as before, unless #874's rule reads the hyphen as a dash
+  or a marker's minus sign (`R-` / `(n = 151)` is parted): a URL ending in
+  `/` before another URL (4 boundaries in 2 archive articles, 3 in 2 served),
+  and a trailing dash (`Older Adults who fell-` / `Hospital Admission`). And
+  a word broken over two paragraphs gets a space where the deposit has white
+  space between them (`<p>leuke-</p>` and `<p>mia</p>` on two lines of the
+  file), as before and as after a `<break/>`.
+- **The set was read from the Tag Library, not from the corpus.** The text of
+  the lists, quotes, verse, speeches, statements, notes and questions that
+  the Archiving Tag Library of JATS 1.4 admits in `<td>` and `<th>` stands in
+  the members of the set, `<p>` and `<preformat>` among them. The two corpora
+  above join text only at `<p>`, `<list-item>`, `<label>`, `<attrib>` and the
+  `<list>` and `<disp-quote>` around them; the rest pin a direction. `<list>`,
+  `<disp-quote>`, `<fn>` and the other containers of these lines are absent
+  because a member's edge stands where theirs does. `<list-item>` is the one
+  container in the set, for the firmer gap. `<hr>` holds no text and parts
+  what it stands between: one header cell of the served back-files read
+  `High exposurea`, a note's marker joined to the word above the rule.
 - **`<disp-formula>` is absent** because its rendering carries its own spaces
   (`x $$y$$ z`), and **`<code>`** because JATS deposits it inside a sentence
   as well as on lines of its own.
+- **Not parted, and in no article of the archive package**: the lines of an
+  `<address>` inside a quote or a paragraph, two `<chem-struct>` side by side,
+  and the text on either side of an exhibit or a formula of which nothing
+  reaches the cell (a `<table-wrap>`, a `<fig>` or a `<disp-formula>` holding
+  only an image).
 - **Nothing is parted where the line's text never reaches the cell**: a
   credit's `<p>` inside `<permissions>`, a `<label>` inside a formula, a
   nested article. These are the tests the `<break/>` arm makes.
@@ -7085,7 +7101,7 @@ the oracle case `inline/cell-blocks-877/...`. What reads as an oversight:
   empty cell, or the reset when a cell opens, writes a gap at a cell's start,
   where it is stripped. They stay: the first keeps a mark out of every
   `<td><p>…</p></td>`, the second keeps one cell's state out of the next.
-- **What moves**: 475 of 8,118 served, 5,889 of 97,909 archive and 90 of
+- **What moves**: 475 of 8,118 served, 5,889 of 97,909 archive and 91 of
   55,543 back-file articles, by a diff against `main` over every field, the
   HTML and the canonical text. Every moved value is the old one with white
   space inserted, every one belongs to a table, no article without a member

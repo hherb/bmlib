@@ -332,6 +332,7 @@ const TABLE_CELL_ELEMENTS: &[&str] = &["td", "th"];
 const CELL_LINE_ELEMENTS: &[&str] = &[
     "p",
     "preformat",
+    "hr",
     "label",
     "title",
     "subtitle",
@@ -1306,12 +1307,19 @@ impl TableBuilder {
     #[allow(clippy::collapsible_str_replace)]
     fn append_cell_text(&mut self, text: &str) {
         if self.in_cell {
+            // A paragraph's edge beside a `<break/>` is one break, not two: the
+            // first of two would be settled as one that no word follows.
+            if self.cell_gap == CELL_BREAK
+                && (text == CELL_BREAK || self.current_cell_text.ends_with(CELL_BREAK))
+            {
+                self.cell_gap = "";
+            }
+            self.current_cell_text
+                .push_str(std::mem::take(&mut self.cell_gap));
             // QUIRK: a line break inside a cell becomes a *space* and a CRLF
             // becomes two, because the two replaces run in this order and a
             // `\r\n` is hit twice. Python's `text.replace("\n", " ").replace(
             // "\r", " ")`, reproduced rather than tidied into one pass.
-            self.current_cell_text
-                .push_str(std::mem::take(&mut self.cell_gap));
             self.current_cell_text
                 .push_str(&text.replace('\n', " ").replace('\r', " "));
         }
@@ -1904,7 +1912,9 @@ fn signed_words<'a>(texts: impl Iterator<Item = &'a str>) -> HashSet<&'a str> {
     words
 }
 
-/// Is a `<break/>` after `before` white space, or does the word go on?
+/// Is a `<break/>` after `before` white space, or does the word go on? A
+/// `<p>`'s edge in a table cell is read by the same rule (#877).
+///
 /// Python's `_break_is_white_space`: a word broken after a hyphen or a slash
 /// goes on (`anti-<break/>inflammatory`), so the break adds nothing, unless
 /// the hyphen or slash ends no word (it follows white space, another of them
@@ -1940,8 +1950,9 @@ fn break_is_white_space(before: &str, after: Option<&str>, signed: Option<&HashS
     }
 }
 
-/// Decide each line break `cell` holds, its whole table being read: Python's
-/// `_settle_cell_breaks`. `signed` is the words the table prints with a `+`.
+/// Decide each line break and paragraph's edge `cell` holds, its whole table
+/// being read: Python's `_settle_cell_breaks`. `signed` is the words the table
+/// prints with a `+`.
 fn settle_cell_breaks(cell: &str, signed: &HashSet<&str>) -> String {
     let mut parts = cell.split(CELL_BREAK);
     let mut text = parts.next().unwrap_or("").to_string();
