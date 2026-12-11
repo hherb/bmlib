@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-11 (**#877; branch `fix/jats-cell-blocks-877`**).
+_Last updated: 2026-12-12 (**#879; branch `fix/jats-buffer-normalise-879`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -8,30 +8,28 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #877, the blocks of one table cell are parted
+## This branch: #879, empty elements no longer re-read their parent
 
-`bmlib.fulltext.jats_parser` and Rust's `jats_reader`: two paragraphs or list
-items in one cell were joined (`64 (8.5)67 (9.6)`). A `<p>`'s edge now takes
-the `<break/>` mark and #874's rule, since deposits break a word over two
-paragraphs (`leuke-` / `mia`); a list item's, a label's, a title's and any
-other line's is always a space. 475 of 8,118 served, 5,889 of 97,909 archive
-and 91 of 55,543 back-file articles move, every move white space added inside
-a table. `RENDERER_VERSION` is 10 and the canonical text `jats-4`. The
-reasoning and what it misses are in DECISIONS (*fulltext*, #877).
+`bmlib.fulltext.jats_parser` and Rust's `jats_reader`: the close of an
+element without a buffer of its own normalised (Rust: copied) its parent's
+whole buffer, which no arm reads for it
+(`TestOnlyAnAccumulatingElementReadsTheBuffer`), and a `<break/>` after a
+marker hyphen rebuilt the buffer's `+` words. 8,000 in one `<p>`: 6-27 s
+Python, 0.7-3.3 s Rust, now under 0.5 s. Diffed against `main`, 0 of 8,118
+served and 0 of 97,909 archive articles move; the renderer digests are
+re-pinned without a bump. Left: the marker check is one C scan per break
+(`shortcut:` in `_prints_signed`).
 
-**Next of this kind**: #879 (every element end normalises the whole open
-buffer; #874's read of the buffer outside a cell triples it; synthetic so
-far) and #873 (a table row wider than its table's first row is cut from
-`html_content`: 22 served, 201 archive articles; whether several `<table>`s
-in one `<table-wrap>` are one table is the decision under it).
+**Next of this kind**: #873 (a table row wider than its table's first row is
+cut from `html_content`: 22 served, 201 archive articles; whether several
+`<table>`s in one `<table-wrap>` are one table is the decision under it).
 
-## Merged on 2026-12-10 (PRs #870, #875, #878)
+## Merged 2026-12-10 and 12-11 (PRs #870, #875, #878, #880)
 
-- **#868 and #874** (PR #875): a `<break/>` is white space unless a word goes
-  on after a hyphen or slash (DECISIONS, *fulltext*). **Owed downstream**:
-  bmlibrarian_lite's Swift parser has no arm for `<break/>`
-  (hherb/bmlibrarian_lite#855); it needs the hyphen and marker rules, and
-  #877's, too.
+- **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted;
+  `RENDERER_VERSION` 10, `jats-4`): DECISIONS, *fulltext*. **Owed
+  downstream**: bmlibrarian_lite's Swift parser has none of these rules
+  (hherb/bmlibrarian_lite#855).
 - **#872** (PR #878): a registry ID the model names in two spellings is one
   entry. Its two smaller points need a call: **#876**.
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
@@ -281,8 +279,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
-- **Tests on `fix/jats-cell-blocks-877`** (2026-12-11, PostgreSQL 18 required):
-  Python 12,119 passed + 23 skipped (environmental); Rust workspace 2,091
+- **Tests on `fix/jats-buffer-normalise-879`** (2026-12-12, PostgreSQL 18 required):
+  Python 12,128 passed + 24 skipped (environmental); Rust workspace 2,091
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -309,9 +307,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**129 open** on 2026-12-11, 128 once this branch's PR merges
-(`gh issue list --state open --limit 400 --json number`). The newest are #879
-and #873 (JATS, above), #876 and #871 (above), #865, #861, #862 and #858
+**128 open** on 2026-12-12, 127 once this branch's PR merges
+(`gh issue list --state open --limit 400 --json number`). The newest are #873
+(JATS, above), #876 and #871 (above), #865, #861, #862 and #858
 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a

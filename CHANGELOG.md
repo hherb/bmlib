@@ -59,6 +59,19 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Many empty elements in one paragraph no longer slow the JATS reader to
+  a crawl** (#879, both languages; `bmlib.fulltext.jats_parser`). The close
+  of every element without a text buffer of its own (`<break/>`, `<target/>`,
+  an `<xref/>`) normalised, and in Rust copied, its parent's whole buffer,
+  which no arm reads for such an element. A `<break/>` after a marker hyphen
+  (#874) also built the set of the buffer's `+` words afresh. 8,000 of them
+  in one `<p>` took 6 to 27 s in Python and 0.7 to 3.3 s in Rust; now 0.03
+  to 0.4 s and 2 to 142 ms. The marker check is still one scan of the
+  buffer per break, in C (`shortcut:` in `_prints_signed`). Nothing a
+  document reads moves: diffed against `main` over every field of the
+  article, the HTML, the canonical text and the log records, 0 of 8,118
+  served and 0 of 97,909 archive articles move, so `RENDERER_VERSION` and
+  `jats-4` stand.
 - **The paragraphs and list items of one table cell are parted** (#877, both
   languages; `bmlib.fulltext.jats_parser`). A cell collected its text with
   nothing between one block and the next, so
