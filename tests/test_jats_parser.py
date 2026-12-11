@@ -16803,11 +16803,11 @@ _BUFFER_NAMES = frozenset({"text", "normalized_text", "element_text"})
 #: The buffer's *other* spellings, and the net is keyed on all of them
 #: because the invariant is about the base buffer being consulted at all —
 #: not about three local identifiers. ``self.current_text`` returns
-#: ``text_stack[-1]`` directly, and ``endElement``'s own preamble reads
-#: ``element_text = self.current_text`` for a non-accumulating element, so
-#: the two are the *same value* by construction: an arm reading either is
-#: byte-identically the hazard. Keyed on the locals alone, the review of #151
-#: found ``elif name in ("institution", "addr-line"):
+#: ``text_stack[-1]`` directly, and ``endElement``'s own preamble read
+#: ``element_text = self.current_text`` for a non-accumulating element until
+#: #879, so the two were the *same value* by construction: an arm reading
+#: either was byte-identically the hazard. Keyed on the locals alone, the
+#: review of #151 found ``elif name in ("institution", "addr-line"):
 #: self.collab_address = self.current_text.strip()`` — #142's own arm, in the
 #: spelling an implementer reasoning "the ``<collab>`` buffer is already
 #: open" would reach for — passing the whole suite green.
@@ -22779,6 +22779,57 @@ class TestAWordBrokenAtALineBreakGoesOn:
         assert (reference.source, reference.article_title) == (
             "Annals of Anti-Infective Medicine",
             "A non-inferiority trial",
+        )
+
+
+class TestEmptyElementsDoNotRescanTheirParent:
+    """Issue #879: each empty element's close re-read its parent's whole buffer.
+
+    ``endElement`` normalised the open buffer for an element without one of its
+    own, and a ``<break/>`` after a marker hyphen built the buffer's ``+`` words
+    afresh, so many of them in one ``<p>`` were quadratic (8,000 took 19 s and
+    27 s). The test counts the characters handed to both, which grows with the
+    square of the count when the buffer is re-read and with the count when not.
+    """
+
+    def test_the_text_read_grows_with_the_paragraph(self, monkeypatch) -> None:
+        read = [0]
+
+        def counting(function):
+            def wrapper(text):
+                read[0] += sum(map(len, text)) if isinstance(text, tuple) else len(text)
+                return function(text)
+
+            return wrapper
+
+        for name in ("_normalize_whitespace", "_signed_words"):
+            monkeypatch.setattr(
+                jats_parser_module, name, counting(getattr(jats_parser_module, name))
+            )
+        unit = "CD4+ AB-<break/>cd <target id='t'/>"
+        count = 2000
+        article = JATSParser(_article_with(body=f"<sec><p>{unit * count}</p></sec>")).parse()
+
+        assert article.body_sections[0].paragraphs[0].startswith("CD4+ AB-cd CD4+ AB-cd")
+        assert read[0] < 50 * count, read[0]
+
+    @pytest.mark.parametrize(
+        ("text", "word"),
+        [
+            ("ER+ and ER-", "ER"),
+            ("XER+ and ER-", "ER"),
+            ("ER++", "ER"),
+            ("(ER+)", "ER"),
+            ("αER+ ER-", "ER"),
+            ("µER+ ER-", "ER"),
+            ("PR+ ER-", "ER"),
+            ("ER", "ER"),
+            ("", "ER"),
+        ],
+    )
+    def test_a_signed_word_is_read_as_the_word_set_reads_it(self, text, word) -> None:
+        assert jats_parser_module._prints_signed(text, word) == (
+            word in jats_parser_module._signed_words((text,))
         )
 
 

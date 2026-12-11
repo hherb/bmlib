@@ -1951,6 +1951,24 @@ def _signed_words(texts: Iterable[str]) -> set[str]:
     return words
 
 
+def _prints_signed(text: str, word: str) -> bool:
+    """Does ``text`` print ``word`` with a ``+`` directly after it?
+
+    ``word in _signed_words((text,))`` for a non-empty ``word``, without
+    building the set, which made a paragraph's breaks quadratic (issue #879).
+
+    shortcut: still one scan of ``text`` per call, in C (0.4 s for 8,000
+    marker breaks in one 150 kB ``<p>``); keep the buffer's ``+`` words as it
+    grows if a real article comes near that.
+    """
+    at = text.find(word + "+")
+    while at != -1:
+        if at == 0 or not _is_word_char(text[at - 1]):
+            return True
+        at = text.find(word + "+", at + 1)
+    return False
+
+
 def _break_is_white_space(
     before: str, after: str | None = None, signed: set[str] | None = None
 ) -> bool:
@@ -1993,7 +2011,7 @@ def _break_is_white_space(
         return False
     if after is not None and not (after and _is_word_char(after[0])):
         return True
-    return marker in (_signed_words((before,)) if signed is None else signed)
+    return _prints_signed(before, marker) if signed is None else marker in signed
 
 
 def _settle_cell_breaks(cell: str, signed: set[str]) -> str:
@@ -5512,9 +5530,10 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         Read *"reads the buffer"* as this paragraph means it — consults it at
         all — and not as three local names. The walk is keyed on
         ``self.current_text`` and ``self._pop_text_buffer()`` as well as on
-        ``text``/``normalized_text``/``element_text``, because for a
-        non-accumulating element ``element_text = self.current_text`` makes the
-        first two the same value; keyed on the locals alone it passed an arm
+        ``text``/``normalized_text``/``element_text``, because
+        ``self.current_text`` is the parent's buffer whatever the locals hold
+        (until #879 the preamble bound ``element_text`` to it for a
+        non-accumulating element); keyed on the locals alone it passed an arm
         reading ``self.current_text`` for ``<institution>``, which is #142 in
         the spelling an implementer is as likely to write.
 
@@ -7323,7 +7342,10 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             )
         else:
             merges = False
-            element_text = self.current_text
+            # Not the parent's buffer: no arm reads it for this element
+            # (`TestOnlyAnAccumulatingElementReadsTheBuffer`), and normalising
+            # it at every empty element's close was quadratic (issue #879).
+            element_text = ""
 
         if name in _NESTED_ARTICLE_ELEMENTS and self.nested_article_depth:
             # The depth test is unreachable by construction — expat rejects a

@@ -1912,6 +1912,14 @@ fn signed_words<'a>(texts: impl Iterator<Item = &'a str>) -> HashSet<&'a str> {
     words
 }
 
+/// Does `text` print `word` with a `+` directly after it? Python's
+/// `_prints_signed`: `signed_words` of `text` holding a non-empty `word`,
+/// without building the set, which made a paragraph's breaks quadratic (#879).
+fn prints_signed(text: &str, word: &str) -> bool {
+    text.match_indices(&format!("{word}+"))
+        .any(|(at, _)| !text[..at].chars().next_back().is_some_and(is_word_char))
+}
+
 /// Is a `<break/>` after `before` white space, or does the word go on? A
 /// `<p>`'s edge in a table cell is read by the same rule (#877).
 ///
@@ -1946,7 +1954,7 @@ fn break_is_white_space(before: &str, after: Option<&str>, signed: Option<&HashS
     }
     match signed {
         Some(signed) => signed.contains(marker),
-        None => signed_words(std::iter::once(before)).contains(marker),
+        None => prints_signed(before, marker),
     }
 }
 
@@ -3958,7 +3966,10 @@ impl Handler {
             let cut_whole = self.merges_as_cut(name);
             (self.pop_text_buffer(merge, cut_whole), merge)
         } else {
-            (self.current_text().to_string(), false)
+            // Not the parent's buffer: no arm reads it for this element, and
+            // copying and normalising it at every empty element's close was
+            // quadratic (#879).
+            (String::new(), false)
         };
 
         if NESTED_ARTICLE_ELEMENTS.contains(&name) && self.nested_article_depth > 0 {
