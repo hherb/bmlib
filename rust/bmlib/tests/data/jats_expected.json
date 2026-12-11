@@ -7754,5 +7754,832 @@
       "volume": "",
       "year": ""
     }
+  },
+  {
+    "name": "inline/cell-blocks-877/the_blocks_of_a_cell_are_parted",
+    "ok": true,
+    "value": {
+      "abstract_sections": [],
+      "authors": [],
+      "body_sections": [
+        {
+          "paragraphs": [
+            "Asshown"
+          ],
+          "subsections": [],
+          "title": "R"
+        }
+      ],
+      "doi": "",
+      "elocation_id": "",
+      "figures": [],
+      "funding_awards": [],
+      "funding_statements": [],
+      "has_body": true,
+      "issue": "",
+      "journal": "",
+      "pages": "",
+      "pmc_id": "",
+      "pmid": "",
+      "references": [],
+      "suppressed_nested_articles": 1,
+      "tables": [
+        {
+          "body_rows": [
+            [
+              "117 participants (40%) 2 CNO LR-: 0.03"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>117 participants (40%) 2 CNO LR-: 0.03</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t0",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "8607.63 (31.52)"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>8607.63 (31.52)</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t1",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "8607.63 (31.52)"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>8607.63 (31.52)</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t2",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Study n"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>Study n</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t3",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "a b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>a b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t4",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "a b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>a b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t5",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "in H2O"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>in H2O</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t6",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              ""
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t7",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "lymphocytic leuke-mia (CLL)"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>lymphocytic leuke-mia (CLL)</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t8",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Trimethoprim/sulfamethoxazole"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>Trimethoprim/sulfamethoxazole</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t9",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "0-100,000"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>0-100,000</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t10",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "anti-inflammatory"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>anti-inflammatory</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t11",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "anti-inflammatory"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>anti-inflammatory</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t12",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "0.81/- 0.86/-"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>0.81/- 0.86/-</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t13",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "R- (n = 151)"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>R- (n = 151)</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t14",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "ER+ 25 ER- 42 PR+"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>ER+ 25 ER- 42 PR+</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t15",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "10-20"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>10-20</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t16",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "one two"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>one two</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t17",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Reasons: - age - cost none"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>Reasons: - age - cost none</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t18",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "ISO 27001:2022- security"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>ISO 27001:2022- security</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t19",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "2- age"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>2- age</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t20",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "a- b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>a- b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t21",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Arms A"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>Arms A</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t22",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Key Sense CI interval"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>Key Sense CI interval</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t23",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "“talk.” (P2, HP) “no”"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>“talk.” (P2, HP) “no”</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t24",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Q: Why?"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>Q: Why?</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t25",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "V S a b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>V S a b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t26",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "T U a"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>T U a</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t27",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x y z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x y z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t28",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "12 a note"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>12 a note</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t29",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t30",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t31",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t32",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t33",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t34",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t35",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t36",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t37",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t38",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t39",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t40",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "x- y- z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>x- y- z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t41",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "106"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>106</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t42",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "xyz"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>xyz</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t43",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "leuke-mia"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>leuke-mia</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t44",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "leuke-mia"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>leuke-mia</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t45",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "leuke-mia"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>leuke-mia</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t46",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "anti-inflammatory"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>anti-inflammatory</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t47",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "leuke-mia"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>leuke-mia</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t48",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "leuke- mia"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>leuke- mia</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t49",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "High exposure a"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>High exposure a</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t50",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "12- 34"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>12- 34</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t51",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "ab"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>ab</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "o",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "i j"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>i j</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "i",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "12.3mg",
+              "x$y$z",
+              "ab"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Men (n=375)",
+              "a-",
+              "b"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Men (n=375)</th>\n      <th>a-</th>\n      <th>b</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>12.3mg</td>\n      <td>x$y$z</td>\n      <td>ab</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "h",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "a b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>a b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "p",
+          "label": ""
+        }
+      ],
+      "title": "T",
+      "volume": "",
+      "year": ""
+    }
   }
 ]

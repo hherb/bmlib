@@ -93,6 +93,16 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **The paragraphs and list items of one table cell are parted** (#877, as in
+  Python; the figures are in the root `CHANGELOG.md`). A cell collected its
+  text with nothing between one block and the next, so
+  `<p>64 (8.5)</p><p>67 (9.6)</p>` read `64 (8.5)67 (9.6)` and a list read
+  `onetwo`. A `<p>`'s edge is read as a `<break/>` is, so a word broken over
+  two paragraphs goes on (`leuke-` / `mia` reads `leuke-mia`); the edge of a
+  `<list-item>`, a `<label>`, a `<title>` or another line of its own is
+  always white space. `JATS_CANONICAL_VERSION` is 4, so stored `jats-1` to
+  `jats-3` canonical texts, and the chunks, embeddings and citations
+  pointing into them, re-derive.
 - **A registry ID the model names in two spellings is one entry** (#872,
   as in Python; `read_transparency_reply`). An accepted ID equal to an
   earlier one by `registry_ids`' rules (case, white space, a PROSPERO

@@ -22780,3 +22780,210 @@ class TestAWordBrokenAtALineBreakGoesOn:
             "Annals of Anti-Infective Medicine",
             "A non-inferiority trial",
         )
+
+
+class TestTheBlocksOfACellAreParted:
+    """Issue #877: two paragraphs or list items of one cell are not one word.
+
+    No element's start or end gave the cell white space, so a ``<p>`` or a
+    ``<list-item>`` that closed inside it delivered nothing and
+    ``<p>64 (8.5)</p><p>67 (9.6)</p>`` read ``64 (8.5)67 (9.6)``. The
+    start and end of an element set on a line of its own now part the text
+    beside it: a ``<p>`` by the rule for a ``<break/>`` (a word the deposit
+    broke over two paragraphs goes on, ``leuke-`` / ``mia``), the others by a
+    space whatever stands before them, since a list's ``-`` is a bullet. The
+    figures are in docs/DECISIONS.md.
+    """
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            (
+                "<p>117 participants (40%)</p><p>2 CNO</p><p>LR-: 0.03</p>",
+                "117 participants (40%) 2 CNO LR-: 0.03",
+            ),
+            # A start parts as an end does: text stands directly in a cell too.
+            ("8607.63<p>(31.52)</p>", "8607.63 (31.52)"),
+            ("<p>8607.63</p>(31.52)", "8607.63 (31.52)"),
+            ("<bold>Study</bold><p><italic>n</italic></p>", "Study n"),
+            # An empty paragraph parts, and nothing is added beside white space,
+            # at the cell's edges or between a word's formatted parts.
+            ("a<p/>b", "a b"),
+            ("<p>a </p>\n<p> b</p>", "a b"),
+            ("in<p>H<sub>2</sub>O</p>", "in H2O"),
+            ("<p></p>", ""),
+            # Neither a raised run nor code stands on a line of its own.
+            ("<p>10<sup>6</sup></p>", "106"),
+            ("x<code>y</code>z", "xyz"),
+        ],
+    )
+    def test_paragraphs_are_parted(self, cell: str, expected: str) -> None:
+        assert _only_cell(cell) == expected
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            ("<p>lymphocytic leuke-</p><p>mia (CLL)</p>", "lymphocytic leuke-mia (CLL)"),
+            ("<p>Trimethoprim/</p><p>sulfamethoxazole</p>", "Trimethoprim/sulfamethoxazole"),
+            ("<p>0-</p><p>100,000</p>", "0-100,000"),
+            ("anti-<p>inflammatory</p>", "anti-inflammatory"),
+            ("<p>anti-</p>inflammatory", "anti-inflammatory"),
+            # Where the hyphen ends no word, or is a marker's minus sign, it does not.
+            ("<p>0.81/-</p><p>0.86/-</p>", "0.81/- 0.86/-"),
+            ("<p>R-</p><p>(n = 151)</p>", "R- (n = 151)"),
+            ("<p>ER+</p><p>25 ER-</p><p>42 PR+</p>", "ER+ 25 ER- 42 PR+"),
+            # A line break beside the boundary is the only break there, so the
+            # first of the two does not read as one that nothing follows.
+            ("<p>10-<break/></p><p>20</p>", "10-20"),
+            ("<p>leuke-<break/></p><p>mia</p>", "leuke-mia"),
+            ("<p>leuke-</p><break/><p>mia</p>", "leuke-mia"),
+            ("<p>leuke-</p><p><break/>mia</p>", "leuke-mia"),
+            ("anti-<break/><p>inflammatory</p>", "anti-inflammatory"),
+            # Nor does a formula that renders to nothing stand between them.
+            (
+                "<p>leuke-</p><inline-formula><inline-graphic/></inline-formula><p>mia</p>",
+                "leuke-mia",
+            ),
+            # White space the deposit puts between the two parts them, as after
+            # a `<break/>`.
+            ("<p>leuke-</p>\n<p>mia</p>", "leuke- mia"),
+        ],
+    )
+    def test_a_word_broken_over_two_paragraphs_goes_on(self, cell: str, expected: str) -> None:
+        assert _only_cell(cell) == expected
+
+    @pytest.mark.parametrize(
+        ("cell", "expected"),
+        [
+            (
+                "<list><list-item><p>one</p></list-item><list-item><p>two</p></list-item></list>",
+                "one two",
+            ),
+            (
+                "Reasons:<list><list-item><label>-</label><p>age</p></list-item>"
+                "<list-item><label>-</label><p>cost</p></list-item></list>none",
+                "Reasons: - age - cost none",
+            ),
+            # A hyphen at an item's or a label's end breaks no word.
+            (
+                "<list><list-item><p>ISO 27001:2022-</p></list-item>"
+                "<list-item><p>security</p></list-item></list>",
+                "ISO 27001:2022- security",
+            ),
+            (
+                "<list><list-item><label>2-</label><p>age</p></list-item></list>",
+                "2- age",
+            ),
+            # An item that holds its text directly, as no DTD admits.
+            ("<list><list-item>a-</list-item><list-item>b</list-item></list>", "a- b"),
+            (
+                "<list><title>Arms</title><list-item><p>A</p></list-item></list>",
+                "Arms A",
+            ),
+            (
+                "<def-list><term-head>Key</term-head><def-head>Sense</def-head><def-item>"
+                "<term>CI</term><def><p>interval</p></def></def-item></def-list>",
+                "Key Sense CI interval",
+            ),
+            (
+                "<disp-quote><p>“talk.”</p><attrib>(P2, HP)</attrib></disp-quote>"
+                "<disp-quote><p>“no”</p></disp-quote>",
+                "“talk.” (P2, HP) “no”",
+            ),
+            ("<speech><speaker>Q:</speaker><p>Why?</p></speech>", "Q: Why?"),
+            (
+                "<verse-group><title>V</title><subtitle>S</subtitle><verse-line>a</verse-line>"
+                "<verse-line>b</verse-line></verse-group>",
+                "V S a b",
+            ),
+            (
+                "<question><title>T</title><alt-title>U</alt-title><p>a</p></question>",
+                "T U a",
+            ),
+            ("x<preformat>y</preformat>z", "x y z"),
+            ("12<fn><label>a</label><p>note</p></fn>", "12 a note"),
+            # A rule across the cell holds no text and parts what it stands between.
+            ("High exposure<hr/><xref>a</xref>", "High exposure a"),
+            ("12-<hr/>34", "12- 34"),
+            # Each by itself, at its start and its end, the hyphen no word's.
+            *(
+                (f"x-<{name}>y-</{name}>z", "x- y- z")
+                for name in (
+                    "preformat",
+                    "label",
+                    "title",
+                    "subtitle",
+                    "alt-title",
+                    "list-item",
+                    "term",
+                    "term-head",
+                    "def-head",
+                    "speaker",
+                    "verse-line",
+                    "attrib",
+                )
+            ),
+        ],
+    )
+    def test_the_other_lines_are_always_parted(self, cell: str, expected: str) -> None:
+        assert _only_cell(cell) == expected
+
+    def test_a_header_cell_is_parted_in_every_rendering(self) -> None:
+        table = (
+            "<table><thead><tr><th><p>Men</p><p>(n=375)</p></th></tr></thead>"
+            "<tbody><tr><td><p>one</p><p>two</p></td></tr></tbody></table>"
+        )
+        article, html = JATSParser(_table_containing(table)).parse_with_html()
+        (stored,) = article.tables
+
+        assert (stored.header_rows, stored.body_rows) == ([["Men (n=375)"]], [["one two"]])
+        assert "<th>Men (n=375)</th>" in stored.html_content
+        assert "<td>one two</td>" in html
+        assert "\x00" not in html
+
+    def test_each_cell_of_a_row_is_read_by_itself(self) -> None:
+        table = (
+            "<table><tbody><tr><td><p>a-</p></td><td>b</td></tr>"
+            "<tr><td><p>c</p></td><td><p>d</p></td></tr></tbody></table>"
+        )
+        (stored,) = JATSParser(_table_containing(table)).parse().tables
+
+        assert stored.body_rows == [["a-", "b"], ["c", "d"]]
+
+    def test_a_table_inside_a_cell_parts_its_own_cell_only(self) -> None:
+        inner = (
+            "<table-wrap><table><tbody><tr><td><p>i</p><p>j</p></td></tr></tbody></table>"
+            "</table-wrap>"
+        )
+        table = f"<table><tbody><tr><td><p>a{inner}b</p></td></tr></tbody></table>"
+        tables = JATSParser(_table_containing(table)).parse().tables
+
+        assert sorted(stored.body_rows for stored in tables) == [[["ab"]], [["i j"]]]
+
+    def test_a_line_held_back_from_the_cell_parts_nothing(self) -> None:
+        # A credit's <p>, a formula's <label> and a nested article's <p> never
+        # reach the cell, so none may part the text around them.
+        table = (
+            "<table><tbody><tr>"
+            "<td>12.3<graphic><permissions><license><p>CC BY</p></license></permissions>"
+            "</graphic>mg</td>"
+            "<td>x<inline-formula><label>1</label><tex-math>y</tex-math></inline-formula>z</td>"
+            "<td>a<response><body><p>No</p></body></response>b</td>"
+            "</tr></tbody></table>"
+        )
+        (stored,) = JATSParser(_table_containing(table)).parse().tables
+
+        assert stored.body_rows == [["12.3mg", "x$y$z", "ab"]]
+
+    def test_the_sentence_around_a_table_gains_nothing(self) -> None:
+        article = JATSParser(
+            _article_with(
+                body=(
+                    "<sec><title>R</title><p>As<table-wrap><table><tbody><tr><td><p>a</p>"
+                    "<p>b</p></td></tr></tbody></table></table-wrap>shown</p></sec>"
+                )
+            )
+        ).parse()
+
+        assert article.body_sections[0].paragraphs == ["Asshown"]
+        assert article.tables[0].body_rows == [["a b"]]

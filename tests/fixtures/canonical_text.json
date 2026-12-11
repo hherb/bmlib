@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1425,7 +1425,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1538,7 +1538,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1600,7 +1600,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
       }
     },
     {
@@ -1670,7 +1670,69 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-3"
+        "converter_version": "jats-4"
+      }
+    },
+    {
+      "name": "jats/cell-blocks",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article><front><article-meta>\n<title-group><article-title>Blocks in a cell</article-title></title-group>\n</article-meta></front>\n<body><sec><title>Results</title>\n<table-wrap id=\"t1\"><label>Table 1</label>\n<table><thead><tr><th><p>Arm A</p><p>n (%)</p></th><th>Notes</th></tr></thead>\n<tbody><tr><td><p>64 (8.5)</p><p>67 (9.6)</p></td><td><list><list-item><label>-</label><p>age</p></list-item><list-item><label>-</label><p>cost</p></list-item></list></td></tr>\n<tr><td><p>0-</p><p>100,000</p></td><td><p>lymphocytic leuke-</p><p>mia</p></td></tr></tbody></table></table-wrap>\n</sec></body>\n</article>\n",
+      "expected": {
+        "text": "Blocks in a cell\n\nResults\n\nTables\n\nTable 1\n\nArm A n (%)\tNotes\n\n64 (8.5) 67 (9.6)\t- age - cost\n\n0-100,000\tlymphocytic leuke-mia",
+        "title_span": {
+          "start": 0,
+          "end": 16
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 18,
+              "end": 25
+            },
+            "blocks": []
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 27,
+              "end": 33
+            },
+            "blocks": []
+          },
+          {
+            "level": 2,
+            "heading_span": {
+              "start": 35,
+              "end": 42
+            },
+            "blocks": [
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 44,
+                  "end": 61
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 63,
+                  "end": 93
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 95,
+                  "end": 126
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-4"
       }
     },
     {

@@ -588,10 +588,13 @@ the journal title: a no-break, thin or hair space the publisher put between
 and a cited field. A word broken there after a hyphen or a slash goes on
 (`anti-<break/>inflammatory` reads `anti-inflammatory`), and in a table cell
 the minus sign on a marker keeps its space (`ER-<break/>42` beside an `ER+`
-reads `ER- 42`) *(unreleased, #874)*. `RENDERER_VERSION` is **9** at this
-writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7
-for #518, 8 for a `<role>` that is no part of the name it sits in and 9 for
-#868 and #874 (8 and 9 unreleased), so a cache written by an earlier release is
+reads `ER- 42`) *(unreleased, #874)*. The paragraphs, list items, labels and
+titles inside one table cell are parted too: `<p>64 (8.5)</p><p>67 (9.6)</p>`
+read `64 (8.5)67 (9.6)`. A word broken over two paragraphs goes on, as at a
+`<break/>` *(unreleased, #877)*. `RENDERER_VERSION` is **10** at this writing:
+4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8
+for a `<role>` that is no part of the name it sits in, 9 for #868 and #874 and
+10 for #877 (8 to 10 unreleased), so a cache written by an earlier release is
 re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
@@ -2810,7 +2813,7 @@ for section in doc.sections:              # flat, in order; level 1 is top
     heading = section.heading_span and doc.span_text(section.heading_span)
     for block in section.blocks:          # kind: "paragraph" or "table_row"
         print(section.level, heading, block.kind.value, doc.span_text(block.span))
-doc.converter_version                     # "jats-3"
+doc.converter_version                     # "jats-4"
 ```
 
 - **Spans count Unicode code points**, half-open `[start, end)`: Python's

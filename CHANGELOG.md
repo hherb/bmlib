@@ -59,6 +59,39 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **The paragraphs and list items of one table cell are parted** (#877, both
+  languages; `bmlib.fulltext.jats_parser`). A cell collected its text with
+  nothing between one block and the next, so
+  `<p>64 (8.5)</p><p>67 (9.6)</p>` read `64 (8.5)67 (9.6)` and a list read
+  `onetwo`. The start and end of an element that stands on a line of its own
+  in a cell now part the text beside them: `<p>`, `<list-item>`, `<label>`,
+  `<title>`, `<subtitle>`, `<alt-title>`, `<term>`, `<term-head>`,
+  `<def-head>`, `<speaker>`, `<verse-line>`, `<attrib>`, `<preformat>` and
+  `<hr>`.
+  - **A word broken over two paragraphs goes on**, by the rule of a
+    `<break/>` (#874): `leuke-` / `mia` reads `leuke-mia` and `0-` /
+    `100,000` reads `0-100,000`, as before. Every other line is parted
+    whatever ends it, since a list's `-` is a bullet. **Not caught**: a
+    paragraph that ends in a slash or a hyphen and breaks no word can still
+    be joined (a URL ending in `/` followed by another URL, in 2 archive
+    articles), and a word broken over two paragraphs with white space between
+    them in the file is still parted.
+  - **What moves**, diffed against `main` over every field of the article,
+    the HTML and the canonical text:
+
+    | Corpus | Articles | Move | Body cells moved |
+    |---|---|---|---|
+    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 475 | 6,984 |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 5,889 | 94,546 |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 91 | 532 |
+
+    Every moved value is the old one with spaces inserted, all of them in
+    tables (11 header cells, in 5 archive articles and one back-file; the
+    rest body cells).
+  - **Stored values**: `RENDERER_VERSION` is 10, so every cached full text
+    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 4, so
+    stored `jats-1` to `jats-3` canonical texts, and the chunks, embeddings
+    and citations pointing into them, re-derive.
 - **A registry ID the model names in two spellings is one entry** (#872,
   both languages; `read_transparency_reply`). An accepted ID equal to an
   earlier one by `registry_ids`' rules (case, white space, a PROSPERO
@@ -112,10 +145,9 @@ All notable changes to bmlib are documented here. The format is based on
     and citations pointing into them, re-derive.
   - Left open: #873 (a table row wider than its table's first row is cut from
     `html_content`, and why the HTML moves in 3 fewer archive articles than
-    the canonical text), #877 (paragraphs inside one table cell are joined
-    with nothing between them) and #879 (many empty elements in one parent
-    parse in quadratic time), all three found here and older than this
-    change. Text the reader never read stays unread (`<corresp>`, `<sig>`, a
+    the canonical text) and #879 (many empty elements in one parent parse in
+    quadratic time), both found here and older than this change. #877 is the
+    entry above. Text the reader never read stays unread (`<corresp>`, `<sig>`, a
     short `<alt-title>`, a cell outside a `<table-wrap>`, #245).
 
 - **Three printed forms of a registry ID are read** (#867, #869, both

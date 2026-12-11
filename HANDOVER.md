@@ -1,95 +1,47 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-10 (**#872; branch
-`fix/transparency-id-fold-872`**). **0.14.0 is tagged
-and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801); `release.yml`
-run 44306259452 **still waits at the `pypi` gate for the maintainer**
-(checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0 is not yet
-on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it once PyPI
-has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after)._
-
-## This branch: #872, an ID named in two spellings is one entry
-
-`read_transparency_reply`, both languages: an accepted registry ID equal
-to an earlier one by `registry_ids`' `normalise` is folded into it, the
-first spelling kept with both quote lists (each span once). Shared fixture
-cases `folded_ids`, `folded_results` (every result of the later spelling
-added), `folded_prefix_words` (PROSPERO and EudraCT words in either order,
-and two IDs that must not fold) and `refused_not_folded`, added by the
-pre-merge review: the first case alone let a fold that lost the later
-spelling's citations, contradicted quotes or not-found quotes pass in both
-languages. The issue's two smaller points (a refused ID that `normalise`
-equates; a kept ID not checked against its quote) need a call and are
-#876. StudyAnalyzer's Transparency tab is the consumer.
-
-## Merged on 2026-12-10: #867 and #869 (PR #870)
-
-`bmlib.quality.registry_ids`, both languages: an OSF ID in capitals is found
-(578 in the 97,909-article PMC package, where no other reading moves), an EU
-CT number under the EudraCT word is read whole (3 articles there; the issue
-had found none), and ANZCTR's `p` on a model-named ID is accepted and equals
-the text's ID. Rust reads U+001C to U+001F as white space, as Python does.
-What reads as a missed simplification is in DECISIONS (*quality*, #867).
-**Left by #860's review**: #868 (a `<break/>` welds the words beside it;
-PR #875 open). **Left by PR #870's review**: #871 (an EU CT number with and
-without its last two digits is two IDs, though the digits only count
-resubmissions of one trial; **the maintainer's call**: a model naming
-`2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's
-ID listed as unnamed).
-
-## Merged on 2026-12-09 and 12-10
-
-_Last updated: 2026-12-10 (**#868 and #874; branch `fix/jats-break-868`**). **0.14.0
-is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
+_Last updated: 2026-12-11 (**#877; branch `fix/jats-cell-blocks-877`**).
+**0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
 is not yet on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #868 and #874, a `<break/>` is white space unless a word goes on
+## This branch: #877, the blocks of one table cell are parted
 
-`bmlib.fulltext.jats_parser` and Rust's `jats_reader` (PR #875): the reader
-had no arm for `<break/>`, so the words beside a line break were joined
-(`RecruitingNCT04248998`). It is now one space. A word broken after a hyphen
-or a slash goes on (`anti-<break/>inflammatory` stays `anti-inflammatory`),
-and the minus sign on a marker keeps its space (`ER-<break/>42` beside an
-`ER+`, `D+/R-<break/>(n = 151)`): a table cell is handed a mark and decides
-when its table ends. Diffed against `main`, 1,054 of 8,118 served, 18,909 of
-97,909 archive and 2,202 of 55,543 back-file articles move, nearly all in
-table cells, every move spaces added. `RENDERER_VERSION` is 9 and the
-canonical text `jats-3`, so cached full texts re-render and stored canonical
-texts re-derive. What reads as an oversight, what the sign rule misses and
-what it costs are in DECISIONS (*fulltext*, #868, #874).
+`bmlib.fulltext.jats_parser` and Rust's `jats_reader`: two paragraphs or list
+items in one cell were joined (`64 (8.5)67 (9.6)`). A `<p>`'s edge now takes
+the `<break/>` mark and #874's rule, since deposits break a word over two
+paragraphs (`leuke-` / `mia`); a list item's, a label's, a title's and any
+other line's is always a space. 475 of 8,118 served, 5,889 of 97,909 archive
+and 91 of 55,543 back-file articles move, every move white space added inside
+a table. `RENDERER_VERSION` is 10 and the canonical text `jats-4`. The
+reasoning and what it misses are in DECISIONS (*fulltext*, #877).
 
-- **Found here, filed**: #873 (a table row wider than its table's first row
-  is cut from `html_content`, in 22 served and 201 archive articles), #877
-  (**the next thing of this kind**: paragraphs or list items inside one
-  table cell are joined with nothing between them, `(40%)2 CNO`, 69,427
-  cells in 5,742 archive articles) and #879 (every element end normalises
-  the whole open buffer, so 8,000 empty elements in one `<p>` take 6 s;
-  synthetic; the pre-merge review added that the #874 rule's read of the
-  buffer outside a cell triples it, 25.6 s against 8.7 s, issue comment).
-- **Pre-merge review**: no Python/Rust divergence over 318 differential
-  documents. It added tests for the word-character ranges' edges (`²`, `µ`,
-  `÷`, `À`, a full-width parenthesis), for white space other than U+0020
-  before a hyphen, and for the two outside-cell readings DECISIONS names,
-  in both languages, and it corrected the wording of the docs. Other
-  dashes before a break keep the space (none in the archive package):
-  DECISIONS.
-- **Owed downstream**: bmlibrarian_lite's Swift parser has no arm for
-  `<break/>` either (read, not run): hherb/bmlibrarian_lite#855. It needs
-  the hyphen and marker rules too.
+**Next of this kind**: #879 (every element end normalises the whole open
+buffer; #874's read of the buffer outside a cell triples it; synthetic so
+far) and #873 (a table row wider than its table's first row is cut from
+`html_content`: 22 served, 201 archive articles; whether several `<table>`s
+in one `<table-wrap>` are one table is the decision under it).
 
-## Merged 2026-12-07 to 12-10
+## Merged on 2026-12-10 (PRs #870, #875, #878)
 
-- **#867 and #869** (PR #870): an OSF ID in capitals, an EU CT number under
-  the EudraCT word and ANZCTR's `p` are read (`registry_ids`, DECISIONS,
-  *quality*, #867). **Left by its review**: #871 (an EU CT number with and
-  without its last two digits is two IDs, though they name one trial; **the
-  maintainer's to weigh**) and #872 (the reply reader keeps an ID the model
-  names in two spellings twice).
+- **#868 and #874** (PR #875): a `<break/>` is white space unless a word goes
+  on after a hyphen or slash (DECISIONS, *fulltext*). **Owed downstream**:
+  bmlibrarian_lite's Swift parser has no arm for `<break/>`
+  (hherb/bmlibrarian_lite#855); it needs the hyphen and marker rules, and
+  #877's, too.
+- **#872** (PR #878): a registry ID the model names in two spellings is one
+  entry. Its two smaller points need a call: **#876**.
+- **#867 and #869** (PR #870): three printed forms of a registry ID are read.
+  **The maintainer's call**: #871 (an EU CT number with and without its last
+  two digits is two IDs, though they name one trial, so a model naming
+  `2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's ID
+  listed as unnamed).
+
+## Merged 2026-12-07 to 12-09
+
 - **#860** (PR #866): a registry ID is refused when the same kind of ASCII
   character runs on past it, **not at a word boundary** (DECISIONS,
   *quality*). **The maintainer may weigh the cost**: 54 IDs in the PMC
@@ -228,12 +180,6 @@ differ on purpose: DECISIONS, *step 1c*; Swift needs
 library use is not exposed through the FFI. **Next**: StudyAnalyzer's step 2
 and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 
-- **Rules to keep** (the reasoning is in `docs/DECISIONS.md`, "library"):
-  files are write-once; one record per installation; **nothing is deleted
-  automatically** (only the user's `remove_*`); no database; name clashes
-  judged under case folding; a folder of only newer records fails the save
-  with `NewerRecord`; iCloud placeholders count as user files on open; record
-  updates are serialised in one process only.
 - `save` still rescans per call (0.5 s at 4,000 papers in Python); its
   `shortcut:` says to pass a `Scan` when a scan's cost shows in a lookup.
 - **Parked, from the #755-7 decision**: byte-identical files of two different
@@ -267,8 +213,6 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 - **Open library issues**: #755 (items 1 and 6's noise; item 2 fixed above
   except its DOI-only example, the known miss); #865 (the display-text
   review's three decisions, above). #778 is done.
-- **Left open on purpose**: separate processes of one installation writing one
-  record (out of scope; an app has one process per installation).
 
 ## Left open past 0.13.0 / crate 0.4.0 (released 2026-11-10, PR #736)
 
@@ -331,15 +275,14 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   version line, `CLAUDE.md`'s header, `docs/manual/index.md`'s header line —
   and all five agree; only `bmlib/__init__.py` is guarded by anything but this
   list.
-- **What each release shipped is in `CHANGELOG.md`** — do not re-narrate it
-  here. 0.6.0, 0.7.0 and 0.8.0 each moved stored values, none behind a flag;
-  **0.9.0 moves nothing stored**; **0.9.1 moves stored full text** (#79);
-  **0.10.0 moves nothing stored but re-fetches the whole sync window once**
-  (#95); **0.11.0 moves stored values broadly** (see above); **0.12.0 re-renders cached full text by itself** (`RENDERER_VERSION` 7) and moves OpenAlex `pmcid` and extractor `study_type` (its CHANGELOG summary); **0.13.0 makes stored PDF and Markdown canonical texts stale** (pdf-7, markdown-2) and keeps the full-text cache; **0.14.0 makes nothing stored stale** and labels bioRxiv and
-  medRxiv full-text sources with their version on a re-fetch. The two questions are independent, and a downstream reading only the
-  number must still read this list.
-- **Tests on `fix/jats-break-868`** (2026-12-10, PostgreSQL 18 required):
-  Python 12,054 passed + 23 skipped (environmental); Rust workspace 2,090
+- **What each release shipped, and which stored values it moves, is in
+  `CHANGELOG.md`**; do not re-narrate it here. The version number says nothing
+  about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
+  values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
+  (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
+  `jats-4`).
+- **Tests on `fix/jats-cell-blocks-877`** (2026-12-11, PostgreSQL 18 required):
+  Python 12,119 passed + 23 skipped (environmental); Rust workspace 2,091
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -352,13 +295,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   name tests (APFS) and `test_pymupdf_requires_dependency`.
 - **Run the PostgreSQL half locally — it finds real bugs**: `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
   port=5532 dbname=bmlib_test user=postgres" BMLIB_REQUIRE_POSTGRESQL=1` (v18; v16 on 5432 is CI's).
-- **Documentation is kept current; treat drift as a regression.** The
-  `unreleased` markers in `docs/manual/` and `ROADMAP.md` are promoted at
-  release; 0.11.0 promoted all 354, 0.12.0 all 189, 0.13.0 206 and 0.14.0 76 (rewriting the `#…-unreleased` anchor links to `#…-0120` with them), and new ones are written bare again
-  (`*(unreleased)*`). Grep case-insensitively for the bare word, since the markers take
-  several spellings, and reword a *prose* use ("is itself unreleased") rather
-  than promote it. Write the marker bare, never with a guessed version, and leave the ones in
-  `docs/superpowers/plans/` alone.
+- **Documentation is kept current; treat drift as a regression.** New
+  markers are written bare (`*(unreleased)*`, never a guessed version) and
+  promoted at release, with the `#…-unreleased` anchor links rewritten. Grep
+  case-insensitively for the bare word, reword a *prose* use, and leave the
+  ones in `docs/superpowers/plans/` alone.
 - **`main` is protected by the `protect_main` ruleset**: no deletion, no
   non-fast-forward push, CodeQL code scanning plus code quality required to
   merge. CodeQL comes from GitHub's *default setup* (no workflow file), ignores
@@ -368,57 +309,56 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**132 open** (2026-12-10, `gh issue list --state open --limit 400
---json number`; 131 once this branch's PR merges, #872 with it). The
-newest are #879, #877, #874 and #873 (JATS, from PR #875's work, which
-fixes #874 with #868), #876, #871 and #868 (above), #865, #861, #862 and #858 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into the lists
-below, and #577 stays open for its point 3. #651 is #632's residual. **#623**
-(pdf-4's review residuals: indent misses, a numbered quantity read as a
+**129 open** on 2026-12-11, 128 once this branch's PR merges
+(`gh issue list --state open --limit 400 --json number`). The newest are #879
+and #873 (JATS, above), #876 and #871 (above), #865, #861, #862 and #858
+(above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
+the lists below, and #577 stays open for its point 3. #651 is #632's residual.
+**#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
 is more than a warning; the maintainer's call) and **#595** (`render_html`'s
 weaker furniture rule; measure the move by diffing before choosing) and
-**#628**'s remaining causes are the PDF path's open work. **#528** and
-**#529** are PR #526's review's, both `find_passage` decisions: a superscript
-digit makes different numbers match exactly (`10³` vs `103`), and a quote
-whose seeds are all too common is rejected at 0.0. **#537** is #507's Rust/FFI
-half (refusing a non-ISO evidence date needs `retraction_status` to return a
-`Result`, an app API change); **#520** is the Rust store's import, which owes
-#522's nature rule too. **Five more filed on 2026-10-17 are in no list below
-yet**: the FFI spike's #491, #492, #493 and #496; and the Rust reader's #495
-(per-element recursion aborts on deep nesting). They are: the Rust audit's
-#314 (a decision), the Rust side's #332, **#467** (follow #463's port parity),
-**#468** (follow #227), **#471** (follow #470), **#476** (follow #474),
-**#483** (follow #475), #409 (follow #406), #411 (follow #407), #416 (follow
-#413/#415), #421 (follow #414), #426 (follow #423), #432 (follow #425/#429;
-now also #145's five Python-only fixtures) and #436 (follow #172), and the
-Python list: #92, #94, #128, #137, #142, #143, #144, #150, #154, #156, #157,
-#173, #174, #175, #177, #178, #179, #197, #201, #204, #207, #209, #212, #222,
-#233, #235, #240, #242, #244, #245, #247, #249, #251, #252, #253, #260, #273,
-#275, #278, #279, #281, #282, #283, #286, #287, #288, #290, #291, #342, #465
-(three local transport classes stay `transport-`; a decision), **#480**
-(render affiliations in the cached HTML? a decision), **#481** (strip an
-affiliation's trailing `;`/`,`? a decision), and — **not filed**, open by
-decision since PR #479 and recorded only in `docs/DECISIONS.md` — whether a
-malformed `pmc_id` should WARN rather than DEBUG (#304's level), #456 (a Rust
-regex-engine error still yields a determinate answer; a design decision), #451
-(label the phrase-search strata's protocols and phase-specific trials, a
-decision), #454 (full-text study typing reads a cited trial; a design
-question), #393 (an element-only citation whose text sits only in unread
-children renders blank), #396 (those children's text reaches no field and no
-counter), #419 and #420 (PR #418's review: count a replaced first page, count
-a partly tagged `<string-name>`'s bare text — both "count it?" decisions),
-#424 (#224's WARNING calls a citation note's `<p>` missing; measured 0), #430
-(a `<collab>`'s directly held `<email>`/`<ext-link>`/`<on-behalf-of>` welds
-into its name; a per-element decision), #431 (a `contrib-type="collab"`
-contributor, a consortium or its members, is not an author; a role decision),
-#434 (a cited roster's members become cited authors ahead of the group, and
-the `citation` string carries one spelling of a member and not the other),
-#435 (a double space where a roster sits mid-name), **#439** (an element-only
-citation printed in prose — every one an eLife dataset citation — is counted
-but its DOI reaches no field; a decision), #441 (a `<citation-alternatives>`
-group of two typeset renditions prints both) and #442 (an element-only
-citation inside a related work in prose prints its fields run together;
-invalid JATS), both decisions from PR #440's review. Re-count against `gh`.
+**#628**'s remaining causes are the PDF path's open work. **#528** and **#529**
+are PR #526's review's, both `find_passage` decisions: a superscript digit makes
+different numbers match exactly (`10³` vs `103`), and a quote whose seeds are
+all too common is rejected at 0.0. **#537** is #507's Rust/FFI half (refusing a
+non-ISO evidence date needs `retraction_status` to return a `Result`, an app API
+change); **#520** is the Rust store's import, which owes #522's nature rule too.
+**Five more filed on 2026-10-17 are in no list below yet**: the FFI spike's
+#491, #492, #493 and #496; and the Rust reader's #495 (per-element recursion
+aborts on deep nesting). They are: the Rust audit's #314 (a decision), the Rust
+side's #332, **#467** (follow #463's port parity), **#468** (follow #227),
+**#471** (follow #470), **#476** (follow #474), **#483** (follow #475), #409
+(follow #406), #411 (follow #407), #416 (follow #413/#415), #421 (follow #414),
+#426 (follow #423), #432 (follow #425/#429; now also #145's five Python-only
+fixtures) and #436 (follow #172), and the Python list: #92, #94, #128, #137,
+#142, #143, #144, #150, #154, #156, #157, #173, #174, #175, #177, #178, #179,
+#197, #201, #204, #207, #209, #212, #222, #233, #235, #240, #242, #244, #245,
+#247, #249, #251, #252, #253, #260, #273, #275, #278, #279, #281, #282, #283,
+#286, #287, #288, #290, #291, #342, #465 (three local transport classes stay
+`transport-`; a decision), **#480** (render affiliations in the cached HTML? a
+decision), **#481** (strip an affiliation's trailing `;`/`,`? a decision), and —
+**not filed**, open by decision since PR #479 and recorded only in
+`docs/DECISIONS.md` — whether a malformed `pmc_id` should WARN rather than DEBUG
+(#304's level), #456 (a Rust regex-engine error still yields a determinate
+answer; a design decision), #451 (label the phrase-search strata's protocols and
+phase-specific trials, a decision), #454 (full-text study typing reads a cited
+trial; a design question), #393 (an element-only citation whose text sits only
+in unread children renders blank), #396 (those children's text reaches no field
+and no counter), #419 and #420 (PR #418's review: count a replaced first page,
+count a partly tagged `<string-name>`'s bare text — both "count it?" decisions),
+#424 (#224's WARNING calls a citation note's `<p>` missing; measured 0), #430 (a
+`<collab>`'s directly held `<email>`/`<ext-link>`/`<on-behalf-of>` welds into
+its name; a per-element decision), #431 (a `contrib-type="collab"` contributor,
+a consortium or its members, is not an author; a role decision), #434 (a cited
+roster's members become cited authors ahead of the group, and the `citation`
+string carries one spelling of a member and not the other), #435 (a double space
+where a roster sits mid-name), **#439** (an element-only citation printed in
+prose — every one an eLife dataset citation — is counted but its DOI reaches no
+field; a decision), #441 (a `<citation-alternatives>` group of two typeset
+renditions prints both) and #442 (an element-only citation inside a related work
+in prose prints its fields run together; invalid JATS), both decisions from PR
+#440's review. Re-count against `gh`.
 
 **Presentation decisions left**: **#279**, the half #231 could not reach —
 front matter rarely deposits a heading (`<author-notes>` 25 of 2,444 served
