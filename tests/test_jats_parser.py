@@ -20,7 +20,6 @@ import ast
 import dataclasses
 import logging
 import re
-import time
 import xml.sax
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -22857,7 +22856,9 @@ class TestTheMarkersOfAnAffiliationAreReadOnce:
 
     Every ``<sup>`` read its whole segment again to see whether it opened it,
     and every ``<target>``'s segment was held against every cut of the
-    ``<aff>``, so many of either were quadratic.
+    ``<aff>``, so many of either were quadratic. The test counts the characters
+    and the cuts handed to ``_cut_spans``, since a time limit does not hold
+    under coverage's tracing.
     """
 
     @pytest.mark.parametrize(
@@ -22871,12 +22872,19 @@ class TestTheMarkersOfAnAffiliationAreReadOnce:
             "<sup>1</sup><target id='t{i}'/>ab; ",
         ],
     )
-    def test_many_markers_are_read_in_linear_time(self, unit: str) -> None:
-        # CPU time: under 0.3 s each, and over 14 s with the re-read back.
-        aff = "".join(unit.format(i=i) for i in range(16_000))
-        started = time.process_time()
+    def test_the_text_read_grows_with_the_affiliation(self, unit: str, monkeypatch) -> None:
+        read = [0]
+        cut_spans = jats_parser_module._cut_spans
+
+        def counting(text, cuts, start, end):
+            read[0] += end - start + len(cuts)
+            return cut_spans(text, cuts, start, end)
+
+        monkeypatch.setattr(jats_parser_module, "_cut_spans", counting)
+        count = 2000
+        aff = "".join(unit.format(i=i) for i in range(count))
         JATSParser(_article_with(front=f"<aff id='a1'>{aff}</aff>")).parse()
-        assert time.process_time() - started < 5
+        assert 0 < read[0] < 50 * count, read[0]
 
     @pytest.mark.parametrize(
         ("aff", "linked", "expected"),
