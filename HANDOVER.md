@@ -1,6 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-12 (**#879; branch `fix/jats-buffer-normalise-879`**).
+_Last updated: 2026-12-15 (**#876; branch `fix/transparency-id-in-quote-876`,
+on top of #879's PR #881: merge that first**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -8,7 +9,16 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #879, empty elements no longer re-read their parent
+## This branch: #876, a registry ID is checked against its quote
+
+`RegistryId.id_in_quotes()` (both languages) is true when a located quote
+prints the ID, by `registry_ids.quote_holds_id`: letters and digits only, so
+a printed space or dash is no mismatch. An ID it does not hold is kept; the
+reply's stored form is unchanged (DECISIONS, *quality*). **Owed downstream**:
+StudyAnalyzer re-pins and marks such an ID in its Transparency tab. #876's
+other point is a docstring: `registry_ids_found` takes accepted IDs only.
+
+## PR #881: #879, empty elements no longer re-read their parent
 
 `bmlib.fulltext.jats_parser` and Rust's `jats_reader`: the close of an
 element without a buffer of its own normalised (Rust: copied) its parent's
@@ -31,7 +41,7 @@ cut from `html_content`: 22 served, 201 archive articles; whether several
   downstream**: bmlibrarian_lite's Swift parser has none of these rules
   (hherb/bmlibrarian_lite#855).
 - **#872** (PR #878): a registry ID the model names in two spellings is one
-  entry. Its two smaller points need a call: **#876**.
+  entry. Its two smaller points are #876 (above).
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
   **The maintainer's call**: #871 (an EU CT number with and without its last
   two digits is two IDs, though they name one trial, so a model naming
@@ -279,8 +289,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
-- **Tests on `fix/jats-buffer-normalise-879`** (2026-12-12, PostgreSQL 18 required):
-  Python 12,128 passed + 24 skipped (environmental); Rust workspace 2,091
+- **Tests on `fix/transparency-id-in-quote-876`** (2026-12-15, PostgreSQL 18 required):
+  Python 12,130 passed + 23 skipped (environmental); Rust workspace 2,092
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -307,7 +317,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**128 open** on 2026-12-12, 127 once this branch's PR merges
+**128 open** on 2026-12-15, 126 once PR #881 and this branch's PR merge
 (`gh issue list --state open --limit 400 --json number`). The newest are #873
 (JATS, above), #876 and #871 (above), #865, #861, #862 and #858
 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into

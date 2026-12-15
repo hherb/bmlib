@@ -11,6 +11,13 @@ The Python library is documented separately, in the repository's
 
 ### Added
 
+- **A registry ID is checked against the quote given for it** (#876, as in
+  Python; the argument is the root `CHANGELOG.md`'s).
+  `RegistryId::id_in_quotes` is true when a located quote prints the ID, by
+  `registry_ids::quote_holds_id`, which compares letters and digits only. An
+  ID the model got wrong beside a real quote is kept, and reads false. The
+  reply's JSON is unchanged.
+
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:
   `Library.retraction_watch()` and `ExportStore` (a library's

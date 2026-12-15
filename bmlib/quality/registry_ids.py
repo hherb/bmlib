@@ -164,11 +164,31 @@ def _normalise(ident: str) -> str:
     return _ANZCTR_P.sub(r"\1", _PREFIX.sub("", "".join(ident.upper().split()), count=1))
 
 
+def quote_holds_id(quote: str, ident: str) -> bool:
+    """True if *quote* prints the registry ID *ident* (#876).
+
+    Only letters and digits are compared, without case, whatever stands between
+    them, because papers print ``NCT 05167019``, ``NCT# 03393013`` and EudraCT
+    numbers with a typographic hyphen.  What `_normalise` drops is not asked
+    for (a PROSPERO or EudraCT word, ANZCTR's ``p``).  An ID cut out of a longer
+    number or word is not held, by `_cut_from_longer`'s rule.  A string
+    `is_registry_id` refuses is held by no quote.
+    """
+    if not is_registry_id(ident):
+        return False
+    chars = [c for c in _normalise(ident).lower() if c.isalnum() or not c.isascii()]
+    before = "(?:^|[^0-9])" if _ascii_digit(chars[0]) else ""
+    after = "(?:$|[^0-9])" if _ascii_digit(chars[-1]) else "(?:$|[^a-z])"
+    return re.search(before + "[^a-z0-9]*".join(chars) + after, quote.lower()) is not None
+
+
 def registry_ids_found(
     text: str, named: list[str], skip: list[tuple[int, int]]
 ) -> list[RegistryMatch]:
     """`find_registry_ids`, minus matches overlapping a skip span or already named.
 
+    *named* are IDs `is_registry_id` accepts: a refused one (``nct01234567``) is
+    compared all the same, and would take the text's ID off the list (#876).
     The skip filter runs before the once-each rule, so an ID first seen in a skip
     span still counts where it appears again in the body.
     """

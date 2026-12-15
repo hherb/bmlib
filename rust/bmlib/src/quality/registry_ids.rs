@@ -198,10 +198,47 @@ pub(crate) fn normalise(id: &str) -> String {
     anzctr_p().replace(&bare, "$1").into_owned()
 }
 
+/// True if `quote` prints the registry ID `id` (#876).
+///
+/// Only letters and digits are compared, without case, whatever stands between
+/// them, because papers print `NCT 05167019`, `NCT# 03393013` and EudraCT
+/// numbers with a typographic hyphen. What the comparison of IDs drops is not
+/// asked for (a PROSPERO or EudraCT word, ANZCTR's `p`). An ID cut out of a
+/// longer number or word is not held, by the rule [`find_registry_ids`]
+/// searches by. A string [`is_registry_id`] refuses is held by no quote.
+pub fn quote_holds_id(quote: &str, id: &str) -> bool {
+    if !is_registry_id(id) {
+        return false;
+    }
+    let chars: Vec<String> = normalise(id)
+        .to_lowercase()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || !c.is_ascii())
+        .map(String::from)
+        .collect();
+    let digit = |c: Option<&String>| c.is_some_and(|c| c.as_bytes()[0].is_ascii_digit());
+    let before = if digit(chars.first()) {
+        "(?:^|[^0-9])"
+    } else {
+        ""
+    };
+    let after = if digit(chars.last()) {
+        "(?:$|[^0-9])"
+    } else {
+        "(?:$|[^a-z])"
+    };
+    Regex::new(&format!("{before}{}{after}", chars.join("[^a-z0-9]*")))
+        .expect("letters and digits compile")
+        .is_match(&quote.to_lowercase())
+}
+
 /// [`find_registry_ids`], minus matches overlapping a `skip` span (code
 /// points) and IDs equal to a `named` one after normalising. The skip filter
 /// runs before the once-each rule, so an ID first seen in a skip span still
 /// counts where it appears again in the body.
+///
+/// `named` are IDs [`is_registry_id`] accepts: a refused one (`nct01234567`)
+/// is compared all the same, and would take the text's ID off the list (#876).
 pub fn registry_ids_found(
     text: &str,
     named: &[String],

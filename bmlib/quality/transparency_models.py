@@ -44,7 +44,7 @@ from bmlib.quality._full_text_agent import UnreadableReplyError
 from bmlib.quality.pico_agent import verify_quotes
 from bmlib.quality.pico_models import PicoCitation, PicoContradictedQuote, _read
 from bmlib.quality.prisma2020_models import Judgement, shown_judgement
-from bmlib.quality.registry_ids import _normalise, is_registry_id
+from bmlib.quality.registry_ids import _normalise, is_registry_id, quote_holds_id
 from bmlib.transparency.analyzer import is_industry_funder
 
 logger = logging.getLogger(__name__)
@@ -269,10 +269,22 @@ class Conflict:
 
 @dataclass
 class RegistryId:
-    """A registry ID the model named, that :func:`is_registry_id` accepts."""
+    """A registry ID the model named, that :func:`is_registry_id` accepts.
+
+    ``quoted`` says only that its quotes are in the paper;
+    :meth:`id_in_quotes` says whether one of them prints this ID.
+    """
 
     id: str
     quoted: Quoted
+
+    def id_in_quotes(self) -> bool:
+        """True when a located quote, as the paper words it, prints this ID (#876).
+
+        False for an ID with no located quote, and for one the model got wrong
+        beside a real quote: neither is verified.
+        """
+        return any(quote_holds_id(c.text, self.id) for c in self.quoted.citations)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialise to a JSON-ready dict."""
@@ -414,6 +426,8 @@ def read_transparency_reply(
     rules (case, white space, a PROSPERO word, EudraCT and its connectors,
     ANZCTR's ``p``) is folded into it: the first spelling is kept, with both
     IDs' quotes (#872).
+    An accepted ID its quotes do not print is kept too;
+    :meth:`RegistryId.id_in_quotes` tells it apart (#876).
     A ``data_level`` on a statement other than ``data_availability`` is
     dropped with a WARNING, unread.  ``industry`` comes from
     :func:`~bmlib.transparency.analyzer.is_industry_funder`, never the model.

@@ -21,6 +21,14 @@ All notable changes to bmlib are documented here. The format is based on
   `transparency_agent` (`assess` and `recheck`; a paper too long is condensed
   or refused, never cut). They are the model's reading of the paper;
   `bmlib.transparency` remains the API analyzer.
+- **A registry ID is checked against the quote given for it** (#876, both
+  languages). `RegistryId.id_in_quotes()` is true when a located quote prints
+  the ID; an ID the model got wrong beside a real quote is kept, and reads
+  false. `registry_ids.quote_holds_id(quote, ident)` is the rule: letters and
+  digits are compared, so `NCT 05167019`, `NCT# 03393013` and a EudraCT
+  number with typographic hyphens hold their IDs. Nothing in the reply's
+  stored form changes. Shared fixture: `quotes` in `registry_ids.json`,
+  `ids_in_quotes` in `transparency_replies.json`.
 - **The registry-ID patterns widen** (Python and Rust): PROSPERO accepts a
   bare `CRD` plus 11 digits, and INPLASY, OSF and EU CTR IDs are found.
   EudraCT accepts connectors between the word and the number (`number:`,
