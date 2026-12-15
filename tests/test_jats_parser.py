@@ -22851,6 +22851,73 @@ class TestEmptyElementsDoNotRescanTheirParent:
         )
 
 
+class TestTheMarkersOfAnAffiliationAreReadOnce:
+    """Issue #883: each marker of an ``<aff>`` re-read the affiliation's text.
+
+    Every ``<sup>`` read its whole segment again to see whether it opened it,
+    and every ``<target>``'s segment was held against every cut of the
+    ``<aff>``, so many of either were quadratic. The test counts the characters
+    and the cuts handed to ``_cut_spans``, since a time limit does not hold
+    under coverage's tracing. A re-read made by other means is not counted; the
+    Rust port's test measures time, so it sees its own.
+    """
+
+    @pytest.mark.parametrize(
+        "unit",
+        [
+            "ab <target id='t{i}'/>cd ",
+            "<institution>ab</institution> <sup>2</sup>cd ",
+            # Markers alone: the segment stays blank, so every one is read.
+            "<institution><sup>2</sup></institution> ",
+            "<xref rid='x'>1</xref> <sup>2</sup> ",
+            "<sup>1</sup><target id='t{i}'/>ab; ",
+        ],
+    )
+    def test_the_text_read_grows_with_the_affiliation(self, unit: str, monkeypatch) -> None:
+        read = [0]
+        cut_spans = jats_parser_module._cut_spans
+
+        def counting(text, cuts, start, end):
+            read[0] += end - start + len(cuts)
+            return cut_spans(text, cuts, start, end)
+
+        monkeypatch.setattr(jats_parser_module, "_cut_spans", counting)
+        count = 2000
+        aff = "".join(unit.format(i=i) for i in range(count))
+        JATSParser(_article_with(front=f"<aff id='a1'>{aff}</aff>")).parse()
+        assert 0 < read[0] < 50 * count, read[0]
+
+    @pytest.mark.parametrize(
+        ("aff", "linked", "expected"),
+        [
+            # What one segment held says nothing of the next one's first <sup>.
+            (
+                "<target id='a'/>X Ca<sup>2+</sup>; <target id='b'/><sup>2</sup>Y Ca<sup>2+</sup>",
+                "b",
+                "Y Ca2+",
+            ),
+            # Nor do the markers it opened with, however many were read blank.
+            ("<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>", "a1", "X Ca2+"),
+            # Three, as the third is the first to follow a cut already read.
+            ("<target id='b'/><sup>1</sup><sup>,</sup><sup>2</sup>X", "b", "X"),
+            # Once the segment holds text it does, whatever was read last.
+            ("X<sup/><sup>2</sup>", "a1", "X2"),
+            ("X<sup><xref rid='x'>a</xref></sup><sup>2</sup>", "a1", "X2"),
+            # A marked span is no text, before the first <sup> or between two.
+            ("<xref rid='x'>a</xref><sup>1</sup>X", "a1", "X"),
+            ("<sup>1</sup><xref rid='x'>a</xref><sup>2</sup>X", "a1", "X"),
+        ],
+    )
+    def test_a_marker_is_told_from_text(self, aff: str, linked: str, expected: str) -> None:
+        front = (
+            "<contrib-group><contrib contrib-type='author'><name><surname>S</surname></name>"
+            f"<xref ref-type='aff' rid='{linked}'/></contrib><aff id='a1'>{aff}</aff>"
+            "</contrib-group>"
+        )
+        article = JATSParser(_article_with(front=front)).parse()
+        assert article.authors[0].affiliations == [expected]
+
+
 class TestTheBlocksOfACellAreParted:
     """Issue #877: two paragraphs or list items of one cell are not one word.
 

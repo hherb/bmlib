@@ -67,6 +67,17 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
+  (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
+  the affiliation's whole segment again to see whether it opened it, and
+  every `<target>`'s segment was held against every cut of the `<aff>`.
+  4,000 of them took 1 to 3 s in Python, growing with the square; 16,000 now
+  take 0.1 to 0.3 s. What is known of a segment is kept, and the cuts are
+  made once. Nothing a document reads moves: with the Python reader diffed
+  against `main` over every field of the article, the HTML, the canonical
+  text and every line logged, 0 of 8,118 served and 0 of 97,909 archive
+  articles move, nor do 60,000 generated affiliations, so `RENDERER_VERSION`
+  and `jats-4` stand.
 - **Many empty elements in one paragraph no longer slow the JATS reader to
   a crawl** (#879, both languages; `bmlib.fulltext.jats_parser`). The close
   of every element without a text buffer of its own (a `<break/>`, a
@@ -79,9 +90,8 @@ All notable changes to bmlib are documented here. The format is based on
   Nothing a document reads moves: with the Python reader diffed against
   `main` over every field of the article, the HTML, the canonical text and
   the number of warnings and errors logged, 0 of 8,118 served and 0 of 97,909
-  archive articles move, so `RENDERER_VERSION` and `jats-4` stand. Left open:
-  #883 (many `<target>` or `<sup>` children in one `<aff>` are still
-  quadratic, older than this change).
+  archive articles move, so `RENDERER_VERSION` and `jats-4` stand. The same
+  inside one `<aff>` is #883 (above).
 - **The paragraphs and list items of one table cell are parted** (#877, both
   languages; `bmlib.fulltext.jats_parser`). A cell collected its text with
   nothing between one block and the next, so
@@ -543,8 +553,8 @@ All notable changes to bmlib are documented here. The format is based on
   - **Still not fetched**: a record that starts matching for another reason
     after both days have settled (a publication type or MeSH term added
     later, a correction). Pass `recheck_days` for such a search (#833).
-  - `EUROPEPMC_SETTLE_DAYS` stays 3, fixed before measurement. Whether a
-    full-text day still grows after three days is not yet measured (#833).
+  - `EUROPEPMC_SETTLE_DAYS` stays 3, fixed before measurement. A full-text
+    day can still grow long after that (#858, under *Documentation* below).
   - `UPDATE_DATE` was measured and refused as the walk: 14,171 of 16,774
     records whose text arrived on one day carry an earlier one.
     `docs/DECISIONS.md` has that and the other options.
@@ -682,7 +692,13 @@ All notable changes to bmlib are documented here. The format is based on
   ages 4 to 97. No `settle_days` value covers that, so
   `EUROPEPMC_SETTLE_DAYS` stays 3; the constant's comment (both languages) and
   the manual's *Known limits* now say a `europepmc` sync misses such records
-  without `recheck_days` over the whole window, until #858 is fixed.
+  without `recheck_days` over the whole window, until #858 is fixed. **Run 5
+  (2026-12-15) found far more**, counting only days already settled when an
+  earlier run counted them: the fetcher's own open-access search grew on 29 of
+  34 days (+2,611 records). Of those, 1,321 are on the full-text day
+  2025-12-03, whose full texts rose by 1,372 a year on; by index day the
+  open-access search grew on 30 of 35 days (+1,415) and the unfiltered one on
+  none.
 
 - **The unattended evidence weight is in both quality manuals** (#811).
   `docs/manual/quality.md` gains *Unattended evidence weight*:

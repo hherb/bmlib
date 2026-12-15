@@ -100,6 +100,10 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
+  (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
+  no longer reads the affiliation's whole segment again, and its cuts are
+  made once. Nothing a document reads moves.
 - **Many empty elements in one paragraph no longer slow the JATS reader to a
   crawl** (#879, as in Python; the argument is the root `CHANGELOG.md`'s): the
   close of an element without a text buffer of its own copied and normalised

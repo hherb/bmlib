@@ -1512,6 +1512,12 @@ struct AffiliationFrame {
     /// its marker.
     sup_start: Option<usize>,
     last_sup: Option<(usize, usize)>,
+    /// What [`Handler::affiliation_is_blank_so_far`] knows of the current
+    /// segment, so that no `<sup>` reads it again (#883): whether it holds
+    /// text, and how far into the buffer and `cuts` it has read. Both are only
+    /// ever appended to.
+    holds_text: bool,
+    blank_read: (usize, usize),
 }
 
 /// One open `<aff>` or `<aff-alternatives>` (#145). An `<aff-alternatives>`
@@ -1547,17 +1553,22 @@ struct AffiliationResolution {
     unassigned: u32,
 }
 
-/// `text[start..end]` less every byte inside one of `cuts` (byte ranges on
-/// character boundaries, possibly overlapping).
-fn cut_spans(text: &str, cuts: &[(usize, usize)], start: usize, end: usize) -> String {
-    text[start..end]
-        .char_indices()
-        .filter(|(offset, _)| {
-            let at = start + offset;
-            !cuts
-                .iter()
-                .any(|(begin, finish)| *begin <= at && at < *finish)
-        })
+/// For each byte of a buffer's `start..end`, whether it is outside every one
+/// of `cuts` (byte ranges on character boundaries, possibly overlapping).
+fn kept_bytes(cuts: &[(usize, usize)], start: usize, end: usize) -> Vec<bool> {
+    let mut kept = vec![true; end - start];
+    for &(begin, finish) in cuts {
+        for at in begin.max(start)..finish.min(end) {
+            kept[at - start] = false;
+        }
+    }
+    kept
+}
+
+/// The characters of `text` whose byte in `kept` (one per byte) is true.
+fn keep(text: &str, kept: &[bool]) -> String {
+    text.char_indices()
+        .filter(|(offset, _)| kept[*offset])
         .map(|(_, ch)| ch)
         .collect()
 }
@@ -2554,6 +2565,8 @@ impl Handler {
                 target_wrapped: false,
                 sup_start: None,
                 last_sup: None,
+                holds_text: false,
+                blank_read: (0, 0),
             })
         });
     }
@@ -2587,12 +2600,15 @@ impl Handler {
     }
 
     /// Has the current segment of this `<aff>` carried nothing but markers?
-    fn affiliation_is_blank_so_far(&self, frame: &AffiliationFrame) -> bool {
-        let buffer = &self.text_stack[frame.buffer_index];
-        let start = frame.splits.last().map_or(0, |(_, offset)| *offset);
-        cut_spans(buffer, &frame.cuts, start, buffer.len())
-            .trim()
-            .is_empty()
+    fn affiliation_is_blank_so_far(frame: &mut AffiliationFrame, buffer: &str) -> bool {
+        if !frame.holds_text {
+            let (read, cuts_read) = frame.blank_read;
+            let start = frame.splits.last().map_or(read, |(_, at)| read.max(*at));
+            let kept = kept_bytes(&frame.cuts[cuts_read..], start, buffer.len());
+            frame.holds_text = !keep(&buffer[start..], &kept).trim().is_empty();
+            frame.blank_read = (buffer.len(), frame.cuts.len());
+        }
+        !frame.holds_text
     }
 
     /// Whether a `<target>` now opening anchors a segment of the `<aff>` on
@@ -2650,16 +2666,14 @@ impl Handler {
                 .entry(target_id.clone())
                 .or_insert((record, Some(target_id)));
         } else if self.reading_affiliation(1) {
-            let Some(frame) = self.top_affiliation() else {
+            // The field, not `top_affiliation_mut`, so the buffer can be read beside it.
+            let Some(OpenAffiliation::Aff(frame)) = self.affiliation_stack.last_mut() else {
                 return;
             };
-            let offset = self.text_stack[frame.buffer_index].len();
-            let blank = self.affiliation_is_blank_so_far(frame);
-            if let Some(frame) = self.top_affiliation_mut() {
-                frame.sup_start = Some(offset);
-                if blank {
-                    frame.marker_start = Some(offset);
-                }
+            let buffer = &self.text_stack[frame.buffer_index];
+            frame.sup_start = Some(buffer.len());
+            if Self::affiliation_is_blank_so_far(frame, buffer) {
+                frame.marker_start = Some(buffer.len());
             }
         }
     }
@@ -2690,6 +2704,7 @@ impl Handler {
             if let Some((target_id, start)) = frame.target.take() {
                 frame.cuts.push((start, end));
                 frame.splits.push((target_id, end));
+                frame.holds_text = false;
             }
             frame.target_wrapped = false;
         }
@@ -2711,17 +2726,17 @@ impl Handler {
                 .trim_end_matches(|c: char| c.is_whitespace() || c == ';' || c == ',')
                 .to_string()
         };
+        // Cut once, so a segment costs its own length (#883).
+        let kept = kept_bytes(&frame.cuts, 0, text.len());
+        let part = |start: usize, end: usize| {
+            normalize_whitespace(&keep(&text[start..end], &kept[start..end]))
+        };
         let record = &mut self.affiliation_records[index];
-        record.text = normalize_whitespace(&cut_spans(text, &frame.cuts, 0, text.len()));
+        record.text = part(0, text.len());
         record.carried = record.carried || !text.trim().is_empty();
         record.segments = HashMap::new();
         record.preamble = match frame.splits.first() {
-            Some((_, first)) => trim_separator(normalize_whitespace(&cut_spans(
-                text,
-                &frame.cuts,
-                0,
-                *first,
-            ))),
+            Some((_, first)) => trim_separator(part(0, *first)),
             None => String::new(),
         };
         for (position, (target_id, start)) in frame.splits.iter().enumerate() {
@@ -2729,10 +2744,9 @@ impl Handler {
                 .splits
                 .get(position + 1)
                 .map_or(text.len(), |(_, offset)| *offset);
-            let segment = normalize_whitespace(&cut_spans(text, &frame.cuts, *start, end));
             record
                 .segments
-                .insert(target_id.clone(), trim_separator(segment));
+                .insert(target_id.clone(), trim_separator(part(*start, end)));
         }
         let filed = !record.text.is_empty();
         if let Some(OpenAffiliation::Alternatives { version_read, .. }) =

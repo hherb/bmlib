@@ -6127,14 +6127,15 @@ and read 0 moves again.
 - **Not a periodic re-walk of settled days as the default.** It is the only
   remedy that catches a record starting to match for any reason, and it costs
   the whole window on every cycle. It stays the caller's choice
-  (`recheck_days`), and what it would catch beyond full text is unmeasured
-  (#833).
+  (`recheck_days`). What it would catch beyond full text was unmeasured then;
+  #858 has #833's counts since.
 - **`EUROPEPMC_SETTLE_DAYS` stays 3 and stays "fixed before measurement".**
   The fix shipped before a full-text day's filling was measured over time,
   which `docs/SESSION-RULES.md` says not to do (#325). The maintainer chose it
   on 2026-12-06 with that stated, because the loss it ends was measured and
   large and the risk it leaves (a text stamped with an already settled day)
-  is not known to occur. #833 is the measurement.
+  was not then known to occur. #833's runs show that it does (2025-12-03
+  gained 1,379 texts a year on), which no settle period covers: #858.
 - **The ledger name did not change.** A day completed under the old clause
   means less than one completed now, but 0.14.0's rows are already unread
   (#793), so only a build between #793 and this change wrote rows that are

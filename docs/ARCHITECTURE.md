@@ -422,8 +422,8 @@ Index days are loaded in batches (none for 2026-11-16 on that day, 2,101 three
 weeks later) and full-text days in bursts (none for 2026-12-02, 15,582 for the
 day after), so `EUROPEPMC_SETTLE_DAYS` is **3, fixed before measurement**. Two
 index days counted at one day and at a week old had not grown three weeks on
-but had lost a few records (6,093 to 6,089, 446 to 439); whether a full-text
-day grows after three days is unmeasured (#833), and
+but had lost a few records (6,093 to 6,089, 446 to 439). A full-text day can
+grow long after three days (2025-12-03 by 1,379 a year on, #858), and
 `scripts/sample_europepmc_days.py` counts both again on each run. The first
 page's `hitCount` is the promise, and **any** walk that ends short of it fails
 the day — an empty page through `reconcile_delivery`'s stall rule, a cursor
