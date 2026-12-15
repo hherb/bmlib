@@ -16803,11 +16803,12 @@ _BUFFER_NAMES = frozenset({"text", "normalized_text", "element_text"})
 #: The buffer's *other* spellings, and the net is keyed on all of them
 #: because the invariant is about the base buffer being consulted at all —
 #: not about three local identifiers. ``self.current_text`` returns
-#: ``text_stack[-1]`` directly, and ``endElement``'s own preamble reads
-#: ``element_text = self.current_text`` for a non-accumulating element, so
-#: the two are the *same value* by construction: an arm reading either is
-#: byte-identically the hazard. Keyed on the locals alone, the review of #151
-#: found ``elif name in ("institution", "addr-line"):
+#: ``text_stack[-1]`` directly, which at a non-accumulating element's close is
+#: its parent's buffer, so an arm reading it is the hazard. (Until #879 the
+#: preamble bound ``element_text`` to that same value; the locals are empty
+#: there now, so an arm reading them would silently store nothing.) Keyed on
+#: the locals alone, the review of #151 found
+#: ``elif name in ("institution", "addr-line"):
 #: self.collab_address = self.current_text.strip()`` — #142's own arm, in the
 #: spelling an implementer reasoning "the ``<collab>`` buffer is already
 #: open" would reach for — passing the whole suite green.
@@ -17215,10 +17216,9 @@ def _synthetic_handler(arm: str) -> str:
 
     The preamble is what makes the controls honest: it holds every shape the
     real walk meets before the dispatch chain — the two statements binding
-    ``text`` and ``normalized_text`` under no guard, and both spellings of the
-    buffer the preamble itself reads (``self._pop_text_buffer()`` and
-    ``self.current_text``). A control that omitted them would exercise a shape
-    the real walk never sees.
+    ``text`` and ``normalized_text`` under no guard, and the guarded
+    ``self._pop_text_buffer()`` with its empty ``else`` (#879). A control that
+    omitted them would exercise a shape the real walk never sees.
 
     The accumulating guard is spelled as a *literal* rather than as the real
     module's ``_TEXT_ACCUMULATING``, because these sources are walked with an
@@ -17236,7 +17236,7 @@ def _synthetic_handler(arm: str) -> str:
         f"        if name in ({accumulating}):\n"
         "            element_text = self._pop_text_buffer()\n"
         "        else:\n"
-        "            element_text = self.current_text\n"
+        "            element_text = ''\n"
         "        text = element_text.strip()\n"
         "        normalized_text = _normalize_whitespace(element_text)\n"
         '        if name == "surname":\n'
@@ -17376,13 +17376,13 @@ class TestOnlyAnAccumulatingElementReadsTheBuffer:
     def test_a_buffer_reached_through_the_handler_is_still_a_read(self):
         """#142's other spelling, and the one the first net missed entirely.
 
-        ``self.current_text`` returns ``text_stack[-1]``, and the preamble
-        binds ``element_text`` from it for every non-accumulating element — so
-        an arm reading it consults the base buffer just as surely as one
-        reading ``text``. Keyed on the three locals alone, this arm passed the
-        whole suite green while making ``_inside_mixed_citation``'s slice
-        load-bearing: parsing a ``<back>`` whose ``<ref-list>`` is followed by
-        an ``<institution>`` put the citation into the institution's text.
+        ``self.current_text`` returns ``text_stack[-1]``, which at a
+        non-accumulating element's close is its parent's buffer — so an arm
+        reading it consults the base buffer, as one reading ``text`` did until
+        #879. Keyed on the three locals alone, this arm passed the whole suite
+        green while making ``_inside_mixed_citation``'s slice load-bearing:
+        parsing a ``<back>`` whose ``<ref-list>`` is followed by an
+        ``<institution>`` put the citation into the institution's text.
 
         An implementer reasoning "the ``<collab>`` buffer is already open, so
         ``current_text`` has what I want" writes exactly this, which made
@@ -22769,6 +22769,20 @@ class TestAWordBrokenAtALineBreakGoesOn:
             "Buy/Lease: a non-inferiority trial"
         )
 
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("hER+ and ER-<break/>alpha", "hER+ and ER-alpha"),
+            ("hER+, ER+ and ER-<break/>42", "hER+, ER+ and ER- 42"),
+            ("ER+, hER+ and ER-<break/>42", "ER+, hER+ and ER- 42"),
+        ],
+    )
+    def test_outside_a_cell_the_plus_stands_on_the_same_whole_word(self, text, expected) -> None:
+        # A cell reads its table's words; a paragraph reads its own text (#879).
+        article = JATSParser(_article_with(body=f"<sec><p>{text}</p></sec>")).parse()
+
+        assert article.body_sections[0].paragraphs == [expected]
+
     def test_a_cited_field_broken_after_a_hyphen_is_read_whole(self) -> None:
         reference = _only_ref(
             '<ref id="r1"><element-citation><source>Annals of Anti-<break/>Infective Medicine'
@@ -22779,6 +22793,61 @@ class TestAWordBrokenAtALineBreakGoesOn:
         assert (reference.source, reference.article_title) == (
             "Annals of Anti-Infective Medicine",
             "A non-inferiority trial",
+        )
+
+
+class TestEmptyElementsDoNotRescanTheirParent:
+    """Issue #879: each empty element's close re-read its parent's whole buffer.
+
+    ``endElement`` normalised the open buffer for an element without one of its
+    own, and a ``<break/>`` after a marker hyphen built the buffer's ``+`` words
+    afresh, so many of them in one ``<p>`` were quadratic (8,000 took 19 s and
+    27 s). The test counts the characters handed to both, which grows with the
+    square of the count when the buffer is re-read and with the count when not.
+    The scan ``_prints_signed`` still makes is not counted (its ``shortcut:``).
+    """
+
+    def test_the_text_read_grows_with_the_paragraph(self, monkeypatch) -> None:
+        read = [0]
+
+        def counting(function):
+            def wrapper(text):
+                read[0] += len(text) if isinstance(text, str) else sum(map(len, text))
+                return function(text)
+
+            return wrapper
+
+        for name in ("_normalize_whitespace", "_signed_words"):
+            monkeypatch.setattr(
+                jats_parser_module, name, counting(getattr(jats_parser_module, name))
+            )
+        unit = "CD4+ AB-<break/>cd <target id='t'/>"
+        count = 2000
+        article = JATSParser(_article_with(body=f"<sec><p>{unit * count}</p></sec>")).parse()
+
+        assert article.body_sections[0].paragraphs[0].startswith("CD4+ AB-cd CD4+ AB-cd")
+        assert read[0] < 50 * count, read[0]
+
+    @pytest.mark.parametrize(
+        ("text", "word"),
+        [
+            ("ER+ and ER-", "ER"),
+            ("XER+ and ER-", "ER"),
+            ("XER+ ER+ ER-", "ER"),
+            ("ER+ XER+ ER-", "ER"),
+            ("ER+x", "ER"),
+            ("ER++", "ER"),
+            ("(ER+)", "ER"),
+            ("αER+ ER-", "ER"),
+            ("µER+ ER-", "ER"),
+            ("PR+ ER-", "ER"),
+            ("ER", "ER"),
+            ("", "ER"),
+        ],
+    )
+    def test_a_signed_word_is_read_as_the_word_set_reads_it(self, text, word) -> None:
+        assert jats_parser_module._prints_signed(text, word) == (
+            word in jats_parser_module._signed_words((text,))
         )
 
 
