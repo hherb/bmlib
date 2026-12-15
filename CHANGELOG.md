@@ -61,17 +61,19 @@ All notable changes to bmlib are documented here. The format is based on
 
 - **Many empty elements in one paragraph no longer slow the JATS reader to
   a crawl** (#879, both languages; `bmlib.fulltext.jats_parser`). The close
-  of every element without a text buffer of its own (`<break/>`, `<target/>`,
-  an `<xref/>`) normalised, and in Rust copied, its parent's whole buffer,
+  of every element without a text buffer of its own (a `<break/>`, a
+  `<target/>`) normalised, and in Rust copied, its parent's whole buffer,
   which no arm reads for such an element. A `<break/>` after a marker hyphen
   (#874) also built the set of the buffer's `+` words afresh. 8,000 of them
   in one `<p>` took 6 to 27 s in Python and 0.7 to 3.3 s in Rust; now 0.03
-  to 0.4 s and 2 to 142 ms. The marker check is still one scan of the
-  buffer per break, in C (`shortcut:` in `_prints_signed`). Nothing a
-  document reads moves: diffed against `main` over every field of the
-  article, the HTML, the canonical text and the log records, 0 of 8,118
-  served and 0 of 97,909 archive articles move, so `RENDERER_VERSION` and
-  `jats-4` stand.
+  to 0.4 s and 2 to 142 ms. The marker check is still one scan of the buffer
+  per break (`shortcut:` in `_prints_signed`, with its slowest shape).
+  Nothing a document reads moves: with the Python reader diffed against
+  `main` over every field of the article, the HTML, the canonical text and
+  the number of warnings and errors logged, 0 of 8,118 served and 0 of 97,909
+  archive articles move, so `RENDERER_VERSION` and `jats-4` stand. Left open:
+  #883 (many `<target>` or `<sup>` children in one `<aff>` are still
+  quadratic, older than this change).
 - **The paragraphs and list items of one table cell are parted** (#877, both
   languages; `bmlib.fulltext.jats_parser`). A cell collected its text with
   nothing between one block and the next, so
@@ -158,10 +160,10 @@ All notable changes to bmlib are documented here. The format is based on
     and citations pointing into them, re-derive.
   - Left open: #873 (a table row wider than its table's first row is cut from
     `html_content`, and why the HTML moves in 3 fewer archive articles than
-    the canonical text) and #879 (many empty elements in one parent parse in
-    quadratic time), both found here and older than this change. #877 is the
-    entry above. Text the reader never read stays unread (`<corresp>`, `<sig>`, a
-    short `<alt-title>`, a cell outside a `<table-wrap>`, #245).
+    the canonical text), found here and older than this change. #877 and #879
+    are the entries above. Text the reader never read stays unread
+    (`<corresp>`, `<sig>`, a short `<alt-title>`, a cell outside a
+    `<table-wrap>`, #245).
 
 - **Three printed forms of a registry ID are read** (#867, #869, both
   languages; `bmlib.quality.registry_ids`). Measured over the canonical text

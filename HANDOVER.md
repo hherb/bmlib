@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-12 (**#879; branch `fix/jats-buffer-normalise-879`**).
+_Last updated: 2026-12-15 (**#879; branch `fix/jats-buffer-normalise-879`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -17,12 +17,14 @@ whole buffer, which no arm reads for it
 marker hyphen rebuilt the buffer's `+` words. 8,000 in one `<p>`: 6-27 s
 Python, 0.7-3.3 s Rust, now under 0.5 s. Diffed against `main`, 0 of 8,118
 served and 0 of 97,909 archive articles move; the renderer digests are
-re-pinned without a bump. Left: the marker check is one C scan per break
+re-pinned without a bump. Left: the marker check is one scan per break
 (`shortcut:` in `_prints_signed`).
 
-**Next of this kind**: #873 (a table row wider than its table's first row is
-cut from `html_content`: 22 served, 201 archive articles; whether several
-`<table>`s in one `<table-wrap>` are one table is the decision under it).
+**Next of this kind**: #883 (many `<target>` or `<sup>` children in one
+`<aff>` are still quadratic, 5-7 s for 8,000 in Python; synthetic so far) and
+#873 (a table row wider than its table's first row is cut from
+`html_content`: 22 served, 201 archive articles; whether several `<table>`s
+in one `<table-wrap>` are one table is the decision under it).
 
 ## Merged 2026-12-10 and 12-11 (PRs #870, #875, #878, #880)
 
@@ -279,9 +281,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
-- **Tests on `fix/jats-buffer-normalise-879`** (2026-12-12, PostgreSQL 18 required):
-  Python 12,128 passed + 24 skipped (environmental); Rust workspace 2,091
-  passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
+- **Tests on `fix/jats-buffer-normalise-879`** (2026-12-15, PostgreSQL 18
+  required): Python 12,134 passed + 24 skipped (environmental); Rust workspace
+  2,092 passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -307,9 +309,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**128 open** on 2026-12-12, 127 once this branch's PR merges
-(`gh issue list --state open --limit 400 --json number`). The newest are #873
-(JATS, above), #876 and #871 (above), #865, #861, #862 and #858
+**129 open** on 2026-12-15, 128 once this branch's PR merges
+(`gh issue list --state open --limit 400 --json number`). The newest are #883
+and #873 (JATS, above), #876 and #871 (above), #865, #861, #862 and #858
 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a
