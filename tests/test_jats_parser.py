@@ -22858,7 +22858,8 @@ class TestTheMarkersOfAnAffiliationAreReadOnce:
     and every ``<target>``'s segment was held against every cut of the
     ``<aff>``, so many of either were quadratic. The test counts the characters
     and the cuts handed to ``_cut_spans``, since a time limit does not hold
-    under coverage's tracing.
+    under coverage's tracing. A re-read made by other means is not counted; the
+    Rust port's test measures time, so it sees its own.
     """
 
     @pytest.mark.parametrize(
@@ -22897,6 +22898,8 @@ class TestTheMarkersOfAnAffiliationAreReadOnce:
             ),
             # Nor do the markers it opened with, however many were read blank.
             ("<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>", "a1", "X Ca2+"),
+            # Three, as the third is the first to follow a cut already read.
+            ("<target id='b'/><sup>1</sup><sup>,</sup><sup>2</sup>X", "b", "X"),
             # Once the segment holds text it does, whatever was read last.
             ("X<sup/><sup>2</sup>", "a1", "X2"),
             ("X<sup><xref rid='x'>a</xref></sup><sup>2</sup>", "a1", "X2"),

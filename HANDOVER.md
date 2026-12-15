@@ -83,14 +83,16 @@ cut from `html_content`: 22 served, 201 archive articles; whether several
 
 ## Left open by #792 (PR #834, merged)
 
-- **#858 is now urgent (run 5, 2026-12-15)**: open access is granted late, in
-  bulk. Index day 2026-12-06 held 20 open-access records at age 3 and 2,459 at
-  age 9 (4,102 in all), so a sync marked it complete without most of them.
-  Counted once: the next run says whether it lasts. **The maintainer's design
-  call**; a longer settle would cover such a batch, not the gains at ages 36
-  and 370, so do not raise the constant without it.
+- **#858 loses more than run 4 showed (run 5, 2026-12-15)**: on days already
+  settled at an earlier count, the fetcher's own open-access search gained
+  2,611 records on 29 of 34 days, 1,321 of them on 2025-12-03 (1,372 full
+  texts stamped with a day a year old). **The maintainer's design call**: no
+  settle period covers a gain at age 376, so do not raise the constant
+  without it. The bulk gains of 2026-12-05 and 12-06 (20 → 2,459 open access)
+  came on days not yet settled when last counted, so they prove no loss.
 - **Owed, #833: run `scripts/sample_europepmc_days.py` on 2026-12-20 and
-  2027-01-05** (20 to 90 minutes) and add its growth-after-age-4 tally to #858.
+  2027-01-05** (20 to 90 minutes) and add to #858 each day's growth over its
+  highest count taken once settled (3 days past 12:00 UTC after the day).
 - StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (Evidence weight).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
@@ -283,7 +285,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
 - **Tests on `fix/jats-affiliation-quadratic-883`** (2026-12-15, PostgreSQL 18
-  required): Python 12,147 passed + 23 skipped (environmental); Rust workspace 2,095
+  required): Python 12,148 passed + 23 skipped (environmental); Rust workspace 2,095
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with

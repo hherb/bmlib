@@ -58,13 +58,13 @@ _RATE_LIMIT_SECONDS = 1.0
 #: had not grown three weeks on but had lost a few (6,093 to 6,089, 446 to 439). Full-text
 #: days are loaded in bursts (none for 2026-12-02, 15,582 for the day after).
 #: ``scripts/sample_europepmc_days.py`` counts both again on each run (#833). **No settle
-#: period makes a completed day whole** (#858). Counted from the day's end, no index day grew
-#: after age 4, but one full-text day did, between ages 368 and 370; open-access index days
-#: grew while the same days unfiltered did not (records that became open access later); and a
-#: search on later indexing (a publication type) grew on 21 of 40 days, at ages up to 97.
-#: The open-access gain can be most of a day: 2026-12-06 held 20 such records at age 3 and
-#: 2,459 at age 9, all 4,102 of its records being indexed by then (counted once, 2026-12-15).
-#: Such records are never fetched without ``recheck_days``.
+#: period makes a completed day whole** (#858). Counted up to 2026-12-15, ages from the day's
+#: end: no index day grew after age 4, but two full-text days did (2025-12-03 by 1,379 between
+#: ages 368 and 376); open-access index days grew while the same days unfiltered did not
+#: (records that became open access later), by 1,415 records on 30 of 35 settled days; and a
+#: search on later indexing (a publication type) still grew between ages 182 and 188. Such
+#: records are never fetched without ``recheck_days``. Open access also arrives in bulk:
+#: 2026-12-06, 4,102 records in all, held 20 such at age 2, not yet settled, and 2,459 at age 8.
 EUROPEPMC_SETTLE_DAYS = 3
 _FIRST_CURSOR = "*"
 

@@ -1985,7 +1985,8 @@ fn empty_elements_do_not_rescan_their_parent() {
 }
 
 /// The markers of an `<aff>` do not each re-read its text (#883). Wall clock, as
-/// above: under 0.2 s each in a debug build, and over 10 s with the re-read back.
+/// above: about 0.3 s each in a debug build, and over the limit with the text,
+/// or the cuts alone, read again.
 #[test]
 fn the_markers_of_an_affiliation_are_read_once() {
     for unit in [
@@ -1994,7 +1995,7 @@ fn the_markers_of_an_affiliation_are_read_once() {
         "<institution><sup>2</sup></institution> ",
         "<sup>1</sup><target id='t'/>ab; ",
     ] {
-        let text = unit.repeat(16_000);
+        let text = unit.repeat(40_000);
         let xml = format!(
             "<article><front><article-meta><aff id=\"a1\">{text}</aff></article-meta></front>\
              </article>"
@@ -2024,6 +2025,12 @@ fn an_affiliation_marker_is_told_from_text() {
             "<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>",
             "a1",
             "X Ca2+",
+        ),
+        // Three, as the third is the first to follow a cut already read.
+        (
+            "<target id='b'/><sup>1</sup><sup>,</sup><sup>2</sup>X",
+            "b",
+            "X",
         ),
         ("X<sup/><sup>2</sup>", "a1", "X2"),
     ] {
