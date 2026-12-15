@@ -27,12 +27,14 @@ whole buffer, which no arm reads for it
 marker hyphen rebuilt the buffer's `+` words. 8,000 in one `<p>`: 6-27 s
 Python, 0.7-3.3 s Rust, now under 0.5 s. Diffed against `main`, 0 of 8,118
 served and 0 of 97,909 archive articles move; the renderer digests are
-re-pinned without a bump. Left: the marker check is one C scan per break
+re-pinned without a bump. Left: the marker check is one scan per break
 (`shortcut:` in `_prints_signed`).
 
-**Next of this kind**: #873 (a table row wider than its table's first row is
-cut from `html_content`: 22 served, 201 archive articles; whether several
-`<table>`s in one `<table-wrap>` are one table is the decision under it).
+**Next of this kind**: #883 (many `<target>` or `<sup>` children in one
+`<aff>` are still quadratic, 5-7 s for 8,000 in Python; synthetic so far) and
+#873 (a table row wider than its table's first row is cut from
+`html_content`: 22 served, 201 archive articles; whether several `<table>`s
+in one `<table-wrap>` are one table is the decision under it).
 
 ## Merged 2026-12-10 and 12-11 (PRs #870, #875, #878, #880)
 

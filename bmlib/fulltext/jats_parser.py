@@ -1955,11 +1955,13 @@ def _prints_signed(text: str, word: str) -> bool:
     """Does ``text`` print ``word`` with a ``+`` directly after it?
 
     ``word in _signed_words((text,))`` for a non-empty ``word``, without
-    building the set, which made a paragraph's breaks quadratic (issue #879).
+    building that set afresh at every break of a paragraph (issue #879).
 
-    shortcut: still one scan of ``text`` per call, in C (0.4 s for 8,000
-    marker breaks in one 150 kB ``<p>``); keep the buffer's ``+`` words as it
-    grows if a real article comes near that.
+    shortcut: still one scan of ``text`` per call, so a paragraph's marker
+    breaks stay quadratic: 8,000 in one 150 kB ``<p>`` take 0.4 s, and 4 s
+    where each ``word+`` ends a longer word (``XAB+ AB-``), which the loop
+    steps over; keep the buffer's ``+`` words as it grows if a real article
+    comes near that.
     """
     at = text.find(word + "+")
     while at != -1:

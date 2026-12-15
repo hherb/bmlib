@@ -1923,6 +1923,16 @@ fn a_word_broken_at_a_line_break_goes_on() {
             "anti- inflammatory"
         ]
     );
+    // Outside a cell the plus stands on the same whole word too (#879).
+    for (text, expected) in [
+        ("hER+ and ER-<break/>alpha", "hER+ and ER-alpha"),
+        ("hER+, ER+ and ER-<break/>42", "hER+, ER+ and ER- 42"),
+        ("ER+, hER+ and ER-<break/>42", "ER+, hER+ and ER- 42"),
+    ] {
+        let xml = format!("<article><body><sec><p>{text}</p></sec></body></article>");
+        let prose = parse(&xml).expect("parses");
+        assert_eq!(prose.body_sections[0].paragraphs, [expected]);
+    }
     // A later row's plus is read; another table's is not.
     let table = &article.tables[0];
     assert_eq!(table.header_rows, [["WRF- BUN inc", "LR-42"]]);
@@ -1950,6 +1960,28 @@ fn a_word_broken_at_a_line_break_goes_on() {
     let article = parse(xml).expect("parses");
     assert_eq!(article.tables[0].body_rows, [["ER+"]]);
     assert_eq!(article.tables[0].footnotes, ["ER-42 cells"]);
+}
+
+/// An empty element's close does not re-read its parent's whole buffer, nor a
+/// break after a marker hyphen build that buffer's `+` words afresh (#879).
+/// Wall clock, as nothing outside the reader can count what it reads: 0.04 and
+/// 0.7 s in a debug build, and 12 s with either re-read back.
+#[test]
+fn empty_elements_do_not_rescan_their_parent() {
+    for (unit, count) in [
+        ("ab <target id='t'/>cd ", 16_000),
+        ("CD4+ AB-<break/>cd ", 8_000),
+    ] {
+        let text = unit.repeat(count);
+        let xml = format!("<article><body><sec><p>{text}</p></sec></body></article>");
+        let started = std::time::Instant::now();
+        parse(&xml).expect("parses");
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{unit}: took {:?}",
+            started.elapsed()
+        );
+    }
 }
 
 /// #877: the paragraphs, list items and other lines of one table cell are

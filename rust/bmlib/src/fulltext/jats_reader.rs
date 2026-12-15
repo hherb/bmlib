@@ -1914,7 +1914,10 @@ fn signed_words<'a>(texts: impl Iterator<Item = &'a str>) -> HashSet<&'a str> {
 
 /// Does `text` print `word` with a `+` directly after it? Python's
 /// `_prints_signed`: `signed_words` of `text` holding a non-empty `word`,
-/// without building the set, which made a paragraph's breaks quadratic (#879).
+/// without building that set afresh at every break of a paragraph (#879).
+///
+/// shortcut: still one scan of `text` per call, as in Python; change both
+/// languages together.
 fn prints_signed(text: &str, word: &str) -> bool {
     text.match_indices(&format!("{word}+"))
         .any(|(at, _)| !text[..at].chars().next_back().is_some_and(is_word_char))
@@ -3968,7 +3971,8 @@ impl Handler {
         } else {
             // Not the parent's buffer: no arm reads it for this element, and
             // copying and normalising it at every empty element's close was
-            // quadratic (#879).
+            // quadratic (#879). Only Python has a test holding its arms to
+            // that; an arm added here for such an element reads an empty string.
             (String::new(), false)
         };
 
