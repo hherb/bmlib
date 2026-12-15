@@ -25,7 +25,7 @@ mod common;
 use bmlib::quality::transparency_models::{read_transparency_reply, Statement, TransparencyReply};
 use common::log_capture;
 use log::Level;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 const FIXTURE: &str = include_str!("../../../tests/fixtures/transparency_replies.json");
 const TARGET: &str = "bmlib.quality.transparency_models";
@@ -64,6 +64,13 @@ fn every_reply_reads_as_expected_or_is_refused_as_expected() {
             None => {
                 let reply = read.unwrap_or_else(|e| panic!("{name}: {e}"));
                 assert_eq!(reply.to_json(), case["expected"], "{name}");
+                let in_quotes: Vec<bool> = reply
+                    .registry_ids
+                    .iter()
+                    .map(|r| r.id_in_quotes())
+                    .collect();
+                let expected = case.get("ids_in_quotes").cloned().unwrap_or(json!([]));
+                assert_eq!(json!(in_quotes), expected, "{name}");
                 assert_eq!(
                     TransparencyReply::from_json(&case["expected"]),
                     Ok(reply),

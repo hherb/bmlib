@@ -6920,9 +6920,28 @@ now, no article failing to parse).
   spelling kept with both quote lists (each span once). The reader folds
   rather than exporting the normal form, so an app keyed on
   `RegistryId.id` needs no rule of its own. Refused IDs are kept as given,
-  each, and a kept ID is still not checked against its quote (#876).
+  each.
   Cases `folded_ids`, `folded_results`, `folded_prefix_words` and
   `refused_not_folded` (`tests/fixtures/transparency_replies.json`).
+- **An ID its quotes do not print is kept, and said to be unverified**
+  (#876, the maintainer's call of 2026-12-15): a model may name
+  `ACTRN12620000034999p` and quote a real sentence that prints
+  `ACTRN12620000034932`. `RegistryId.id_in_quotes` asks whether a located
+  quote, as the paper words it, prints the ID. It is derived, not a field
+  of the reply: a stored reply needs no migration and is judged too.
+  - `quote_holds_id` compares letters and digits only, whatever stands
+    between them. In the 8,118 served articles of
+    `PMC10030002_PMC10040000.xml.gz`, of about 1,590 IDs with a registry
+    word 24 stand a space after it (`NCT 05167019`) and 6 punctuation
+    (`NCT# 03393013`, `ISRCTN; 27286448`), and 1 of 14 EudraCT numbers has
+    typographic hyphens: a search for the ID as named would call each
+    unverified. Every one of the 2,383 IDs `registry_ids` finds there is
+    held by its surroundings, and none is with its last digit changed.
+  - An EU CT number without its last two digits is held by a quote that
+    prints them, since the quote does print what was named; the other way
+    round is not. Whether the two are one ID stays #871.
+  - A refused ID passed as `named` to `registry_ids_found` still hides the
+    text's: no caller passes one, so the docstring says not to.
 
 ## fulltext — a `<break/>` is white space, unless a word goes on (#868, #874)
 

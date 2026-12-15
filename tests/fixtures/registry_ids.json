@@ -1076,5 +1076,157 @@
     "PROSPERO\u001c\u001d\u001e\u001fCRD42020123456": true
    }
   }
+ ],
+ "quotes": [
+  {
+   "name": "as_printed",
+   "quote": "Registered as NCT01234567 in 2019.",
+   "id": "NCT01234567",
+   "holds": true
+  },
+  {
+   "name": "another_number",
+   "quote": "Registered as NCT01234567 in 2019.",
+   "id": "NCT01234568",
+   "holds": false
+  },
+  {
+   "name": "no_id_in_the_quote",
+   "quote": "The trial was registered.",
+   "id": "NCT01234567",
+   "holds": false
+  },
+  {
+   "name": "space_after_the_word",
+   "quote": "Registered (NCT 01234567).",
+   "id": "NCT01234567",
+   "holds": true
+  },
+  {
+   "name": "punctuation_after_the_word",
+   "quote": "NCT# 03393013; ISRCTN; 27286448",
+   "id": "ISRCTN27286448",
+   "holds": true
+  },
+  {
+   "name": "a_year_after_a_space",
+   "quote": "Registered NCT01234567 2019.",
+   "id": "NCT01234567",
+   "holds": true
+  },
+  {
+   "name": "cut_from_a_longer_number",
+   "quote": "Registered as NCT012345678.",
+   "id": "NCT01234567",
+   "holds": false
+  },
+  {
+   "name": "a_superscript_against_it",
+   "quote": "Registered as NCT01234567².",
+   "id": "NCT01234567",
+   "holds": true
+  },
+  {
+   "name": "digit_before_a_bare_eudract",
+   "quote": "No. 12004-000123-12.",
+   "id": "2004-000123-12",
+   "holds": false
+  },
+  {
+   "name": "the_second_place_holds_it",
+   "quote": "NCT012345678, then NCT01234567",
+   "id": "NCT01234567",
+   "holds": true
+  },
+  {
+   "name": "cut_from_a_longer_word",
+   "quote": "See osf.io/preprints.",
+   "id": "osf.io/prepr",
+   "holds": false
+  },
+  {
+   "name": "case",
+   "quote": "See OSF.IO/ABC12.",
+   "id": "osf.io/abc12",
+   "holds": true
+  },
+  {
+   "name": "typographic_hyphens",
+   "quote": "EudraCT number 2004‐000123–12",
+   "id": "2004-000123-12",
+   "holds": true
+  },
+  {
+   "name": "word_not_in_the_quote",
+   "quote": "EU trial 2004-000123-12",
+   "id": "EudraCT 2004-000123-12",
+   "holds": true
+  },
+  {
+   "name": "prospero_word",
+   "quote": "Protocol CRD42020123456.",
+   "id": "PROSPERO CRD42020123456",
+   "holds": true
+  },
+  {
+   "name": "anzctr_p_named",
+   "quote": "ACTRN12620000034932",
+   "id": "ACTRN12620000034932p",
+   "holds": true
+  },
+  {
+   "name": "anzctr_p_printed",
+   "quote": "ACTRN12620000034932p",
+   "id": "ACTRN12620000034932",
+   "holds": true
+  },
+  {
+   "name": "anzctr_p_another_number",
+   "quote": "ACTRN12620000034932",
+   "id": "ACTRN12620000034999p",
+   "holds": false
+  },
+  {
+   "name": "eu_ct_number_without_its_tail",
+   "quote": "EU CT 2023-507370-41-00",
+   "id": "2023-507370-41",
+   "holds": true
+  },
+  {
+   "name": "eu_ct_number_with_more_than_printed",
+   "quote": "EU CT 2023-507370-41",
+   "id": "2023-507370-41-00",
+   "holds": false
+  },
+  {
+   "name": "slashes",
+   "quote": "CTRI/2019/05/019123",
+   "id": "CTRI/2019/05/019123",
+   "holds": true
+  },
+  {
+   "name": "a_word_against_it",
+   "quote": "RecruitingNCT04248998Phase",
+   "id": "NCT04248998",
+   "holds": true
+  },
+  {
+   "name": "a_refused_id_is_held_by_nothing",
+   "quote": "Registered as NCT123.",
+   "id": "NCT123",
+   "holds": false
+  },
+  {
+   "name": "empty_id",
+   "quote": "Registered as NCT01234567.",
+   "id": "",
+   "holds": false
+  },
+  {
+   "name": "empty_quote",
+   "quote": "",
+   "id": "NCT01234567",
+   "holds": false
+  }
  ]
 }

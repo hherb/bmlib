@@ -536,6 +536,10 @@ number printed under the EudraCT word is read whole
 (`EudraCT 2022-500123-12-00`). `is_registry_id` takes two forms running text
 is not searched for: the bare `2004-000123-12` a model names, and ANZCTR's
 `ACTRN12620000034932p`, the same ID as the text's without the `p`.
+`RegistryId::id_in_quotes` is true when a located quote prints the ID, by
+`quote_holds_id`, which compares letters and digits only (`NCT 01234567`
+holds `NCT01234567`; `NCT012345678` does not): show an ID that reads false as
+not verified.
 `TransparencyReply::to_json` is Python's `to_dict`, key for key, and
 `tests/fixtures/transparency_replies.json` holds the reader and the prompts
 to both languages.

@@ -61,6 +61,8 @@ def test_every_reply_reads_as_expected_or_is_refused_as_expected(
                 reply = read_transparency_reply(*args)
                 assert reply.to_dict() == case["expected"], case["name"]
                 assert TransparencyReply.from_dict(case["expected"]) == reply, case["name"]
+                in_quotes = [r.id_in_quotes() for r in reply.registry_ids]
+                assert in_quotes == case.get("ids_in_quotes", []), case["name"]
         warned = [r for r in caplog.records if r.levelno == logging.WARNING]
         assert len(warned) == case["warnings"], case["name"]
 
@@ -101,6 +103,9 @@ def test_the_contract_covers_the_strict_evidence_rule() -> None:
     refused = cases["refused_not_folded"]["expected"]
     assert [r["id"] for r in refused["registry_ids"]] == ["NCT01234567"]
     assert refused["refused_ids"] == ["NCT 01234567", "NCT123", "NCT123"]
+    assert cases["id_not_in_its_quote"]["ids_in_quotes"] == [True, False, False]
+    cited = cases["id_not_in_its_quote"]["expected"]["registry_ids"]
+    assert [len(r["quoted"]["citations"]) for r in cited] == [2, 1, 0]
     assert [f["industry"] for f in cases["industry_funder"]["expected"]["funders"]] == [True, False]
     assert cases["fact_not_asked"]["expected"]["funders"] == []
     kept = cases["level_kept_when_unbacked"]["expected"]["statements"][0]

@@ -36,7 +36,7 @@ use serde_json::{json, Value};
 use super::pico_agent::verify_quotes;
 use super::pico_models::{PicoCitation, PicoContradictedQuote};
 use super::prisma2020_models::{shown_judgement, Judgement};
-use super::registry_ids::{is_registry_id, normalise};
+use super::registry_ids::{is_registry_id, normalise, quote_holds_id};
 use crate::agents::json_type_name;
 use crate::pyvalue::python_strip;
 use crate::transparency::analyzer::is_industry_funder;
@@ -382,6 +382,9 @@ impl Conflict {
 }
 
 /// A registry ID the model named, that [`is_registry_id`] accepts.
+///
+/// `quoted` says only that its quotes are in the paper;
+/// [`id_in_quotes`](Self::id_in_quotes) says whether one of them prints this ID.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RegistryId {
     /// The ID, stripped.
@@ -391,6 +394,18 @@ pub struct RegistryId {
 }
 
 impl RegistryId {
+    /// True when a located quote, as the paper words it, prints this ID (#876).
+    ///
+    /// False for an ID with no located quote, and for one the model got wrong
+    /// beside a real quote: neither is verified.
+    #[must_use]
+    pub fn id_in_quotes(&self) -> bool {
+        self.quoted
+            .citations
+            .iter()
+            .any(|c| quote_holds_id(&c.text, &self.id))
+    }
+
     /// Python's `to_dict()`.
     #[must_use]
     pub fn to_json(&self) -> Value {
@@ -619,6 +634,8 @@ fn read_statement(
 /// registry rules (case, white space, a PROSPERO word, EudraCT and its
 /// connectors, ANZCTR's `p`) is folded into it: the first spelling is kept,
 /// with both IDs' quotes (#872).
+/// An accepted ID its quotes do not print is kept too;
+/// [`RegistryId::id_in_quotes`] tells it apart (#876).
 /// `industry` comes from [`is_industry_funder`], never the model.
 ///
 /// # Errors

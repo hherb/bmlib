@@ -27,6 +27,7 @@ from bmlib.quality.registry_ids import (
     RegistryMatch,
     find_registry_ids,
     is_registry_id,
+    quote_holds_id,
     registry_ids_found,
 )
 
@@ -60,3 +61,10 @@ def test_offsets_are_code_points() -> None:
     text = "é NCT12345678"
     assert find_registry_ids(text) == [RegistryMatch("NCT12345678", 2, 13)]
     assert text[2:13] == "NCT12345678"
+
+
+def test_a_quote_holds_an_id_as_the_fixture_says() -> None:
+    """#876: letters and digits are compared, so a printed space or dash is no mismatch."""
+    assert CONTRACT["quotes"]
+    for case in CONTRACT["quotes"]:
+        assert quote_holds_id(case["quote"], case["id"]) is case["holds"], case["name"]

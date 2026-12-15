@@ -17,8 +17,8 @@
 //! The shared registry-ID contract, `tests/fixtures/registry_ids.json`.
 
 use bmlib::quality::registry_ids::{
-    find_registry_ids, is_registry_id, registry_ids_found, RegistryMatch, REGISTRY_PATTERNS,
-    WHOLE_ONLY_PATTERNS,
+    find_registry_ids, is_registry_id, quote_holds_id, registry_ids_found, RegistryMatch,
+    REGISTRY_PATTERNS, WHOLE_ONLY_PATTERNS,
 };
 use serde_json::Value;
 
@@ -121,4 +121,23 @@ fn offsets_are_code_points() {
             end: 13
         }]
     );
+}
+
+/// #876: letters and digits are compared, so a printed space or dash is no mismatch.
+#[test]
+fn a_quote_holds_an_id_as_the_fixture_says() {
+    let fixture = fixture();
+    let cases = fixture["quotes"].as_array().expect("quotes");
+    assert!(!cases.is_empty());
+    for case in cases {
+        assert_eq!(
+            quote_holds_id(
+                case["quote"].as_str().expect("quote"),
+                case["id"].as_str().expect("id")
+            ),
+            case["holds"].as_bool().expect("holds"),
+            "{}",
+            case["name"]
+        );
+    }
 }

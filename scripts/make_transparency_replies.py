@@ -207,6 +207,21 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         0,
     ),
     (
+        # #876: an ID its located quote does not print is kept, and `id_in_quotes` says so;
+        # one quote of several that prints it is enough.
+        "id_not_in_its_quote",
+        REG,
+        _reply(
+            _only("registration"),
+            registry_ids=[
+                {"id": "NCT01234567", "quotes": [CONTRIB, REGISTRATION]},
+                {"id": "NCT07654321", "quotes": [REGISTRATION]},
+                {"id": "ISRCTN12345678", "quotes": ["Registered as ISRCTN12345678."]},
+            ],
+        ),
+        0,
+    ),
+    (
         "industry_funder",
         ["funding"],
         _reply(
@@ -282,6 +297,8 @@ def build_contract() -> dict[str, Any]:
                 reply, [Statement(a) for a in asked], TEXT, MIN_SIMILARITY
             )
             case["expected"] = read.to_dict()
+            if read.registry_ids:
+                case["ids_in_quotes"] = [r.id_in_quotes() for r in read.registry_ids]
         except ValueError as exc:
             case["error"] = str(exc)
         cases.append(case)

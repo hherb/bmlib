@@ -457,7 +457,10 @@
      "NCT123"
     ],
     "condensed_from_chars": null
-   }
+   },
+   "ids_in_quotes": [
+    true
+   ]
   },
   {
    "name": "folded_ids",
@@ -582,7 +585,12 @@
     ],
     "refused_ids": [],
     "condensed_from_chars": null
-   }
+   },
+   "ids_in_quotes": [
+    true,
+    false,
+    false
+   ]
   },
   {
    "name": "folded_results",
@@ -718,7 +726,11 @@
     ],
     "refused_ids": [],
     "condensed_from_chars": null
-   }
+   },
+   "ids_in_quotes": [
+    true,
+    false
+   ]
   },
   {
    "name": "folded_prefix_words",
@@ -833,7 +845,13 @@
     ],
     "refused_ids": [],
     "condensed_from_chars": null
-   }
+   },
+   "ids_in_quotes": [
+    false,
+    false,
+    false,
+    false
+   ]
   },
   {
    "name": "refused_not_folded",
@@ -917,7 +935,141 @@
      "NCT123"
     ],
     "condensed_from_chars": null
-   }
+   },
+   "ids_in_quotes": [
+    false
+   ]
+  },
+  {
+   "name": "id_not_in_its_quote",
+   "asked": [
+    "registration"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "registration",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ],
+      "data_level": null
+     }
+    ],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quotes": [
+       "AB designed the study and CD analysed the data.",
+       "The trial was registered as NCT01234567 before enrolment."
+      ]
+     },
+     {
+      "id": "NCT07654321",
+      "quotes": [
+       "The trial was registered as NCT01234567 before enrolment."
+      ]
+     },
+     {
+      "id": "ISRCTN12345678",
+      "quotes": [
+       "Registered as ISRCTN12345678."
+      ]
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "registration",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [
+     {
+      "id": "NCT01234567",
+      "quoted": {
+       "citations": [
+        {
+         "start": 184,
+         "end": 231,
+         "text": "AB designed the study and CD analysed the data.",
+         "similarity": 1.0,
+         "exact": true
+        },
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "id": "NCT07654321",
+      "quoted": {
+       "citations": [
+        {
+         "start": 232,
+         "end": 289,
+         "text": "The trial was registered as NCT01234567 before enrolment.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "id": "ISRCTN12345678",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [
+        "Registered as ISRCTN12345678."
+       ],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   },
+   "ids_in_quotes": [
+    true,
+    false,
+    false
+   ]
   },
   {
    "name": "industry_funder",
