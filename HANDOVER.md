@@ -1,49 +1,40 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-15 (**#876; branch `fix/transparency-id-in-quote-876`,
-on top of #879's PR #881: merge that first**).
+_Last updated: 2026-12-15 (**#883; branch `fix/jats-affiliation-quadratic-883`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-10), so PyPI still serves 0.13.0. **Crate 0.5.0
-is not yet on crates.io** (it serves 0.4.0, checked 2026-12-10): publish it
+maintainer** (checked 2026-12-15), so PyPI still serves 0.13.0. **Crate 0.5.0
+is not yet on crates.io** (it serves 0.4.0, checked 2026-12-15): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #876, a registry ID is checked against its quote
+## This branch: #883, many markers in one `<aff>` are read once
 
-`RegistryId.id_in_quotes()` (both languages) is true when a located quote
-prints the ID, by `registry_ids.quote_holds_id`: letters and digits only, so
-a printed space or dash is no mismatch. An ID it does not hold is kept; the
-reply's stored form is unchanged (DECISIONS, *quality*). **Owed downstream**:
-StudyAnalyzer re-pins and marks such an ID in its Transparency tab. #876's
-other point is a docstring: `registry_ids_found` takes accepted IDs only.
+Python's `_affiliation_is_blank_so_far` and `_file_affiliation`, and Rust's
+twins: a `<sup>` re-read its whole segment, and a `<target>`'s segment was
+held against every cut. Two shapes the issue did not list (runs of leading
+markers, an `<xref>` before them) were quadratic too. Diffed against `main`,
+no article of either corpus moves (at most 48 markers in one real `<aff>`), so
+the digests are re-pinned without a bump. The branch also carries the day
+samplers' 2026-12-15 runs (below).
 
-## PR #881: #879, empty elements no longer re-read their parent
+**Next of this kind**: #873 (a table row wider than its table's first row is
+cut from `html_content`: 22 served, 201 archive articles; whether several
+`<table>`s in one `<table-wrap>` are one table is the decision under it).
 
-`bmlib.fulltext.jats_parser` and Rust's `jats_reader`: the close of an
-element without a buffer of its own normalised (Rust: copied) its parent's
-whole buffer, which no arm reads for it
-(`TestOnlyAnAccumulatingElementReadsTheBuffer`), and a `<break/>` after a
-marker hyphen rebuilt the buffer's `+` words. 8,000 in one `<p>`: 6-27 s
-Python, 0.7-3.3 s Rust, now under 0.5 s. Diffed against `main`, 0 of 8,118
-served and 0 of 97,909 archive articles move; the renderer digests are
-re-pinned without a bump. Left: the marker check is one scan per break
-(`shortcut:` in `_prints_signed`).
+## Merged 2026-12-10 to 12-15 (PRs #870, #875, #878, #880, #881, #882)
 
-**Next of this kind**: #883 (many `<target>` or `<sup>` children in one
-`<aff>` are still quadratic, 5-7 s for 8,000 in Python; synthetic so far) and
-#873 (a table row wider than its table's first row is cut from
-`html_content`: 22 served, 201 archive articles; whether several `<table>`s
-in one `<table-wrap>` are one table is the decision under it).
-
-## Merged 2026-12-10 and 12-11 (PRs #870, #875, #878, #880)
-
+- **#876** (PR #882): `RegistryId.id_in_quotes()` says whether a located quote
+  prints the ID. **Owed downstream**: StudyAnalyzer re-pins and marks one that
+  is not in its quote in the Transparency tab.
+- **#879** (PR #881): empty elements no longer re-read their parent's buffer;
+  the marker check is still one scan per break (`shortcut:` in `_prints_signed`).
 - **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted;
   `RENDERER_VERSION` 10, `jats-4`): DECISIONS, *fulltext*. **Owed
   downstream**: bmlibrarian_lite's Swift parser has none of these rules
   (hherb/bmlibrarian_lite#855).
 - **#872** (PR #878): a registry ID the model names in two spellings is one
-  entry. Its two smaller points are #876 (above).
+  entry.
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
   **The maintainer's call**: #871 (an EU CT number with and without its last
   two digits is two IDs, though they name one trial, so a model naming
@@ -70,17 +61,17 @@ in one `<table-wrap>` are one table is the decision under it).
 ## Left open by #759 (PR #842, merged)
 
 - **Owed: run `scripts/sample_biorxiv_details_days.py` again**, ideally on
-  #833's days (2026-12-13, 12-20, 2027-01-05), about fifteen minutes a
+  #833's days (2026-12-20, 2027-01-05), about fifteen minutes a
   run, **at several times of day**, and read `--summary`. Its ages run from
   midnight UTC at the day's end; `sync()` counts a day over at age 0.5, and a
   day is final from the first fetch at age 0.5 + `DETAILS_SETTLE_DAYS`, so the
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-5** (2026-12-07 08:10 to 12-09 12:58 UTC; corpus
-  `tests/data/biorxiv_details_day_counts.json`): of 37 days per server counted
-  twice from age 0.5 **none changed**; run 5 read 2026-12-08 at age 0.5 (299
-  and 125). **Next**: 12-13 and 12-20, one of them near 12:00 UTC.
+- **Runs 1-6** (2026-12-07 08:10 to 12-15 12:01 UTC; corpus
+  `tests/data/biorxiv_details_day_counts.json`): of 38 days per server counted
+  twice from age 0.5 **none changed**, 2026-12-07 and 12-08 up to ages 7.5 and
+  6.5; run 6 read 2026-12-14 at age 0.5 (360 and 30). **Next**: 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -291,8 +282,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
-- **Tests on `fix/transparency-id-in-quote-876`** (2026-12-15, PostgreSQL 18 required):
-  Python 12,130 passed + 23 skipped (environmental); Rust workspace 2,092
+- **Tests on `fix/jats-affiliation-quadratic-883`** (2026-12-15, PostgreSQL 18
+  required): Python 12,147 passed + 23 skipped (environmental); Rust workspace 2,095
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -319,9 +310,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**128 open** on 2026-12-15, 126 once PR #881 and this branch's PR merge
+**127 open** on 2026-12-15, 126 once this branch's PR merges
 (`gh issue list --state open --limit 400 --json number`). The newest are #873
-(JATS, above), #876 and #871 (above), #865, #861, #862 and #858
+(JATS, above), #871 (above), #865, #861, #862 and #858
 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a

@@ -1984,6 +1984,59 @@ fn empty_elements_do_not_rescan_their_parent() {
     }
 }
 
+/// The markers of an `<aff>` do not each re-read its text (#883). Wall clock, as
+/// above: under 0.2 s each in a debug build, and over 10 s with the re-read back.
+#[test]
+fn the_markers_of_an_affiliation_are_read_once() {
+    for unit in [
+        "ab <target id='t'/>cd ",
+        "<institution>ab</institution> <sup>2</sup>cd ",
+        "<institution><sup>2</sup></institution> ",
+        "<sup>1</sup><target id='t'/>ab; ",
+    ] {
+        let text = unit.repeat(16_000);
+        let xml = format!(
+            "<article><front><article-meta><aff id=\"a1\">{text}</aff></article-meta></front>\
+             </article>"
+        );
+        let started = std::time::Instant::now();
+        parse(&xml).expect("parses");
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{unit}: took {:?}",
+            started.elapsed()
+        );
+    }
+}
+
+/// What one segment of an `<aff>` held, or the markers it opened with, says
+/// nothing of the next `<sup>` (#883). Python's
+/// `TestTheMarkersOfAnAffiliationAreReadOnce`.
+#[test]
+fn an_affiliation_marker_is_told_from_text() {
+    for (aff, linked, expected) in [
+        (
+            "<target id='a'/>X Ca<sup>2+</sup>; <target id='b'/><sup>2</sup>Y Ca<sup>2+</sup>",
+            "b",
+            "Y Ca2+",
+        ),
+        (
+            "<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>",
+            "a1",
+            "X Ca2+",
+        ),
+        ("X<sup/><sup>2</sup>", "a1", "X2"),
+    ] {
+        let xml = format!(
+            "<article><front><article-meta><contrib-group><contrib contrib-type=\"author\">\
+             <name><surname>S</surname></name><xref ref-type=\"aff\" rid=\"{linked}\"/></contrib>\
+             <aff id=\"a1\">{aff}</aff></contrib-group></article-meta></front></article>"
+        );
+        let article = parse(&xml).expect("parses");
+        assert_eq!(article.authors[0].affiliations, [expected], "{aff}");
+    }
+}
+
 /// #877: the paragraphs, list items and other lines of one table cell are
 /// parted, where they were joined with nothing between them. A `<p>`'s edge is
 /// read as a `<break/>` is, so a word broken over two paragraphs goes on; any

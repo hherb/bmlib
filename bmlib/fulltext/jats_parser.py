@@ -931,6 +931,12 @@ class _AffiliationFrame:
     #: ``<sup>`` takes that ``<sup>`` as its marker.
     sup_start: int | None = None
     last_sup: tuple[int, int] | None = None
+    #: What :meth:`_JATSHandler._affiliation_is_blank_so_far` knows of the
+    #: current segment, so that no ``<sup>`` reads it again (#883): whether it
+    #: holds text, and how far into the buffer, ``cuts`` and the buffer's
+    #: marked spans it has read. All three are only ever appended to.
+    holds_text: bool = False
+    blank_read: tuple[int, int, int] = (0, 0, 0)
 
 
 @dataclass(frozen=True)
@@ -5055,12 +5061,16 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
 
     def _affiliation_is_blank_so_far(self, frame: _AffiliationFrame) -> bool:
         """Has the current segment of this ``<aff>`` carried nothing but markers yet?"""
-        buffer = self.text_stack[frame.buffer_index]
-        start = frame.splits[-1][1] if frame.splits else 0
-        cuts = frame.cuts + [
-            (begin, end) for begin, end, _ in self.text_note_spans[frame.buffer_index]
-        ]
-        return not _cut_spans(buffer, cuts, start, len(buffer)).strip()
+        if not frame.holds_text:
+            buffer = self.text_stack[frame.buffer_index]
+            notes = self.text_note_spans[frame.buffer_index]
+            start, cuts_read, notes_read = frame.blank_read
+            if frame.splits:
+                start = max(start, frame.splits[-1][1])
+            cuts = frame.cuts[cuts_read:] + [(begin, end) for begin, end, _ in notes[notes_read:]]
+            frame.holds_text = bool(_cut_spans(buffer, cuts, start, len(buffer)).strip())
+            frame.blank_read = (len(buffer), len(frame.cuts), len(notes))
+        return not frame.holds_text
 
     def _open_affiliation_marker(self, name: str, attrs: xml.sax.xmlreader.AttributesImpl) -> None:
         """Note where a marker inside an ``<aff>`` starts (issue #145).
@@ -5136,6 +5146,7 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             target_id, start = frame.target
             frame.cuts.append((start, end))
             frame.splits.append((target_id, end))
+            frame.holds_text = False
             frame.target = None
             frame.target_wrapped = False
 
@@ -5163,19 +5174,22 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             return
         record = self.affiliation_records[frame.record]
         notes = [(begin, end) for begin, end, _ in self.popped_note_spans]
-        cuts = frame.cuts + notes
-        record.text = _normalize_whitespace(_cut_spans(text, cuts, 0, len(text)))
+        # Cut once, offsets kept, so a segment costs its own length (#883).
+        kept = list(text)
+        for begin, end in frame.cuts + notes:
+            kept[begin:end] = [""] * (end - begin)
+        record.text = _normalize_whitespace("".join(kept))
         record.carried = record.carried or bool(_cut_spans(text, notes, 0, len(text)).strip())
         record.segments = {}
         record.preamble = ""
         if frame.splits:
-            preamble = _normalize_whitespace(_cut_spans(text, cuts, 0, frame.splits[0][1]))
+            preamble = _normalize_whitespace("".join(kept[: frame.splits[0][1]]))
             record.preamble = _TRAILING_LIST_SEPARATOR_RE.sub("", preamble)
         # A segment ends where the next target's marker does; the marker is
         # cut, so ending there and ending where it starts read the same.
         bounds = [offset for _, offset in frame.splits[1:]] + [len(text)] if frame.splits else []
         for (target_id, start), end in zip(frame.splits, bounds, strict=True):
-            segment = _normalize_whitespace(_cut_spans(text, cuts, start, end))
+            segment = _normalize_whitespace("".join(kept[start:end]))
             record.segments[target_id] = _TRAILING_LIST_SEPARATOR_RE.sub("", segment)
         enclosing = self.affiliation_stack[-1] if self.affiliation_stack else None
         if isinstance(enclosing, _AffiliationAlternativesFrame) and record.text:

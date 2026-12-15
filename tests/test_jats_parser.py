@@ -20,6 +20,7 @@ import ast
 import dataclasses
 import logging
 import re
+import time
 import xml.sax
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -22849,6 +22850,61 @@ class TestEmptyElementsDoNotRescanTheirParent:
         assert jats_parser_module._prints_signed(text, word) == (
             word in jats_parser_module._signed_words((text,))
         )
+
+
+class TestTheMarkersOfAnAffiliationAreReadOnce:
+    """Issue #883: each marker of an ``<aff>`` re-read the affiliation's text.
+
+    Every ``<sup>`` read its whole segment again to see whether it opened it,
+    and every ``<target>``'s segment was held against every cut of the
+    ``<aff>``, so many of either were quadratic.
+    """
+
+    @pytest.mark.parametrize(
+        "unit",
+        [
+            "ab <target id='t{i}'/>cd ",
+            "<institution>ab</institution> <sup>2</sup>cd ",
+            # Markers alone: the segment stays blank, so every one is read.
+            "<institution><sup>2</sup></institution> ",
+            "<xref rid='x'>1</xref> <sup>2</sup> ",
+            "<sup>1</sup><target id='t{i}'/>ab; ",
+        ],
+    )
+    def test_many_markers_are_read_in_linear_time(self, unit: str) -> None:
+        # CPU time: under 0.3 s each, and over 14 s with the re-read back.
+        aff = "".join(unit.format(i=i) for i in range(16_000))
+        started = time.process_time()
+        JATSParser(_article_with(front=f"<aff id='a1'>{aff}</aff>")).parse()
+        assert time.process_time() - started < 5
+
+    @pytest.mark.parametrize(
+        ("aff", "linked", "expected"),
+        [
+            # What one segment held says nothing of the next one's first <sup>.
+            (
+                "<target id='a'/>X Ca<sup>2+</sup>; <target id='b'/><sup>2</sup>Y Ca<sup>2+</sup>",
+                "b",
+                "Y Ca2+",
+            ),
+            # Nor do the markers it opened with, however many were read blank.
+            ("<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>", "a1", "X Ca2+"),
+            # Once the segment holds text it does, whatever was read last.
+            ("X<sup/><sup>2</sup>", "a1", "X2"),
+            ("X<sup><xref rid='x'>a</xref></sup><sup>2</sup>", "a1", "X2"),
+            # A marked span is no text, before the first <sup> or between two.
+            ("<xref rid='x'>a</xref><sup>1</sup>X", "a1", "X"),
+            ("<sup>1</sup><xref rid='x'>a</xref><sup>2</sup>X", "a1", "X"),
+        ],
+    )
+    def test_a_marker_is_told_from_text(self, aff: str, linked: str, expected: str) -> None:
+        front = (
+            "<contrib-group><contrib contrib-type='author'><name><surname>S</surname></name>"
+            f"<xref ref-type='aff' rid='{linked}'/></contrib><aff id='a1'>{aff}</aff>"
+            "</contrib-group>"
+        )
+        article = JATSParser(_article_with(front=front)).parse()
+        assert article.authors[0].affiliations == [expected]
 
 
 class TestTheBlocksOfACellAreParted:
