@@ -14,9 +14,8 @@ Python's `_affiliation_is_blank_so_far` and `_file_affiliation`, and Rust's
 twins: a `<sup>` re-read its whole segment, and a `<target>`'s segment was
 held against every cut. Two shapes the issue did not list (runs of leading
 markers, an `<xref>` before them) were quadratic too. Diffed against `main`,
-no article of either corpus moves (at most 48 markers in one real `<aff>`), so
-the digests are re-pinned without a bump. The branch also carries the day
-samplers' 2026-12-15 runs (below).
+no article of either corpus moves, so the digests are re-pinned without a
+bump. The branch also carries the day samplers' 2026-12-15 runs (below).
 
 **Next of this kind**: #873 (a table row wider than its table's first row is
 cut from `html_content`: 22 served, 201 archive articles; whether several
@@ -70,8 +69,7 @@ cut from `html_content`: 22 served, 201 archive articles; whether several
   margin, in both languages; #759 is then done.
 - **Runs 1-6** (2026-12-07 08:10 to 12-15 12:01 UTC; corpus
   `tests/data/biorxiv_details_day_counts.json`): of 38 days per server counted
-  twice from age 0.5 **none changed**, 2026-12-07 and 12-08 up to ages 7.5 and
-  6.5; run 6 read 2026-12-14 at age 0.5 (360 and 30). **Next**: 12-20.
+  twice from age 0.5 **none changed** (2026-12-07 up to age 7.5). **Next**: 12-20.
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -85,13 +83,15 @@ cut from `html_content`: 22 served, 201 archive articles; whether several
 
 ## Left open by #792 (PR #834, merged)
 
-- **Owed, #833: run `scripts/sample_europepmc_days.py` on 2026-12-13, 12-20
-  and 2027-01-05** (about twenty minutes each) and add its growth-after-age-4
-  tally to #858. Run 4 (2026-12-09) showed raising the constant cannot help;
-  do not raise it without the maintainer's answer on #858.
-- **Next:** #858's design answer; the later sampler runs; StudyAnalyzer re-pins
-  on #817/#820/#821 and writes plan 2 (the Evidence weight tab); otherwise the
-  maintainer's pick from *Next up*.
+- **#858 is now urgent (run 5, 2026-12-15)**: open access is granted late, in
+  bulk. Index day 2026-12-06 held 20 open-access records at age 3 and 2,459 at
+  age 9 (4,102 in all), so a sync marked it complete without most of them.
+  Counted once: the next run says whether it lasts. **The maintainer's design
+  call**; a longer settle would cover such a batch, not the gains at ages 36
+  and 370, so do not raise the constant without it.
+- **Owed, #833: run `scripts/sample_europepmc_days.py` on 2026-12-20 and
+  2027-01-05** (20 to 90 minutes) and add its growth-after-age-4 tally to #858.
+- StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (Evidence weight).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 

@@ -692,7 +692,10 @@ All notable changes to bmlib are documented here. The format is based on
   ages 4 to 97. No `settle_days` value covers that, so
   `EUROPEPMC_SETTLE_DAYS` stays 3; the constant's comment (both languages) and
   the manual's *Known limits* now say a `europepmc` sync misses such records
-  without `recheck_days` over the whole window, until #858 is fixed.
+  without `recheck_days` over the whole window, until #858 is fixed. **Run 5
+  (2026-12-15) found far more**: the open-access search by index day grew on
+  31 of 36 days after age 4 (+3,643 records), and 2026-12-06 went from 20
+  records at age 3 to 2,459 at age 9 while its unfiltered count held at 4,102.
 
 - **The unattended evidence weight is in both quality manuals** (#811).
   `docs/manual/quality.md` gains *Unattended evidence weight*:

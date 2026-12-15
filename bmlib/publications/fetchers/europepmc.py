@@ -62,6 +62,8 @@ _RATE_LIMIT_SECONDS = 1.0
 #: after age 4, but one full-text day did, between ages 368 and 370; open-access index days
 #: grew while the same days unfiltered did not (records that became open access later); and a
 #: search on later indexing (a publication type) grew on 21 of 40 days, at ages up to 97.
+#: The open-access gain can be most of a day: 2026-12-06 held 20 such records at age 3 and
+#: 2,459 at age 9, all 4,102 of its records being indexed by then (counted once, 2026-12-15).
 #: Such records are never fetched without ``recheck_days``.
 EUROPEPMC_SETTLE_DAYS = 3
 _FIRST_CURSOR = "*"
