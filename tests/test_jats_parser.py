@@ -23232,6 +23232,33 @@ class TestEveryTableOfATableWrapIsReadWhole:
 
         assert _rendered(table.html_content) == [[["th:A"], ["td:1"]]]
         assert (table.header_rows, table.body_rows) == ([["A"]], [["1"]])
+        assert table.html_content.startswith("<table>")
+        assert table.html_content.endswith("</table>")
+
+    def test_a_panel_of_header_rows_or_body_rows_alone_is_one(self) -> None:
+        head = "<table><thead><tr><th>A</th></tr></thead><tbody/></table>"
+        body = "<table><tbody><tr><td>1</td></tr></tbody></table>"
+        data = _table_containing(body + head + head + body)
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["td:1"]],
+            [["th:A"]],
+            [["th:A"]],
+            [["td:1"]],
+        ]
+        assert (table.header_rows, table.body_rows) == ([], [["1"], ["A"], ["A"], ["1"]])
+
+    def test_the_first_header_row_keeps_its_declared_width(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th colspan='3'>Title</th></tr></thead>"
+            "<tbody><tr><td>1</td><td>2</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["th:Title", "th:", "th:"], ["td:1", "td:2", "td:"]]
+        ]
 
     def test_a_table_inside_a_cell_starts_no_panel(self) -> None:
         # No deposit measured holds one. The rows after it stay under the header.
