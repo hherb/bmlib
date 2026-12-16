@@ -619,9 +619,10 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     id: str = ""
     label: str = ""
     caption: str = ""
-    # One entry per ``<table>`` that holds rows. Tables grouped in an
-    # ``<alternatives>`` are kept too: the deposits measured group a table's
-    # panels there, beside its image (issue #873).
+    # One entry per ``<table>`` that holds rows, the last one empty where none
+    # has been read for it. Tables grouped in an ``<alternatives>`` are kept
+    # too: the deposits measured group a table's panels there, beside its image
+    # (issue #873).
     panels: list[_PanelRows] = field(default_factory=lambda: [_PanelRows()])
     current_row: list[str] = field(default_factory=list)
     current_cell_text: str = ""

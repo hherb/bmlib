@@ -101,6 +101,8 @@ And **an object's metadata is declined and an attribution is routed** (#241, #24
 
 Finally, **a value that will not parse costs its own row and nothing more** (#129): `colspan` is CDATA, and a bare `int()` raised out of the SAX callback into `service.py`'s tier-level `except Exception`, so one bad attribute lost the article and the chain reported it as unavailable from that source. Two things the first fix got wrong, both caught in review. A refused span is **not cosmetic** — `_pad_row` pads a short row at the end, so it slides every later cell in that row one column left and renders wrong numbers under the right headings — so refusals are counted and reported once per article at **WARNING** (a deposit can reach this one, unlike the audit). And the bound belongs on **both** ends: guarding only the value `int()` refuses left `colspan="20000000"` to materialise 320 MB of empty cells at ~2.1 GB RSS, cached to disk, or a `MemoryError` that is not a `_BUG_TYPES` member and so loses the article in silence — #129 verbatim. `_MAX_COLSPAN = 1000`.
 
+**Several `<table>`s in one `<table-wrap>` are panels, never alternatives** (#873), an `<alternatives>` around them included: in all 89 such groups measured the tables' text differs, so keeping one would lose the others' numbers. Each is one `<table>` in `html_content`, as wide as its last cell with text, and a later panel's header rows stand in `body_rows` above the rows they head, which is the document's order and adds no field. The argument and the figures are in `docs/DECISIONS.md`, *fulltext — the tables of one `<table-wrap>` are panels*.
+
 
 ## Key design patterns
 

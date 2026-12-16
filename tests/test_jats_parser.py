@@ -23139,7 +23139,7 @@ def _rendered(html: str) -> list[list[list[str]]]:
 class TestEveryTableOfATableWrapIsReadWhole:
     """Issue #873: cells cut from ``html_content``, and panels under wrong headers.
 
-    ``_build_html_table`` took its width from the first row and cut every wider
+    ``_build_html_table`` took its width from the first rows and cut every wider
     one, uncounted. Under it, several ``<table>`` elements in one
     ``<table-wrap>`` were pooled, all their header rows before all their body
     rows, so a second panel's numbers stood under no heading of their own. The
@@ -23156,13 +23156,13 @@ class TestEveryTableOfATableWrapIsReadWhole:
     def test_a_row_wider_than_the_first_keeps_its_cells(self) -> None:
         data = _table_containing(
             "<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody>"
-            "<tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td><td>kept</td></tr>"
+            "<tr><td>1</td><td>2</td></tr><tr><td>3</td><td/><td>kept</td></tr>"
             "</tbody></table>"
         )
         (table,) = JATSParser(data).parse().tables
 
         assert _rendered(table.html_content) == [
-            [["th:A", "th:B", "th:"], ["td:1", "td:2", "td:"], ["td:3", "td:4", "td:kept"]]
+            [["th:A", "th:B", "th:"], ["td:1", "td:2", "td:"], ["td:3", "td:", "td:kept"]]
         ]
 
     def test_a_later_header_row_widens_the_table_too(self) -> None:
@@ -23186,6 +23186,17 @@ class TestEveryTableOfATableWrapIsReadWhole:
 
         assert _rendered(table.html_content) == [[["td:1", "td:2"], ["td:Subgroup", "td:"]]]
         assert len(table.body_rows[1]) == 100
+
+    def test_a_later_header_rows_empty_cells_widen_nothing_either(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th>A</th><th>B</th></tr><tr><th colspan='100'>Sub</th></tr>"
+            "</thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["th:A", "th:B"], ["th:Sub", "th:"], ["td:1", "td:2"]]
+        ]
 
     @pytest.mark.parametrize(
         "content",
@@ -23260,6 +23271,15 @@ class TestEveryTableOfATableWrapIsReadWhole:
             [["th:Title", "th:", "th:"], ["td:1", "td:2", "td:"]]
         ]
 
+    def test_the_first_body_row_keeps_its_empty_last_cell(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th>A</th></tr></thead>"
+            "<tbody><tr><td>1</td><td/></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [[["th:A", "th:"], ["td:1", "td:"]]]
+
     def test_a_table_inside_a_cell_starts_no_panel(self) -> None:
         # No deposit measured holds one. The rows after it stay under the header.
         # Two, as the first one's cell closing ends the outer cell's state.
@@ -23271,6 +23291,18 @@ class TestEveryTableOfATableWrapIsReadWhole:
         (table,) = JATSParser(data).parse().tables
 
         assert _rendered(table.html_content) == [[["th:A"], ["td:1"], ["td:i"], ["td:j"], ["td:2"]]]
+
+    def test_a_table_wrap_inside_a_cell_keeps_its_own_panels(self) -> None:
+        data = _table_containing(
+            f"<table><tbody><tr><td><table-wrap id='inner'>{self.PANELS}</table-wrap></td></tr>"
+            "</tbody></table>"
+        )
+        (inner,) = (t for t in JATSParser(data).parse().tables if t.id == "inner")
+
+        assert _rendered(inner.html_content) == [
+            [["th:Arm", "th:n"], ["td:A", "td:1"]],
+            [["th:Arm", "th:Mean", "th:SD"], ["td:B", "td:2", "td:3"]],
+        ]
 
     def test_a_later_row_of_header_cells_stays_in_its_place(self) -> None:
         # Only a table's first row may head it without a <thead>.
@@ -23298,13 +23330,17 @@ class TestEveryTableOfATableWrapIsReadWhole:
 
         assert _rendered(table.html_content) == [[["th:A"], ["td:1"]], [["td:2"]]]
 
-    def test_a_plus_in_one_panel_is_read_by_the_next(self) -> None:
+    @pytest.mark.parametrize("plus_first", [True, False])
+    def test_a_plus_in_one_panel_is_read_by_the_other(self, plus_first: bool) -> None:
         # A break's minus sign is told from a hyphen over the whole exhibit (#874).
-        data = _table_containing(
-            "<table><tbody><tr><td>ER+</td></tr></tbody></table>"
-            "<table><tbody><tr><td>ER-<break/>42</td></tr></tbody></table>"
-        )
+        panels = [
+            "<table><tbody><tr><td>ER+</td></tr></tbody></table>",
+            "<table><tbody><tr><td>ER-<break/>42</td></tr></tbody></table>",
+        ]
+        rows = [["ER+"], ["ER- 42"]]
+        step = 1 if plus_first else -1
+        data = _table_containing("".join(panels[::step]))
         (table,) = JATSParser(data).parse().tables
 
-        assert table.body_rows == [["ER+"], ["ER- 42"]]
+        assert table.body_rows == rows[::step]
         assert "<td>ER- 42</td>" in table.html_content

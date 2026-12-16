@@ -591,13 +591,13 @@ the minus sign on a marker keeps its space (`ER-<break/>42` beside an `ER+`
 reads `ER- 42`) *(unreleased, #874)*. The paragraphs, list items, labels and
 titles inside one table cell are parted too: `<p>64 (8.5)</p><p>67 (9.6)</p>`
 read `64 (8.5)67 (9.6)`. A word broken over two paragraphs goes on, as at a
-`<break/>` *(unreleased, #877)*. Table cells past the
-first rows' width are no longer cut, and several `<table>`s in one
-`<table-wrap>` render as one `<table>` each *(unreleased, #873)*. `RENDERER_VERSION` is **11** at this writing: 4 for
-#497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8 for a
-`<role>` that is no part of the name it sits in, 9 for #868 and #874, 10 for
-#877 and 11 for #873 (8 to 11 unreleased), so a cache written by an earlier
-release is re-fetched once after an upgrade.
+`<break/>` *(unreleased, #877)*. Table cells with text past the first rows'
+width are no longer cut, and several `<table>`s in one `<table-wrap>` render as
+one `<table>` each *(unreleased, #873)*. `RENDERER_VERSION` is **11** at this
+writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7 for
+#518, 8 for a `<role>` that is no part of the name it sits in, 9 for #868 and
+#874, 10 for #877 and 11 for #873 (8 to 11 unreleased), so a cache written by
+an earlier release is re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
 0.11.0 — #162)*. `to_html()` used to fill a missing `<label>` with
@@ -1852,9 +1852,10 @@ the document orders it, which is how the canonical text prints them. They used
 to be pooled, all the header rows before all the body rows, so a second
 panel's numbers stood under no heading of their own. Panels grouped in an
 `<alternatives>` are read the same way. A panel deposited without a header
-prints without one, some being the panel above continued. A `rowspan` is still not read (#885):
-the rows under a spanning cell are one cell short, and their later cells stand
-one column to the left.
+prints without one, some being the panel above continued; where that is the
+first panel, `header_rows` is empty. A `rowspan` is still not read (#885): the
+rows under a spanning cell are one cell short, and their later cells stand one
+column to the left.
 
 ### JATSFundingAward and JATSFundingSource
 

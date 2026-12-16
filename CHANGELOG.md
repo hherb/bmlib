@@ -222,7 +222,7 @@ All notable changes to bmlib are documented here. The format is based on
     stored `jats-1` and `jats-2` canonical texts, and the chunks, embeddings
     and citations pointing into them, re-derive.
   - Found here and older than this change: #873 (a table row wider than its
-    table's first row was cut from `html_content`, which is why the HTML moves
+    table's first rows was cut from `html_content`, which is why the HTML moves
     in 3 fewer archive articles than the canonical text), #877 and #879, the
     entries above. Left open: text the reader never read stays unread
     (`<corresp>`, `<sig>`, a short `<alt-title>`, a cell outside a

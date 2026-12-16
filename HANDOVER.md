@@ -8,13 +8,14 @@ checked 2026-12-16), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 
 ## This branch: #873, the `<table>`s of one `<table-wrap>` are panels
 
-Rows wider than a table's first were cut from `html_content`, and the panels of
-one table were pooled, all headers before all rows. Each panel is now a
-`<table>` of its own, no cell with text cut; a later panel's header rows stand
-in `body_rows`, above their rows (the maintainer's decision: no API break).
-`RENDERER_VERSION` 11, `jats-5`: DECISIONS, *fulltext*. **The maintainer may
-weigh**: a later panel without a header (53 in 31 archive articles) no longer
-stands under the first one's, though some are that table continued.
+Rows wider than a table's first rows were cut from `html_content`, and the
+panels of one table were pooled, all headers before all rows. Each panel is now
+a `<table>` of its own, no cell with text cut; a later panel's header rows
+stand in `body_rows`, above their rows (the maintainer's decision: no API
+break). `RENDERER_VERSION` 11, `jats-5`: DECISIONS, *fulltext*. **The
+maintainer may weigh**: a later panel without a header (53 in 31 archive
+articles) no longer stands under the first one's, though some are that table
+continued.
 
 **Next of this kind, and larger: #885**, found here. `rowspan` is never read, so
 the later cells of a row under a spanning cell stand one column left, under the
@@ -283,7 +284,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 11,
   `jats-5`).
 - **Tests on `fix/jats-table-width-873`** (2026-12-16, PostgreSQL 18
-  required): Python 12,167 passed + 23 skipped (environmental); Rust workspace 2,096
+  required): Python 12,171 passed + 23 skipped (environmental); Rust workspace 2,096
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with

@@ -1182,8 +1182,9 @@ struct TableBuilder {
     id: String,
     label: String,
     caption: String,
-    /// One entry per `<table>` that holds rows, never empty. Tables grouped in
-    /// an `<alternatives>` are kept too: the deposits measured group a table's
+    /// One entry per `<table>` that holds rows, the last one empty where none
+    /// has been read for it, so the list never is. Tables grouped in an
+    /// `<alternatives>` are kept too: the deposits measured group a table's
     /// panels there, beside its image (#873).
     panels: Vec<PanelRows>,
     current_row: Vec<String>,

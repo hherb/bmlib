@@ -2140,7 +2140,7 @@ fn the_blocks_of_a_cell_are_parted() {
     assert_eq!(rows, [&[["ab"]], &[["i j"]]]);
 }
 
-/// #873: `html_content` took its width from the first row and cut every wider
+/// #873: `html_content` took its width from the first rows and cut every wider
 /// one, and several `<table>`s in one `<table-wrap>` were pooled, all their
 /// headers first. The shapes are the oracle's `inline/panels-873/...`.
 #[test]
