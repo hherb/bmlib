@@ -100,6 +100,16 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A `europepmc` record that starts matching after its day settled is fetched**
+  (#858), as in Python (the argument is the root `CHANGELOG.md`'s).
+  `SourceDescriptor` gains `recheck_age_percent` (**Breaking** for a struct
+  literal; `0` from `SourceDescriptor::new`), which `europepmc` declares as
+  `EUROPEPMC_RECHECK_AGE_PERCENT` (50), and `days_needing_fetch` takes it as its
+  last argument (**Breaking**). A day offered by it carries
+  `FetchReason::RecheckDue`. `check_settle_days` refuses one above
+  `MAX_RECHECK_AGE_PERCENT` (1000) or without a settle period:
+  `SettleDaysError` gains `RecheckTooLarge` and `RecheckWithoutSettle`
+  (**Breaking** for an exhaustive match).
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
   no longer reads the affiliation's whole segment again, and its cuts are

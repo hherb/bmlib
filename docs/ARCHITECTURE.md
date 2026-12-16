@@ -415,8 +415,9 @@ percentile ranges of the PMC IDs do not overlap (the late texts' from
 full-text day, and one already stored is fetched again and merged. Three
 alternatives were measured or weighed and are in `docs/DECISIONS.md`. A record
 that starts matching for another reason after both days settled (a publication
-type or MeSH term added later) is still not fetched without `recheck_days`
-(#833).
+type or MeSH term added later) is fetched when the day comes up again: a settled
+day is re-fetched each time it is half as old again as at its last fetch
+(`SourceDescriptor.recheck_age_percent`, 50 for `europepmc`, #858).
 
 Index days are loaded in batches (none for 2026-11-16 on that day, 2,101 three
 weeks later) and full-text days in bursts (none for 2026-12-02, 15,582 for the

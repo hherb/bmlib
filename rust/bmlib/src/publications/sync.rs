@@ -417,7 +417,8 @@ pub enum FetchReason {
     /// day was over everywhere.
     NotDurable,
     /// `recheck_days` is set and the row's verification is stale, absent or
-    /// unreadable.
+    /// unreadable; or the day, inside the window or out, has aged by its source's
+    /// `recheck_age_percent` since it was last fetched.
     RecheckDue,
     /// A row **outside** the caller's window that is not yet final: a status other
     /// than `"completed"`, or a completed day that has not settled.
@@ -452,6 +453,27 @@ fn python_date_max() -> NaiveDate {
     NaiveDate::from_ymd_opt(9999, 12, 31).expect("the last day Python's date can hold")
 }
 
+/// Has settled `day` aged by `percent` since it was last fetched (#858)?
+///
+/// Asked only of a row [`day_was_over_when_fetched`] has accepted, so the
+/// timestamp reads and is not in the future.
+fn recheck_is_due(
+    day: NaiveDate,
+    downloaded_at: Option<&str>,
+    now: DateTime<Utc>,
+    percent: u32,
+) -> bool {
+    let (Some(fetched_at), Some(ended)) = (
+        read_aware_timestamp(downloaded_at),
+        day_over_everywhere(day),
+    ) else {
+        return false;
+    };
+    let since = now.signed_duration_since(fetched_at);
+    let age = fetched_at.signed_duration_since(ended);
+    percent > 0 && since * 100 >= age * percent as i32
+}
+
 /// Determine which days need fetching for a source.
 ///
 /// Rules, each failing closed — an uncertain day costs a re-fetch, which
@@ -467,6 +489,14 @@ fn python_date_max() -> NaiveDate {
 ///    day was over everywhere: include.
 /// 4. If `recheck_days` > 0 and `last_verified_at` is older than that many
 ///    days, absent, or unreadable: include.
+/// 5. If `settle_days` > 0, a row **outside** the window that rules 2 and 3
+///    would include if the window covered it: include
+///    ([`FetchReason::Unsettled`]).
+/// 6. If `recheck_age_percent` > 0, a completed, settled day, inside the window
+///    or out, once the time since its last fetch reaches that percentage of the
+///    age it had then: include. No settle period covers a source whose records
+///    can start matching at any age (#858), and rule 4 looks only inside the
+///    window. It needs `settle_days`, as the descriptor checks.
 ///
 /// Rule 3 costs exactly one extra day-fetch per run under the default window
 /// `[yesterday, today]` — two rather than one — because day *D* is offered once
@@ -487,6 +517,7 @@ pub fn days_needing_fetch(
     recheck_days: i64,
     now: DateTime<Utc>,
     settle_days: u32,
+    recheck_age_percent: u32,
 ) -> Vec<DayToFetch> {
     let today = now.date_naive();
     let mut needed: Vec<DayToFetch> = Vec::new();
@@ -515,6 +546,16 @@ pub fn days_needing_fetch(
                         day,
                         reason: FetchReason::NotDurable,
                     });
+                } else if recheck_is_due(
+                    day,
+                    row.downloaded_at.as_deref(),
+                    now,
+                    recheck_age_percent,
+                ) {
+                    needed.push(DayToFetch {
+                        day,
+                        reason: FetchReason::RecheckDue,
+                    });
                 } else if recheck_days > 0 {
                     let last_verified = read_verification_date(row.last_verified_at.as_deref());
                     let cutoff = today - Duration::days(recheck_days);
@@ -531,7 +572,7 @@ pub fn days_needing_fetch(
     }
 
     if settle_days > 0 {
-        // Rule 5. Every row outside the window, of **any age**: a floor such as
+        // Rules 5 and 6. Every row outside the window, of **any age**: a floor such as
         // "the last `settle_days` days" would strand a day fetched early by a run
         // that was then not repeated for longer than that, and the rows it would
         // skip are exactly the incomplete ones.
@@ -555,6 +596,11 @@ pub fn days_needing_fetch(
                 needed.push(DayToFetch {
                     day,
                     reason: FetchReason::Unsettled,
+                });
+            } else if recheck_is_due(day, row.downloaded_at.as_deref(), now, recheck_age_percent) {
+                needed.push(DayToFetch {
+                    day,
+                    reason: FetchReason::RecheckDue,
                 });
             }
         }
@@ -629,8 +675,8 @@ impl DayOutcome {
 /// Both failure modes here used to be recorded as `completed`, which is
 /// durable: [`days_needing_fetch`] does not offer a completed day again once it
 /// is in the past *and was fetched after the day was over*, unless
-/// `recheck_days` is set — so the records are, for the default configuration,
-/// permanently absent.
+/// `recheck_days` is set or its source declares a `recheck_age_percent` — so the
+/// records are, for the default configuration, permanently absent.
 ///
 /// **Unknown status.** The convention is `"completed"` or `"failed"`, but it
 /// was enforced by a denylist (anything not exactly `"failed"` became
@@ -810,7 +856,7 @@ pub fn read_stored_day(
     }))
 }
 
-/// Is the stored row one day selection would no longer offer, bar `recheck_days`?
+/// Is the stored row one day selection would no longer offer, bar a recheck?
 ///
 /// The same test as [`day_was_over_when_fetched`], which logs nothing here
 /// either: status `completed` (an allowlist), a readable `downloaded_at` not
@@ -1859,6 +1905,7 @@ pub fn sync_source(
         request.recheck_days,
         now,
         settle_days,
+        descriptor.recheck_age_percent,
     );
     if days.is_empty() {
         report.sources_synced.push(source.to_string());

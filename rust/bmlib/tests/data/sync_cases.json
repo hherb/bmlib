@@ -1825,5 +1825,223 @@
       },
       "settle_days": 0
     }
+  },
+  {
+    "name": "recheck-age/due-at-half-as-old-again",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-16",
+      "date_to": "2024-01-16",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/one-second-short-is-not-due",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T11:59:59+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-16",
+      "date_to": "2024-01-16",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/one-percent-more-is-not-due",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-16",
+      "date_to": "2024-01-16",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 51
+    }
+  },
+  {
+    "name": "recheck-age/inside-the-window-too",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": null
+        },
+        {
+          "date": "2024-01-02",
+          "status": "completed",
+          "downloaded_at": "2024-01-17T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-01",
+      "date_to": "2024-01-02",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/zero-percent-never",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-06-01T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-05-31",
+      "date_to": "2024-06-01",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 0
+    }
+  },
+  {
+    "name": "recheck-age/a-day-not-settled-is-offered-whatever-its-age",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-05T00:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-05T00:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-04",
+      "date_to": "2024-01-04",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/sorted-with-the-window",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-06-01T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-06-01",
+          "status": "completed",
+          "downloaded_at": "2024-06-01T10:00:00+00:00",
+          "last_verified_at": null
+        },
+        {
+          "date": "2024-03-01",
+          "status": "completed",
+          "downloaded_at": "2024-03-10T12:00:00+00:00",
+          "last_verified_at": null
+        },
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-05-31",
+      "date_to": "2024-06-01",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/age-is-read-from-downloaded-at-not-last-verified-at",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": "2024-01-17T12:00:00+00:00"
+        }
+      ],
+      "date_from": "2024-01-16",
+      "date_to": "2024-01-16",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/recheck-days-adds-to-it",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-13T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T12:00:00+00:00",
+          "last_verified_at": "2024-01-01T00:00:00+00:00"
+        }
+      ],
+      "date_from": "2024-01-01",
+      "date_to": "2024-01-01",
+      "recheck_days": 7,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/another-offset-is-the-same-instant",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-12T22:00:00+10:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-16",
+      "date_to": "2024-01-16",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
   }
 ]

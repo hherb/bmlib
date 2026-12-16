@@ -597,7 +597,8 @@ class SyncReport:
     for a source declaring ``settle_days``, otherwise while the window covers
     it), where a note
     names a day recorded completed (or, unprefixed, the window), which is
-    offered again only while unfinished or under ``recheck_days``.
+    offered again only while unfinished, under ``recheck_days``, or as its
+    source's ``recheck_age_percent`` says.
     """
 
     sources_synced: list[str]
@@ -755,6 +756,13 @@ selection builds a ``timedelta`` from the value, which raises
 cost the whole run its report.
 """
 
+MAX_RECHECK_AGE_PERCENT = 1000
+"""The largest :attr:`SourceDescriptor.recheck_age_percent` a source may declare.
+
+A bound rather than a measurement, for :data:`MAX_SETTLE_DAYS`'s reason: day
+selection multiplies an age by it, and a ``timedelta`` overflows.
+"""
+
 
 @dataclass
 class SourceParam:
@@ -819,12 +827,30 @@ class SourceDescriptor:
     exactly as configured (no normalisation: a missed equivalence costs a
     re-fetch, a wrong one loses records). ``europepmc`` declares ``"query"``.
     """
+    recheck_age_percent: int = 0
+    """How much older a settled day must grow before it is fetched again.
+
+    ``0``, the default, never fetches a settled day again (``recheck_days``
+    still does). Otherwise ``sync()`` offers a completed, settled day once the
+    time since its last fetch reaches this percentage of the age it had at that
+    fetch, *whatever the caller's window*. At ``50``, which ``europepmc``
+    declares, a day last fetched at age 10 days is due at age 15, then at 22.5:
+    ever rarer, so a ledger of years costs a few days a run. For a source whose
+    records can start matching at any age, which no ``settle_days`` covers
+    (#858).
+
+    Needs ``settle_days``: a day fetched as it ends has age 0 and would be due
+    on every run. Checked by :meth:`check_settle_days`.
+    """
 
     def __post_init__(self) -> None:
         self.check_settle_days()
 
     def check_settle_days(self) -> int:
-        """Return :attr:`settle_days`, refusing a value day selection cannot use.
+        """Return :attr:`settle_days`, refusing values day selection cannot use.
+
+        :attr:`recheck_age_percent` is checked with it, since it means nothing
+        without a settle period.
 
         Day selection does date arithmetic with it, outside every per-day
         handler, so a raise there costs the whole run its report — and a
@@ -842,7 +868,9 @@ class SourceDescriptor:
         ------
         ValueError
             ``settle_days`` is not a whole number of days, is negative, or
-            exceeds :data:`MAX_SETTLE_DAYS`.
+            exceeds :data:`MAX_SETTLE_DAYS`; or ``recheck_age_percent`` is not a
+            whole number from 0 to :data:`MAX_RECHECK_AGE_PERCENT`, or is set
+            without ``settle_days``.
         """
         settle = self.settle_days
         if isinstance(settle, bool) or not isinstance(settle, int):
@@ -858,6 +886,17 @@ class SourceDescriptor:
             raise ValueError(
                 f"source {self.name!r} declares settle_days={settle}; the most day"
                 f" selection accepts is {MAX_SETTLE_DAYS}"
+            )
+        percent = self.recheck_age_percent
+        if type(percent) is not int or not 0 <= percent <= MAX_RECHECK_AGE_PERCENT:
+            raise ValueError(
+                f"source {self.name!r} declares recheck_age_percent={percent!r};"
+                f" it must be a whole number from 0 to {MAX_RECHECK_AGE_PERCENT}"
+            )
+        if percent and not settle:
+            raise ValueError(
+                f"source {self.name!r} declares recheck_age_percent={percent},"
+                " which needs settle_days"
             )
         return settle
 

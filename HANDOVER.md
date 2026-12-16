@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-15 (**#883; branch `fix/jats-affiliation-quadratic-883`**).
+_Last updated: 2026-12-16 (**#858; branch `fix/europepmc-recheck-858`**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-15), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -8,18 +8,32 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-15): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #883, many markers in one `<aff>` are read once
+## This branch: #858, a settled Europe PMC day is fetched again as it ages
+
+The maintainer's call of 2026-12-16 (design
+`docs/superpowers/specs/2026-12-16-europepmc-recheck-design.md`, DECISIONS
+*publications*): `SourceDescriptor.recheck_age_percent`, 50 for `europepmc`,
+re-offers a settled day whatever the window each time it is half as old again
+as at its last fetch. Both languages, ten shared oracle cases, no schema change.
+**Breaking in Rust**: the descriptor's literal, `days_needing_fetch`'s last
+argument, `SettleDaysError`'s two new variants.
+**Owed downstream (BMLibrarian, on re-pinning)**: nothing to call, but its topic
+update runs in rounds, newest first, and bmlib offers the due older days to the
+*first* round, which was meant to be quick; its report's `days` counts them.
+
+## Merged 2026-12-16: #883, many markers in one `<aff>` are read once (PR #884)
 
 Python's `_affiliation_is_blank_so_far` and `_file_affiliation`, and Rust's
 twins: a `<sup>` re-read its whole segment, and a `<target>`'s segment was
 held against every cut. Two shapes the issue did not list (runs of leading
 markers, an `<xref>` before them) were quadratic too. Diffed against `main`,
 no article of either corpus moves, so the digests are re-pinned without a
-bump. The branch also carries the day samplers' 2026-12-15 runs (below).
+bump. It also carried the day samplers' 2026-12-15 runs (below).
 
-**Next of this kind**: #873 (a table row wider than its table's first row is
-cut from `html_content`: 22 served, 201 archive articles; whether several
-`<table>`s in one `<table-wrap>` are one table is the decision under it).
+**Next of this kind**: #873 (in hand on `fix/jats-table-width-873`; a table row
+wider than its table's first row is cut from `html_content`: 22 served, 201
+archive articles; whether several `<table>`s in one `<table-wrap>` are one table
+is the decision under it).
 
 ## Merged 2026-12-10 to 12-15 (PRs #870, #875, #878, #880, #881, #882)
 
@@ -83,16 +97,17 @@ cut from `html_content`: 22 served, 201 archive articles; whether several
 
 ## Left open by #792 (PR #834, merged)
 
-- **#858 loses more than run 4 showed (run 5, 2026-12-15)**: on days already
-  settled at an earlier count, the fetcher's own open-access search gained
-  2,611 records on 29 of 34 days, 1,321 of them on 2025-12-03 (1,372 full
-  texts stamped with a day a year old). **The maintainer's design call**: no
-  settle period covers a gain at age 376, so do not raise the constant
-  without it. The bulk gains of 2026-12-05 and 12-06 (20 → 2,459 open access)
-  came on days not yet settled when last counted, so they prove no loss.
+- **What #858 is for (run 5, 2026-12-15)**: on days already settled at an
+  earlier count, the fetcher's own open-access search gained 2,611 records on 29
+  of 34 days, 1,321 of them on 2025-12-03 (1,372 full texts stamped with a day a
+  year old). No settle period covers a gain at age 376, so do not raise the
+  constant for it; this branch re-fetches the days. The bulk gains of 2026-12-05
+  and 12-06 (20 → 2,459 open access) came on days not yet settled when last
+  counted, so they prove no loss.
 - **Owed, #833: run `scripts/sample_europepmc_days.py` on 2026-12-20 and
-  2027-01-05** (20 to 90 minutes) and add to #858 each day's growth over its
-  highest count taken once settled (3 days past 12:00 UTC after the day).
+  2027-01-05** (20 to 90 minutes) and read each day's growth over its highest
+  count taken once settled (3 days past 12:00 UTC after the day): it says how
+  late records come, so whether 50 in `EUROPEPMC_RECHECK_AGE_PERCENT` fits.
 - StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (Evidence weight).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
@@ -312,9 +327,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**127 open** on 2026-12-15, 126 once this branch's PR merges
+**127 open** on 2026-12-16, 126 once this branch's PR merges
 (`gh issue list --state open --limit 400 --json number`). The newest are #873
-(JATS, above), #871 (above), #865, #861, #862 and #858
+(JATS, above), #871 (above), #865, #861 and #862
 (above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a

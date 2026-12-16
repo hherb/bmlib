@@ -1090,5 +1090,83 @@
       "peak_count": 100,
       "status": "completed"
     }
+  },
+  {
+    "name": "recheck-age/due-at-half-as-old-again",
+    "ok": true,
+    "value": [
+      "2024-01-01",
+      "2024-01-16"
+    ]
+  },
+  {
+    "name": "recheck-age/one-second-short-is-not-due",
+    "ok": true,
+    "value": [
+      "2024-01-16"
+    ]
+  },
+  {
+    "name": "recheck-age/one-percent-more-is-not-due",
+    "ok": true,
+    "value": [
+      "2024-01-16"
+    ]
+  },
+  {
+    "name": "recheck-age/inside-the-window-too",
+    "ok": true,
+    "value": [
+      "2024-01-01"
+    ]
+  },
+  {
+    "name": "recheck-age/zero-percent-never",
+    "ok": true,
+    "value": [
+      "2024-05-31",
+      "2024-06-01"
+    ]
+  },
+  {
+    "name": "recheck-age/a-day-not-settled-is-offered-whatever-its-age",
+    "ok": true,
+    "value": [
+      "2024-01-01",
+      "2024-01-04"
+    ]
+  },
+  {
+    "name": "recheck-age/sorted-with-the-window",
+    "ok": true,
+    "value": [
+      "2024-01-01",
+      "2024-03-01",
+      "2024-05-31",
+      "2024-06-01"
+    ]
+  },
+  {
+    "name": "recheck-age/age-is-read-from-downloaded-at-not-last-verified-at",
+    "ok": true,
+    "value": [
+      "2024-01-01",
+      "2024-01-16"
+    ]
+  },
+  {
+    "name": "recheck-age/recheck-days-adds-to-it",
+    "ok": true,
+    "value": [
+      "2024-01-01"
+    ]
+  },
+  {
+    "name": "recheck-age/another-offset-is-the-same-instant",
+    "ok": true,
+    "value": [
+      "2024-01-01",
+      "2024-01-16"
+    ]
   }
 ]

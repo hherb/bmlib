@@ -222,10 +222,16 @@ pub const RATE_LIMIT_SECONDS: f64 = 1.0;
 /// open-access index days grew while the same days unfiltered did not (records
 /// that became open access later), by 1,415 records on 30 of 35 settled days;
 /// and a search on later indexing (a publication type) still grew between ages
-/// 182 and 188. Such records are never fetched without `recheck_days`. Open
-/// access also arrives in bulk: 2026-12-06, 4,102 records in all, held 20 such
-/// at age 2, not yet settled, and 2,459 at age 8.
+/// 182 and 188. [`EUROPEPMC_RECHECK_AGE_PERCENT`] is what fetches such records.
+/// Open access also arrives in bulk: 2026-12-06, 4,102 records in all, held 20
+/// such at age 2, not yet settled, and 2,459 at age 8.
 pub const EUROPEPMC_SETTLE_DAYS: u32 = 3;
+
+/// A settled day is fetched again each time it is half as old again as at its
+/// last fetch (#858): with a run a day, at ages of about 3, 5, 8, 12, 18, 27, …
+/// 315, 473 days. A choice, not a measurement: 25 would find a late record
+/// sooner for about twice the fetches.
+pub const EUROPEPMC_RECHECK_AGE_PERCENT: u32 = 50;
 
 /// The cursor that starts a walk.
 pub const FIRST_CURSOR: &str = "*";

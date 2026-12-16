@@ -1257,7 +1257,13 @@ impl SourceParam {
 /// day's.
 pub const MAX_SETTLE_DAYS: u32 = 3650;
 
-/// Why a descriptor's `settle_days` cannot be used by day selection.
+/// The largest [`SourceDescriptor::recheck_age_percent`] a source may declare.
+///
+/// Python's bound: there an age multiplied by it can overflow.
+pub const MAX_RECHECK_AGE_PERCENT: u32 = 1000;
+
+/// Why a descriptor's `settle_days` or `recheck_age_percent` cannot be used by
+/// day selection.
 ///
 /// **Python refuses three more values than this can express.** Its
 /// `check_settle_days` also refuses a boolean, a non-integer and a negative,
@@ -1274,6 +1280,20 @@ pub enum SettleDaysError {
         /// The value it declared.
         got: u32,
     },
+    /// `recheck_age_percent` exceeds [`MAX_RECHECK_AGE_PERCENT`].
+    RecheckTooLarge {
+        /// The source that declared it.
+        name: String,
+        /// The value it declared.
+        got: u32,
+    },
+    /// `recheck_age_percent` is set without `settle_days`.
+    RecheckWithoutSettle {
+        /// The source that declared it.
+        name: String,
+        /// The value it declared.
+        got: u32,
+    },
 }
 
 impl std::fmt::Display for SettleDaysError {
@@ -1285,6 +1305,15 @@ impl std::fmt::Display for SettleDaysError {
                 f,
                 "source '{name}' declares settle_days={got}; the most day selection \
                  accepts is {MAX_SETTLE_DAYS}"
+            ),
+            SettleDaysError::RecheckTooLarge { name, got } => write!(
+                f,
+                "source '{name}' declares recheck_age_percent={got}; it must be a whole \
+                 number from 0 to {MAX_RECHECK_AGE_PERCENT}"
+            ),
+            SettleDaysError::RecheckWithoutSettle { name, got } => write!(
+                f,
+                "source '{name}' declares recheck_age_percent={got}, which needs settle_days"
             ),
         }
     }
@@ -1346,6 +1375,19 @@ pub struct SourceDescriptor {
     /// name is [`crate::publications::sync::ledger_name`]'s. `europepmc`
     /// declares `query`.
     pub ledger_param: Option<String>,
+    /// How much older a settled day must grow before it is fetched again.
+    ///
+    /// `0` never fetches a settled day again (`recheck_days` still does).
+    /// Otherwise [`crate::publications::days_needing_fetch`] offers a completed,
+    /// settled day once the time since its last fetch reaches this percentage of
+    /// the age it had at that fetch, **whatever the caller's window**. At `50`,
+    /// which `europepmc` declares, a day last fetched at age 10 days is due at
+    /// age 15, then at 22.5. For a source whose records can start matching at any
+    /// age, which no `settle_days` covers (#858).
+    ///
+    /// Needs `settle_days`: a day fetched as it ends has age 0 and would be due
+    /// on every run. Checked by [`SourceDescriptor::check_settle_days`].
+    pub recheck_age_percent: u32,
 }
 
 impl SourceDescriptor {
@@ -1365,6 +1407,7 @@ impl SourceDescriptor {
             settle_days: 0,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         }
     }
 
@@ -1383,8 +1426,8 @@ impl SourceDescriptor {
         Ok(self)
     }
 
-    /// Return [`SourceDescriptor::settle_days`], refusing a value day selection
-    /// cannot use.
+    /// Return [`SourceDescriptor::settle_days`], refusing values day selection
+    /// cannot use. [`SourceDescriptor::recheck_age_percent`] is checked with it.
     ///
     /// Day selection does date arithmetic with it, outside every per-day handler,
     /// so an unusable value costs the whole run its report — and a value near the
@@ -1392,7 +1435,9 @@ impl SourceDescriptor {
     ///
     /// # Errors
     ///
-    /// [`SettleDaysError::TooLarge`] when it exceeds [`MAX_SETTLE_DAYS`]. Python
+    /// [`SettleDaysError::TooLarge`] when it exceeds [`MAX_SETTLE_DAYS`], and
+    /// [`SettleDaysError::RecheckTooLarge`] or
+    /// [`SettleDaysError::RecheckWithoutSettle`] for the percentage. Python
     /// refuses a boolean, a non-integer and a negative as well; a `u32` cannot
     /// hold them.
     pub fn check_settle_days(&self) -> Result<u32, SettleDaysError> {
@@ -1400,6 +1445,19 @@ impl SourceDescriptor {
             return Err(SettleDaysError::TooLarge {
                 name: self.name.clone(),
                 got: self.settle_days,
+            });
+        }
+        let percent = self.recheck_age_percent;
+        if percent > MAX_RECHECK_AGE_PERCENT {
+            return Err(SettleDaysError::RecheckTooLarge {
+                name: self.name.clone(),
+                got: percent,
+            });
+        }
+        if percent > 0 && self.settle_days == 0 {
+            return Err(SettleDaysError::RecheckWithoutSettle {
+                name: self.name.clone(),
+                got: percent,
             });
         }
         Ok(self.settle_days)

@@ -337,6 +337,24 @@ class TestARegistrationDeclaringASettlePeriodIsChecked:
     def test_a_descriptor_settles_at_once_by_default(self):
         assert SourceDescriptor("n", "N", "d").settle_days == 0
 
+    @pytest.mark.parametrize("percent", [True, 1.5, "50", None, -1, 1001])
+    def test_an_unusable_recheck_age_percent_is_refused(self, percent):
+        with pytest.raises(ValueError, match="'recheck_bad' declares recheck_age_percent="):
+            SourceDescriptor("recheck_bad", "B", "d", settle_days=3, recheck_age_percent=percent)
+
+    def test_a_recheck_age_percent_without_a_settle_period_is_refused(self):
+        """A day fetched as it ends has age 0, so it would be due on every run."""
+        with pytest.raises(ValueError, match="needs settle_days"):
+            SourceDescriptor("recheck_bad", "B", "d", recheck_age_percent=50)
+
+    @pytest.mark.parametrize("percent", [1, 50, 1000])
+    def test_a_usable_recheck_age_percent_is_kept(self, percent):
+        descriptor = SourceDescriptor("n", "N", "d", settle_days=1, recheck_age_percent=percent)
+        assert descriptor.recheck_age_percent == percent
+
+    def test_a_descriptor_never_rechecks_by_default(self):
+        assert SourceDescriptor("n", "N", "d").recheck_age_percent == 0
+
 
 def test_all_sources_names_every_builtin_source():
     """``ALL_SOURCES`` is documented as the built-in list; it must not drift from the registry."""

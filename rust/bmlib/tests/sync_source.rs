@@ -970,6 +970,66 @@ fn a_re_fetch_below_half_an_unfinished_days_peak_is_refused() {
     );
 }
 
+/// **A settled day the window left behind is fetched again once it is half as
+/// old again** (#858), as its source's descriptor says, and not on the run after.
+#[test]
+fn a_settled_day_is_fetched_again_as_it_ages() {
+    /// Completes every day with two records, and keeps which days it was asked for.
+    #[derive(Default)]
+    struct Asked(std::sync::Mutex<Vec<String>>);
+    impl Fetcher for Asked {
+        fn fetch(
+            &self,
+            request: &FetchRequest,
+            _sink: &mut dyn FetchSink,
+        ) -> Result<FetchOutcome, FetchError> {
+            let mut asked = self.0.lock().expect("lock");
+            asked.push(request.date.to_string());
+            Ok(FetchOutcome::completed(2))
+        }
+    }
+
+    let mut conn = db();
+    // Ten days old when fetched, fifteen at the run.
+    execute(
+        &mut *conn,
+        "INSERT INTO download_days (source, date, status, record_count, downloaded_at, \
+         last_verified_at, peak_count) VALUES ('pubmed', '2024-06-10', 'completed', 2, \
+         '2024-06-21T12:00:00+00:00', '2024-06-21T12:00:00+00:00', 2)",
+        &[],
+    )
+    .expect("seed the day");
+    let clock = || "2024-06-26T12:00:00Z".parse().expect("an instant");
+    let mut req = request(&["pubmed"]);
+    req.date_from = NaiveDate::from_ymd_opt(2024, 6, 25).expect("date");
+    req.date_to = req.date_from;
+    let mut run = |percent: u32| {
+        let mut descriptor = source("pubmed", 3);
+        descriptor.recheck_age_percent = percent;
+        let fetcher = Asked::default();
+        let mut report = bmlib::publications::models::SyncReport::default();
+        bmlib::publications::sync::sync_source(
+            &mut *conn,
+            &descriptor,
+            &fetcher,
+            &req,
+            &clock,
+            &mut report,
+        )
+        .expect("syncs");
+        assert!(report.errors.is_empty(), "{:?}", report.errors);
+        fetcher.0.into_inner().expect("lock")
+    };
+
+    assert_eq!(run(0), ["2024-06-25"], "the window's day alone");
+    assert_eq!(
+        run(50),
+        ["2024-06-10", "2024-06-25"],
+        "and the day that aged"
+    );
+    assert_eq!(run(50), ["2024-06-25"], "the aged day was just fetched");
+}
+
 /// **A day whose lock cannot be had costs that day a line, not the run** (#447's
 /// review): the lock is the closing block's first statement, so nothing is
 /// written and the row stays as an earlier run left it.

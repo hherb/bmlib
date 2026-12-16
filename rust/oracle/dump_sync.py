@@ -98,14 +98,16 @@ def note_unreachable(now_iso, date_to_iso):
         return _note_unreachable_days(date.fromisoformat(date_to_iso))
 
 
-def days_needing(now_iso, rows, date_from_iso, date_to_iso, recheck_days, settle_days=0):
+def days_needing(
+    now_iso, rows, date_from_iso, date_to_iso, recheck_days, settle_days=0, recheck_age_percent=0
+):
     """Drive `_days_needing_fetch` with a stubbed row source.
 
     The stub serves the **same** rows to both queries, which is what
     `_unsettled_days_outside` reads them through: rule 5 selects those outside the
     window from the rows it is given, so one list is the whole of what day
-    selection can see. `settle_days` defaults to 0 so the cases written before the
-    settle period existed keep their meaning.
+    selection can see. `settle_days` and `recheck_age_percent` default to 0 so the
+    cases written before either existed keep their meaning.
     """
 
     def _stub_fetch_all(_conn, sql, params):
@@ -133,6 +135,7 @@ def days_needing(now_iso, rows, date_from_iso, date_to_iso, recheck_days, settle
                 date_to=date.fromisoformat(date_to_iso),
                 recheck_days=recheck_days,
                 settle_days=settle_days,
+                recheck_age_percent=recheck_age_percent,
             )
         ]
 
@@ -227,6 +230,7 @@ def run(case):
             a["date_to"],
             a["recheck_days"],
             a.get("settle_days", 0),
+            a.get("recheck_age_percent", 0),
         )
     if fn == "validate_window":
         return validate_window(a["now"], a["date_to"], a["recheck_days"])

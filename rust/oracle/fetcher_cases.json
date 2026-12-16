@@ -284,5 +284,32 @@
   "args": {},
   "fn": "max_settle_days",
   "name": "settle_days/constant"
+ },
+ {
+  "args": {
+   "recheck_age_percent": 1000,
+   "source": "s",
+   "value": 1
+  },
+  "fn": "settle_days",
+  "name": "settle_days/the-recheck-ceiling"
+ },
+ {
+  "args": {
+   "recheck_age_percent": 1001,
+   "source": "s",
+   "value": 1
+  },
+  "fn": "settle_days",
+  "name": "settle_days/one-past-the-recheck-ceiling"
+ },
+ {
+  "args": {
+   "recheck_age_percent": 50,
+   "source": "s",
+   "value": 0
+  },
+  "fn": "settle_days",
+  "name": "settle_days/a-recheck-without-a-settle-period"
  }
 ]

@@ -67,6 +67,25 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A `europepmc` record that starts matching after its day settled is fetched**
+  (#858, both languages). A completed day was never fetched again three days
+  after it ended, so open access granted later, a publication type added by
+  later indexing and a full text dated on an old day were lost in silence:
+  2,611 records on 29 of 34 settled days for the search `OPEN_ACCESS:Y`
+  (#833's run 5). `recheck_days` reaches only days inside the window.
+  `SourceDescriptor.recheck_age_percent` (new, `0` by default) has `sync()`
+  fetch a settled day again, whatever the window, once the time since its last
+  fetch reaches that percentage of the age it had then. `europepmc` declares
+  `EUROPEPMC_RECHECK_AGE_PERCENT = 50`: with a run a day, ages of about 3, 5, 8,
+  12, 18, 27, … 315, 473 days. No other source changes.
+  - **What it costs**: about 15 more days a daily run over a ledger six years
+    long. A day's re-fetch is one request for a narrow query.
+  - **What it leaves**: a late record can take up to half its day's age to
+    arrive.
+  - **On upgrading**, the first run also fetches every day already due: a
+    ledger left alone for a month re-fetches each day that was under two months
+    old when last fetched.
+  - Held together by ten new `days_needing` oracle cases.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
   the affiliation's whole segment again to see whether it opened it, and
@@ -552,7 +571,7 @@ All notable changes to bmlib are documented here. The format is based on
     `download_days` rows.
   - **Still not fetched**: a record that starts matching for another reason
     after both days have settled (a publication type or MeSH term added
-    later, a correction). Pass `recheck_days` for such a search (#833).
+    later, a correction). #858 (above) fetches it as the day ages.
   - `EUROPEPMC_SETTLE_DAYS` stays 3, fixed before measurement. A full-text
     day can still grow long after that (#858, under *Documentation* below).
   - `UPDATE_DATE` was measured and refused as the walk: 14,171 of 16,774
@@ -675,8 +694,8 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Changed — breaking
 
-- `SourceDescriptor` gains `ledger_param`, declared last, so a positional
-  construction is unaffected (#793).
+- `SourceDescriptor` gains `ledger_param` (#793) and `recheck_age_percent`
+  (#858), declared last, so a positional construction is unaffected.
 - `FetchedRecord` gains `source_record_id`, declared last, so `to_dict()`
   writes one more key and `from_dict()` refuses a dictionary without it (one an
   older `to_dict()` wrote) (#794).
@@ -691,8 +710,8 @@ All notable changes to bmlib are documented here. The format is based on
   `PUB_TYPE:"randomized controlled trial"` search grew on 21 of 40 days at
   ages 4 to 97. No `settle_days` value covers that, so
   `EUROPEPMC_SETTLE_DAYS` stays 3; the constant's comment (both languages) and
-  the manual's *Known limits* now say a `europepmc` sync misses such records
-  without `recheck_days` over the whole window, until #858 is fixed. **Run 5
+  the manual's *Known limits* say so. A `europepmc` sync missed such records
+  without `recheck_days` over the whole window until #858's fix (above). **Run 5
   (2026-12-15) found far more**, counting only days already settled when an
   earlier run counted them: the fetcher's own open-access search grew on 29 of
   34 days (+2,611 records). Of those, 1,321 are on the full-text day

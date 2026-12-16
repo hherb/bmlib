@@ -167,6 +167,7 @@ fn run(case: &Value) -> Value {
                 args["recheck_days"].as_i64().unwrap_or(0),
                 now(),
                 settle_days_of(args),
+                args["recheck_age_percent"].as_u64().unwrap_or(0) as u32,
             );
             serde_json::json!(needed
                 .iter()
@@ -448,7 +449,7 @@ fn an_unrecognised_status_is_offered_again() {
     let day = "2024-06-10";
     for status in ["failed", "done", "", "Completed", "COMPLETED", "partial"] {
         let rows = vec![row(day, status, Some("2024-06-11T12:00:00+00:00"), None)];
-        let needed = days_needing_fetch(&rows, day_of(day), day_of(day), 0, now, 0);
+        let needed = days_needing_fetch(&rows, day_of(day), day_of(day), 0, now, 0, 0);
         assert_eq!(needed.len(), 1, "{status:?} must not count as completed");
         assert_eq!(needed[0].reason, FetchReason::NotCompleted);
     }
@@ -459,7 +460,7 @@ fn an_unrecognised_status_is_offered_again() {
         Some("2024-06-11T12:00:00+00:00"),
         None,
     )];
-    assert!(days_needing_fetch(&rows, day_of(day), day_of(day), 0, now, 0).is_empty());
+    assert!(days_needing_fetch(&rows, day_of(day), day_of(day), 0, now, 0, 0).is_empty());
 }
 
 /// Rule 3's cost, stated as the source states it: under the default window
@@ -487,6 +488,7 @@ fn rule_three_costs_exactly_one_extra_day_before_noon() {
         0,
         now_of("2024-06-15T09:00:00+00:00"),
         0,
+        0,
     );
     assert_eq!(
         before_noon
@@ -504,6 +506,7 @@ fn rule_three_costs_exactly_one_extra_day_before_noon() {
         0,
         now_of("2024-06-15T13:00:00+00:00"),
         0,
+        0,
     );
     assert_eq!(
         after_noon
@@ -520,7 +523,15 @@ fn rule_three_costs_exactly_one_extra_day_before_noon() {
 #[test]
 fn an_empty_window_selects_nothing_and_is_not_an_error() {
     let now = now_of("2024-06-15T12:00:00+00:00");
-    let needed = days_needing_fetch(&[], day_of("2024-06-15"), day_of("2024-06-14"), 0, now, 0);
+    let needed = days_needing_fetch(
+        &[],
+        day_of("2024-06-15"),
+        day_of("2024-06-14"),
+        0,
+        now,
+        0,
+        0,
+    );
     assert!(needed.is_empty());
 }
 
@@ -538,13 +549,13 @@ fn rechecking_treats_absent_unreadable_and_stale_alike() {
         ("stale", Some("2024-01-01T00:00:00+00:00")),
     ] {
         let rows = vec![row(day, "completed", at, verified)];
-        let needed = days_needing_fetch(&rows, day_of(day), day_of(day), 7, now, 0);
+        let needed = days_needing_fetch(&rows, day_of(day), day_of(day), 7, now, 0, 0);
         assert_eq!(needed.len(), 1, "{label} must be rechecked");
         assert_eq!(needed[0].reason, FetchReason::RecheckDue);
     }
     // Fresh enough is left alone.
     let rows = vec![row(day, "completed", at, Some("2024-06-14T00:00:00+00:00"))];
-    assert!(days_needing_fetch(&rows, day_of(day), day_of(day), 7, now, 0).is_empty());
+    assert!(days_needing_fetch(&rows, day_of(day), day_of(day), 7, now, 0, 0).is_empty());
 }
 
 /// A day that is **not durable** is offered for that reason and not for the
@@ -559,7 +570,15 @@ fn a_non_durable_day_is_offered_before_rechecking_is_considered() {
         Some("2024-06-10T09:00:00+00:00"),
         Some("2024-06-14T00:00:00+00:00"),
     )];
-    let needed = days_needing_fetch(&rows, day_of("2024-06-10"), day_of("2024-06-10"), 7, now, 0);
+    let needed = days_needing_fetch(
+        &rows,
+        day_of("2024-06-10"),
+        day_of("2024-06-10"),
+        7,
+        now,
+        0,
+        0,
+    );
     assert_eq!(needed.len(), 1);
     assert_eq!(needed[0].reason, FetchReason::NotDurable);
 }
@@ -576,9 +595,16 @@ fn rechecking_is_off_by_default() {
         Some("2024-06-11T12:00:00+00:00"),
         None,
     )];
-    assert!(
-        days_needing_fetch(&rows, day_of("2024-06-10"), day_of("2024-06-10"), 0, now, 0).is_empty()
-    );
+    assert!(days_needing_fetch(
+        &rows,
+        day_of("2024-06-10"),
+        day_of("2024-06-10"),
+        0,
+        now,
+        0,
+        0
+    )
+    .is_empty());
 }
 
 // ---------------------------------------------------------------------------
@@ -767,13 +793,13 @@ fn the_settle_period_is_what_re_offers_rows_outside_the_window() {
     // Both window rows are durable at 0 and the outside row is not the window's
     // business, so nothing is offered.
     assert!(
-        days_needing_fetch(&rows, from, to, 0, now, 0).is_empty(),
+        days_needing_fetch(&rows, from, to, 0, now, 0, 0).is_empty(),
         "a source with no settle period leaves an outside row alone"
     );
 
     // At 90 days neither window row has settled either, and the outside row joins
     // them — oldest first, which is why the result is sorted.
-    let needed = days_needing_fetch(&rows, from, to, 0, now, 90);
+    let needed = days_needing_fetch(&rows, from, to, 0, now, 90, 0);
     let days: Vec<String> = needed
         .iter()
         .map(|d| d.day.format("%Y-%m-%d").to_string())
@@ -796,6 +822,7 @@ fn a_failed_row_outside_the_window_is_offered_again() {
         0,
         now_of("2024-06-01T12:00:00+00:00"),
         90,
+        0,
     );
     assert_eq!(
         needed
@@ -865,6 +892,7 @@ fn a_row_rule_five_cannot_read_is_skipped_rather_than_raised() {
         0,
         now_of("2024-06-01T12:00:00+00:00"),
         90,
+        0,
     );
     assert_eq!(
         needed
@@ -889,6 +917,7 @@ fn no_settle_period_means_no_row_outside_the_window_is_re_offered() {
         day_of("2024-06-01"),
         0,
         now_of("2024-06-01T12:00:00+00:00"),
+        0,
         0,
     );
     assert_eq!(

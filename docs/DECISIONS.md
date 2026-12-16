@@ -6128,14 +6128,15 @@ and read 0 moves again.
   remedy that catches a record starting to match for any reason, and it costs
   the whole window on every cycle. It stays the caller's choice
   (`recheck_days`). What it would catch beyond full text was unmeasured then;
-  #858 has #833's counts since.
+  #858 has #833's counts since. **Superseded by #858** (below): a re-walk at
+  growing intervals is the default, at a fraction of that cost.
 - **`EUROPEPMC_SETTLE_DAYS` stays 3 and stays "fixed before measurement".**
   The fix shipped before a full-text day's filling was measured over time,
   which `docs/SESSION-RULES.md` says not to do (#325). The maintainer chose it
   on 2026-12-06 with that stated, because the loss it ends was measured and
   large and the risk it leaves (a text stamped with an already settled day)
   was not then known to occur. #833's runs show that it does (2025-12-03
-  gained 1,379 texts a year on), which no settle period covers: #858.
+  gained 1,379 texts a year on), which no settle period covers: #858 (below).
 - **The ledger name did not change.** A day completed under the old clause
   means less than one completed now, but 0.14.0's rows are already unread
   (#793), so only a build between #793 and this change wrote rows that are
@@ -6147,6 +6148,36 @@ and read 0 moves again.
   `test_a_record_of_another_day_fails_the_day` and
   `test_a_stored_record_seen_again_on_its_full_text_day_gains_its_full_text`;
   and by Rust's `page_params_carry_the_day_clause`.
+
+## publications — a settled Europe PMC day is fetched again as it ages (#858)
+
+Chosen by the maintainer on 2026-12-16; design
+`docs/superpowers/specs/2026-12-16-europepmc-recheck-design.md`.
+
+- **At growing intervals, not a fixed one.** A day is due once the time since
+  its last fetch reaches half the age it had then, so each day costs a number of
+  fetches that grows with the logarithm of its age. Re-fetching everything
+  younger than N days on every run costs N fetches a run and still misses the
+  gains #833 saw at age 376.
+- **No count first.** Asking for the `hitCount` and walking only a changed day
+  saves only a very broad search; a topic's day is one request either way. A
+  count is blind to one record added and one removed, and a walk also refreshes
+  the stored records.
+- **Whatever the window, and by default.** The default window is
+  `[yesterday, today]`, so a rule looking only inside it, as `recheck_days`
+  does, would never reach an old day. Only days with a row are offered.
+- **A whole percentage, not a factor of 1.5**: both languages then compare
+  exactly alike, and Rust's descriptor keeps `Eq`. It needs a settle period,
+  because a day fetched as it ends has age 0 and would be due on every run.
+- **50 is a choice, not a measurement.** 25 finds a late record sooner for about
+  twice the fetches (28 days a run against 15 over six years); 100 costs about 9.
+- **The re-fetch of a final day is not refused when it stores far fewer**
+  (#346's rule, unchanged): it completes on the lower count with a note. That
+  reads as a hole, since the rule now runs unasked, but a stored record is never
+  deleted and the day comes up again, so an outage costs a delay.
+- Pinned by the oracle's `recheck-age/*` cases, by
+  `TestASettledDayIsFetchedAgainAsItAges` (`test_sync.py`, and `test_backends.py`
+  on both backends) and by Rust's `a_settled_day_is_fetched_again_as_it_ages`.
 
 ## publications — a DOI and a PMID naming two papers never merge them (#803)
 
