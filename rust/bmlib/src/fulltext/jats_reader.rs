@@ -1167,6 +1167,13 @@ impl FigureBuilder {
     }
 }
 
+/// The rows of one `<table>`, of which a `<table-wrap>` may hold several.
+#[derive(Debug, Clone, Default)]
+struct PanelRows {
+    header: Vec<Vec<String>>,
+    body: Vec<Vec<String>>,
+}
+
 /// One open `<table-wrap>`, with the row/cell state its HTML needs.
 #[derive(Debug, Clone)]
 struct TableBuilder {
@@ -1175,8 +1182,11 @@ struct TableBuilder {
     id: String,
     label: String,
     caption: String,
-    header_rows: Vec<Vec<String>>,
-    body_rows: Vec<Vec<String>>,
+    /// One entry per `<table>` that holds rows, the last one empty where none
+    /// has been read for it, so the list never is. Tables grouped in an
+    /// `<alternatives>` are kept too: the deposits measured group a table's
+    /// panels there, beside its image (#873).
+    panels: Vec<PanelRows>,
     current_row: Vec<String>,
     current_cell_text: String,
     /// What parts the open cell's next text from what it holds (#877).
@@ -1199,8 +1209,7 @@ impl Default for TableBuilder {
             id: String::new(),
             label: String::new(),
             caption: String::new(),
-            header_rows: Vec::new(),
-            body_rows: Vec::new(),
+            panels: vec![PanelRows::default()],
             current_row: Vec::new(),
             current_cell_text: String::new(),
             cell_gap: "",
@@ -1217,6 +1226,19 @@ impl Default for TableBuilder {
 }
 
 impl TableBuilder {
+    /// The panel of the `<table>` that is open, or was last.
+    fn panel(&mut self) -> &mut PanelRows {
+        self.panels.last_mut().expect("a table starts with a panel")
+    }
+
+    /// Open a panel, unless the last one holds no row yet.
+    fn start_table(&mut self) {
+        let panel = self.panel();
+        if !(panel.header.is_empty() && panel.body.is_empty()) {
+            self.panels.push(PanelRows::default());
+        }
+    }
+
     fn start_header(&mut self) {
         self.in_header = true;
         self.in_body = false;
@@ -1250,11 +1272,15 @@ impl TableBuilder {
             // first row AND *every* cell is a header cell.
             let all_header_cells = self.current_row_cell_count > 0
                 && self.current_row_header_cell_count == self.current_row_cell_count;
-            if self.in_header || (all_header_cells && !self.in_body && self.header_rows.is_empty())
-            {
-                self.header_rows.push(std::mem::take(&mut self.current_row));
+            let in_header = self.in_header;
+            let may_head = all_header_cells && !self.in_body;
+            let row = std::mem::take(&mut self.current_row);
+            let panel = self.panel();
+            let first = panel.header.is_empty() && panel.body.is_empty();
+            if in_header || (may_head && first) {
+                panel.header.push(row);
             } else {
-                self.body_rows.push(std::mem::take(&mut self.current_row));
+                panel.body.push(row);
             }
         }
         self.in_row = false;
@@ -1280,9 +1306,9 @@ impl TableBuilder {
         if self.in_cell {
             let normalized = normalize_whitespace(&self.current_cell_text);
             self.current_row.push(normalized);
-            // QUIRK: a `colspan` is written as `span - 1` **empty** cells and
-            // the row is truncated to the first row's width when it renders, so
-            // a `colspan` wider than the table's frame is silently absorbed
+            // QUIRK: a `colspan` is written as `span - 1` **empty** cells, and
+            // empty cells past a table's width are cut when it renders, so a
+            // `colspan` wider than the table's frame is silently absorbed
             // rather than widening it — Python's `range(1, colspan)` and
             // `_pad_row`, reproduced.
             for _ in 1..self.current_colspan {
@@ -1330,9 +1356,9 @@ impl TableBuilder {
         // A cell's line breaks are decided here, the whole table being read
         // (#874), before anything renders the rows.
         let cells = || {
-            self.header_rows
+            self.panels
                 .iter()
-                .chain(&self.body_rows)
+                .flat_map(|panel| panel.header.iter().chain(&panel.body))
                 .flatten()
                 .map(String::as_str)
         };
@@ -1354,12 +1380,26 @@ impl TableBuilder {
                 })
                 .collect()
         };
-        let (header_rows, body_rows) = (settle(&self.header_rows), settle(&self.body_rows));
+        let mut html: Vec<String> = Vec::new();
+        // The first panel's header is the table's; a later one's stands among
+        // the body rows, above the rows it heads.
+        let mut header_rows = Vec::new();
+        let mut body_rows = Vec::new();
+        for (index, panel) in self.panels.iter().enumerate() {
+            let (header, body) = (settle(&panel.header), settle(&panel.body));
+            html.extend(Self::build_html_table(&header, &body));
+            if index == 0 {
+                header_rows = header;
+            } else {
+                body_rows.extend(header);
+            }
+            body_rows.extend(body);
+        }
         JATSTableInfo {
             id: self.id.clone(),
             label: self.label.clone(),
             caption: self.caption.clone(),
-            html_content: Self::build_html_table(&header_rows, &body_rows),
+            html_content: html.join("\n"),
             graphic_url: if self.graphic.href.is_empty() {
                 None
             } else {
@@ -1371,19 +1411,23 @@ impl TableBuilder {
         }
     }
 
-    /// The `<table>` HTML, exactly the lines Python's `_build_html_table`
-    /// joins.
-    fn build_html_table(header_rows: &[Vec<String>], body_rows: &[Vec<String>]) -> String {
-        if header_rows.is_empty() && body_rows.is_empty() {
-            return String::new();
-        }
-        let col_count = std::cmp::max(
-            header_rows.first().map_or(0, Vec::len),
-            body_rows.first().map_or(0, Vec::len),
-        );
-        if col_count == 0 {
-            return String::new();
-        }
+    /// One panel's `<table>` HTML, exactly the lines Python's
+    /// `_build_html_table` joins, or `None` for a panel without a column.
+    fn build_html_table(header_rows: &[Vec<String>], body_rows: &[Vec<String>]) -> Option<String> {
+        // The first rows set the width and a later one widens it as far as its
+        // last cell with text (#873), so the empty cells of a full-width row's
+        // over-declared `colspan` add no column.
+        let first_rows = header_rows.first().into_iter().chain(body_rows.first());
+        let text_width = |row: &Vec<String>| {
+            row.iter()
+                .rposition(|cell| !cell.is_empty())
+                .map_or(0, |at| at + 1)
+        };
+        let col_count = first_rows
+            .map(Vec::len)
+            .chain(header_rows.iter().chain(body_rows).map(text_width))
+            .max()
+            .filter(|&count| count > 0)?;
         let mut parts: Vec<String> = vec!["<table>".to_string()];
         if !header_rows.is_empty() {
             parts.push("  <thead>".to_string());
@@ -1406,7 +1450,7 @@ impl TableBuilder {
         }
         parts.push("  </tbody>".to_string());
         parts.push("</table>".to_string());
-        parts.join("\n")
+        Some(parts.join("\n"))
     }
 }
 
@@ -3758,6 +3802,20 @@ impl Handler {
                     ..TableBuilder::default()
                 },
             });
+        } else if name == "table" {
+            // A table inside a cell is not one of the <table-wrap>'s own, and
+            // its rows join the table around it.
+            let nearest = self
+                .element_stack
+                .iter()
+                .rev()
+                .skip(1)
+                .find(|a| matches!(a.as_str(), "table" | "table-wrap"));
+            if nearest.is_some_and(|a| a == "table-wrap") {
+                if let Some(frame) = self.table_stack.last_mut() {
+                    frame.builder.start_table();
+                }
+            }
         } else if name == "thead" {
             if let Some(frame) = self.table_stack.last_mut() {
                 frame.builder.start_header();

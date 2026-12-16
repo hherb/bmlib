@@ -290,10 +290,9 @@ pub fn render_formula(
 /// Pad a row of cells to `count` columns, **truncating one that is wider**.
 ///
 /// A truncation rather than a no-op, which `row[:count]` says and a pad-only
-/// reading does not: a table with a malformed `colspan` can produce a row wider
-/// than its column count, and every later row is laid out against that count — so
-/// keeping the extra cells shifts nothing visible but makes the row's own width
-/// disagree with the frame it is rendered into.
+/// reading does not: a row declaring a `colspan` wider than its table ends in
+/// empty cells past the column count, and those are what is cut. The reader's
+/// count covers every cell with text (#873).
 ///
 /// The caller's count is therefore a **target**, not a minimum.
 #[must_use]

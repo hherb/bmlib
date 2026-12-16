@@ -197,10 +197,10 @@ All notable changes to bmlib are documented here. The format is based on
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 3, so
     stored `jats-1` and `jats-2` canonical texts, and the chunks, embeddings
     and citations pointing into them, re-derive.
-  - Left open: #873 (a table row wider than its table's first row is cut from
-    `html_content`, and why the HTML moves in 3 fewer archive articles than
-    the canonical text), found here and older than this change. #877 and #879
-    are the entries above. Text the reader never read stays unread
+  - Found here and older than this change: #873 (a table row wider than its
+    table's first rows was cut from `html_content`, which is why the HTML moves
+    in 3 fewer archive articles than the canonical text), #877 and #879, the
+    entries above. Left open: text the reader never read stays unread
     (`<corresp>`, `<sig>`, a short `<alt-title>`, a cell outside a
     `<table-wrap>`, #245).
 

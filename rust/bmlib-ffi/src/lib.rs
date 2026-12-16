@@ -162,7 +162,9 @@ pub struct JatsTable {
     /// `JATSTableInfo::header_rows`); empty for an image-only table.
     pub header_rows: Vec<Vec<String>>,
     /// The body rows as cell texts, read as `header_rows` are; empty for an
-    /// image-only table.
+    /// image-only table. Where the table is deposited as several panels, a
+    /// later panel's header rows stand here too, above the rows they head, and
+    /// `html_content` is one `<table>` per panel.
     pub body_rows: Vec<Vec<String>>,
 }
 

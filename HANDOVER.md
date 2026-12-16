@@ -35,19 +35,18 @@ wider than its table's first row is cut from `html_content`: 22 served, 201
 archive articles; whether several `<table>`s in one `<table-wrap>` are one table
 is the decision under it).
 
-## Merged 2026-12-10 to 12-15 (PRs #870, #875, #878, #880, #881, #882)
+## Merged 2026-12-10 to 12-16 (PRs #870, #875, #878, #880, #881, #882, #884)
 
+- **#883** (PR #884): the markers of one `<aff>` are read once.
 - **#876** (PR #882): `RegistryId.id_in_quotes()` says whether a located quote
   prints the ID. **Owed downstream**: StudyAnalyzer re-pins and marks one that
   is not in its quote in the Transparency tab.
 - **#879** (PR #881): empty elements no longer re-read their parent's buffer;
   the marker check is still one scan per break (`shortcut:` in `_prints_signed`).
-- **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted;
-  `RENDERER_VERSION` 10, `jats-4`): DECISIONS, *fulltext*. **Owed
-  downstream**: bmlibrarian_lite's Swift parser has none of these rules
-  (hherb/bmlibrarian_lite#855).
-- **#872** (PR #878): a registry ID the model names in two spellings is one
-  entry.
+- **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted):
+  DECISIONS, *fulltext*. **Owed downstream**: bmlibrarian_lite's Swift parser
+  has none of these rules (hherb/bmlibrarian_lite#855), nor #873's (its issue 856).
+- **#872** (PR #878): an ID the model names in two spellings is one entry.
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
   **The maintainer's call**: #871 (an EU CT number with and without its last
   two digits is two IDs, though they name one trial, so a model naming
@@ -287,12 +286,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.14.0, tagged and released on GitHub, its PyPI upload at the
-  `pypi` gate**; 0.13.0 is on PyPI (released 2026-11-10; 0.12.0 on 2026-10-31). The version lives
-  in **five** places — `pyproject.toml`, `bmlib/__init__.py`, the README
-  version line, `CLAUDE.md`'s header, `docs/manual/index.md`'s header line —
-  and all five agree; only `bmlib/__init__.py` is guarded by anything but this
-  list.
+- **Version 0.14.0, on PyPI and tagged**. The version lives in **five** places
+  (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
+  header, `docs/manual/index.md`'s header line) and all five agree; only
+  `bmlib/__init__.py` is guarded by anything but this list.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**; do not re-narrate it here. The version number says nothing
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
