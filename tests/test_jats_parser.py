@@ -23270,9 +23270,7 @@ class TestEveryTableOfATableWrapIsReadWhole:
         )
         (table,) = JATSParser(data).parse().tables
 
-        assert _rendered(table.html_content) == [
-            [["th:A"], ["td:1"], ["td:i"], ["td:j"], ["td:2"]]
-        ]
+        assert _rendered(table.html_content) == [[["th:A"], ["td:1"], ["td:i"], ["td:j"], ["td:2"]]]
 
     def test_a_later_row_of_header_cells_stays_in_its_place(self) -> None:
         # Only a table's first row may head it without a <thead>.
@@ -23282,6 +23280,13 @@ class TestEveryTableOfATableWrapIsReadWhole:
         (table,) = JATSParser(data).parse().tables
 
         assert (table.header_rows, table.body_rows) == ([], [["g", "h"], ["Sub"], ["1"]])
+
+    def test_one_row_of_header_cells_heads_a_table_and_none_in_a_tbody(self) -> None:
+        rows = "<tr><th>A</th></tr><tr><th>B</th></tr>"
+        data = _table_containing(f"<table>{rows}</table><table><tbody>{rows}</tbody></table>")
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [[["th:A"], ["td:B"]], [["td:A"], ["td:B"]]]
 
     def test_a_panel_without_a_header_takes_none(self) -> None:
         # Not the panel's before it, which may head other columns (docs/DECISIONS.md).

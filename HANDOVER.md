@@ -13,8 +13,8 @@ one table were pooled, all headers before all rows. Each panel is now a
 `<table>` of its own, no cell with text cut; a later panel's header rows stand
 in `body_rows`, above their rows (the maintainer's decision: no API break).
 `RENDERER_VERSION` 11, `jats-5`: DECISIONS, *fulltext*. **The maintainer may
-weigh**: a later panel deposited without a header (53 in 31 archive articles)
-no longer stands under the first one's, though some are that table continued.
+weigh**: a later panel without a header (53 in 31 archive articles) no longer
+stands under the first one's, though some are that table continued.
 
 **Next of this kind, and larger: #885**, found here. `rowspan` is never read, so
 the later cells of a row under a spanning cell stand one column left, under the
@@ -33,8 +33,7 @@ text again), and a bound on `rowspan`.
 - **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted):
   DECISIONS, *fulltext*. **Owed downstream**: bmlibrarian_lite's Swift parser
   has none of these rules, nor #873's (hherb/bmlibrarian_lite#855).
-- **#872** (PR #878): a registry ID the model names in two spellings is one
-  entry.
+- **#872** (PR #878): an ID the model names in two spellings is one entry.
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
   **The maintainer's call**: #871 (an EU CT number with and without its last
   two digits is two IDs, though they name one trial, so a model naming
@@ -273,11 +272,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.14.0, on PyPI and tagged**. The version lives
-  in **five** places — `pyproject.toml`, `bmlib/__init__.py`, the README
-  version line, `CLAUDE.md`'s header, `docs/manual/index.md`'s header line —
-  and all five agree; only `bmlib/__init__.py` is guarded by anything but this
-  list.
+- **Version 0.14.0, on PyPI and tagged**. The version lives in **five** places
+  (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
+  header, `docs/manual/index.md`'s header line) and all five agree; only
+  `bmlib/__init__.py` is guarded by anything but this list.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**; do not re-narrate it here. The version number says nothing
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
