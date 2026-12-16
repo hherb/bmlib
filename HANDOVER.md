@@ -32,7 +32,7 @@ text again), and a bound on `rowspan`.
   the marker check is still one scan per break (`shortcut:` in `_prints_signed`).
 - **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted):
   DECISIONS, *fulltext*. **Owed downstream**: bmlibrarian_lite's Swift parser
-  has none of these rules, nor #873's (hherb/bmlibrarian_lite#855).
+  has none of these rules (hherb/bmlibrarian_lite#855), nor #873's (its issue 856).
 - **#872** (PR #878): an ID the model names in two spellings is one entry.
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
   **The maintainer's call**: #871 (an EU CT number with and without its last
