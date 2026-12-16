@@ -166,6 +166,18 @@ def _source_settle_days(source: str) -> int:
     return descriptor.check_settle_days()
 
 
+def _source_recheck_age_percent(source: str) -> int:
+    """*source*'s declared ``recheck_age_percent``, ``0`` for an unknown source.
+
+    Read after :func:`_source_settle_days`, whose check covers this field too.
+    """
+    try:
+        descriptor, _ = get_source(source)
+    except ValueError:
+        return 0
+    return descriptor.recheck_age_percent
+
+
 def _ledger_name(source: str, config: Mapping[str, Any]) -> str:
     """The name *source*'s days are recorded under in ``download_days`` (#793).
 
@@ -339,18 +351,35 @@ def _day_was_over_when_fetched(
     return _settled_by(day, fetched_at, settle_days)
 
 
-def _settled_by(day: date, at: datetime, settle_days: int) -> bool:
-    """Is *at* at least *settle_days* past the instant *day* ended everywhere?"""
-    day_over_everywhere = datetime.combine(
+def _age_at(day: date, at: datetime) -> timedelta:
+    """How long *day* had been over everywhere at *at*; negative if it was not."""
+    return at - datetime.combine(
         day + timedelta(days=1),
         time(hour=_DAY_ENDS_EVERYWHERE_AT_UTC_HOUR),
         tzinfo=UTC,
     )
+
+
+def _settled_by(day: date, at: datetime, settle_days: int) -> bool:
+    """Is *at* at least *settle_days* past the instant *day* ended everywhere?"""
     # A difference and not `day_over_everywhere + timedelta(days=settle_days)`:
     # rule 5 reads rows of any date, and adding the settle period to a day near
     # `date.max` overflowed — out of day selection, costing every later run its
     # report. The difference of two datetimes is always representable.
-    return at - day_over_everywhere >= timedelta(days=settle_days)
+    return _age_at(day, at) >= timedelta(days=settle_days)
+
+
+def _recheck_is_due(day: date, downloaded_at: object, recheck_age_percent: int) -> bool:
+    """Has settled *day* aged by *recheck_age_percent* since it was last fetched (#858)?
+
+    Asked only of a row :func:`_day_was_over_when_fetched` has accepted, so the
+    timestamp reads and is not in the future.
+    """
+    fetched_at = _read_aware_timestamp(downloaded_at)
+    if recheck_age_percent == 0 or fetched_at is None:
+        return False
+    since = datetime.now(tz=UTC) - fetched_at
+    return since * 100 >= _age_at(day, fetched_at) * recheck_age_percent
 
 
 def _read_verification_date(source: str, day: date, value: object) -> date | None:
@@ -547,6 +576,7 @@ def _days_needing_fetch(
     date_to: date,
     recheck_days: int = 0,
     settle_days: int = 0,
+    recheck_age_percent: int = 0,
 ) -> list[date]:
     """Determine which days need fetching for a source.
 
@@ -582,6 +612,11 @@ def _days_needing_fetch(
        record the source files under it afterwards, at the rate of one
        transient error among ~90 revisits a run. For a source that settles at
        once a failed row outside the window is still left to the window.
+    6. If *recheck_age_percent* > 0, a completed, settled day, inside the window
+       or out, once the time since its last fetch reaches that percentage of
+       the age it had then: include. No settle period covers a source whose
+       records can start matching at any age (#858), and rule 4 looks only
+       inside the window. See :func:`_recheck_is_due`.
 
     For a source with ``settle_days == 0``, rule 3 costs exactly one extra
     day-fetch per run under the default window ``[yesterday, today]`` — two
@@ -626,6 +661,10 @@ def _days_needing_fetch(
         The source's
         :attr:`~bmlib.publications.models.SourceDescriptor.settle_days`,
         which :func:`sync` reads from its descriptor. Rules 3 and 5.
+    recheck_age_percent:
+        The source's
+        :attr:`~bmlib.publications.models.SourceDescriptor.recheck_age_percent`,
+        read likewise. Rule 6; it needs *settle_days*, as the descriptor checks.
 
     Returns
     -------
@@ -670,6 +709,8 @@ def _days_needing_fetch(
                 # The day was still running somewhere when it was fetched, so
                 # what it delivered cannot be the whole day (#95).
                 needed.append(current)
+            elif _recheck_is_due(current, entry["downloaded_at"], recheck_age_percent):
+                needed.append(current)
             elif recheck_days > 0:
                 # Absent, unreadable and stale are one answer: none of them
                 # shows the day was verified inside the window, and reading
@@ -681,18 +722,28 @@ def _days_needing_fetch(
         current += timedelta(days=1)
 
     if settle_days > 0:
-        needed.extend(_unsettled_days_outside(conn, source, date_from, date_to, settle_days))
+        needed.extend(
+            _unsettled_days_outside(
+                conn, source, date_from, date_to, settle_days, recheck_age_percent
+            )
+        )
         needed.sort()
 
     return needed
 
 
 def _unsettled_days_outside(
-    conn: Any, source: str, date_from: date, date_to: date, settle_days: int
+    conn: Any,
+    source: str,
+    date_from: date,
+    date_to: date,
+    settle_days: int,
+    recheck_age_percent: int = 0,
 ) -> list[date]:
-    """Days outside ``[date_from, date_to]`` that are not yet final.
+    """Days outside ``[date_from, date_to]`` that are not yet final, or due again.
 
-    Rule 5 of :func:`_days_needing_fetch`: a row whose status is not
+    Rules 5 and 6 of :func:`_days_needing_fetch`. Rule 6 is
+    :func:`_recheck_is_due`; rule 5 is a row whose status is not
     ``"completed"``, or a completed row whose day has not settled. The status
     test is an allowlist for rule 2's reason — an unrecognised status costs a
     re-fetch rather than counting as done — and it has to be here at all
@@ -740,8 +791,10 @@ def _unsettled_days_outside(
                 row["date"],
             )
             continue
-        if row["status"] != "completed" or not _day_was_over_when_fetched(
-            source, day, row["downloaded_at"], settle_days
+        if (
+            row["status"] != "completed"
+            or not _day_was_over_when_fetched(source, day, row["downloaded_at"], settle_days)
+            or _recheck_is_due(day, row["downloaded_at"], recheck_age_percent)
         ):
             unfinished.append(day)
     return unfinished
@@ -914,8 +967,9 @@ def _resolve_day_status(
     Both failure modes here used to be recorded as ``completed``, which is
     durable: ``_days_needing_fetch()`` does not offer a completed day again
     once it is in the past *and was fetched after the day was over* (see
-    :func:`_day_was_over_when_fetched`), unless ``recheck_days`` is set — so
-    the records are, for the default configuration, permanently absent.
+    :func:`_day_was_over_when_fetched`), unless ``recheck_days`` is set or its
+    source declares a ``recheck_age_percent`` — so the records are, for the
+    default configuration, permanently absent.
 
     The return type is :data:`DayStatus` rather than ``str`` deliberately. This
     function exists to turn an unvalidated status into a validated one, so
@@ -1048,7 +1102,7 @@ def _read_stored_day(conn: Any, source: str, day: date) -> Mapping[str, object] 
 def _stored_row_is_final(
     stored: Mapping[str, object], day: date, settle_days: int, now: datetime
 ) -> bool:
-    """Is the stored row one day selection would no longer offer, bar ``recheck_days``?
+    """Is the stored row one day selection would no longer offer, bar a recheck?
 
     The same test as :func:`_day_was_over_when_fetched`, but silent: day
     selection has already read this row on this run and warned about a
@@ -1144,14 +1198,15 @@ def _judge_against_peak(
       weaker one"*, which the partitioned walk applies at three scales,
       applied across runs to an unfinished day. The peak is kept, so the next
       quiet-day body is held to it too.
-    - Any other completed fetch storing fewer than the day was last
-      *recorded* at completes on the lower count, with a WARNING and a
+    - Any other completed fetch storing fewer than the day was last *recorded*
+      at completes on the lower count, with a WARNING and a
       ``SyncReport.notes`` line. Below the floor the line says why it was not
-      refused — the row was final (a ``recheck_days`` re-fetch, where a
-      genuine upstream deletion lives) or the day was past its window — since
-      those call for different responses. The window is what stops a genuine
-      shrink retrying for the life of the installation, a failed row being
-      re-offered on every run for a settle source.
+      refused — the row was final (a ``recheck_days`` or
+      ``recheck_age_percent`` re-fetch, where a genuine upstream deletion
+      lives) or the day was past its window — since those call for different
+      responses. The window is what stops a genuine shrink retrying for the
+      life of the installation, a failed row being re-offered on every run for
+      a settle source.
     - A failed fetch is written as it is, its count partial, and raises the
       peak only if it stored more.
 
@@ -1530,6 +1585,7 @@ def sync(
                 date_to=date_to,
                 recheck_days=recheck_days,
                 settle_days=settle_days,
+                recheck_age_percent=_source_recheck_age_percent(source),
             )
 
             if not days:

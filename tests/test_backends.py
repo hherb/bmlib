@@ -31,7 +31,7 @@ import io
 import logging
 import sys
 import threading
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
@@ -791,6 +791,45 @@ class TestAnUnsettledDayIsRevisitedOutsideTheWindow:
             )
 
         assert fetched == [early, early, today, early, today]
+
+
+class TestASettledDayIsFetchedAgainAsItAges:
+    """#858's rule reads rows outside the window, so it runs on both backends."""
+
+    def test_a_settled_europe_pmc_day_the_window_left_behind_is_fetched_again(self, backend_conn):
+        today = date.today()
+        old = today - timedelta(days=100)
+        fetched: list[date] = []
+
+        def fetcher(client, day, *, on_record, on_progress=None, **config):
+            fetched.append(day)
+            return FetchResult(
+                source="europepmc", date=day.isoformat(), record_count=0, status="completed"
+            )
+
+        def run(window):
+            sync(
+                backend_conn,
+                sources=["europepmc"],
+                date_from=window,
+                date_to=window,
+                source_configs={"europepmc": {"query": "OPEN_ACCESS:Y"}},
+                _fetcher_override={"europepmc": fetcher},
+            )
+
+        run(old)
+        fetched_at = datetime.combine(old + timedelta(days=11), time(12), tzinfo=UTC)
+        ph = placeholder(backend_conn)
+        execute(
+            backend_conn,
+            f"UPDATE download_days SET downloaded_at = {ph} WHERE date = {ph}",
+            (fetched_at.isoformat(), old.isoformat()),
+        )
+        backend_conn.commit()
+        run(today)
+        run(today)
+
+        assert fetched == [old, old, today, today]
 
 
 class TestAReFetchIsJudgedAgainstThePeak:

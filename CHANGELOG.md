@@ -67,51 +67,27 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
-- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
-  (#873, both languages; `bmlib.fulltext.jats_parser`). `html_content` took
-  its width from the table's first rows and cut every wider row, with nothing
-  counted or logged. And several `<table>`s in one `<table-wrap>`, which are
-  the panels of one table, were pooled, all their header rows before all
-  their body rows, so a second panel's numbers stood under no heading of
-  their own, in the HTML, the row fields and the canonical text.
-  - **No cell with text is cut.** A row after the first widens the table as
-    far as its last cell with text, so a full-width row declaring
-    `colspan="100"` there adds no columns. The first header row and the first
-    body row set the width with every cell they declare, as before, and now do
-    so in each panel.
-  - **`html_content` is one `<table>` per deposited `<table>`.**
-    `header_rows` is the first one's header, and `body_rows` holds all the
-    rest in the document's order, a later panel's header rows directly above
-    the rows they head. No field is added. A caller that read `header_rows`
-    for every panel's header finds the later ones in `body_rows`.
-  - **A panel deposited without a header prints without one.** It used to
-    stand under the first panel's, which is right where a publisher split one
-    table in two and wrong where the panels have other columns: 53 later
-    panels in 31 archive articles.
-  - **Only a table's first row can head it without a `<thead>`.** A later row
-    of `<th>` cells used to move above the rows before it (1 archive article,
-    a blank row).
-  - **Tables grouped in an `<alternatives>` are all kept.** JATS means that
-    element for versions of one object, but in all 86 such groups of the
-    archive package the tables' text differs, and every group read holds
-    panels beside the table's image.
-  - **What moves**, diffed against `main` over every field of the article,
-    the HTML and the canonical text:
-
-    | Corpus | Articles | Move | With several `<table>`s in a wrap | With cells cut from the HTML |
-    |---|---|---|---|---|
-    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 129 | 125 | 22 (570 cells) |
-    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 1,491 | 1,466 | 201 (4,949 cells) |
-    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 97 | 68 | 37 (590 cells) |
-
-    No row is lost or changed, only moved, and each table's HTML now holds
-    exactly the text of its rows. The lines logged are the same.
-  - **Stored values**: `RENDERER_VERSION` is 11, so every cached full text
-    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 5, so
-    stored `jats-1` to `jats-4` canonical texts, and the chunks, embeddings
-    and citations pointing into them, re-derive.
-  - Left open: #885, found here. `rowspan` is still never read, so the cells
-    after a spanning cell stand one column to the left in the rows under it.
+- **A `europepmc` record that starts matching after its day settled is fetched**
+  (#858, both languages). A completed day was never fetched again three days
+  after it ended, so open access granted later, a publication type added by
+  later indexing and a full text dated on an old day were lost in silence. Over
+  days already settled, the search `OPEN_ACCESS:Y` had gained 2,611 records on
+  29 of 34 (#833's run 5; one whose text arrived on a newer day is fetched
+  there, so not all were lost). `recheck_days` reaches only days inside the
+  window.
+  `SourceDescriptor.recheck_age_percent` (new, `0` by default) has `sync()`
+  fetch a settled day again, whatever the window, once the time since its last
+  fetch reaches that percentage of the age it had then. `europepmc` declares
+  `EUROPEPMC_RECHECK_AGE_PERCENT = 50`: with a run a day, ages of about 3, 5, 8,
+  13, 20, 31, … 364, 547 days. No other source changes.
+  - **What it costs**: about 15 more days a daily run over a ledger six years
+    long. A day's re-fetch is one request for a narrow query.
+  - **What it leaves**: a late record can take up to half its day's age to
+    arrive.
+  - **On upgrading**, the first run also fetches every day already due: a
+    ledger left alone for a month re-fetches each day that was under two months
+    old when last fetched.
+  - Held together by thirteen new `days_needing` oracle cases.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
   the affiliation's whole segment again to see whether it opened it, and
@@ -597,7 +573,7 @@ All notable changes to bmlib are documented here. The format is based on
     `download_days` rows.
   - **Still not fetched**: a record that starts matching for another reason
     after both days have settled (a publication type or MeSH term added
-    later, a correction). Pass `recheck_days` for such a search (#833).
+    later, a correction). #858 (above) fetches it as the day ages.
   - `EUROPEPMC_SETTLE_DAYS` stays 3, fixed before measurement. A full-text
     day can still grow long after that (#858, under *Documentation* below).
   - `UPDATE_DATE` was measured and refused as the walk: 14,171 of 16,774
@@ -720,8 +696,8 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Changed — breaking
 
-- `SourceDescriptor` gains `ledger_param`, declared last, so a positional
-  construction is unaffected (#793).
+- `SourceDescriptor` gains `ledger_param` (#793) and `recheck_age_percent`
+  (#858), declared last, so a positional construction is unaffected.
 - `FetchedRecord` gains `source_record_id`, declared last, so `to_dict()`
   writes one more key and `from_dict()` refuses a dictionary without it (one an
   older `to_dict()` wrote) (#794).
@@ -736,8 +712,8 @@ All notable changes to bmlib are documented here. The format is based on
   `PUB_TYPE:"randomized controlled trial"` search grew on 21 of 40 days at
   ages 4 to 97. No `settle_days` value covers that, so
   `EUROPEPMC_SETTLE_DAYS` stays 3; the constant's comment (both languages) and
-  the manual's *Known limits* now say a `europepmc` sync misses such records
-  without `recheck_days` over the whole window, until #858 is fixed. **Run 5
+  the manual's *Known limits* say so. A `europepmc` sync missed such records
+  without `recheck_days` over the whole window until #858's fix (above). **Run 5
   (2026-12-15) found far more**, counting only days already settled when an
   earlier run counted them: the fetcher's own open-access search grew on 29 of
   34 days (+2,611 records). Of those, 1,321 are on the full-text day

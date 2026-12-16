@@ -29,7 +29,7 @@ Retraction Watch functions and the day-selection rules; the fetchers,
 | `Grant` | `agency`, `grant_id`, `country`, and the `source` that asserted it |
 | `AuthorAffiliation` | `author` (`"Last, Fore"`), `affiliation` (Markdown), `position` (0-based in the author list), `source` |
 | `FullTextSource` | A stored full-text location (`source`, `url`, `format`, `version`) |
-| `SourceDescriptor`, `SourceParam` | A registered source's metadata: `name`, `params`, `resumable`, `settle_days`, `opt_in`, `ledger_param` |
+| `SourceDescriptor`, `SourceParam` | A registered source's metadata: `name`, `params`, `resumable`, `settle_days`, `opt_in`, `ledger_param`, `recheck_age_percent` |
 | `DownloadDay`, `PartCheckpoint` | A `download_days` row and a finished part of a partitioned day |
 | `FetchResult`, `SyncReport`, `SyncProgress` | One day's result, and a run's totals (`days_processed`, `records_added`, `records_merged`, `records_failed`, `errors`, `notes`, `sources_synced`) |
 | `RetractionNotice`, `RetractionNature` | One Retraction Watch row and its kind |
@@ -202,7 +202,7 @@ does a negative promise (#795): report `promised`.
 
 Python's module-level registry is a `Registry` value the caller owns:
 `register(descriptor, Box<dyn Fetcher>)` (replacing an entry of the same name,
-refusing an unusable `settle_days`), `fetcher(name)`, `descriptor(name)`
+refusing an unusable `settle_days` or `recheck_age_percent`), `fetcher(name)`, `descriptor(name)`
 (`UnknownSource` names what is registered), `list_sources`, `source_names`,
 `contains`, `is_resumable`. `builtin_registry(client)` wires the seven
 built-ins to one shared `Arc<dyn HttpClient + Send + Sync>`;
@@ -218,7 +218,7 @@ built-ins only `europepmc` is opt-in.
 | `biorxiv`, `medrxiv` | `biorxiv::BiorxivFetcher::new(client, server)` | reads `/pubs`; `settle_days` = `BIORXIV_SETTLE_DAYS` (90) |
 | `biorxiv-details`, `medrxiv-details` | `biorxiv::BiorxivFetcher::new(client, server).with_endpoint(Endpoint::Details)` | reads `/details`; `settle_days` = `DETAILS_SETTLE_DAYS` (7) |
 | `openalex` | `openalex::OpenAlexFetcher { client }` | `email` config (required by the descriptor), optional `api_key` |
-| `europepmc` | `europepmc::EuropePmcFetcher { client }` (`walk` over any `SearchPages`; `HttpSearchPages` percent-encodes) | **opt-in**; `query` config (required), optional `email`; walks a day as the records first indexed on it (`FIRST_IDATE`) or whose full text arrived on it (`FT_CDATE`; unreleased, #792); `settle_days` = `EUROPEPMC_SETTLE_DAYS` (3, fixed before measurement, #833); does not sleep (`RATE_LIMIT_SECONDS` is for the caller's transport) |
+| `europepmc` | `europepmc::EuropePmcFetcher { client }` (`walk` over any `SearchPages`; `HttpSearchPages` percent-encodes) | **opt-in**; `query` config (required), optional `email`; walks a day as the records first indexed on it (`FIRST_IDATE`) or whose full text arrived on it (`FT_CDATE`; unreleased, #792); `settle_days` = `EUROPEPMC_SETTLE_DAYS` (3, fixed before measurement, #833) and `recheck_age_percent` = `EUROPEPMC_RECHECK_AGE_PERCENT` (50, #858); does not sleep (`RATE_LIMIT_SECONDS` is for the caller's transport) |
 
 `fetchers::europepmc`'s `normalize` also turns one Europe PMC search hit into a
 `FetchedRecord` for `lookup_record`. The sync source holds a walk to the first
@@ -324,14 +324,17 @@ reads `"<source>/<yyyy-mm-dd>: <Python exception name>: <message>"`
 (`HTTPStatusError`, `TransportError`, `ValueError`), as in Python.
 
 **Which days are fetched** is `days_needing_fetch(rows, date_from, date_to,
-recheck_days, now, settle_days)`, a pure function: a day with no row, a row not
+recheck_days, now, settle_days, recheck_age_percent)`, a pure function: a day with no row, a row not
 `completed`, a completed day that was not over everywhere when fetched
 (`day_was_over_when_fetched`: day *D* ends at 12:00 UTC on *D+1*), and, with
 `recheck_days > 0`, a day not verified that recently. For a source declaring
 `settle_days`, a completed day counts as durable only once fetched that many
 days after it ended, and every row of that source that is not yet durable is
-re-offered whatever the window (`FetchReason::Unsettled`). Each day carries its
-`FetchReason`.
+re-offered whatever the window (`FetchReason::Unsettled`). For a source declaring
+`recheck_age_percent`, a settled day is offered again, whatever the window, once
+the time since its last fetch reaches that percentage of the age it had then
+(`FetchReason::RecheckDue`): no settle period covers records that start matching
+a search at any age (#858). Each day carries its `FetchReason`.
 
 A day's status is decided by `resolve_day_status`: only `"completed"` and
 `"failed"` are recognised, anything else is recorded `failed`, and a record that

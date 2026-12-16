@@ -178,10 +178,11 @@ verified by mutation.
 `sync()` writes `status='completed'` to `download_days`, and
 `_days_needing_fetch()` does not offer a completed day again once it is in
 the past and was fetched after the day was over — unless `recheck_days` is
-set, which is not the default. So anything that reports success it did not
-have does not lose a request — it loses the day's records permanently, and
-issues #88–#90 were three separate ways of doing exactly that. Three rules
-follow, and all three **fail closed**.
+set, which is not the default, or its source declares a
+`recheck_age_percent`, as only `europepmc` does (#858). So anything that
+reports success it did not have does not lose a request — it loses the day's
+records permanently, and issues #88–#90 were three separate ways of doing
+exactly that. Three rules follow, and all three **fail closed**.
 
 *A day is over at 12:00 UTC the next day* (#95). That, and not local
 midnight, is when day *D* has ended in every timezone — UTC−12 finishes it
@@ -417,8 +418,9 @@ percentile ranges of the PMC IDs do not overlap (the late texts' from
 full-text day, and one already stored is fetched again and merged. Three
 alternatives were measured or weighed and are in `docs/DECISIONS.md`. A record
 that starts matching for another reason after both days settled (a publication
-type or MeSH term added later) is still not fetched without `recheck_days`
-(#833).
+type or MeSH term added later) is fetched when the day comes up again: a settled
+day is re-fetched each time it is half as old again as at its last fetch
+(`SourceDescriptor.recheck_age_percent`, 50 for `europepmc`, #858).
 
 Index days are loaded in batches (none for 2026-11-16 on that day, 2,101 three
 weeks later) and full-text days in bursts (none for 2026-12-02, 15,582 for the

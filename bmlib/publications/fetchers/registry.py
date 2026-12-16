@@ -194,7 +194,11 @@ def _biorxiv_fetcher(server: str, endpoint: str) -> Callable[..., Any]:
 def _register_builtins() -> None:
     """Register all built-in source fetchers."""
     from bmlib.publications.fetchers.biorxiv import BIORXIV_SETTLE_DAYS, DETAILS_SETTLE_DAYS
-    from bmlib.publications.fetchers.europepmc import EUROPEPMC_SETTLE_DAYS, fetch_europepmc
+    from bmlib.publications.fetchers.europepmc import (
+        EUROPEPMC_RECHECK_AGE_PERCENT,
+        EUROPEPMC_SETTLE_DAYS,
+        fetch_europepmc,
+    )
     from bmlib.publications.fetchers.openalex import fetch_openalex
     from bmlib.publications.fetchers.pubmed import fetch_pubmed
 
@@ -268,6 +272,7 @@ def _register_builtins() -> None:
             settle_days=EUROPEPMC_SETTLE_DAYS,
             opt_in=True,
             ledger_param="query",
+            recheck_age_percent=EUROPEPMC_RECHECK_AGE_PERCENT,
         ),
         fetch_europepmc,
     )

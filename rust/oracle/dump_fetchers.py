@@ -24,6 +24,7 @@ def descriptor_to_dict(d):
         "description": d.description,
         "resumable": bool(d.resumable),
         "settle_days": d.settle_days,
+        "recheck_age_percent": d.recheck_age_percent,
         "opt_in": bool(d.opt_in),
         "ledger_param": d.ledger_param,
         "params": [
@@ -69,6 +70,7 @@ def run(case):
             display_name="D",
             description="d",
             settle_days=a["value"],
+            recheck_age_percent=a.get("recheck_age_percent", 0),
         )
         return d.check_settle_days()
     raise ValueError(f"unknown fn {fn!r}")

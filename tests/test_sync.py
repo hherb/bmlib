@@ -38,7 +38,7 @@ from bmlib.db import (
 from bmlib.fulltext.models import FullTextSourceEntry
 from bmlib.publications.fetchers import ALL_SOURCES
 from bmlib.publications.fetchers.pubmed import EFETCH_URL, ESEARCH_URL, fetch_pubmed
-from bmlib.publications.fetchers.registry import get_source
+from bmlib.publications.fetchers.registry import get_source, list_sources
 from bmlib.publications.models import (
     FetchedRecord,
     FetchResult,
@@ -54,9 +54,11 @@ from bmlib.publications.sync import (
     _DayOutcome,
     _days_needing_fetch,
     _judge_against_peak,
+    _ledger_name,
     _load_day_parts,
     _record_day_part,
     _source_is_resumable,
+    _source_recheck_age_percent,
     _source_settle_days,
     _store_records,
     sync,
@@ -3187,6 +3189,7 @@ class TestADayTheSourceFillsLateIsRevisitedUntilItSettles:
 
     def test_an_unregistered_source_settles_at_once(self):
         assert _source_settle_days("no-such-source") == 0
+        assert _source_recheck_age_percent("no-such-source") == 0
 
     def test_a_descriptor_mutated_to_an_unusable_value_skips_its_source_loudly(self):
         """Registration checked it, but ``get_source`` hands out the live object.
@@ -3223,6 +3226,122 @@ class TestADayTheSourceFillsLateIsRevisitedUntilItSettles:
             for e in report.errors
         )
         assert fetched == [today.isoformat()]  # pubmed only
+
+
+class TestASettledDayIsFetchedAgainAsItAges:
+    """#858: records start matching a Europe PMC search long after a day settled.
+
+    Open access granted later, a publication type added by later indexing, a full
+    text dated on a day a year old: no settle period covers them, so a completed
+    day is due again once its age has grown by a declared share since its last
+    fetch. Ages count from noon UTC after the day.
+    """
+
+    _SETTLE = 3
+    _PERCENT = 50
+
+    def _needed(self, conn, day, **kwargs):
+        today = date.today()
+        return day in _days_needing_fetch(
+            conn,
+            "s",
+            **{
+                "date_from": today,
+                "date_to": today,
+                "settle_days": self._SETTLE,
+                "recheck_age_percent": self._PERCENT,
+                **kwargs,
+            },
+        )
+
+    @staticmethod
+    def _store(conn, *, fetched_at_age, age, name="s"):
+        """Store a day now *age* days past its end, last fetched at *fetched_at_age*."""
+        now = datetime.now(tz=UTC)
+        day = (now - timedelta(days=age)).date() - timedelta(days=1)
+        ended = datetime(day.year, day.month, day.day, 12, tzinfo=UTC) + timedelta(days=1)
+        fetched = ended + timedelta(days=fetched_at_age)
+        _insert_download_day(
+            conn,
+            name,
+            day,
+            downloaded_at=fetched.isoformat(),
+            last_verified_at=fetched.isoformat(),
+        )
+        return day
+
+    # A day's age is its whole days give or take one, so each case stays clear of the
+    # boundary; the oracle's `recheck-age/*` cases pin it to the second.
+    @pytest.mark.parametrize(
+        ("fetched_at_age", "age", "due"),
+        [(4, 10, True), (10, 12, False), (200, 290, False), (200, 310, True)],
+    )
+    def test_a_day_is_due_once_it_is_half_as_old_again(self, fetched_at_age, age, due):
+        conn = _fresh_conn()
+        day = self._store(conn, fetched_at_age=fetched_at_age, age=age)
+
+        assert self._needed(conn, day) is due
+        # The same answer when the window covers the day.
+        assert self._needed(conn, day, date_from=day, date_to=day) is due
+
+    def test_a_source_declaring_none_leaves_a_settled_day_alone(self):
+        conn = _fresh_conn()
+        day = self._store(conn, fetched_at_age=4, age=400)
+
+        assert not self._needed(conn, day, recheck_age_percent=0)
+        assert not self._needed(conn, day, recheck_age_percent=0, date_from=day, date_to=day)
+
+    def test_a_day_with_no_row_outside_the_window_is_not_invented(self):
+        """The window still decides which days were ever asked for."""
+        today = date.today()
+
+        assert _days_needing_fetch(
+            _fresh_conn(),
+            "s",
+            date_from=today,
+            date_to=today,
+            settle_days=self._SETTLE,
+            recheck_age_percent=self._PERCENT,
+        ) == [today]
+
+    def test_recheck_days_still_offers_a_day_that_is_not_due_by_age(self):
+        conn = _fresh_conn()
+        day = self._store(conn, fetched_at_age=200, age=230)
+
+        assert not self._needed(conn, day, date_from=day, date_to=day)
+        assert self._needed(conn, day, date_from=day, date_to=day, recheck_days=7)
+
+    def test_sync_reads_it_from_the_descriptor_and_a_re_fetch_settles_it(self):
+        """End to end: a daily run picks the old day up once, then leaves it."""
+        conn = _fresh_conn()
+        config = {"europepmc": {"query": "OPEN_ACCESS:Y"}}
+        ledger = _ledger_name("europepmc", config["europepmc"])
+        day = self._store(conn, fetched_at_age=10, age=100, name=ledger)
+        today = date.today()
+        fetched: list[date] = []
+
+        def fetcher(client, target_date, *, on_record, on_progress=None, **kwargs):
+            fetched.append(target_date)
+            return FetchResult(
+                source="europepmc", date=target_date.isoformat(), record_count=0, status="completed"
+            )
+
+        for _ in range(2):
+            sync(
+                conn,
+                sources=["europepmc"],
+                date_from=today,
+                date_to=today,
+                source_configs=config,
+                _fetcher_override={"europepmc": fetcher},
+            )
+
+        assert fetched == [day, today, today]
+
+    def test_only_europe_pmc_declares_it(self):
+        assert {d.name: d.recheck_age_percent for d in list_sources() if d.recheck_age_percent} == {
+            "europepmc": 50
+        }
 
 
 class TestAReFetchNeverSettlesADayOnAWeakerCount:

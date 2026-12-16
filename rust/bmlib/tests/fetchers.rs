@@ -77,9 +77,11 @@ fn run(case: &Value) -> Result<Value, String> {
         "settle_days" => {
             let value = args["value"].as_u64().unwrap_or(0);
             let name = args["source"].as_str().unwrap_or_default();
-            let descriptor = SourceDescriptor::new(name, "D", "d")
+            let mut descriptor = SourceDescriptor::new(name, "D", "d")
                 .with_settle_days(value as u32)
                 .map_err(|error| error.to_string())?;
+            descriptor.recheck_age_percent =
+                args["recheck_age_percent"].as_u64().unwrap_or(0) as u32;
             serde_json::json!(descriptor.check_settle_days().map_err(|e| e.to_string())?)
         }
         other => panic!("unknown fn {other:?}"),
@@ -93,6 +95,7 @@ fn descriptor_json(descriptor: &SourceDescriptor) -> Value {
         "description": descriptor.description,
         "resumable": descriptor.resumable,
         "settle_days": descriptor.settle_days,
+        "recheck_age_percent": descriptor.recheck_age_percent,
         "opt_in": descriptor.opt_in,
         "ledger_param": descriptor.ledger_param,
         "params": descriptor.params.iter().map(|p| serde_json::json!({
@@ -262,6 +265,7 @@ fn stub_sharing(
             settle_days: 0,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         Box::new(StubFetcher {
             outcome: FetchOutcome::completed(0),

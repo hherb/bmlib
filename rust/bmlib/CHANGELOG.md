@@ -100,19 +100,16 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
-- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
-  (#873, as in Python; the figures are in the root `CHANGELOG.md`).
-  `html_content` cut every row wider than the table's first rows, and several
-  `<table>`s in one `<table-wrap>` (the panels of one table) were pooled, all
-  their header rows before all their body rows. No cell with text is cut now,
-  and `html_content` holds one `<table>` per deposited one.
-  `header_rows` is the first one's header; `body_rows` holds the rest in the
-  document's order, a later panel's header rows directly above the rows they
-  head. A panel without a header prints without one, and only a table's first
-  row can head it where there is no `<thead>`. No field is added, in the crate or in bmlib-ffi.
-  `JATS_CANONICAL_VERSION` is 5, so stored `jats-1` to `jats-4` canonical
-  texts, and the chunks, embeddings and citations pointing into them,
-  re-derive.
+- **A `europepmc` record that starts matching after its day settled is fetched**
+  (#858), as in Python (the argument is the root `CHANGELOG.md`'s).
+  `SourceDescriptor` gains `recheck_age_percent` (**Breaking** for a struct
+  literal; `0` from `SourceDescriptor::new`), which `europepmc` declares as
+  `EUROPEPMC_RECHECK_AGE_PERCENT` (50), and `days_needing_fetch` takes it as its
+  last argument (**Breaking**). A day offered by it carries
+  `FetchReason::RecheckDue`. `check_settle_days` refuses one above
+  `MAX_RECHECK_AGE_PERCENT` (1000) or without a settle period:
+  `SettleDaysError` gains `RecheckTooLarge` and `RecheckWithoutSettle`
+  (**Breaking** for an exhaustive match).
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
   no longer reads the affiliation's whole segment again, and its cuts are

@@ -23,6 +23,7 @@
             "secret": true
           }
         ],
+        "recheck_age_percent": 0,
         "resumable": false,
         "settle_days": 90
       },
@@ -41,6 +42,7 @@
             "secret": true
           }
         ],
+        "recheck_age_percent": 0,
         "resumable": false,
         "settle_days": 7
       },
@@ -66,6 +68,7 @@
             "secret": false
           }
         ],
+        "recheck_age_percent": 50,
         "resumable": false,
         "settle_days": 3
       },
@@ -84,6 +87,7 @@
             "secret": true
           }
         ],
+        "recheck_age_percent": 0,
         "resumable": false,
         "settle_days": 90
       },
@@ -102,6 +106,7 @@
             "secret": true
           }
         ],
+        "recheck_age_percent": 0,
         "resumable": false,
         "settle_days": 7
       },
@@ -127,6 +132,7 @@
             "secret": true
           }
         ],
+        "recheck_age_percent": 0,
         "resumable": false,
         "settle_days": 0
       },
@@ -145,6 +151,7 @@
             "secret": true
           }
         ],
+        "recheck_age_percent": 0,
         "resumable": true,
         "settle_days": 0
       }
@@ -358,5 +365,20 @@
     "name": "settle_days/constant",
     "ok": true,
     "value": 3650
+  },
+  {
+    "name": "settle_days/the-recheck-ceiling",
+    "ok": true,
+    "value": 1
+  },
+  {
+    "error": "ValueError: source 's' declares recheck_age_percent=1001; it must be a whole number from 0 to 1000",
+    "name": "settle_days/one-past-the-recheck-ceiling",
+    "ok": false
+  },
+  {
+    "error": "ValueError: source 's' declares recheck_age_percent=50, which needs settle_days",
+    "name": "settle_days/a-recheck-without-a-settle-period",
+    "ok": false
   }
 ]

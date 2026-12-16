@@ -821,6 +821,7 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: 0,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         SourceDescriptor {
             name: "biorxiv".to_string(),
@@ -837,6 +838,7 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: BIORXIV_SETTLE_DAYS,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         SourceDescriptor {
             name: "biorxiv-details".to_string(),
@@ -854,6 +856,7 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: DETAILS_SETTLE_DAYS,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         SourceDescriptor {
             name: "medrxiv".to_string(),
@@ -870,6 +873,7 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: BIORXIV_SETTLE_DAYS,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         SourceDescriptor {
             name: "medrxiv-details".to_string(),
@@ -888,6 +892,7 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: DETAILS_SETTLE_DAYS,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         SourceDescriptor {
             name: "openalex".to_string(),
@@ -913,6 +918,7 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: 0,
             opt_in: false,
             ledger_param: None,
+            recheck_age_percent: 0,
         },
         SourceDescriptor {
             name: "europepmc".to_string(),
@@ -938,6 +944,8 @@ pub fn builtin_descriptors() -> Vec<SourceDescriptor> {
             settle_days: crate::publications::fetchers::europepmc::EUROPEPMC_SETTLE_DAYS,
             opt_in: true,
             ledger_param: Some("query".to_string()),
+            recheck_age_percent:
+                crate::publications::fetchers::europepmc::EUROPEPMC_RECHECK_AGE_PERCENT,
         },
     ]
 }

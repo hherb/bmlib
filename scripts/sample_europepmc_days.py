@@ -38,8 +38,11 @@ the corpus already holds, and of each of the last ``--recent`` days, under
 each search, and appends that as one snapshot. The summary then reads one
 day's counts side by side, by the day's age when each was taken.
 
-Run it on several days, before changing ``EUROPEPMC_SETTLE_DAYS`` or the day
-clause of ``fetch_europepmc``:
+A settled day is fetched again as it ages (``EUROPEPMC_RECHECK_AGE_PERCENT``,
+#858), so late growth is a delay and not a loss; the counts say how long one.
+
+Run it on several days, before changing either constant or the day clause of
+``fetch_europepmc``:
 
     uv run python scripts/sample_europepmc_days.py
     uv run python scripts/sample_europepmc_days.py --summary   # no requests
