@@ -65,7 +65,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 10
+RENDERER_VERSION = 11
 
 MAX_HEADING_LEVEL = 6
 
@@ -607,12 +607,23 @@ class _FigureBuilder(_GraphicHolder, _FootnoteHolder):
 
 
 @dataclass
+class _PanelRows:
+    """The rows of one ``<table>``, of which a ``<table-wrap>`` may hold several."""
+
+    header: list[list[str]] = field(default_factory=list)
+    body: list[list[str]] = field(default_factory=list)
+
+
+@dataclass
 class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     id: str = ""
     label: str = ""
     caption: str = ""
-    header_rows: list[list[str]] = field(default_factory=list)
-    body_rows: list[list[str]] = field(default_factory=list)
+    # One entry per ``<table>`` that holds rows, the last one empty where none
+    # has been read for it. Tables grouped in an ``<alternatives>`` are kept
+    # too: the deposits measured group a table's panels there, beside its image
+    # (issue #873).
+    panels: list[_PanelRows] = field(default_factory=lambda: [_PanelRows()])
     current_row: list[str] = field(default_factory=list)
     current_cell_text: str = ""
     # What parts the open cell's next text from what it holds (issue #877).
@@ -625,6 +636,11 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     current_row_cell_count: int = 0
     current_row_header_cell_count: int = 0
     current_colspan: int = 1
+
+    def start_table(self) -> None:
+        """Open a panel, unless the last one holds no row yet."""
+        if self.panels[-1].header or self.panels[-1].body:
+            self.panels.append(_PanelRows())
 
     def start_header(self) -> None:
         self.in_header = True
@@ -658,10 +674,12 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
                 self.current_row_cell_count > 0
                 and self.current_row_header_cell_count == self.current_row_cell_count
             )
-            if self.in_header or (all_header_cells and not self.in_body and not self.header_rows):
-                self.header_rows.append(self.current_row)
+            panel = self.panels[-1]
+            first = not panel.header and not panel.body
+            if self.in_header or (all_header_cells and not self.in_body and first):
+                panel.header.append(self.current_row)
             else:
-                self.body_rows.append(self.current_row)
+                panel.body.append(self.current_row)
         self.in_row = False
         self.current_row = []
         self.current_row_has_header_cells = False
@@ -707,43 +725,47 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     def build(self) -> JATSTableInfo:
         # A cell's line breaks are decided here, the whole table being read
         # (issue #874), before anything renders the rows.
-        rows = self.header_rows + self.body_rows
+        rows = [row for panel in self.panels for row in panel.header + panel.body]
         cells = [cell for row in rows for cell in row]
         if any(_CELL_BREAK in cell for cell in cells):
             signed = _signed_words(cells)
             for row in rows:
                 row[:] = [_settle_cell_breaks(cell, signed) for cell in row]
+        # The first panel's header is the table's; a later one's stands among
+        # the body rows, above the rows it heads.
+        header_count = len(self.panels[0].header)
         return JATSTableInfo(
             id=self.id,
             label=self.label,
             caption=self.caption,
-            html_content=self._build_html_table(),
+            html_content="\n".join(filter(None, map(self._build_html_table, self.panels))),
             graphic_url=self.graphic_href or None,
             footnotes=list(self.footnotes),
-            header_rows=[list(row) for row in self.header_rows],
-            body_rows=[list(row) for row in self.body_rows],
+            header_rows=[list(row) for row in rows[:header_count]],
+            body_rows=[list(row) for row in rows[header_count:]],
         )
 
-    def _build_html_table(self) -> str:
-        if not self.header_rows and not self.body_rows:
-            return ""
-        col_count = max(
-            len(self.header_rows[0]) if self.header_rows else 0,
-            len(self.body_rows[0]) if self.body_rows else 0,
-        )
+    @staticmethod
+    def _build_html_table(panel: _PanelRows) -> str:
+        # The first rows set the width and a later one widens it as far as its
+        # last cell with text (issue #873), so the empty cells of a full-width
+        # row's over-declared ``colspan`` add no column.
+        widths = [len(row) for row in panel.header[:1] + panel.body[:1]]
+        widths += [_text_width(row) for row in panel.header + panel.body]
+        col_count = max(widths, default=0)
         if col_count == 0:
             return ""
         parts: list[str] = ["<table>"]
-        if self.header_rows:
+        if panel.header:
             parts.append("  <thead>")
-            for row in self.header_rows:
+            for row in panel.header:
                 parts.append("    <tr>")
                 for cell in _pad_row(row, col_count):
                     parts.append(f"      <th>{html_escape(cell)}</th>")
                 parts.append("    </tr>")
             parts.append("  </thead>")
         parts.append("  <tbody>")
-        for row in self.body_rows:
+        for row in panel.body:
             parts.append("    <tr>")
             for cell in _pad_row(row, col_count):
                 parts.append(f"      <td>{html_escape(cell)}</td>")
@@ -2295,6 +2317,14 @@ def _render_formula(frame: _FormulaFrame, buffered: str, *, numbered: bool) -> s
     return body
 
 
+def _text_width(row: list[str]) -> int:
+    """How many columns ``row`` takes up to its last cell with text."""
+    width = len(row)
+    while width and not row[width - 1]:
+        width -= 1
+    return width
+
+
 def _pad_row(row: list[str], count: int) -> list[str]:
     if len(row) >= count:
         return row[:count]
@@ -2331,13 +2361,12 @@ def _read_span(attrs: xml.sax.xmlreader.AttributesImpl) -> tuple[int, str | None
     the shape the original fix shipped with.
 
     A rejected span is **not** cosmetic, which is why this returns the raw value
-    rather than swallowing it. :meth:`_build_html_table` fixes the column count
-    from the first row and :func:`_pad_row` pads at the *end*, so a span rendered
-    as 1 instead of 2 does not blank a cell — it slides every later cell in that
-    row one column left. A results row reading ``Mean=42, SD=7.1`` renders as
-    ``n=42, Mean=7.1, SD=''``: wrong numbers under the right headings, with no
-    visual tell. The caller counts these so :func:`_audit_parse` can report them
-    once per article at WARNING.
+    rather than swallowing it. :func:`_pad_row` pads a short row at the *end*,
+    so a span rendered as 1 instead of 2 does not blank a cell — it slides every
+    later cell in that row one column left. A results row reading ``Mean=42,
+    SD=7.1`` renders as ``n=42, Mean=7.1, SD=''``: wrong numbers under the right
+    headings, with no visual tell. The caller counts these so
+    :func:`_audit_parse` can report them once per article at WARNING.
 
     ``rowspan`` needs no companion — this module never reads it.
 
@@ -7018,6 +7047,15 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
                     builder=_TableBuilder(id=attrs.get("id", "")),
                 )
             )
+        elif name == "table":
+            current_table = self.current_table
+            # A table inside a cell is not one of the <table-wrap>'s own, and
+            # its rows join the table around it.
+            nearest = next(
+                (a for a in reversed(self.element_stack[:-1]) if a in ("table", "table-wrap")), ""
+            )
+            if current_table is not None and nearest == "table-wrap":
+                current_table.start_table()
         elif name == "thead":
             current_table = self.current_table
             if current_table is not None:

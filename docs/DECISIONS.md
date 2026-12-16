@@ -7056,8 +7056,8 @@ Rust's `a_line_break_is_white_space` and
   outside any `<table-wrap>` (#245's drop).
 - **The HTML moves in 3 fewer archive articles than the canonical text**
   (18,884 and 18,887). The three hold their breaks in cells of a row wider
-  than the table's first row, which `html_content` cuts (#873, older than
-  this change). The rows and the canonical text keep them.
+  than the table's first rows, which `html_content` cut until #873 (below).
+  The rows and the canonical text kept them.
 
 ## fulltext — the blocks of a table cell are parted (#877)
 
@@ -7127,6 +7127,59 @@ the oracle case `inline/cell-blocks-877/...`. What reads as an oversight:
   space inserted, every one belongs to a table, no article without a member
   of the set in a cell moves, none fails to parse and the WARNING and ERROR
   counts are the same.
+
+## fulltext — the tables of one `<table-wrap>` are panels (#873)
+
+Argued at `_TableBuilder.panels` and `_build_html_table`. Pinned by
+`TestEveryTableOfATableWrapIsReadWhole`, Rust's
+`every_table_of_a_table_wrap_is_read_whole`, the shared fixture's
+`jats/table-panels` and the oracle case `inline/panels-873/...`. What reads as
+an oversight:
+
+- **A later panel's header rows are in `body_rows`** (the maintainer's
+  decision, 2026-12-16). `header_rows + body_rows` is then every row in the
+  document's order, which is what the canonical text prints, and no field is
+  added, so no Rust struct literal and no FFI record breaks. A list of panels
+  on `JATSTableInfo` would be more exact and was declined for that break.
+  `html_content` does mark each panel's header, as `<th>` in a `<table>` of
+  its own.
+- **`<alternatives>` is not read as alternatives here.** The Tag Library
+  means it for substitutable versions of one object. All 86 wraps of the
+  archive package `PMC012xxxxxx` that hold several `<table>`s with at least
+  one in an `<alternatives>`, and all 3 of the served bundle, hold tables of
+  different text. The ones read (the 12 whose tables share most words, 14 more
+  articles and the 3 served) hold panels beside the table's image, men and
+  women or parts (a) and (b). Keeping one would lose the others' numbers.
+- **The width counts text, not cells.** The first header row and the first
+  body row count whole, as before; any other row counts up to its last cell
+  with text. Publishers give a full-width row any `colspan` that is wide
+  enough, and counting its empty cells would print blank columns. An
+  over-declared `colspan` *before* a cell with text still prints them, in 5
+  archive tables (`PMC12121408` `tab1` is the widest, 43 columns, 13 blank):
+  cutting them would cut the cell.
+- **A panel without a header is not given the one above.** 53 later panels in
+  31 archive articles have none while the first has one. Some are one table
+  the publisher split (`PMC12063114`), others have columns of their own, and 45
+  of the 53 are as wide as the first, so the width does not tell them apart. A
+  missing heading can be looked up above; a wrong one cannot be seen. The other
+  way round, a first panel without a header leaves `header_rows` empty though a
+  later panel has one (15 tables in 11 archive articles, 5 of them one-row
+  colour legends in `PMC12072072`).
+- **Only a table's first row can head it without a `<thead>`.** A later row of
+  `<th>` cells was moved above the rows before it, in 1 archive article (a
+  blank row).
+- **A `<table>` inside a cell starts no panel.** No article measured holds
+  one. Its rows join the table around it, as before, because a panel opened
+  there would leave the rows after it without their header.
+- **What moves**: 129 of 8,118 served, 1,491 of 97,909 archive and 97 of 55,543
+  back-file articles. The comparator reproduces the issue's own counts (22
+  articles and 570 cells served, 201 and 4,949 archive) and a separate count
+  over the markup (156 wraps with several `<table>`s in 125 served articles,
+  1,953 in 1,466 archive). In every table the rows are the same rows, and the
+  HTML holds exactly their cells with text. In 5 archive articles the rows move
+  and the canonical text does not: they only change places with blank rows,
+  which print nothing.
+- **`rowspan` is not this change** (#885): still unread, and larger.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 

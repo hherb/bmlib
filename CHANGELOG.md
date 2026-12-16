@@ -67,6 +67,51 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
+  (#873, both languages; `bmlib.fulltext.jats_parser`). `html_content` took
+  its width from the table's first rows and cut every wider row, with nothing
+  counted or logged. And several `<table>`s in one `<table-wrap>`, which are
+  the panels of one table, were pooled, all their header rows before all
+  their body rows, so a second panel's numbers stood under no heading of
+  their own, in the HTML, the row fields and the canonical text.
+  - **No cell with text is cut.** A row after the first widens the table as
+    far as its last cell with text, so a full-width row declaring
+    `colspan="100"` there adds no columns. The first header row and the first
+    body row set the width with every cell they declare, as before, and now do
+    so in each panel.
+  - **`html_content` is one `<table>` per deposited `<table>`.**
+    `header_rows` is the first one's header, and `body_rows` holds all the
+    rest in the document's order, a later panel's header rows directly above
+    the rows they head. No field is added. A caller that read `header_rows`
+    for every panel's header finds the later ones in `body_rows`.
+  - **A panel deposited without a header prints without one.** It used to
+    stand under the first panel's, which is right where a publisher split one
+    table in two and wrong where the panels have other columns: 53 later
+    panels in 31 archive articles.
+  - **Only a table's first row can head it without a `<thead>`.** A later row
+    of `<th>` cells used to move above the rows before it (1 archive article,
+    a blank row).
+  - **Tables grouped in an `<alternatives>` are all kept.** JATS means that
+    element for versions of one object, but in all 86 such groups of the
+    archive package the tables' text differs, and every group read holds
+    panels beside the table's image.
+  - **What moves**, diffed against `main` over every field of the article,
+    the HTML and the canonical text:
+
+    | Corpus | Articles | Move | With several `<table>`s in a wrap | With cells cut from the HTML |
+    |---|---|---|---|---|
+    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 129 | 125 | 22 (570 cells) |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 1,491 | 1,466 | 201 (4,949 cells) |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 97 | 68 | 37 (590 cells) |
+
+    No row is lost or changed, only moved, and each table's HTML now holds
+    exactly the text of its rows. The lines logged are the same.
+  - **Stored values**: `RENDERER_VERSION` is 11, so every cached full text
+    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 5, so
+    stored `jats-1` to `jats-4` canonical texts, and the chunks, embeddings
+    and citations pointing into them, re-derive.
+  - Left open: #885, found here. `rowspan` is still never read, so the cells
+    after a spanning cell stand one column to the left in the rows under it.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
   the affiliation's whole segment again to see whether it opened it, and
@@ -176,10 +221,10 @@ All notable changes to bmlib are documented here. The format is based on
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 3, so
     stored `jats-1` and `jats-2` canonical texts, and the chunks, embeddings
     and citations pointing into them, re-derive.
-  - Left open: #873 (a table row wider than its table's first row is cut from
-    `html_content`, and why the HTML moves in 3 fewer archive articles than
-    the canonical text), found here and older than this change. #877 and #879
-    are the entries above. Text the reader never read stays unread
+  - Found here and older than this change: #873 (a table row wider than its
+    table's first rows was cut from `html_content`, which is why the HTML moves
+    in 3 fewer archive articles than the canonical text), #877 and #879, the
+    entries above. Left open: text the reader never read stays unread
     (`<corresp>`, `<sig>`, a short `<alt-title>`, a cell outside a
     `<table-wrap>`, #245).
 
