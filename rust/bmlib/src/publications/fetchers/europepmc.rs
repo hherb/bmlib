@@ -228,8 +228,8 @@ pub const RATE_LIMIT_SECONDS: f64 = 1.0;
 pub const EUROPEPMC_SETTLE_DAYS: u32 = 3;
 
 /// A settled day is fetched again each time it is half as old again as at its
-/// last fetch (#858): with a run a day, at ages of about 3, 5, 8, 12, 18, 27, …
-/// 315, 473 days. A choice, not a measurement: 25 would find a late record
+/// last fetch (#858): with a run a day, at ages of about 3, 5, 8, 13, 20, 31, …
+/// 364, 547 days. A choice, not a measurement: 25 would find a late record
 /// sooner for about twice the fetches.
 pub const EUROPEPMC_RECHECK_AGE_PERCENT: u32 = 50;
 
@@ -352,7 +352,10 @@ fn no_count(date_str: &str, delivered: i64) -> FetchOutcome {
 /// more than ninety days after (#792, measured 2026-12-06). Such a record is
 /// fetched on its full-text day; one already stored is fetched again and
 /// merged. A record that starts matching for another reason after both days
-/// have settled (a publication type added later, say) is still not fetched.
+/// have settled (open access granted or a publication type added later, a text
+/// dated on a long-settled day) is fetched when `sync` next takes the day up
+/// again, each time the day is half as old again
+/// ([`EUROPEPMC_RECHECK_AGE_PERCENT`], #858).
 ///
 /// The promise is the first page's `hitCount`, computed by the same search, so
 /// **any** walk that ends short of it fails the day. A search Europe PMC cannot

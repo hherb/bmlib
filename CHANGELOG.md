@@ -70,14 +70,16 @@ All notable changes to bmlib are documented here. The format is based on
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858, both languages). A completed day was never fetched again three days
   after it ended, so open access granted later, a publication type added by
-  later indexing and a full text dated on an old day were lost in silence:
-  2,611 records on 29 of 34 settled days for the search `OPEN_ACCESS:Y`
-  (#833's run 5). `recheck_days` reaches only days inside the window.
+  later indexing and a full text dated on an old day were lost in silence. Over
+  days already settled, the search `OPEN_ACCESS:Y` had gained 2,611 records on
+  29 of 34 (#833's run 5; one whose text arrived on a newer day is fetched
+  there, so not all were lost). `recheck_days` reaches only days inside the
+  window.
   `SourceDescriptor.recheck_age_percent` (new, `0` by default) has `sync()`
   fetch a settled day again, whatever the window, once the time since its last
   fetch reaches that percentage of the age it had then. `europepmc` declares
   `EUROPEPMC_RECHECK_AGE_PERCENT = 50`: with a run a day, ages of about 3, 5, 8,
-  12, 18, 27, … 315, 473 days. No other source changes.
+  13, 20, 31, … 364, 547 days. No other source changes.
   - **What it costs**: about 15 more days a daily run over a ledger six years
     long. A day's re-fetch is one request for a narrow query.
   - **What it leaves**: a late record can take up to half its day's age to
@@ -85,7 +87,7 @@ All notable changes to bmlib are documented here. The format is based on
   - **On upgrading**, the first run also fetches every day already due: a
     ledger left alone for a month re-fetches each day that was under two months
     old when last fetched.
-  - Held together by ten new `days_needing` oracle cases.
+  - Held together by thirteen new `days_needing` oracle cases.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
   the affiliation's whole segment again to see whether it opened it, and

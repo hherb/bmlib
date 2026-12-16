@@ -16,6 +16,16 @@ from bmlib.publications.fetchers.registry import (
 from bmlib.publications.models import SourceDescriptor, SourceParam
 
 
+@pytest.fixture(autouse=True)
+def _registry_restored():
+    """A source registered here must not reach another file's default ``sync()``."""
+    _ensure_builtins()
+    saved = dict(_REGISTRY)
+    yield
+    _REGISTRY.clear()
+    _REGISTRY.update(saved)
+
+
 class TestBuiltinRegistration:
     def test_builtins_registered(self):
         _ensure_builtins()

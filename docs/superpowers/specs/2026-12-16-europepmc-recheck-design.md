@@ -18,7 +18,7 @@ access *and* a publication type, are the known user.
 A completed, settled day is fetched again once the time since its last fetch
 reaches **50%** of the age the day had at that fetch. Age counts from noon UTC
 after the day (`_settled_by`'s boundary). With one run a day a day is fetched at
-ages of about 3, 5, 8, 12, 18, 27, 41, 62, 93, 140, 210, 315, 473, … days.
+ages of about 3, 5, 8, 13, 20, 31, 47, 71, 107, 161, 242, 364, 547, … days.
 
 - `SourceDescriptor.recheck_age_percent`, an int, `0` (never) by default.
   `europepmc` declares `EUROPEPMC_RECHECK_AGE_PERCENT = 50`. No other source
@@ -37,7 +37,7 @@ ages of about 3, 5, 8, 12, 18, 27, 41, 62, 93, 140, 210, 315, 473, … days.
 ## Cost
 
 One run a day over a ledger six years long re-fetches about 15 more days per
-run; over ten years about 17. A weekly run re-fetches more per run (about 80).
+run; over ten years about 16. A weekly run re-fetches more per run (about 80).
 For BMLibrarian's depression topic a day is one request (0 to 194 records, at
 most 1.7 MB, on four days probed on 2026-12-16). For `OPEN_ACCESS:Y` alone it is
 about 7 MB per 1,000 records, so a caller that broad pays for it.
@@ -49,7 +49,7 @@ about 7 MB per 1,000 records, so a caller that broad pays for it.
 - A re-fetch that comes back short of what the day held completes on the lower
   count with a note, because the day is already final (#346's rule, unchanged).
   Stored records are never deleted, and the next re-fetch is due as usual.
-- 50 is a judgement, not a measurement: 25 finds records sooner for about 28
+- 50 is a judgement, not a measurement: 25 finds records sooner for about 27
   days a run, 100 costs about 9 and is slower.
 
 ## Approaches

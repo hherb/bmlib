@@ -2043,5 +2043,71 @@
       "settle_days": 3,
       "recheck_age_percent": 50
     }
+  },
+  {
+    "name": "recheck-age/an-age-of-part-days-is-due-to-the-second",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-07T18:00:00+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-06T00:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-07",
+      "date_to": "2024-01-07",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/an-age-of-part-days-one-second-short-is-not-due",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-07T17:59:59+00:00",
+      "rows": [
+        {
+          "date": "2024-01-01",
+          "status": "completed",
+          "downloaded_at": "2024-01-06T00:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2024-01-07",
+      "date_to": "2024-01-07",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
+  },
+  {
+    "name": "recheck-age/however-old-the-day-and-after-the-window-too",
+    "fn": "days_needing",
+    "args": {
+      "now": "2024-01-17T12:00:00+00:00",
+      "rows": [
+        {
+          "date": "2005-06-01",
+          "status": "completed",
+          "downloaded_at": "2006-06-01T12:00:00+00:00",
+          "last_verified_at": null
+        },
+        {
+          "date": "2018-01-01",
+          "status": "completed",
+          "downloaded_at": "2019-01-01T12:00:00+00:00",
+          "last_verified_at": null
+        }
+      ],
+      "date_from": "2010-01-01",
+      "date_to": "2010-01-01",
+      "recheck_days": 0,
+      "settle_days": 3,
+      "recheck_age_percent": 50
+    }
   }
 ]

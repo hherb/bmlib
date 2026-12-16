@@ -6170,7 +6170,7 @@ Chosen by the maintainer on 2026-12-16; design
   exactly alike, and Rust's descriptor keeps `Eq`. It needs a settle period,
   because a day fetched as it ends has age 0 and would be due on every run.
 - **50 is a choice, not a measurement.** 25 finds a late record sooner for about
-  twice the fetches (28 days a run against 15 over six years); 100 costs about 9.
+  twice the fetches (27 days a run against 15 over six years); 100 costs about 9.
 - **The re-fetch of a final day is not refused when it stores far fewer**
   (#346's rule, unchanged): it completes on the lower count with a note. That
   reads as a hole, since the rule now runs unasked, but a stored record is never

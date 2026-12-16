@@ -558,6 +558,23 @@ fn rechecking_treats_absent_unreadable_and_stale_alike() {
     assert!(days_needing_fetch(&rows, day_of(day), day_of(day), 7, now, 0, 0).is_empty());
 }
 
+/// Rule 6's reason, inside the window and out. The oracle compares the days alone.
+#[test]
+fn an_aged_day_is_offered_as_a_recheck_inside_the_window_and_out() {
+    let now = now_of("2024-01-17T12:00:00+00:00");
+    let rows = vec![row(
+        "2024-01-01",
+        "completed",
+        Some("2024-01-12T12:00:00+00:00"),
+        None,
+    )];
+    for window in ["2024-01-01", "2024-01-16"] {
+        let needed = days_needing_fetch(&rows, day_of(window), day_of(window), 0, now, 3, 50);
+        let aged = needed.iter().find(|d| d.day == day_of("2024-01-01"));
+        assert_eq!(aged.map(|d| d.reason), Some(FetchReason::RecheckDue));
+    }
+}
+
 /// A day that is **not durable** is offered for that reason and not for the
 /// recheck — the categories are recorded, because a caller diagnosing a slow
 /// sync needs to know which.

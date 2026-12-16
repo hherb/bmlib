@@ -68,7 +68,7 @@ _RATE_LIMIT_SECONDS = 1.0
 #: age 8.
 EUROPEPMC_SETTLE_DAYS = 3
 #: A settled day is fetched again each time it is half as old again as at its last fetch (#858):
-#: with a run a day, at ages of about 3, 5, 8, 12, 18, 27, ... 315, 473 days. A choice, not a
+#: with a run a day, at ages of about 3, 5, 8, 13, 20, 31, ... 364, 547 days. A choice, not a
 #: measurement: 25 would find a late record sooner for about twice the fetches.
 EUROPEPMC_RECHECK_AGE_PERCENT = 50
 _FIRST_CURSOR = "*"

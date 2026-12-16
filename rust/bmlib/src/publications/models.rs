@@ -1270,7 +1270,7 @@ pub const MAX_RECHECK_AGE_PERCENT: u32 = 1000;
 /// because the field is a mutable dynamic attribute on a dataclass and day
 /// selection reads it at three separate moments. Here the field is a `u32`, so
 /// those three cannot be written down at all — the port plan's §9 records the
-/// divergence, and this type carries the one refusal that is reachable.
+/// divergence, and this type carries the refusals that are reachable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettleDaysError {
     /// `settle_days` exceeds [`MAX_SETTLE_DAYS`].

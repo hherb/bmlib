@@ -14,7 +14,7 @@ The maintainer's call of 2026-12-16 (design
 `docs/superpowers/specs/2026-12-16-europepmc-recheck-design.md`, DECISIONS
 *publications*): `SourceDescriptor.recheck_age_percent`, 50 for `europepmc`,
 re-offers a settled day whatever the window each time it is half as old again
-as at its last fetch. Both languages, ten shared oracle cases, no schema change.
+as at its last fetch. Both languages, thirteen shared oracle cases, no schema change.
 **Breaking in Rust**: the descriptor's literal, `days_needing_fetch`'s last
 argument, `SettleDaysError`'s two new variants.
 **Owed downstream (BMLibrarian, on re-pinning)**: nothing to call, but its topic
@@ -299,8 +299,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 10,
   `jats-4`).
-- **Tests on `fix/jats-affiliation-quadratic-883`** (2026-12-15, PostgreSQL 18
-  required): Python 12,148 passed + 23 skipped (environmental); Rust workspace 2,095
+- **Tests on `fix/europepmc-recheck-858`** (2026-12-16, PostgreSQL 18
+  required): Python 12,170 passed + 23 skipped (environmental); Rust workspace 2,097
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with

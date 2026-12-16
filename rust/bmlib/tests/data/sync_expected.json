@@ -1168,5 +1168,29 @@
       "2024-01-01",
       "2024-01-16"
     ]
+  },
+  {
+    "name": "recheck-age/an-age-of-part-days-is-due-to-the-second",
+    "ok": true,
+    "value": [
+      "2024-01-01",
+      "2024-01-07"
+    ]
+  },
+  {
+    "name": "recheck-age/an-age-of-part-days-one-second-short-is-not-due",
+    "ok": true,
+    "value": [
+      "2024-01-07"
+    ]
+  },
+  {
+    "name": "recheck-age/however-old-the-day-and-after-the-window-too",
+    "ok": true,
+    "value": [
+      "2005-06-01",
+      "2010-01-01",
+      "2018-01-01"
+    ]
   }
 ]

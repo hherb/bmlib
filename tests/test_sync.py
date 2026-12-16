@@ -58,6 +58,7 @@ from bmlib.publications.sync import (
     _load_day_parts,
     _record_day_part,
     _source_is_resumable,
+    _source_recheck_age_percent,
     _source_settle_days,
     _store_records,
     sync,
@@ -3188,6 +3189,7 @@ class TestADayTheSourceFillsLateIsRevisitedUntilItSettles:
 
     def test_an_unregistered_source_settles_at_once(self):
         assert _source_settle_days("no-such-source") == 0
+        assert _source_recheck_age_percent("no-such-source") == 0
 
     def test_a_descriptor_mutated_to_an_unusable_value_skips_its_source_loudly(self):
         """Registration checked it, but ``get_source`` hands out the live object.

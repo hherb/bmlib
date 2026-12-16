@@ -176,10 +176,11 @@ verified by mutation.
 `sync()` writes `status='completed'` to `download_days`, and
 `_days_needing_fetch()` does not offer a completed day again once it is in
 the past and was fetched after the day was over — unless `recheck_days` is
-set, which is not the default. So anything that reports success it did not
-have does not lose a request — it loses the day's records permanently, and
-issues #88–#90 were three separate ways of doing exactly that. Three rules
-follow, and all three **fail closed**.
+set, which is not the default, or its source declares a
+`recheck_age_percent`, as only `europepmc` does (#858). So anything that
+reports success it did not have does not lose a request — it loses the day's
+records permanently, and issues #88–#90 were three separate ways of doing
+exactly that. Three rules follow, and all three **fail closed**.
 
 *A day is over at 12:00 UTC the next day* (#95). That, and not local
 midnight, is when day *D* has ended in every timezone — UTC−12 finishes it

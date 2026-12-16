@@ -404,9 +404,10 @@ pub struct DayRow {
 
 /// Why a day is being offered again.
 ///
-/// Carried rather than discarded because the categories fail differently: three
-/// of the four cost one merged re-fetch, and the fourth is a caller asking for
-/// something. A caller diagnosing a slow sync needs to know which.
+/// Carried rather than discarded because the categories mean different things: a
+/// day never fetched, one not finished, and one looked at again because the
+/// caller (`recheck_days`) or the source (`recheck_age_percent`) asks. A caller
+/// diagnosing a slow sync needs to know which.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FetchReason {
     /// No row at all.
