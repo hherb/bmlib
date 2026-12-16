@@ -100,6 +100,19 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
+  (#873, as in Python; the figures are in the root `CHANGELOG.md`).
+  `html_content` cut every row wider than the table's first rows, and several
+  `<table>`s in one `<table-wrap>` (the panels of one table) were pooled, all
+  their header rows before all their body rows. No cell with text is cut now,
+  and `html_content` holds one `<table>` per deposited one.
+  `header_rows` is the first one's header; `body_rows` holds the rest in the
+  document's order, a later panel's header rows directly above the rows they
+  head. A panel without a header prints without one, and only a table's first
+  row can head it where there is no `<thead>`. No field is added, in the crate or in bmlib-ffi.
+  `JATS_CANONICAL_VERSION` is 5, so stored `jats-1` to `jats-4` canonical
+  texts, and the chunks, embeddings and citations pointing into them,
+  re-derive.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
   no longer reads the affiliation's whole segment again, and its cuts are

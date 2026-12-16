@@ -23262,14 +23262,36 @@ class TestEveryTableOfATableWrapIsReadWhole:
 
     def test_a_table_inside_a_cell_starts_no_panel(self) -> None:
         # No deposit measured holds one. The rows after it stay under the header.
+        # Two, as the first one's cell closing ends the outer cell's state.
         data = _table_containing(
             "<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr>"
-            "<tr><td><table><tr><td>i</td></tr></table></td></tr>"
-            "<tr><td>2</td></tr></tbody></table>"
+            "<tr><td><table><tr><td>i</td></tr></table><alternatives><table><tr><td>j</td></tr>"
+            "</table></alternatives></td></tr><tr><td>2</td></tr></tbody></table>"
         )
         (table,) = JATSParser(data).parse().tables
 
-        assert _rendered(table.html_content) == [[["th:A"], ["td:1"], ["td:i"], ["td:2"]]]
+        assert _rendered(table.html_content) == [
+            [["th:A"], ["td:1"], ["td:i"], ["td:j"], ["td:2"]]
+        ]
+
+    def test_a_later_row_of_header_cells_stays_in_its_place(self) -> None:
+        # Only a table's first row may head it without a <thead>.
+        data = _table_containing(
+            "<table><tr><td>g</td><td>h</td></tr><tr><th>Sub</th></tr><tr><td>1</td></tr></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert (table.header_rows, table.body_rows) == ([], [["g", "h"], ["Sub"], ["1"]])
+
+    def test_a_panel_without_a_header_takes_none(self) -> None:
+        # Not the panel's before it, which may head other columns (docs/DECISIONS.md).
+        data = _table_containing(
+            "<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>"
+            "<table><tbody><tr><td>2</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [[["th:A"], ["td:1"]], [["td:2"]]]
 
     def test_a_plus_in_one_panel_is_read_by_the_next(self) -> None:
         # A break's minus sign is told from a hyphen over the whole exhibit (#874).

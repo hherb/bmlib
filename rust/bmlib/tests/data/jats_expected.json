@@ -8884,6 +8884,9 @@
               "i"
             ],
             [
+              "j"
+            ],
+            [
               "2"
             ]
           ],
@@ -8895,7 +8898,7 @@
               "A"
             ]
           ],
-          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>A</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>i</td>\n    </tr>\n    <tr>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>",
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>A</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>i</td>\n    </tr>\n    <tr>\n      <td>j</td>\n    </tr>\n    <tr>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>",
           "id": "t8",
           "label": "Table 8"
         },
@@ -8929,6 +8932,27 @@
           "html_content": "<table>\n  <tbody>\n    <tr>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
           "id": "t10",
           "label": "Table 10"
+        },
+        {
+          "body_rows": [
+            [
+              "g",
+              "h"
+            ],
+            [
+              "Sub"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>g</td>\n      <td>h</td>\n    </tr>\n    <tr>\n      <td>Sub</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>1</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t11",
+          "label": "Table 11"
         }
       ],
       "title": "T",

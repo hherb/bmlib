@@ -591,11 +591,13 @@ the minus sign on a marker keeps its space (`ER-<break/>42` beside an `ER+`
 reads `ER- 42`) *(unreleased, #874)*. The paragraphs, list items, labels and
 titles inside one table cell are parted too: `<p>64 (8.5)</p><p>67 (9.6)</p>`
 read `64 (8.5)67 (9.6)`. A word broken over two paragraphs goes on, as at a
-`<break/>` *(unreleased, #877)*. `RENDERER_VERSION` is **10** at this writing:
-4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8
-for a `<role>` that is no part of the name it sits in, 9 for #868 and #874 and
-10 for #877 (8 to 10 unreleased), so a cache written by an earlier release is
-re-fetched once after an upgrade.
+`<break/>` *(unreleased, #877)*. Table cells past the
+first rows' width are no longer cut, and several `<table>`s in one
+`<table-wrap>` render as one `<table>` each *(unreleased, #873)*. `RENDERER_VERSION` is **11** at this writing: 4 for
+#497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8 for a
+`<role>` that is no part of the name it sits in, 9 for #868 and #874, 10 for
+#877 and 11 for #873 (8 to 11 unreleased), so a cache written by an earlier
+release is re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
 0.11.0 — #162)*. `to_html()` used to fill a missing `<label>` with
@@ -1401,13 +1403,13 @@ when you need to check one.
 
 > **A `colspan` this parser will not honour logs at WARNING**, once per
 > article, naming how many cells were affected. This is *not* cosmetic: a
-> refused span is rendered as one column, and because the column count comes
-> from the first row and short rows are padded at the end, every later cell in
-> that row sits one column left of where the document put it — so a results
-> row reading `Mean=42, SD=7.1` renders as `n=42, Mean=7.1, SD=''`. WARNING
-> rather than ERROR because a deposit *can* provoke it, unlike the audit
-> above. A span is refused when it will not parse as an integer, or when it
-> exceeds 1000 columns — see the note on `colspan` earlier in this page.
+> refused span is rendered as one column, and because short rows are padded at
+> the end, every later cell in that row sits one column left of where the
+> document put it — so a results row reading `Mean=42, SD=7.1` renders as
+> `n=42, Mean=7.1, SD=''`. WARNING rather than ERROR because a deposit *can*
+> provoke it, unlike the audit above. A span is refused when it will not parse
+> as an integer, or when it exceeds 1000 columns — see the note on `colspan`
+> earlier in this page.
 
 > **Every drop is counted and reported once per article at WARNING.** The
 > `colspan` line above is one of sixteen, and they are all the same shape. Where
@@ -1822,7 +1824,7 @@ class JATSTableInfo:
     id: str
     label: str                     # e.g. "Table 1"
     caption: str
-    html_content: str = ""         # Pre-rendered HTML <table>
+    html_content: str = ""         # Pre-rendered HTML, one <table> per <table> deposited
     graphic_url: str | None = None # The <graphic> href, as deposited
     footnotes: list[str] = ...     # <table-wrap-foot> notes (marker folded in) and <attrib> credits
     header_rows: list[list[str]] = ...  # header rows, cell texts as read, unpadded (0.12.0)
@@ -1839,6 +1841,20 @@ A `<table-wrap>` may carry a `<table>`, a `<graphic>`, or both, so
 markup where there is any and the image only otherwise — where a table
 carries both, the markup is the better rendition and showing both renders one
 table twice.
+
+**A `<table-wrap>` may also carry several `<table>`s** *(changed, unreleased,
+#873)*: the panels of one table, each usually with a header of its own.
+`html_content` then holds one `<table>` per panel, in the document's order.
+`header_rows` is the first panel's header, and `body_rows` holds everything
+after it in order, so a later panel's header rows stand among the body rows,
+directly above the rows they head. `header_rows + body_rows` is every row as
+the document orders it, which is how the canonical text prints them. They used
+to be pooled, all the header rows before all the body rows, so a second
+panel's numbers stood under no heading of their own. Panels grouped in an
+`<alternatives>` are read the same way. A panel deposited without a header
+prints without one, some being the panel above continued. A `rowspan` is still not read (#885):
+the rows under a spanning cell are one cell short, and their later cells stand
+one column to the left.
 
 ### JATSFundingAward and JATSFundingSource
 
@@ -2813,7 +2829,7 @@ for section in doc.sections:              # flat, in order; level 1 is top
     heading = section.heading_span and doc.span_text(section.heading_span)
     for block in section.blocks:          # kind: "paragraph" or "table_row"
         print(section.level, heading, block.kind.value, doc.span_text(block.span))
-doc.converter_version                     # "jats-4"
+doc.converter_version                     # "jats-5"
 ```
 
 - **Spans count Unicode code points**, half-open `[start, end)`: Python's

@@ -620,8 +620,8 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     label: str = ""
     caption: str = ""
     # One entry per ``<table>`` that holds rows. Tables grouped in an
-    # ``<alternatives>`` are kept too: deposits group a table's panels there
-    # beside its image, never one table twice (issue #873).
+    # ``<alternatives>`` are kept too: the deposits measured group a table's
+    # panels there, beside its image (issue #873).
     panels: list[_PanelRows] = field(default_factory=lambda: [_PanelRows()])
     current_row: list[str] = field(default_factory=list)
     current_cell_text: str = ""
@@ -637,8 +637,8 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     current_colspan: int = 1
 
     def start_table(self) -> None:
-        """Open a panel, unless the last holds no row or the table sits in a cell."""
-        if not self.in_cell and (self.panels[-1].header or self.panels[-1].body):
+        """Open a panel, unless the last one holds no row yet."""
+        if self.panels[-1].header or self.panels[-1].body:
             self.panels.append(_PanelRows())
 
     def start_header(self) -> None:
@@ -674,7 +674,8 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
                 and self.current_row_header_cell_count == self.current_row_cell_count
             )
             panel = self.panels[-1]
-            if self.in_header or (all_header_cells and not self.in_body and not panel.header):
+            first = not panel.header and not panel.body
+            if self.in_header or (all_header_cells and not self.in_body and first):
                 panel.header.append(self.current_row)
             else:
                 panel.body.append(self.current_row)
@@ -7047,7 +7048,12 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             )
         elif name == "table":
             current_table = self.current_table
-            if current_table is not None:
+            # A table inside a cell is not one of the <table-wrap>'s own, and
+            # its rows join the table around it.
+            nearest = next(
+                (a for a in reversed(self.element_stack[:-1]) if a in ("table", "table-wrap")), ""
+            )
+            if current_table is not None and nearest == "table-wrap":
                 current_table.start_table()
         elif name == "thead":
             current_table = self.current_table

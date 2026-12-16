@@ -1183,8 +1183,8 @@ struct TableBuilder {
     label: String,
     caption: String,
     /// One entry per `<table>` that holds rows, never empty. Tables grouped in
-    /// an `<alternatives>` are kept too: deposits group a table's panels there
-    /// beside its image, never one table twice (#873).
+    /// an `<alternatives>` are kept too: the deposits measured group a table's
+    /// panels there, beside its image (#873).
     panels: Vec<PanelRows>,
     current_row: Vec<String>,
     current_cell_text: String,
@@ -1230,11 +1230,10 @@ impl TableBuilder {
         self.panels.last_mut().expect("a table starts with a panel")
     }
 
-    /// Open a panel, unless the last holds no row or the table sits in a cell.
+    /// Open a panel, unless the last one holds no row yet.
     fn start_table(&mut self) {
-        let in_cell = self.in_cell;
         let panel = self.panel();
-        if !in_cell && !(panel.header.is_empty() && panel.body.is_empty()) {
+        if !(panel.header.is_empty() && panel.body.is_empty()) {
             self.panels.push(PanelRows::default());
         }
     }
@@ -1276,7 +1275,8 @@ impl TableBuilder {
             let may_head = all_header_cells && !self.in_body;
             let row = std::mem::take(&mut self.current_row);
             let panel = self.panel();
-            if in_header || (may_head && panel.header.is_empty()) {
+            let first = panel.header.is_empty() && panel.body.is_empty();
+            if in_header || (may_head && first) {
                 panel.header.push(row);
             } else {
                 panel.body.push(row);
@@ -3802,8 +3802,18 @@ impl Handler {
                 },
             });
         } else if name == "table" {
-            if let Some(frame) = self.table_stack.last_mut() {
-                frame.builder.start_table();
+            // A table inside a cell is not one of the <table-wrap>'s own, and
+            // its rows join the table around it.
+            let nearest = self
+                .element_stack
+                .iter()
+                .rev()
+                .skip(1)
+                .find(|a| matches!(a.as_str(), "table" | "table-wrap"));
+            if nearest.is_some_and(|a| a == "table-wrap") {
+                if let Some(frame) = self.table_stack.last_mut() {
+                    frame.builder.start_table();
+                }
             }
         } else if name == "thead" {
             if let Some(frame) = self.table_stack.last_mut() {
