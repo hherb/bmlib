@@ -29,6 +29,7 @@ import pytest
 
 from bmlib.fulltext import jats_parser as jats_parser_module
 from bmlib.fulltext._parse_audit import unwind_diagnostics
+from bmlib.fulltext.canonical import canonical_from_jats
 from bmlib.fulltext.jats_parser import (
     _INLINE_ELEMENTS,
     _NAME_ELEMENTS,
@@ -3447,8 +3448,8 @@ class TestTableBuilderHeaderClassification:
         b.end_cell()
         b.end_row()
 
-        assert b.header_rows == []
-        assert len(b.body_rows) == 1
+        assert b.panels[0].header == []
+        assert len(b.panels[0].body) == 1
 
     def test_all_th_row_is_header(self):
         from bmlib.fulltext.jats_parser import _TableBuilder
@@ -3461,8 +3462,8 @@ class TestTableBuilderHeaderClassification:
             b.end_cell()
         b.end_row()
 
-        assert len(b.header_rows) == 1
-        assert b.body_rows == []
+        assert len(b.panels[0].header) == 1
+        assert b.panels[0].body == []
 
 
 class TestJATSParserAbstract:
@@ -16655,7 +16656,6 @@ class TestARefusedSpanIsBoundedAndReported:
     def test_a_refused_span_shifts_every_later_cell_in_its_row(self):
         """Why the report is a WARNING: this is wrong data, not a wrong width.
 
-        ``_build_html_table`` fixes the column count from the *first* row and
         ``_pad_row`` pads short rows at the *end*, so a span rendered as 1
         instead of 2 does not blank a cell — it slides the rest of the row one
         column left. The values below land under the wrong headings, which no
@@ -23123,3 +23123,134 @@ class TestTheBlocksOfACellAreParted:
 
         assert article.body_sections[0].paragraphs == ["Asshown"]
         assert article.tables[0].body_rows == [["a b"]]
+
+
+def _rendered(html: str) -> list[list[list[str]]]:
+    """Each ``<table>`` of ``html`` as its rows, a cell written ``th:`` or ``td:``."""
+    return [
+        [
+            [f"{kind}:{text}" for kind, text in re.findall(r"<(t[hd])>(.*?)</t[hd]>", row)]
+            for row in re.findall(r"<tr>(.*?)</tr>", table, re.S)
+        ]
+        for table in re.findall(r"<table>(.*?)</table>", html, re.S)
+    ]
+
+
+class TestEveryTableOfATableWrapIsReadWhole:
+    """Issue #873: cells cut from ``html_content``, and panels under wrong headers.
+
+    ``_build_html_table`` took its width from the first row and cut every wider
+    one, uncounted. Under it, several ``<table>`` elements in one
+    ``<table-wrap>`` were pooled, all their header rows before all their body
+    rows, so a second panel's numbers stood under no heading of their own. The
+    figures are in docs/DECISIONS.md.
+    """
+
+    PANELS = (
+        "<table><thead><tr><th>Arm</th><th>n</th></tr></thead>"
+        "<tbody><tr><td>A</td><td>1</td></tr></tbody></table>"
+        "<table><thead><tr><th>Arm</th><th>Mean</th><th>SD</th></tr></thead>"
+        "<tbody><tr><td>B</td><td>2</td><td>3</td></tr></tbody></table>"
+    )
+
+    def test_a_row_wider_than_the_first_keeps_its_cells(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody>"
+            "<tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td><td>kept</td></tr>"
+            "</tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["th:A", "th:B", "th:"], ["td:1", "td:2", "td:"], ["td:3", "td:4", "td:kept"]]
+        ]
+
+    def test_a_later_header_row_widens_the_table_too(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th>A</th></tr><tr><th>B</th><th>C</th></tr></thead>"
+            "<tbody><tr><td>1</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["th:A", "th:"], ["th:B", "th:C"], ["td:1", "td:"]]
+        ]
+
+    def test_empty_cells_past_the_first_row_widen_nothing(self) -> None:
+        # A full-width row declares any colspan that is wide enough.
+        data = _table_containing(
+            "<table><tbody><tr><td>1</td><td>2</td></tr>"
+            "<tr><td colspan='100'>Subgroup</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [[["td:1", "td:2"], ["td:Subgroup", "td:"]]]
+        assert len(table.body_rows[1]) == 100
+
+    @pytest.mark.parametrize(
+        "content",
+        [
+            PANELS,
+            f"<alternatives>{PANELS}<graphic/></alternatives>",
+            PANELS.replace("</table><table>", "</table><alternatives><table>") + "</alternatives>",
+        ],
+        ids=["siblings", "alternatives", "mixed"],
+    )
+    def test_each_table_keeps_its_rows_under_its_own_header(self, content: str) -> None:
+        (table,) = JATSParser(_table_containing(content)).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["th:Arm", "th:n"], ["td:A", "td:1"]],
+            [["th:Arm", "th:Mean", "th:SD"], ["td:B", "td:2", "td:3"]],
+        ]
+        # The rows stand in the document's order, a later header among them.
+        assert table.header_rows == [["Arm", "n"]]
+        assert table.body_rows == [["A", "1"], ["Arm", "Mean", "SD"], ["B", "2", "3"]]
+
+    def test_the_canonical_text_reads_the_panels_in_order(self) -> None:
+        article = JATSParser(_table_containing(self.PANELS)).parse()
+
+        text = canonical_from_jats(article).text
+        assert text.endswith("Arm\tn\n\nA\t1\n\nArm\tMean\tSD\n\nB\t2\t3")
+
+    def test_a_leading_row_of_header_cells_heads_its_own_table(self) -> None:
+        data = _table_containing(
+            "<table><tr><th>A</th></tr><tr><td>1</td></tr></table>"
+            "<table><tr><th>B</th></tr><tr><td>2</td></tr></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [
+            [["th:A"], ["td:1"]],
+            [["th:B"], ["td:2"]],
+        ]
+
+    @pytest.mark.parametrize("empty", ["<table/>", "<table><tbody><tr/></tbody></table>"])
+    def test_a_table_without_rows_is_no_panel(self, empty: str) -> None:
+        one = "<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>"
+        (table,) = JATSParser(_table_containing(empty + one + empty)).parse().tables
+
+        assert _rendered(table.html_content) == [[["th:A"], ["td:1"]]]
+        assert (table.header_rows, table.body_rows) == ([["A"]], [["1"]])
+
+    def test_a_table_inside_a_cell_starts_no_panel(self) -> None:
+        # No deposit measured holds one. The rows after it stay under the header.
+        data = _table_containing(
+            "<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr>"
+            "<tr><td><table><tr><td>i</td></tr></table></td></tr>"
+            "<tr><td>2</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert _rendered(table.html_content) == [[["th:A"], ["td:1"], ["td:i"], ["td:2"]]]
+
+    def test_a_plus_in_one_panel_is_read_by_the_next(self) -> None:
+        # A break's minus sign is told from a hyphen over the whole exhibit (#874).
+        data = _table_containing(
+            "<table><tbody><tr><td>ER+</td></tr></tbody></table>"
+            "<table><tbody><tr><td>ER-<break/>42</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert table.body_rows == [["ER+"], ["ER- 42"]]
+        assert "<td>ER- 42</td>" in table.html_content

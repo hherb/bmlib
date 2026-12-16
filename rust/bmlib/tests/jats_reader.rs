@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 153, "the committed corpus is 153 documents");
+    assert_eq!(cases.len(), 153, "the committed corpus is 154 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -2138,4 +2138,42 @@ fn the_blocks_of_a_cell_are_parted() {
     let mut rows: Vec<_> = article.tables.iter().map(|t| &t.body_rows).collect();
     rows.sort();
     assert_eq!(rows, [&[["ab"]], &[["i j"]]]);
+}
+
+/// #873: `html_content` took its width from the first row and cut every wider
+/// one, and several `<table>`s in one `<table-wrap>` were pooled, all their
+/// headers first. The shapes are the oracle's `inline/panels-873/...`.
+#[test]
+fn every_table_of_a_table_wrap_is_read_whole() {
+    let read = |tables: &str| {
+        let xml = format!(
+            "<article><body><sec><title>R</title><table-wrap id=\"t1\">{tables}</table-wrap>\
+             </sec></body></article>"
+        );
+        parse(&xml).expect("parses").tables.remove(0)
+    };
+    let panels = "<table><thead><tr><th>Arm</th></tr></thead><tbody><tr><td>A</td></tr></tbody>\
+        </table><table><thead><tr><th>Arm</th><th>SD</th></tr></thead><tbody><tr><td>B</td>\
+        <td>3</td></tr></tbody></table>";
+    for tables in [
+        panels.to_string(),
+        format!("<alternatives>{panels}</alternatives>"),
+    ] {
+        let table = read(&tables);
+        assert_eq!(table.header_rows, [["Arm"]]);
+        assert_eq!(
+            table.body_rows,
+            [vec!["A"], vec!["Arm", "SD"], vec!["B", "3"]]
+        );
+        let (first, second) = table.html_content.split_once("</table>").expect("a table");
+        assert!(first.contains("<td>A</td>") && !first.contains("SD"));
+        assert!(second.contains("<th>SD</th>") && second.contains("<td>3</td>"));
+    }
+
+    let wide = read(
+        "<table><tbody><tr><td>1</td></tr><tr><td>2</td><td>kept</td></tr>\
+         <tr><td colspan=\"100\">Subgroup</td></tr></tbody></table>",
+    );
+    assert!(wide.html_content.contains("<td>kept</td>"));
+    assert_eq!(wide.html_content.matches("<td>").count(), 6);
 }

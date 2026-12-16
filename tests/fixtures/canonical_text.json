@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1425,7 +1425,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1538,7 +1538,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1600,7 +1600,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1670,7 +1670,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
       }
     },
     {
@@ -1732,7 +1732,83 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-4"
+        "converter_version": "jats-5"
+      }
+    },
+    {
+      "name": "jats/table-panels",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article><front><article-meta>\n<title-group><article-title>Panels of a table</article-title></title-group>\n</article-meta></front>\n<body><sec><title>Results</title>\n<table-wrap id=\"t1\"><label>Table 1</label>\n<table><thead><tr><th>Arm</th><th>n</th></tr></thead><tbody><tr><td>A</td><td>1</td></tr></tbody></table>\n<table><thead><tr><th>Arm</th><th>Mean</th><th>SD</th></tr></thead><tbody><tr><td>B</td><td>2</td><td>3</td></tr></tbody></table>\n<table-wrap-foot><fn><p>SD, standard deviation.</p></fn></table-wrap-foot></table-wrap>\n</sec></body>\n</article>\n",
+      "expected": {
+        "text": "Panels of a table\n\nResults\n\nTables\n\nTable 1\n\nArm\tn\n\nA\t1\n\nArm\tMean\tSD\n\nB\t2\t3\n\nSD, standard deviation.",
+        "title_span": {
+          "start": 0,
+          "end": 17
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 19,
+              "end": 26
+            },
+            "blocks": []
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 28,
+              "end": 34
+            },
+            "blocks": []
+          },
+          {
+            "level": 2,
+            "heading_span": {
+              "start": 36,
+              "end": 43
+            },
+            "blocks": [
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 45,
+                  "end": 50
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 52,
+                  "end": 55
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 57,
+                  "end": 68
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 70,
+                  "end": 75
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 77,
+                  "end": 100
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-5"
       }
     },
     {
