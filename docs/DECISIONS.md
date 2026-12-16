@@ -7156,20 +7156,21 @@ an oversight:
   enough, and counting its empty cells would print blank columns.
 - **A panel without a header is not given the one above.** 53 later panels in
   31 archive articles have none while the first has one. Some are one table
-  the publisher split (`PMC12063114`), others have columns of their own, and 43
+  the publisher split (`PMC12063114`), others have columns of their own, and 45
   of the 53 are as wide as the first, so the width does not tell them apart. A
   missing heading can be looked up above; a wrong one cannot be seen.
 - **Only a table's first row can head it without a `<thead>`.** A later row of
-  `<th>` cells was moved above the rows before it, in 1 archive article.
+  `<th>` cells was moved above the rows before it, in 1 archive article (a
+  blank row).
 - **A `<table>` inside a cell starts no panel.** No article measured holds
   one. Its rows join the table around it, as before, because a panel opened
   there would leave the rows after it without their header.
-- **What moves**: 129 of 8,118 served, 1,490 of 97,909 archive and 97 of 55,543
+- **What moves**: 129 of 8,118 served, 1,491 of 97,909 archive and 97 of 55,543
   back-file articles. The comparator reproduces the issue's own counts (22
   articles and 570 cells served, 201 and 4,949 archive) and a separate count
   over the markup (156 wraps with several `<table>`s in 125 served articles,
   1,953 in 1,466 archive). In every table the rows are the same rows, and the
-  HTML's cells are exactly theirs. In 4 archive articles the rows move and
+  HTML's cells are exactly theirs. In 5 archive articles the rows move and
   the canonical text does not: they only change places with blank rows, which
   print nothing.
 - **`rowspan` is not this change** (#885): still unread, and larger.

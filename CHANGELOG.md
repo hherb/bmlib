@@ -89,7 +89,8 @@ All notable changes to bmlib are documented here. The format is based on
     table in two and wrong where the panels have other columns: 53 later
     panels in 31 archive articles.
   - **Only a table's first row can head it without a `<thead>`.** A later row
-    of `<th>` cells used to move above the rows before it (1 archive article).
+    of `<th>` cells used to move above the rows before it (1 archive article,
+    a blank row).
   - **Tables grouped in an `<alternatives>` are all kept.** JATS means that
     element for versions of one object, but in all 86 such groups of the
     archive package the tables' text differs, and every group read holds
@@ -100,7 +101,7 @@ All notable changes to bmlib are documented here. The format is based on
     | Corpus | Articles | Move | With several `<table>`s in a wrap | With cells cut from the HTML |
     |---|---|---|---|---|
     | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 129 | 125 | 22 (570 cells) |
-    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 1,490 | 1,466 | 201 (4,949 cells) |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 1,491 | 1,466 | 201 (4,949 cells) |
     | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 97 | 68 | 37 (590 cells) |
 
     No row is lost or changed, only moved, and each table's HTML now holds

@@ -283,7 +283,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 11,
   `jats-5`).
 - **Tests on `fix/jats-table-width-873`** (2026-12-16, PostgreSQL 18
-  required): Python 12,164 passed + 23 skipped (environmental); Rust workspace 2,096
+  required): Python 12,167 passed + 23 skipped (environmental); Rust workspace 2,096
   passed, clippy `-D warnings` clean; the oracle 46 of 46 clean; ruff
   0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
