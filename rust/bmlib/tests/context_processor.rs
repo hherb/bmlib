@@ -771,6 +771,63 @@ fn the_built_in_items_report_their_content_length() {
     assert_eq!(Silent.content_chars(), None);
 }
 
+/// An item whose `split` cuts three characters past its budget, recording
+/// each budget it was offered.
+struct Overfilling {
+    text: String,
+    budgets: Arc<std::sync::Mutex<Vec<usize>>>,
+}
+
+impl Item for Overfilling {
+    fn render(&self, _index: usize) -> String {
+        self.text.clone()
+    }
+
+    fn split(
+        &self,
+        max_chars: usize,
+        _overlap: usize,
+    ) -> Result<Vec<Box<dyn Item>>, bmlib::context_processor::base::SplitError> {
+        self.budgets.lock().expect("lock").push(max_chars);
+        Ok(self
+            .text
+            .as_bytes()
+            .chunks(max_chars + 3)
+            .map(|cut| {
+                Box::new(Overfilling {
+                    text: String::from_utf8_lossy(cut).into_owned(),
+                    budgets: Arc::clone(&self.budgets),
+                }) as Box<dyn Item>
+            })
+            .collect())
+    }
+
+    fn content_chars(&self) -> Option<usize> {
+        Some(self.text.chars().count())
+    }
+}
+
+/// **The budget never grows.** A piece longer than the budget it was cut to (a
+/// splitter's own fault) leaves the overflow coming off the budget: 100
+/// offered, 103 cut, 112 with the marker, so 88 next, 91 cut and 100 with the
+/// marker. Taken off the 103, the next budget is 91 and the pieces never fit.
+#[test]
+fn a_splitter_that_overfills_its_budget_is_not_offered_more() {
+    let budgets = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let item: ItemRef = Arc::new(Overfilling {
+        text: "x".repeat(500),
+        budgets: Arc::clone(&budgets),
+    });
+    let config = ProcessingConfig::default()
+        .with_max_context_chars(100)
+        .with_max_recursion_depth(1);
+    let processor = HookRecorder::new(config);
+    let result = processor.run(&[item], "q");
+
+    assert_eq!(result.skipped_items, Vec::<usize>::new());
+    assert_eq!(*budgets.lock().expect("lock"), vec![100, 88]);
+}
+
 // ---------------------------------------------------------------------------
 // A stop ends the run (#642, #609)
 // ---------------------------------------------------------------------------
