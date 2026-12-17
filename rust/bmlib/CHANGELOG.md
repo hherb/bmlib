@@ -100,11 +100,6 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
-- **`quality::covered_start(&design)` is public** (#896), as in Python: the
-  rule `assess_unattended` returns `NotCovered` on, and the `start` a step
-  caller passes to `assess_outcome`. `start_level` alone ignores the layout
-  and starts a cluster or crossover trial at `High`.
-
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858), as in Python (the argument is the root `CHANGELOG.md`'s).
   `SourceDescriptor` gains `recheck_age_percent` (**Breaking** for a struct
@@ -134,6 +129,11 @@ The Python library is documented separately, in the repository's
   always white space. `JATS_CANONICAL_VERSION` is 4, so stored `jats-1` to
   `jats-3` canonical texts, and the chunks, embeddings and citations
   pointing into them, re-derive.
+- **`quality::covered_start(&design)` is public** (#896), as in Python: the
+  rule `assess_unattended` returns `NotCovered` on, and the `start` a step
+  caller passes to `assess_outcome`. `start_level` alone ignores the layout
+  and starts a cluster or crossover trial at `High`.
+
 - **A registry ID the model names in two spellings is one entry** (#872,
   as in Python; `read_transparency_reply`). An accepted ID equal to an
   earlier one by `registry_ids`' rules (case, white space, a PROSPERO
