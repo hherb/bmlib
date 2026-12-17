@@ -33,7 +33,7 @@ use serde_json::Value;
 use crate::agents::{ChatJsonError, JSON_CORRECTION_NOTE};
 use crate::context_processor::llm_processor::{ContextModel, PromptTemplates};
 use crate::context_processor::{
-    ProcessingConfig, ProcessingResult, ProgressCallback, ProgressInfo,
+    ProcessingConfig, ProcessingResult, ProcessingStatus, ProgressCallback, ProgressInfo,
 };
 use crate::llm::LLMMessage;
 use crate::quality::agent_chat::JsonChat;
@@ -259,8 +259,11 @@ pub fn check_similarity(min_similarity: f64) -> Result<(), String> {
 /// Condense `text` once for `query` and return the digest.
 ///
 /// Refused rather than sent whole or cut: no condenser, a failed run, an empty
-/// or oversized digest (`condense_checked`'s rules), and a stop set while it
-/// ran (its digest may be partial).
+/// or oversized digest (`condense_checked`'s rules), a stop set while it ran
+/// (its digest may be partial), and a digest that lost part of the text
+/// (#906): the results of the agents that call this cannot say their digest
+/// was incomplete. The run is asked to end at its first failed batch, so a
+/// lost batch is a failed request, with `retryable` and `status`.
 ///
 /// # Errors
 ///
@@ -285,15 +288,20 @@ pub fn condense_once(
         inner: condenser,
         query,
     };
+    // The run ends at its first failed batch (#906), so a lost batch is
+    // reported as its failed request and no digest is made without it.
+    let config = &config.clone().with_continue_on_error(false);
     let condensed = condense_checked(&mut bound, text, &label, config, stage);
     check_stop(stop)?;
-    let (digest, _notes, _status) = condensed.map_err(|refusal| {
-        let message = format!(
-            "a {}-character text could not be condensed to fit {} characters: {}",
+    let refused = |reason: &str| {
+        format!(
+            "a {}-character text could not be condensed to fit {} characters: {reason}",
             text.chars().count(),
             config.max_context_chars,
-            refusal.reason
-        );
+        )
+    };
+    let (digest, _notes, status) = condensed.map_err(|refusal| {
+        let message = refused(&refusal.reason);
         match refusal.request {
             Some(request) => Failure::RequestFailed {
                 message,
@@ -303,6 +311,13 @@ pub fn condense_once(
             None => Failure::CondensationFailed(message),
         }
     })?;
+    if status == ProcessingStatus::Partial {
+        // A skipped item, or a condenser that went on past a failed batch.
+        return Err(Failure::CondensationFailed(refused(&format!(
+            "part of the text was left out of the digest (status: {})",
+            status.as_str()
+        ))));
+    }
     Ok(digest)
 }
 
@@ -507,6 +522,54 @@ mod tests {
         );
     }
 
+    /// #906: the results of the agents that condense once cannot say their
+    /// digest is incomplete, so one that lost part of the text is no digest.
+    #[test]
+    fn a_digest_that_lost_a_batch_is_refused_and_the_run_told_to_end_at_it() {
+        /// Says its digest ended with the status given; keeps what it was asked.
+        struct Lossy(ProcessingStatus, Vec<(bool, usize)>);
+        impl QueryCondenser for Lossy {
+            fn condense(
+                &mut self,
+                _q: &str,
+                _t: &str,
+                _l: &str,
+                config: &ProcessingConfig,
+            ) -> ProcessingResult {
+                self.1
+                    .push((config.continue_on_error, config.max_context_chars));
+                let mut result = ProcessingResult::failed("unused");
+                result.status = self.0;
+                result.final_result.content = "digest".to_string();
+                result
+            }
+        }
+        let config = ProcessingConfig::default().with_max_context_chars(10);
+        let mut lossy = Lossy(ProcessingStatus::Partial, Vec::new());
+        let refused = condense_once(Some(&mut lossy), "q", "t", "some text", &config, "s", None);
+        assert_eq!(
+            refused,
+            Err(Failure::CondensationFailed(
+                "a 9-character text could not be condensed to fit 10 characters: part of the \
+                 text was left out of the digest (status: partial)"
+                    .to_string()
+            ))
+        );
+        assert_eq!(lossy.1, [(false, 10)]);
+        // A run stopped at the recursion ceiling read every batch: its digest is used.
+        let mut truncated = Lossy(ProcessingStatus::Truncated, Vec::new());
+        let used = condense_once(
+            Some(&mut truncated),
+            "q",
+            "t",
+            "some text",
+            &config,
+            "s",
+            None,
+        );
+        assert_eq!(used, Ok("digest".to_string()));
+    }
+
     #[test]
     fn condensing_without_a_condenser_fails_and_a_stop_wins() {
         let config = ProcessingConfig::default().with_max_context_chars(10);
@@ -523,7 +586,7 @@ mod tests {
                 _c: &ProcessingConfig,
             ) -> ProcessingResult {
                 let mut result = ProcessingResult::failed("unused");
-                result.status = crate::context_processor::ProcessingStatus::Completed;
+                result.status = ProcessingStatus::Completed;
                 result.final_result.content = "digest".to_string();
                 result
             }

@@ -273,6 +273,47 @@ def test_partial_digest_is_refused() -> None:
     agent.llm.chat.assert_not_called()
 
 
+class _LostABatch:
+    """A condenser whose digest lost a batch (#906)."""
+
+    def condense(self, *args: Any, **kwargs: Any) -> Any:
+        return "A digest.", ["a note"], ProcessingStatus.PARTIAL
+
+
+def test_a_digest_that_lost_a_batch_is_refused() -> None:
+    text = TEXT + " " + "Filler sentence about nothing. " * 20
+    agent = make_agent(
+        whole_reply(),
+        condenser=_LostABatch(),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+    with pytest.raises(ProposalError) as raised:
+        agent.assess("A trial", text, min_similarity=SIM)
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert "part of the text was left out of the digest (status: partial)" in str(raised.value)
+    agent.llm.chat.assert_not_called()
+
+
+def test_a_truncated_digest_that_fits_is_used() -> None:
+    """A run stopped at the recursion ceiling read every batch, so no text was lost."""
+
+    class Truncated:
+        def condense(self, *args: Any, **kwargs: Any) -> Any:
+            return "A digest.", ["a note"], ProcessingStatus.TRUNCATED
+
+    text = TEXT + " " + "Filler sentence about nothing. " * 20
+    agent = make_agent(
+        whole_reply(),
+        condenser=Truncated(),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    reply = agent.assess("A trial", text, min_similarity=SIM)
+
+    assert reply.condensed_from_chars == len(text.strip())
+    assert "A digest." in sent_messages(agent)[0][-1].content
+
+
 def test_an_unreadable_reply_is_asked_twice_then_refused() -> None:
     agent = make_agent({"statements": "none"})
     with pytest.raises(ProposalError) as raised:

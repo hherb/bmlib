@@ -409,6 +409,25 @@ class TestTheAgent:
             agent.propose("A trial", TEXT, min_similarity=SIM)
         assert (raised.value.retryable, raised.value.status) == (False, 401)
 
+    def test_a_digest_that_lost_a_batch_is_refused(self) -> None:
+        # #906: the proposal cannot say its digest is incomplete, so it is no digest.
+        class LostABatch:
+            def condense(self, *args: Any, **kwargs: Any) -> Any:
+                return "A digest.", ["a note"], ProcessingStatus.PARTIAL
+
+        agent = make_agent(
+            reply(),
+            condenser=LostABatch(),
+            condense_config=ProcessingConfig(max_context_chars=200),
+        )
+        with pytest.raises(ProposalError) as raised:
+            agent.propose(
+                "A trial", TEXT + " " + "Filler sentence about nothing. " * 20, min_similarity=SIM
+            )
+        assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+        assert "left out of the digest (status: partial)" in str(raised.value)
+        agent.llm.chat.assert_not_called()
+
     def test_a_paper_over_the_window_is_condensed_and_verified_against_the_original(self) -> None:
         text = TEXT + " " + "Filler sentence about nothing. " * 20
         digest = "A digest that does not contain the quote."

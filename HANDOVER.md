@@ -49,11 +49,12 @@ findings that have no PR):
   a cap at `_MAX_COLSPAN` still gives 24 MB. **PR #916 answers it** with a
   padding budget of 100,000 empty cells: the issue's three documents render to
   under 80,000 characters there. Close it when #916 merges.
-- **#906** `Rob2Digests` keeps a digest whose condensation lost a batch, so a
-  retry sends nothing. **The maintainer's call**: a partial digest is used on
-  purpose by every full-text agent (DECISIONS, #616, #665), and
-  `condense_once` is shared, so the answer applies to PICO's and PRISMA's
-  prepared values too.
+- **#906** `Rob2Digests` kept a digest whose condensation lost a batch, so a
+  retry sent nothing. **Answered on the branch `fix/partial-digest-906`** (the
+  maintainer's choice, 2026-12-17): the agents that go through
+  `_condense_once` (RoB 2, design, outcome, transparency) refuse a `PARTIAL`
+  digest. PICO keeps one with its status and note, and PRISMA already refused
+  any status but `COMPLETED` (DECISIONS).
 - **#907** Python's appraisal reader takes 453 MB to refuse a 60 KB file (a
   path string per child). PR #895, which changed the same file, has merged, so
   it can start.

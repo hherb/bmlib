@@ -2749,6 +2749,61 @@ pub(crate) mod tests {
         assert_eq!(condenser.0, 2);
     }
 
+    /// Says its first digest lost a batch, then returns whole ones; `.0`
+    /// counts every call.
+    struct LosingABatch(usize);
+
+    impl QueryCondenser for LosingABatch {
+        fn condense(
+            &mut self,
+            _query: &str,
+            _text: &str,
+            _label: &str,
+            _config: &ProcessingConfig,
+        ) -> ProcessingResult {
+            self.0 += 1;
+            let mut result = ProcessingResult::failed("unused");
+            result.status = if self.0 == 1 {
+                ProcessingStatus::Partial
+            } else {
+                ProcessingStatus::Completed
+            };
+            result.final_result.content = "A digest.".to_string();
+            result
+        }
+    }
+
+    /// #906: a digest that lost a batch is not judged and not kept.
+    #[test]
+    fn a_digest_that_lost_a_batch_is_refused_and_not_kept() {
+        let text = long_text();
+        let (mut condenser, mut digests) = (LosingABatch(0), Rob2Digests::default());
+        let mut chat = Scripted::new(vec![reply(Domain::D2, &[])]);
+        let first = d2_step(&mut chat, &mut condenser, &text, 200, None, &mut digests);
+        match first {
+            Ok(DomainResult::Failed {
+                reason,
+                retryable,
+                status,
+                ..
+            }) => {
+                assert!(
+                    reason.ends_with(
+                        "could not be condensed to fit 200 characters: part of the text was \
+                         left out of the digest (status: partial)"
+                    ),
+                    "{reason}"
+                );
+                assert_eq!((retryable, status), (false, None));
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(chat.sent.is_empty());
+        let second = d2_step(&mut chat, &mut condenser, &text, 200, None, &mut digests);
+        assert!(assessed(&second.expect("step")).condensed);
+        assert_eq!(condenser.0, 2);
+    }
+
     #[test]
     fn assess_keeps_a_failed_digest_for_the_run() {
         let mut condenser = FailingCondenser(0);

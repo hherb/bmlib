@@ -288,6 +288,14 @@ The Python library is documented separately, in the repository's
   as Python, as it already did for a record that is not UTF-8 or does not
   parse. The shared `special_entries` case now matches that reason exactly.
 
+- **A digest that lost part of the paper is refused by the agents that cannot
+  say so** (#906, as in Python; the argument is the root `CHANGELOG.md`'s).
+  `condense_once`, shared by the RoB 2, design, outcome and transparency
+  agents, gives the condenser `continue_on_error: false`, and returns
+  `Failure::CondensationFailed` for a digest whose status is still
+  `ProcessingStatus::Partial`. A `Rob2Digests` does not keep the failure, so
+  a retry condenses again.
+
 - **`remove_unused` refuses a copy to keep that is not what it says** (#902,
   both languages and the FFI; the store is unreleased). `ExportStore`'s one
   delete did not check `keep` as `read` and `record_use` do, and compares days

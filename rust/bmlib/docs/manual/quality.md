@@ -740,8 +740,12 @@ raises `Rob2Error`), `applicable_questions` those the answers so far open,
 per domain. `LlmQueryCondenser::new(&context_model, temperature,
 max_tokens)` is the production one; without one the step fails as
 `CondensationFailed` (a RoB 2 domain as `DomainResult::Failed`), where
-Python condenses through the agent's own client. Quotes are always located
-in the text as passed, never in a digest.
+Python condenses through the agent's own client. A digest that lost part of
+the paper is refused (#906): the condenser is given `continue_on_error:
+false`, so a lost batch fails the step as its request, and a digest whose
+status is still `Partial` is `CondensationFailed`. The transparency agent
+does the same. Quotes are always located in the text as passed, never in a
+digest.
 
 ```rust,ignore
 let mut condenser = LlmQueryCondenser::new(&my_context_model, 0.1, 4096);
