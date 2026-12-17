@@ -168,7 +168,9 @@ A `FileRef` is `(folder, name, sha256, kind)`.
   `read`, `record_use`, `release` and `remove_file` refuse it with `Io`
   (`not a folder`), so nothing is read, written or deleted outside the library
   through it; `save` treats its name as taken. A `records/` that is a link is
-  `unreadable_folder`, and `save` refuses it with `Io` (`not a folder`). A
+  `unreadable_folder`, and `save` and `release` refuse it with `Io`
+  (`not a folder`; `release` *(unreleased)*, #901: it rewrote the record through
+  the link). A
   `papers/` that is a link is refused the same way by `open`, `scan`, `save`,
   `remove_folder` and every call that addresses a file, even when it was swapped
   in after the library was opened. An entry that cannot be examined (a folder

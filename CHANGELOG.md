@@ -296,6 +296,13 @@ All notable changes to bmlib are documented here. The format is based on
   that a folder in the store's `records/` withholds `remove_unused`, now
   through the FFI too.
 
+- **`release` no longer rewrites a record through a linked `records/`**
+  (#901, both languages). `save` and `record_use` refused a paper folder
+  whose `records/` is a symbolic link; `release` read the installation's
+  record through it and wrote the changed record back, outside the library.
+  It now fails with `Io` "not a folder" and writes nothing. Pinned by a new
+  `special_entries` case.
+
 - **A folder inside a paper folder is reported** (#855, both languages and
   the FFI). A real folder in a paper folder (`supplementary/`, say) or in its
   `records/` was dropped by a scan with no problem: in neither

@@ -222,6 +222,13 @@ The Python library is documented separately, in the repository's
   that a folder in the store's `records/` withholds `remove_unused`, now
   through the FFI too.
 
+- **`Library::release` no longer rewrites a record through a linked `records/`**
+  (#901, both languages). `save` and `record_use` refused a paper folder
+  whose `records/` is a symbolic link; `release` read the installation's
+  record through it and wrote the changed record back, outside the library.
+  It now returns `LibraryError::Io` "not a folder" and writes nothing. Pinned
+  by a new `special_entries` case.
+
 - `Library::release` gives an own record it cannot read for an OS reason
   (one that is a link, say) the same `the record is not readable: ` prefix
   as Python, as it already did for a record that is not UTF-8 or does not

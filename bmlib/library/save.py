@@ -615,12 +615,14 @@ def release_file(root: Path, who: Installation, file: FileRef) -> None:
     :raises BadName: a name that is not one path component.
     :raises NewerRecord: the record is from a newer layout.
     :raises NotDownloaded: the record is only an iCloud placeholder.
-    :raises Io: the record cannot be read (it is not touched), or ``papers/`` or the folder is
-        not a folder itself (#761).
+    :raises Io: the record cannot be read (it is not touched), or ``papers/``, the folder or
+        its ``records/`` is not a folder itself (#761, #901).
     """
     _check_who(who)
     directory, _ = _locate(root, file)
-    path = directory / RECORDS_DIR / component(who.record_file_name())
+    records_dir = directory / RECORDS_DIR
+    check_folder(records_dir)  # a linked records/ would have the record rewritten outside (#901)
+    path = records_dir / component(who.record_file_name())
     with _RECORD_LOCK:
         try:
             text = read_bytes(path).decode("utf-8")

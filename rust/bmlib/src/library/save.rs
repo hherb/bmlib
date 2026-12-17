@@ -751,14 +751,15 @@ impl Library {
     /// would refuse; [`LibraryError::BadName`]; [`LibraryError::NewerRecord`];
     /// [`LibraryError::NotDownloaded`] when the record is only an iCloud
     /// placeholder; [`LibraryError::Io`] for a record that cannot be read (it
-    /// is not touched), or when `papers/` or the folder is not a folder itself
-    /// (#761).
+    /// is not touched), or when `papers/`, the folder or its `records/` is not
+    /// a folder itself (#761, #901).
     pub fn release(&self, who: &Installation, file: &FileRef) -> Result<(), LibraryError> {
         check_who(who)?;
         let (dir, _) = locate(self.root(), file)?;
-        let path = dir
-            .join(RECORDS_DIR)
-            .join(component(&who.record_file_name())?);
+        let records_dir = dir.join(RECORDS_DIR);
+        // A linked records/ would have the record rewritten outside (#901).
+        check_folder(&records_dir)?;
+        let path = records_dir.join(component(&who.record_file_name())?);
         let _guard = record_guard();
         let unreadable = |reason: String| LibraryError::Io {
             path: path.clone(),
