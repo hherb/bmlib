@@ -432,7 +432,7 @@ All notable changes to bmlib are documented here. The format is based on
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
-  4 cases, 128 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
+  5 cases, 159 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
   version 1, one reviewer's RoB 2 appraisals and the machine runs paired
   with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
   (raising `AppraisalFileError` with the exact message the fixture holds);
@@ -462,7 +462,19 @@ All notable changes to bmlib are documented here. The format is based on
   proposals** (#838): no two outcomes of an appraisal share one, and where
   the appraisal's first paired run is in the file with its outcomes step
   done, it must index that step's `outcomes`, as StudyAnalyzer's `confirm`
-  requires. **A refusal says where** (#830): `AppraisalFileError.detail`,
+  requires. **A result and a status are held to the models** (#894, from
+  the pre-release review): the fixture wrote `ci_level` as `95.0`, which
+  `ReportedResult` refuses, and the manual named no unit, so a reader could
+  not tell 0.95 from 95. The level is a fraction above 0 and below 1,
+  `n_analysed` fits 32 bits, and an outcome's result is wholly `null` or one
+  `ReportedResult.validate()` accepts (its measure, scale and estimate; both
+  bounds or neither; a ratio above 0; the estimate within its bounds). A
+  proposed outcome has a `result_error` only without a result, a failure's
+  and a second look's `status` is an HTTP status (100 to 599), and a second
+  look is `retryable` or has a `status` only with an `error`. Each has its
+  message in the manual and its rows in the fixture; the one writer in use
+  (StudyAnalyzer) builds these fields from the models and writes none of the
+  shapes now refused. **A refusal says where** (#830): `AppraisalFileError.detail`,
   kept out of the message, is `byte <n>` for a file that is not UTF-8 and
   `line <l>, column <c>` for one that is not JSON (where the parser gives
   one). The writer names a `num` that is not finite (`<path>: is not a

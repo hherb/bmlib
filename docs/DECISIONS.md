@@ -6834,6 +6834,36 @@ step done, each `from_proposed` is below that step's outcome count (rows
   writer's states. A null `from_proposed` (an outcome the reader added) is
   never a repeat: A5 holds two.
 
+## quality — the appraisal file holds a result and a status to the models (#894)
+
+The rule is in `docs/manual/appraisal_file.md` (*An outcome's result*, the
+types *level*, *count* and *status*, and *Messages*); the rows are the 31 of
+`tests/fixtures/appraisal_file.json` that `result_refusals()` in
+`scripts/make_appraisal_file.py` builds, and the case "range edges" holds
+the values each range still lets through.
+
+- **`ci_level` is a fraction, and 95 is refused, not divided.** The outcome
+  agent reads a model's reply "as printed" and divides a value in (1, 100) by
+  100; that is a reading of free text. The file is written from
+  `ReportedResult`, which holds a fraction, so a 95 in a file is a writer's
+  fault and guessing its unit would hide it.
+- **A result is wholly absent or whole.** `measure`, `scale` and `estimate`
+  come together because `ReportedResult` cannot be built without them; a
+  bound, a level or a count without them has no model to load into. Do not
+  relax this to "each number checked alone": the point is that every result a
+  file holds loads.
+- **The Rust fields stay `Option<u64>`** for `n_analysed` and `status`. The
+  range is checked on reading and writing; narrowing the types would break
+  StudyAnalyzer's `export_map.rs` for no gain.
+- **`asked` is not held to `error`.** StudyAnalyzer writes `asked` true for a
+  look that failed, but that is its own state and no model rule; only
+  `retryable` and `status` without an `error` are refused, as
+  `rob2_d5_facts` refuses them.
+- **The HTTP range is a second pair of constants** (`MIN_HTTP_STATUS`,
+  `MAX_HTTP_STATUS`) because `appraisal_file` imports no agent module;
+  `test_the_status_range_is_the_models_own` holds them to
+  `_full_text_agent`'s.
+
 ## quality — what the appraisal file's refusals say, and its numbers (#830)
 
 #830 asked for four things after PR #827's review. All four were the

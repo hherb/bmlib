@@ -57,7 +57,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": 0
        }
@@ -467,7 +467,7 @@
            "estimate": 0.7,
            "ci_low": 0.55,
            "ci_high": 0.88,
-           "ci_level": 95.0,
+           "ci_level": 0.95,
            "n_analysed": 1200,
            "result_error": null,
            "quotes": [
@@ -821,7 +821,7 @@
            "estimate": 0.7,
            "ci_low": 0.55,
            "ci_high": 0.88,
-           "ci_level": 95.0,
+           "ci_level": 0.95,
            "n_analysed": 1200,
            "result_error": null,
            "quotes": [
@@ -1166,7 +1166,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": 0
        },
@@ -1178,7 +1178,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": null
        }
@@ -1220,7 +1220,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": 3
        },
@@ -1232,7 +1232,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": null
        },
@@ -1244,7 +1244,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": null
        }
@@ -1309,7 +1309,7 @@
            "estimate": 0.7,
            "ci_low": 0.55,
            "ci_high": 0.88,
-           "ci_level": 95.0,
+           "ci_level": 0.95,
            "n_analysed": 1200,
            "result_error": null,
            "quotes": [
@@ -1514,7 +1514,7 @@
            "estimate": 0.7,
            "ci_low": 0.55,
            "ci_high": 0.88,
-           "ci_level": 95.0,
+           "ci_level": 0.95,
            "n_analysed": 1200,
            "result_error": null,
            "quotes": [
@@ -1582,6 +1582,883 @@
         "kind": "outcomes",
         "domain": null,
         "outcome": null,
+        "status": "pending",
+        "condensed": false,
+        "failure": null,
+        "result": null
+       }
+      ]
+     }
+    ]
+   },
+   "rules_not_checked": []
+  },
+  {
+   "name": "range edges",
+   "file": {
+    "format": "bmlib.rob_appraisals",
+    "format_version": 1,
+    "export": {
+     "uuid": "00e0e0e0-0000-4000-8000-000000000000",
+     "kind": "full",
+     "exported_at": "2026-12-02T10:30:00Z",
+     "producer": {
+      "app": "studyanalyzer",
+      "app_version": "0.1.0",
+      "bmlib_version": "0.14.0"
+     }
+    },
+    "reviewer": {
+     "uuid": "00000bee-0000-4000-8000-000000000000",
+     "name": "Dr Test",
+     "expertise": "specialist",
+     "consent": {
+      "version": 1,
+      "given_at": "2026-12-01T09:00:00Z",
+      "name_included": true
+     }
+    },
+    "appraisals": [
+     {
+      "uuid": "0000000a-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/xyz123",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "blind": true,
+      "expertise_at_start": "specialist",
+      "started_at": "2026-12-01T09:00:00Z",
+      "confirmed_at": "2026-12-01T09:00:00Z",
+      "revealed_at": "2026-12-01T09:00:00Z",
+      "saved_at": "2026-12-02T10:30:00Z",
+      "set_aside_at": null,
+      "design": "rct",
+      "rct_layout": "parallel",
+      "outcomes": [
+       {
+        "name": "All-cause mortality",
+        "timepoint": "28 days",
+        "measure": "risk ratio",
+        "scale": "difference",
+        "estimate": -2.0,
+        "ci_low": -2.0,
+        "ci_high": -2.0,
+        "ci_level": 0.5,
+        "n_analysed": 4294967295,
+        "from_proposed": 0
+       }
+      ],
+      "paired_runs": [
+       "000000c1-0000-4000-8000-000000000000",
+       "0000000f-0000-4000-8000-000000000000"
+      ],
+      "compared_run": "0000000f-0000-4000-8000-000000000000",
+      "versions": [
+       {
+        "number": 0,
+        "kind": "first_record",
+        "algorithm_version": "rob2-2019-08-22/assignment/parallel/1",
+        "ladder_version": "ladder/1",
+        "created_at": "2026-12-01T09:00:00Z",
+        "frozen_at": null,
+        "closed_at": null,
+        "domains": [
+         {
+          "domain": "D1",
+          "outcome": null,
+          "answers": [
+           {
+            "question": "1.1",
+            "answer": "Y",
+            "mark": {
+             "start": 22,
+             "end": 40,
+             "text": "Participants were "
+            },
+            "used": {
+             "protocol": true,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "1.2",
+            "answer": "PN",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D2",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "2.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D3",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "3.2",
+            "answer": "PY",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "3.1",
+            "answer": null,
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D4",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "4.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D5",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "5.1",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         }
+        ],
+        "overalls": []
+       },
+       {
+        "number": 1,
+        "kind": "after_reveal",
+        "algorithm_version": "rob2-2019-08-22/assignment/parallel/1",
+        "ladder_version": "ladder/1",
+        "created_at": "2026-12-01T09:00:00Z",
+        "frozen_at": "2026-12-02T10:30:00Z",
+        "closed_at": "2026-12-02T10:30:00Z",
+        "domains": [
+         {
+          "domain": "D1",
+          "outcome": null,
+          "answers": [
+           {
+            "question": "1.1",
+            "answer": "Y",
+            "mark": {
+             "start": 22,
+             "end": 40,
+             "text": "Participants were "
+            },
+            "used": {
+             "protocol": true,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "1.2",
+            "answer": "PN",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D2",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "2.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": "some_concerns",
+          "note": "Concealment unclear."
+         },
+         {
+          "domain": "D3",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "3.2",
+            "answer": "PY",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           },
+           {
+            "question": "3.1",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D4",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "4.1",
+            "answer": "N",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         },
+         {
+          "domain": "D5",
+          "outcome": 0,
+          "answers": [
+           {
+            "question": "5.1",
+            "answer": "Y",
+            "mark": null,
+            "used": {
+             "protocol": false,
+             "registry": false,
+             "supplement": false
+            }
+           }
+          ],
+          "derived": "low",
+          "override": null,
+          "note": null
+         }
+        ],
+        "overalls": [
+         {
+          "outcome": 0,
+          "escalate": false,
+          "derived": "some_concerns",
+          "override": "high",
+          "ladder": {
+           "start": "high",
+           "level": "moderate",
+           "weight": 0.75,
+           "error": null,
+           "steps": [
+            {
+             "reason": "risk of bias",
+             "judgement": "some_concerns",
+             "n": null,
+             "threshold": null,
+             "levels": 1
+            },
+            {
+             "reason": "imprecision",
+             "judgement": null,
+             "n": 1200,
+             "threshold": 400,
+             "levels": 0
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "uuid": "0000000b-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": null,
+       "ppr": "PPR123",
+       "doi": null,
+       "pmc_id": null,
+       "title": null,
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "blind": false,
+      "expertise_at_start": null,
+      "started_at": "2026-12-01T09:00:00Z",
+      "confirmed_at": "2026-12-01T09:00:00Z",
+      "revealed_at": null,
+      "saved_at": null,
+      "set_aside_at": "2026-12-02T10:30:00Z",
+      "design": null,
+      "rct_layout": null,
+      "outcomes": [],
+      "paired_runs": [],
+      "compared_run": null,
+      "versions": []
+     }
+    ],
+    "machine_runs": [
+     {
+      "uuid": "000000c1-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": "12345678",
+       "ppr": null,
+       "doi": "10.1000/xyz123",
+       "pmc_id": "PMC1234567",
+       "title": "A trial of metformin",
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "model": "test:model",
+      "created_at": "2026-12-01T09:00:00Z",
+      "status": "complete",
+      "kind": "assessed",
+      "too_long": false,
+      "versions": {
+       "design_prompt": 1,
+       "outcome_prompt": 1,
+       "rob2_prompt": 1,
+       "algorithm": "rob2-2019-08-22/assignment/parallel/1",
+       "ladder": "ladder/1",
+       "ladder_settings": {
+        "weight_high": 1.0,
+        "levels": [
+         1,
+         2
+        ]
+       }
+      },
+      "appraisal": "0000000a-0000-4000-8000-000000000000",
+      "steps": [
+       {
+        "kind": "design",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "design": "rct",
+         "rct_layout": "parallel",
+         "reasoning": "Randomised.",
+         "quotes": [
+          {
+           "role": "quote",
+           "text": "Participants were randomly assigned 1:",
+           "start": 22,
+           "end": 60,
+           "similarity": 1.0,
+           "exact": true
+          }
+         ],
+         "quotes_not_found": [],
+         "quotes_contradicted": [],
+         "quotes_dropped": 0
+        }
+       },
+       {
+        "kind": "outcomes",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "outcomes": [
+          {
+           "name": "All-cause mortality",
+           "timepoint": "28 days",
+           "measure": null,
+           "scale": null,
+           "estimate": null,
+           "ci_low": null,
+           "ci_high": null,
+           "ci_level": null,
+           "n_analysed": null,
+           "result_error": "estimate is text",
+           "quotes": [
+            {
+             "role": "named",
+             "text": "Participants were ",
+             "start": 22,
+             "end": 40,
+             "similarity": 1.0,
+             "exact": true
+            },
+            {
+             "role": "result",
+             "text": "andomly assigned 1:",
+             "start": 41,
+             "end": 60,
+             "similarity": 0.95,
+             "exact": false
+            }
+           ],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ]
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D1",
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "1.1",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [
+            "assigned at random"
+           ],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          },
+          {
+           "question": "1.2",
+           "answer": "PN",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [
+            {
+             "quote": "x",
+             "contradiction": "The text says y."
+            }
+           ],
+           "quotes_dropped": 1
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D2",
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "2.1",
+           "answer": "N",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D3",
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "3.2",
+           "answer": "PY",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          },
+          {
+           "question": "3.1",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D4",
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "judgement": "low",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "4.1",
+           "answer": "N",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": null
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D5",
+        "outcome": 0,
+        "status": "done",
+        "condensed": true,
+        "failure": null,
+        "result": {
+         "judgement": "some_concerns",
+         "ignored": [],
+         "facts_outcome": null,
+         "answers": [
+          {
+           "question": "5.1",
+           "answer": "Y",
+           "reasoning": "As the methods say.",
+           "quotes": [],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ],
+         "d5": {
+          "facts": [
+           {
+            "fact": "measure_fixed",
+            "claimed": true,
+            "verdict": "supported",
+            "quotes": [
+             {
+              "role": "planned",
+              "text": "A trial of metformin",
+              "start": 0,
+              "end": 20,
+              "similarity": 1.0,
+              "exact": true
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "measurements": [
+           {
+            "label": "Mortality at 28 days",
+            "second_look": {
+             "asked": true,
+             "retryable": true,
+             "error": "The server failed.",
+             "status": 599
+            },
+            "quotes": [
+             {
+              "role": "second_look",
+              "text": "Participants were ",
+              "start": 22,
+              "end": 40,
+              "similarity": 1.0,
+              "exact": true
+             }
+            ],
+            "quotes_not_found": [],
+            "quotes_contradicted": [],
+            "quotes_dropped": 0
+           }
+          ],
+          "analysis": {
+           "differs": false,
+           "quotes": [
+            {
+             "role": "reported",
+             "text": "andomly assigned 1:",
+             "start": 41,
+             "end": 60,
+             "similarity": 1.0,
+             "exact": true
+            }
+           ],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         }
+        }
+       },
+       {
+        "kind": "escalation",
+        "domain": null,
+        "outcome": 0,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "escalation": "asked",
+         "escalate": true,
+         "reasoning": "Concerns in two domains.",
+         "overall": "some_concerns",
+         "ladder": {
+          "start": "high",
+          "level": "moderate",
+          "weight": 0.75,
+          "error": null,
+          "steps": [
+           {
+            "reason": "risk of bias",
+            "judgement": "some_concerns",
+            "n": null,
+            "threshold": null,
+            "levels": 1
+           },
+           {
+            "reason": "imprecision",
+            "judgement": null,
+            "n": 1200,
+            "threshold": 400,
+            "levels": 0
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     {
+      "uuid": "000000c2-0000-4000-8000-000000000000",
+      "paper": {
+       "pmid": null,
+       "ppr": "PPR123",
+       "doi": null,
+       "pmc_id": null,
+       "title": null,
+       "text": {
+        "converter_version": "1",
+        "sha256": "dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6"
+       }
+      },
+      "model": "test:model",
+      "created_at": "2026-12-01T09:00:00Z",
+      "status": "incomplete",
+      "kind": null,
+      "too_long": false,
+      "versions": {
+       "design_prompt": 1,
+       "outcome_prompt": 1,
+       "rob2_prompt": 1,
+       "algorithm": "rob2-2019-08-22/assignment/parallel/1",
+       "ladder": "ladder/1",
+       "ladder_settings": {
+        "weight_high": 1.0,
+        "levels": [
+         1,
+         2
+        ]
+       }
+      },
+      "appraisal": null,
+      "steps": [
+       {
+        "kind": "design",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "design": "rct",
+         "rct_layout": "parallel",
+         "reasoning": "Randomised.",
+         "quotes": [
+          {
+           "role": "quote",
+           "text": "Participants were randomly assigned 1:",
+           "start": 22,
+           "end": 60,
+           "similarity": 1.0,
+           "exact": true
+          }
+         ],
+         "quotes_not_found": [],
+         "quotes_contradicted": [],
+         "quotes_dropped": 0
+        }
+       },
+       {
+        "kind": "outcomes",
+        "domain": null,
+        "outcome": null,
+        "status": "done",
+        "condensed": false,
+        "failure": null,
+        "result": {
+         "outcomes": [
+          {
+           "name": "All-cause mortality",
+           "timepoint": "28 days",
+           "measure": "risk ratio",
+           "scale": "ratio",
+           "estimate": 0.7,
+           "ci_low": null,
+           "ci_high": null,
+           "ci_level": null,
+           "n_analysed": null,
+           "result_error": null,
+           "quotes": [
+            {
+             "role": "named",
+             "text": "Participants were ",
+             "start": 22,
+             "end": 40,
+             "similarity": 1.0,
+             "exact": true
+            },
+            {
+             "role": "result",
+             "text": "andomly assigned 1:",
+             "start": 41,
+             "end": 60,
+             "similarity": 0.95,
+             "exact": false
+            }
+           ],
+           "quotes_not_found": [],
+           "quotes_contradicted": [],
+           "quotes_dropped": 0
+          }
+         ]
+        }
+       },
+       {
+        "kind": "domain",
+        "domain": "D3",
+        "outcome": 0,
+        "status": "failed",
+        "condensed": false,
+        "failure": {
+         "message": "rate limited",
+         "retryable": true,
+         "status": 100
+        },
+        "result": null
+       },
+       {
+        "kind": "domain",
+        "domain": "D4",
+        "outcome": 0,
         "status": "pending",
         "condensed": false,
         "failure": null,
@@ -1777,7 +2654,7 @@
          "estimate": 0.7,
          "ci_low": 0.55,
          "ci_high": 0.88,
-         "ci_level": 95.0,
+         "ci_level": 0.95,
          "n_analysed": 1200,
          "from_proposed": 0
         }
@@ -2187,7 +3064,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -2541,7 +3418,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -4040,7 +4917,7 @@
           "estimate": 0.7,
           "ci_low": 0.55,
           "ci_high": 0.88,
-          "ci_level": 95.0,
+          "ci_level": 0.95,
           "n_analysed": 1200,
           "result_error": null,
           "quotes": [
@@ -4073,7 +4950,7 @@
           "estimate": 0.7,
           "ci_low": 0.55,
           "ci_high": 0.88,
-          "ci_level": 95.0,
+          "ci_level": 0.95,
           "n_analysed": 1200,
           "result_error": null,
           "quotes": [
@@ -4405,7 +5282,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": 0
        }
@@ -4800,7 +5677,7 @@
          "estimate": 0.7,
          "ci_low": 0.55,
          "ci_high": 0.88,
-         "ci_level": 95.0,
+         "ci_level": 0.95,
          "n_analysed": 1200,
          "from_proposed": 0
         }
@@ -5212,7 +6089,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -5566,7 +6443,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -5707,7 +6584,7 @@
            "estimate": 0.7,
            "ci_low": 0.55,
            "ci_high": 0.88,
-           "ci_level": 95.0,
+           "ci_level": 0.95,
            "n_analysed": 1200,
            "result_error": null,
            "quotes": [
@@ -6061,7 +6938,7 @@
            "estimate": 0.7,
            "ci_low": 0.55,
            "ci_high": 0.88,
-           "ci_level": 95.0,
+           "ci_level": 0.95,
            "n_analysed": 1200,
            "result_error": null,
            "quotes": [
@@ -6155,7 +7032,7 @@
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "from_proposed": 0
        }
@@ -6552,7 +7429,7 @@
          "estimate": 0.7,
          "ci_low": 0.55,
          "ci_high": 0.88,
-         "ci_level": 95.0,
+         "ci_level": 0.95,
          "n_analysed": 1200,
          "from_proposed": 0
         }
@@ -6962,7 +7839,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -7316,7 +8193,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -7432,7 +8309,7 @@
          "estimate": 0.7,
          "ci_low": 0.55,
          "ci_high": 0.88,
-         "ci_level": 95.0,
+         "ci_level": 0.95,
          "n_analysed": 1200,
          "from_proposed": 0
         }
@@ -7841,7 +8718,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -8195,7 +9072,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -8283,7 +9160,7 @@
       "estimate": 0.7,
       "ci_low": 0.55,
       "ci_high": 0.88,
-      "ci_level": 95.0,
+      "ci_level": 0.95,
       "n_analysed": 1200,
       "from_proposed": 0
      },
@@ -8295,7 +9172,7 @@
       "estimate": 0.7,
       "ci_low": 0.55,
       "ci_high": 0.88,
-      "ci_level": 95.0,
+      "ci_level": 0.95,
       "n_analysed": 1200,
       "from_proposed": 1
      }
@@ -8320,7 +9197,7 @@
       "estimate": 0.7,
       "ci_low": 0.55,
       "ci_high": 0.88,
-      "ci_level": 95.0,
+      "ci_level": 0.95,
       "n_analysed": 1200,
       "from_proposed": 0
      },
@@ -8332,7 +9209,7 @@
       "estimate": 0.7,
       "ci_low": 0.55,
       "ci_high": 0.88,
-      "ci_level": 95.0,
+      "ci_level": 0.95,
       "n_analysed": 1200,
       "from_proposed": 0
      }
@@ -8378,7 +9255,7 @@
        "estimate": 0.7,
        "ci_low": 0.55,
        "ci_high": 0.88,
-       "ci_level": 95.0,
+       "ci_level": 0.95,
        "n_analysed": 1200,
        "from_proposed": 0
       },
@@ -8390,7 +9267,7 @@
        "estimate": 0.7,
        "ci_low": 0.55,
        "ci_high": 0.88,
-       "ci_level": 95.0,
+       "ci_level": 0.95,
        "n_analysed": 1200,
        "from_proposed": 0
       }
@@ -8713,7 +9590,7 @@
       "estimate": 0.7,
       "ci_low": 0.55,
       "ci_high": 0.88,
-      "ci_level": 95.0,
+      "ci_level": 0.95,
       "n_analysed": 1200,
       "from_proposed": 5
      },
@@ -8725,7 +9602,7 @@
       "estimate": 0.7,
       "ci_low": 0.55,
       "ci_high": 0.88,
-      "ci_level": 95.0,
+      "ci_level": 0.95,
       "n_analysed": 1200,
       "from_proposed": 5
      }
@@ -8792,7 +9669,7 @@
          "estimate": 0.7,
          "ci_low": 0.55,
          "ci_high": 0.88,
-         "ci_level": 95.0,
+         "ci_level": 0.95,
          "n_analysed": 1200,
          "from_proposed": 1
         }
@@ -9202,7 +10079,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -9556,7 +10433,7 @@
             "estimate": 0.7,
             "ci_low": 0.55,
             "ci_high": 0.88,
-            "ci_level": 95.0,
+            "ci_level": 0.95,
             "n_analysed": 1200,
             "result_error": null,
             "quotes": [
@@ -9920,6 +10797,554 @@
     "set": 5
    },
    "error": "appraisals[0].versions[1].overalls[0].outcome: is not an index into outcomes"
+  },
+  {
+   "name": "measure alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": "risk ratio",
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "scale alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": "ratio",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "estimate alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": 0.7,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_low alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": 0.55,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_high alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": 0.88,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_level alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": 0.95,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "n_analysed alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": 1200,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_level a percentage",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_level"
+    ],
+    "set": 95.0
+   },
+   "error": "appraisals[0].outcomes[0].ci_level: is not above 0 and below 1"
+  },
+  {
+   "name": "ci_level 0",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_level"
+    ],
+    "set": 0
+   },
+   "error": "appraisals[0].outcomes[0].ci_level: is not above 0 and below 1"
+  },
+  {
+   "name": "ci_level 1",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_level"
+    ],
+    "set": 1
+   },
+   "error": "appraisals[0].outcomes[0].ci_level: is not above 0 and below 1"
+  },
+  {
+   "name": "proposed ci_level a percentage",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "ci_level"
+    ],
+    "set": 95
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0].ci_level: is not above 0 and below 1"
+  },
+  {
+   "name": "n_analysed 2^32",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": 4294967296
+   },
+   "error": "appraisals[0].outcomes[0].n_analysed: is out of range"
+  },
+  {
+   "name": "proposed n_analysed 2^32",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "n_analysed"
+    ],
+    "set": 4294967296
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0].n_analysed: is out of range"
+  },
+  {
+   "name": "result without measure",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "measure"
+    ],
+    "set": null
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "result without scale",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "scale"
+    ],
+    "set": null
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "result without estimate",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "estimate"
+    ],
+    "set": null
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "proposed result without estimate",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "estimate"
+    ],
+    "set": null
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_low without ci_high",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_high"
+    ],
+    "set": null
+   },
+   "error": "appraisals[0].outcomes[0].ci_low: is given without ci_high"
+  },
+  {
+   "name": "ci_high without ci_low",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_low"
+    ],
+    "set": null
+   },
+   "error": "appraisals[0].outcomes[0].ci_high: is given without ci_low"
+  },
+  {
+   "name": "ratio estimate 0",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "estimate"
+    ],
+    "set": 0
+   },
+   "error": "appraisals[0].outcomes[0].estimate: is not above 0 on the ratio scale"
+  },
+  {
+   "name": "ratio ci_low 0",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_low"
+    ],
+    "set": 0
+   },
+   "error": "appraisals[0].outcomes[0].ci_low: is not above 0 on the ratio scale"
+  },
+  {
+   "name": "ratio ci_high below 0",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_high"
+    ],
+    "set": -1
+   },
+   "error": "appraisals[0].outcomes[0].ci_high: is not above 0 on the ratio scale"
+  },
+  {
+   "name": "ci_low above estimate",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_low"
+    ],
+    "set": 0.71
+   },
+   "error": "appraisals[0].outcomes[0].ci_low: is above estimate"
+  },
+  {
+   "name": "ci_high below estimate",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0,
+     "ci_high"
+    ],
+    "set": 0.69
+   },
+   "error": "appraisals[0].outcomes[0].ci_high: is below estimate"
+  },
+  {
+   "name": "proposed ci_low above estimate",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "ci_low"
+    ],
+    "set": 0.71
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0].ci_low: is above estimate"
+  },
+  {
+   "name": "result_error with a result",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     1,
+     "result",
+     "outcomes",
+     0,
+     "result_error"
+    ],
+    "set": "estimate is text"
+   },
+   "error": "machine_runs[0].steps[1].result.outcomes[0].result_error: is given with a result"
+  },
+  {
+   "name": "failure status 99",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     2,
+     "failure",
+     "status"
+    ],
+    "set": 99
+   },
+   "error": "machine_runs[1].steps[2].failure.status: is not an HTTP status"
+  },
+  {
+   "name": "failure status 600",
+   "change": {
+    "path": [
+     "machine_runs",
+     1,
+     "steps",
+     2,
+     "failure",
+     "status"
+    ],
+    "set": 600
+   },
+   "error": "machine_runs[1].steps[2].failure.status: is not an HTTP status"
+  },
+  {
+   "name": "second look status 99",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     6,
+     "result",
+     "d5",
+     "measurements",
+     0,
+     "second_look"
+    ],
+    "set": {
+     "asked": true,
+     "retryable": false,
+     "error": "No answer.",
+     "status": 99
+    }
+   },
+   "error": "machine_runs[0].steps[6].result.d5.measurements[0].second_look.status: is not an HTTP status"
+  },
+  {
+   "name": "second look retryable, no error",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     6,
+     "result",
+     "d5",
+     "measurements",
+     0,
+     "second_look"
+    ],
+    "set": {
+     "asked": true,
+     "retryable": true,
+     "error": null,
+     "status": null
+    }
+   },
+   "error": "machine_runs[0].steps[6].result.d5.measurements[0].second_look: is retryable or has a status without an error"
+  },
+  {
+   "name": "second look status, no error",
+   "change": {
+    "path": [
+     "machine_runs",
+     0,
+     "steps",
+     6,
+     "result",
+     "d5",
+     "measurements",
+     0,
+     "second_look"
+    ],
+    "set": {
+     "asked": true,
+     "retryable": false,
+     "error": null,
+     "status": 500
+    }
+   },
+   "error": "machine_runs[0].steps[6].result.d5.measurements[0].second_look: is retryable or has a status without an error"
   }
  ],
  "raw_refusals": [
@@ -10100,7 +11525,7 @@
   },
   {
    "name": "repeated field in a real file",
-   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": 1, \"export\": {\"uuid\": \"00e0e0e0-0000-4000-8000-000000000000\", \"kind\": \"full\", \"exported_at\": \"2026-12-02T10:30:00Z\", \"producer\": {\"app\": \"studyanalyzer\", \"app_version\": \"0.1.0\", \"bmlib_version\": \"0.14.0\"}}, \"reviewer\": {\"uuid\": \"00000bee-0000-4000-8000-000000000000\", \"name\": \"Dr Test\", \"expertise\": \"specialist\", \"consent\": {\"version\": 1, \"given_at\": \"2026-12-01T09:00:00Z\", \"name_included\": true, \"name_included\": false}}, \"appraisals\": [{\"uuid\": \"0000000a-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": \"12345678\", \"ppr\": null, \"doi\": \"10.1000/xyz123\", \"pmc_id\": \"PMC1234567\", \"title\": \"A trial of metformin\", \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"blind\": true, \"expertise_at_start\": \"specialist\", \"started_at\": \"2026-12-01T09:00:00Z\", \"confirmed_at\": \"2026-12-01T09:00:00Z\", \"revealed_at\": \"2026-12-01T09:00:00Z\", \"saved_at\": \"2026-12-02T10:30:00Z\", \"set_aside_at\": null, \"design\": \"rct\", \"rct_layout\": \"parallel\", \"outcomes\": [{\"name\": \"All-cause mortality\", \"timepoint\": \"28 days\", \"measure\": \"risk ratio\", \"scale\": \"ratio\", \"estimate\": 0.7, \"ci_low\": 0.55, \"ci_high\": 0.88, \"ci_level\": 95.0, \"n_analysed\": 1200, \"from_proposed\": 0}], \"paired_runs\": [\"000000c1-0000-4000-8000-000000000000\", \"0000000f-0000-4000-8000-000000000000\"], \"compared_run\": \"0000000f-0000-4000-8000-000000000000\", \"versions\": [{\"number\": 0, \"kind\": \"first_record\", \"algorithm_version\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder_version\": \"ladder/1\", \"created_at\": \"2026-12-01T09:00:00Z\", \"frozen_at\": null, \"closed_at\": null, \"domains\": [{\"domain\": \"D1\", \"outcome\": null, \"answers\": [{\"question\": \"1.1\", \"answer\": \"Y\", \"mark\": {\"start\": 22, \"end\": 40, \"text\": \"Participants were \"}, \"used\": {\"protocol\": true, \"registry\": false, \"supplement\": false}}, {\"question\": \"1.2\", \"answer\": \"PN\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D2\", \"outcome\": 0, \"answers\": [{\"question\": \"2.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D3\", \"outcome\": 0, \"answers\": [{\"question\": \"3.2\", \"answer\": \"PY\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}, {\"question\": \"3.1\", \"answer\": null, \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D4\", \"outcome\": 0, \"answers\": [{\"question\": \"4.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D5\", \"outcome\": 0, \"answers\": [{\"question\": \"5.1\", \"answer\": \"Y\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}], \"overalls\": []}, {\"number\": 1, \"kind\": \"after_reveal\", \"algorithm_version\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder_version\": \"ladder/1\", \"created_at\": \"2026-12-01T09:00:00Z\", \"frozen_at\": \"2026-12-02T10:30:00Z\", \"closed_at\": \"2026-12-02T10:30:00Z\", \"domains\": [{\"domain\": \"D1\", \"outcome\": null, \"answers\": [{\"question\": \"1.1\", \"answer\": \"Y\", \"mark\": {\"start\": 22, \"end\": 40, \"text\": \"Participants were \"}, \"used\": {\"protocol\": true, \"registry\": false, \"supplement\": false}}, {\"question\": \"1.2\", \"answer\": \"PN\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D2\", \"outcome\": 0, \"answers\": [{\"question\": \"2.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": \"some_concerns\", \"note\": \"Concealment unclear.\"}, {\"domain\": \"D3\", \"outcome\": 0, \"answers\": [{\"question\": \"3.2\", \"answer\": \"PY\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}, {\"question\": \"3.1\", \"answer\": \"Y\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D4\", \"outcome\": 0, \"answers\": [{\"question\": \"4.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D5\", \"outcome\": 0, \"answers\": [{\"question\": \"5.1\", \"answer\": \"Y\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}], \"overalls\": [{\"outcome\": 0, \"escalate\": false, \"derived\": \"some_concerns\", \"override\": \"high\", \"ladder\": {\"start\": \"high\", \"level\": \"moderate\", \"weight\": 0.75, \"error\": null, \"steps\": [{\"reason\": \"risk of bias\", \"judgement\": \"some_concerns\", \"n\": null, \"threshold\": null, \"levels\": 1}, {\"reason\": \"imprecision\", \"judgement\": null, \"n\": 1200, \"threshold\": 400, \"levels\": 0}]}}]}]}, {\"uuid\": \"0000000b-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": null, \"ppr\": \"PPR123\", \"doi\": null, \"pmc_id\": null, \"title\": null, \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"blind\": false, \"expertise_at_start\": null, \"started_at\": \"2026-12-01T09:00:00Z\", \"confirmed_at\": \"2026-12-01T09:00:00Z\", \"revealed_at\": null, \"saved_at\": null, \"set_aside_at\": \"2026-12-02T10:30:00Z\", \"design\": null, \"rct_layout\": null, \"outcomes\": [], \"paired_runs\": [], \"compared_run\": null, \"versions\": []}], \"machine_runs\": [{\"uuid\": \"000000c1-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": \"12345678\", \"ppr\": null, \"doi\": \"10.1000/xyz123\", \"pmc_id\": \"PMC1234567\", \"title\": \"A trial of metformin\", \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"model\": \"test:model\", \"created_at\": \"2026-12-01T09:00:00Z\", \"status\": \"complete\", \"kind\": \"assessed\", \"too_long\": false, \"versions\": {\"design_prompt\": 1, \"outcome_prompt\": 1, \"rob2_prompt\": 1, \"algorithm\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder\": \"ladder/1\", \"ladder_settings\": {\"weight_high\": 1.0, \"levels\": [1, 2]}}, \"appraisal\": \"0000000a-0000-4000-8000-000000000000\", \"steps\": [{\"kind\": \"design\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"design\": \"rct\", \"rct_layout\": \"parallel\", \"reasoning\": \"Randomised.\", \"quotes\": [{\"role\": \"quote\", \"text\": \"Participants were randomly assigned 1:\", \"start\": 22, \"end\": 60, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}}, {\"kind\": \"outcomes\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"outcomes\": [{\"name\": \"All-cause mortality\", \"timepoint\": \"28 days\", \"measure\": \"risk ratio\", \"scale\": \"ratio\", \"estimate\": 0.7, \"ci_low\": 0.55, \"ci_high\": 0.88, \"ci_level\": 95.0, \"n_analysed\": 1200, \"result_error\": null, \"quotes\": [{\"role\": \"named\", \"text\": \"Participants were \", \"start\": 22, \"end\": 40, \"similarity\": 1.0, \"exact\": true}, {\"role\": \"result\", \"text\": \"andomly assigned 1:\", \"start\": 41, \"end\": 60, \"similarity\": 0.95, \"exact\": false}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}]}}, {\"kind\": \"domain\", \"domain\": \"D1\", \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"1.1\", \"answer\": \"Y\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [\"assigned at random\"], \"quotes_contradicted\": [], \"quotes_dropped\": 0}, {\"question\": \"1.2\", \"answer\": \"PN\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [{\"quote\": \"x\", \"contradiction\": \"The text says y.\"}], \"quotes_dropped\": 1}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D2\", \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"2.1\", \"answer\": \"N\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D3\", \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"3.2\", \"answer\": \"PY\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}, {\"question\": \"3.1\", \"answer\": \"Y\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D4\", \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"4.1\", \"answer\": \"N\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D5\", \"outcome\": 0, \"status\": \"done\", \"condensed\": true, \"failure\": null, \"result\": {\"judgement\": \"some_concerns\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"5.1\", \"answer\": \"Y\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": {\"facts\": [{\"fact\": \"measure_fixed\", \"claimed\": true, \"verdict\": \"supported\", \"quotes\": [{\"role\": \"planned\", \"text\": \"A trial of metformin\", \"start\": 0, \"end\": 20, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"measurements\": [{\"label\": \"Mortality at 28 days\", \"second_look\": {\"asked\": true, \"retryable\": false, \"error\": null, \"status\": null}, \"quotes\": [{\"role\": \"second_look\", \"text\": \"Participants were \", \"start\": 22, \"end\": 40, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"analysis\": {\"differs\": false, \"quotes\": [{\"role\": \"reported\", \"text\": \"andomly assigned 1:\", \"start\": 41, \"end\": 60, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}}}}, {\"kind\": \"escalation\", \"domain\": null, \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"escalation\": \"asked\", \"escalate\": true, \"reasoning\": \"Concerns in two domains.\", \"overall\": \"some_concerns\", \"ladder\": {\"start\": \"high\", \"level\": \"moderate\", \"weight\": 0.75, \"error\": null, \"steps\": [{\"reason\": \"risk of bias\", \"judgement\": \"some_concerns\", \"n\": null, \"threshold\": null, \"levels\": 1}, {\"reason\": \"imprecision\", \"judgement\": null, \"n\": 1200, \"threshold\": 400, \"levels\": 0}]}}}]}, {\"uuid\": \"000000c2-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": null, \"ppr\": \"PPR123\", \"doi\": null, \"pmc_id\": null, \"title\": null, \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"model\": \"test:model\", \"created_at\": \"2026-12-01T09:00:00Z\", \"status\": \"incomplete\", \"kind\": null, \"too_long\": false, \"versions\": {\"design_prompt\": 1, \"outcome_prompt\": 1, \"rob2_prompt\": 1, \"algorithm\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder\": \"ladder/1\", \"ladder_settings\": {\"weight_high\": 1.0, \"levels\": [1, 2]}}, \"appraisal\": null, \"steps\": [{\"kind\": \"design\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"design\": \"rct\", \"rct_layout\": \"parallel\", \"reasoning\": \"Randomised.\", \"quotes\": [{\"role\": \"quote\", \"text\": \"Participants were randomly assigned 1:\", \"start\": 22, \"end\": 60, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}}, {\"kind\": \"outcomes\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"outcomes\": [{\"name\": \"All-cause mortality\", \"timepoint\": \"28 days\", \"measure\": \"risk ratio\", \"scale\": \"ratio\", \"estimate\": 0.7, \"ci_low\": 0.55, \"ci_high\": 0.88, \"ci_level\": 95.0, \"n_analysed\": 1200, \"result_error\": null, \"quotes\": [{\"role\": \"named\", \"text\": \"Participants were \", \"start\": 22, \"end\": 40, \"similarity\": 1.0, \"exact\": true}, {\"role\": \"result\", \"text\": \"andomly assigned 1:\", \"start\": 41, \"end\": 60, \"similarity\": 0.95, \"exact\": false}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}]}}, {\"kind\": \"domain\", \"domain\": \"D3\", \"outcome\": 0, \"status\": \"failed\", \"condensed\": false, \"failure\": {\"message\": \"rate limited\", \"retryable\": true, \"status\": 429}, \"result\": null}, {\"kind\": \"domain\", \"domain\": \"D4\", \"outcome\": 0, \"status\": \"pending\", \"condensed\": false, \"failure\": null, \"result\": null}]}]}",
+   "text": "{\"format\": \"bmlib.rob_appraisals\", \"format_version\": 1, \"export\": {\"uuid\": \"00e0e0e0-0000-4000-8000-000000000000\", \"kind\": \"full\", \"exported_at\": \"2026-12-02T10:30:00Z\", \"producer\": {\"app\": \"studyanalyzer\", \"app_version\": \"0.1.0\", \"bmlib_version\": \"0.14.0\"}}, \"reviewer\": {\"uuid\": \"00000bee-0000-4000-8000-000000000000\", \"name\": \"Dr Test\", \"expertise\": \"specialist\", \"consent\": {\"version\": 1, \"given_at\": \"2026-12-01T09:00:00Z\", \"name_included\": true, \"name_included\": false}}, \"appraisals\": [{\"uuid\": \"0000000a-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": \"12345678\", \"ppr\": null, \"doi\": \"10.1000/xyz123\", \"pmc_id\": \"PMC1234567\", \"title\": \"A trial of metformin\", \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"blind\": true, \"expertise_at_start\": \"specialist\", \"started_at\": \"2026-12-01T09:00:00Z\", \"confirmed_at\": \"2026-12-01T09:00:00Z\", \"revealed_at\": \"2026-12-01T09:00:00Z\", \"saved_at\": \"2026-12-02T10:30:00Z\", \"set_aside_at\": null, \"design\": \"rct\", \"rct_layout\": \"parallel\", \"outcomes\": [{\"name\": \"All-cause mortality\", \"timepoint\": \"28 days\", \"measure\": \"risk ratio\", \"scale\": \"ratio\", \"estimate\": 0.7, \"ci_low\": 0.55, \"ci_high\": 0.88, \"ci_level\": 0.95, \"n_analysed\": 1200, \"from_proposed\": 0}], \"paired_runs\": [\"000000c1-0000-4000-8000-000000000000\", \"0000000f-0000-4000-8000-000000000000\"], \"compared_run\": \"0000000f-0000-4000-8000-000000000000\", \"versions\": [{\"number\": 0, \"kind\": \"first_record\", \"algorithm_version\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder_version\": \"ladder/1\", \"created_at\": \"2026-12-01T09:00:00Z\", \"frozen_at\": null, \"closed_at\": null, \"domains\": [{\"domain\": \"D1\", \"outcome\": null, \"answers\": [{\"question\": \"1.1\", \"answer\": \"Y\", \"mark\": {\"start\": 22, \"end\": 40, \"text\": \"Participants were \"}, \"used\": {\"protocol\": true, \"registry\": false, \"supplement\": false}}, {\"question\": \"1.2\", \"answer\": \"PN\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D2\", \"outcome\": 0, \"answers\": [{\"question\": \"2.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D3\", \"outcome\": 0, \"answers\": [{\"question\": \"3.2\", \"answer\": \"PY\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}, {\"question\": \"3.1\", \"answer\": null, \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D4\", \"outcome\": 0, \"answers\": [{\"question\": \"4.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D5\", \"outcome\": 0, \"answers\": [{\"question\": \"5.1\", \"answer\": \"Y\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}], \"overalls\": []}, {\"number\": 1, \"kind\": \"after_reveal\", \"algorithm_version\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder_version\": \"ladder/1\", \"created_at\": \"2026-12-01T09:00:00Z\", \"frozen_at\": \"2026-12-02T10:30:00Z\", \"closed_at\": \"2026-12-02T10:30:00Z\", \"domains\": [{\"domain\": \"D1\", \"outcome\": null, \"answers\": [{\"question\": \"1.1\", \"answer\": \"Y\", \"mark\": {\"start\": 22, \"end\": 40, \"text\": \"Participants were \"}, \"used\": {\"protocol\": true, \"registry\": false, \"supplement\": false}}, {\"question\": \"1.2\", \"answer\": \"PN\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D2\", \"outcome\": 0, \"answers\": [{\"question\": \"2.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": \"some_concerns\", \"note\": \"Concealment unclear.\"}, {\"domain\": \"D3\", \"outcome\": 0, \"answers\": [{\"question\": \"3.2\", \"answer\": \"PY\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}, {\"question\": \"3.1\", \"answer\": \"Y\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D4\", \"outcome\": 0, \"answers\": [{\"question\": \"4.1\", \"answer\": \"N\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}, {\"domain\": \"D5\", \"outcome\": 0, \"answers\": [{\"question\": \"5.1\", \"answer\": \"Y\", \"mark\": null, \"used\": {\"protocol\": false, \"registry\": false, \"supplement\": false}}], \"derived\": \"low\", \"override\": null, \"note\": null}], \"overalls\": [{\"outcome\": 0, \"escalate\": false, \"derived\": \"some_concerns\", \"override\": \"high\", \"ladder\": {\"start\": \"high\", \"level\": \"moderate\", \"weight\": 0.75, \"error\": null, \"steps\": [{\"reason\": \"risk of bias\", \"judgement\": \"some_concerns\", \"n\": null, \"threshold\": null, \"levels\": 1}, {\"reason\": \"imprecision\", \"judgement\": null, \"n\": 1200, \"threshold\": 400, \"levels\": 0}]}}]}]}, {\"uuid\": \"0000000b-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": null, \"ppr\": \"PPR123\", \"doi\": null, \"pmc_id\": null, \"title\": null, \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"blind\": false, \"expertise_at_start\": null, \"started_at\": \"2026-12-01T09:00:00Z\", \"confirmed_at\": \"2026-12-01T09:00:00Z\", \"revealed_at\": null, \"saved_at\": null, \"set_aside_at\": \"2026-12-02T10:30:00Z\", \"design\": null, \"rct_layout\": null, \"outcomes\": [], \"paired_runs\": [], \"compared_run\": null, \"versions\": []}], \"machine_runs\": [{\"uuid\": \"000000c1-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": \"12345678\", \"ppr\": null, \"doi\": \"10.1000/xyz123\", \"pmc_id\": \"PMC1234567\", \"title\": \"A trial of metformin\", \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"model\": \"test:model\", \"created_at\": \"2026-12-01T09:00:00Z\", \"status\": \"complete\", \"kind\": \"assessed\", \"too_long\": false, \"versions\": {\"design_prompt\": 1, \"outcome_prompt\": 1, \"rob2_prompt\": 1, \"algorithm\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder\": \"ladder/1\", \"ladder_settings\": {\"weight_high\": 1.0, \"levels\": [1, 2]}}, \"appraisal\": \"0000000a-0000-4000-8000-000000000000\", \"steps\": [{\"kind\": \"design\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"design\": \"rct\", \"rct_layout\": \"parallel\", \"reasoning\": \"Randomised.\", \"quotes\": [{\"role\": \"quote\", \"text\": \"Participants were randomly assigned 1:\", \"start\": 22, \"end\": 60, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}}, {\"kind\": \"outcomes\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"outcomes\": [{\"name\": \"All-cause mortality\", \"timepoint\": \"28 days\", \"measure\": \"risk ratio\", \"scale\": \"ratio\", \"estimate\": 0.7, \"ci_low\": 0.55, \"ci_high\": 0.88, \"ci_level\": 0.95, \"n_analysed\": 1200, \"result_error\": null, \"quotes\": [{\"role\": \"named\", \"text\": \"Participants were \", \"start\": 22, \"end\": 40, \"similarity\": 1.0, \"exact\": true}, {\"role\": \"result\", \"text\": \"andomly assigned 1:\", \"start\": 41, \"end\": 60, \"similarity\": 0.95, \"exact\": false}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}]}}, {\"kind\": \"domain\", \"domain\": \"D1\", \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"1.1\", \"answer\": \"Y\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [\"assigned at random\"], \"quotes_contradicted\": [], \"quotes_dropped\": 0}, {\"question\": \"1.2\", \"answer\": \"PN\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [{\"quote\": \"x\", \"contradiction\": \"The text says y.\"}], \"quotes_dropped\": 1}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D2\", \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"2.1\", \"answer\": \"N\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D3\", \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"3.2\", \"answer\": \"PY\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}, {\"question\": \"3.1\", \"answer\": \"Y\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D4\", \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"judgement\": \"low\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"4.1\", \"answer\": \"N\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": null}}, {\"kind\": \"domain\", \"domain\": \"D5\", \"outcome\": 0, \"status\": \"done\", \"condensed\": true, \"failure\": null, \"result\": {\"judgement\": \"some_concerns\", \"ignored\": [], \"facts_outcome\": null, \"answers\": [{\"question\": \"5.1\", \"answer\": \"Y\", \"reasoning\": \"As the methods say.\", \"quotes\": [], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"d5\": {\"facts\": [{\"fact\": \"measure_fixed\", \"claimed\": true, \"verdict\": \"supported\", \"quotes\": [{\"role\": \"planned\", \"text\": \"A trial of metformin\", \"start\": 0, \"end\": 20, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"measurements\": [{\"label\": \"Mortality at 28 days\", \"second_look\": {\"asked\": true, \"retryable\": false, \"error\": null, \"status\": null}, \"quotes\": [{\"role\": \"second_look\", \"text\": \"Participants were \", \"start\": 22, \"end\": 40, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}], \"analysis\": {\"differs\": false, \"quotes\": [{\"role\": \"reported\", \"text\": \"andomly assigned 1:\", \"start\": 41, \"end\": 60, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}}}}, {\"kind\": \"escalation\", \"domain\": null, \"outcome\": 0, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"escalation\": \"asked\", \"escalate\": true, \"reasoning\": \"Concerns in two domains.\", \"overall\": \"some_concerns\", \"ladder\": {\"start\": \"high\", \"level\": \"moderate\", \"weight\": 0.75, \"error\": null, \"steps\": [{\"reason\": \"risk of bias\", \"judgement\": \"some_concerns\", \"n\": null, \"threshold\": null, \"levels\": 1}, {\"reason\": \"imprecision\", \"judgement\": null, \"n\": 1200, \"threshold\": 400, \"levels\": 0}]}}}]}, {\"uuid\": \"000000c2-0000-4000-8000-000000000000\", \"paper\": {\"pmid\": null, \"ppr\": \"PPR123\", \"doi\": null, \"pmc_id\": null, \"title\": null, \"text\": {\"converter_version\": \"1\", \"sha256\": \"dd577e16ae7ff0a481a426d4fabca74eee901e256b083a32ca294b3bb530ccd6\"}}, \"model\": \"test:model\", \"created_at\": \"2026-12-01T09:00:00Z\", \"status\": \"incomplete\", \"kind\": null, \"too_long\": false, \"versions\": {\"design_prompt\": 1, \"outcome_prompt\": 1, \"rob2_prompt\": 1, \"algorithm\": \"rob2-2019-08-22/assignment/parallel/1\", \"ladder\": \"ladder/1\", \"ladder_settings\": {\"weight_high\": 1.0, \"levels\": [1, 2]}}, \"appraisal\": null, \"steps\": [{\"kind\": \"design\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"design\": \"rct\", \"rct_layout\": \"parallel\", \"reasoning\": \"Randomised.\", \"quotes\": [{\"role\": \"quote\", \"text\": \"Participants were randomly assigned 1:\", \"start\": 22, \"end\": 60, \"similarity\": 1.0, \"exact\": true}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}}, {\"kind\": \"outcomes\", \"domain\": null, \"outcome\": null, \"status\": \"done\", \"condensed\": false, \"failure\": null, \"result\": {\"outcomes\": [{\"name\": \"All-cause mortality\", \"timepoint\": \"28 days\", \"measure\": \"risk ratio\", \"scale\": \"ratio\", \"estimate\": 0.7, \"ci_low\": 0.55, \"ci_high\": 0.88, \"ci_level\": 0.95, \"n_analysed\": 1200, \"result_error\": null, \"quotes\": [{\"role\": \"named\", \"text\": \"Participants were \", \"start\": 22, \"end\": 40, \"similarity\": 1.0, \"exact\": true}, {\"role\": \"result\", \"text\": \"andomly assigned 1:\", \"start\": 41, \"end\": 60, \"similarity\": 0.95, \"exact\": false}], \"quotes_not_found\": [], \"quotes_contradicted\": [], \"quotes_dropped\": 0}]}}, {\"kind\": \"domain\", \"domain\": \"D3\", \"outcome\": 0, \"status\": \"failed\", \"condensed\": false, \"failure\": {\"message\": \"rate limited\", \"retryable\": true, \"status\": 429}, \"result\": null}, {\"kind\": \"domain\", \"domain\": \"D4\", \"outcome\": 0, \"status\": \"pending\", \"condensed\": false, \"failure\": null, \"result\": null}]}]}",
    "error": "reviewer.consent: has a repeated field \"name_included\""
   }
  ]
