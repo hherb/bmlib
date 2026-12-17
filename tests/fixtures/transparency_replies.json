@@ -1502,6 +1502,238 @@
     "refused_ids": [],
     "condensed_from_chars": null
    }
+  },
+  {
+   "name": "conflicts",
+   "asked": [
+    "conflicts_of_interest"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "conflicts_of_interest",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ],
+      "data_level": null
+     }
+    ],
+    "conflicts": [
+     {
+      "author": "Dr Smith",
+      "declared": "consulting fees, Acme Pharma",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ]
+     },
+     {
+      "author": null,
+      "declared": "none",
+      "quotes": [
+       "No author has a conflict."
+      ]
+     },
+     {
+      "declared": "shares",
+      "quotes": null
+     }
+    ]
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "conflicts_of_interest",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 68,
+         "end": 118,
+         "text": "Dr Smith reports consulting fees from Acme Pharma.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [
+     {
+      "author": "Dr Smith",
+      "declared": "consulting fees, Acme Pharma",
+      "quoted": {
+       "citations": [
+        {
+         "start": 68,
+         "end": 118,
+         "text": "Dr Smith reports consulting fees from Acme Pharma.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "author": null,
+      "declared": "none",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [
+        "No author has a conflict."
+       ],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     },
+     {
+      "author": null,
+      "declared": "shares",
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
+  },
+  {
+   "name": "conflict_without_declared",
+   "asked": [
+    "conflicts_of_interest"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "conflicts_of_interest",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ],
+      "data_level": null
+     }
+    ],
+    "conflicts": [
+     {
+      "author": "Dr Smith",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ]
+     }
+    ]
+   },
+   "warnings": 0,
+   "error": "a conflict's declared is a NoneType, not text"
+  },
+  {
+   "name": "conflict_author_not_text",
+   "asked": [
+    "conflicts_of_interest"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "conflicts_of_interest",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ],
+      "data_level": null
+     }
+    ],
+    "conflicts": [
+     {
+      "author": 5,
+      "declared": "fees"
+     }
+    ]
+   },
+   "warnings": 0,
+   "error": "a conflict's author is a int, not text"
+  },
+  {
+   "name": "conflicts_not_asked",
+   "asked": [
+    "funding"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "funding",
+      "judgement": "reported",
+      "explanation": "Stated in the paper.",
+      "quotes": [
+       "This study was funded by Pfizer Inc. and the University of Leeds."
+      ],
+      "data_level": null
+     }
+    ],
+    "conflicts": [
+     {
+      "author": null,
+      "declared": "fees",
+      "quotes": [
+       "Dr Smith reports consulting fees from Acme Pharma."
+      ]
+     }
+    ]
+   },
+   "warnings": 1,
+   "expected": {
+    "statements": [
+     {
+      "statement": "funding",
+      "model_judgement": "reported",
+      "judgement": "reported",
+      "unbacked": false,
+      "explanation": "Stated in the paper.",
+      "data_level": null,
+      "quoted": {
+       "citations": [
+        {
+         "start": 2,
+         "end": 67,
+         "text": "This study was funded by Pfizer Inc. and the University of Leeds.",
+         "similarity": 1.0,
+         "exact": true
+        }
+       ],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
   }
  ],
  "prompts": {
