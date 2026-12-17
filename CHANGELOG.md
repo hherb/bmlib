@@ -631,6 +631,22 @@ All notable changes to bmlib are documented here. The format is based on
   **Data**: nothing stored moves; records already merged that way stay
   merged. Rust's `store_publication` does the same.
 
+- **A record kept apart no longer puts its title on another paper's row, and
+  its caller can find the row it wrote** (#888, the pre-release review; both
+  languages). The row #806 keeps apart took the record's own title, keyed by
+  the other identifier, so when only that identifier was wrong the paper it
+  names later merged into a row with another paper's title, for good
+  (`get_publication_by_doi("10.1/b").title` gave `Paper A`). A record whose
+  title is the found row's (case, accents, punctuation and white space aside)
+  now merges into that row without the identifier the row contradicts, with a
+  WARNING; a different or an empty title keeps it apart as before. The cost,
+  accepted by the maintainer: a preprint DOI and a journal DOI on one PMID
+  under one title keep only the first DOI. **Changed**: after any store,
+  `pub` holds the identifiers it was stored under, so one left off its row
+  (#803, #806) is `None` on `pub` too, the PMCID with the PMID. Before,
+  `pub.doi` found the other paper's row. **Data**: rows already kept apart
+  stay as they are.
+
 - **A stored evidence weight's ladders are rebuilt as it is read** (#813,
   the maintainer's choice of re-deriving). `evidence_weight_from_dict()`
   (Rust `EvidenceWeight::from_json`) rebuilds each assessed outcome with

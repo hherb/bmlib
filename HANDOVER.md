@@ -135,7 +135,10 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   longer read (the first run re-fetches its window).
 - **Two-paper merges** (#803 PR #804, #806 PR #823, #824 PR #825): a DOI and
   a PMID naming two papers never merge them; a record's child rows go to the
-  row that agrees with it. Papers already merged away stay merged.
+  row that agrees with it. Papers already merged away stay merged. **#888**:
+  a record with the found row's title merges into it, and `pub` holds what it
+  was stored under. **Owed downstream**: BioMedicalNews's lookup by `pub.doi`
+  is right again once it re-pins.
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802,
   `publication_record_ids`); each gains one more row on its first re-fetch.
   **Not pinned**: Rust has no test of the concurrent-writer insert (Python's
