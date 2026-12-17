@@ -7037,6 +7037,37 @@ now, no article failing to parse).
   - A refused ID passed as `named` to `registry_ids_found` still hides the
     text's: no caller passes one, so the docstring says not to.
 
+## quality — the agents that cannot say a digest is partial refuse it (#906)
+
+The maintainer's choice on 2026-12-17. Both points read as an inconsistency.
+
+- **The RoB 2, design, outcome and transparency agents refuse a `PARTIAL`
+  digest; PICO keeps one.** A PICO result carries `condensation_status` and a
+  note, so a reader sees that part of the paper was not read. The four agents'
+  results say only `condensed`, so a RoB 2 judgement made from a digest that
+  lost a batch read as one made from the whole paper. `_condense_once` (Rust's
+  `condense_once`) asks the run to end at its first failed batch
+  (`continue_on_error=False`), so the loss is reported as the request that
+  failed, with `retryable` and `status`. A digest that still comes back
+  `PARTIAL` (a caller's own condenser, or items skipped) is refused as
+  `CONDENSATION_FAILED`. A failure is not kept in a `Rob2Digests`, so a retry
+  of the step condenses again; before, the partial digest was kept and a retry
+  sent no request. Do not add a status field to the four results instead: the
+  appraisal file and the evidence weight would each need a rule for it.
+- **`TRUNCATED` is not refused here, though PRISMA refuses it.** A truncated
+  run stopped at the recursion ceiling with every batch read, and
+  `condense_text` already refuses a digest over the budget, so one that fits
+  lost no text. `Prisma2020Agent` refuses any status but `COMPLETED`, a rule
+  of its own design and older than this one. It is not widened to the other
+  agents, and not narrowed.
+- Tests: `tests/test_rob2_agent.py::TestTheAgent::test_a_digest_that_lost_a_batch_is_refused_and_not_kept`
+  and `test_a_batch_the_provider_refuses_fails_the_domain_as_its_request`,
+  `test_a_digest_that_lost_a_batch_is_refused` in `test_design_agent.py`,
+  `test_outcome_agent.py` and `test_transparency_agent.py`; Rust's
+  `a_digest_that_lost_a_batch_is_refused_and_the_run_told_to_end_at_it`
+  (`full_text_agent.rs`) and `a_digest_that_lost_a_batch_is_refused_and_not_kept`
+  (`rob2_agent.rs`).
+
 ## fulltext — a `<break/>` is white space, unless a word goes on (#868, #874)
 
 One arm in `startElement` (`start_element` in Rust) gives the open buffer a

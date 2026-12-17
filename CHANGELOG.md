@@ -436,6 +436,17 @@ All notable changes to bmlib are documented here. The format is based on
   folds case (macOS, Windows), a `Records/` folder is `records/` itself, whose
   records the scan reads, and not a stray folder.
 
+- **A digest that lost part of the paper is refused by the agents that cannot
+  say so** (#906, both languages). The RoB 2, design, outcome and transparency
+  agents used a digest whose condensation lost a batch (`PARTIAL`) as if it
+  held the whole paper: their results say only `condensed`. A `Rob2Digests`
+  also kept it, so retrying the step sent no request. They now ask the
+  condensation to end at its first failed batch, so the step fails as that
+  request (`REQUEST_FAILED`, with `retryable` and `status`), and a digest that
+  still comes back `PARTIAL` is `CONDENSATION_FAILED`. Neither is kept, so a
+  retry condenses again. `PicoAgent` still keeps a partial digest, with its
+  status and a note; `Prisma2020Agent` already refused one.
+
 - **`remove_unused` refuses a copy to keep that is not what it says** (#902,
   both languages and the FFI; the store is unreleased). `ExportStore`'s one
   delete did not check `keep` as `read` and `record_use` do, and compares days

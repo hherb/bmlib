@@ -1332,7 +1332,7 @@ for f in reply.funders:
 one = agent.recheck(title, full_text, Statement.FUNDING, min_similarity=0.9)
 ```
 
-`assess` asks all five statements; `recheck` asks one, condensed for it alone if the paper does not fit. Text over `condense_config.max_context_chars` is condensed once by the [Cochrane map-reduce](#condensing-oversized-text); nothing is cut. Errors are `ProposalError`, as for the design agent. `transparency_prompt_chars(asked)` measures the prompt around the paper.
+`assess` asks all five statements; `recheck` asks one, condensed for it alone if the paper does not fit. Text over `condense_config.max_context_chars` is condensed once by the [Cochrane map-reduce](#condensing-oversized-text); nothing is cut. *(unreleased, #906)* A digest that lost part of the paper is refused, as the design agent refuses one: the step fails as the request that lost it, or as `CONDENSATION_FAILED`. Errors are `ProposalError`, as for the design agent. `transparency_prompt_chars(asked)` measures the prompt around the paper.
 
 ### The reply
 
@@ -1653,7 +1653,7 @@ ladder.level, ladder.weight
 
 ### Long papers
 
-Nothing is truncated. Each of the three agents condenses a paper over `condense_config.max_context_chars` by the verbatim-passage map-reduce `PicoAgent` uses, gathering what its own question needs: `DESIGN_CONDENSE_QUERY`, `OUTCOME_CONDENSE_QUERY`, and one query per RoB 2 domain (condensed once per domain per `Rob2Digests`, one per `assess`). Quotes are always located in the original text. Each result says whether the model saw a digest (`condensed`), and `Assessed.condensed` is true when any step did.
+Nothing is truncated. Each of the three agents condenses a paper over `condense_config.max_context_chars` by the verbatim-passage map-reduce `PicoAgent` uses, gathering what its own question needs: `DESIGN_CONDENSE_QUERY`, `OUTCOME_CONDENSE_QUERY`, and one query per RoB 2 domain (condensed once per domain per `Rob2Digests`, one per `assess`). Quotes are always located in the original text. Each result says whether the model saw a digest (`condensed`), and `Assessed.condensed` is true when any step did. *(unreleased, #906)* A digest that lost part of the paper is refused, because these results cannot say so: the condensation ends at its first failed batch and the step fails as that request (`REQUEST_FAILED`, with `retryable` and `status`), and a digest that still comes back `partial` is `CONDENSATION_FAILED`. Neither is kept in a `Rob2Digests`, so a retry condenses again.
 
 The condenser is a seam. `QueryCondenser` is a protocol with one method, `condense(query, text, label, config, *, stage)`, returning `(digest, notes, status)`. `LlmQueryCondenser(agent, progress=None)` is the default, the map-reduce over the agent's own model, stop and `num_ctx`. Pass your own as `condenser=`, to `assess_unattended` or to any agent, for a cheaper model or a cached digest.
 
