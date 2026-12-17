@@ -725,6 +725,90 @@ class TestTheAgent:
         assert assessed(second).condensed
         assert len(condenser.queries) == 2
 
+    class _LosingABatch(ScriptedCondenser):
+        """Says its first digest lost a batch, then returns whole ones; keeps each config."""
+
+        def __init__(self, digest: str) -> None:
+            super().__init__(digest)
+            self.configs: list[ProcessingConfig] = []
+
+        def condense(self, query: str, text: str, label: str, config: Any, *, stage: str) -> Any:
+            self.queries.append(query)
+            self.configs.append(config)
+            lost = len(self.queries) == 1
+            status = ProcessingStatus.PARTIAL if lost else ProcessingStatus.COMPLETED
+            return self.digest, ["a note"] if lost else [], status
+
+    def test_a_digest_that_lost_a_batch_is_refused_and_not_kept(self) -> None:
+        # #906: the result cannot say the digest is incomplete, so it is no digest.
+        condenser = self._LosingABatch("A digest.")
+        agent = make_agent(
+            reply(Domain.D2),
+            condenser=condenser,
+            condense_config=ProcessingConfig(max_context_chars=200),
+        )
+        held = Rob2Digests()
+        first, second = (
+            agent.assess_domain(
+                Domain.D2, "A trial", self._LONG, OUTCOME, min_similarity=SIM, digests=held
+            )
+            for _ in range(2)
+        )
+        assert isinstance(first, DomainFailed)
+        assert first.reason.endswith(
+            "could not be condensed to fit 200 characters: part of the text was left out of"
+            " the digest (status: partial)"
+        )
+        assert (first.retryable, first.status) == (False, None)
+        assert assessed(second).condensed
+        assert len(condenser.queries) == 2
+        assert agent.llm.chat.call_count == 1
+        # The run is asked to end at its first failed batch, the budget unchanged.
+        assert [(c.continue_on_error, c.max_context_chars) for c in condenser.configs] == [
+            (False, 200)
+        ] * 2
+
+    def test_a_batch_the_provider_refuses_fails_the_domain_as_its_request(self) -> None:
+        # #906, through the agent's own condenser: one chunk's requests fail, the others
+        # succeed. The digest of the others is not judged, and a retry condenses again.
+        text = (
+            TEXT
+            + " "
+            + "Filler sentence about nothing. " * 20
+            + "LOST CHUNK. "
+            + "Filler sentence about nothing. " * 20
+        )
+        down = [True]
+
+        def answer(**kwargs: Any) -> LLMResponse:
+            messages = kwargs["messages"]
+            if messages[0].role == "system":
+                return _response(json.dumps(reply(Domain.D2)))
+            if down[0] and "LOST CHUNK" in messages[-1].content:
+                error = ConnectionError("down")
+                error.status_code = 503  # type: ignore[attr-defined]
+                raise error
+            return _response("Participants were randomised.")
+
+        agent = make_agent(
+            reply(Domain.D2), condense_config=ProcessingConfig(max_context_chars=600)
+        )
+        agent.llm.chat.side_effect = answer
+        held = Rob2Digests()
+
+        def ask() -> Any:
+            return agent.assess_domain(
+                Domain.D2, "A trial", text, OUTCOME, min_similarity=SIM, digests=held
+            )
+
+        first = ask()
+        assert isinstance(first, DomainFailed)
+        assert (first.retryable, first.status) == (True, 503)
+        asked = [c.kwargs["messages"][0].role for c in agent.llm.chat.call_args_list]
+        assert "system" not in asked  # the domain's question was never sent
+        down[0] = False
+        assert assessed(ask()).condensed
+
     def test_assess_keeps_a_failed_digest_for_the_run(self) -> None:
         refusals = [CondensationRefusedError("does not fit")] * 5
         condenser = self._Failing("unused", *refusals)

@@ -31,6 +31,7 @@ its own copy of the same rules.
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 from collections.abc import Callable, Sequence
 from enum import Enum
@@ -277,9 +278,23 @@ class _FullTextAgent(BaseAgent):
     def _condense_once(self, title: str, text: str, query: str, stage: str) -> str:
         """Condense *text* for *query* within ``condense_config``, returning the digest.
 
-        :meth:`_condense`'s rules; its notes and status are not kept.
+        :meth:`_condense`'s rules, and one more: a digest that lost part of the
+        text is refused (#906), because the results of the agents that call this
+        cannot say their digest was incomplete.  The run is asked to end at its
+        first failed batch, so a lost batch is reported as its failed request,
+        with ``retryable`` and ``status``; a digest that still comes back
+        ``PARTIAL`` (a skipped item, or a condenser that went on) is
+        ``CONDENSATION_FAILED``.  The notes and the status are not kept.
         """
-        digest, _notes, _status = self._condense(title, text, query, stage, self.condense_config)
+        config = dataclasses.replace(self.condense_config, continue_on_error=False)
+        digest, _notes, status = self._condense(title, text, query, stage, config)
+        if status is ProcessingStatus.PARTIAL:
+            raise self._error(
+                AgentFailure.CONDENSATION_FAILED,
+                f"a {len(text)}-character text could not be condensed to fit "
+                f"{config.max_context_chars} characters: part of the text was left out of "
+                f"the digest (status: {status.value})",
+            )
         return digest
 
     def _condense(
