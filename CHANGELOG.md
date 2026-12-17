@@ -88,6 +88,42 @@ All notable changes to bmlib are documented here. The format is based on
     ledger left alone for a month re-fetches each day that was under two months
     old when last fetched.
   - Held together by thirteen new `days_needing` oracle cases.
+- **A cell that spans rows is read** (#885, both languages;
+  `bmlib.fulltext.jats_parser`). `rowspan` was ignored, so a row lying under a
+  spanning cell lost that column and its later cells stood one column to the
+  left: `Placebo | 98 | 12` under `Outcome | Arm | n | Deaths`. The spanning
+  cell's text now stands in every row it covers, in `header_rows`,
+  `body_rows`, `html_content` and the canonical text.
+  - **No span leaves its row group**, and `rowspan="0"` runs to the end of it
+    (HTML's rules). A blank row under a span stays blank.
+  - **A span that contradicts the row under it is not followed.** Some
+    deposits span a whole row over the next one, or print a covered cell again
+    as an empty one. Where following the span would push the row past the
+    table's edge, and the row is as wide as the table itself or covered in
+    every column with text, it is read as deposited, and counted in one
+    WARNING per article (139 tables of 74,063 moved).
+  - **Two bounds, for hostile markup.** One document's covered cells repeat at
+    most 2,000,000 characters (the largest article measured: 163,000); past
+    it the open spans are dropped, with a WARNING. And a table's short rows are
+    padded with at most 100,000 empty cells in `html_content`, then not at all:
+    1,500 one-cell rows above one of 1,500 cells rendered 36 MB (since #873).
+  - The WARNING for a refused span counts `colspan` and `rowspan` values, where
+    it counted cells, and its wording changed.
+  - **What moves**, diffed against `main` over every field of the article, the
+    HTML and the canonical text:
+
+    | Corpus | Articles | Move | Tables moved | Whose rows are all of one width now |
+    |---|---|---|---|---|
+    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 2,452 | 4,892 | 4,837 |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 33,135 | 67,622 | 67,016 |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 841 | 1,549 | 1,461 |
+
+    Only tables move, and no row loses text or leaves its place. No article
+    without a `rowspan` above 1 moves.
+  - **Stored values**: `RENDERER_VERSION` is 12, so every cached full text
+    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 6, so
+    stored canonical texts of an earlier version, and the chunks, embeddings
+    and citations pointing into them, re-derive.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
   the affiliation's whole segment again to see whether it opened it, and

@@ -110,6 +110,16 @@ The Python library is documented separately, in the repository's
   `MAX_RECHECK_AGE_PERCENT` (1000) or without a settle period:
   `SettleDaysError` gains `RecheckTooLarge` and `RecheckWithoutSettle`
   (**Breaking** for an exhaustive match).
+- **A cell that spans rows is read** (#885, as in Python; the rules and the
+  figures are in the root `CHANGELOG.md`). `rowspan` was ignored, so the cells
+  after a spanned column stood one column to the left. The spanning cell's text
+  now stands in every row it covers, in `header_rows`, `body_rows`,
+  `html_content` and the canonical text, here and in bmlib-ffi. No field is
+  added. `JatsReport::warnings` gains a line for spans that contradict the row
+  under them and one for spans dropped at the bound, and the line for a refused
+  span is reworded. `JATS_CANONICAL_VERSION` is 6, so stored canonical texts of
+  an earlier version, and the chunks, embeddings and citations pointing into
+  them, re-derive.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
   no longer reads the affiliation's whole segment again, and its cuts are

@@ -99,8 +99,9 @@ assert!(report.debug[0].starts_with("produced no authors"));
   document cannot produce one, so each is a claim that the reader is wrong.
   `unwind_diagnostics(&state)` is the pure half, for a state of your own.
 - `warnings` are counted losses that are the deposit's, not the reader's:
-  refused `colspan`s, `<contrib>`s from which no name could be read, formulas
-  that reached no field, and the rest, each once per article.
+  refused spans, rows a `rowspan` does not fit, `rowspan`s dropped at the
+  bound, `<contrib>`s from which no name could be read, formulas that reached
+  no field, and the rest, each once per article.
 - `debug` are the lines logged at DEBUG, as Python logs them: an article
   whose contributor list names nobody (one that names people and still yields
   no authors is a warning, since they were most likely routed elsewhere).
@@ -411,7 +412,7 @@ A `CanonicalText` is one string, `text`, and every piece of it as a
 `sections` a `level` (1 is top), an optional `heading_span` and its `blocks`
 (each a `BlockKind::Paragraph` or `TableRow`, cells joined by a tab). Pieces
 are joined by `BLOCK_SEPARATOR` (`"\n\n"`) and nothing else.
-`source_format` and `converter_version` (`"jats-5"`, `"markdown-1"`,
+`source_format` and `converter_version` (`"jats-6"`, `"markdown-1"`,
 `"plain_text-1"`) say what made it.
 
 **Spans count Unicode code points** (`char`s), half-open, never bytes, as

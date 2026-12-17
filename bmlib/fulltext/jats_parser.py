@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import codecs
 import logging
+import math
 import re
 import xml.sax
 import xml.sax.handler
@@ -65,7 +66,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 11
+RENDERER_VERSION = 12
 
 MAX_HEADING_LEVEL = 6
 
@@ -607,11 +608,109 @@ class _FigureBuilder(_GraphicHolder, _FootnoteHolder):
 
 
 @dataclass
+class _TableRow:
+    """One ``<tr>`` that holds cells."""
+
+    # Its row group and its place among all rows, those without cells included.
+    group: int
+    at: int
+    # Each cell's text, ``colspan`` and ``rowspan``.
+    cells: list[tuple[str, int, float]]
+    # What each column holds, once :func:`_lay_out_rows` has placed the cells.
+    texts: list[str] = field(default_factory=list)
+
+    def place(self, covered: dict[int, str]) -> tuple[list[str], dict[int, tuple[str, float]]]:
+        """Place the cells in the columns that ``covered`` leaves free.
+
+        Returns:
+            What each column then holds, a covered one its text in ``covered``;
+            and, for each column a cell spans down from, the text to repeat in
+            it and the ``at`` of the first row not covered. A cell spanning
+            columns too has its text in the first and "" in the others.
+        """
+        row: list[str] = []
+        opened: dict[int, tuple[str, float]] = {}
+        for text, colspan, rowspan in self.cells:
+            while len(row) in covered:
+                row.append(covered[len(row)])
+            for part in [text] + [""] * (colspan - 1):
+                if rowspan > 1:
+                    opened[len(row)] = (part, self.at + rowspan)
+                row.append(part)
+        row += [covered.get(at, "") for at in range(len(row), max(covered, default=-1) + 1)]
+        return row, opened
+
+
+@dataclass
 class _PanelRows:
     """The rows of one ``<table>``, of which a ``<table-wrap>`` may hold several."""
 
-    header: list[list[str]] = field(default_factory=list)
-    body: list[list[str]] = field(default_factory=list)
+    header: list[_TableRow] = field(default_factory=list)
+    body: list[_TableRow] = field(default_factory=list)
+
+
+@dataclass
+class _SpanTally:
+    """What reading the ``rowspan``s of a document has come to (issue #885)."""
+
+    #: Characters repeated in covered cells, up to :data:`_MAX_REPEATED_CHARS`.
+    repeated: int = 0
+    #: Rows at which the open spans were dropped, that being spent.
+    dropped: int = 0
+    #: Rows read as deposited, a span over them contradicting their own cells.
+    contradicted: int = 0
+
+
+def _lay_out_rows(rows: list[_TableRow], tally: _SpanTally) -> None:
+    """Fill each row's ``texts``, a spanning cell's text repeated where it covers.
+
+    A row lying under a ``rowspan`` omits that column, so without this its later
+    cells stood under the wrong headings (issue #885). No span leaves its row
+    group (HTML's rule). A span is not followed over a row that contradicts it:
+    following it would push the row past the table's edge, and the row's own
+    cells are as wide as the table or the spans cover every column with text.
+    Such a deposit spans one whole row over the next, or prints a covered cell
+    again as an empty one.
+
+    Args:
+        rows: One table's rows, in order.
+        tally: What the document has come to so far, added to.
+    """
+    # The table's width is read off the rows no span covers, the first one's
+    # empty cells counted and a later one's not, as the HTML's is; `printed` is
+    # how many of its columns hold text.
+    width, printed, group, end = 0, 0, -1, 0.0
+    for row in rows:
+        if row.group != group:
+            group, end = row.group, 0.0
+        if row.at >= end:
+            own = row.place({})[0]
+            width = max(width, _text_width(own) if width else len(own))
+            printed = max(printed, _text_width(own))
+        end = max([end, *(row.at + rowspan for _, _, rowspan in row.cells)])
+
+    spans: dict[int, tuple[str, float]] = {}
+    group = -1
+    for row in rows:
+        if row.group != group:
+            group, spans = row.group, {}
+        spans = {at: span for at, span in spans.items() if span[1] > row.at}
+        size = max(spans, default=-1) + 1 + sum(len(text) for text, _ in spans.values())
+        if tally.repeated + size > _MAX_REPEATED_CHARS:
+            tally.dropped += 1
+            spans = {}
+        else:
+            tally.repeated += size
+        row.texts, opened = row.place({at: text for at, (text, _) in spans.items()})
+        if spans and len(row.texts) > width:
+            own, own_opened = row.place({})
+            if len(own) == width or all(at in spans for at in range(printed or width)):
+                row.texts, opened = own, own_opened
+                tally.contradicted += 1
+        if not any(text for text, _, _ in row.cells):
+            # A row that reports nothing stays blank, whatever covers it.
+            row.texts = [""] * len(row.texts)
+        spans |= opened
 
 
 @dataclass
@@ -624,7 +723,9 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     # too: the deposits measured group a table's panels there, beside its image
     # (issue #873).
     panels: list[_PanelRows] = field(default_factory=lambda: [_PanelRows()])
-    current_row: list[str] = field(default_factory=list)
+    current_row: list[tuple[str, int, float]] = field(default_factory=list)
+    row_group: int = 0
+    row_count: int = 0
     current_cell_text: str = ""
     # What parts the open cell's next text from what it holds (issue #877).
     cell_gap: str = ""
@@ -636,6 +737,7 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     current_row_cell_count: int = 0
     current_row_header_cell_count: int = 0
     current_colspan: int = 1
+    current_rowspan: float = 1
 
     def start_table(self) -> None:
         """Open a panel, unless the last one holds no row yet."""
@@ -647,17 +749,21 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
         self.in_body = False
 
     def end_header(self) -> None:
+        self.row_group += 1
         self.in_header = False
 
     def start_body(self) -> None:
+        self.row_group += 1
         self.in_body = True
         self.in_header = False
 
     def end_body(self) -> None:
+        self.row_group += 1
         self.in_body = False
 
     def start_row(self) -> None:
         self.in_row = True
+        self.row_count += 1
         self.current_row = []
         self.current_row_has_header_cells = False
         self.current_row_cell_count = 0
@@ -674,23 +780,25 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
                 self.current_row_cell_count > 0
                 and self.current_row_header_cell_count == self.current_row_cell_count
             )
+            row = _TableRow(self.row_group, self.row_count, self.current_row)
             panel = self.panels[-1]
             first = not panel.header and not panel.body
             if self.in_header or (all_header_cells and not self.in_body and first):
-                panel.header.append(self.current_row)
+                panel.header.append(row)
             else:
-                panel.body.append(self.current_row)
+                panel.body.append(row)
         self.in_row = False
         self.current_row = []
         self.current_row_has_header_cells = False
         self.current_row_cell_count = 0
         self.current_row_header_cell_count = 0
 
-    def start_cell(self, is_header: bool = False, colspan: int = 1) -> None:
+    def start_cell(self, is_header: bool = False, colspan: int = 1, rowspan: float = 1) -> None:
         self.in_cell = True
         self.current_cell_text = ""
         self.cell_gap = ""
         self.current_colspan = max(1, colspan)
+        self.current_rowspan = rowspan
         self.current_row_cell_count += 1
         if is_header or self.in_header:
             self.current_row_has_header_cells = True
@@ -699,12 +807,11 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     def end_cell(self) -> None:
         if self.in_cell:
             normalized = _normalize_whitespace(self.current_cell_text)
-            self.current_row.append(normalized)
-            for _ in range(1, self.current_colspan):
-                self.current_row.append("")
+            self.current_row.append((normalized, self.current_colspan, self.current_rowspan))
         self.in_cell = False
         self.current_cell_text = ""
         self.current_colspan = 1
+        self.current_rowspan = 1
 
     def part_cell_text(self, gap: str) -> None:
         """Part the open cell's next text from what it holds, once, by ``gap``."""
@@ -722,10 +829,12 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
             self.current_cell_text += self.cell_gap + text.replace("\n", " ").replace("\r", " ")
             self.cell_gap = ""
 
-    def build(self) -> JATSTableInfo:
+    def build(self, tally: _SpanTally) -> JATSTableInfo:
+        for panel in self.panels:
+            _lay_out_rows(panel.header + panel.body, tally)
         # A cell's line breaks are decided here, the whole table being read
         # (issue #874), before anything renders the rows.
-        rows = [row for panel in self.panels for row in panel.header + panel.body]
+        rows = [row.texts for panel in self.panels for row in panel.header + panel.body]
         cells = [cell for row in rows for cell in row]
         if any(_CELL_BREAK in cell for cell in cells):
             signed = _signed_words(cells)
@@ -750,24 +859,30 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
         # The first rows set the width and a later one widens it as far as its
         # last cell with text (issue #873), so the empty cells of a full-width
         # row's over-declared ``colspan`` add no column.
-        widths = [len(row) for row in panel.header[:1] + panel.body[:1]]
-        widths += [_text_width(row) for row in panel.header + panel.body]
+        header, body = ([row.texts for row in rows] for rows in (panel.header, panel.body))
+        widths = [len(row) for row in header[:1] + body[:1]]
+        widths += [_text_width(row) for row in header + body]
         col_count = max(widths, default=0)
         if col_count == 0:
             return ""
+        padded = sum(max(0, col_count - len(row)) for row in header + body) <= _MAX_PADDING_CELLS
+
+        def cells(row: list[str]) -> list[str]:
+            return _pad_row(row, col_count if padded else min(len(row), col_count))
+
         parts: list[str] = ["<table>"]
-        if panel.header:
+        if header:
             parts.append("  <thead>")
-            for row in panel.header:
+            for row in header:
                 parts.append("    <tr>")
-                for cell in _pad_row(row, col_count):
+                for cell in cells(row):
                     parts.append(f"      <th>{html_escape(cell)}</th>")
                 parts.append("    </tr>")
             parts.append("  </thead>")
         parts.append("  <tbody>")
-        for row in panel.body:
+        for row in body:
             parts.append("    <tr>")
-            for cell in _pad_row(row, col_count):
+            for cell in cells(row):
                 parts.append(f"      <td>{html_escape(cell)}</td>")
             parts.append("    </tr>")
         parts.append("  </tbody>")
@@ -2331,8 +2446,8 @@ def _pad_row(row: list[str], count: int) -> list[str]:
     return row + [""] * (count - len(row))
 
 
-#: The widest ``colspan`` this module will honour. ``colspan`` is CDATA, so a
-#: publisher may deposit any string of digits, and :meth:`_TableBuilder.end_cell`
+#: The most columns or rows one cell may span. ``colspan`` is CDATA, so a
+#: publisher may deposit any string of digits, and :meth:`_TableRow.place`
 #: materialises ``colspan - 1`` empty strings per cell — a 305-byte document
 #: declaring ``colspan="20000000"`` rendered a 320 MB ``html_content`` at ~2.1 GB
 #: peak RSS, which ``FullTextService`` then wrote to its disk cache; a larger
@@ -2340,11 +2455,25 @@ def _pad_row(row: list[str], count: int) -> list[str]:
 #: verbatim — and ``MemoryError`` is not a ``_BUG_TYPES`` member, so the tier
 #: chain reports the article as unavailable and says nothing. No real table is a
 #: thousand columns wide, so the bound costs nothing a document plausibly meant.
-_MAX_COLSPAN = 1000
+#: ``rowspan`` shares it: none of the 16 million measured is above 200.
+_MAX_SPAN = 1000
+
+#: The most characters one document's covered cells may repeat (issue #885), a
+#: column counting as one. One long cell spanning many short rows costs its
+#: length in each, so a few kilobytes could render gigabytes. Past it the open
+#: spans are dropped and counted. The largest article measured repeats 163,000.
+_MAX_REPEATED_CHARS = 2_000_000
+
+#: The most empty cells a table's short rows are padded with. Past it they are
+#: printed as short as they are, which moves no cell: 1,500 one-cell rows above
+#: one of 1,500 cells rendered 36 MB. The largest table measured takes 1,180.
+_MAX_PADDING_CELLS = 100_000
 
 
-def _read_span(attrs: xml.sax.xmlreader.AttributesImpl) -> tuple[int, str | None]:
-    """Read a cell's ``colspan``, rejecting a value this module will not honour.
+def _read_span(
+    attrs: xml.sax.xmlreader.AttributesImpl, name: str = "colspan"
+) -> tuple[int, str | None]:
+    """Read a cell's ``colspan`` or ``rowspan``, rejecting one not to be honoured.
 
     ``colspan`` is CDATA in JATS, so ``"two"``, ``"1.5"``, a whitespace-only
     value and ``"20000000"`` are all well-formed markup. A bare ``int()`` raised
@@ -2356,41 +2485,38 @@ def _read_span(attrs: xml.sax.xmlreader.AttributesImpl) -> tuple[int, str | None
 
     **Both ends are bounded, and for the same reason.** The low end needs no
     guard — :meth:`_TableBuilder.start_cell` clamps with ``max(1, …)`` — but the
-    high end is what reintroduces #129: see :data:`_MAX_COLSPAN`. Bounding only
+    high end is what reintroduces #129: see :data:`_MAX_SPAN`. Bounding only
     the value ``int()`` refuses, and leaving the value it accepts unbounded, is
     the shape the original fix shipped with.
 
     A rejected span is **not** cosmetic, which is why this returns the raw value
     rather than swallowing it. :func:`_pad_row` pads a short row at the *end*,
-    so a span rendered as 1 instead of 2 does not blank a cell — it slides every
-    later cell in that row one column left. A results row reading ``Mean=42,
+    so a ``colspan`` read as 1 instead of 2 does not blank a cell — it slides
+    every later cell in that row one column left, as a refused ``rowspan`` does
+    in the rows below. A results row reading ``Mean=42,
     SD=7.1`` renders as ``n=42, Mean=7.1, SD=''``: wrong numbers under the right
     headings, with no visual tell. The caller counts these so
     :func:`_audit_parse` can report them once per article at WARNING.
 
-    ``rowspan`` needs no companion — this module never reads it.
-
     Args:
         attrs: The cell element's attributes.
+        name: Which of the two attributes to read. They are typed and refused
+            alike; 0 is a ``rowspan``'s "to the end of the row group".
 
     Returns:
         ``(span, rejected)``. ``rejected`` is ``None`` where the declaration was
         honoured, and otherwise the raw value, for the caller to count. An
-        absent or empty ``colspan`` is neither honoured nor rejected: it is a
+        absent or empty span is neither honoured nor rejected: it is a
         missing value, not a malformed one, so it yields ``(1, None)``.
     """
-    raw = attrs.get("colspan", "1") or "1"
+    raw = attrs.get(name, "1") or "1"
     try:
         span = int(raw)
     except ValueError:
-        logger.debug("Unparseable colspan=%r; treating the cell as one column", raw)
+        logger.debug("Unparseable %s=%r; treating it as 1", name, raw)
         return 1, raw
-    if span > _MAX_COLSPAN:
-        logger.debug(
-            "colspan=%r exceeds the %d-column bound; treating the cell as one column",
-            raw,
-            _MAX_COLSPAN,
-        )
+    if span > _MAX_SPAN:
+        logger.debug("%s=%r exceeds the bound of %d; treating it as 1", name, raw, _MAX_SPAN)
         return 1, raw
     return span, None
 
@@ -3613,12 +3739,15 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         # <surname> since #264, so a mononym counts and a <string-name>'s
         # <surname> child is not the same name twice.
         self.front_contributor_name_count = 0
-        # Cells whose declared `colspan` this module refused to honour, counted
+        # `colspan` and `rowspan` values this module refused to honour, counted
         # so `_audit_parse` can report them once per article rather than once
         # per cell. Not a cosmetic tally: a refused span slides every later cell
         # in its row one column left, so the table renders wrong numbers under
         # the right headings — see `_read_span`.
         self.rejected_spans = 0
+        # What its `rowspan`s have come to, the document over, as their bound is
+        # the document's: see `_lay_out_rows`.
+        self.span_tally = _SpanTally()
         # <contrib> elements collected as an author from which no name could be
         # read, counted so `_audit_parse` reports them once per article at
         # WARNING — the level and the granularity `rejected_spans` above
@@ -4225,16 +4354,18 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         """The innermost open ``<table-wrap>``, for the same reason."""
         return self.table_stack[-1].builder if self.table_stack else None
 
-    def _cell_span(self, attrs: xml.sax.xmlreader.AttributesImpl) -> int:
-        """Read a cell's ``colspan``, counting one this module would not honour.
+    def _start_cell(
+        self, table: _TableBuilder, attrs: xml.sax.xmlreader.AttributesImpl, *, is_header: bool
+    ) -> None:
+        """Open a cell with the spans it declares, counting a refused one.
 
         The counting half of :func:`_read_span`, kept here so the predicate
         stays a pure function and both cell branches share one line.
         """
-        span, rejected = _read_span(attrs)
-        if rejected is not None:
-            self.rejected_spans += 1
-        return span
+        colspan, bad_colspan = _read_span(attrs)
+        rowspan, bad_rowspan = _read_span(attrs, "rowspan")
+        self.rejected_spans += (bad_colspan is not None) + (bad_rowspan is not None)
+        table.start_cell(is_header=is_header, colspan=colspan, rowspan=rowspan or math.inf)
 
     # -- End-of-parse audit --------------------------------------------------
 
@@ -7071,11 +7202,11 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         elif name == "th":
             current_table = self.current_table
             if current_table is not None:
-                current_table.start_cell(is_header=True, colspan=self._cell_span(attrs))
+                self._start_cell(current_table, attrs, is_header=True)
         elif name == "td":
             current_table = self.current_table
             if current_table is not None:
-                current_table.start_cell(is_header=False, colspan=self._cell_span(attrs))
+                self._start_cell(current_table, attrs, is_header=False)
         elif name == "ref-list":
             self.in_ref_list = True
         elif name == "ref":
@@ -8511,7 +8642,7 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             current_table = self.current_table
             if current_table is not None:
                 current_table.end_header()
-        elif name == "tbody":
+        elif name in ("tbody", "tfoot"):
             current_table = self.current_table
             if current_table is not None:
                 current_table.end_body()
@@ -8543,7 +8674,7 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             if self.table_stack:
                 # Guarded for the reason </fig> is; SAX makes it unreachable.
                 table_frame = self.table_stack.pop()
-                self.table_slots[table_frame.slot] = table_frame.builder.build()
+                self.table_slots[table_frame.slot] = table_frame.builder.build(self.span_tally)
 
         elif name == "ref-list":
             self.in_ref_list = False
@@ -9221,7 +9352,7 @@ def _audit_parse(handler: _JATSHandler, *, warn: bool = True) -> None:
 
     An unbalanced stack or counter is issue #134 and logs at ERROR here; the
     zero-author case is issue #121 and picks its own level in
-    :func:`_report_zero_authors`; a refused ``colspan`` is #129's other half
+    :func:`_report_zero_authors`; a refused span is #129's other half
     and logs at WARNING. All three live at this one call site because it is
     the only place every entry point can hear them.
 
@@ -9262,11 +9393,30 @@ def _audit_parse(handler: _JATSHandler, *, warn: bool = True) -> None:
         # per article rather than once per cell, which a 40-cell table made
         # unreadable.
         logger.warning(
-            "JATS parse of %s: %d table cell(s) declared a colspan this parser "
-            "would not honour and were rendered as one column — every later cell "
-            "in those rows sits one column left of where the document put it",
+            "JATS parse of %s: %d colspan or rowspan value(s) of table cells are ones "
+            "this parser would not honour and were read as 1 — later cells in those "
+            "rows, or in the rows below, sit left of where the document put them",
             article,
             handler.rejected_spans,
+        )
+
+    if handler.span_tally.contradicted:
+        # WARNING for `rejected_spans`' reason: only a deposit reaches it.
+        logger.warning(
+            "JATS parse of %s: %d table row(s) do not fit their table under the rowspans "
+            "over them, and were read as deposited without those",
+            article,
+            handler.span_tally.contradicted,
+        )
+
+    if handler.span_tally.dropped:
+        # WARNING for `rejected_spans`' reason: only a deposit reaches it.
+        logger.warning(
+            "JATS parse of %s: the rowspans open at %d table row(s) were dropped, the "
+            "cells they cover having repeated all the text one document may — later "
+            "cells in the rows below sit left of where the document put them",
+            article,
+            handler.span_tally.dropped,
         )
 
     if handler.contribs_naming_nobody:

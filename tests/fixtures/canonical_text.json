@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1425,7 +1425,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1538,7 +1538,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1600,7 +1600,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1670,7 +1670,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1732,7 +1732,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
       }
     },
     {
@@ -1808,7 +1808,76 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-5"
+        "converter_version": "jats-6"
+      }
+    },
+    {
+      "name": "jats/table-rowspan",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article><front><article-meta>\n<title-group><article-title>Spanned rows</article-title></title-group>\n</article-meta></front>\n<body><sec><title>Results</title>\n<table-wrap id=\"t1\"><label>Table 1</label>\n<table><thead><tr><th rowspan=\"2\">Outcome</th><th rowspan=\"2\">Arm</th><th colspan=\"2\">Deaths</th></tr><tr><th>n</th><th>%</th></tr></thead>\n<tbody><tr><td rowspan=\"2\">Mortality</td><td>Drug</td><td>5</td><td>2</td></tr><tr><td>Placebo</td><td>12</td><td>6</td></tr></tbody></table></table-wrap>\n</sec></body>\n</article>\n",
+      "expected": {
+        "text": "Spanned rows\n\nResults\n\nTables\n\nTable 1\n\nOutcome\tArm\tDeaths\t\n\nOutcome\tArm\tn\t%\n\nMortality\tDrug\t5\t2\n\nMortality\tPlacebo\t12\t6",
+        "title_span": {
+          "start": 0,
+          "end": 12
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 14,
+              "end": 21
+            },
+            "blocks": []
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 23,
+              "end": 29
+            },
+            "blocks": []
+          },
+          {
+            "level": 2,
+            "heading_span": {
+              "start": 31,
+              "end": 38
+            },
+            "blocks": [
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 40,
+                  "end": 59
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 61,
+                  "end": 76
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 78,
+                  "end": 96
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 98,
+                  "end": 120
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-6"
       }
     },
     {

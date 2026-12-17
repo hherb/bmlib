@@ -103,6 +103,8 @@ Finally, **a value that will not parse costs its own row and nothing more** (#12
 
 **Several `<table>`s in one `<table-wrap>` are panels, never alternatives** (#873), an `<alternatives>` around them included: in all 89 such groups measured the tables' text differs, so keeping one would lose the others' numbers. Each is one `<table>` in `html_content`, as wide as its last cell with text, and a later panel's header rows stand in `body_rows` above the rows they head, which is the document's order and adds no field. The argument and the figures are in `docs/DECISIONS.md`, *fulltext — the tables of one `<table-wrap>` are panels*.
 
+**A cell that spans rows is repeated in each row it covers** (#885), so a row reads whole and its numbers stand under their own headings. The rows of a table are placed once the table is read (`_lay_out_rows`), because only then is its width known, and the width is what tells a span that contradicts the row under it. The argument and the figures are in `docs/DECISIONS.md`, *fulltext — a cell that spans rows is repeated in each*.
+
 
 ## Key design patterns
 

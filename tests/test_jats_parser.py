@@ -15728,6 +15728,7 @@ class TestTheAuditNetIsComplete:
             "references",
             "refused_apparatus_prose",
             "rejected_spans",
+            "span_tally",
             "suppressed_nested_articles",
             # Issue #497's injected block holds a level of
             # `nested_article_depth` while open, so a block left open is
@@ -16690,8 +16691,8 @@ class TestARefusedSpanIsBoundedAndReported:
 
         warnings = parser_log.messages(logging.WARNING)
         assert len(warnings) == 1
-        assert "4 table cell(s)" in warnings[0]
-        assert "one column left" in warnings[0]
+        assert "4 colspan or rowspan value(s)" in warnings[0]
+        assert "left of where the document put them" in warnings[0]
 
     def test_a_span_beyond_the_bound_is_refused_rather_than_materialised(self, parser_log):
         """The half that reintroduced #129, in the shape the fix did not cover.
@@ -16710,8 +16711,10 @@ class TestARefusedSpanIsBoundedAndReported:
         html = JATSParser(data).to_html()
 
         assert len(html) < 100_000
-        assert any("exceeds the 1000-column bound" in m for m in parser_log.messages())
-        assert any("1 table cell(s)" in m for m in parser_log.messages(logging.WARNING))
+        assert any("exceeds the bound of 1000" in m for m in parser_log.messages())
+        assert any(
+            "1 colspan or rowspan value(s)" in m for m in parser_log.messages(logging.WARNING)
+        )
 
     def test_a_span_inside_the_bound_is_still_honoured(self, parser_log):
         """The negative control: the bound must not refuse a real wide table."""
@@ -23344,3 +23347,271 @@ class TestEveryTableOfATableWrapIsReadWhole:
 
         assert table.body_rows == rows[::step]
         assert "<td>ER- 42</td>" in table.html_content
+
+
+class TestARowspanIsRead:
+    """Issue #885: the cells after a spanned column stood one column to the left.
+
+    ``rowspan`` was never read, so a row lying under a spanning cell lost that
+    column and its numbers stood under the wrong headings. The spanning cell's
+    text is repeated in every row it covers (the maintainer's decision). The
+    figures are in docs/DECISIONS.md.
+    """
+
+    @staticmethod
+    def _rows(table_markup: str) -> list[list[str]]:
+        (table,) = JATSParser(_table_containing(table_markup)).parse().tables
+        return [*table.header_rows, *table.body_rows]
+
+    def test_the_cells_after_a_spanned_column_stay_under_their_headings(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th>Outcome</th><th>Arm</th><th>n</th></tr></thead><tbody>"
+            "<tr><td rowspan='2'>Mortality</td><td>Drug</td><td>100</td></tr>"
+            "<tr><td>Placebo</td><td>98</td></tr>"
+            "<tr><td>Stroke</td><td>Drug</td><td>97</td></tr></tbody></table>"
+        )
+        article = JATSParser(data).parse()
+        (table,) = article.tables
+
+        assert table.body_rows == [
+            ["Mortality", "Drug", "100"],
+            ["Mortality", "Placebo", "98"],
+            ["Stroke", "Drug", "97"],
+        ]
+        assert _rendered(table.html_content)[0][2] == ["td:Mortality", "td:Placebo", "td:98"]
+        assert "Mortality\tPlacebo\t98" in canonical_from_jats(article).text
+
+    def test_a_two_row_header_keeps_its_columns(self) -> None:
+        data = _table_containing(
+            "<table><thead><tr><th rowspan='2'>Outcome</th><th colspan='2'>Drug</th>"
+            "<th rowspan='2' colspan='2'>P</th></tr><tr><th>n</th><th>%</th></tr></thead>"
+            "<tbody><tr><td>Death</td><td>5</td><td>2</td><td>0.1</td><td>a</td></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert table.header_rows == [
+            ["Outcome", "Drug", "", "P", ""],
+            ["Outcome", "n", "%", "P", ""],
+        ]
+
+    def test_spans_side_by_side_at_the_end_and_after_a_gap_are_filled(self) -> None:
+        assert self._rows(
+            "<table><tbody>"
+            "<tr><td rowspan='3'>A</td><td rowspan='2'>B</td><td>1</td><td rowspan='3'>Z</td></tr>"
+            "<tr><td>2</td></tr>"
+            "<tr><td>C</td></tr>"
+            "</tbody></table>"
+        ) == [["A", "B", "1", "Z"], ["A", "B", "2", "Z"], ["A", "C", "", "Z"]]
+
+    def test_a_span_opened_under_another_one_is_filled(self) -> None:
+        assert self._rows(
+            "<table><tbody><tr><td rowspan='3'>A</td><td>1</td><td>2</td></tr>"
+            "<tr><td rowspan='2'>B</td><td>3</td></tr><tr><td>4</td></tr></tbody></table>"
+        ) == [["A", "1", "2"], ["A", "B", "3"], ["A", "B", "4"]]
+
+    @pytest.mark.parametrize(
+        ("first", "second"),
+        [
+            ("<thead>{}</thead>", "<tbody>{}</tbody>"),
+            ("<thead>{}</thead>", "<tfoot>{}</tfoot>"),
+            ("<tfoot>{}</tfoot>", "<tbody>{}</tbody>"),
+            ("<tbody>{}</tbody>", "<tbody>{}</tbody>"),
+            ("<tbody>{}</tbody>", "<tfoot>{}</tfoot>"),
+            ("<tbody>{}</tbody></table>", "<table><tbody>{}</tbody>"),
+            ("<tfoot>{}</tfoot>", "{}"),
+        ],
+    )
+    def test_a_span_ends_with_its_row_group(self, first: str, second: str) -> None:
+        one = first.format("<tr><td rowspan='5'>A</td><td>1</td></tr>")
+        two = second.format("<tr><td>B</td></tr>")
+
+        assert self._rows(f"<table>{one}{two}</table>") == [["A", "1"], ["B"]]
+
+    def test_a_span_of_bare_rows_ends_at_a_row_group(self) -> None:
+        assert self._rows(
+            "<table><tr><td rowspan='5'>A</td><td>1</td></tr>"
+            "<tbody><tr><td>B</td></tr></tbody></table>"
+        ) == [["A", "1"], ["B"]]
+
+    def test_a_span_of_zero_runs_to_the_end_of_its_row_group(self) -> None:
+        assert self._rows(
+            "<table><tbody><tr><td rowspan='0'>A</td><td>1</td></tr><tr><td>2</td></tr>"
+            "<tr><td>3</td></tr></tbody><tbody><tr><td>B</td></tr></tbody></table>"
+        ) == [["A", "1"], ["A", "2"], ["A", "3"], ["B"]]
+
+    @pytest.mark.parametrize("value", ["1", "", "-3"])
+    def test_a_span_of_one_row_covers_nothing(self, value: str, parser_log) -> None:
+        rows = self._rows(
+            f"<table><tr><td rowspan='{value}'>A</td></tr><tr><td>B</td></tr></table>"
+        )
+
+        assert rows == [["A"], ["B"]]
+        assert not parser_log.messages(logging.WARNING)
+
+    def test_a_row_without_cells_is_counted_and_not_printed(self) -> None:
+        # Printing it would repeat the row above, numbers and all.
+        assert self._rows(
+            "<table><tbody><tr><td rowspan='2'>A</td><td rowspan='2'>1</td></tr><tr/>"
+            "<tr><td>B</td><td>2</td></tr></tbody></table>"
+        ) == [["A", "1"], ["B", "2"]]
+
+    def test_a_row_without_text_stays_blank(self) -> None:
+        # The repeated text alone would print a row that reports nothing.
+        article = JATSParser(
+            _table_containing(
+                "<table><tbody><tr><td rowspan='3'>A</td><td>1</td></tr><tr><td/></tr>"
+                "<tr><td>2</td></tr></tbody></table>"
+            )
+        ).parse()
+
+        assert article.tables[0].body_rows == [["A", "1"], ["", ""], ["A", "2"]]
+        assert canonical_from_jats(article).text.endswith("A\t1\n\nA\t2")
+
+    def test_a_wide_cell_over_a_spanned_column_takes_it_for_its_row(self, parser_log) -> None:
+        assert self._rows(
+            "<table><tbody><tr><td>1</td><td rowspan='3'>A</td></tr>"
+            "<tr><td colspan='2'>Wide</td></tr><tr><td>2</td></tr></tbody></table>"
+        ) == [["1", "A"], ["Wide", ""], ["2", "A"]]
+        assert not parser_log.messages(logging.WARNING)
+
+    def test_a_row_that_fills_the_table_itself_is_read_as_deposited(self, parser_log) -> None:
+        # PMC10032559's TAB2: every cell of a row spans two, yet the next row is
+        # whole. Following the spans set two risk factors side by side in one row.
+        rows = self._rows(
+            "<table><thead><tr><th>Factor</th><th>RR</th></tr></thead><tbody>"
+            "<tr><td rowspan='2'>Diabetes</td><td rowspan='2'>2.02</td></tr>"
+            "<tr><td rowspan='2'>Pneumonia</td><td>3.71</td></tr><tr><td>4.56</td></tr>"
+            "<tr><td>Sex</td><td>0.99</td></tr></tbody></table>"
+        )
+
+        assert rows == [
+            ["Factor", "RR"],
+            ["Diabetes", "2.02"],
+            ["Pneumonia", "3.71"],
+            ["Pneumonia", "4.56"],
+            ["Sex", "0.99"],
+        ]
+        (warning,) = parser_log.messages(logging.WARNING)
+        assert "1 table row(s) do not fit" in warning
+
+    def test_spans_over_every_column_with_text_are_contradicted_by_a_wide_row(self) -> None:
+        # PMC12084668's Table 2: the header's cells span two rows of results,
+        # which have more cells than the table's other rows have columns.
+        assert self._rows(
+            "<table><tr><th rowspan='2'>Year</th><th rowspan='2'>GI</th><th/></tr>"
+            "<tr><td>2023</td><td>467</td><td/><td/></tr></table>"
+        ) == [["Year", "GI", ""], ["2023", "467", "", ""]]
+
+    def test_a_row_merely_wider_than_its_table_is_filled(self) -> None:
+        # PMC12076221, a triangular matrix: a column with text is not covered.
+        assert self._rows(
+            "<table><tr><td>A</td><td>B</td><td>C</td></tr>"
+            "<tr><td rowspan='2'>x</td><td/><td/></tr>"
+            "<tr><td>1</td><td>2</td><td>3</td><td>4</td></tr></table>"
+        ) == [["A", "B", "C"], ["x", "", ""], ["x", "1", "2", "3", "4"]]
+
+    def test_a_table_without_text_outside_its_spans_goes_by_its_width(self) -> None:
+        assert self._rows(
+            "<table><tr><td rowspan='2'/><td/></tr><tr><td>1</td><td>2</td><td>3</td></tr></table>"
+        ) == [["", ""], ["", "1", "2", "3"]]
+
+    def test_an_empty_cell_the_table_has_room_for_is_a_cell(self) -> None:
+        # PMC12030796: the empty cell is a column of its own, not the covered
+        # one printed again, in 10 of the 11 archive articles of this shape.
+        assert self._rows(
+            "<table><tr><th rowspan='2'>Ref</th><th>Model</th><th colspan='2'>Reaction</th></tr>"
+            "<tr><th/><th>0.1</th><th>0.2</th></tr></table>"
+        ) == [["Ref", "Model", "Reaction", ""], ["Ref", "", "0.1", "0.2"]]
+
+    def test_a_covered_cell_printed_again_as_an_empty_one_is_not_filled_twice(self) -> None:
+        # PMC10035427's table-3. The row after it leaves the covered cell out.
+        assert self._rows(
+            "<table><tbody><tr><td rowspan='3'>ABIDE</td><td>OS</td><td>0.58</td></tr>"
+            "<tr><td/><td>OH</td><td>0.53</td></tr><tr><td>NS</td><td>0.55</td></tr>"
+            "</tbody></table>"
+        ) == [["ABIDE", "OS", "0.58"], ["", "OH", "0.53"], ["ABIDE", "NS", "0.55"]]
+
+    def test_a_wider_row_below_shows_that_the_span_fits(self, parser_log) -> None:
+        # PMC12183662: the first row declares fewer columns than the table has.
+        assert self._rows(
+            "<table><thead><tr><th rowspan='9'>Arm</th><th>Drug</th></tr>"
+            "<tr><th>n</th><th>%</th></tr></thead>"
+            "<tbody><tr><td>A</td><td>5</td><td>2</td></tr></tbody></table>"
+        ) == [["Arm", "Drug"], ["Arm", "n", "%"], ["A", "5", "2"]]
+        assert not parser_log.messages(logging.WARNING)
+
+    def test_a_covered_row_is_no_evidence_of_the_tables_width(self, parser_log) -> None:
+        assert self._rows(
+            "<table><tr><td rowspan='2'>A</td><td>1</td></tr>"
+            "<tr><td>2</td><td>3</td><td>4</td></tr></table>"
+        ) == [["A", "1"], ["A", "2", "3", "4"]]
+        assert not parser_log.messages(logging.WARNING)
+
+    def test_the_first_rows_empty_cells_and_no_later_ones_make_the_width(self) -> None:
+        # As in the HTML (#873): a full-width row declares any colspan.
+        assert self._rows(
+            "<table><tr><th>Arm</th><th>n</th><th/></tr>"
+            "<tr><td colspan='9'>Subgroup</td></tr>"
+            "<tr><td rowspan='2'>A</td><td>1</td><td/></tr>"
+            "<tr><td/><td>2</td><td/></tr></table>"
+        )[2:] == [["A", "1", ""], ["", "2", ""]]
+
+    def test_a_row_narrower_than_the_table_contradicts_nothing(self, parser_log) -> None:
+        assert self._rows(
+            "<table><tbody><tr><td rowspan='2'>A</td><td>1</td><td rowspan='2'>Z</td></tr>"
+            "<tr><td>2</td><td>3</td></tr></tbody></table>"
+        ) == [["A", "1", "Z"], ["A", "2", "Z", "3"]]
+        assert not parser_log.messages(logging.WARNING)
+
+    def test_spans_over_every_column_end_at_a_narrower_row_too(self) -> None:
+        assert self._rows(
+            "<table><tbody><tr><td rowspan='2'>A</td><td rowspan='2'>1</td></tr>"
+            "<tr><td>Note</td></tr></tbody></table>"
+        ) == [["A", "1"], ["Note"]]
+
+    @pytest.mark.parametrize("value", ["two", "1001"])
+    def test_a_refused_rowspan_is_one_row_and_reported(self, value: str, parser_log) -> None:
+        rows = self._rows(
+            f"<table><tr><td rowspan='{value}'>A</td></tr><tr><td>B</td></tr></table>"
+        )
+
+        assert rows == [["A"], ["B"]]
+        (warning,) = parser_log.messages(logging.WARNING)
+        assert "1 colspan or rowspan value(s)" in warning
+
+    def test_the_text_repeated_in_one_document_is_bounded(self, parser_log, monkeypatch) -> None:
+        # One long cell over many short rows costs its length times the rows.
+        monkeypatch.setattr(jats_parser_module, "_MAX_REPEATED_CHARS", 30)
+        table = (
+            "<table><tbody><tr><td rowspan='0'>0123456789</td><td>1</td></tr>"
+            "<tr><td>2</td></tr><tr><td>3</td></tr><tr><td>4</td></tr></tbody></table>"
+        )
+        data = _table_containing(f"{table}</table-wrap><table-wrap id='u'>{table}")
+        first, second = JATSParser(data).parse().tables
+
+        # 11 a covered row: two fit, then the rest of the table is as deposited,
+        # and the next table's first covered row is refused too.
+        assert first.body_rows == [
+            ["0123456789", "1"],
+            ["0123456789", "2"],
+            ["0123456789", "3"],
+            ["4"],
+        ]
+        assert second.body_rows == [["0123456789", "1"], ["2"], ["3"], ["4"]]
+        (warning,) = parser_log.messages(logging.WARNING)
+        assert "open at 2 table row(s)" in warning
+
+    def test_a_table_is_not_padded_without_bound(self) -> None:
+        # 1,500 one-cell rows over one 1,500-cell row rendered 36 MB.
+        n = 1500
+        data = _table_containing(
+            f"<table><tbody>{'<tr><td>a</td></tr>' * n}<tr>{'<td>x</td>' * n}</tr>"
+            "<tr><td colspan='1000'>w</td><td colspan='1000'/></tr></tbody></table>"
+        )
+        (table,) = JATSParser(data).parse().tables
+
+        assert len(table.html_content) < 500_000
+        assert table.html_content.count("<td>x</td>") == n
+        assert table.html_content.count("<td>a</td>") == n
+        # A row past the table's width is cut to it all the same.
+        assert table.html_content.count("<td></td>") == n - 1

@@ -7210,7 +7210,53 @@ an oversight:
   HTML holds exactly their cells with text. In 5 archive articles the rows move
   and the canonical text does not: they only change places with blank rows,
   which print nothing.
-- **`rowspan` is not this change** (#885): still unread, and larger.
+- **`rowspan` is not this change**: #885, the next section.
+
+## fulltext — a cell that spans rows is repeated in each (#885)
+
+Argued at `_lay_out_rows`. Pinned by `TestARowspanIsRead`, Rust's
+`a_rowspan_is_read`, the shared fixture's `jats/table-rowspan` and the oracle
+case `inline/rowspan-885/...`. What reads as an oversight:
+
+- **The text is repeated, where a `colspan`'s other columns are empty** (the
+  maintainer's decision, 2026-12-17, over an empty cell). A row then reads whole
+  on its own, for a model and for a chunk that starts mid-table. The cost is
+  that the canonical text prints a word more often than the paper does, so a
+  quote of a spanning cell can match in several rows.
+- **A blank row stays blank.** A repeated label alone would print a row that
+  reports nothing, where the canonical text printed none. A row without cells
+  is not printed either, though it counts as one of the rows spanned.
+- **A contradicted span is not followed, and counted.** Two shapes: a row whose
+  every cell spans two rows above a row that is whole (`PMC10032559` `TAB2`,
+  where following it set "Diabetes … 76%" and "Pneumonia … 92%" side by side in
+  one row), and a covered cell deposited again as an empty one (`PMC10035427`
+  `table-3`). 139 tables in 107 articles of the three corpora.
+  The rule asks that the filled row pass the table's edge, and that its own
+  cells be exactly as wide as the table or the spans cover every column with
+  text (`PMC12084668` Table 2, whose header spans two wider rows of results). A
+  row merely wider is filled (`PMC12076221`, a triangular matrix), and so is
+  one merely narrower than the table: of nine such archive tables read, the
+  spans are right in five, whose rows end in one empty cell too many.
+- **The table's width is read off the rows no span covers**, the whole table
+  being read first. The widest row *so far* was tried, and refused the spans of
+  10 more archive tables, right ones among them: the first header row of
+  `PMC12183662`'s declares fewer columns than the table has.
+- **An empty cell the table has room for is read as a cell.** `PMC12061706`
+  Table 13 prints covered cells again as empty ones under a header with one
+  blank column too many, so its rows are shifted one column, as a browser shows
+  them. 11 archive articles have rows of this shape, and in the other 10 the
+  empty cell is a column of its own: a rule that mended the one would shift them.
+- **What moves**: 2,452 of 8,118 served, 33,135 of 97,909 archive and 841 of
+  55,543 back-file articles (74,063 tables). None of those tables had rows
+  all of one width before, and 73,314 do now. In every row the old cells
+  with text stand in their order, no article without a `rowspan` above 1 moves,
+  and no field but the tables does. #885 counted 4,653 served tables from the
+  markup, those with a cell of text standing left of its column; the 4,892 also
+  hold the tables where only a last column was missing.
+- **The bounds are far from any deposit.** The largest article repeats 163,000
+  characters of the 2,000,000, the largest table is padded with 1,180 cells
+  of the 100,000, and none of the 16 million `rowspan`s in the served bundle and
+  the archive is malformed, 0 or above 200.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 

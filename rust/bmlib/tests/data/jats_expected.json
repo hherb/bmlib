@@ -9228,5 +9228,780 @@
       "volume": "",
       "year": ""
     }
+  },
+  {
+    "name": "inline/rowspan-885/a_rowspan_is_read",
+    "ok": true,
+    "value": {
+      "abstract_sections": [],
+      "authors": [],
+      "body_sections": [
+        {
+          "paragraphs": [],
+          "subsections": [],
+          "title": "R"
+        }
+      ],
+      "doi": "",
+      "elocation_id": "",
+      "figures": [],
+      "funding_awards": [],
+      "funding_statements": [],
+      "has_body": false,
+      "issue": "",
+      "journal": "",
+      "pages": "",
+      "pmc_id": "",
+      "pmid": "",
+      "references": [],
+      "suppressed_nested_articles": 0,
+      "tables": [
+        {
+          "body_rows": [
+            [
+              "Mortality",
+              "5",
+              "2",
+              "0.1",
+              "a"
+            ],
+            [
+              "Mortality",
+              "6",
+              "3",
+              "0.2",
+              "b"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Outcome",
+              "Drug",
+              "",
+              "P",
+              ""
+            ],
+            [
+              "Outcome",
+              "n",
+              "%",
+              "P",
+              ""
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Outcome</th>\n      <th>Drug</th>\n      <th></th>\n      <th>P</th>\n      <th></th>\n    </tr>\n    <tr>\n      <th>Outcome</th>\n      <th>n</th>\n      <th>%</th>\n      <th>P</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Mortality</td>\n      <td>5</td>\n      <td>2</td>\n      <td>0.1</td>\n      <td>a</td>\n    </tr>\n    <tr>\n      <td>Mortality</td>\n      <td>6</td>\n      <td>3</td>\n      <td>0.2</td>\n      <td>b</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t1",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "B",
+              "1",
+              "Z"
+            ],
+            [
+              "A",
+              "B",
+              "2",
+              "Z"
+            ],
+            [
+              "A",
+              "C",
+              "",
+              "Z"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>B</td>\n      <td>1</td>\n      <td>Z</td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>B</td>\n      <td>2</td>\n      <td>Z</td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>C</td>\n      <td></td>\n      <td>Z</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t2",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1",
+              "2"
+            ],
+            [
+              "A",
+              "B",
+              "3"
+            ],
+            [
+              "A",
+              "B",
+              "4"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>B</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>B</td>\n      <td>4</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t3",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "F"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ],
+            [
+              "D"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "A",
+              "1"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>A</th>\n      <th>1</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>F</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>C</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n<table>\n  <tbody>\n    <tr>\n      <td>D</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t4",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t5",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "A",
+              "2"
+            ],
+            [
+              "A",
+              "3"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t6",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1",
+              "x"
+            ],
+            [
+              "B",
+              "2",
+              "y"
+            ],
+            [
+              "C"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n      <td>x</td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td>2</td>\n      <td>y</td>\n    </tr>\n    <tr>\n      <td>C</td>\n      <td></td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t7",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "B",
+              "2"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t8",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "",
+              ""
+            ],
+            [
+              "A",
+              "2"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t9",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "1",
+              "A"
+            ],
+            [
+              "Wide",
+              ""
+            ],
+            [
+              "2",
+              "A"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>A</td>\n    </tr>\n    <tr>\n      <td>Wide</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>A</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t10",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Diabetes",
+              "2.02"
+            ],
+            [
+              "Pneumonia",
+              "3.71"
+            ],
+            [
+              "Sex",
+              "0.99"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Factor",
+              "RR"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Factor</th>\n      <th>RR</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Diabetes</td>\n      <td>2.02</td>\n    </tr>\n    <tr>\n      <td>Pneumonia</td>\n      <td>3.71</td>\n    </tr>\n    <tr>\n      <td>Sex</td>\n      <td>0.99</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t11",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "ABIDE",
+              "OS",
+              "0.58"
+            ],
+            [
+              "",
+              "OH",
+              "0.53"
+            ],
+            [
+              "ABIDE",
+              "NS",
+              "0.55"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>ABIDE</td>\n      <td>OS</td>\n      <td>0.58</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>OH</td>\n      <td>0.53</td>\n    </tr>\n    <tr>\n      <td>ABIDE</td>\n      <td>NS</td>\n      <td>0.55</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t12",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "5",
+              "2"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Arm",
+              "Drug"
+            ],
+            [
+              "Arm",
+              "n",
+              "%"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Arm</th>\n      <th>Drug</th>\n      <th></th>\n    </tr>\n    <tr>\n      <th>Arm</th>\n      <th>n</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>5</td>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t13",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1",
+              "Z"
+            ],
+            [
+              "A",
+              "2",
+              "Z",
+              "3"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n      <td>Z</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>2</td>\n      <td>Z</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t14",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "Note"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>Note</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t15",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "ER- 42",
+              "ER+"
+            ],
+            [
+              "ER- 42",
+              "1"
+            ],
+            [
+              "Full",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "x"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>ER- 42</td>\n      <td>ER+</td>\n    </tr>\n    <tr>\n      <td>ER- 42</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>Full</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>x</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t16",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "A",
+              "2",
+              "3",
+              "4"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>2</td>\n      <td>3</td>\n      <td>4</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t17",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Subgroup",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "A",
+              "1",
+              ""
+            ],
+            [
+              "",
+              "2",
+              ""
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Arm",
+              "n",
+              ""
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Arm</th>\n      <th>n</th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Subgroup</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>2</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t18",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t19",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "5",
+              "2"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Arm",
+              "Drug"
+            ],
+            [
+              "Arm",
+              "n",
+              "%"
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Arm</th>\n      <th>Drug</th>\n      <th></th>\n    </tr>\n    <tr>\n      <th>Arm</th>\n      <th>n</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>5</td>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t20",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "2023",
+              "467",
+              "",
+              ""
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Year",
+              "GI",
+              ""
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Year</th>\n      <th>GI</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>2023</td>\n      <td>467</td>\n      <td></td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t21",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "Ref",
+              "",
+              "0.1",
+              "0.2"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [
+            [
+              "Ref",
+              "Model",
+              "Reaction",
+              ""
+            ]
+          ],
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>Ref</th>\n      <th>Model</th>\n      <th>Reaction</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Ref</td>\n      <td></td>\n      <td>0.1</td>\n      <td>0.2</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t22",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "1"
+            ],
+            [
+              "F",
+              "2"
+            ],
+            [
+              "B",
+              "3"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>F</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>B</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t23",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "",
+              ""
+            ],
+            [
+              "",
+              "x",
+              "y"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>x</td>\n      <td>y</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t24",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "A",
+              "B",
+              "C"
+            ],
+            [
+              "x",
+              "",
+              ""
+            ],
+            [
+              "x",
+              "1",
+              "2",
+              "3",
+              "4"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>A</td>\n      <td>B</td>\n      <td>C</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>x</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>x</td>\n      <td>1</td>\n      <td>2</td>\n      <td>3</td>\n      <td>4</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t25",
+          "label": ""
+        },
+        {
+          "body_rows": [
+            [
+              "",
+              ""
+            ],
+            [
+              "",
+              "1",
+              "2",
+              "3"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>1</td>\n      <td>2</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t26",
+          "label": ""
+        }
+      ],
+      "title": "T",
+      "volume": "",
+      "year": ""
+    }
   }
 ]
