@@ -384,7 +384,9 @@ class JATSTableInfo:
     # there is none, a leading row of ``<th>`` cells outside ``<tbody>``) and
     # the body rows, each a list of cell texts as the reader reads them:
     # whitespace normalised, a ``colspan`` of n followed by n - 1 empty cells,
-    # a cross-reference as a ``[text](#id)`` link, a ``rowspan`` not expanded.
+    # a cross-reference as a ``[text](#id)`` link, and a ``rowspan``'s text
+    # repeated in every row it covers (issue #885), unless the row is blank or
+    # does not fit the table with it.
     # Not padded to one width, as ``html_content``'s are, and keeping the empty
     # cells it drops past that width. Where the ``<table-wrap>`` holds several
     # ``<table>`` elements (panels), the header rows are the first one's and the

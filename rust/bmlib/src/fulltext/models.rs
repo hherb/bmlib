@@ -324,10 +324,11 @@ pub struct JATSTableInfo {
     /// The header rows (a `<thead>`'s, or, where there is none, a leading row
     /// of `<th>` cells outside `<tbody>`), each a list of cell texts as the
     /// reader reads them: whitespace normalised, a `colspan` of n followed by
-    /// n - 1 empty cells, a cross-reference as a `[text](#id)` link, a
-    /// `rowspan` not expanded. Not padded to one width, as
-    /// [`html_content`](JATSTableInfo::html_content)'s rows are, and keeping
-    /// the empty cells it drops past that width.
+    /// n - 1 empty cells, a cross-reference as a `[text](#id)` link, and a
+    /// `rowspan`'s text repeated in every row it covers (#885), unless the row
+    /// is blank or does not fit the table with it. Not padded to one
+    /// width, as [`html_content`](JATSTableInfo::html_content)'s rows are, and
+    /// keeping the empty cells it drops past that width.
     ///
     /// Where the `<table-wrap>` holds several `<table>` elements (panels),
     /// these are the first one's, and

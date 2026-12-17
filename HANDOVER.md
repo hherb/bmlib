@@ -1,21 +1,30 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-17 (**the pre-release review; branch
-`docs/release-notes-873`**). **0.14.0 is on PyPI** (checked 2026-12-16) and
+_Last updated: 2026-12-17 (**#885, PR #916; the pre-release review before
+it**). **0.14.0 is on PyPI** (checked 2026-12-16) and
 tagged `v0.14.0` on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0**
 (crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
 
-## The pre-release review of 2026-12-17: what waits, and what it left open
+## PR #916 (open): #885, a cell that spans rows is read
+
+`rowspan` was never read, so the cells under a spanning cell stood one column
+left, in 29% of served tables. Its text is now repeated in every row it covers
+(the maintainer's call of 2026-12-17; DECISIONS *fulltext*), in both languages,
+with no new field. `RENDERER_VERSION` 12, `jats-6`. Also bounded: the padding
+of `html_content` (36 MB from a 44 kB table since #873).
+**Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive);
+bmlibrarian_lite's Swift parser does not have this rule either
+(bmlibrarian_lite#162).
+
+## The pre-release review of 2026-12-17: what merged, and what it left open
 
 A full review of everything since 0.14.0 (both languages, the FFI, the docs).
 The gates were green and no reviewer found a crash on ordinary input.
 
-**Eleven PRs wait for the maintainer's review**. CI was green on #889 to #904
-on 2026-12-17; #914 and #915 were still running when this was written. They
-touch separate lines of the changelogs and of `ROADMAP.md`, so they merge in
-any order:
+**Its eleven PRs merged on 2026-12-17**, and `main` is merged into PR #916's
+branch (three conflicts, all in the changelogs and this file; no entry lost):
 
 | PR | Issue | What it fixes |
 |---|---|---|
@@ -37,15 +46,17 @@ findings that have no PR):
 - **#905** A small table can render to tens of megabytes: rows are padded to
   the widest row. The review called it new with #873 and proposed a width cap;
   both were wrong. **0.14.0 does the same** when the wide row comes first, and
-  a cap at `_MAX_COLSPAN` still gives 24 MB. Not a blocker. The issue proposes
-  a padding budget, which is a renderer change with a corpus diff.
+  a cap at `_MAX_COLSPAN` still gives 24 MB. **PR #916 answers it** with a
+  padding budget of 100,000 empty cells: the issue's three documents render to
+  under 80,000 characters there. Close it when #916 merges.
 - **#906** `Rob2Digests` keeps a digest whose condensation lost a batch, so a
   retry sends nothing. **The maintainer's call**: a partial digest is used on
   purpose by every full-text agent (DECISIONS, #616, #665), and
   `condense_once` is shared, so the answer applies to PICO's and PRISMA's
   prepared values too.
 - **#907** Python's appraisal reader takes 453 MB to refuse a 60 KB file (a
-  path string per child). Waits for PR #895, which changes the same file.
+  path string per child). PR #895, which changed the same file, has merged, so
+  it can start.
 - **#908** Registry IDs: no IRCT or jRCT, and `NCT 05167019` as printed is
   refused. **The maintainer's call**, with #871.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
@@ -56,8 +67,8 @@ findings that have no PR):
   claim (a floor, or the limit stated).
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**'s fifth rule: no appraisal fixture case has two outcomes. Waits
-  for PR #895.
+- **#912**'s fifth rule: no appraisal fixture case has two outcomes. PR #895
+  has merged, so it can start.
 - **#913** Most of bmlib's own exception classes cannot be pickled
   (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
   fixing `PartsError`. Not a blocker.
@@ -115,11 +126,7 @@ continued. **Its notes were lost once**: merging `main` into #858's branch
 dropped this entry from both CHANGELOGs and from here; after resolving a
 CHANGELOG conflict, check that both sides' entries are still there.
 
-**Next of this kind, and larger: #885**, found there. `rowspan` is never read, so
-the later cells of a row under a spanning cell stand one column left, under the
-wrong headings, in 4,653 of 16,044 served tables (2,314 of 8,118 articles). Two
-decisions first: what the covered cell holds (empty, or the spanning cell's
-text again), and a bound on `rowspan`.
+**#885**, found there, is PR #916 (above).
 
 ## Merged 2026-12-10 to 12-16 (PRs #870, #875, #878, #880, #881, #882, #884)
 
@@ -384,12 +391,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   `CHANGELOG.md`**; do not re-narrate it here. The version number says nothing
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
-  (#95). **The next release moves stored full text** (`RENDERER_VERSION` 11,
-  `jats-5`).
-- **Tests on `main` at `2a6a84bc`** (2026-12-16, PostgreSQL 18 required):
-  Python 12,192 passed + 24 skipped (environmental); the Rust workspace and
-  clippy green in CI, not run here; the oracle 46 of 46 clean; ruff 0.15.20,
-  mypy clean.
+  (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
+  `jats-6`).
+- **Tests on `fix/jats-rowspan-885` with `main` at `8f5c127f` merged in**
+  (2026-12-17, PostgreSQL 18 required): Python 12,310 passed + 23 skipped
+  (environmental); Rust workspace 2,112 passed, clippy `-D warnings`
+  clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -414,7 +421,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**142 open** on 2026-12-17
+**134 open** on 2026-12-17
 (`gh issue list --state open --limit 500 --json number`). The newest are #888
 to #913 (the review's issues, above; its PRs share the range), #885
 (JATS, above), #871 (above), #865, #861 and #862 (above), #833, #776, #759 and

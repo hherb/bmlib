@@ -593,10 +593,11 @@ titles inside one table cell are parted too: `<p>64 (8.5)</p><p>67 (9.6)</p>`
 read `64 (8.5)67 (9.6)`. A word broken over two paragraphs goes on, as at a
 `<break/>` *(unreleased, #877)*. Table cells with text past the first rows'
 width are no longer cut, and several `<table>`s in one `<table-wrap>` render as
-one `<table>` each *(unreleased, #873)*. `RENDERER_VERSION` is **11** at this
+one `<table>` each *(unreleased, #873)*. A `rowspan` is read: its cell's text
+stands in every row it covers *(unreleased, #885)*. `RENDERER_VERSION` is **12** at this
 writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7 for
 #518, 8 for a `<role>` that is no part of the name it sits in, 9 for #868 and
-#874, 10 for #877 and 11 for #873 (8 to 11 unreleased), so a cache written by
+#874, 10 for #877, 11 for #873 and 12 for #885 (8 to 12 unreleased), so a cache written by
 an earlier release is re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
@@ -1320,7 +1321,8 @@ pass.
 >
 > A refused span is reported once per article at WARNING, because it is not
 > cosmetic: it shifts every later cell in its row one column left. See *What
-> the parser tells you when it goes wrong* below.
+> the parser tells you when it goes wrong* below. A `rowspan` is refused by the
+> same rule *(unreleased, #885)*, which shifts cells in the rows below.
 
 ### What the parser tells you when it goes wrong
 
@@ -1401,18 +1403,18 @@ when you need to check one.
 > claim that certified `<collab>`- and `<string-name>`-only articles
 > author-less.
 
-> **A `colspan` this parser will not honour logs at WARNING**, once per
-> article, naming how many cells were affected. This is *not* cosmetic: a
-> refused span is rendered as one column, and because short rows are padded at
+> **A `colspan` or `rowspan` this parser will not honour logs at WARNING**, once
+> per article, naming how many there were. This is *not* cosmetic: a
+> refused `colspan` is rendered as one column, and because short rows are padded at
 > the end, every later cell in that row sits one column left of where the
 > document put it — so a results row reading `Mean=42, SD=7.1` renders as
 > `n=42, Mean=7.1, SD=''`. WARNING rather than ERROR because a deposit *can*
 > provoke it, unlike the audit above. A span is refused when it will not parse
-> as an integer, or when it exceeds 1000 columns — see the note on `colspan`
+> as an integer, or when it exceeds 1000 columns or rows — see the note on `colspan`
 > earlier in this page.
 
 > **Every drop is counted and reported once per article at WARNING.** The
-> `colspan` line above is one of sixteen, and they are all the same shape. Where
+> `colspan` line above is one of eighteen, and they are all the same shape. Where
 > the audit reports bmlib unwinding wrong, these report content that *was* in
 > the deposit and is not in the result — because a rule refused it, or because
 > no destination was open to file it in. Each is argued where its rule is,
@@ -1421,7 +1423,9 @@ when you need to check one.
 >
 > | What the line reports | Issue |
 > |-----------------------|-------|
-> | table cells declaring a `colspan` this parser would not honour | #129 |
+> | `colspan` and `rowspan` values this parser would not honour | #129, #885 |
+> | table rows read as deposited, not fitting their table under the `rowspan`s over them *(unreleased)* | #885 |
+> | table rows at which the open `rowspan`s were dropped, one document's repeated text being bounded *(unreleased)* | #885 |
 > | `<contrib>`s collected as an author that yielded no name bmlib could read | #120, #140 |
 > | display formulas rendered but reaching no section, caption, cell or footnote | #177 |
 > | `<ref-list>` items refused as bibliography apparatus rather than article prose | #224 |
@@ -1853,9 +1857,27 @@ to be pooled, all the header rows before all the body rows, so a second
 panel's numbers stood under no heading of their own. Panels grouped in an
 `<alternatives>` are read the same way. A panel deposited without a header
 prints without one, some being the panel above continued; where that is the
-first panel, `header_rows` is empty. A `rowspan` is still not read (#885): the
-rows under a spanning cell are one cell short, and their later cells stand one
-column to the left.
+first panel, `header_rows` is empty.
+
+**A cell that spans rows is repeated in each row it covers** *(changed,
+unreleased, #885)*. With `<td rowspan="2">Mortality</td>` over a Drug and a
+Placebo row, the rows read `Mortality | Drug | 5` and `Mortality | Placebo |
+12`, in `header_rows`, `body_rows`, `html_content` and the canonical text.
+`rowspan` used to be ignored, so the second row read `Placebo | 12` and its
+cells stood one column to the left, under the wrong headings. A cell that also
+spans columns has its text in the first of them, as ever. No span leaves its
+`<thead>`, `<tbody>` or `<tfoot>`, and `rowspan="0"` runs to the end of it. A
+repeated text is one the paper prints once, so a count of a word in a table
+can come out higher than in print. Three cases are not filled:
+
+- a row whose cells are all empty stays blank, and one without cells is not
+  printed;
+- a row that the covered cells would push past the table's edge is read as
+  deposited, since the markup contradicts itself there: its own cells are
+  exactly as wide as the table, or it is covered in every column with text.
+  Such rows are counted in one WARNING per article;
+- past 2,000,000 repeated characters in one document, the open spans are
+  dropped, with a WARNING.
 
 ### JATSFundingAward and JATSFundingSource
 
@@ -2830,7 +2852,7 @@ for section in doc.sections:              # flat, in order; level 1 is top
     heading = section.heading_span and doc.span_text(section.heading_span)
     for block in section.blocks:          # kind: "paragraph" or "table_row"
         print(section.level, heading, block.kind.value, doc.span_text(block.span))
-doc.converter_version                     # "jats-5"
+doc.converter_version                     # "jats-6"
 ```
 
 - **Spans count Unicode code points**, half-open `[start, end)`: Python's

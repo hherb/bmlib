@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 154, "the committed corpus is 154 documents");
+    assert_eq!(cases.len(), 155, "the committed corpus is 155 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -2176,4 +2176,61 @@ fn every_table_of_a_table_wrap_is_read_whole() {
     );
     assert!(wide.html_content.contains("<td>kept</td>"));
     assert_eq!(wide.html_content.matches("<td>").count(), 6);
+}
+
+/// #885: `rowspan` was never read, so the cells after a spanned column stood one
+/// column to the left. The shapes are the oracle's `inline/rowspan-885/...`;
+/// here are the warnings and the two bounds, which no oracle case prints.
+#[test]
+fn a_rowspan_is_read() {
+    let read = |table: &str| {
+        let xml = format!(
+            "<article><body><sec><title>R</title><table-wrap id=\"t1\">{table}</table-wrap>\
+             </sec></body></article>"
+        );
+        let report = parse_audited(&xml, "").expect("parses");
+        let mut lines = report.warnings;
+        lines.retain(|line| line.contains("rowspan"));
+        (report.article.tables[0].clone(), lines)
+    };
+
+    let (table, lines) = read(
+        "<table><tbody><tr><td rowspan=\"2\">Mortality</td><td>Drug</td><td>5</td></tr>\
+         <tr><td>Placebo</td><td>12</td></tr></tbody></table>",
+    );
+    assert_eq!(
+        table.body_rows,
+        [["Mortality", "Drug", "5"], ["Mortality", "Placebo", "12"]]
+    );
+    assert!(table.html_content.contains("<td>12</td>"));
+    assert!(lines.is_empty(), "{lines:?}");
+
+    let (table, lines) = read(
+        "<table><tr><td rowspan=\"2\">A</td><td rowspan=\"2\">1</td></tr>\
+         <tr><td>B</td><td rowspan=\"two\">2</td></tr></table>",
+    );
+    assert_eq!(table.body_rows, [["A", "1"], ["B", "2"]]);
+    assert_eq!(lines.len(), 2);
+    assert!(lines[0].contains("1 colspan or rowspan value(s)"));
+    assert!(lines[1].contains("1 table row(s) do not fit"));
+
+    // One cell of 200,000 characters over 11 rows: ten repeats are past the
+    // bound by the column each counts.
+    let long = "x".repeat(200_000);
+    let (table, lines) = read(&format!(
+        "<table><tr><td rowspan=\"0\">{long}</td><td>1</td></tr>{}</table>",
+        "<tr><td>2</td></tr>".repeat(11)
+    ));
+    assert_eq!(table.body_rows[9].len(), 2);
+    assert_eq!(table.body_rows[10], ["2"]);
+    assert_eq!(lines.len(), 1);
+    assert!(lines[0].contains("open at 1 table row(s)"));
+
+    let (table, _) = read(&format!(
+        "<table>{}<tr>{}</tr></table>",
+        "<tr><td>a</td></tr>".repeat(1500),
+        "<td>x</td>".repeat(1500)
+    ));
+    assert!(table.html_content.len() < 500_000);
+    assert_eq!(table.html_content.matches("<td>x</td>").count(), 1500);
 }

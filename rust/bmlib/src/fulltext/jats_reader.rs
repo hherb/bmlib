@@ -75,7 +75,7 @@
 //! approximation of the prefix the source actually used (one URI may be bound
 //! to several) and would introduce differences of its own.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use roxmltree::{Document, Node, NodeType, ParsingOptions};
 
@@ -101,8 +101,16 @@ const UNDECLARED_PREFIX_NAMESPACE: &str = "urn:x-bmlib:undeclared-prefix";
 /// up and the parse is refused.
 const MAX_UNDECLARED_PREFIXES: usize = 8;
 
-/// The widest `colspan` this reader will honour (`_MAX_COLSPAN`).
-const MAX_COLSPAN: i128 = 1000;
+/// The most columns or rows one cell may span (`_MAX_SPAN`).
+const MAX_SPAN: i128 = 1000;
+
+/// The most characters one document's covered cells may repeat, a column
+/// counting as one (`_MAX_REPEATED_CHARS`, #885).
+const MAX_REPEATED_CHARS: usize = 2_000_000;
+
+/// The most empty cells a table's short rows are padded with
+/// (`_MAX_PADDING_CELLS`).
+const MAX_PADDING_CELLS: usize = 100_000;
 
 /// The string a `<def-list>` term is folded into its definition with.
 const DEFINITION_SEPARATOR: &str = " — ";
@@ -475,7 +483,7 @@ pub struct JatsReport {
     /// The unwind audit's messages, one per imbalance. Empty on a clean parse.
     pub diagnostics: Vec<String>,
     /// The counted losses that are a publisher's deposit rather than a defect
-    /// in the reader: refused colspans, `<contrib>`s from which no name could
+    /// in the reader: refused spans, `<contrib>`s from which no name could
     /// be read, formulas that reached nowhere, and the rest. Empty on a clean
     /// parse.
     pub warnings: Vec<String>,
@@ -1167,11 +1175,152 @@ impl FigureBuilder {
     }
 }
 
+/// One cell as deposited.
+#[derive(Debug, Clone)]
+struct TableCell {
+    text: String,
+    colspan: i128,
+    /// `i128::MAX` for a `rowspan` of 0, "to the end of the row group".
+    rowspan: i128,
+}
+
+/// The columns that cells above a row span down into: the text to repeat there
+/// and the `at` of the first row not covered.
+type OpenSpans = BTreeMap<usize, (String, i128)>;
+
+/// One `<tr>` that holds cells.
+#[derive(Debug, Clone)]
+struct TableRow {
+    /// Its row group and its place among all rows, those without cells included.
+    group: usize,
+    at: i128,
+    cells: Vec<TableCell>,
+}
+
+impl TableRow {
+    /// Place the cells in the columns that `covered` leaves free, as Python's
+    /// `_TableRow.place`: what each column then holds, and the spans the cells
+    /// open. A cell spanning columns too has its text in the first and an empty
+    /// one in the others.
+    fn place(&self, covered: &OpenSpans) -> (Vec<String>, OpenSpans) {
+        let mut row: Vec<String> = Vec::new();
+        let mut opened = OpenSpans::new();
+        for cell in &self.cells {
+            while let Some((text, _)) = covered.get(&row.len()) {
+                row.push(text.clone());
+            }
+            for part in 0..cell.colspan {
+                let text = if part == 0 {
+                    cell.text.clone()
+                } else {
+                    String::new()
+                };
+                if cell.rowspan > 1 {
+                    let end = self.at.saturating_add(cell.rowspan);
+                    opened.insert(row.len(), (text.clone(), end));
+                }
+                row.push(text);
+            }
+        }
+        let end = covered.last_key_value().map_or(0, |(at, _)| at + 1);
+        for at in row.len()..end {
+            row.push(covered.get(&at).map_or_else(String::new, |c| c.0.clone()));
+        }
+        (row, opened)
+    }
+}
+
 /// The rows of one `<table>`, of which a `<table-wrap>` may hold several.
 #[derive(Debug, Clone, Default)]
 struct PanelRows {
-    header: Vec<Vec<String>>,
-    body: Vec<Vec<String>>,
+    header: Vec<TableRow>,
+    body: Vec<TableRow>,
+}
+
+/// What reading the `rowspan`s of a document has come to (#885).
+#[derive(Debug, Clone, Default)]
+struct SpanTally {
+    /// Characters repeated in covered cells, up to [`MAX_REPEATED_CHARS`].
+    repeated: usize,
+    /// Rows at which the open spans were dropped, that being spent.
+    dropped: u32,
+    /// Rows read as deposited, a span over them contradicting their own cells.
+    contradicted: u32,
+}
+
+/// How many columns a row takes up to its last cell with text.
+fn text_width(row: &[String]) -> usize {
+    row.iter()
+        .rposition(|cell| !cell.is_empty())
+        .map_or(0, |at| at + 1)
+}
+
+/// One table's rows as text, a spanning cell's repeated where it covers.
+///
+/// Python's `_lay_out_rows`. A row lying under a `rowspan` omits that column,
+/// so without this its later cells stood under the wrong headings (#885). No
+/// span leaves its row group (HTML's rule), and none is followed over a row
+/// that contradicts it: following it would push the row past the table's edge,
+/// and the row's own cells are as wide as the table or the spans cover every
+/// column with text.
+fn lay_out_rows(rows: &[&TableRow], tally: &mut SpanTally) -> Vec<Vec<String>> {
+    // The table's width is read off the rows no span covers, the first one's
+    // empty cells counted and a later one's not, as the HTML's is; `printed`
+    // is how many of its columns hold text.
+    let nothing = OpenSpans::new();
+    let (mut width, mut printed, mut group, mut end) = (0, 0, None, 0);
+    for row in rows {
+        if group != Some(row.group) {
+            (group, end) = (Some(row.group), 0);
+        }
+        if row.at >= end {
+            let own = row.place(&nothing).0;
+            width = width.max(if width == 0 {
+                own.len()
+            } else {
+                text_width(&own)
+            });
+            printed = printed.max(text_width(&own));
+        }
+        for cell in &row.cells {
+            end = end.max(row.at.saturating_add(cell.rowspan));
+        }
+    }
+
+    let columns = if printed == 0 { width } else { printed };
+    let mut spans = OpenSpans::new();
+    let mut group = None;
+    let mut laid_out = Vec::with_capacity(rows.len());
+    for row in rows {
+        if group != Some(row.group) {
+            group = Some(row.group);
+            spans.clear();
+        }
+        spans.retain(|_, (_, end)| *end > row.at);
+        let size = spans.last_key_value().map_or(0, |(at, _)| at + 1)
+            + spans.values().map(|s| s.0.chars().count()).sum::<usize>();
+        if tally.repeated + size > MAX_REPEATED_CHARS {
+            tally.dropped += 1;
+            spans.clear();
+        } else {
+            tally.repeated += size;
+        }
+        let (mut texts, mut opened) = row.place(&spans);
+        if !spans.is_empty() && texts.len() > width {
+            let own = row.place(&nothing);
+            if own.0.len() == width || (0..columns).all(|at| spans.contains_key(&at)) {
+                (texts, opened) = own;
+                tally.contradicted += 1;
+            }
+        }
+        if row.cells.iter().all(|cell| cell.text.is_empty()) {
+            // A row that reports nothing stays blank, whatever covers it.
+            texts = vec![String::new(); texts.len()];
+        }
+        laid_out.push(texts);
+        spans.append(&mut opened);
+    }
+    laid_out
 }
 
 /// One open `<table-wrap>`, with the row/cell state its HTML needs.
@@ -1187,7 +1336,9 @@ struct TableBuilder {
     /// `<alternatives>` are kept too: the deposits measured group a table's
     /// panels there, beside its image (#873).
     panels: Vec<PanelRows>,
-    current_row: Vec<String>,
+    current_row: Vec<TableCell>,
+    row_group: usize,
+    row_count: i128,
     current_cell_text: String,
     /// What parts the open cell's next text from what it holds (#877).
     cell_gap: &'static str,
@@ -1199,6 +1350,7 @@ struct TableBuilder {
     current_row_cell_count: usize,
     current_row_header_cell_count: usize,
     current_colspan: i128,
+    current_rowspan: i128,
 }
 
 impl Default for TableBuilder {
@@ -1211,6 +1363,8 @@ impl Default for TableBuilder {
             caption: String::new(),
             panels: vec![PanelRows::default()],
             current_row: Vec::new(),
+            row_group: 0,
+            row_count: 0,
             current_cell_text: String::new(),
             cell_gap: "",
             in_header: false,
@@ -1221,6 +1375,7 @@ impl Default for TableBuilder {
             current_row_cell_count: 0,
             current_row_header_cell_count: 0,
             current_colspan: 1,
+            current_rowspan: 1,
         }
     }
 }
@@ -1245,20 +1400,24 @@ impl TableBuilder {
     }
 
     fn end_header(&mut self) {
+        self.row_group += 1;
         self.in_header = false;
     }
 
     fn start_body(&mut self) {
+        self.row_group += 1;
         self.in_body = true;
         self.in_header = false;
     }
 
     fn end_body(&mut self) {
+        self.row_group += 1;
         self.in_body = false;
     }
 
     fn start_row(&mut self) {
         self.in_row = true;
+        self.row_count += 1;
         self.current_row = Vec::new();
         self.current_row_has_header_cells = false;
         self.current_row_cell_count = 0;
@@ -1274,7 +1433,11 @@ impl TableBuilder {
                 && self.current_row_header_cell_count == self.current_row_cell_count;
             let in_header = self.in_header;
             let may_head = all_header_cells && !self.in_body;
-            let row = std::mem::take(&mut self.current_row);
+            let row = TableRow {
+                group: self.row_group,
+                at: self.row_count,
+                cells: std::mem::take(&mut self.current_row),
+            };
             let panel = self.panel();
             let first = panel.header.is_empty() && panel.body.is_empty();
             if in_header || (may_head && first) {
@@ -1290,11 +1453,12 @@ impl TableBuilder {
         self.current_row_header_cell_count = 0;
     }
 
-    fn start_cell(&mut self, is_header: bool, colspan: i128) {
+    fn start_cell(&mut self, is_header: bool, (colspan, rowspan): (i128, i128)) {
         self.in_cell = true;
         self.current_cell_text = String::new();
         self.cell_gap = "";
         self.current_colspan = colspan.max(1);
+        self.current_rowspan = rowspan;
         self.current_row_cell_count += 1;
         if is_header || self.in_header {
             self.current_row_has_header_cells = true;
@@ -1305,19 +1469,21 @@ impl TableBuilder {
     fn end_cell(&mut self) {
         if self.in_cell {
             let normalized = normalize_whitespace(&self.current_cell_text);
-            self.current_row.push(normalized);
             // QUIRK: a `colspan` is written as `span - 1` **empty** cells, and
             // empty cells past a table's width are cut when it renders, so a
             // `colspan` wider than the table's frame is silently absorbed
-            // rather than widening it — Python's `range(1, colspan)` and
+            // rather than widening it — Python's `_TableRow.place` and
             // `_pad_row`, reproduced.
-            for _ in 1..self.current_colspan {
-                self.current_row.push(String::new());
-            }
+            self.current_row.push(TableCell {
+                text: normalized,
+                colspan: self.current_colspan,
+                rowspan: self.current_rowspan,
+            });
         }
         self.in_cell = false;
         self.current_cell_text = String::new();
         self.current_colspan = 1;
+        self.current_rowspan = 1;
     }
 
     /// Part the open cell's next text from what it holds, once, by `gap`.
@@ -1352,13 +1518,22 @@ impl TableBuilder {
     }
 
     /// Build the model, rendering the markup to HTML.
-    fn build(&self) -> JATSTableInfo {
+    fn build(&self, tally: &mut SpanTally) -> JATSTableInfo {
+        // Each panel's rows as text, its header rows first, with their count.
+        let panels: Vec<(Vec<Vec<String>>, usize)> = self
+            .panels
+            .iter()
+            .map(|panel| {
+                let rows: Vec<&TableRow> = panel.header.iter().chain(&panel.body).collect();
+                (lay_out_rows(&rows, tally), panel.header.len())
+            })
+            .collect();
         // A cell's line breaks are decided here, the whole table being read
         // (#874), before anything renders the rows.
         let cells = || {
-            self.panels
+            panels
                 .iter()
-                .flat_map(|panel| panel.header.iter().chain(&panel.body))
+                .flat_map(|(rows, _)| rows)
                 .flatten()
                 .map(String::as_str)
         };
@@ -1385,8 +1560,9 @@ impl TableBuilder {
         // the body rows, above the rows it heads.
         let mut header_rows = Vec::new();
         let mut body_rows = Vec::new();
-        for (index, panel) in self.panels.iter().enumerate() {
-            let (header, body) = (settle(&panel.header), settle(&panel.body));
+        for (index, (rows, header_count)) in panels.iter().enumerate() {
+            let (header, body) = rows.split_at(*header_count);
+            let (header, body) = (settle(header), settle(body));
             html.extend(Self::build_html_table(&header, &body));
             if index == 0 {
                 header_rows = header;
@@ -1418,22 +1594,33 @@ impl TableBuilder {
         // last cell with text (#873), so the empty cells of a full-width row's
         // over-declared `colspan` add no column.
         let first_rows = header_rows.first().into_iter().chain(body_rows.first());
-        let text_width = |row: &Vec<String>| {
-            row.iter()
-                .rposition(|cell| !cell.is_empty())
-                .map_or(0, |at| at + 1)
-        };
         let col_count = first_rows
             .map(Vec::len)
-            .chain(header_rows.iter().chain(body_rows).map(text_width))
+            .chain(
+                header_rows
+                    .iter()
+                    .chain(body_rows)
+                    .map(|row| text_width(row)),
+            )
             .max()
             .filter(|&count| count > 0)?;
+        let missing = header_rows.iter().chain(body_rows);
+        let padding: usize = missing.map(|row| col_count.saturating_sub(row.len())).sum();
+        let cells = |row: &Vec<String>| {
+            let full = padding <= MAX_PADDING_CELLS;
+            let count = if full {
+                col_count
+            } else {
+                col_count.min(row.len())
+            };
+            pad_row(row.clone(), count)
+        };
         let mut parts: Vec<String> = vec!["<table>".to_string()];
         if !header_rows.is_empty() {
             parts.push("  <thead>".to_string());
             for row in header_rows {
                 parts.push("    <tr>".to_string());
-                for cell in pad_row(row.clone(), col_count) {
+                for cell in cells(row) {
                     parts.push(format!("      <th>{}</th>", html_escape(&cell)));
                 }
                 parts.push("    </tr>".to_string());
@@ -1443,7 +1630,7 @@ impl TableBuilder {
         parts.push("  <tbody>".to_string());
         for row in body_rows {
             parts.push("    <tr>".to_string());
-            for cell in pad_row(row.clone(), col_count) {
+            for cell in cells(row) {
                 parts.push(format!("      <td>{}</td>", html_escape(&cell)));
             }
             parts.push("    </tr>".to_string());
@@ -1875,22 +2062,22 @@ fn pad_row(row: Vec<String>, count: usize) -> Vec<String> {
     row
 }
 
-/// Read a cell's `colspan`, reporting one this reader will not honour.
+/// Read a cell's `colspan` or `rowspan`, reporting one not to be honoured.
 ///
-/// Python's `int(raw)` is reproduced for the shapes a `colspan` takes: it is
+/// Python's `int(raw)` is reproduced for the shapes a span takes: it is
 /// trimmed, an optional sign is folded, and `_` separators are ignored. A
-/// value above [`MAX_COLSPAN`], or one that is not an integer at all, is
-/// refused and the cell is treated as one column.
-fn read_span(attrs: &Attrs<'_, '_>) -> (i128, bool) {
-    let raw = attrs.get("colspan").unwrap_or("1");
+/// value above [`MAX_SPAN`], or one that is not an integer at all, is
+/// refused and read as 1.
+fn read_span(attrs: &Attrs<'_, '_>, name: &str) -> (i128, bool) {
+    let raw = attrs.get(name).unwrap_or("1");
     let raw = if raw.is_empty() { "1" } else { raw };
     match parse_python_int(raw) {
-        Some(span) if span <= MAX_COLSPAN => (span, false),
+        Some(span) if span <= MAX_SPAN => (span, false),
         _ => (1, true),
     }
 }
 
-/// Parse an integer the way Python's `int(str)` does for a `colspan`.
+/// Parse an integer the way Python's `int(str)` does for a span.
 fn parse_python_int(raw: &str) -> Option<i128> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -2138,6 +2325,7 @@ struct Handler {
     affiliation_rids_linked: HashSet<String>,
     front_contributor_name_count: u32,
     rejected_spans: u32,
+    span_tally: SpanTally,
     contribs_naming_nobody: u32,
     formulas_dropped: u32,
     refused_apparatus_prose: u32,
@@ -2243,6 +2431,7 @@ impl Handler {
             affiliation_rids_linked: HashSet::new(),
             front_contributor_name_count: 0,
             rejected_spans: 0,
+            span_tally: SpanTally::default(),
             contribs_naming_nobody: 0,
             formulas_dropped: 0,
             refused_apparatus_prose: 0,
@@ -3829,14 +4018,14 @@ impl Handler {
                 frame.builder.start_row();
             }
         } else if name == "th" {
-            let span = self.cell_span(attrs);
+            let spans = self.cell_spans(attrs);
             if let Some(frame) = self.table_stack.last_mut() {
-                frame.builder.start_cell(true, span);
+                frame.builder.start_cell(true, spans);
             }
         } else if name == "td" {
-            let span = self.cell_span(attrs);
+            let spans = self.cell_spans(attrs);
             if let Some(frame) = self.table_stack.last_mut() {
-                frame.builder.start_cell(false, span);
+                frame.builder.start_cell(false, spans);
             }
         } else if name == "ref-list" {
             self.in_ref_list = true;
@@ -3938,12 +4127,12 @@ impl Handler {
         }
     }
 
-    fn cell_span(&mut self, attrs: &Attrs<'_, '_>) -> i128 {
-        let (span, rejected) = read_span(attrs);
-        if rejected {
-            self.rejected_spans += 1;
-        }
-        span
+    /// A cell's `colspan` and `rowspan`, a refused one counted.
+    fn cell_spans(&mut self, attrs: &Attrs<'_, '_>) -> (i128, i128) {
+        let (colspan, bad_colspan) = read_span(attrs, "colspan");
+        let (rowspan, bad_rowspan) = read_span(attrs, "rowspan");
+        self.rejected_spans += u32::from(bad_colspan) + u32::from(bad_rowspan);
+        (colspan, if rowspan == 0 { i128::MAX } else { rowspan })
     }
 
     fn characters(&mut self, content: &str) {
@@ -4464,7 +4653,7 @@ impl Handler {
             if let Some(frame) = self.table_stack.last_mut() {
                 frame.builder.end_header();
             }
-        } else if name == "tbody" {
+        } else if name == "tbody" || name == "tfoot" {
             if let Some(frame) = self.table_stack.last_mut() {
                 frame.builder.end_body();
             }
@@ -4480,7 +4669,7 @@ impl Handler {
             }
         } else if name == "table-wrap" {
             if let Some(frame) = self.table_stack.pop() {
-                self.table_slots[frame.slot] = Some(frame.builder.build());
+                self.table_slots[frame.slot] = Some(frame.builder.build(&mut self.span_tally));
             }
         } else if name == "ref-list" {
             self.in_ref_list = false;
@@ -5041,10 +5230,25 @@ impl Handler {
         let mut lines = Vec::new();
         if self.rejected_spans != 0 {
             lines.push(format!(
-                "{} table cell(s) declared a colspan this parser would not honour and were \
-                 rendered as one column — every later cell in those rows sits one column left \
-                 of where the document put it",
+                "{} colspan or rowspan value(s) of table cells are ones this parser would not \
+                 honour and were read as 1 — later cells in those rows, or in the rows below, \
+                 sit left of where the document put them",
                 self.rejected_spans
+            ));
+        }
+        if self.span_tally.contradicted != 0 {
+            lines.push(format!(
+                "{} table row(s) do not fit their table under the rowspans over them, and were \
+                 read as deposited without those",
+                self.span_tally.contradicted
+            ));
+        }
+        if self.span_tally.dropped != 0 {
+            lines.push(format!(
+                "the rowspans open at {} table row(s) were dropped, the cells they cover having \
+                 repeated all the text one document may — later cells in the rows below sit left \
+                 of where the document put them",
+                self.span_tally.dropped
             ));
         }
         if self.contribs_naming_nobody != 0 {
