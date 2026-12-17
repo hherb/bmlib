@@ -687,6 +687,7 @@ mod tests {
     /// atomic replace gives the name a new inode, and the open file was
     /// refused for not being the one the lstat saw, so a scan called a valid
     /// record unreadable.
+    #[cfg(unix)]
     #[test]
     fn a_file_replaced_between_the_lstat_and_the_open_is_read() {
         let dir = scratch("swap-replaced");
