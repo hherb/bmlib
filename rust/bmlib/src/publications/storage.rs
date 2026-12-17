@@ -41,6 +41,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::citations::passage_match::normalize_with_offsets;
 use crate::db::operations::{execute, executemany, fetch_all, fetch_one};
 use crate::db::{Db, DbError, Value as DbValue};
 use crate::publications::models::{now_utc, AuthorAffiliation, FullTextSource, Grant, Publication};
@@ -754,6 +755,18 @@ fn identifiers_conflict(
     Ok(false)
 }
 
+/// `title` as two sources' spellings of one title compare equal: folded as a
+/// quoted passage is (case, accents, typographic dashes and quotes), with
+/// ASCII punctuation and white space dropped, so PubMed's closing full stop and
+/// its Markdown marks do not count. Empty for a title that says nothing.
+fn title_key(title: &str) -> String {
+    normalize_with_offsets(title)
+        .0
+        .chars()
+        .filter(|c| !c.is_ascii_punctuation() && *c != ' ')
+        .collect()
+}
+
 /// [`store_publication`], also keyed by the source's own ID for the record.
 ///
 /// A DOI row and a PMID row found apart are consolidated into the DOI's,
@@ -901,30 +914,54 @@ pub fn store_publication_with_record_id(
                 Ok(other.get(key)?.as_str().unwrap_or("None").to_string())
             };
             let by_doi = pub_.doi.is_some() && other.get("doi")?.as_str() == pub_.doi.as_deref();
+            // Unless the record carries that row's title: then it describes
+            // that row's paper and its other identifier is the wrong one. Kept
+            // apart, it would put this title on a row keyed by another paper's
+            // identifier, which that paper's own record later merges into
+            // (#888).
+            let key = title_key(&pub_.title);
+            let same_paper =
+                !key.is_empty() && key == title_key(other.get("title")?.as_str().unwrap_or(""));
             log::warn!(
                 "DOI {} and PMID {} from {} name two papers; publication {other_id} (doi {}, \
-                 pmid {}) holds the {}, so the record is stored apart without {}",
+                 pmid {}) holds the {}{}",
                 pub_.doi.as_deref().unwrap_or("None"),
                 pub_.pmid.as_deref().unwrap_or("None"),
                 pub_.first_seen_source,
                 text("doi")?,
                 text("pmid")?,
                 if by_doi { "DOI" } else { "PMID" },
-                if by_doi { "it" } else { "its PMID or PMCID" },
+                match (same_paper, by_doi) {
+                    (true, true) => {
+                        " and the record's title, so the record merges into it without its \
+                         PMID or PMCID"
+                    }
+                    (true, false) => {
+                        " and the record's title, so the record merges into it without its DOI"
+                    }
+                    (false, true) => ", so the record is stored apart without it",
+                    (false, false) => {
+                        ", so the record is stored apart without its PMID or PMCID"
+                    }
+                },
             );
-            stripped = Some(if by_doi {
-                Publication {
-                    doi: None,
-                    ..pub_.clone()
-                }
-            } else {
+            // Merged, the record loses the identifier the row contradicts;
+            // kept apart, the one the row holds.
+            stripped = Some(if by_doi == same_paper {
                 Publication {
                     pmid: None,
                     pmcid: None,
                     ..pub_.clone()
                 }
+            } else {
+                Publication {
+                    doi: None,
+                    ..pub_.clone()
+                }
             });
-            rows.clear();
+            if !same_paper {
+                rows.clear();
+            }
         }
     }
     let mut moved_from = None;
@@ -975,6 +1012,14 @@ pub fn store_publication_with_record_id(
             StoreOutcome::Added,
         ),
     };
+    // The row is found again by the record's identifiers, so the record holds
+    // the ones it was stored under: one left off the row names another paper's
+    // row (#888).
+    if let Some(stored) = stripped {
+        pub_.doi = stored.doi;
+        pub_.pmid = stored.pmid;
+        pub_.pmcid = stored.pmcid;
+    }
 
     if let Some((source, id)) = record_id {
         if let Some(old) = &moved_from {
