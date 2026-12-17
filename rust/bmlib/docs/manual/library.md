@@ -182,8 +182,9 @@ from a record's `FileEntry`.
   and `read`, `record_use`, `release` and `remove_file` refuse it with
   `LibraryError::Io` (`not a folder`), so nothing is read, written or deleted
   outside the library through it; `save` treats its name as taken. A `records/`
-  that is a link is `Problem::UnreadableFolder`, and `save` refuses it with
-  `LibraryError::Io` (`not a folder`). A `papers/` that is a link is refused the
+  that is a link is `Problem::UnreadableFolder`, and `save` and `release` refuse
+  it with `LibraryError::Io` (`not a folder`; `release` *(unreleased)*, #901: it
+  rewrote the record through the link). A `papers/` that is a link is refused the
   same way by `open`, `scan`, `save`, `remove_folder` and every call that
   addresses a file, even when it was swapped in after the library was opened. An
   entry that cannot be examined (a folder that cannot be searched, an I/O error)

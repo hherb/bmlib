@@ -5094,6 +5094,16 @@
       }
     },
     {
+      "name": "nothing is released through a linked records folder",
+      "replace": "papers/2024 Smith – Metformin (PMID 111)/records",
+      "with": "symlink",
+      "op": "release",
+      "expect": {
+        "error": "io",
+        "reason": "not a folder"
+      }
+    },
+    {
       "name": "a linked papers folder is not opened",
       "replace": "papers",
       "with": "symlink",
