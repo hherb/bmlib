@@ -94,6 +94,7 @@ bmlib/
 │   │   └── assess.py        # Does a canonical text look like a whole paper? (heuristic, unmeasured)
 │   ├── _parse_audit.py      # Did the JATS parse unwind cleanly? (private, stdlib only)
 │   ├── jats_parser.py       # JATS XML → structured data
+│   ├── library_store.py     # The shared paper library as `FullTextService`'s second store (read from, filled)
 │   ├── meca/                # medRxiv/bioRxiv MECA archives over requester-pays S3 (Rust `fulltext::meca`, feature `meca`)
 │   │   ├── sigv4.py         # AWS SigV4 for S3 GETs, pure; held to AWS's examples by tests/fixtures/s3_sigv4.json
 │   │   └── s3.py            # ListObjectsV2 + error replies (pure, fixtures/s3_responses.json); list_objects, download_object (httpx, extra `meca`)
@@ -105,7 +106,11 @@ bmlib/
 ├── llm/                     # Unified LLM client with pluggable providers
 │   ├── client.py            # LLMClient router, get_llm_client() singleton
 │   ├── data_types.py        # LLMMessage, LLMResponse, LLMToolDefinition, LLMToolCall, EmbeddingResponse
+│   ├── context_window.py    # KNOWN_CONTEXT_WINDOWS by (provider, model), held to Rust by tests/fixtures/context_window.json
+│   ├── give_up.py           # Give up an abandoned stream's request at the socket (#649, #652)
 │   ├── json_repair.py       # Repair malformed LLM JSON (repair_json, safe_json_loads, ...)
+│   ├── model_listing.py     # read_model_listing — a provider's model list, pure, shared with Rust (#680)
+│   ├── stream.py            # StreamState — a streamed chat answer read one event at a time, pure
 │   ├── text_utils.py        # TextChunker, map-reduce / rolling-summary long-document helpers
 │   ├── token_tracker.py     # Thread-safe TokenTracker
 │   ├── utils.py             # extract_json()
@@ -144,6 +149,7 @@ bmlib/
 │   ├── files.py             # Every file-system call of the module, and sha256_hex
 │   ├── scan.py              # scan_library, find, find_digest, group, read_file; Problem, Scan, PaperFolder, FileRef
 │   ├── save.py              # save_file (write-once, then the record), release_file, remove_*; claiming a folder
+│   ├── retraction_watch.py  # ExportStore — the Retraction Watch export's CSV copies kept in a folder apps share, one record per installation
 │   └── library.py           # Library and open_library — the opened folder, delegating to the above
 ├── quality/                 # tiered quality assessment pipeline (incl. Tier 4 Cochrane) + standalone extractors
 │   ├── data_models.py       # StudyDesign enum, QualityTier, BiasRisk, QualityAssessment, QualityFilter

@@ -11,6 +11,15 @@ The Python library is documented separately, in the repository's
 
 ### Added
 
+- **CRediT roles in the JATS canonical text** (`jats-2`, as in Python; the
+  argument is the root `CHANGELOG.md`'s). `JATSAuthorInfo` gains `roles`, the
+  text of each `<role>` in an author's own `<contrib>` (**Breaking** for a
+  struct literal), and bmlib-ffi's `JatsAuthor` the same field (a Swift or
+  Kotlin memberwise constructor needs it). `canonical_from_jats` lays them
+  out under `Author contributions`, after `Funding`. `JATS_CANONICAL_VERSION`
+  went to 2 here, on its way to 5 (below). The reader now cuts a marker, an
+  affiliation, a roster and a role from a contributor's own name as Python
+  does.
 - **A registry ID is checked against the quote given for it** (#876, as in
   Python; the argument is the root `CHANGELOG.md`'s).
   `RegistryId::id_in_quotes` is true when a located quote prints the ID, by
@@ -122,6 +131,19 @@ The Python library is documented separately, in the repository's
   `MAX_RECHECK_AGE_PERCENT` (1000) or without a settle period:
   `SettleDaysError` gains `RecheckTooLarge` and `RecheckWithoutSettle`
   (**Breaking** for an exhaustive match).
+- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
+  (#873, as in Python; the figures are in the root `CHANGELOG.md`).
+  `html_content` cut every row wider than the table's first rows, and several
+  `<table>`s in one `<table-wrap>` (the panels of one table) were pooled, all
+  their header rows before all their body rows. No cell with text is cut now,
+  and `html_content` holds one `<table>` per deposited one.
+  `header_rows` is the first one's header; `body_rows` holds the rest in the
+  document's order, a later panel's header rows directly above the rows they
+  head. A panel without a header prints without one, and only a table's first
+  row can head it where there is no `<thead>`. No field is added, in the crate or in bmlib-ffi.
+  `JATS_CANONICAL_VERSION` is 5, so stored `jats-1` to `jats-4` canonical
+  texts, and the chunks, embeddings and citations pointing into them,
+  re-derive.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
   no longer reads the affiliation's whole segment again, and its cuts are
