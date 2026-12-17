@@ -95,6 +95,7 @@ def _only(statement: str, **overrides: Any) -> list[Any]:
 
 ALL = [s.value for s in ALL_STATEMENTS]
 REG = ["registration"]
+COI_ONLY = ["conflicts_of_interest"]
 
 # (name, asked, reply, warnings); the expected side is whatever the reader makes of it.
 CASES: list[tuple[str, list[str], Any, int]] = [
@@ -277,6 +278,38 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         ["data_availability"],
         _reply(_only("data_availability", data_level="open", quotes=["Data are in a vault."])),
         0,
+    ),
+    (
+        # #912: the conflicts reader, with an author and without, a quote found and one not.
+        "conflicts",
+        COI_ONLY,
+        _reply(
+            _only("conflicts_of_interest"),
+            conflicts=[
+                {"author": "Dr Smith", "declared": "consulting fees, Acme Pharma", "quotes": [COI]},
+                {"author": None, "declared": "none", "quotes": ["No author has a conflict."]},
+                {"declared": "shares", "quotes": None},
+            ],
+        ),
+        0,
+    ),
+    (
+        "conflict_without_declared",
+        COI_ONLY,
+        _reply(_only("conflicts_of_interest"), conflicts=[{"author": "Dr Smith", "quotes": [COI]}]),
+        0,
+    ),
+    (
+        "conflict_author_not_text",
+        COI_ONLY,
+        _reply(_only("conflicts_of_interest"), conflicts=[{"author": 5, "declared": "fees"}]),
+        0,
+    ),
+    (
+        "conflicts_not_asked",
+        ["funding"],
+        _reply(_only("funding"), conflicts=[{"author": None, "declared": "fees", "quotes": [COI]}]),
+        1,
     ),
 ]
 
