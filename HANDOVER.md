@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-17 (**#885; branch `fix/jats-rowspan-885`**).
+_Last updated: 2026-12-17 (**#885; PR #916**).
 **0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
 `release.yml` run 44306259452 **still waits at the `pypi` gate for the
 maintainer** (checked 2026-12-15), so PyPI still serves 0.13.0. **Crate 0.5.0
@@ -8,7 +8,7 @@ is not yet on crates.io** (it serves 0.4.0, checked 2026-12-15): publish it
 once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after)._
 
-## This branch: #885, a cell that spans rows is read
+## PR #916 (open): #885, a cell that spans rows is read
 
 `rowspan` was never read, so the cells under a spanning cell stood one column
 left, in 29% of served tables. Its text is now repeated in every row it covers
