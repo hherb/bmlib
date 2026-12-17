@@ -100,6 +100,11 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **`quality::covered_start(&design)` is public** (#896), as in Python: the
+  rule `assess_unattended` returns `NotCovered` on, and the `start` a step
+  caller passes to `assess_outcome`. `start_level` alone ignores the layout
+  and starts a cluster or crossover trial at `High`.
+
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858), as in Python (the argument is the root `CHANGELOG.md`'s).
   `SourceDescriptor` gains `recheck_age_percent` (**Breaking** for a struct

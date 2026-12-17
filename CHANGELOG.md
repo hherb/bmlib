@@ -67,6 +67,17 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A caller driving the evidence steps itself can ask whether the design is
+  covered** (#896, both languages; from the pre-release review).
+  `assess_unattended` returns `NotCovered` for a cluster or crossover trial,
+  but the rule was private, and `assess_outcome`'s docstring and the manual
+  told a step caller to pass `start_level(design.design)`, which reads the
+  study design alone and starts such a trial at `HIGH`. The trial was then
+  weighed, and `evidence_weight_from_dict` refused the stored result. The rule
+  is now `covered_start(design)` in `bmlib.quality.evidence_weight` and
+  `bmlib.quality`; the docstring and the manual name it as the `start` to
+  pass, and `None` means no outcome is asked for and no RoB 2 step is run.
+
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858, both languages). A completed day was never fetched again three days
   after it ended, so open access granted later, a publication type added by

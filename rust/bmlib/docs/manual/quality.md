@@ -853,9 +853,13 @@ for it, it cannot tell, so the caller runs the escalation again.
 `evidence_weight::assess_outcome(start, study, outcome, rob2, settings)` is
 the step after `combine_outcome`: the outcome's `AssessedOutcome`, with its
 ladder or the reason there is none, exactly as `assess_unattended` builds
-it (`start` is `start_level` of the design), or
+it, or
 `Err(EvidenceWeightError::InvalidSettings)` for settings that fail
-`validate()`, never an outcome's `ladder_error`. The paper's weight is
+`validate()`, never an outcome's `ladder_error`. `start` is
+`evidence_weight::covered_start(&design)`, the rule `assess_unattended`
+returns `NotCovered` on: `None` means ask for no outcomes and run no RoB 2
+step. Do not pass `start_level(design.design)`, which ignores the layout and
+starts a cluster or crossover trial at `High` (#896). The paper's weight is
 `paper_weight` of the ladders built. A failed second look in D5 keeps
 `second_look_error` with `second_look_retryable` and `second_look_status`
 (written as `second_look_status_code`) on its `OtherMeasurement`, as
