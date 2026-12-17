@@ -465,6 +465,50 @@ class TestTheSplitBudgetFollowsThePiecesActuallyCut:
         assert [budget for _, budget, _ in processor.split_calls] == [100, 96]
         assert all(batch.total_chars <= 100 for batch in batches)
 
+    def test_pieces_of_which_only_some_report_a_length_keep_the_overflow_rule(self) -> None:
+        """A short tail that says how long it is does not stand for the rest."""
+
+        class Wrapped:
+            def __init__(self, text: str) -> None:
+                self.text = text
+
+        class MixedProcessor(CountingProcessor):
+            def format_item(self, item: Any, index: int) -> str:
+                return f"[{index}] {getattr(item, 'text', item)}"
+
+            def split_oversized_item(
+                self, item: Any, max_chars: int, overlap: int = 0
+            ) -> list[Any]:
+                self.split_calls.append((item, max_chars, overlap))
+                text = item.text
+                cuts = [text[i : i + max_chars] for i in range(0, len(text), max_chars)]
+                return [*(Wrapped(cut) for cut in cuts[:-1]), cuts[-1]]
+
+        config = ProcessingConfig(max_context_chars=100)
+        processor = MixedProcessor(config=config)
+        batches = processor._create_batches([Wrapped("x" * 450)], config)
+        assert [budget for _, budget, _ in processor.split_calls] == [100, 96]
+        assert all(batch.total_chars <= 100 for batch in batches)
+
+    def test_a_splitter_that_overfills_its_budget_is_not_offered_more(self) -> None:
+        """The budget never grows: a piece longer than the budget it was cut to
+        (a splitter's own fault) leaves the overflow coming off the budget."""
+
+        class OverfillingProcessor(CountingProcessor):
+            def split_oversized_item(
+                self, item: Any, max_chars: int, overlap: int = 0
+            ) -> list[Any]:
+                self.split_calls.append((item, max_chars, overlap))
+                size = max_chars + 3
+                return [item[i : i + size] for i in range(0, len(item), size)]
+
+        config = ProcessingConfig(max_context_chars=100)
+        processor = OverfillingProcessor(config=config)
+        batches = processor._create_batches(["x" * 500], config)
+        # 103 cut, 107 decorated, seven over: 93 offered next, 96 cut, 100 decorated.
+        assert [budget for _, budget, _ in processor.split_calls] == [100, 93]
+        assert all(batch.total_chars <= 100 for batch in batches)
+
 
 class TestTheContextLimitIsNeverExceeded:
     """The promise the whole module makes, checked where it is delivered.
