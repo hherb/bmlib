@@ -136,6 +136,7 @@ from bmlib.quality.evidence_weight import (
     NotCovered,
     assess_outcome,
     assess_unattended,
+    covered_start,
     evidence_weight_from_dict,
 )
 from bmlib.quality.extractors import (
@@ -387,6 +388,7 @@ __all__ = [
     "NotCovered",
     "assess_outcome",
     "assess_unattended",
+    "covered_start",
     "evidence_weight_from_dict",
     # The appraisal file
     "MAX_APPRAISAL_FILE_BYTES",

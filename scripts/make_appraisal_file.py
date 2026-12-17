@@ -227,7 +227,7 @@ def outcomes_result() -> dict[str, Any]:
         "estimate": 0.7,
         "ci_low": 0.55,
         "ci_high": 0.88,
-        "ci_level": 95.0,
+        "ci_level": 0.95,
         "n_analysed": 1200,
         "result_error": None,
     } | lost(quotes=[quote("named", 22, 40), quote("result", 41, 60, 0.95)])
@@ -325,7 +325,7 @@ def full_export() -> dict[str, Any]:
                 "estimate": 0.7,
                 "ci_low": 0.55,
                 "ci_high": 0.88,
-                "ci_level": 95.0,
+                "ci_level": 0.95,
                 "n_analysed": 1200,
                 "from_proposed": 0,
             }
@@ -524,6 +524,41 @@ def held_across_records() -> dict[str, Any]:
     return file("incremental", reviewer(None), [a, a5], [c4, c5, c6, c7, c8])
 
 
+def range_edges() -> dict[str, Any]:
+    """Case 5: the values at the edge of each range a result or a status is held to (#894).
+
+    A difference may be negative, its bounds may equal its estimate, and a count
+    may be 2^32-1.  A result may have no bounds, level or count, and an outcome
+    may have no result (a proposed one then may say why).  A status may be 100
+    or 599.
+    """
+    wire = full_export()
+    wire["appraisals"][0]["outcomes"][0] |= {
+        "scale": "difference",
+        "estimate": -2.0,
+        "ci_low": -2.0,
+        "ci_high": -2.0,
+        "ci_level": 0.5,
+        "n_analysed": 2**32 - 1,
+    }
+    r1, r2 = wire["machine_runs"]
+    no_result = dict.fromkeys(
+        ("measure", "scale", "estimate", "ci_low", "ci_high", "ci_level", "n_analysed")
+    )
+    r1["steps"][1]["result"]["outcomes"][0] |= no_result | {"result_error": "estimate is text"}
+    r1["steps"][6]["result"]["d5"]["measurements"][0]["second_look"] = {
+        "asked": True,
+        "retryable": True,
+        "error": "The server failed.",
+        "status": 599,
+    }
+    r2["steps"][1]["result"]["outcomes"][0] |= dict.fromkeys(
+        ("ci_low", "ci_high", "ci_level", "n_analysed")
+    )
+    r2["steps"][2]["failure"]["status"] = 100
+    return wire
+
+
 def case_list() -> list[dict[str, Any]]:
     """The cases and the uuids each leaves unchecked."""
     return [
@@ -535,6 +570,7 @@ def case_list() -> list[dict[str, Any]]:
             "rules_not_checked": [uid(0xA3), uid(0xC3)],
         },
         {"name": "held across records", "file": held_across_records(), "rules_not_checked": []},
+        {"name": "range edges", "file": range_edges(), "rules_not_checked": []},
     ]
 
 
@@ -1323,6 +1359,112 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             "is not an index into outcomes",
             value=5,
         ),
+        *result_refusals(),
+    ]
+
+
+#: The reasons a result or a status is refused for (#894).
+LEVEL = "is not above 0 and below 1"
+RANGE = "is out of range"
+HTTP = "is not an HTTP status"
+CORE = "has a result without its measure, scale or estimate"
+RATIO = "is not above 0 on the ratio scale"
+LOOK = "is retryable or has a status without an error"
+
+
+def result_refusals() -> list[tuple[str, dict[str, Any], str]]:
+    """What an outcome's result, a failure and a second look are held to (#894).
+
+    The base's result is a risk ratio 0.7 (0.55 to 0.88) at 0.95 in 1,200.
+    """
+    confirmed = [*A, "outcomes", 0]
+    proposed = [*R1, "steps", 1, "result", "outcomes", 0]
+    look = [*R1, "steps", 6, "result", "d5", "measurements", 0, "second_look"]
+    failure = [*R2, "steps", 2, "failure"]
+
+    def looked(**members: Any) -> dict[str, Any]:
+        return {"asked": True, "retryable": False, "error": None, "status": None} | members
+
+    result = {
+        "measure": "risk ratio",
+        "scale": "ratio",
+        "estimate": 0.7,
+        "ci_low": 0.55,
+        "ci_high": 0.88,
+        "ci_level": 0.95,
+        "n_analysed": 1200,
+    }
+
+    def alone(part: str) -> dict[str, Any]:
+        """A confirmed outcome whose result is *part* and nothing else."""
+        outcome = {"name": "All-cause mortality", "timepoint": "28 days"}
+        return outcome | dict.fromkeys(result) | {part: result[part], "from_proposed": 0}
+
+    return [
+        *(
+            refusal(f"{part} alone of a result", confirmed, CORE, value=alone(part))
+            for part in result
+        ),
+        refusal("ci_level a percentage", [*confirmed, "ci_level"], LEVEL, value=95.0),
+        refusal("ci_level 0", [*confirmed, "ci_level"], LEVEL, value=0),
+        refusal("ci_level 1", [*confirmed, "ci_level"], LEVEL, value=1),
+        refusal("proposed ci_level a percentage", [*proposed, "ci_level"], LEVEL, value=95),
+        refusal("n_analysed 2^32", [*confirmed, "n_analysed"], RANGE, value=2**32),
+        refusal("proposed n_analysed 2^32", [*proposed, "n_analysed"], RANGE, value=2**32),
+        refusal("result without measure", [*confirmed, "measure"], CORE, at=confirmed, value=None),
+        refusal("result without scale", [*confirmed, "scale"], CORE, at=confirmed, value=None),
+        refusal(
+            "result without estimate", [*confirmed, "estimate"], CORE, at=confirmed, value=None
+        ),
+        refusal(
+            "proposed result without estimate",
+            [*proposed, "estimate"],
+            CORE,
+            at=proposed,
+            value=None,
+        ),
+        refusal(
+            "ci_low without ci_high",
+            [*confirmed, "ci_high"],
+            "is given without ci_high",
+            at=[*confirmed, "ci_low"],
+            value=None,
+        ),
+        refusal(
+            "ci_high without ci_low",
+            [*confirmed, "ci_low"],
+            "is given without ci_low",
+            at=[*confirmed, "ci_high"],
+            value=None,
+        ),
+        refusal("ratio estimate 0", [*confirmed, "estimate"], RATIO, value=0),
+        refusal("ratio ci_low 0", [*confirmed, "ci_low"], RATIO, value=0),
+        refusal("ratio ci_high below 0", [*confirmed, "ci_high"], RATIO, value=-1),
+        refusal("ci_low above estimate", [*confirmed, "ci_low"], "is above estimate", value=0.71),
+        refusal("ci_high below estimate", [*confirmed, "ci_high"], "is below estimate", value=0.69),
+        refusal(
+            "proposed ci_low above estimate",
+            [*proposed, "ci_low"],
+            "is above estimate",
+            value=0.71,
+        ),
+        refusal(
+            "result_error with a result",
+            [*proposed, "result_error"],
+            "is given with a result",
+            value="estimate is text",
+        ),
+        refusal("failure status 99", [*failure, "status"], HTTP, value=99),
+        refusal("failure status 600", [*failure, "status"], HTTP, value=600),
+        refusal(
+            "second look status 99",
+            look,
+            HTTP,
+            at=[*look, "status"],
+            value=looked(error="No answer.", status=99),
+        ),
+        refusal("second look retryable, no error", look, LOOK, value=looked(retryable=True)),
+        refusal("second look status, no error", look, LOOK, value=looked(status=500)),
     ]
 
 

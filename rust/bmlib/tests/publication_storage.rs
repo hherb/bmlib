@@ -1173,7 +1173,9 @@ fn a_doi_and_a_pmid_naming_two_keyed_papers_never_merge_them() {
         ),
         0
     );
-    assert_eq!(bad.pmid.as_deref(), Some("9"));
+    // The caller's record holds what it was stored under, so its DOI finds the
+    // row and nothing on it finds Paper B's (#888).
+    assert_eq!(ids(&bad), (Some("10.1/x"), None, None));
     assert_eq!(
         warnings(),
         [two_papers(("10.1/x", "5"), ("10.1/y", "9"), None)]
@@ -1338,6 +1340,11 @@ fn kept_apart(record: &str, id: i64, row: (&str, &str), held: &str, left_off: &s
     )
 }
 
+/// A record's identifiers after a store: (doi, pmid, pmcid).
+fn ids(p: &Publication) -> (Option<&str>, Option<&str>, Option<&str>) {
+    (p.doi.as_deref(), p.pmid.as_deref(), p.pmcid.as_deref())
+}
+
 fn pmcids(db: &mut dyn Db) -> Vec<Option<String>> {
     bmlib::db::fetch_all(db, "SELECT pmcid FROM publications ORDER BY id", &[])
         .expect("rows")
@@ -1380,7 +1387,9 @@ fn a_doi_row_with_another_pmid_keeps_the_records_pmid_apart() {
         ),
         2
     );
-    assert_eq!(bad.doi.as_deref(), Some("10.1/a"));
+    // The caller's record holds what it was stored under: its DOI would find
+    // Paper A's row (#888).
+    assert_eq!(ids(&bad), (None, Some("222"), Some("PMC2")));
     assert_eq!(
         warnings(),
         [kept_apart(
@@ -1412,11 +1421,8 @@ fn a_pmid_row_with_another_doi_keeps_the_records_doi_apart() {
     let outcome = store_publication(&mut *db, &mut journal, &[], &[], &[]).expect("store");
 
     assert_eq!(outcome, StoreOutcome::Added);
-    // The caller's record keeps its own PMID and PMCID.
-    assert_eq!(
-        (journal.pmid.as_deref(), journal.pmcid.as_deref()),
-        (Some("111"), Some("PMC1"))
-    );
+    // The caller's record holds what it was stored under (#888).
+    assert_eq!(ids(&journal), (Some("10.1/b"), None, None));
     // The PMCID goes with the PMID, which the first row holds.
     assert_eq!(
         papers(&mut *db),
@@ -1788,4 +1794,237 @@ fn a_keyless_row_the_record_id_finds_takes_the_record() {
             "it"
         )]
     );
+}
+
+// ---------------------------------------------------------------------------
+// The found row's title makes the record that row's paper (#888)
+// ---------------------------------------------------------------------------
+
+/// The #888 line for the found row, numbered `id`, given as (doi, pmid).
+fn merged_by_title(record: &str, id: i64, row: (&str, &str), held: &str, left_off: &str) -> String {
+    format!(
+        "{record} name two papers; publication {id} (doi {}, pmid {}) holds the {held} and \
+         the record's title, so the record merges into it without {left_off}",
+        row.0, row.1
+    )
+}
+
+/// A record kept apart (#806) took its own title to a row keyed by the other
+/// identifier, so the paper that identifier names later merged into a row with
+/// another paper's title. With the found row's title it is that row's paper.
+#[test]
+fn a_doi_row_with_the_records_title_takes_it_without_its_pmid() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+    let mut linked = pub_with("Paper A", "openalex");
+    linked.doi = Some("10.1/a".into());
+    linked.pmid = Some("222".into());
+    linked.pmcid = Some("PMC2".into());
+    linked.abstract_text = Some("A's".into());
+    let fts = [FullTextSource::new(0, "oa", "http://x/a", "pdf")];
+
+    common::log_capture::start();
+    let outcome = store_publication(&mut *db, &mut linked, &fts, &[], &[]).expect("store");
+
+    assert_eq!(outcome, StoreOutcome::Merged);
+    assert_eq!(
+        papers(&mut *db),
+        [paper("Paper A", Some("10.1/a"), Some("111"))]
+    );
+    assert_eq!(pmcids(&mut *db), [None]);
+    // The record's fields fill the row it describes.
+    let a = get_publication_by_doi(&mut *db, "10.1/a")
+        .expect("lookup")
+        .expect("row");
+    assert_eq!(a.abstract_text.as_deref(), Some("A's"));
+    assert_eq!(
+        count(&mut *db, "SELECT publication_id FROM fulltext_sources"),
+        1
+    );
+    assert_eq!(
+        warnings(),
+        [merged_by_title(
+            "DOI 10.1/a and PMID 222 from openalex",
+            1,
+            ("10.1/a", "111"),
+            "DOI",
+            "its PMID or PMCID"
+        )]
+    );
+
+    // The paper PMID 222 names arrives as its own record, under its own title.
+    assert_eq!(
+        keyed(&mut *db, Some("10.1/b"), Some("222"), "Paper B", None),
+        StoreOutcome::Added
+    );
+    assert_eq!(
+        papers(&mut *db),
+        [
+            paper("Paper A", Some("10.1/a"), Some("111")),
+            paper("Paper B", Some("10.1/b"), Some("222"))
+        ]
+    );
+}
+
+#[test]
+fn a_pmid_row_with_the_records_title_takes_it_without_its_doi() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1101/a"), Some("111"), "One trial", None);
+    let mut journal = pub_with("One trial", "openalex");
+    journal.doi = Some("10.1/b".into());
+    journal.pmid = Some("111".into());
+    journal.pmcid = Some("PMC1".into());
+
+    common::log_capture::start();
+    let outcome = store_publication(&mut *db, &mut journal, &[], &[], &[]).expect("store");
+
+    assert_eq!(outcome, StoreOutcome::Merged);
+    assert_eq!(
+        papers(&mut *db),
+        [paper("One trial", Some("10.1101/a"), Some("111"))]
+    );
+    // The PMCID came with the PMID, which is the row's own.
+    assert_eq!(pmcids(&mut *db), [Some("PMC1".to_string())]);
+    assert_eq!(
+        warnings(),
+        [merged_by_title(
+            "DOI 10.1/b and PMID 111 from openalex",
+            1,
+            ("10.1101/a", "111"),
+            "PMID",
+            "its DOI"
+        )]
+    );
+}
+
+#[test]
+fn the_titles_are_compared_folded() {
+    for (stored, incoming) in [
+        // PubMed's full stop, case, a doubled space.
+        ("Paper A.", "paper  a"),
+        // Markdown, a typographic hyphen.
+        (
+            "*In vivo* imaging of \u{3b2}-cells",
+            "In vivo imaging of \u{3b2}\u{2010}cells",
+        ),
+        // NFD, a ligature, a dash for a colon.
+        (
+            "Caf\u{e9} \u{fb01}ndings: a review",
+            "Cafe\u{301} findings \u{2014} a review",
+        ),
+    ] {
+        let mut db = db();
+        keyed(&mut *db, Some("10.1/a"), Some("111"), stored, None);
+
+        assert_eq!(
+            keyed(&mut *db, Some("10.1/a"), Some("222"), incoming, None),
+            StoreOutcome::Merged,
+            "{stored:?} / {incoming:?}"
+        );
+        assert_eq!(
+            papers(&mut *db),
+            [paper(stored, Some("10.1/a"), Some("111"))]
+        );
+    }
+}
+
+#[test]
+fn a_different_or_an_empty_title_still_keeps_the_record_apart() {
+    for (stored, incoming) in [
+        ("Paper A", "Paper B"),
+        ("Paper A", "Paper A: a correction"),
+        // No title says nothing about whose paper it is,
+        ("", ""),
+        // nor does one that folds to nothing.
+        ("...", "?!"),
+    ] {
+        let mut db = db();
+        keyed(&mut *db, Some("10.1/a"), Some("111"), stored, None);
+
+        assert_eq!(
+            keyed(&mut *db, Some("10.1/a"), Some("222"), incoming, None),
+            StoreOutcome::Added,
+            "{stored:?} / {incoming:?}"
+        );
+        assert_eq!(
+            papers(&mut *db),
+            [
+                paper(stored, Some("10.1/a"), Some("111")),
+                paper(incoming, None, Some("222"))
+            ]
+        );
+    }
+}
+
+/// The store returns no id, so a caller finds the row by the record's
+/// identifiers. One left off the row found another paper's row (#888).
+#[test]
+fn the_callers_record_holds_the_identifiers_it_was_stored_under() {
+    type Ids = (
+        Option<&'static str>,
+        Option<&'static str>,
+        Option<&'static str>,
+    );
+    let cases: [(&str, (&str, &str), Ids); 4] = [
+        // Kept apart by the DOI row: the row has no DOI.
+        (
+            "Paper B",
+            ("10.1/A", "222"),
+            (None, Some("222"), Some("PMC2")),
+        ),
+        // Kept apart by the PMID row: the row has no PMID or PMCID.
+        ("Paper B", ("10.1/b", "111"), (Some("10.1/b"), None, None)),
+        // Merged by its title: the found row's own identifiers aside, as stored.
+        ("Paper A", ("10.1/A", "222"), (Some("10.1/a"), None, None)),
+        (
+            "Paper A",
+            ("10.1/b", "111"),
+            (None, Some("111"), Some("PMC2")),
+        ),
+    ];
+    for (title, (doi, pmid), stored_as) in cases {
+        let mut db = db();
+        keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+        let mut p = pub_with(title, "openalex");
+        p.doi = Some(doi.into());
+        p.pmid = Some(pmid.into());
+        p.pmcid = Some("PMC2".into());
+        p.abstract_text = Some("the record's".into());
+
+        store_publication(&mut *db, &mut p, &[], &[], &[]).expect("store");
+
+        assert_eq!(ids(&p), stored_as, "{title} {doi} {pmid}");
+        let mut found = Vec::new();
+        if let Some(doi) = &p.doi {
+            found.push(get_publication_by_doi(&mut *db, doi).expect("lookup"));
+        }
+        if let Some(pmid) = &p.pmid {
+            found.push(get_publication_by_pmid(&mut *db, pmid).expect("lookup"));
+        }
+        let abstracts: Vec<Option<String>> = found
+            .into_iter()
+            .map(|row| row.expect("row").abstract_text)
+            .collect();
+        assert_eq!(
+            abstracts,
+            [Some("the record's".to_string())],
+            "{title} {doi} {pmid}"
+        );
+    }
+}
+
+/// #803: the record merges into the DOI row without its PMID or PMCID.
+#[test]
+fn a_record_merged_beside_two_papers_rows_holds_the_doi_rows_identifiers() {
+    let mut db = db();
+    keyed(&mut *db, Some("10.1/a"), Some("111"), "Paper A", None);
+    keyed(&mut *db, Some("10.1/b"), Some("222"), "Paper B", None);
+    let mut p = pub_with("P", "openalex");
+    p.doi = Some("10.1/a".into());
+    p.pmid = Some("222".into());
+    p.pmcid = Some("PMC2".into());
+
+    store_publication(&mut *db, &mut p, &[], &[], &[]).expect("store");
+
+    assert_eq!(ids(&p), (Some("10.1/a"), None, None));
 }

@@ -1,12 +1,11 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-17 (**#885; PR #916**).
-**0.14.0 is tagged and released on GitHub** (`v0.14.0` on `e7b7c98a`, PR #801);
-`release.yml` run 44306259452 **still waits at the `pypi` gate for the
-maintainer** (checked 2026-12-15), so PyPI still serves 0.13.0. **Crate 0.5.0
-is not yet on crates.io** (it serves 0.4.0, checked 2026-12-15): publish it
-once PyPI has 0.14.0, from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after)._
+_Last updated: 2026-12-17 (**#885, PR #916; the pre-release review before
+it**). **0.14.0 is on PyPI** (checked 2026-12-16) and
+tagged `v0.14.0` on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0**
+(crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
+`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
+link first, remove it after), or decide to go straight to 0.6.0._
 
 ## PR #916 (open): #885, a cell that spans rows is read
 
@@ -18,6 +17,79 @@ of `html_content` (36 MB from a 44 kB table since #873).
 **Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive);
 bmlibrarian_lite's Swift parser does not have this rule either
 (bmlibrarian_lite#162).
+
+## The pre-release review of 2026-12-17: what waits, and what it left open
+
+A full review of everything since 0.14.0 (both languages, the FFI, the docs).
+The gates were green and no reviewer found a crash on ordinary input.
+
+**Eleven PRs wait for the maintainer's review**. CI was green on #889 to #904
+on 2026-12-17; #914 and #915 were still running when this was written. They
+touch separate lines of the changelogs and of `ROADMAP.md`, so they merge in
+any order:
+
+| PR | Issue | What it fixes |
+|---|---|---|
+| #889 | #888 | A record kept apart under #806 left its title under the other paper's PMID; a record with the found row's title now merges (the maintainer's call), and `pub` holds the identifiers it was stored under |
+| #891 | #890 | Rust read a bioRxiv `"collection": null` as an empty day and completed it |
+| #893 | #892 | The batch splitter could stop on an item it had room to cut (`content_chars`, a new hook) |
+| #895 | #894 | The appraisal file accepted a result and a status its own models refuse; `ci_level` is 0.95, not 95 |
+| #897 | #896 | `covered_start` is public: the step path had no way to get the `start` the pipeline uses |
+| #899 | #898 | A record a peer had just replaced read as unreadable (the inode comparison is gone, DECISIONS) |
+| #900 | (none) | This branch: #873's changelog entries, the crate's `JATSAuthorInfo::roles` line, `CLAUDE.md`'s file map and this file |
+| #903 | #901 | `release` rewrote a record through a linked `records/` |
+| #904 | #902 | `remove_unused` did not check the copy it is told to keep; the manuals say to check a download before `record_use` |
+| #914 | #911, point 3 | `PartsError` could not be pickled |
+| #915 | #912, four of five | Tests only: the conflicts-of-interest reader, a contradicted PRISMA quote, the export store's write-once `save`, Europe PMC's count of 0 beside records |
+
+**Filed and open, each a decision or blocked** (the review's should-fix
+findings that have no PR):
+
+- **#905** A small table can render to tens of megabytes: rows are padded to
+  the widest row. The review called it new with #873 and proposed a width cap;
+  both were wrong. **0.14.0 does the same** when the wide row comes first, and
+  a cap at `_MAX_COLSPAN` still gives 24 MB. Not a blocker. The issue proposes
+  a padding budget, which is a renderer change with a corpus diff.
+- **#906** `Rob2Digests` keeps a digest whose condensation lost a batch, so a
+  retry sends nothing. **The maintainer's call**: a partial digest is used on
+  purpose by every full-text agent (DECISIONS, #616, #665), and
+  `condense_once` is shared, so the answer applies to PICO's and PRISMA's
+  prepared values too.
+- **#907** Python's appraisal reader takes 453 MB to refuse a 60 KB file (a
+  path string per child). Waits for PR #895, which changes the same file.
+- **#908** Registry IDs: no IRCT or jRCT, and `NCT 05167019` as printed is
+  refused. **The maintainer's call**, with #871.
+- **#909** `TransparencyAgent.recheck` refuses an empty digest though the
+  condense prompt asks for nothing where the statement is absent. **The
+  maintainer's call**: `not_reported`, or an error kind of its own.
+- **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
+  that item `missing`, with a WARNING), and a one-character quote backs any
+  claim (a floor, or the limit stated).
+- **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
+  name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
+- **#912**'s fifth rule: no appraisal fixture case has two outcomes. Waits
+  for PR #895.
+- **#913** Most of bmlib's own exception classes cannot be pickled
+  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
+  fixing `PartsError`. Not a blocker.
+
+**Smaller, about twenty, none filed**: a quadratic appraisal read (111 s at
+41 MB), a 1-second stop delay in the full-text agents, a Rust panic on a
+hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned without a
+report note, wording differences between Python's and Rust's errors, two
+manual examples that do not run.
+
+**For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
+version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
+93 "unreleased" markers outside the changelogs, and Unreleased's two Added and
+two Fixed headings to merge. The day samplers for #833 and #759 are due on
+2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
+notes must not call them measured. #871, #865 and #861 are open on unreleased
+surface.
+
+**Not checked by the review**: Windows and Linux branches of `library/`, a live
+model, an iCloud folder, the crate's publish rehearsal, and code unchanged
+since 0.14.0 beyond where the new code calls it.
 
 ## Merged 2026-12-16: #858, a settled Europe PMC day is fetched again as it ages (PR #887)
 
@@ -41,12 +113,25 @@ markers, an `<xref>` before them) were quadratic too. Diffed against `main`,
 no article of either corpus moves, so the digests are re-pinned without a
 bump. It also carried the day samplers' 2026-12-15 runs (below).
 
-**#873** (a table row wider than its first rows was cut, and panels were
-pooled) merged the same day as PR #886: DECISIONS *fulltext*.
+## Merged 2026-12-16: #873, the `<table>`s of one `<table-wrap>` are panels (PR #886)
+
+Rows wider than a table's first rows were cut from `html_content`, and the
+panels of one table were pooled, all headers before all rows. Each panel is now
+a `<table>` of its own, no cell with text cut; a later panel's header rows
+stand in `body_rows`, above their rows (the maintainer's decision: no API
+break). `RENDERER_VERSION` 11, `jats-5`: DECISIONS, *fulltext*. **The
+maintainer may weigh**: a later panel without a header (53 in 31 archive
+articles) no longer stands under the first one's, though some are that table
+continued. **Its notes were lost once**: merging `main` into #858's branch
+dropped this entry from both CHANGELOGs and from here; after resolving a
+CHANGELOG conflict, check that both sides' entries are still there.
+
+**#885**, found there, is PR #916 (above).
 
 ## Merged 2026-12-10 to 12-16 (PRs #870, #875, #878, #880, #881, #882, #884)
 
-- **#883** (PR #884): the markers of one `<aff>` are read once.
+- **#873** (PR #886, above) and **#883** (PR #884): the markers of one `<aff>`
+  are read once.
 - **#876** (PR #882): `RegistryId.id_in_quotes()` says whether a located quote
   prints the ID. **Owed downstream**: StudyAnalyzer re-pins and marks one that
   is not in its quote in the Transparency tab.
@@ -144,7 +229,10 @@ Each is a CHANGELOG entry and a PR body. What a session must not forget:
   longer read (the first run re-fetches its window).
 - **Two-paper merges** (#803 PR #804, #806 PR #823, #824 PR #825): a DOI and
   a PMID naming two papers never merge them; a record's child rows go to the
-  row that agrees with it. Papers already merged away stay merged.
+  row that agrees with it. Papers already merged away stay merged. **#888**:
+  a record with the found row's title merges into it, and `pub` holds what it
+  was stored under. **Owed downstream**: BioMedicalNews's lookup by `pub.doi`
+  is right again once it re-pins.
 - **A record with neither DOI nor PMID is stored once** (#794, PR #802,
   `publication_record_ids`); each gains one more row on its first re-fetch.
   **Not pinned**: Rust has no test of the concurrent-writer insert (Python's
@@ -333,10 +421,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**127 open** on 2026-12-16, 126 once this branch's PR merges
-(`gh issue list --state open --limit 400 --json number`). The newest are #873
-(JATS, above), #871 (above), #865, #861 and #862
-(above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
+**142 open** on 2026-12-17
+(`gh issue list --state open --limit 500 --json number`). The newest are #888
+to #913 (the review's issues, above; its PRs share the range), #885
+(JATS, above), #871 (above), #865, #861 and #862 (above), #833, #776, #759 and
+#755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page

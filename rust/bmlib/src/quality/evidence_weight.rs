@@ -131,7 +131,14 @@ const NOT_COVERED: &str = "the design is not one the ladder covers";
 
 /// The ladder's start level for `design`, or `None` when the ladder does not
 /// cover it (no start level, no layout, or a layout other than parallel-group).
-fn covered_start(design: &DesignProposal) -> Option<Level> {
+///
+/// The `start` a caller driving the steps itself passes to [`assess_outcome`],
+/// and the rule [`assess_unattended`] returns [`EvidenceWeight::NotCovered`]
+/// on. [`start_level`] alone reads the study design and not the layout, so it
+/// starts a cluster or crossover trial as it starts a parallel-group one
+/// (#896). On `None`, ask for no outcomes and run no RoB 2 step.
+#[must_use]
+pub fn covered_start(design: &DesignProposal) -> Option<Level> {
     let covered = design.rct_layout.is_some_and(|layout| layout.is_covered());
     start_level(design.design).filter(|_| covered)
 }
@@ -449,7 +456,8 @@ fn ladder_error(
 ///
 /// The step after [`crate::quality::combine_outcome`] for a caller that
 /// drives RoB 2 a step at a time; [`assess_unattended`] calls it for every
-/// outcome. `start` is the design's [`start_level`], `study` the run's D1.
+/// outcome. `start` is the design's [`covered_start`] (`None` for a design not
+/// covered: then there is nothing to assess), `study` the run's D1.
 /// An outcome whose risk of bias was not assessed (naming each failed domain
 /// and a failed escalation), whose reported result was refused, or whose
 /// result cannot be laddered has `ladder` `None` and the reason in
@@ -724,6 +732,33 @@ mod tests {
             );
             assert_eq!(chat.sent, 1);
         }
+    }
+
+    /// #896: the start a step caller passes is the rule the one-shot stops on.
+    /// `start_level` reads the study design alone, so it starts a cluster or
+    /// crossover trial as it starts a parallel-group one.
+    #[test]
+    fn a_design_not_covered_has_no_start() {
+        for (study, layout, by_design_alone) in [
+            ("cohort_prospective", None, None),
+            ("rct", Some("crossover"), Some(Level::High)),
+            ("rct", Some("cluster"), Some(Level::High)),
+        ] {
+            let mut chat = Scripted::new(vec![design(study, layout)]);
+            let result = run(&mut chat, &text()).expect("result");
+            let EvidenceWeight::NotCovered { design } = result else {
+                panic!("{study} {layout:?} is covered");
+            };
+            assert_eq!(start_level(design.design), by_design_alone);
+            assert_eq!(crate::quality::covered_start(&design), None);
+        }
+        let mut chat = Scripted::new(vec![design("rct", Some("parallel")), outcomes(vec![])]);
+        let EvidenceWeight::NoPrimaryOutcome { design, .. } =
+            run(&mut chat, &text()).expect("result")
+        else {
+            panic!("not NoPrimaryOutcome");
+        };
+        assert_eq!(covered_start(&design), Some(Level::High));
     }
 
     #[test]

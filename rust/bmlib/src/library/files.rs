@@ -329,23 +329,25 @@ pub(crate) fn has_placeholder(dir: &Path, name: &str) -> bool {
 /// Only a regular file is read: a symbolic link (to a file outside the
 /// library, or to `/dev/zero`), a FIFO or a device is an error whose message
 /// is [`NOT_A_REGULAR_FILE`], so a scan or read can neither hang nor leave the
-/// library (#761), short of the race in the `shortcut:` below.
+/// library (#761), short of the race in the `shortcut:` below. A regular file
+/// that replaced the one the lstat saw is read: that is what a peer's record
+/// update leaves at the name (#898).
 pub(crate) fn read_bytes(path: &Path) -> io::Result<Vec<u8>> {
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     let _off = dataless::MaterialisationOff::begin(path);
     let not_regular = || io::Error::other(NOT_A_REGULAR_FILE);
-    let seen = fs::symlink_metadata(path)?;
-    if !seen.is_file() {
+    if !fs::symlink_metadata(path)?.is_file() {
         return Err(not_regular());
     }
     #[cfg(test)]
     tests::after_lstat(path);
     let mut file = open_no_follow(path)?;
-    // shortcut: on Windows a link swapped in after the lstat is followed, with
-    // no file identity to compare (std gives none there); settle it with the
-    // Windows build.
-    let opened = file.metadata()?;
-    if !opened.is_file() || !same_file(&seen, &opened) {
+    // shortcut: on Windows a link swapped in after the lstat is followed (no
+    // O_NOFOLLOW there); settle it with the Windows build.
+    //
+    // The open file need not be the one the lstat saw (#898): a peer's record
+    // update replaces it, and refusing that called a valid record unreadable.
+    if !file.metadata()?.is_file() {
         return Err(not_regular());
     }
     #[cfg(unix)]
@@ -543,21 +545,6 @@ pub(crate) fn sync_name(path: &Path) -> Result<(), LibraryError> {
 
 /// `atomic_write` `bytes` at `path`, then sync its directory so the name is
 /// durable.
-/// Whether two metadata describe one file (device and inode); always `true` off
-/// Unix, where std gives no stable file identity.
-fn same_file(a: &fs::Metadata, b: &fs::Metadata) -> bool {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        (a.dev(), a.ino()) == (b.dev(), b.ino())
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = (a, b);
-        true
-    }
-}
-
 fn publish(path: &Path, bytes: &[u8]) -> Result<(), LibraryError> {
     crate::atomic::atomic_write(path, bytes).map_err(|e| io_error(path, &e, true))?;
     sync_name(path)
@@ -693,6 +680,23 @@ mod tests {
             Err(e) => panic!("the reading thread panicked: {e}"),
         };
         assert_eq!(got.unwrap_err(), NOT_A_REGULAR_FILE);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// #898: a peer's record update lands between the lstat and the open. An
+    /// atomic replace gives the name a new inode, and the open file was
+    /// refused for not being the one the lstat saw, so a scan called a valid
+    /// record unreadable.
+    #[cfg(unix)]
+    #[test]
+    fn a_file_replaced_between_the_lstat_and_the_open_is_read() {
+        let dir = scratch("swap-replaced");
+        fs::write(dir.join("record"), b"before").unwrap();
+        let got = read_swapped(&dir.join("record"), |p| {
+            fs::write(p.with_file_name("fresh"), b"after").unwrap();
+            fs::rename(p.with_file_name("fresh"), p).unwrap();
+        });
+        assert_eq!(got.unwrap(), b"after");
         fs::remove_dir_all(&dir).unwrap();
     }
 

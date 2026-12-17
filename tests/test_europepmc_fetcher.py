@@ -265,6 +265,17 @@ def test_a_query_blank_only_to_python_is_sent_as_rust_sends_it():
     assert "the query is broken" in result.error
 
 
+def test_records_delivered_against_a_promise_of_none_fail_the_day():
+    # A count of 0 beside records is a broken envelope, not an empty day (#912).
+    client = _client([_page([_hit(1), _hit(2)], 0, None)])
+    result, stored, _ = _run(client)
+    assert result.status == "failed"
+    assert result.error == (
+        "Europe PMC promised no records for 2024-03-05 but its first page carried 2"
+    )
+    assert stored == []
+
+
 @pytest.mark.parametrize("hit_count", [None, "3", True, 2.0, -1])
 def test_a_hit_count_that_is_not_a_count_fails_day(hit_count):
     client = _client([_page([], hit_count, None)])

@@ -168,7 +168,9 @@ A `FileRef` is `(folder, name, sha256, kind)`.
   `read`, `record_use`, `release` and `remove_file` refuse it with `Io`
   (`not a folder`), so nothing is read, written or deleted outside the library
   through it; `save` treats its name as taken. A `records/` that is a link is
-  `unreadable_folder`, and `save` refuses it with `Io` (`not a folder`). A
+  `unreadable_folder`, and `save` and `release` refuse it with `Io`
+  (`not a folder`; `release` *(unreleased)*, #901: it rewrote the record through
+  the link). A
   `papers/` that is a link is refused the same way by `open`, `scan`, `save`,
   `remove_folder` and every call that addresses a file, even when it was swapped
   in after the library was opened. An entry that cannot be examined (a folder
@@ -275,7 +277,10 @@ download it once. It lives in its own folder beside `papers/`:
   just saved it. It removes nothing when a record cannot be accounted for: unreadable,
   newer, misnamed (a sync service's *copy of*) or not downloaded. `withheld`
   then says which. A copy not downloaded, a person's own file and a temporary
-  are never removed. A failed removal is in `failed`, not raised. This is the
+  are never removed. A failed removal is in `failed`, not raised. A `keep` that
+  is not what it says (its name is not a copy's name, or does not agree with its
+  day and digest prefix) is refused with `BadName` before anything is listed or
+  removed, as `read` refuses it (#902): its day decides what goes. This is the
   one place bmlib removes a file on its own, allowed because the export is not
   a paper and can always be downloaded again.
 - **Without a library**, an app keeps the same layout in its own storage with
@@ -285,6 +290,13 @@ What an app does with a copy (build `RetractionIndex` from it, refuse one
 that shrank, when to download a new one) is its own; StudyAnalyzer's design
 `2026-12-08-overview-retraction-design.md` is the first user.
 
+**Check a download before `record_use`** (#902). `read` proves only that the
+bytes are the ones saved: a download cut short has a digest of its own and
+passes. Once the cut copy is recorded and kept, `remove_unused` removes the
+last good one. So do the app's own check on `read`'s bytes first (they parse,
+and the export has not shrunk), and call `record_use` and `remove_unused` only
+for a copy the app will use.
+
 ```python
 from bmlib.library import ExportStore, open_library
 
@@ -292,6 +304,7 @@ store = open_library(root).retraction_watch()  # or ExportStore(app_dir / "retra
 listing = store.list()
 copy = store.save(csv_bytes, "2026-12-08")
 read = store.read(copy)  # read.data, read.sha256
+# The app's own check of read.data goes here, before the copy is recorded (above).
 store.record_use(me, copy, read.sha256)
 removal = store.remove_unused(copy)
 ```

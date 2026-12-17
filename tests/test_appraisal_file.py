@@ -123,10 +123,10 @@ def test_writer_output_is_utf8_unescaped() -> None:
 
 def test_an_int_in_a_number_field_is_held_as_a_float() -> None:
     wire = json.loads(json.dumps(CASE))
-    wire["appraisals"][0]["outcomes"][0]["estimate"] = 1
+    wire["appraisals"][0]["outcomes"][0]["ci_high"] = 1
     outcome = read_appraisal_file(json.dumps(wire).encode()).file.appraisals[0].outcomes[0]
-    assert outcome.estimate == 1.0
-    assert isinstance(outcome.estimate, float)
+    assert outcome.ci_high == 1.0
+    assert isinstance(outcome.ci_high, float)
 
 
 def test_consent_version_below_one_is_refused() -> None:
@@ -191,10 +191,10 @@ def test_writer_refuses_nan_and_lone_surrogates_as_the_reader_would() -> None:
 def test_writer_writes_a_num_as_a_float() -> None:
     file = _read()
     appraisal = file.appraisals[0]
-    outcome = replace(appraisal.outcomes[0], estimate=1)
+    outcome = replace(appraisal.outcomes[0], ci_high=1)
     out = write_appraisal_file(replace(file, appraisals=(replace(appraisal, outcomes=(outcome,)),)))
-    assert json.loads(out)["appraisals"][0]["outcomes"][0]["estimate"] == 1.0
-    assert b'"estimate": 1.0' in out
+    assert json.loads(out)["appraisals"][0]["outcomes"][0]["ci_high"] == 1.0
+    assert b'"ci_high": 1.0' in out
 
 
 def test_writer_refuses_a_num_too_large_for_a_float_as_the_reader_would() -> None:
@@ -255,3 +255,46 @@ def test_a_refusal_survives_pickle_and_copy() -> None:
             error.detail,
             str(error),
         )
+
+
+def test_the_status_range_is_the_models_own() -> None:
+    """#894: the file refuses the statuses a stored failure refuses."""
+    from bmlib.quality import _full_text_agent, appraisal_file
+
+    assert (appraisal_file.MIN_HTTP_STATUS, appraisal_file.MAX_HTTP_STATUS) == (
+        _full_text_agent.HTTP_STATUS_MIN,
+        _full_text_agent.HTTP_STATUS_MAX,
+    )
+
+
+def _results(wire: Any) -> list[dict[str, Any]]:
+    """Every outcome in *wire* that carries a result, confirmed or proposed."""
+    found = []
+    if isinstance(wire, dict):
+        if wire.get("estimate") is not None and "ci_level" in wire:
+            found.append(wire)
+        for value in wire.values():
+            found += _results(value)
+    elif isinstance(wire, list):
+        for value in wire:
+            found += _results(value)
+    return found
+
+
+def test_every_result_a_case_holds_is_one_the_model_accepts() -> None:
+    """#894: the fixture wrote ``ci_level`` 95.0, which ``ReportedResult`` refuses."""
+    from bmlib.quality.evidence_ladder import EffectScale, ReportedResult
+
+    cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+    results = [r for case in cases for r in _results(case["file"])]
+    assert len(results) >= 10
+    for r in results:
+        ReportedResult(
+            r["measure"],
+            EffectScale(r["scale"]),
+            r["estimate"],
+            r["ci_low"],
+            r["ci_high"],
+            r["ci_level"],
+            r["n_analysed"],
+        ).validate()

@@ -21,6 +21,7 @@ from bmlib.library import (
     ExportCopy,
     ExportProblem,
     ExportStore,
+    FileClash,
     Installation,
     Io,
     LibraryError,
@@ -116,12 +117,12 @@ def _copy_named(seen: dict[str, ExportCopy], name: str) -> ExportCopy:
     return ExportCopy(name, parsed[0], parsed[1], 0, False)
 
 
-def _step_copy(seen: dict[str, ExportCopy], step: dict[str, Any]) -> ExportCopy:
-    """The step's copy: built unchecked from ``raw_copy`` when given, else by name."""
+def _step_copy(seen: dict[str, ExportCopy], step: dict[str, Any], key: str = "copy") -> ExportCopy:
+    """The step's copy, named by *key*: built unchecked from ``raw_copy`` when given."""
     raw = step.get("raw_copy")
     if raw is None:
-        return _copy_named(seen, step["copy"])
-    return ExportCopy(step["copy"], raw["downloaded_on"], raw["digest_prefix"], 0, False)
+        return _copy_named(seen, step[key])
+    return ExportCopy(step[key], raw["downloaded_on"], raw["digest_prefix"], 0, False)
 
 
 def _step_who(step: dict[str, Any]) -> Installation:
@@ -160,7 +161,7 @@ def test_scenarios_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> No
             if not _expect_error(want, lambda: store.record_use(who, copy, step["sha256"])):
                 store.record_use(who, copy, step["sha256"])
         elif op == "remove_unused":
-            keep = _copy_named(seen, step["keep"])
+            keep = _step_copy(seen, step, "keep")
             if _expect_error(want, lambda: store.remove_unused(keep)):
                 continue
             got = store.remove_unused(keep)
@@ -205,3 +206,13 @@ def test_scenarios_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> No
         got_record = json.loads((tmp_path / rel).read_text(encoding="utf-8"))
         del got_record["recorded_at"]
         assert got_record == want_record
+
+
+def test_a_save_never_writes_over_a_copy(tmp_path: Path) -> None:
+    # Written once (#912): other bytes at the copy's name are a clash and stay as they are.
+    store = ExportStore(tmp_path / RETRACTION_WATCH_DIR)
+    copy = store.save(b"rw dec", "2026-12-08")
+    (store.dir / copy.name).write_bytes(b"tampered")
+    with pytest.raises(FileClash):
+        store.save(b"rw dec", "2026-12-08")
+    assert (store.dir / copy.name).read_bytes() == b"tampered"

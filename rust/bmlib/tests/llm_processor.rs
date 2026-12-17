@@ -595,6 +595,9 @@ fn a_scored_chunk_renders_and_splits_with_its_score() {
         );
     }
     assert_eq!(ChunkItem::new("abcdef").render(1), "[Item 2]\nabcdef");
+    // The length `split` cuts against is the text's, without the header (#892).
+    assert_eq!(scored.content_chars(), Some(6));
+    assert_eq!(ChunkItem::new("naïve").content_chars(), Some(5));
 }
 
 /// **A transport failure is a `Failed` run naming the stage**, as Python's

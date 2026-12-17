@@ -67,6 +67,23 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **An oversized item cut at a sentence break is no longer skipped** (#892,
+  both languages). `context_processor` took the measured overflow off the
+  budget it had offered the splitter, which is right only when the splitter
+  fills its budget. The chunker ends a piece at the last sentence or paragraph
+  break below it, so a budget a few characters smaller returned the same
+  pieces, and after four tries the item was skipped ("no split budget small
+  enough to fit the decoration"; 8 of 619 long papers at the 48,000 default in
+  the review that found it). An item whose text fits the limit and whose
+  decorated form does not was skipped the same way. The overflow now comes off
+  the longest piece the trial split actually cut, which the new
+  `IterativeContextProcessor.content_chars(item)` reports for a `str` and a
+  `ConsolidatedItem`, and `LLMChunkProcessor` for a scored chunk. A subclass
+  that overrides `split_oversized_item()` for its own item type may override
+  `content_chars()` too; one that does not keeps the old rule. A split that
+  succeeded before returns the same pieces (the Rust oracle corpus is
+  unchanged but for two new cases).
+
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858, both languages). A completed day was never fetched again three days
   after it ended, so open access granted later, a publication type added by
@@ -124,6 +141,50 @@ All notable changes to bmlib are documented here. The format is based on
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 6, so
     stored canonical texts of an earlier version, and the chunks, embeddings
     and citations pointing into them, re-derive.
+- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
+  (#873, both languages; `bmlib.fulltext.jats_parser`). `html_content` took
+  its width from the table's first rows and cut every wider row, with nothing
+  counted or logged. And several `<table>`s in one `<table-wrap>`, which are
+  the panels of one table, were pooled, all their header rows before all
+  their body rows, so a second panel's numbers stood under no heading of
+  their own, in the HTML, the row fields and the canonical text.
+  - **No cell with text is cut.** A row after the first widens the table as
+    far as its last cell with text, so a full-width row declaring
+    `colspan="100"` there adds no columns. The first header row and the first
+    body row set the width with every cell they declare, as before, and now do
+    so in each panel.
+  - **`html_content` is one `<table>` per deposited `<table>`.**
+    `header_rows` is the first one's header, and `body_rows` holds all the
+    rest in the document's order, a later panel's header rows directly above
+    the rows they head. No field is added. A caller that read `header_rows`
+    for every panel's header finds the later ones in `body_rows`.
+  - **A panel deposited without a header prints without one.** It used to
+    stand under the first panel's, which is right where a publisher split one
+    table in two and wrong where the panels have other columns: 53 later
+    panels in 31 archive articles.
+  - **Only a table's first row can head it without a `<thead>`.** A later row
+    of `<th>` cells used to move above the rows before it (1 archive article,
+    a blank row).
+  - **Tables grouped in an `<alternatives>` are all kept.** JATS means that
+    element for versions of one object, but in all 86 such groups of the
+    archive package the tables' text differs, and every group read holds
+    panels beside the table's image.
+  - **What moves**, diffed against `main` over every field of the article,
+    the HTML and the canonical text:
+
+    | Corpus | Articles | Move | With several `<table>`s in a wrap | With cells cut from the HTML |
+    |---|---|---|---|---|
+    | Served Europe PMC bundle `PMC10030002_PMC10040000.xml.gz` | 8,118 | 129 | 125 | 22 (570 cells) |
+    | PMC `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` | 97,909 | 1,491 | 1,466 | 201 (4,949 cells) |
+    | Served back-files (the 147 bundles below `PMC2000000`) | 55,543 | 97 | 68 | 37 (590 cells) |
+
+    No row is lost or changed, only moved, and each table's HTML now holds
+    exactly the text of its rows. The lines logged are the same.
+  - **Stored values**: `RENDERER_VERSION` is 11, so every cached full text
+    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 5, so
+    stored `jats-1` to `jats-4` canonical texts, and the chunks, embeddings
+    and citations pointing into them, re-derive.
+  - #885 was found here (`rowspan` was never read) and is fixed above.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, both languages; `bmlib.fulltext.jats_parser`). Every `<sup>` read
   the affiliation's whole segment again to see whether it opened it, and
@@ -149,6 +210,19 @@ All notable changes to bmlib are documented here. The format is based on
   the number of warnings and errors logged, 0 of 8,118 served and 0 of 97,909
   archive articles move, so `RENDERER_VERSION` and `jats-4` stand. The same
   inside one `<aff>` is #883 (above).
+- **A record a peer has just replaced is read, not called unreadable** (#898,
+  both languages; from the pre-release review, and in 0.14.0 too).
+  `library`'s `read_bytes` refused an open file that was not the one its
+  `lstat` had seen (device and inode). Every record update is an atomic
+  replace, which gives the name a new inode, so a reader between the two
+  calls reported a valid record as `unreadable_record` (4 of 16,274 scans
+  beside a busy writer). `find` then missed the paper under that record's
+  identifiers, and another installation's save could make a second folder
+  for it. The comparison is gone: since #778 the open refuses a link and the
+  check on the open file refuses a FIFO, a device and a folder, so it refused
+  only another regular file at the same name. The same run now shows no
+  unreadable record in 31,520 scans and one folder.
+
 - **The paragraphs and list items of one table cell are parted** (#877, both
   languages; `bmlib.fulltext.jats_parser`). A cell collected its text with
   nothing between one block and the next, so
@@ -182,6 +256,17 @@ All notable changes to bmlib are documented here. The format is based on
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 4, so
     stored `jats-1` to `jats-3` canonical texts, and the chunks, embeddings
     and citations pointing into them, re-derive.
+- **A caller driving the evidence steps itself can ask whether the design is
+  covered** (#896, both languages; from the pre-release review).
+  `assess_unattended` returns `NotCovered` for a cluster or crossover trial,
+  but the rule was private, and `assess_outcome`'s docstring and the manual
+  told a step caller to pass `start_level(design.design)`, which reads the
+  study design alone and starts such a trial at `HIGH`. The trial was then
+  weighed, and `evidence_weight_from_dict` refused the stored result. The rule
+  is now `covered_start(design)` in `bmlib.quality.evidence_weight` and
+  `bmlib.quality`; the docstring and the manual name it as the `start` to
+  pass, and `None` means no outcome is asked for and no RoB 2 step is run.
+
 - **A registry ID the model names in two spellings is one entry** (#872,
   both languages; `read_transparency_reply`). An accepted ID equal to an
   earlier one by `registry_ids`' rules (case, white space, a PROSPERO
@@ -332,6 +417,13 @@ All notable changes to bmlib are documented here. The format is based on
   that a folder in the store's `records/` withholds `remove_unused`, now
   through the FFI too.
 
+- **`release` no longer rewrites a record through a linked `records/`**
+  (#901, both languages). `save` and `record_use` refused a paper folder
+  whose `records/` is a symbolic link; `release` read the installation's
+  record through it and wrote the changed record back, outside the library.
+  It now fails with `Io` "not a folder" and writes nothing. Pinned by a new
+  `special_entries` case.
+
 - **A folder inside a paper folder is reported** (#855, both languages and
   the FFI). A real folder in a paper folder (`supplementary/`, say) or in its
   `records/` was dropped by a scan with no problem: in neither
@@ -343,6 +435,15 @@ All notable changes to bmlib are documented here. The format is based on
   that such a folder does not refuse a save beside it. Where the file system
   folds case (macOS, Windows), a `Records/` folder is `records/` itself, whose
   records the scan reads, and not a stray folder.
+
+- **`remove_unused` refuses a copy to keep that is not what it says** (#902,
+  both languages and the FFI; the store is unreleased). `ExportStore`'s one
+  delete did not check `keep` as `read` and `record_use` do, and compares days
+  as text, so a `keep` whose day carried a time removed a copy of the same
+  day. It now fails with `BadName` before it lists anything. The manuals tell
+  an app to check a download before `record_use`: `read` cannot tell a
+  download cut short, and `remove_unused` would then remove the last good
+  copy. One new scenario in `library_retraction_watch.json`.
 
 - **A scan no longer lists a file `read` refuses** (#778 items 2-4, both
   languages and the FFI). A source file that is a symbolic link, a FIFO or a
@@ -451,7 +552,7 @@ All notable changes to bmlib are documented here. The format is based on
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
-  4 cases, 128 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
+  5 cases, 159 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
   version 1, one reviewer's RoB 2 appraisals and the machine runs paired
   with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
   (raising `AppraisalFileError` with the exact message the fixture holds);
@@ -481,7 +582,19 @@ All notable changes to bmlib are documented here. The format is based on
   proposals** (#838): no two outcomes of an appraisal share one, and where
   the appraisal's first paired run is in the file with its outcomes step
   done, it must index that step's `outcomes`, as StudyAnalyzer's `confirm`
-  requires. **A refusal says where** (#830): `AppraisalFileError.detail`,
+  requires. **A result and a status are held to the models** (#894, from
+  the pre-release review): the fixture wrote `ci_level` as `95.0`, which
+  `ReportedResult` refuses, and the manual named no unit, so a reader could
+  not tell 0.95 from 95. The level is a fraction above 0 and below 1,
+  `n_analysed` fits 32 bits, and an outcome's result is wholly `null` or one
+  `ReportedResult.validate()` accepts (its measure, scale and estimate; both
+  bounds or neither; a ratio above 0; the estimate within its bounds). A
+  proposed outcome has a `result_error` only without a result, a failure's
+  and a second look's `status` is an HTTP status (100 to 599), and a second
+  look is `retryable` or has a `status` only with an `error`. Each has its
+  message in the manual and its rows in the fixture; the one writer in use
+  (StudyAnalyzer) builds these fields from the models and writes none of the
+  shapes now refused. **A refusal says where** (#830): `AppraisalFileError.detail`,
   kept out of the message, is `byte <n>` for a file that is not UTF-8 and
   `line <l>, column <c>` for one that is not JSON (where the parser gives
   one). The writer names a `num` that is not finite (`<path>: is not a
@@ -666,6 +779,22 @@ All notable changes to bmlib are documented here. The format is based on
   grants, affiliations and full-text URLs until #824 (fixed above).
   **Data**: nothing stored moves; records already merged that way stay
   merged. Rust's `store_publication` does the same.
+
+- **A record kept apart no longer puts its title on another paper's row, and
+  its caller can find the row it wrote** (#888, the pre-release review; both
+  languages). The row #806 keeps apart took the record's own title, keyed by
+  the other identifier, so when only that identifier was wrong the paper it
+  names later merged into a row with another paper's title, for good
+  (`get_publication_by_doi("10.1/b").title` gave `Paper A`). A record whose
+  title is the found row's (case, accents, punctuation and white space aside)
+  now merges into that row without the identifier the row contradicts, with a
+  WARNING; a different or an empty title keeps it apart as before. The cost,
+  accepted by the maintainer: a preprint DOI and a journal DOI on one PMID
+  under one title keep only the first DOI. **Changed**: after any store,
+  `pub` holds the identifiers it was stored under, so one left off its row
+  (#803, #806) is `None` on `pub` too, the PMCID with the PMID. Before,
+  `pub.doi` found the other paper's row. **Data**: rows already kept apart
+  stay as they are.
 
 - **A stored evidence weight's ladders are rebuilt as it is read** (#813,
   the maintainer's choice of re-deriving). `evidence_weight_from_dict()`

@@ -6225,6 +6225,38 @@ Chosen by the maintainer on 2026-12-16; design
   `tests/test_backends.py`, and in Rust's `publication_storage.rs` by
   `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and the other
   tests of its group but #824's three.
+- **Unless the record carries the found row's title: then it merges into that
+  row (#888, the maintainer's choice of 2026-12-17).** "A duplicate loses
+  nothing" did not hold. The row kept apart took the record's own title,
+  abstract and authors, keyed by the other identifier. When the record
+  described the found row's paper and only its other identifier was wrong,
+  that row was one paper's metadata under another paper's PMID (or DOI), and
+  that paper's own record later merged into it: the merge fills and never
+  overwrites, so `get_publication_by_doi` answered with the wrong title for
+  good. 0.14.0 did not do this. A record whose title is the found row's is
+  therefore that row's paper, and merges into it without the identifier the
+  row contradicts (its PMCID left off with its PMID), with a WARNING. **The
+  accepted cost**: a preprint DOI and a journal DOI on one PMID under one
+  title lose the second DOI again, as before #806. **Titles are compared by
+  `_title_key`**: `find_passage`'s fold (case, accents, typographic dashes and
+  quotes; the one Rust is already held to), then ASCII punctuation and white
+  space dropped, so PubMed's closing full stop and its Markdown marks do not
+  count. Not `str.isalnum`, which Rust's `char::is_alphanumeric` disagrees
+  with (#553). A title that folds to nothing matches nothing: an empty title
+  says nothing about whose paper it is. **Not "merge whenever one row is
+  found"**: with different titles the record may be the other paper's, which
+  is #806's loss. Pinned on both backends by
+  `TestARecordWithTheFoundRowsTitleIsThatRowsPaper`, and in Rust by
+  `a_doi_row_with_the_records_title_takes_it_without_its_pmid` and the five
+  tests after it.
+- **After a store, the caller's record holds the identifiers it was stored
+  under (#888).** `store_publication` returns no id, so a caller finds its row
+  by `pub.doi` or `pub.pmid` (BioMedicalNews does, DOI first). An identifier
+  left off the row (#803, #806, the item above) stayed on `pub` and found the
+  other paper's row. It is now `None` on `pub` too, the PMCID with the PMID.
+  PR 823's review had pinned the opposite ("the caller's record keeps its own
+  DOI") with no argument recorded; those three assertions are reversed. One
+  identifier always remains, so `sync`'s unkeyed-record check is unaffected.
 - **The record's grants, affiliations and full-text URLs go to the row that
   agrees with it, not to the DOI row (#824, the maintainer's choice).** When
   #803's rule fires, they go to the one row holding no DOI or PMID that
@@ -6801,6 +6833,36 @@ step done, each `from_proposed` is below that step's outcome count (rows
   StudyAnalyzer cannot write but a refusal would be a guess at another
   writer's states. A null `from_proposed` (an outcome the reader added) is
   never a repeat: A5 holds two.
+
+## quality — the appraisal file holds a result and a status to the models (#894)
+
+The rule is in `docs/manual/appraisal_file.md` (*An outcome's result*, the
+types *level*, *count* and *status*, and *Messages*); the rows are the 31 of
+`tests/fixtures/appraisal_file.json` that `result_refusals()` in
+`scripts/make_appraisal_file.py` builds, and the case "range edges" holds
+the values each range still lets through.
+
+- **`ci_level` is a fraction, and 95 is refused, not divided.** The outcome
+  agent reads a model's reply "as printed" and divides a value in (1, 100) by
+  100; that is a reading of free text. The file is written from
+  `ReportedResult`, which holds a fraction, so a 95 in a file is a writer's
+  fault and guessing its unit would hide it.
+- **A result is wholly absent or whole.** `measure`, `scale` and `estimate`
+  come together because `ReportedResult` cannot be built without them; a
+  bound, a level or a count without them has no model to load into. Do not
+  relax this to "each number checked alone": the point is that every result a
+  file holds loads.
+- **The Rust fields stay `Option<u64>`** for `n_analysed` and `status`. The
+  range is checked on reading and writing; narrowing the types would break
+  StudyAnalyzer's `export_map.rs` for no gain.
+- **`asked` is not held to `error`.** StudyAnalyzer writes `asked` true for a
+  look that failed, but that is its own state and no model rule; only
+  `retryable` and `status` without an `error` are refused, as
+  `rob2_d5_facts` refuses them.
+- **The HTTP range is a second pair of constants** (`MIN_HTTP_STATUS`,
+  `MAX_HTTP_STATUS`) because `appraisal_file` imports no agent module;
+  `test_the_status_range_is_the_models_own` holds them to
+  `_full_text_agent`'s.
 
 ## quality — what the appraisal file's refusals say, and its numbers (#830)
 
@@ -7480,8 +7542,18 @@ undo.
   are #865.
 - **Links inside the library are refused; the root may be one** (#761). A
   record, source file or marker is read only if `lstat` says it is a regular
-  file, and the open file must be the one `lstat` saw (`fstat`: a regular file,
-  and off Windows the same device and inode). A paper folder or `records/`
+  file, and the open file must be a regular file too (`fstat`). **The open
+  file need not be the one `lstat` saw** (#898). #761 also compared device and
+  inode off Windows, and that refused a record a peer had just replaced: every
+  record update is an atomic replace, which gives the name a new inode, so a
+  reader between the two calls called a valid record unreadable (4 of 16,274
+  scans beside a busy writer, and a forced interleaving forked the paper).
+  Since #778 the open itself refuses a link and the `fstat` test a FIFO, device
+  or folder, so the comparison refused only another regular file at the name,
+  which a read a moment later returns anyway. Do not put it back, and do not
+  replace it with a retry (a second replace can land in the same gap). Pinned
+  by `a_file_replaced_between_the_lstat_and_the_open_is_read` in both
+  languages. A paper folder or `records/`
   counts as a folder only if it is one itself (a Windows junction counts as a
   link), and `papers/` is checked on every scan, every call that addresses a
   file and `remove_folder`, not only by `open`. So a sync service or another app
@@ -7502,8 +7574,7 @@ undo.
   are per platform, so none is written by hand), and each has a test of that
   moment (Rust swaps the entry in through a test hook, Python fakes the
   `lstat`'s answer). On Windows a link swapped in is still followed: neither
-  flag exists there, std gives Rust no stable file identity, and Python skips
-  the check to match (the `shortcut:` in `read_bytes`). A scan reports a source
+  flag exists there (the `shortcut:` in `read_bytes`). A scan reports a source
   file `read` would refuse as `special_file` and leaves it out of
   `files_on_disk` (#778), so the two never disagree. Pinned by
   `library_cases.json`'s `special_entries`, and by each language's own tests

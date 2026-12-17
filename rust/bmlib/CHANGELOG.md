@@ -11,6 +11,15 @@ The Python library is documented separately, in the repository's
 
 ### Added
 
+- **CRediT roles in the JATS canonical text** (`jats-2`, as in Python; the
+  argument is the root `CHANGELOG.md`'s). `JATSAuthorInfo` gains `roles`, the
+  text of each `<role>` in an author's own `<contrib>` (**Breaking** for a
+  struct literal), and bmlib-ffi's `JatsAuthor` the same field (a Swift or
+  Kotlin memberwise constructor needs it). `canonical_from_jats` lays them
+  out under `Author contributions`, after `Funding`. `JATS_CANONICAL_VERSION`
+  went to 2 here, on its way to 5 (below). The reader now cuts a marker, an
+  affiliation, a roster and a role from a contributor's own name as Python
+  does.
 - **A registry ID is checked against the quote given for it** (#876, as in
   Python; the argument is the root `CHANGELOG.md`'s).
   `RegistryId::id_in_quotes` is true when a located quote prints the ID, by
@@ -46,8 +55,13 @@ The Python library is documented separately, in the repository's
   is the message, and the `message` field is gone), and `AppraisalFile` has no
   `format` or `format_version` (the writer writes the constants; #830). The
   writer names a `num` that is not finite at its path. The shared
-  `tests/fixtures/appraisal_file.json` (4 cases, 128 refusals, 36 raw
-  refusals) runs as `cargo test --test appraisal_file_contract`.
+  `tests/fixtures/appraisal_file.json` (5 cases, 159 refusals, 36 raw
+  refusals) runs as `cargo test --test appraisal_file_contract`. An outcome's
+  result, a failure's `status` and a second look are held to what the models
+  accept (#894; the rules and messages are the manual's): `ci_level` is a
+  fraction, `n_analysed` fits 32 bits and a `status` is 100 to 599, with the
+  fields still `Option<f64>` and `Option<u64>`. `MIN_HTTP_STATUS` and
+  `MAX_HTTP_STATUS` are new constants.
   `serde_json`'s `float_roundtrip` feature is now on for the library's main
   dependency, so a float reads back exactly as Python reads it. Manual:
   `docs/manual/appraisal_file.md`.
@@ -100,6 +114,13 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **An oversized item cut at a sentence break is no longer skipped** (#892), as
+  in Python (the argument is the root `CHANGELOG.md`'s). `Item` gains
+  `content_chars()`, the length `split` cuts against, with a default that says
+  nothing; `TextItem`, `ConsolidatedItemRef` and `ChunkItem` implement it, and
+  `split_to_fit` takes the measured overflow off the longest piece cut. An
+  `Item` of your own that splits at a text boundary should implement it too.
+
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858), as in Python (the argument is the root `CHANGELOG.md`'s).
   `SourceDescriptor` gains `recheck_age_percent` (**Breaking** for a struct
@@ -120,6 +141,19 @@ The Python library is documented separately, in the repository's
   span is reworded. `JATS_CANONICAL_VERSION` is 6, so stored canonical texts of
   an earlier version, and the chunks, embeddings and citations pointing into
   them, re-derive.
+- **The `<table>`s of one `<table-wrap>` are read whole and kept apart**
+  (#873, as in Python; the figures are in the root `CHANGELOG.md`).
+  `html_content` cut every row wider than the table's first rows, and several
+  `<table>`s in one `<table-wrap>` (the panels of one table) were pooled, all
+  their header rows before all their body rows. No cell with text is cut now,
+  and `html_content` holds one `<table>` per deposited one.
+  `header_rows` is the first one's header; `body_rows` holds the rest in the
+  document's order, a later panel's header rows directly above the rows they
+  head. A panel without a header prints without one, and only a table's first
+  row can head it where there is no `<thead>`. No field is added, in the crate or in bmlib-ffi.
+  `JATS_CANONICAL_VERSION` is 5, so stored `jats-1` to `jats-4` canonical
+  texts, and the chunks, embeddings and citations pointing into them,
+  re-derive.
 - **Many markers in one `<aff>` no longer slow the JATS reader to a crawl**
   (#883, as in Python; the argument is the root `CHANGELOG.md`'s): a `<sup>`
   no longer reads the affiliation's whole segment again, and its cuts are
@@ -129,6 +163,11 @@ The Python library is documented separately, in the repository's
   close of an element without a text buffer of its own copied and normalised
   its parent's whole buffer. 8,000 in one `<p>` took 0.7 to 3.3 s, now 2 to
   142 ms. Nothing a document reads moves.
+- **A record a peer has just replaced is read, not called unreadable** (#898),
+  as in Python (the argument is the root `CHANGELOG.md`'s): `library`'s
+  reader no longer compares the open file's device and inode with the ones
+  its `lstat` saw.
+
 - **The paragraphs and list items of one table cell are parted** (#877, as in
   Python; the figures are in the root `CHANGELOG.md`). A cell collected its
   text with nothing between one block and the next, so
@@ -139,6 +178,11 @@ The Python library is documented separately, in the repository's
   always white space. `JATS_CANONICAL_VERSION` is 4, so stored `jats-1` to
   `jats-3` canonical texts, and the chunks, embeddings and citations
   pointing into them, re-derive.
+- **`quality::covered_start(&design)` is public** (#896), as in Python: the
+  rule `assess_unattended` returns `NotCovered` on, and the `start` a step
+  caller passes to `assess_outcome`. `start_level` alone ignores the layout
+  and starts a cluster or crossover trial at `High`.
+
 - **A registry ID the model names in two spellings is one entry** (#872,
   as in Python; `read_transparency_reply`). An accepted ID equal to an
   earlier one by `registry_ids`' rules (case, white space, a PROSPERO
@@ -232,10 +276,26 @@ The Python library is documented separately, in the repository's
   that a folder in the store's `records/` withholds `remove_unused`, now
   through the FFI too.
 
+- **`Library::release` no longer rewrites a record through a linked `records/`**
+  (#901, both languages). `save` and `record_use` refused a paper folder
+  whose `records/` is a symbolic link; `release` read the installation's
+  record through it and wrote the changed record back, outside the library.
+  It now returns `LibraryError::Io` "not a folder" and writes nothing. Pinned
+  by a new `special_entries` case.
+
 - `Library::release` gives an own record it cannot read for an OS reason
   (one that is a link, say) the same `the record is not readable: ` prefix
   as Python, as it already did for a record that is not UTF-8 or does not
   parse. The shared `special_entries` case now matches that reason exactly.
+
+- **`remove_unused` refuses a copy to keep that is not what it says** (#902,
+  both languages and the FFI; the store is unreleased). `ExportStore`'s one
+  delete did not check `keep` as `read` and `record_use` do, and compares days
+  as text, so a `keep` whose day carried a time removed a copy of the same
+  day. It now returns `LibraryError::BadName` before it lists anything. The manuals tell
+  an app to check a download before `record_use`: `read` cannot tell a
+  download cut short, and `remove_unused` would then remove the last good
+  copy. One new scenario in `library_retraction_watch.json`.
 
 - **A library save beside a JATS in an encoding bmlib does not read fails
   closed** (#849, both languages; the argument is the root `CHANGELOG.md`'s).
@@ -316,6 +376,14 @@ The Python library is documented separately, in the repository's
   and a WARNING names the row and the record's source; before,
   `store_publication` merged it in and dropped its other identifier silently.
 
+- **A record kept apart no longer puts its title on another paper's row, and
+  its caller can find the row it wrote** (#888), as in Python. A record whose
+  title is the found row's (case, accents, punctuation and white space aside)
+  merges into that row without the identifier the row contradicts, with a
+  WARNING; a different or an empty title keeps it apart. After any store,
+  `pub_` holds the identifiers it was stored under: one left off its row is
+  `None`, the PMCID with the PMID.
+
 - **The multicenter test bounds work, not wall time** (#819, as #533 did for
   `find_passage`). `a_run_of_multicenter_neither_hangs_nor_hides_a_later_match`
   asserted a 2 s wall-clock bound and failed once under a loaded `cargo test
@@ -326,6 +394,13 @@ The Python library is documented separately, in the repository's
   (`multi` among the counts before `centre`) the budget runs out from 13
   repeats on, and the test fails in 0.1 s instead of the 89 s the extractor's
   own 10⁹-step budget takes. Test-only; the extractor is unchanged.
+- **A bioRxiv or medRxiv `"collection": null` fails the day** (#890, the
+  pre-release review; Rust only). The reader took a null for an empty list,
+  so a reply making no usable claim about the day completed it with no
+  records, and a completed day is not offered again. Python has always
+  refused it ("returned a collection that is not a list"), and Rust now says
+  the same. Oracle cases `fetch/collection-null` and
+  `fetch/collection-null-alone`.
 - **Invalid `LadderSettings` are the call's error, before any request**
   (#818). Settings built in code (a struct literal or a field assignment) can
   fail `validate()`, which only deserialising runs; `assess_unattended` paid

@@ -42,10 +42,12 @@ from __future__ import annotations
 import dataclasses
 import json
 import logging
+import string
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
+from bmlib.citations.passage_match import normalize_with_offsets
 from bmlib.db import (
     execute,
     executemany,
@@ -59,6 +61,9 @@ from bmlib.db import (
 from bmlib.publications.models import AuthorAffiliation, FullTextSource, Grant, Publication
 
 logger = logging.getLogger(__name__)
+
+# What two spellings of one title differ by, beside what the fold removes (see `_title_key`).
+_TITLE_KEY_DROPPED = frozenset(string.punctuation + " ")
 
 
 def _now_iso() -> str:
@@ -554,6 +559,15 @@ def _identifiers_conflict(row: Any, others: Sequence[Any]) -> bool:
     )
 
 
+def _title_key(title: str | None) -> str:
+    """*title* as two sources' spellings of one title compare equal: folded as a quoted
+    passage is (case, accents, typographic dashes and quotes), with ASCII punctuation and
+    white space dropped, so PubMed's closing full stop and its Markdown marks do not count.
+    Empty for a title that says nothing."""
+    folded, _ = normalize_with_offsets(title or "")
+    return "".join(c for c in folded if c not in _TITLE_KEY_DROPPED)
+
+
 def store_publication(
     conn: Any,
     pub: Publication,
@@ -568,7 +582,9 @@ def store_publication(
     DOIs and PMIDs are normalized (see :func:`_normalize_doi` /
     :func:`_normalize_pmid`) before lookup and storage so the same work fetched
     from different sources — which disagree on DOI case and prefixes — resolves
-    to a single row. ``pub`` is mutated in place to hold the canonical forms.
+    to a single row. ``pub`` is mutated in place to hold the canonical forms of
+    the identifiers it was stored under: one left off its row (below) is
+    ``None`` afterwards, so its DOI or PMID finds the row again (#888).
 
     A DOI row and a PMID row found apart are consolidated into the DOI's,
     unless either holds a different value of the other identifier: then they
@@ -580,8 +596,11 @@ def store_publication(
     contradict it (#824). When the DOI (or PMID) finds one row only, and that
     row holds a different PMID (or DOI), the record is stored apart from it
     without the identifier that row holds (#806); a PMCID is left off with its
-    PMID, and a WARNING names that row. A row only the record ID finds beside
-    two papers' rows is kept apart too, and the ID moves to the DOI row.
+    PMID, and a WARNING names that row. Unless the record carries that row's
+    title (:func:`_title_key`): then it is that row's paper, and merges into
+    it without the identifier the row contradicts (#888). A row only the
+    record ID finds beside two papers' rows is kept apart too, and the ID
+    moves to the DOI row.
 
     The whole store (row consolidation, insert/merge, full-text sources, grants
     and affiliations) is one atomic transaction. Standalone calls commit on
@@ -590,8 +609,8 @@ def store_publication(
 
     Args:
         conn: An open DB-API connection.
-        pub: The publication to store; mutated in place to hold canonical
-            identifiers.
+        pub: The publication to store; mutated in place to hold the canonical
+            identifiers it was stored under.
         fulltext_sources: Full-text locations to record alongside it. These
             accumulate — every source's URLs are kept. Like ``grants`` and
             ``affiliations``, they go to the row agreeing with the record, or
@@ -707,11 +726,24 @@ def store_publication(
             # record is stored apart, without the identifier that row holds
             # under UNIQUE (a PMCID goes with its PMID).
             (other,) = rows
-            rows = []
             by_doi = found[0] is not None
+            without_doi = dataclasses.replace(pub, doi=None)
+            without_pmid = dataclasses.replace(pub, pmid=None, pmcid=None)
+            # Unless the record carries that row's title: then it describes that
+            # row's paper and its other identifier is the wrong one. Kept apart,
+            # it would put this title on a row keyed by another paper's
+            # identifier, which that paper's own record later merges into (#888).
+            same_paper = _title_key(pub.title) != "" and _title_key(pub.title) == _title_key(
+                other["title"]
+            )
+            if same_paper:
+                incoming = without_pmid if by_doi else without_doi
+            else:
+                rows = []
+                incoming = without_doi if by_doi else without_pmid
             logger.warning(
                 "DOI %s and PMID %s from %s name two papers; publication %s (doi %s,"
-                " pmid %s) holds the %s, so the record is stored apart without %s",
+                " pmid %s) holds the %s%s",
                 pub.doi,
                 pub.pmid,
                 pub.first_seen_source,
@@ -719,12 +751,11 @@ def store_publication(
                 other["doi"],
                 other["pmid"],
                 "DOI" if by_doi else "PMID",
-                "it" if by_doi else "its PMID or PMCID",
-            )
-            incoming = (
-                dataclasses.replace(pub, doi=None)
-                if by_doi
-                else dataclasses.replace(pub, pmid=None, pmcid=None)
+                " and the record's title, so the record merges into it without "
+                + ("its PMID or PMCID" if by_doi else "its DOI")
+                if same_paper
+                else ", so the record is stored apart without "
+                + ("it" if by_doi else "its PMID or PMCID"),
             )
         by_record_id = found[2]
         moved_from = None
@@ -754,6 +785,10 @@ def store_publication(
         else:
             pub_id = _insert_publication(conn, incoming, now)
             result = "added"
+        # The row is found again by the record's identifiers, so the record
+        # holds the ones it was stored under: one left off the row names
+        # another paper's row (#888).
+        pub.doi, pub.pmid, pub.pmcid = incoming.doi, incoming.pmid, incoming.pmcid
 
         if record_id and moved_from is not None:
             # The row as stored: the record's own DOI or PMID may not be on it.

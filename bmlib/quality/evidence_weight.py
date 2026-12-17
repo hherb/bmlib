@@ -222,8 +222,23 @@ EvidenceWeight = NotCovered | NoPrimaryOutcome | Assessed
 """What :func:`assess_unattended` returns."""
 
 
-def _covered_start(design: DesignProposal) -> Level | None:
-    """The ladder's start level for *design*, or ``None`` when the ladder does not cover it."""
+def covered_start(design: DesignProposal) -> Level | None:
+    """The ladder's start level for *design*, or ``None`` when the ladder does not cover it.
+
+    The ``start`` a caller driving the steps itself passes to
+    :func:`assess_outcome`, and the rule :func:`assess_unattended` returns
+    :class:`NotCovered` on: ``None`` for a design with no
+    :func:`~bmlib.quality.evidence_ladder.start_level`, and for a randomised
+    trial whose layout is not parallel-group.  ``start_level`` alone reads the
+    study design and not the layout, so it starts a cluster or crossover trial
+    as it starts a parallel-group one (#896).
+
+    Args:
+        design: The design proposal.
+
+    Returns:
+        The start level, or ``None``: ask for no outcomes and run no RoB 2 step.
+    """
     start = start_level(design.design)
     if start is None or design.rct_layout is None or not design.rct_layout.is_covered():
         return None
@@ -251,7 +266,7 @@ def evidence_weight_from_dict(data: dict[str, Any]) -> EvidenceWeight:
     data = _object(data, "the evidence weight")
     status = _wire(data, "status", str, "text")
     design = DesignProposal.from_dict(_object(data.get("design"), "design"))
-    start = _covered_start(design)
+    start = covered_start(design)
     if status == STATUS_NOT_COVERED:
         if start is not None:
             raise ValueError("a not_covered result's design is one the ladder covers")
@@ -353,7 +368,8 @@ def assess_outcome(
     :func:`~bmlib.quality.evidence_ladder.paper_weight` of the ladders built.
 
     Args:
-        start: The design's :func:`~bmlib.quality.evidence_ladder.start_level`.
+        start: The design's :func:`covered_start`, which is ``None`` for a
+            design not covered (then there is nothing to assess).
         study: The run's D1.
         outcome: The proposed outcome.
         rob2: Its combined RoB 2 result.
@@ -446,7 +462,7 @@ def assess_unattended(
         design = DesignAgent(llm_client, model, **kwargs).propose(
             title, text, min_similarity=min_similarity
         )
-        start = _covered_start(design)
+        start = covered_start(design)
         if start is None:
             return NotCovered(design)
         outcomes = OutcomeAgent(llm_client, model, **kwargs).propose(
