@@ -130,6 +130,19 @@ All notable changes to bmlib are documented here. The format is based on
   the number of warnings and errors logged, 0 of 8,118 served and 0 of 97,909
   archive articles move, so `RENDERER_VERSION` and `jats-4` stand. The same
   inside one `<aff>` is #883 (above).
+- **A record a peer has just replaced is read, not called unreadable** (#898,
+  both languages; from the pre-release review, and in 0.14.0 too).
+  `library`'s `read_bytes` refused an open file that was not the one its
+  `lstat` had seen (device and inode). Every record update is an atomic
+  replace, which gives the name a new inode, so a reader between the two
+  calls reported a valid record as `unreadable_record` (4 of 16,274 scans
+  beside a busy writer). `find` then missed the paper under that record's
+  identifiers, and another installation's save could make a second folder
+  for it. The comparison is gone: since #778 the open refuses a link and the
+  check on the open file refuses a FIFO, a device and a folder, so it refused
+  only another regular file at the same name. The same run now shows no
+  unreadable record in 31,520 scans and one folder.
+
 - **The paragraphs and list items of one table cell are parted** (#877, both
   languages; `bmlib.fulltext.jats_parser`). A cell collected its text with
   nothing between one block and the next, so

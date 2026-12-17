@@ -7496,8 +7496,18 @@ undo.
   are #865.
 - **Links inside the library are refused; the root may be one** (#761). A
   record, source file or marker is read only if `lstat` says it is a regular
-  file, and the open file must be the one `lstat` saw (`fstat`: a regular file,
-  and off Windows the same device and inode). A paper folder or `records/`
+  file, and the open file must be a regular file too (`fstat`). **The open
+  file need not be the one `lstat` saw** (#898). #761 also compared device and
+  inode off Windows, and that refused a record a peer had just replaced: every
+  record update is an atomic replace, which gives the name a new inode, so a
+  reader between the two calls called a valid record unreadable (4 of 16,274
+  scans beside a busy writer, and a forced interleaving forked the paper).
+  Since #778 the open itself refuses a link and the `fstat` test a FIFO, device
+  or folder, so the comparison refused only another regular file at the name,
+  which a read a moment later returns anyway. Do not put it back, and do not
+  replace it with a retry (a second replace can land in the same gap). Pinned
+  by `a_file_replaced_between_the_lstat_and_the_open_is_read` in both
+  languages. A paper folder or `records/`
   counts as a folder only if it is one itself (a Windows junction counts as a
   link), and `papers/` is checked on every scan, every call that addresses a
   file and `remove_folder`, not only by `open`. So a sync service or another app
@@ -7518,8 +7528,7 @@ undo.
   are per platform, so none is written by hand), and each has a test of that
   moment (Rust swaps the entry in through a test hook, Python fakes the
   `lstat`'s answer). On Windows a link swapped in is still followed: neither
-  flag exists there, std gives Rust no stable file identity, and Python skips
-  the check to match (the `shortcut:` in `read_bytes`). A scan reports a source
+  flag exists there (the `shortcut:` in `read_bytes`). A scan reports a source
   file `read` would refuse as `special_file` and leaves it out of
   `files_on_disk` (#778), so the two never disagree. Pinned by
   `library_cases.json`'s `special_entries`, and by each language's own tests

@@ -287,21 +287,22 @@ def test_a_path_that_cannot_be_examined_is_an_error_not_absent(tmp_path: Path) -
     assert not exists(tmp_path / "nothing" / "below")
 
 
-@pytest.mark.skipif(os.name == "nt", reason="the open file's identity is checked off Windows")
-def test_a_file_swapped_in_after_the_lstat_is_not_read(
+def test_a_file_replaced_between_the_lstat_and_the_open_is_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    (tmp_path / "mine").write_bytes(b"mine")
-    (tmp_path / "theirs").write_bytes(b"theirs")
-    real_fstat = os.fstat
-    theirs = os.stat(tmp_path / "theirs")
-    # What the open finds is another regular file: a link swapped in after the lstat.
-    monkeypatch.setattr(files_module.os, "fstat", lambda fd: theirs)
-    with pytest.raises(OSError) as err:
-        read_bytes(tmp_path / "mine")
-    assert str(err.value) == NOT_A_REGULAR_FILE
-    monkeypatch.setattr(files_module.os, "fstat", real_fstat)
-    assert read_bytes(tmp_path / "mine") == b"mine"
+    # #898: a peer's record update lands between the two calls. An atomic replace gives the
+    # name a new inode, and the open file was refused for not being the one the lstat saw, so
+    # a scan called a valid record unreadable.
+    (tmp_path / "record").write_bytes(b"before")
+    (tmp_path / "fresh").write_bytes(b"after")
+    real_open = os.open
+
+    def replace_then_open(path: Any, *args: Any, **kwargs: Any) -> int:
+        os.replace(tmp_path / "fresh", path)
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(files_module.os, "open", replace_then_open)
+    assert read_bytes(tmp_path / "record") == b"after"
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows has no O_NOFOLLOW")
