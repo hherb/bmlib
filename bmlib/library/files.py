@@ -343,11 +343,12 @@ def read_bytes(path: Path) -> bytes:
     ``/dev/zero``), a FIFO or a device raises ``OSError`` with :data:`NOT_A_REGULAR_FILE`, so
     a scan or read can neither hang nor leave the library (#761). One swapped in after the
     ``lstat`` is refused too (#778): the open neither follows a link nor waits on a FIFO, and
-    the open file must be the one ``lstat`` saw, short of the Windows ``shortcut:`` below.
+    the open file must be a regular one, short of the Windows ``shortcut:`` below. A regular
+    file that replaced the one ``lstat`` saw is read: that is what a peer's record update
+    leaves at the name, and refusing it called a valid record unreadable (#898).
     """
     with _materialisation_off(path):
-        seen = os.lstat(path)
-        if not stat.S_ISREG(seen.st_mode):
+        if not stat.S_ISREG(os.lstat(path).st_mode):
             raise OSError(NOT_A_REGULAR_FILE)
         try:
             fd = os.open(path, _OPEN_FLAGS)
@@ -358,12 +359,9 @@ def read_bytes(path: Path) -> bytes:
         # Checked on the bare descriptor: open() would raise for a folder swapped in, and a
         # FileIO handed a descriptor does not close it when its constructor fails.
         try:
-            opened = os.fstat(fd)
-            # shortcut: on Windows a link swapped in is followed, with no file identity to
-            # compare (Rust's std has none there); settle it with the Windows build.
-            if not stat.S_ISREG(opened.st_mode) or (
-                os.name != "nt" and (opened.st_dev, opened.st_ino) != (seen.st_dev, seen.st_ino)
-            ):
+            # shortcut: on Windows a link swapped in is followed (no O_NOFOLLOW there);
+            # settle it with the Windows build.
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise OSError(NOT_A_REGULAR_FILE)
             if os.name != "nt":
                 os.set_blocking(fd, True)  # only the open was not to wait

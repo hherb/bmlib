@@ -119,6 +119,11 @@ The Python library is documented separately, in the repository's
   close of an element without a text buffer of its own copied and normalised
   its parent's whole buffer. 8,000 in one `<p>` took 0.7 to 3.3 s, now 2 to
   142 ms. Nothing a document reads moves.
+- **A record a peer has just replaced is read, not called unreadable** (#898),
+  as in Python (the argument is the root `CHANGELOG.md`'s): `library`'s
+  reader no longer compares the open file's device and inode with the ones
+  its `lstat` saw.
+
 - **The paragraphs and list items of one table cell are parted** (#877, as in
   Python; the figures are in the root `CHANGELOG.md`). A cell collected its
   text with nothing between one block and the next, so
