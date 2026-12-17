@@ -102,7 +102,7 @@ def test_the_contract_covers_the_strict_evidence_rule() -> None:
     ]
     refused = cases["refused_not_folded"]["expected"]
     assert [r["id"] for r in refused["registry_ids"]] == ["NCT01234567"]
-    assert refused["refused_ids"] == ["NCT 01234567", "NCT123", "NCT123"]
+    assert refused["refused_ids"] == ["NCT0123 4567", "NCT123", "NCT123"]
     assert cases["id_not_in_its_quote"]["ids_in_quotes"] == [True, False, False]
     cited = cases["id_not_in_its_quote"]["expected"]["registry_ids"]
     assert [len(r["quoted"]["citations"]) for r in cited] == [2, 1, 0]

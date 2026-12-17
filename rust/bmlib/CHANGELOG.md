@@ -26,6 +26,12 @@ The Python library is documented separately, in the repository's
   `registry_ids::quote_holds_id`, which compares letters and digits only. An
   ID the model got wrong beside a real quote is kept, and reads false. The
   reply's JSON is unchanged.
+- **IRCT and jRCT IDs, and an ID printed with a space** (#908, as in Python;
+  the argument is the root `CHANGELOG.md`'s). `REGISTRY_PATTERNS` has 21
+  entries (the module is unreleased): IRCT and jRCT are new, JPRN takes its
+  registries' prefixes, and `NCT` one white space before the number.
+  `is_registry_id` closes up one white space between a letter and a digit
+  first.
 
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:

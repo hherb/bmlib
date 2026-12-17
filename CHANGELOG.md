@@ -36,6 +36,16 @@ All notable changes to bmlib are documented here. The format is based on
   through the new public `WHOLE_ONLY_PATTERNS` (both languages), which running
   text never matches. A leading PROSPERO or EudraCT word is dropped when IDs
   are compared.
+- **IRCT and jRCT IDs, and an ID printed with a space** (#908, Python and
+  Rust). `REGISTRY_PATTERNS` gains IRCT (`IRCT20120215009014N354`) and jRCT
+  (`jRCT2031200001`, `jRCTs031180001`), and JPRN takes its registries' own
+  prefixes (`JPRN-jRCTs031180001`, `JPRN-JapicCTI-132123`). An `NCT` ID
+  printed with one white space is found as printed (`NCT 05167019`), the same
+  ID as `NCT05167019`. `is_registry_id` closes up one white space between a
+  letter and a digit first, so an ID a model names as printed is accepted
+  (`ISRCTN 12345678`); `NCT 0516 7019` and `ChiCTR is good` stay refused.
+  Six cases and three quotes in `registry_ids.json`; `refused_not_folded` in
+  `transparency_replies.json` takes another refused example.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
 - **CRediT roles in the JATS canonical text** (`jats-2`), both languages:

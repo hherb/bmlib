@@ -57,8 +57,12 @@ findings that have no PR):
 - **#907** Python's appraisal reader takes 453 MB to refuse a 60 KB file (a
   path string per child). PR #895, which changed the same file, has merged, so
   it can start.
-- **#908** Registry IDs: no IRCT or jRCT, and `NCT 05167019` as printed is
-  refused. **The maintainer's call**, with #871.
+- **#908** Registry IDs: no IRCT or jRCT, and `NCT 05167019` as printed was
+  refused. **Answered on the branch `fix/registry-ids-908`** (the
+  maintainer's choice, 2026-12-17): both registries, a wider JPRN, `NCT`
+  found with one white space, and `is_registry_id` closing up one white
+  space between a letter and a digit. #871 (EU CT numbers) is not answered
+  by it and stays open.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
   condense prompt asks for nothing where the statement is absent. **The
   maintainer's call**: `not_reported`, or an error kind of its own.
