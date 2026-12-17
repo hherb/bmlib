@@ -294,6 +294,26 @@ def test_a_digest_that_lost_a_batch_is_refused() -> None:
     agent.llm.chat.assert_not_called()
 
 
+def test_a_truncated_digest_that_fits_is_used() -> None:
+    """A run stopped at the recursion ceiling read every batch, so no text was lost."""
+
+    class Truncated:
+        def condense(self, *args: Any, **kwargs: Any) -> Any:
+            return "A digest.", ["a note"], ProcessingStatus.TRUNCATED
+
+    text = TEXT + " " + "Filler sentence about nothing. " * 20
+    agent = make_agent(
+        whole_reply(),
+        condenser=Truncated(),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    reply = agent.assess("A trial", text, min_similarity=SIM)
+
+    assert reply.condensed_from_chars == len(text.strip())
+    assert "A digest." in sent_messages(agent)[0][-1].content
+
+
 def test_an_unreadable_reply_is_asked_twice_then_refused() -> None:
     agent = make_agent({"statements": "none"})
     with pytest.raises(ProposalError) as raised:
