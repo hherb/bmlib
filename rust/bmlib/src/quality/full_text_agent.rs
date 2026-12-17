@@ -526,8 +526,8 @@ mod tests {
     /// digest is incomplete, so one that lost part of the text is no digest.
     #[test]
     fn a_digest_that_lost_a_batch_is_refused_and_the_run_told_to_end_at_it() {
-        /// Says its digest lost a batch; keeps what it was asked.
-        struct Lossy(Vec<(bool, usize)>);
+        /// Says its digest ended with the status given; keeps what it was asked.
+        struct Lossy(ProcessingStatus, Vec<(bool, usize)>);
         impl QueryCondenser for Lossy {
             fn condense(
                 &mut self,
@@ -536,16 +536,16 @@ mod tests {
                 _l: &str,
                 config: &ProcessingConfig,
             ) -> ProcessingResult {
-                self.0
+                self.1
                     .push((config.continue_on_error, config.max_context_chars));
                 let mut result = ProcessingResult::failed("unused");
-                result.status = ProcessingStatus::Partial;
+                result.status = self.0;
                 result.final_result.content = "digest".to_string();
                 result
             }
         }
         let config = ProcessingConfig::default().with_max_context_chars(10);
-        let mut lossy = Lossy(Vec::new());
+        let mut lossy = Lossy(ProcessingStatus::Partial, Vec::new());
         let refused = condense_once(Some(&mut lossy), "q", "t", "some text", &config, "s", None);
         assert_eq!(
             refused,
@@ -555,7 +555,19 @@ mod tests {
                     .to_string()
             ))
         );
-        assert_eq!(lossy.0, [(false, 10)]);
+        assert_eq!(lossy.1, [(false, 10)]);
+        // A run stopped at the recursion ceiling read every batch: its digest is used.
+        let mut truncated = Lossy(ProcessingStatus::Truncated, Vec::new());
+        let used = condense_once(
+            Some(&mut truncated),
+            "q",
+            "t",
+            "some text",
+            &config,
+            "s",
+            None,
+        );
+        assert_eq!(used, Ok("digest".to_string()));
     }
 
     #[test]
