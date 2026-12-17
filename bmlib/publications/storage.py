@@ -42,10 +42,12 @@ from __future__ import annotations
 import dataclasses
 import json
 import logging
+import string
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
+from bmlib.citations.passage_match import normalize_with_offsets
 from bmlib.db import (
     execute,
     executemany,
@@ -59,6 +61,9 @@ from bmlib.db import (
 from bmlib.publications.models import AuthorAffiliation, FullTextSource, Grant, Publication
 
 logger = logging.getLogger(__name__)
+
+# What two spellings of one title differ by, beside what the fold removes (see `_title_key`).
+_TITLE_KEY_DROPPED = frozenset(string.punctuation + " ")
 
 
 def _now_iso() -> str:
@@ -554,6 +559,15 @@ def _identifiers_conflict(row: Any, others: Sequence[Any]) -> bool:
     )
 
 
+def _title_key(title: str | None) -> str:
+    """*title* as two sources' spellings of one title compare equal: folded as a quoted
+    passage is (case, accents, typographic dashes and quotes), with ASCII punctuation and
+    white space dropped, so PubMed's closing full stop and its Markdown marks do not count.
+    Empty for a title that says nothing."""
+    folded, _ = normalize_with_offsets(title or "")
+    return "".join(c for c in folded if c not in _TITLE_KEY_DROPPED)
+
+
 def store_publication(
     conn: Any,
     pub: Publication,
@@ -707,11 +721,24 @@ def store_publication(
             # record is stored apart, without the identifier that row holds
             # under UNIQUE (a PMCID goes with its PMID).
             (other,) = rows
-            rows = []
             by_doi = found[0] is not None
+            without_doi = dataclasses.replace(pub, doi=None)
+            without_pmid = dataclasses.replace(pub, pmid=None, pmcid=None)
+            # Unless the record carries that row's title: then it describes that
+            # row's paper and its other identifier is the wrong one. Kept apart,
+            # it would put this title on a row keyed by another paper's
+            # identifier, which that paper's own record later merges into (#888).
+            same_paper = _title_key(pub.title) != "" and _title_key(pub.title) == _title_key(
+                other["title"]
+            )
+            if same_paper:
+                incoming = without_pmid if by_doi else without_doi
+            else:
+                rows = []
+                incoming = without_doi if by_doi else without_pmid
             logger.warning(
                 "DOI %s and PMID %s from %s name two papers; publication %s (doi %s,"
-                " pmid %s) holds the %s, so the record is stored apart without %s",
+                " pmid %s) holds the %s%s",
                 pub.doi,
                 pub.pmid,
                 pub.first_seen_source,
@@ -719,12 +746,11 @@ def store_publication(
                 other["doi"],
                 other["pmid"],
                 "DOI" if by_doi else "PMID",
-                "it" if by_doi else "its PMID or PMCID",
-            )
-            incoming = (
-                dataclasses.replace(pub, doi=None)
-                if by_doi
-                else dataclasses.replace(pub, pmid=None, pmcid=None)
+                " and the record's title, so the record merges into it without "
+                + ("its PMID or PMCID" if by_doi else "its DOI")
+                if same_paper
+                else ", so the record is stored apart without "
+                + ("it" if by_doi else "its PMID or PMCID"),
             )
         by_record_id = found[2]
         moved_from = None
@@ -754,6 +780,10 @@ def store_publication(
         else:
             pub_id = _insert_publication(conn, incoming, now)
             result = "added"
+        # The row is found again by the record's identifiers, so the record
+        # holds the ones it was stored under: one left off the row names
+        # another paper's row (#888).
+        pub.doi, pub.pmid, pub.pmcid = incoming.doi, incoming.pmid, incoming.pmcid
 
         if record_id and moved_from is not None:
             # The row as stored: the record's own DOI or PMID may not be on it.

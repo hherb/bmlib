@@ -2484,7 +2484,9 @@ class TestADoiAndAPmidNamingTwoPapersNeverMergeThem:
         assert owner is None
         # The PMCID came with the wrong link, so it is not given to Paper A.
         assert get_publication_by_doi(backend_conn, "10.1/x").pmcid is None
-        assert bad.pmid == "9"  # the caller's record keeps its own PMID
+        # The caller's record holds what it was stored under, so its DOI finds
+        # the row and nothing on it finds Paper B's (#888).
+        assert (bad.doi, bad.pmid, bad.pmcid) == ("10.1/x", None, None)
         assert [r.getMessage() for r in caplog.records] == [
             self._warning(
                 backend_conn,
@@ -2705,7 +2707,9 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
             ("http://x/b",),
         )
         assert owner == get_publication_by_pmid(backend_conn, "222").id
-        assert bad.doi == "10.1/a"  # the caller's record keeps its own DOI
+        # The caller's record holds what it was stored under: its DOI would
+        # find Paper A's row (#888).
+        assert (bad.doi, bad.pmid, bad.pmcid) == (None, "222", "PMC2")
         assert [r.getMessage() for r in caplog.records] == [
             self._warning(
                 backend_conn,
@@ -2729,7 +2733,8 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
             result = store_publication(backend_conn, journal)
 
         assert result == "added"
-        assert (journal.pmid, journal.pmcid) == ("111", "PMC1")  # the caller's record
+        # The caller's record holds what it was stored under (#888).
+        assert (journal.doi, journal.pmid, journal.pmcid) == ("10.1/b", None, None)
         # The PMCID goes with the PMID, which the first row holds.
         assert self._rows(backend_conn) == [
             ("Preprint", "10.1101/a", "111", "PMC1"),
@@ -3002,3 +3007,153 @@ class TestARecordWhoseOtherIdentifierAnotherRowContradictsIsKeptApart:
                 "it",
             )
         ]
+
+
+class TestARecordWithTheFoundRowsTitleIsThatRowsPaper:
+    """#888: a record kept apart (#806) took its own title to a row keyed by
+    the other identifier, so the paper that identifier names later merged into
+    a row with another paper's title. A record whose title is the found row's
+    describes that row's paper and merges into it without the identifier the
+    row contradicts; only a different or an empty title keeps it apart."""
+
+    @pytest.fixture(autouse=True)
+    def _schema(self, backend_conn):
+        ensure_schema(backend_conn)
+
+    def _rows(self, conn) -> list[tuple]:
+        return [
+            (r["title"], r["doi"], r["pmid"], r["pmcid"])
+            for r in fetch_all(conn, "SELECT title, doi, pmid, pmcid FROM publications ORDER BY id")
+        ]
+
+    def test_a_doi_row_with_the_record_s_title_takes_it_without_its_pmid(
+        self, backend_conn, caplog
+    ):
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        linked = _pub(title="Paper A", doi="10.1/a", pmid="222", pmcid="PMC2", abstract="A's")
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            result = store_publication(
+                backend_conn,
+                linked,
+                [FullTextSource(publication_id=0, source="oa", url="http://x/a", format="pdf")],
+            )
+
+        assert result == "merged"
+        assert self._rows(backend_conn) == [("Paper A", "10.1/a", "111", None)]
+        a = get_publication_by_doi(backend_conn, "10.1/a")
+        assert a.abstract == "A's"  # the record's fields fill the row it describes
+        assert fetch_scalar(backend_conn, "SELECT publication_id FROM fulltext_sources") == a.id
+        assert [r.getMessage() for r in caplog.records] == [
+            f"DOI 10.1/a and PMID 222 from pubmed name two papers; publication {a.id} (doi"
+            " 10.1/a, pmid 111) holds the DOI and the record's title, so the record merges"
+            " into it without its PMID or PMCID"
+        ]
+
+        # The paper PMID 222 names arrives as its own record, under its own title.
+        assert store_publication(backend_conn, _pub(title="Paper B", doi="10.1/b", pmid="222")) == (
+            "added"
+        )
+        assert self._rows(backend_conn) == [
+            ("Paper A", "10.1/a", "111", None),
+            ("Paper B", "10.1/b", "222", None),
+        ]
+
+    def test_a_pmid_row_with_the_record_s_title_takes_it_without_its_doi(
+        self, backend_conn, caplog
+    ):
+        store_publication(backend_conn, _pub(title="One trial", doi="10.1101/a", pmid="111"))
+        journal = _pub(title="One trial", doi="10.1/b", pmid="111", pmcid="PMC1")
+
+        with caplog.at_level(logging.WARNING, logger="bmlib.publications.storage"):
+            result = store_publication(backend_conn, journal)
+
+        assert result == "merged"
+        # The PMCID came with the PMID, which is the row's own.
+        assert self._rows(backend_conn) == [("One trial", "10.1101/a", "111", "PMC1")]
+        found = get_publication_by_pmid(backend_conn, "111")
+        assert [r.getMessage() for r in caplog.records] == [
+            f"DOI 10.1/b and PMID 111 from pubmed name two papers; publication {found.id} (doi"
+            " 10.1101/a, pmid 111) holds the PMID and the record's title, so the record merges"
+            " into it without its DOI"
+        ]
+
+    @pytest.mark.parametrize(
+        ("stored", "incoming"),
+        [
+            ("Paper A.", "paper  a"),  # PubMed's full stop, case, a doubled space
+            ("*In vivo* imaging of β-cells", "In vivo imaging of β‐cells"),  # Markdown, a hyphen
+            ("Café ﬁndings: a review", "Café findings — a review"),  # NFD, a ligature
+        ],
+    )
+    def test_the_titles_are_compared_folded(self, backend_conn, stored, incoming):
+        store_publication(backend_conn, _pub(title=stored, doi="10.1/a", pmid="111"))
+
+        assert store_publication(backend_conn, _pub(title=incoming, doi="10.1/a", pmid="222")) == (
+            "merged"
+        )
+        assert self._rows(backend_conn) == [(stored, "10.1/a", "111", None)]
+
+    @pytest.mark.parametrize(
+        ("stored", "incoming"),
+        [
+            ("Paper A", "Paper B"),
+            ("Paper A", "Paper A: a correction"),
+            ("", ""),  # no title says nothing about whose paper it is
+            ("...", "?!"),  # nor does one that folds to nothing
+        ],
+    )
+    def test_a_different_or_an_empty_title_still_keeps_the_record_apart(
+        self, backend_conn, stored, incoming
+    ):
+        store_publication(backend_conn, _pub(title=stored, doi="10.1/a", pmid="111"))
+
+        assert store_publication(backend_conn, _pub(title=incoming, doi="10.1/a", pmid="222")) == (
+            "added"
+        )
+        assert self._rows(backend_conn) == [
+            (stored, "10.1/a", "111", None),
+            (incoming, None, "222", None),
+        ]
+
+    @pytest.mark.parametrize(
+        ("title", "record", "stored_as"),
+        [
+            # Kept apart by the DOI row: the row has no DOI.
+            ("Paper B", ("10.1/A", "222", "PMC2"), (None, "222", "PMC2")),
+            # Kept apart by the PMID row: the row has no PMID or PMCID.
+            ("Paper B", ("10.1/b", "111", "PMC2"), ("10.1/b", None, None)),
+            # Merged by its title: the found row's own identifiers aside, as stored.
+            ("Paper A", ("10.1/A", "222", "PMC2"), ("10.1/a", None, None)),
+            ("Paper A", ("10.1/b", "111", "PMC2"), (None, "111", "PMC2")),
+        ],
+    )
+    def test_the_caller_s_record_holds_the_identifiers_it_was_stored_under(
+        self, backend_conn, title, record, stored_as
+    ):
+        # The store returns no id, so a caller finds the row by the record's
+        # identifiers. One left off the row found another paper's row (#888).
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        doi, pmid, pmcid = record
+        pub = _pub(title=title, doi=doi, pmid=pmid, pmcid=pmcid, abstract="the record's")
+
+        store_publication(backend_conn, pub)
+
+        assert (pub.doi, pub.pmid, pub.pmcid) == stored_as
+        found = [
+            get_publication_by_doi(backend_conn, pub.doi) if pub.doi else None,
+            get_publication_by_pmid(backend_conn, pub.pmid) if pub.pmid else None,
+        ]
+        assert [p.abstract for p in found if p is not None] == ["the record's"]
+
+    def test_a_record_merged_beside_two_papers_rows_holds_the_doi_row_s_identifiers(
+        self, backend_conn
+    ):
+        # #803: the record merges into the DOI row without its PMID or PMCID.
+        store_publication(backend_conn, _pub(title="Paper A", doi="10.1/a", pmid="111"))
+        store_publication(backend_conn, _pub(title="Paper B", doi="10.1/b", pmid="222"))
+        pub = _pub(doi="10.1/a", pmid="222", pmcid="PMC2")
+
+        store_publication(backend_conn, pub)
+
+        assert (pub.doi, pub.pmid, pub.pmcid) == ("10.1/a", None, None)
