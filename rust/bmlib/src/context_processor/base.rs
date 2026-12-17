@@ -139,6 +139,17 @@ pub trait Item: Send + Sync {
             std::any::type_name::<Self>()
         )))
     }
+
+    /// How many characters of content this item holds, if it can say.
+    ///
+    /// The count [`Item::split`] cuts against, before any decoration. Without
+    /// it a split that stops short of its budget (at a sentence break, say)
+    /// cannot be told from one that filled it, and an item cut that way was
+    /// skipped (#892). Implement it together with `split`; the default says
+    /// nothing, which is right for a splitter that fills its budget.
+    fn content_chars(&self) -> Option<usize> {
+        None
+    }
 }
 
 /// Why an item could not be split.
@@ -181,6 +192,10 @@ impl Item for TextItem {
             .into_iter()
             .map(|piece| Box::new(TextItem::new(piece)) as Box<dyn Item>)
             .collect())
+    }
+
+    fn content_chars(&self) -> Option<usize> {
+        Some(self.text.chars().count())
     }
 }
 
@@ -238,6 +253,10 @@ impl Item for ConsolidatedItemRef {
                 }) as Box<dyn Item>
             })
             .collect())
+    }
+
+    fn content_chars(&self) -> Option<usize> {
+        Some(self.inner.content.chars().count())
     }
 }
 
@@ -752,6 +771,12 @@ fn handle_oversized<P: IterativeContextProcessor + ?Sized>(
 /// exceeds it. The overflow is measured and the budget reduced by it, rather
 /// than guessed at.
 ///
+/// **The overflow comes off the longest piece actually cut, not off the budget
+/// offered (#892).** The chunker ends a piece at the last sentence break below
+/// its budget, so a budget a few characters smaller returns the same pieces,
+/// and four such tries skipped the item. Pieces whose [`Item::content_chars`]
+/// says nothing keep the plain rule.
+///
 /// **A decoration wider than the whole budget is the case that used to panic.**
 /// Python's `budget -= overflow` lets the budget go negative and its own
 /// `budget <= 0` guard then ends the search, returning no pieces so the item is
@@ -784,6 +809,16 @@ fn split_to_fit<P: IterativeContextProcessor + ?Sized>(
             .unwrap_or(0);
         if widest <= limit {
             return Ok(pieces.into_iter().map(std::sync::Arc::from).collect());
+        }
+        // The overflow comes off the longest piece actually cut (#892). Pieces
+        // that do not say how long they are keep the plain rule.
+        if let Some(cut) = pieces
+            .iter()
+            .map(|p| p.content_chars())
+            .collect::<Option<Vec<usize>>>()
+            .and_then(|lengths| lengths.into_iter().max())
+        {
+            budget = budget.min(cut);
         }
         budget = budget.saturating_sub(widest - limit);
     }

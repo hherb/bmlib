@@ -586,7 +586,13 @@ exceeds `max_context_chars`. Two upstream bugs came from *assuming* a size
 instead of measuring the string that would actually be sent, and both are
 guarded by tests. An oversized item is split against a budget derived from
 the **measured** overflow of a trial split — `format_item()`'s decoration is
-not guessed at — and `TRUNCATE` wraps its output in `_Preformatted` so the
+not guessed at. The overflow comes off the longest piece the trial actually
+cut, which `content_chars()` reports, not off the budget offered (#892): the
+chunker ends a piece at the last sentence break below its budget, so a budget
+a few characters smaller returned the same pieces, and after four tries the
+item was skipped (8 of 619 long papers at the 48,000 default, in the review
+that found it). Pieces of a type `content_chars()` does not know keep the
+plain rule. `TRUNCATE` wraps its output in `_Preformatted` so the
 batcher renders it as-is rather than decorating it a second time. Each item
 is measured at the index it will actually occupy, and an item that no longer
 fits is re-measured at the head of a fresh batch, so `Batch.total_chars`
