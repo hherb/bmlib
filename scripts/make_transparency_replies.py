@@ -202,7 +202,7 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         _reply(
             _only("registration"),
             registry_ids=[
-                {"id": i, "quotes": []} for i in ["NCT01234567", "NCT 01234567", "NCT123", "NCT123"]
+                {"id": i, "quotes": []} for i in ["NCT01234567", "NCT0123 4567", "NCT123", "NCT123"]
             ],
         ),
         0,

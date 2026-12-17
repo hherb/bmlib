@@ -6957,6 +6957,48 @@ both languages replay.
   letter and followed by a digit are still an ID. #867 and #869 are settled
   in the next section.
 
+## quality — IRCT, jRCT, and a registry ID printed with a space (#908)
+
+The maintainer's choice on 2026-12-17. The cases named are in
+`tests/fixtures/registry_ids.json`; the figures are distinct IDs per article
+over the canonical text of the 97,909 articles of PMC's
+`oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`: 24,404 on `main`, 24,778
+now, in 282 articles, of which 202 had no ID before. No ID found on `main`
+is lost, and no article failed to parse.
+
+- **IRCT and jRCT are found** (97 and 70 IDs, in 77 and 56 articles), and
+  **JPRN takes its registries' own prefixes** (11 IDs in 3 articles:
+  `JPRN-jRCT…`, `JPRN-jRCTs…`, `JPRN-JapicCTI-…`). The shapes are the ones
+  the corpus prints: `IRCT` with 12 to 14 digits, `N` and a number; `jRCT`
+  with 10 digits, or `s`, `a`, `b` or `c` and 9. Both are case-sensitive, as
+  `NCT` is. Cases `irct`, `jrct`, `jprn_registries`.
+- **A `JPRN-` prefix is not folded away**: `JPRN-jRCT2031200001` and
+  `jRCT2031200001` are two IDs, as `JPRN-UMIN000012345` and `UMIN000012345`
+  already were. Not asked for; a paper printing both is listed twice.
+- **`NCT` is found with one white space before the number** (113 IDs in 74
+  articles; a sample of 14 read by hand were all registrations). The ID is
+  the text as printed (`NCT 05167019`) and equal to `NCT05167019`. Only
+  white space: punctuation (`NCT# 03393013`) is left to `quote_holds_id`.
+  Two spaces, and a space inside the number, are not read. Case
+  `nct_then_a_space`.
+- **Nine more registries take the same white space**, which the maintainer
+  was not asked about: the figures came after the `NCT` choice, and the
+  change is a commit of its own. PROSPERO's `CRD` (30 IDs), ISRCTN (22), UMIN
+  (14), ACTRN (6), DRKS (5), PACTR (4), KCT (1), IRCT (1) and TCTR (0): 83
+  IDs, each read by hand, all registrations. The rule is a registry whose ID
+  is letters and then a set count of digits. ChiCTR (its pattern takes any
+  letters), NTR (four digits or more), INPLASY and jRCT are left out; a
+  model naming one with a space is still accepted by `is_registry_id`. Case
+  `a_space_after_the_registry_letters`.
+- **`is_registry_id` closes up one white space between a letter and a
+  digit, not all white space.** A model is asked to name an ID as printed,
+  so `NCT 05167019` and `ISRCTN 12345678` are accepted. Removing every white
+  space would accept `ChiCTR is good`, since ChiCTR's pattern takes letters,
+  and `NCT 0516 7019`. Case `a_space_between_the_letters_and_the_digits`.
+  `refused_not_folded` (`transparency_replies.json`) now refuses
+  `NCT0123 4567`, which still normalises to the accepted ID beside it.
+- #871 (an EU CT number without its last two digits) is not answered here.
+
 ## quality — three printed forms of a registry ID (#867, #869)
 
 Each choice below reads as a missed simplification. The cases named are in

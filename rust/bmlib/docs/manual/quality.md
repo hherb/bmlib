@@ -535,7 +535,14 @@ An OSF ID is read in either case (`10.17605/OSF.IO/ABC12`), and an EU CT
 number printed under the EudraCT word is read whole
 (`EudraCT 2022-500123-12-00`). `is_registry_id` takes two forms running text
 is not searched for: the bare `2004-000123-12` a model names, and ANZCTR's
-`ACTRN12620000034932p`, the same ID as the text's without the `p`.
+`ACTRN12620000034932p`, the same ID as the text's without the `p`. Since
+#908 IRCT and jRCT IDs are found, a JPRN ID with its registry's prefix
+(`JPRN-jRCTs031180001`, `JPRN-JapicCTI-132123`), and an ID printed with one
+white space between its registry's letters and its number (`NCT 05167019`,
+the same ID as `NCT05167019`; also ISRCTN, ANZCTR, DRKS, KCT, PACTR, TCTR,
+UMIN, PROSPERO and IRCT, and not ChiCTR, NTR, INPLASY or jRCT).
+`is_registry_id` closes up one white space between a letter and a digit
+first (`ISRCTN 12345678`), and no other (`NCT 0516 7019` is refused).
 `RegistryId::id_in_quotes` is true when a located quote prints the ID, by
 `quote_holds_id`, which compares letters and digits only (`NCT 01234567`
 holds `NCT01234567`; `NCT012345678` does not): show an ID that reads false as

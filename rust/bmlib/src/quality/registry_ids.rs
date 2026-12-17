@@ -29,33 +29,38 @@ use std::sync::OnceLock;
 /// take the bare CRD number and the 12 digits it has issued since 2025; it
 /// alone is under a case-insensitive flag throughout (inline, so Python shares
 /// the string). ChiCTR's class is ASCII and ends at a letter or digit: `\w`
-/// differs between Python and Rust, and took the CJK word after an ID. The
-/// last three (INPLASY, OSF, EU CTR) are new. The second EudraCT pattern reads
-/// an EU CT number printed under that word (#867); it is its own pattern, not
-/// an optional tail, so that `EudraCT 2004-000123-12-001` still gives the
-/// first one's match. OSF spells out both cases (#869: its DOIs are printed in
+/// differs between Python and Rust, and took the CJK word after an ID.
+/// INPLASY, OSF, IRCT, jRCT and EU CTR are new, and so are JPRN's registry
+/// prefixes (`JPRN-jRCTs031180001`) and the one white space between a
+/// registry's letters and its number (`NCT 05167019`, #908). The second
+/// EudraCT pattern reads an EU CT number printed under that word (#867); it
+/// is its own pattern, not an optional tail, so that
+/// `EudraCT 2004-000123-12-001` still gives the first one's match. OSF
+/// spells out both cases (#869: its DOIs are printed in
 /// capitals), because a case-insensitive flag reads U+0131 as `i` in Python
 /// and not in Rust. `\x1c-\x1f` stands beside each `\s` because Python's `\s`
 /// holds those four and Rust's does not.
-pub const REGISTRY_PATTERNS: [&str; 19] = [
-    r"NCT\d{8}",
-    r"ISRCTN\d{8,}",
+pub const REGISTRY_PATTERNS: [&str; 21] = [
+    r"NCT[\s\x1c-\x1f]?\d{8}",
+    r"ISRCTN[\s\x1c-\x1f]?\d{8,}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
-    r"ACTRN\d{14}",
+    r"ACTRN[\s\x1c-\x1f]?\d{14}",
     r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
-    r"DRKS\d{8}",
-    r"JPRN-[A-Z]+\d+",
-    r"KCT\d{7}",
-    r"PACTR\d{15}",
+    r"DRKS[\s\x1c-\x1f]?\d{8}",
+    r"JPRN-[A-Za-z]+-?\d+",
+    r"KCT[\s\x1c-\x1f]?\d{7}",
+    r"PACTR[\s\x1c-\x1f]?\d{15}",
     r"SLCTR/\d{4}/\d+",
-    r"TCTR\d{11}",
-    r"UMIN\d{9}",
+    r"TCTR[\s\x1c-\x1f]?\d{11}",
+    r"UMIN[\s\x1c-\x1f]?\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO[\s\x1c-\x1f]*)?CRD\d{11,12}",
+    r"(?i)(?:PROSPERO[\s\x1c-\x1f]*)?CRD[\s\x1c-\x1f]?\d{11,12}",
     r"INPLASY\d{9,10}",
     r"[Oo][Ss][Ff]\.[Ii][Oo]/[A-Za-z0-9]{5}",
+    r"IRCT[\s\x1c-\x1f]?\d{12,14}N\d+",
+    r"jRCT(?:[sabc]\d{9}|\d{10})",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
 ];
 
@@ -115,9 +120,19 @@ fn anzctr_p() -> &'static Regex {
 }
 
 /// True if the whole stripped string matches one registry pattern.
+///
+/// One white space between a letter and a digit is closed up first (#908):
+/// papers print `NCT 05167019` and a model names the ID as printed. No other
+/// white space is, so `ChiCTR is good` and `NCT 0516 7019` are refused.
 pub fn is_registry_id(candidate: &str) -> bool {
-    let stripped = crate::pyvalue::python_strip(candidate);
-    compiled().iter().any(|(_, whole)| whole.is_match(stripped))
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    let letter_space_digit =
+        CELL.get_or_init(|| Regex::new(r"([A-Za-z])[\s\x1c-\x1f]([0-9])").expect("fixed pattern"));
+    let stripped =
+        letter_space_digit.replace_all(crate::pyvalue::python_strip(candidate), "${1}${2}");
+    compiled()
+        .iter()
+        .any(|(_, whole)| whole.is_match(&stripped))
 }
 
 /// True if `text[start..end]` (bytes, a non-empty match) is cut out of a
