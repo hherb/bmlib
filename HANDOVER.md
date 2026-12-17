@@ -7,6 +7,78 @@ tagged `v0.14.0` on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0**
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
 
+## The pre-release review of 2026-12-17: what waits, and what it left open
+
+A full review of everything since 0.14.0 (both languages, the FFI, the docs).
+The gates were green and no reviewer found a crash on ordinary input.
+
+**Six PRs wait for the maintainer's review**, one issue each, CI green on each
+when opened. They touch separate lines of the changelogs and of `ROADMAP.md`,
+so they merge in any order:
+
+| PR | Issue | What it fixes |
+|---|---|---|
+| #889 | #888 | A record kept apart under #806 left its title under the other paper's PMID; a record with the found row's title now merges (the maintainer's call), and `pub` holds the identifiers it was stored under |
+| #891 | #890 | Rust read a bioRxiv `"collection": null` as an empty day and completed it |
+| #893 | #892 | The batch splitter could stop on an item it had room to cut (`content_chars`, a new hook) |
+| #895 | #894 | The appraisal file accepted a result and a status its own models refuse; `ci_level` is 0.95, not 95 |
+| #897 | #896 | `covered_start` is public: the step path had no way to get the `start` the pipeline uses |
+| #899 | #898 | A record a peer had just replaced read as unreadable (the inode comparison is gone, DECISIONS) |
+
+This branch is the review's third must-fix: #873's changelog entries, the
+crate's `JATSAuthorInfo::roles` line, `CLAUDE.md`'s file map and this file.
+
+**Should fix before the release, not yet filed or started** (file an issue for
+each before working on it; the numbers are the review's own):
+
+- **9.** `release_file` writes through a linked `records/` folder
+  (`library/save.py`): add `check_folder(directory / RECORDS_DIR)` after
+  `_locate`, both languages, one fixture case.
+- **10.** `remove_unused(keep)` (`library/retraction_watch.py`) does not check
+  `keep` as `read` and `record_use` do, and the manual's sequence can delete the
+  last good copy after a cut download. bmlibrarian_lite is about to use it.
+- **11.** Python's repeated-name check of the appraisal file builds a path
+  string per child: a 60 KB file takes 453 MB to refuse. Carry parent links.
+  PR #895 touches the same file, so wait for it.
+- **12.** `registry_ids.py` finds no IRCT or jRCT ID, and refuses `NCT 05167019`
+  as printed. The fixture pins the refusal; #871 is the same kind of decision.
+- **13.** `TransparencyAgent.recheck` refuses an empty digest as
+  `condensation_failed`, though the condense prompt asks for nothing where the
+  statement is absent. **The maintainer's call**: `not_reported`, or its own kind.
+- **14.** One unreadable judgement discards a whole PRISMA part
+  (`prisma2020_models.py`); read that item as `missing` with a WARNING.
+- **15.** A one-character quote backs any PRISMA claim. A floor, or the limit
+  stated in the manual.
+- **16.** Names that freeze with the release: PRISMA's `Judgement` shares its
+  name with RoB 2's, `PartsError` does not pickle, the FFI's `Export*` types are
+  unprefixed (#496).
+- **17.** `Rob2Digests` keeps a digest whose condensation lost a chunk, so a
+  retry sends nothing (`rob2_agent.py`). Store only a `COMPLETED` one.
+- **18.** A table of 1,500 one-cell rows and one 1,500-cell row renders to 36 MB
+  since #873 pads to the widest row. Cap `col_count` at `_MAX_COLSPAN`.
+- **19.** Rules no test would catch breaking: the conflicts-of-interest reader
+  (no test reaches it), a contradicted PRISMA quote counted as found, the export
+  store's write-once `save`, Europe PMC's "promised 0, delivered records", an
+  appraisal case with two outcomes.
+
+**Smaller, about twenty, none filed**: a quadratic appraisal read (111 s at
+41 MB), a 1-second stop delay in the full-text agents, a Rust panic on a
+hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned without a
+report note, wording differences between Python's and Rust's errors, two
+manual examples that do not run.
+
+**For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
+version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
+93 "unreleased" markers outside the changelogs, and Unreleased's two Added and
+two Fixed headings to merge. The day samplers for #833 and #759 are due on
+2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
+notes must not call them measured. #871, #865 and #861 are open on unreleased
+surface.
+
+**Not checked by the review**: Windows and Linux branches of `library/`, a live
+model, an iCloud folder, the crate's publish rehearsal, and code unchanged
+since 0.14.0 beyond where the new code calls it.
+
 ## Merged 2026-12-16: #858, a settled Europe PMC day is fetched again as it ages (PR #887)
 
 The maintainer's call of 2026-12-16 (design
@@ -338,11 +410,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**126 open** on 2026-12-17
-(`gh issue list --state open --limit 400 --json number`). The newest are #888
-(the review's storage findings, PR #889), #885 (JATS, above), #871 (above),
-#865, #861 and #862
-(above), #833, #776, #759 and #755 (above); #556–#734 are not yet sorted into
+**131 open** on 2026-12-17
+(`gh issue list --state open --limit 500 --json number`). The newest are #888,
+#890, #892, #894, #896 and #898 (the review's, each with its PR, above), #885
+(JATS, above), #871 (above), #865, #861 and #862 (above), #833, #776, #759 and
+#755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a
 subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
