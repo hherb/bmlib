@@ -22,7 +22,9 @@ shallow case ([llm.md](llm.md)).
 Python's items were `Any`, dispatched with `isinstance`. Here an item is an
 `ItemRef` (`Arc<dyn Item>`), and the `Item` trait declares what the harness
 needs: `render(index)`, `split(max_chars, overlap)` (the default refuses,
-which the harness records as a skipped item) and `routing()`. `TextItem` wraps
+which the harness records as a skipped item), `content_chars()` (the length
+`split` cuts against; the default says nothing, which suits a splitter that
+fills its budget, #892) and `routing()`. `TextItem` wraps
 a string (`text_items(&[…])` builds a list of them), `ConsolidatedItemRef`
 carries a result from the level below, and `Preformatted` is printed verbatim
 — what `OversizedItemStrategy::Truncate` produces. A text item that has to be

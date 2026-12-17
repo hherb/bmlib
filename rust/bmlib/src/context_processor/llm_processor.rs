@@ -481,6 +481,10 @@ impl Item for ChunkItem {
             })
             .collect())
     }
+
+    fn content_chars(&self) -> Option<usize> {
+        Some(self.text.chars().count())
+    }
 }
 
 /// Python's `LLMChunkProcessor`: the iterative map-reduce bound to a model.

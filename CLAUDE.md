@@ -299,7 +299,7 @@ A `completed` day in `download_days` is not offered again, so a false success lo
 - **Return the module from the guard; do not store it on the instance** (pickling). **Report what was raised; do not assert the cause**: interpolate the caught `ImportError` into the message.
 
 ### Measured, not assumed, in the batcher
-An oversized item is split against a budget derived from the **measured** overflow of a trial split. `TRUNCATE` output is wrapped in `_Preformatted`. Each item is measured at the index it will occupy, so `Batch.total_chars == len(_format_batch_content(batch, config))`. There is no `estimate_item_size()` hook, on purpose. The guarantee is asserted inside `extract_from_batch` (`TestTheContextLimitIsNeverExceeded`).
+An oversized item is split against a budget derived from the **measured** overflow of a trial split, taken off the longest piece the trial actually cut (`content_chars()`, #892), not off the budget offered. `TRUNCATE` output is wrapped in `_Preformatted`. Each item is measured at the index it will occupy, so `Batch.total_chars == len(_format_batch_content(batch, config))`. There is no `estimate_item_size()` hook, on purpose. The guarantee is asserted inside `extract_from_batch` (`TestTheContextLimitIsNeverExceeded`).
 
 ### A file bmlib writes for a user is published, never written in place
 - **A new writer of user-visible files uses `bmlib/_atomic.py`'s `atomic_write()`**: temp file beside the target, `fsync`, `os.replace` (#70, #73). Do not re-derive it.

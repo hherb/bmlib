@@ -100,6 +100,13 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **An oversized item cut at a sentence break is no longer skipped** (#892), as
+  in Python (the argument is the root `CHANGELOG.md`'s). `Item` gains
+  `content_chars()`, the length `split` cuts against, with a default that says
+  nothing; `TextItem`, `ConsolidatedItemRef` and `ChunkItem` implement it, and
+  `split_to_fit` takes the measured overflow off the longest piece cut. An
+  `Item` of your own that splits at a text boundary should implement it too.
+
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858), as in Python (the argument is the root `CHANGELOG.md`'s).
   `SourceDescriptor` gains `recheck_age_percent` (**Breaking** for a struct

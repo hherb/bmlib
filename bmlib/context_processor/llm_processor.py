@@ -318,6 +318,19 @@ class LLMChunkProcessor(IterativeContextProcessor):
 
         return super().split_oversized_item(item, max_chars, overlap)
 
+    def content_chars(self, item: Any) -> int | None:
+        """The length of a chunk's text, scored or not.
+
+        Args:
+            item: A ``(text, score)`` tuple or anything the base class knows.
+
+        Returns:
+            The length of its text, or ``None`` for a type not known here.
+        """
+        if _is_scored_chunk(item):
+            return len(item[0])
+        return super().content_chars(item)
+
     # --- Extraction ---
 
     def extract_from_batch(

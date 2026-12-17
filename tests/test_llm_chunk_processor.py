@@ -169,6 +169,22 @@ class TestSplitting:
         assert result.status is ProcessingStatus.COMPLETED
         assert agent.llm.chat.call_count > 1
 
+    def test_a_scored_chunk_cut_at_a_sentence_break_is_cut_again(self) -> None:
+        """#892: 20,010 offered, a sentence break at 19,992 and a 22-character
+        header, so four over. Four budgets four apart returned the same pieces,
+        and the chunk was skipped."""
+        text = " ".join(
+            f"Sentence number {i} of the review says something about the search."
+            for i in range(3000)
+        )
+        config = ProcessingConfig(max_context_chars=20010)
+        processor = LLMChunkProcessor(make_agent(), config=config)
+        skipped: list[int] = []
+        batches = processor._create_batches([(text, 0.5)], config, skipped)
+        assert skipped == []
+        assert all(batch.total_chars <= 20010 for batch in batches)
+        assert "".join(piece for batch in batches for piece, _ in batch.items) == text
+
 
 class TestExtraction:
     """What reaches the model, and what comes back."""

@@ -397,6 +397,75 @@ class TestOversizedItems:
         assert "".join(pieces) == sentences
 
 
+class TestTheSplitBudgetFollowsThePiecesActuallyCut:
+    """#892: the overflow comes off the longest piece cut, not the budget offered.
+
+    The chunker ends a piece at the last sentence break at or below its
+    budget, so a budget a character or two smaller returns the same pieces.
+    """
+
+    #: Each sentence is 30 characters, so a piece is a multiple of 30 long.
+    SENTENCES = "".join(f"Sentence number {i:03d} was here. " for i in range(60))
+
+    def test_a_piece_cut_at_a_sentence_break_below_the_budget_is_cut_again(self) -> None:
+        # 393 offered, 390 cut (13 sentences), 394 once decorated: one over.
+        config = ProcessingConfig(max_context_chars=393)
+        processor = CountingProcessor(config=config)
+        skipped: list[int] = []
+        batches = processor._create_batches([self.SENTENCES], config, skipped)
+        assert skipped == []
+        assert [budget for _, budget, _ in processor.split_calls] == [393, 389]
+        assert [len(batch.items[0]) for batch in batches] == [360, 360, 360, 360, 360]
+        assert all(batch.total_chars <= 393 for batch in batches)
+
+    def test_an_item_whose_text_fits_and_whose_decoration_does_not_is_cut(self) -> None:
+        # 390 characters of text against a limit of 393: 394 once decorated.
+        config = ProcessingConfig(max_context_chars=393)
+        processor = CountingProcessor(config=config)
+        skipped: list[int] = []
+        batches = processor._create_batches([self.SENTENCES[:390]], config, skipped)
+        assert skipped == []
+        assert [len(batch.items[0]) for batch in batches] == [360, 30]
+
+    def test_a_consolidated_item_is_measured_by_its_content(self) -> None:
+
+        class LabelledProcessor(CountingProcessor):
+            def format_consolidated_item(self, item: ConsolidatedItem, index: int) -> str:
+                return f"[{index}] {item.content}"
+
+        config = ProcessingConfig(max_context_chars=393)
+        processor = LabelledProcessor(config=config)
+        skipped: list[int] = []
+        item = ConsolidatedItem(content=self.SENTENCES, metadata={"recursion_level": 1})
+        batches = processor._create_batches([item], config, skipped)
+        assert skipped == []
+        assert [len(batch.items[0].content) for batch in batches] == [360, 360, 360, 360, 360]
+
+    def test_an_item_type_that_reports_no_length_keeps_the_overflow_rule(self) -> None:
+        """A custom splitter that fills its budget needs nothing more."""
+
+        class Wrapped:
+            def __init__(self, text: str) -> None:
+                self.text = text
+
+        class WrappedProcessor(CountingProcessor):
+            def format_item(self, item: Any, index: int) -> str:
+                return f"[{index}] {item.text}"
+
+            def split_oversized_item(
+                self, item: Any, max_chars: int, overlap: int = 0
+            ) -> list[Any]:
+                self.split_calls.append((item, max_chars, overlap))
+                text = item.text
+                return [Wrapped(text[i : i + max_chars]) for i in range(0, len(text), max_chars)]
+
+        config = ProcessingConfig(max_context_chars=100)
+        processor = WrappedProcessor(config=config)
+        batches = processor._create_batches([Wrapped("x" * 500)], config)
+        assert [budget for _, budget, _ in processor.split_calls] == [100, 96]
+        assert all(batch.total_chars <= 100 for batch in batches)
+
+
 class TestTheContextLimitIsNeverExceeded:
     """The promise the whole module makes, checked where it is delivered.
 

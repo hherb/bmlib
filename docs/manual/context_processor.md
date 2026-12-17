@@ -136,6 +136,7 @@ Two more are optional:
 |--------|---------|---------------|
 | `format_consolidated_item(item, index)` | the content alone | you want the level a summary came from shown to the model |
 | `split_oversized_item(item, max_chars, overlap)` | handles `str` and `ConsolidatedItem` | your items are neither |
+| `content_chars(item)` | the length of a `str` or of a `ConsolidatedItem`'s content, else `None` | you override `split_oversized_item()` and your splitter may stop short of its budget (at a sentence break, say) |
 
 An item type that cannot be split raises `NotImplementedError` from the
 default, which the harness turns into a skip (recorded on
@@ -456,7 +457,12 @@ named for it in `tests/test_context_processor.py`.
 - **Split budgets are measured, not assumed.** A piece cut to
   `max_chars` of *raw* text exceeds the limit once `format_item()`
   decorates it. `_split_to_fit()` measures the overflow and reduces the
-  budget by exactly that much, then verifies.
+  budget by exactly that much, then verifies. The overflow comes off the
+  longest piece the trial cut (`content_chars()`), not off the budget
+  offered (#892): the chunker ends a piece at a sentence break below its
+  budget, so a slightly smaller budget returned the same pieces and the
+  item was skipped. An item type `content_chars()` returns `None` for keeps
+  the plain rule, which suits a splitter that fills its budget.
 - **`TRUNCATE` does not decorate twice.** The truncated text is wrapped so
   the batcher renders it as-is.
 - **Items are measured where they land.** An item that starts a new batch

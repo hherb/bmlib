@@ -704,6 +704,73 @@ fn a_decoration_wider_than_the_budget_skips_the_item() {
     );
 }
 
+/// Sixty sentences of thirty characters each, so a piece cut at a sentence
+/// break is a multiple of thirty long.
+fn thirty_character_sentences() -> String {
+    (0..60)
+        .map(|i| format!("Sentence number {i:03} was here. "))
+        .collect()
+}
+
+/// **The overflow comes off the longest piece cut, not the budget offered
+/// (#892).** The chunker ends a piece at the last sentence break at or below
+/// its budget: 397 offered, 390 cut, 399 under `HookRecorder`'s nine-character
+/// marker. Budgets of 395, 393 and 391 returned the same pieces, and after four
+/// tries the item was skipped.
+#[test]
+fn a_piece_cut_at_a_sentence_break_below_the_budget_is_cut_again() {
+    let sentences = thirty_character_sentences();
+    let config = ProcessingConfig::default()
+        .with_max_context_chars(397)
+        .with_max_recursion_depth(1);
+    let processor = HookRecorder::new(config);
+    let result = processor.run(&items(&[&sentences]), "q");
+
+    assert_eq!(result.skipped_items, Vec::<usize>::new());
+    let batches = processor.batches();
+    let expected: Vec<String> = (0..5)
+        .map(|i| format!("[item 0] {}", &sentences[i * 360..(i + 1) * 360]))
+        .collect();
+    assert_eq!(batches[..5], expected[..]);
+}
+
+/// The same rule for an item whose text fits and whose decorated form does
+/// not: 390 characters against 397 is 399 with the marker. The splitter
+/// returned the text whole for every budget down to 391.
+#[test]
+fn an_item_whose_text_fits_and_whose_decoration_does_not_is_cut() {
+    let sentences = thirty_character_sentences();
+    let config = ProcessingConfig::default()
+        .with_max_context_chars(397)
+        .with_max_recursion_depth(1);
+    let processor = HookRecorder::new(config);
+    let result = processor.run(&items(&[&sentences[..390]]), "q");
+
+    assert_eq!(result.skipped_items, Vec::<usize>::new());
+    assert_eq!(
+        processor.batches()[0],
+        format!("[item 0] {}", &sentences[..360])
+    );
+}
+
+/// Each built-in item reports the length its `split` cuts against, in
+/// characters, and an item type that says nothing keeps the plain rule.
+#[test]
+fn the_built_in_items_report_their_content_length() {
+    struct Silent;
+    impl Item for Silent {
+        fn render(&self, _index: usize) -> String {
+            String::new()
+        }
+    }
+    let consolidated = bmlib::context_processor::base::ConsolidatedItemRef {
+        inner: bmlib::context_processor::ConsolidatedItem::new("naïve", BTreeMap::new()),
+    };
+    assert_eq!(TextItem::new("naïve").content_chars(), Some(5));
+    assert_eq!(consolidated.content_chars(), Some(5));
+    assert_eq!(Silent.content_chars(), None);
+}
+
 // ---------------------------------------------------------------------------
 // A stop ends the run (#642, #609)
 // ---------------------------------------------------------------------------

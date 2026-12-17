@@ -249,6 +249,27 @@ class IterativeContextProcessor(ABC):
             f"Override split_oversized_item() for custom item types."
         )
 
+    def content_chars(self, item: Any) -> int | None:
+        """How many characters of content *item* holds, if that can be told.
+
+        The count ``split_oversized_item()`` cuts against, before any
+        decoration. Handles :class:`str` and :class:`ConsolidatedItem`;
+        override it together with ``split_oversized_item()`` for other item
+        types. Without it a split that stops short of its budget (at a
+        sentence break, say) cannot be told from one that filled it (#892).
+
+        Args:
+            item: An item, or a piece of one.
+
+        Returns:
+            The length of its content, or ``None`` for a type not known here.
+        """
+        if isinstance(item, str):
+            return len(item)
+        if isinstance(item, ConsolidatedItem):
+            return len(item.content)
+        return None
+
     # --- Splitting ---
 
     def _split_string(self, text: str, max_chars: int, overlap: int = 0) -> list[str]:
@@ -455,6 +476,13 @@ class IterativeContextProcessor(ABC):
         exactly the limit exceeds it. The overflow is measured and the budget
         reduced by it, rather than guessed at.
 
+        The overflow comes off the longest piece actually cut, not off the
+        budget offered (#892): the chunker ends a piece at the last sentence
+        break below its budget, so a budget a few characters smaller returns
+        the same pieces. Pieces of a type ``content_chars()`` does not know
+        keep the plain rule, which is right for a splitter that fills its
+        budget.
+
         Args:
             item: The item to split.
             config: The configuration in force.
@@ -479,6 +507,10 @@ class IterativeContextProcessor(ABC):
             overflow = max(len(self._format_one(piece, 0)) for piece in pieces) - limit
             if overflow <= 0:
                 return pieces
+            lengths = [self.content_chars(piece) for piece in pieces]
+            known = [length for length in lengths if length is not None]
+            if len(known) == len(lengths):
+                budget = min(budget, max(known))
             budget -= overflow
 
         return []

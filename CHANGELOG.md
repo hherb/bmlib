@@ -67,6 +67,23 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **An oversized item cut at a sentence break is no longer skipped** (#892,
+  both languages). `context_processor` took the measured overflow off the
+  budget it had offered the splitter, which is right only when the splitter
+  fills its budget. The chunker ends a piece at the last sentence or paragraph
+  break below it, so a budget a few characters smaller returned the same
+  pieces, and after four tries the item was skipped ("no split budget small
+  enough to fit the decoration"; 8 of 619 long papers at the 48,000 default in
+  the review that found it). An item whose text fits the limit and whose
+  decorated form does not was skipped the same way. The overflow now comes off
+  the longest piece the trial split actually cut, which the new
+  `IterativeContextProcessor.content_chars(item)` reports for a `str` and a
+  `ConsolidatedItem`, and `LLMChunkProcessor` for a scored chunk. A subclass
+  that overrides `split_oversized_item()` for its own item type may override
+  `content_chars()` too; one that does not keeps the old rule. A split that
+  succeeded before returns the same pieces (the Rust oracle corpus is
+  unchanged but for two new cases).
+
 - **A `europepmc` record that starts matching after its day settled is fetched**
   (#858, both languages). A completed day was never fetched again three days
   after it ended, so open access granted later, a publication type added by
