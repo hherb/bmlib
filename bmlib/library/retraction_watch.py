@@ -487,8 +487,11 @@ class ExportStore:
         ``failed``, never raised.
 
         Raises:
+            BadName: *keep* is not what it says (:meth:`_check_copy`): its day decides what
+                is removed, so one that is not a copy's day removes nothing (#902).
             LibraryError: the folder cannot be listed.
         """
+        self._check_copy(keep)
         found = self.list()
         hiding = next((p for p in found.problems if p.hides_a_user()), None)
         if hiding is not None:
