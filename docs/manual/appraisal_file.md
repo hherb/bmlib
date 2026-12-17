@@ -15,10 +15,13 @@ Rust's contract suite runs with `cargo test --test appraisal_file_contract`
 ## The format (version 1)
 
 Both readers follow it field by field. Types: *text* (a JSON string),
-*text+* (non-empty text), *int* (a whole number, 0 to 2^53−1), *num* (a
-JSON number), *bool*, *time* (`YYYY-MM-DDTHH:MM:SSZ`, a real UTC calendar
-time), *uuid* (lower-case `8-4-4-4-12` hex). `?` means `null` is allowed.
-Every object refuses unknown fields.
+*text+* (non-empty text), *int* (a whole number, 0 to 2^53−1), *count* (an
+int up to 2^32−1), *status* (an int from 100 to 599, an HTTP status), *num*
+(a JSON number), *level* (a num above 0 and below 1: a confidence level as a
+fraction, `0.95` for a 95% interval, never `95`), *bool*, *time*
+(`YYYY-MM-DDTHH:MM:SSZ`, a real UTC calendar time), *uuid* (lower-case
+`8-4-4-4-12` hex). `?` means `null` is allowed. Every object refuses unknown
+fields.
 
 The closed lists of values (export kind, expertise, version kind, run status,
 run kind, step kind, step status, escalation state, answers, judgements,
@@ -62,9 +65,18 @@ text); `text.sha256` still lines it up.
 
 **Outcome** (an appraisal's confirmed one): `name` text+; `timepoint`,
 `measure` text?; `scale` `ratio` \| `difference`?; `estimate`, `ci_low`,
-`ci_high`, `ci_level` num?; `n_analysed` int?; `from_proposed` int? (the
-index in the first paired run's outcome proposals; no two outcomes of an
+`ci_high` num?; `ci_level` level?; `n_analysed` count?; `from_proposed` int?
+(the index in the first paired run's outcome proposals; no two outcomes of an
 appraisal share one).
+
+**An outcome's result** is `measure`, `scale`, `estimate`, `ci_low`,
+`ci_high`, `ci_level` and `n_analysed`, for a confirmed outcome and a
+proposed one alike, and the file holds it to what `ReportedResult.validate()`
+accepts (#894), so a result read from a file always loads into the model. It
+is wholly `null`, or it has its `measure`, `scale` and `estimate`. Then
+`ci_low` and `ci_high` are given together or not at all; on the `ratio` scale
+the estimate and both bounds are above 0; and `ci_low` ≤ `estimate` ≤
+`ci_high`.
 
 **Version**: `number` int (equal to its position); `kind` `first_record`
 (number 0) \| `after_reveal` (the rest); `algorithm_version` text+;
@@ -102,7 +114,7 @@ with); `steps` list of Step (no two share `kind`, `domain` and `outcome`).
 **Step**: `kind` `design` \| `outcomes` \| `domain` \| `escalation`;
 `domain` domain?; `outcome` int?; `status` `pending` \| `done` \|
 `failed`; `condensed` bool?; `failure` {`message` text+, `retryable` bool,
-`status` int?}?; `result` object?. Valid (kind, domain, outcome): design
+`status` status?}?; `result` object?. Valid (kind, domain, outcome): design
 and outcomes with neither; domain with `D1` and no outcome, or `D2`–`D5`
 with one; escalation with an outcome and no domain. A step's `outcome` is
 an index into the confirmed `outcomes` of the appraisal the run is paired
@@ -118,15 +130,18 @@ outcomes to check against.
 
 - design: `design` text+, `rct_layout` text+?, `reasoning` text, and Lost.
 - outcomes: `outcomes` list of {`name` text+, `timepoint`, `measure`
-  text?, `scale` scale?, `estimate`, `ci_low`, `ci_high`, `ci_level` num?,
-  `n_analysed` int?, `result_error` text+?, and Lost}.
+  text?, `scale` scale?, `estimate`, `ci_low`, `ci_high` num?, `ci_level`
+  level?, `n_analysed` count?, `result_error` text+?, and Lost} (the result
+  as *An outcome's result* above says; `result_error` only where there is no
+  result).
 - domain: `judgement` judgement; `ignored` list of question ids;
   `facts_outcome` text+?; `answers` list of {`question`, `answer`
   answer (not null), `reasoning` text, and Lost} (no two share
   `question`); `d5` {`facts` list of
   {`fact` text+, `claimed` bool, `verdict` text+, and Lost},
   `measurements` list of {`label` text+, `second_look` {`asked`,
-  `retryable` bool, `error` text+?, `status` int?}, and Lost}, `analysis`
+  `retryable` bool, `error` text+?, `status` status?} (`retryable` true
+  or a `status` only with an `error`), and Lost}, `analysis`
   {`differs` bool, and Lost}?}? (only on D5).
 - escalation: `escalation` `not_needed` \| `asked` \| `failed`;
   `escalate` bool?; `reasoning` text?; `overall` judgement?; `ladder`
@@ -254,6 +269,15 @@ items in order; the first fault ends the read. Reasons, exactly:
 | a paired run's `paper.text.sha256` against its appraisal's | `differs from appraisals[<k>].paper.text.sha256` |
 | an outcome's `from_proposed` past its first paired run's proposals | `is not an index into machine_runs[<i>].steps[<j>].result.outcomes` (path: the appraisal's `from_proposed`) |
 | `similarity` | `is not between 0 and 1` |
+| `ci_level` not above 0 and below 1 | `is not above 0 and below 1` |
+| `n_analysed` above 2^32−1 | `is out of range` |
+| a failure's or a second look's `status` outside 100 to 599 | `is not an HTTP status` |
+| part of a result with `measure`, `scale` or `estimate` null | `has a result without its measure, scale or estimate` (path: the outcome) |
+| one bound without the other | `is given without ci_high` (path: `ci_low`) / `is given without ci_low` (path: `ci_high`) |
+| `estimate`, `ci_low` or `ci_high` not above 0 on the `ratio` scale | `is not above 0 on the ratio scale` (path: the field, the first of the three) |
+| `ci_low` above, or `ci_high` below, `estimate` | `is above estimate` / `is below estimate` |
+| `result_error` on a proposed outcome that has a result | `is given with a result` |
+| a second look `retryable` or with a `status`, and no `error` | `is retryable or has a status without an error` (path: the `second_look`) |
 | rules: question / answer | `is not a question of <D>` / `is not allowed for <question>` |
 
 Path conventions: a repeat of a scalar (a uuid, a question, an overall's
@@ -282,7 +306,13 @@ refusals with two faults pin some of them):
    and `note`); an overall's `outcome` range (after its other members);
    an appraisal's `compared_run` (after `versions`); a mark's or quote's
    `end` (after its other members), then its `text` length. `similarity`'s
-   range is checked at the field itself.
+   range is checked at the field itself, as are `ci_level`'s, `n_analysed`'s
+   and a `status`'s. An outcome's result (after its other members, Lost
+   included): its `measure`, `scale` and `estimate`, then the bounds
+   together (`ci_low` first), the ratio scale (`estimate`, `ci_low`,
+   `ci_high`), `ci_low` against `estimate`, `ci_high` against it, and last a
+   proposed outcome's `result_error`. A second look's `error` rule comes
+   after its members.
 3. An answer's rules (question, then answer) come after its own members, and
    before its repeat check (a reader's answer and a machine's alike); a
    repeat is found once the later item has been read whole (so an outcome's

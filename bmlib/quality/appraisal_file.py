@@ -57,7 +57,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, NoReturn, TypeVar
 
-from bmlib.quality.evidence_ladder import EffectScale, Level
+from bmlib.quality.evidence_ladder import U32_MAX, EffectScale, Level
 from bmlib.quality.rob2_algorithm import (
     ROB2_ALGORITHM_VERSION,
     Answer,
@@ -78,6 +78,12 @@ MAX_APPRAISAL_FILE_BYTES = 128 * 1024 * 1024
 
 MAX_WHOLE_NUMBER = 2**53 - 1
 """The largest *int* (what a JSON number holds exactly in every language)."""
+
+MIN_HTTP_STATUS = 100
+"""The least a failure's ``status`` may be (the models' own range, #894)."""
+
+MAX_HTTP_STATUS = 599
+"""The most a failure's ``status`` may be."""
 
 MIN_SIMILARITY = 0.0
 """The least a quote's ``similarity`` may be."""
@@ -251,6 +257,30 @@ def _enum(cls: type[E]) -> Callable[[Any, str], E]:
         _fail(path, "is not one of " + ", ".join(str(m.value) for m in cls))
 
     return read
+
+
+def _count(v: Any, path: str) -> int:
+    """A whole number that fits 32 bits, as the models hold a count of people."""
+    n = _int(v, path)
+    if n > U32_MAX:
+        _fail(path, "is out of range")
+    return n
+
+
+def _http_status(v: Any, path: str) -> int:
+    """An HTTP status, 100 to 599."""
+    n = _int(v, path)
+    if not MIN_HTTP_STATUS <= n <= MAX_HTTP_STATUS:
+        _fail(path, "is not an HTTP status")
+    return n
+
+
+def _level(v: Any, path: str) -> float:
+    """A confidence level as a fraction above 0 and below 1 (0.95, never 95)."""
+    x = _num(v, path)
+    if not 0 < x < 1:
+        _fail(path, "is not above 0 and below 1")
+    return x
 
 
 def _similarity(v: Any, path: str) -> float:
@@ -764,6 +794,32 @@ class AppraisalVersion(_Wire):
         )
 
 
+def _check_result(o: _Obj, outcome: AppraisalOutcome | OutcomeRecord) -> None:
+    """Hold an outcome's result to what ``ReportedResult.validate()`` accepts (#894).
+
+    A result is wholly absent, or has its measure, scale and estimate; then
+    both bounds or neither, a ratio above 0, and the estimate within its bounds.
+    """
+    estimate, low, high = outcome.estimate, outcome.ci_low, outcome.ci_high
+    if outcome.measure is None or outcome.scale is None or estimate is None:
+        parts = (outcome.measure, outcome.scale, estimate, low, high)
+        if any(part is not None for part in (*parts, outcome.ci_level, outcome.n_analysed)):
+            _fail(o.path, "has a result without its measure, scale or estimate")
+        return
+    if low is not None and high is None:
+        _fail(o.at("ci_low"), "is given without ci_high")
+    if high is not None and low is None:
+        _fail(o.at("ci_high"), "is given without ci_low")
+    if outcome.scale is EffectScale.RATIO:
+        for name, value in (("estimate", estimate), ("ci_low", low), ("ci_high", high)):
+            if value is not None and value <= 0:
+                _fail(o.at(name), "is not above 0 on the ratio scale")
+    if low is not None and low > estimate:
+        _fail(o.at("ci_low"), "is above estimate")
+    if high is not None and high < estimate:
+        _fail(o.at("ci_high"), "is below estimate")
+
+
 @dataclass(frozen=True)
 class AppraisalOutcome(_Wire):
     """An outcome the reviewer confirmed for the appraisal."""
@@ -783,7 +839,7 @@ class AppraisalOutcome(_Wire):
     def from_dict(cls, data: Any, path: str) -> AppraisalOutcome:
         """Read and check the wire form at *path*."""
         o = _Obj(data, path, cls)
-        return cls(
+        outcome = cls(
             o.field("name", _text_plus),
             o.field("timepoint", _text, optional=True),
             o.field("measure", _text, optional=True),
@@ -791,10 +847,12 @@ class AppraisalOutcome(_Wire):
             o.field("estimate", _num, optional=True),
             o.field("ci_low", _num, optional=True),
             o.field("ci_high", _num, optional=True),
-            o.field("ci_level", _num, optional=True),
-            o.field("n_analysed", _int, optional=True),
+            o.field("ci_level", _level, optional=True),
+            o.field("n_analysed", _count, optional=True),
             o.field("from_proposed", _int, optional=True),
         )
+        _check_result(o, outcome)
+        return outcome
 
 
 @dataclass(frozen=True)
@@ -978,7 +1036,7 @@ class OutcomeRecord(_Wire):
     def from_dict(cls, data: Any, path: str) -> OutcomeRecord:
         """Read and check the wire form at *path*."""
         o = _Obj(data, path, cls)
-        return cls(
+        outcome = cls(
             o.field("name", _text_plus),
             o.field("timepoint", _text, optional=True),
             o.field("measure", _text, optional=True),
@@ -986,11 +1044,15 @@ class OutcomeRecord(_Wire):
             o.field("estimate", _num, optional=True),
             o.field("ci_low", _num, optional=True),
             o.field("ci_high", _num, optional=True),
-            o.field("ci_level", _num, optional=True),
-            o.field("n_analysed", _int, optional=True),
+            o.field("ci_level", _level, optional=True),
+            o.field("n_analysed", _count, optional=True),
             o.field("result_error", _text_plus, optional=True),
             Lost.read(o),
         )
+        _check_result(o, outcome)
+        if outcome.result_error is not None and outcome.estimate is not None:
+            _fail(o.at("result_error"), "is given with a result")
+        return outcome
 
 
 @dataclass(frozen=True)
@@ -1064,12 +1126,15 @@ class SecondLook(_Wire):
     def from_dict(cls, data: Any, path: str) -> SecondLook:
         """Read and check the wire form at *path*."""
         o = _Obj(data, path, cls)
-        return cls(
+        look = cls(
             o.field("asked", _bool),
             o.field("retryable", _bool),
             o.field("error", _text_plus, optional=True),
-            o.field("status", _int, optional=True),
+            o.field("status", _http_status, optional=True),
         )
+        if look.error is None and (look.retryable or look.status is not None):
+            _fail(path, "is retryable or has a status without an error")
+        return look
 
 
 @dataclass(frozen=True)
@@ -1220,7 +1285,7 @@ class StepFailure(_Wire):
         return cls(
             o.field("message", _text_plus),
             o.field("retryable", _bool),
-            o.field("status", _int, optional=True),
+            o.field("status", _http_status, optional=True),
         )
 
 

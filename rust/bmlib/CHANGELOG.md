@@ -46,8 +46,13 @@ The Python library is documented separately, in the repository's
   is the message, and the `message` field is gone), and `AppraisalFile` has no
   `format` or `format_version` (the writer writes the constants; #830). The
   writer names a `num` that is not finite at its path. The shared
-  `tests/fixtures/appraisal_file.json` (4 cases, 128 refusals, 36 raw
-  refusals) runs as `cargo test --test appraisal_file_contract`.
+  `tests/fixtures/appraisal_file.json` (5 cases, 152 refusals, 36 raw
+  refusals) runs as `cargo test --test appraisal_file_contract`. An outcome's
+  result, a failure's `status` and a second look are held to what the models
+  accept (#894; the rules and messages are the manual's): `ci_level` is a
+  fraction, `n_analysed` fits 32 bits and a `status` is 100 to 599, with the
+  fields still `Option<f64>` and `Option<u64>`. `MIN_HTTP_STATUS` and
+  `MAX_HTTP_STATUS` are new constants.
   `serde_json`'s `float_roundtrip` feature is now on for the library's main
   dependency, so a float reads back exactly as Python reads it. Manual:
   `docs/manual/appraisal_file.md`.

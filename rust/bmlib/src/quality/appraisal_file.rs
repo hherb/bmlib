@@ -75,6 +75,12 @@ pub const MAX_APPRAISAL_FILE_BYTES: usize = 128 * 1024 * 1024;
 /// The largest whole number (what a JSON number holds exactly in every language).
 pub const MAX_WHOLE_NUMBER: u64 = (1 << 53) - 1;
 
+/// The least a failure's `status` may be (the models' own range, #894).
+pub const MIN_HTTP_STATUS: u64 = 100;
+
+/// The most a failure's `status` may be.
+pub const MAX_HTTP_STATUS: u64 = 599;
+
 /// The least a quote's `similarity` may be.
 pub const MIN_SIMILARITY: f64 = 0.0;
 
@@ -473,6 +479,91 @@ fn enum_of<E: WireEnum>(v: &Value, path: &str) -> Res<E> {
     }
     let all: Vec<&str> = E::ALL.iter().map(|(t, _)| *t).collect();
     fail(path, &format!("is not one of {}", all.join(", ")))
+}
+
+/// A whole number that fits 32 bits, as the models hold a count of people.
+fn count(v: &Value, path: &str) -> Res<u64> {
+    let n = int(v, path)?;
+    if n > u64::from(u32::MAX) {
+        return fail(path, "is out of range");
+    }
+    Ok(n)
+}
+
+/// An HTTP status, 100 to 599.
+fn http_status(v: &Value, path: &str) -> Res<u64> {
+    let n = int(v, path)?;
+    if !(MIN_HTTP_STATUS..=MAX_HTTP_STATUS).contains(&n) {
+        return fail(path, "is not an HTTP status");
+    }
+    Ok(n)
+}
+
+/// A confidence level as a fraction above 0 and below 1 (0.95, never 95).
+fn level(v: &Value, path: &str) -> Res<f64> {
+    let x = num(v, path)?;
+    if !(x > 0.0 && x < 1.0) {
+        return fail(path, "is not above 0 and below 1");
+    }
+    Ok(x)
+}
+
+/// The parts of an outcome's result, confirmed or proposed.
+struct ResultParts<'a> {
+    measure: &'a Option<String>,
+    scale: Option<EffectScale>,
+    estimate: Option<f64>,
+    ci_low: Option<f64>,
+    ci_high: Option<f64>,
+    ci_level: Option<f64>,
+    n_analysed: Option<u64>,
+}
+
+/// Hold an outcome's result to what `ReportedResult::validate` accepts (#894).
+///
+/// A result is wholly absent, or has its measure, scale and estimate; then
+/// both bounds or neither, a ratio above 0, and the estimate within its bounds.
+fn check_result(o: &Obj<'_>, r: &ResultParts<'_>) -> Res<()> {
+    let (Some(_), Some(scale), Some(estimate)) = (r.measure, r.scale, r.estimate) else {
+        let given = r.measure.is_some()
+            || r.scale.is_some()
+            || r.estimate.is_some()
+            || r.ci_low.is_some()
+            || r.ci_high.is_some()
+            || r.ci_level.is_some()
+            || r.n_analysed.is_some();
+        if given {
+            return fail(
+                &o.path,
+                "has a result without its measure, scale or estimate",
+            );
+        }
+        return Ok(());
+    };
+    if r.ci_low.is_some() && r.ci_high.is_none() {
+        return fail(&o.at("ci_low"), "is given without ci_high");
+    }
+    if r.ci_high.is_some() && r.ci_low.is_none() {
+        return fail(&o.at("ci_high"), "is given without ci_low");
+    }
+    if scale == EffectScale::Ratio {
+        for (name, value) in [
+            ("estimate", Some(estimate)),
+            ("ci_low", r.ci_low),
+            ("ci_high", r.ci_high),
+        ] {
+            if value.is_some_and(|x| x <= 0.0) {
+                return fail(&o.at(name), "is not above 0 on the ratio scale");
+            }
+        }
+    }
+    if r.ci_low.is_some_and(|low| low > estimate) {
+        return fail(&o.at("ci_low"), "is above estimate");
+    }
+    if r.ci_high.is_some_and(|high| high < estimate) {
+        return fail(&o.at("ci_high"), "is below estimate");
+    }
+    Ok(())
 }
 
 /// A number from 0 to 1.
@@ -1212,7 +1303,7 @@ impl AppraisalOutcome {
                 "from_proposed",
             ],
         )?;
-        Ok(AppraisalOutcome {
+        let outcome = AppraisalOutcome {
             name: o.field("name", text_plus)?,
             timepoint: o.opt("timepoint", text)?,
             measure: o.opt("measure", text)?,
@@ -1220,10 +1311,23 @@ impl AppraisalOutcome {
             estimate: o.opt("estimate", num)?,
             ci_low: o.opt("ci_low", num)?,
             ci_high: o.opt("ci_high", num)?,
-            ci_level: o.opt("ci_level", num)?,
-            n_analysed: o.opt("n_analysed", int)?,
+            ci_level: o.opt("ci_level", level)?,
+            n_analysed: o.opt("n_analysed", count)?,
             from_proposed: o.opt("from_proposed", int)?,
-        })
+        };
+        check_result(
+            &o,
+            &ResultParts {
+                measure: &outcome.measure,
+                scale: outcome.scale,
+                estimate: outcome.estimate,
+                ci_low: outcome.ci_low,
+                ci_high: outcome.ci_high,
+                ci_level: outcome.ci_level,
+                n_analysed: outcome.n_analysed,
+            },
+        )?;
+        Ok(outcome)
     }
 }
 
@@ -1513,7 +1617,7 @@ impl OutcomeRecord {
                 "result_error",
             ],
         )?;
-        Ok(OutcomeRecord {
+        let outcome = OutcomeRecord {
             name: o.field("name", text_plus)?,
             timepoint: o.opt("timepoint", text)?,
             measure: o.opt("measure", text)?,
@@ -1521,11 +1625,27 @@ impl OutcomeRecord {
             estimate: o.opt("estimate", num)?,
             ci_low: o.opt("ci_low", num)?,
             ci_high: o.opt("ci_high", num)?,
-            ci_level: o.opt("ci_level", num)?,
-            n_analysed: o.opt("n_analysed", int)?,
+            ci_level: o.opt("ci_level", level)?,
+            n_analysed: o.opt("n_analysed", count)?,
             result_error: o.opt("result_error", text_plus)?,
             lost: Lost::read(&o)?,
-        })
+        };
+        check_result(
+            &o,
+            &ResultParts {
+                measure: &outcome.measure,
+                scale: outcome.scale,
+                estimate: outcome.estimate,
+                ci_low: outcome.ci_low,
+                ci_high: outcome.ci_high,
+                ci_level: outcome.ci_level,
+                n_analysed: outcome.n_analysed,
+            },
+        )?;
+        if outcome.result_error.is_some() && outcome.estimate.is_some() {
+            return fail(&o.at("result_error"), "is given with a result");
+        }
+        Ok(outcome)
     }
 }
 
@@ -1624,12 +1744,16 @@ impl SecondLook {
     /// Read and check the wire form at *path*.
     fn from_json(v: &Value, path: &str) -> Res<Self> {
         let o = Obj::new(v, path, &["asked", "retryable", "error", "status"])?;
-        Ok(SecondLook {
+        let look = SecondLook {
             asked: o.field("asked", boolean)?,
             retryable: o.field("retryable", boolean)?,
             error: o.opt("error", text_plus)?,
-            status: o.opt("status", int)?,
-        })
+            status: o.opt("status", http_status)?,
+        };
+        if look.error.is_none() && (look.retryable || look.status.is_some()) {
+            return fail(path, "is retryable or has a status without an error");
+        }
+        Ok(look)
     }
 }
 
@@ -1813,7 +1937,7 @@ impl StepFailure {
         Ok(StepFailure {
             message: o.field("message", text_plus)?,
             retryable: o.field("retryable", boolean)?,
-            status: o.opt("status", int)?,
+            status: o.opt("status", http_status)?,
         })
     }
 }
