@@ -77,6 +77,10 @@ class PartsError(Exception):
         self.needed = needed
         self.budget = budget
 
+    def __reduce__(self) -> tuple[type[PartsError], tuple[str, str, int, int]]:
+        # ``args`` holds the message, not the fields, so the default cannot rebuild it.
+        return type(self), (self.kind, self.id, self.needed, self.budget)
+
 
 @dataclass(frozen=True)
 class PartPlan:

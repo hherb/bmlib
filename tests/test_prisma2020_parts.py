@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import json
+import pickle
 from pathlib import Path
 from typing import Any
 
@@ -102,4 +103,18 @@ def test_part_query_names_every_hint() -> None:
     assert query == (
         "Everything needed to judge these PRISMA 2020 items: "
         + "; ".join(row.condense_hint for row in items)
+    )
+
+
+def test_a_parts_error_survives_pickling() -> None:
+    # A process pool pickles what a worker raised; one that cannot be rebuilt kills the pool.
+    with pytest.raises(PartsError) as err:
+        plan_parts(CHECKLIST, PART_OVERHEAD_CHARS + 899)
+    got = pickle.loads(pickle.dumps(err.value))
+    assert type(got) is PartsError and str(got) == str(err.value)
+    assert (got.kind, got.id, got.needed, got.budget) == (
+        err.value.kind,
+        err.value.id,
+        err.value.needed,
+        err.value.budget,
     )
