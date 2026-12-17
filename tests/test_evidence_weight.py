@@ -28,7 +28,13 @@ from bmlib.agents.base import BaseAgent
 from bmlib.context_processor import ProcessingConfig
 from bmlib.llm.data_types import LLMResponse
 from bmlib.quality.design_agent import DESIGN_PROMPT_VERSION, ProposalError, ProposalErrorKind
-from bmlib.quality.evidence_ladder import LADDER_VERSION, EvidenceLadder, LadderSettings, Level
+from bmlib.quality.evidence_ladder import (
+    LADDER_VERSION,
+    EvidenceLadder,
+    LadderSettings,
+    Level,
+    start_level,
+)
 from bmlib.quality.evidence_weight import (
     Assessed,
     AssessedOutcome,
@@ -37,6 +43,7 @@ from bmlib.quality.evidence_weight import (
     NotCovered,
     _any_condensed,
     assess_unattended,
+    covered_start,
     evidence_weight_from_dict,
 )
 from bmlib.quality.outcome_agent import OUTCOME_PROMPT_VERSION, OutcomeProposal
@@ -104,6 +111,41 @@ def run(*replies: Any, text: str = TEXT, **kwargs: Any) -> tuple[Any, MagicMock]
         llm, "test:model", title="A trial", text=text, min_similarity=SIM, **kwargs
     )
     return result, llm.chat
+
+
+class TestTheStartAStepCallerPasses:
+    """#896: ``covered_start`` is the rule ``assess_unattended`` stops on.
+
+    ``start_level`` reads the study design alone, so it gives a cluster or
+    crossover trial the start of a parallel-group one.
+    """
+
+    @pytest.mark.parametrize(
+        ("proposal", "by_design_alone"),
+        [
+            (design("cohort_prospective", None), None),
+            (design("rct", "crossover"), Level.HIGH),
+            (design("rct", "cluster"), Level.HIGH),
+        ],
+    )
+    def test_a_design_not_covered_has_no_start(
+        self, proposal: dict[str, Any], by_design_alone: Level | None
+    ) -> None:
+        result, _ = run(proposal)
+        assert isinstance(result, NotCovered)
+        assert start_level(result.design.design) is by_design_alone
+        assert covered_start(result.design) is None
+
+    def test_a_parallel_group_trial_starts_high(self) -> None:
+        result, _ = run(design(), {"primary_outcomes": []})
+        assert isinstance(result, NoPrimaryOutcome)
+        assert covered_start(result.design) is Level.HIGH
+
+    def test_it_is_exported_with_the_step_it_feeds(self) -> None:
+        import bmlib.quality
+
+        assert bmlib.quality.covered_start is covered_start
+        assert "covered_start" in bmlib.quality.__all__
 
 
 class TestWhereItStops:
