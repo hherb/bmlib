@@ -421,7 +421,9 @@ pub fn read_page_body(
     }
 
     let collection = match data.get("collection") {
-        None | Some(serde_json::Value::Null) => Vec::new(),
+        // Absent only: a null is a collection that is not a list, as Python reads
+        // it, and taking it for an empty one would complete the day (#890).
+        None => Vec::new(),
         Some(serde_json::Value::Array(items)) => items.clone(),
         Some(_) => {
             return Err(FetchError::Malformed(format!(

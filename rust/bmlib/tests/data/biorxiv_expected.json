@@ -953,6 +953,36 @@
     }
   },
   {
+    "name": "fetch/collection-null",
+    "ok": true,
+    "value": {
+      "error": "ValueError: biorxiv returned a collection that is not a list",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/biorxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
+    "name": "fetch/collection-null-alone",
+    "ok": true,
+    "value": {
+      "error": "ValueError: medrxiv returned a collection that is not a list",
+      "note": null,
+      "progress": [],
+      "record_count": 0,
+      "records": [],
+      "status": "failed",
+      "urls": [
+        "https://api.biorxiv.org/pubs/medrxiv/2024-06-10/2024-06-10/0"
+      ]
+    }
+  },
+  {
     "name": "fetch/non-numeric-total",
     "ok": true,
     "value": {
