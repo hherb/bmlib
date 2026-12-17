@@ -1385,7 +1385,26 @@ def result_refusals() -> list[tuple[str, dict[str, Any], str]]:
     def looked(**members: Any) -> dict[str, Any]:
         return {"asked": True, "retryable": False, "error": None, "status": None} | members
 
+    result = {
+        "measure": "risk ratio",
+        "scale": "ratio",
+        "estimate": 0.7,
+        "ci_low": 0.55,
+        "ci_high": 0.88,
+        "ci_level": 0.95,
+        "n_analysed": 1200,
+    }
+
+    def alone(part: str) -> dict[str, Any]:
+        """A confirmed outcome whose result is *part* and nothing else."""
+        outcome = {"name": "All-cause mortality", "timepoint": "28 days"}
+        return outcome | dict.fromkeys(result) | {part: result[part], "from_proposed": 0}
+
     return [
+        *(
+            refusal(f"{part} alone of a result", confirmed, CORE, value=alone(part))
+            for part in result
+        ),
         refusal("ci_level a percentage", [*confirmed, "ci_level"], LEVEL, value=95.0),
         refusal("ci_level 0", [*confirmed, "ci_level"], LEVEL, value=0),
         refusal("ci_level 1", [*confirmed, "ci_level"], LEVEL, value=1),

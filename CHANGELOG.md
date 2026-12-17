@@ -415,7 +415,7 @@ All notable changes to bmlib are documented here. The format is based on
 - **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
   Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
   both languages, held together by `tests/fixtures/appraisal_file.json`,
-  5 cases, 152 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
+  5 cases, 159 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
   version 1, one reviewer's RoB 2 appraisals and the machine runs paired
   with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
   (raising `AppraisalFileError` with the exact message the fixture holds);

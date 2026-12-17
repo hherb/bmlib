@@ -6805,7 +6805,7 @@ step done, each `from_proposed` is below that step's outcome count (rows
 ## quality — the appraisal file holds a result and a status to the models (#894)
 
 The rule is in `docs/manual/appraisal_file.md` (*An outcome's result*, the
-types *level*, *count* and *status*, and *Messages*); the rows are the 24 of
+types *level*, *count* and *status*, and *Messages*); the rows are the 31 of
 `tests/fixtures/appraisal_file.json` that `result_refusals()` in
 `scripts/make_appraisal_file.py` builds, and the case "range edges" holds
 the values each range still lets through.

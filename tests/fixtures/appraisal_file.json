@@ -10799,6 +10799,174 @@
    "error": "appraisals[0].versions[1].overalls[0].outcome: is not an index into outcomes"
   },
   {
+   "name": "measure alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": "risk ratio",
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "scale alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": "ratio",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "estimate alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": 0.7,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_low alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": 0.55,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_high alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": 0.88,
+     "ci_level": null,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "ci_level alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": 0.95,
+     "n_analysed": null,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
+   "name": "n_analysed alone of a result",
+   "change": {
+    "path": [
+     "appraisals",
+     0,
+     "outcomes",
+     0
+    ],
+    "set": {
+     "name": "All-cause mortality",
+     "timepoint": "28 days",
+     "measure": null,
+     "scale": null,
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "n_analysed": 1200,
+     "from_proposed": 0
+    }
+   },
+   "error": "appraisals[0].outcomes[0]: has a result without its measure, scale or estimate"
+  },
+  {
    "name": "ci_level a percentage",
    "change": {
     "path": [
