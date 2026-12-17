@@ -1,24 +1,24 @@
 {
  "patterns": [
   "NCT[\\s\\x1c-\\x1f]?\\d{8}",
-  "ISRCTN\\d{8,}",
+  "ISRCTN[\\s\\x1c-\\x1f]?\\d{8,}",
   "EudraCT(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
   "EudraCT(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}-\\d{2}",
-  "ACTRN\\d{14}",
+  "ACTRN[\\s\\x1c-\\x1f]?\\d{14}",
   "ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
   "CTRI/\\d{4}/\\d+/\\d+",
-  "DRKS\\d{8}",
+  "DRKS[\\s\\x1c-\\x1f]?\\d{8}",
   "JPRN-[A-Za-z]+-?\\d+",
-  "KCT\\d{7}",
-  "PACTR\\d{15}",
+  "KCT[\\s\\x1c-\\x1f]?\\d{7}",
+  "PACTR[\\s\\x1c-\\x1f]?\\d{15}",
   "SLCTR/\\d{4}/\\d+",
-  "TCTR\\d{11}",
-  "UMIN\\d{9}",
+  "TCTR[\\s\\x1c-\\x1f]?\\d{11}",
+  "UMIN[\\s\\x1c-\\x1f]?\\d{9}",
   "NTR\\d{4,}",
-  "(?i)(?:PROSPERO[\\s\\x1c-\\x1f]*)?CRD\\d{11,12}",
+  "(?i)(?:PROSPERO[\\s\\x1c-\\x1f]*)?CRD[\\s\\x1c-\\x1f]?\\d{11,12}",
   "INPLASY\\d{9,10}",
   "[Oo][Ss][Ff]\\.[Ii][Oo]/[A-Za-z0-9]{5}",
-  "IRCT\\d{12,14}N\\d+",
+  "IRCT[\\s\\x1c-\\x1f]?\\d{12,14}N\\d+",
   "jRCT(?:[sabc]\\d{9}|\\d{10})",
   "\\d{4}-\\d{6}-\\d{2}-\\d{2}"
  ],
@@ -1319,7 +1319,7 @@
   },
   {
    "name": "a_space_between_the_letters_and_the_digits",
-   "text": "ISRCTN 12345678 is not found in a text, only named.",
+   "text": "ChiCTR 2000029953 is not found in a text, only named.",
    "named": [],
    "skip": [],
    "find": [],
@@ -1334,6 +1334,128 @@
     "ISRCTN 1234 5678": false,
     "ISRCTN  12345678": false,
     "2004-000123-12 -00": false
+   }
+  },
+  {
+   "name": "a_space_after_the_registry_letters",
+   "text": "ISRCTN 12345678, ACTRN 12620000034932, DRKS 00012345, UMIN 000012345, KCT 0001234, PACTR 202001234567890, TCTR 20200101001, CRD 42020123456, PROSPERO CRD 42020123457, crd\n420251058284, IRCT 20120215009014N354; ISRCTN12345678 again. Not NTR 1234, ChiCTR 2000029953, INPLASY 202010012, jRCT 2031200001, ISRCTN  12345679, UMIN 0000 12346 or DRKS 000123456.",
+   "named": [
+    "CRD42020123456"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "ISRCTN 12345678",
+     0,
+     15
+    ],
+    [
+     "ACTRN 12620000034932",
+     17,
+     37
+    ],
+    [
+     "DRKS 00012345",
+     39,
+     52
+    ],
+    [
+     "UMIN 000012345",
+     54,
+     68
+    ],
+    [
+     "KCT 0001234",
+     70,
+     81
+    ],
+    [
+     "PACTR 202001234567890",
+     83,
+     104
+    ],
+    [
+     "TCTR 20200101001",
+     106,
+     122
+    ],
+    [
+     "CRD 42020123456",
+     124,
+     139
+    ],
+    [
+     "PROSPERO CRD 42020123457",
+     141,
+     165
+    ],
+    [
+     "crd\n420251058284",
+     167,
+     183
+    ],
+    [
+     "IRCT 20120215009014N354",
+     185,
+     208
+    ]
+   ],
+   "found": [
+    [
+     "ISRCTN 12345678",
+     0,
+     15
+    ],
+    [
+     "ACTRN 12620000034932",
+     17,
+     37
+    ],
+    [
+     "DRKS 00012345",
+     39,
+     52
+    ],
+    [
+     "UMIN 000012345",
+     54,
+     68
+    ],
+    [
+     "KCT 0001234",
+     70,
+     81
+    ],
+    [
+     "PACTR 202001234567890",
+     83,
+     104
+    ],
+    [
+     "TCTR 20200101001",
+     106,
+     122
+    ],
+    [
+     "PROSPERO CRD 42020123457",
+     141,
+     165
+    ],
+    [
+     "crd\n420251058284",
+     167,
+     183
+    ],
+    [
+     "IRCT 20120215009014N354",
+     185,
+     208
+    ]
+   ],
+   "is_id": {
+    "UMIN\n000012345": true,
+    "UMIN  000012345": false,
+    "DRKS 000123456": false
    }
   }
  ],

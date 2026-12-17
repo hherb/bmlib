@@ -59,10 +59,12 @@ findings that have no PR):
   it can start.
 - **#908** Registry IDs: no IRCT or jRCT, and `NCT 05167019` as printed was
   refused. **Answered on the branch `fix/registry-ids-908`** (the
-  maintainer's choice, 2026-12-17): both registries, a wider JPRN, `NCT`
-  found with one white space, and `is_registry_id` closing up one white
-  space between a letter and a digit. #871 (EU CT numbers) is not answered
-  by it and stays open.
+  maintainer's choice, 2026-12-17): both registries, a wider JPRN, an ID
+  found with one white space between its registry's letters and its number,
+  and `is_registry_id` closing up one white space between a letter and a
+  digit. The maintainer agreed to the space for `NCT`; the other nine
+  registries were added on the corpus's figures and are a commit of their
+  own (DECISIONS). #871 (EU CT numbers) is not answered by it and stays open.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
   condense prompt asks for nothing where the statement is absent. **The
   maintainer's call**: `not_reported`, or an error kind of its own.

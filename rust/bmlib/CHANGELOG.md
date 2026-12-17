@@ -29,7 +29,8 @@ The Python library is documented separately, in the repository's
 - **IRCT and jRCT IDs, and an ID printed with a space** (#908, as in Python;
   the argument is the root `CHANGELOG.md`'s). `REGISTRY_PATTERNS` has 21
   entries (the module is unreleased): IRCT and jRCT are new, JPRN takes its
-  registries' prefixes, and `NCT` one white space before the number.
+  registries' prefixes, and ten registries one white space between their
+  letters and the number (`NCT 05167019`, `CRD 42020123456`).
   `is_registry_id` closes up one white space between a letter and a digit
   first.
 

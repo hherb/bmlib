@@ -39,12 +39,15 @@ All notable changes to bmlib are documented here. The format is based on
 - **IRCT and jRCT IDs, and an ID printed with a space** (#908, Python and
   Rust). `REGISTRY_PATTERNS` gains IRCT (`IRCT20120215009014N354`) and jRCT
   (`jRCT2031200001`, `jRCTs031180001`), and JPRN takes its registries' own
-  prefixes (`JPRN-jRCTs031180001`, `JPRN-JapicCTI-132123`). An `NCT` ID
-  printed with one white space is found as printed (`NCT 05167019`), the same
-  ID as `NCT05167019`. `is_registry_id` closes up one white space between a
-  letter and a digit first, so an ID a model names as printed is accepted
-  (`ISRCTN 12345678`); `NCT 0516 7019` and `ChiCTR is good` stay refused.
-  Six cases and three quotes in `registry_ids.json`; `refused_not_folded` in
+  prefixes (`JPRN-jRCTs031180001`, `JPRN-JapicCTI-132123`). An ID printed
+  with one white space between its registry's letters and its number is found
+  as printed (`NCT 05167019`, `ISRCTN 12345678`, `CRD 42020123456`), the same
+  ID as `NCT05167019`: ClinicalTrials.gov, ISRCTN, ANZCTR, DRKS, KCT, PACTR,
+  TCTR, UMIN, PROSPERO and IRCT, and not ChiCTR, NTR, INPLASY or jRCT.
+  `is_registry_id` closes up one white space between a letter and a digit
+  first, so an ID a model names as printed is accepted (`ChiCTR 2000029953`
+  too); `NCT 0516 7019` and `ChiCTR is good` stay refused. Seven cases and
+  three quotes in `registry_ids.json`; `refused_not_folded` in
   `transparency_replies.json` takes another refused example.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.

@@ -33,34 +33,35 @@ from dataclasses import dataclass
 # ChiCTR's class is ASCII and ends at a letter or digit: ``\w`` differs between
 # Python and Rust, and took the CJK word after an ID.  INPLASY, OSF, IRCT,
 # jRCT and EU CTR are new, and so are JPRN's registry prefixes
-# (``JPRN-jRCTs031180001``) and the one white space after ``NCT`` (#908).  The
-# second EudraCT pattern reads an EU CT number printed under that word (#867);
-# it is its own pattern, not an optional tail, so that
-# ``EudraCT 2004-000123-12-001`` still gives the first one's match.
+# (``JPRN-jRCTs031180001``) and the one white space between a registry's
+# letters and its number (``NCT 05167019``, #908).  The second EudraCT pattern
+# reads an EU CT number printed under that word (#867); it is its own pattern,
+# not an optional tail, so that ``EudraCT 2004-000123-12-001`` still gives the
+# first one's match.
 # OSF spells out both cases (#869: its DOIs are printed in capitals), because a
 # case-insensitive flag reads U+0131 as ``i`` in Python and not in Rust.
 # ``\x1c-\x1f`` stands beside each ``\s`` because Python's ``\s`` holds those
 # four and Rust's does not.
 REGISTRY_PATTERNS: tuple[str, ...] = (
     r"NCT[\s\x1c-\x1f]?\d{8}",
-    r"ISRCTN\d{8,}",
+    r"ISRCTN[\s\x1c-\x1f]?\d{8,}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
-    r"ACTRN\d{14}",
+    r"ACTRN[\s\x1c-\x1f]?\d{14}",
     r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
-    r"DRKS\d{8}",
+    r"DRKS[\s\x1c-\x1f]?\d{8}",
     r"JPRN-[A-Za-z]+-?\d+",
-    r"KCT\d{7}",
-    r"PACTR\d{15}",
+    r"KCT[\s\x1c-\x1f]?\d{7}",
+    r"PACTR[\s\x1c-\x1f]?\d{15}",
     r"SLCTR/\d{4}/\d+",
-    r"TCTR\d{11}",
-    r"UMIN\d{9}",
+    r"TCTR[\s\x1c-\x1f]?\d{11}",
+    r"UMIN[\s\x1c-\x1f]?\d{9}",
     r"NTR\d{4,}",
-    r"(?i)(?:PROSPERO[\s\x1c-\x1f]*)?CRD\d{11,12}",
+    r"(?i)(?:PROSPERO[\s\x1c-\x1f]*)?CRD[\s\x1c-\x1f]?\d{11,12}",
     r"INPLASY\d{9,10}",
     r"[Oo][Ss][Ff]\.[Ii][Oo]/[A-Za-z0-9]{5}",
-    r"IRCT\d{12,14}N\d+",
+    r"IRCT[\s\x1c-\x1f]?\d{12,14}N\d+",
     r"jRCT(?:[sabc]\d{9}|\d{10})",
     r"\d{4}-\d{6}-\d{2}-\d{2}",
 )
