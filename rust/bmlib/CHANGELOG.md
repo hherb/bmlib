@@ -324,6 +324,13 @@ The Python library is documented separately, in the repository's
   (`multi` among the counts before `centre`) the budget runs out from 13
   repeats on, and the test fails in 0.1 s instead of the 89 s the extractor's
   own 10⁹-step budget takes. Test-only; the extractor is unchanged.
+- **A bioRxiv or medRxiv `"collection": null` fails the day** (#890, the
+  pre-release review; Rust only). The reader took a null for an empty list,
+  so a reply making no usable claim about the day completed it with no
+  records, and a completed day is not offered again. Python has always
+  refused it ("returned a collection that is not a list"), and Rust now says
+  the same. Oracle cases `fetch/collection-null` and
+  `fetch/collection-null-alone`.
 - **Invalid `LadderSettings` are the call's error, before any request**
   (#818). Settings built in code (a struct literal or a field assignment) can
   fail `validate()`, which only deserialising runs; `assess_unattended` paid

@@ -979,6 +979,35 @@
     }
   },
   {
+    "name": "fetch/collection-null",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": null,
+          "messages": [
+            {
+              "total": 0
+            }
+          ]
+        }
+      ],
+      "server": "biorxiv"
+    }
+  },
+  {
+    "name": "fetch/collection-null-alone",
+    "fn": "fetch",
+    "args": {
+      "payloads": [
+        {
+          "collection": null
+        }
+      ],
+      "server": "medrxiv"
+    }
+  },
+  {
     "name": "fetch/non-numeric-total",
     "fn": "fetch",
     "args": {
