@@ -83,6 +83,23 @@ def test_backed_item_is_read_with_its_citation() -> None:
     assert row.to_dict()["judgement"] == "reported"
 
 
+def test_a_contradicted_quote_backs_nothing() -> None:
+    # Close enough to be found, but the year is changed (#632): it is no citation, so the
+    # claim is shown not_reported, and the quote is kept with its reason (#912).
+    quote = "We searched MEDLINE and Embase from inception to March 2021"
+    part = read_part_reply(_reply(_entry("7", "reported", [quote])), ["7"], TEXT, 0.85)
+    row = part.items[0]
+    assert (row.model_judgement, row.judgement, row.unbacked) == (
+        Judgement.REPORTED,
+        Judgement.NOT_REPORTED,
+        True,
+    )
+    assert row.citations == [] and row.quotes_not_found == []
+    assert [(q.quote, q.contradiction.value) for q in row.quotes_contradicted] == [
+        (quote, "number")
+    ]
+
+
 def test_not_applicable_follows_each_rows_flag() -> None:
     # The real rows: 7 may not be not_applicable, 13d may (it has a synthesis to lack).
     text = (

@@ -355,3 +355,21 @@ fn scenarios_match_the_fixture() {
         std::fs::remove_dir_all(&root).unwrap();
     }
 }
+
+/// Written once (#912): other bytes at the copy's name are a clash and stay
+/// as they are.
+#[test]
+fn a_save_never_writes_over_a_copy() {
+    let root = scratch("write-once");
+    let store = ExportStore::at(&root.join(RETRACTION_WATCH_DIR));
+    let copy = store.save(b"rw dec", "2026-12-08").unwrap();
+    let path = store.dir().join(&copy.name);
+    std::fs::write(&path, b"tampered").unwrap();
+    let again = store.save(b"rw dec", "2026-12-08");
+    assert!(
+        matches!(again, Err(LibraryError::FileClash { .. })),
+        "{again:?}"
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), b"tampered");
+    std::fs::remove_dir_all(&root).unwrap();
+}

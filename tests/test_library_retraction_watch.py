@@ -21,6 +21,7 @@ from bmlib.library import (
     ExportCopy,
     ExportProblem,
     ExportStore,
+    FileClash,
     Installation,
     Io,
     LibraryError,
@@ -205,3 +206,13 @@ def test_scenarios_match_the_fixture(case: dict[str, Any], tmp_path: Path) -> No
         got_record = json.loads((tmp_path / rel).read_text(encoding="utf-8"))
         del got_record["recorded_at"]
         assert got_record == want_record
+
+
+def test_a_save_never_writes_over_a_copy(tmp_path: Path) -> None:
+    # Written once (#912): other bytes at the copy's name are a clash and stay as they are.
+    store = ExportStore(tmp_path / RETRACTION_WATCH_DIR)
+    copy = store.save(b"rw dec", "2026-12-08")
+    (store.dir / copy.name).write_bytes(b"tampered")
+    with pytest.raises(FileClash):
+        store.save(b"rw dec", "2026-12-08")
+    assert (store.dir / copy.name).read_bytes() == b"tampered"
