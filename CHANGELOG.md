@@ -401,6 +401,15 @@ All notable changes to bmlib are documented here. The format is based on
   folds case (macOS, Windows), a `Records/` folder is `records/` itself, whose
   records the scan reads, and not a stray folder.
 
+- **`remove_unused` refuses a copy to keep that is not what it says** (#902,
+  both languages and the FFI; the store is unreleased). `ExportStore`'s one
+  delete did not check `keep` as `read` and `record_use` do, and compares days
+  as text, so a `keep` whose day carried a time removed a copy of the same
+  day. It now fails with `BadName` before it lists anything. The manuals tell
+  an app to check a download before `record_use`: `read` cannot tell a
+  download cut short, and `remove_unused` would then remove the last good
+  copy. One new scenario in `library_retraction_watch.json`.
+
 - **A scan no longer lists a file `read` refuses** (#778 items 2-4, both
   languages and the FFI). A source file that is a symbolic link, a FIFO or a
   device, and a link to a folder inside a paper folder, were listed in

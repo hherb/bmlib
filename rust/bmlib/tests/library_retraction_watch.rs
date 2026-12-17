@@ -179,16 +179,16 @@ fn copy_named(seen: &HashMap<String, ExportCopy>, name: &str) -> ExportCopy {
 }
 
 /// The step's copy: built unchecked from `raw_copy` when given, else by name.
-fn step_copy(seen: &HashMap<String, ExportCopy>, step: &Value) -> ExportCopy {
+fn step_copy(seen: &HashMap<String, ExportCopy>, step: &Value, key: &str) -> ExportCopy {
     match step.get("raw_copy") {
         Some(raw) => ExportCopy {
-            name: text(step, "copy").to_owned(),
+            name: text(step, key).to_owned(),
             downloaded_on: text(raw, "downloaded_on").to_owned(),
             digest_prefix: text(raw, "digest_prefix").to_owned(),
             size: 0,
             not_downloaded: false,
         },
-        None => copy_named(seen, text(step, "copy")),
+        None => copy_named(seen, text(step, key)),
     }
 }
 
@@ -244,7 +244,7 @@ fn scenarios_match_the_fixture() {
                 }
                 "record_use" => {
                     let who = step_who(step);
-                    let copy = step_copy(&seen, step);
+                    let copy = step_copy(&seen, step, "copy");
                     let got = store.record_use(&who, &copy, text(step, "sha256"));
                     match want.get("error") {
                         Some(e) => {
@@ -254,7 +254,7 @@ fn scenarios_match_the_fixture() {
                     }
                 }
                 "remove_unused" => {
-                    let got = store.remove_unused(&copy_named(&seen, text(step, "keep")));
+                    let got = store.remove_unused(&step_copy(&seen, step, "keep"));
                     if let Some(e) = want_error(want) {
                         assert_eq!(got.as_ref().map_err(error_name).err(), Some(e), "{name}");
                         continue;
@@ -300,7 +300,7 @@ fn scenarios_match_the_fixture() {
                     }
                 }
                 "read" => {
-                    let got = store.read(&step_copy(&seen, step));
+                    let got = store.read(&step_copy(&seen, step, "copy"));
                     match want.get("error") {
                         Some(e) => {
                             assert_eq!(got.as_ref().map_err(error_name).err(), e.as_str(), "{name}")

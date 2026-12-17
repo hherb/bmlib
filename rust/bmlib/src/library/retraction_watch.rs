@@ -666,8 +666,12 @@ impl ExportStore {
     ///
     /// # Errors
     ///
-    /// The folder cannot be listed.
+    /// [`LibraryError::BadName`] for a `keep` that is not what it says, as
+    /// [`ExportStore::read`] refuses it: its day decides what is removed, so
+    /// one that is not a copy's day removes nothing (#902). The folder cannot
+    /// be listed.
     pub fn remove_unused(&self, keep: &ExportCopy) -> Result<ExportRemoval, LibraryError> {
+        self.check_copy(keep)?;
         let found = self.list()?;
         let mut out = ExportRemoval::default();
         if let Some(problem) = found.problems.iter().find(|p| p.hides_a_user()) {

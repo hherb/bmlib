@@ -278,6 +278,15 @@ The Python library is documented separately, in the repository's
   as Python, as it already did for a record that is not UTF-8 or does not
   parse. The shared `special_entries` case now matches that reason exactly.
 
+- **`remove_unused` refuses a copy to keep that is not what it says** (#902,
+  both languages and the FFI; the store is unreleased). `ExportStore`'s one
+  delete did not check `keep` as `read` and `record_use` do, and compares days
+  as text, so a `keep` whose day carried a time removed a copy of the same
+  day. It now returns `LibraryError::BadName` before it lists anything. The manuals tell
+  an app to check a download before `record_use`: `read` cannot tell a
+  download cut short, and `remove_unused` would then remove the last good
+  copy. One new scenario in `library_retraction_watch.json`.
+
 - **A library save beside a JATS in an encoding bmlib does not read fails
   closed** (#849, both languages; the argument is the root `CHANGELOG.md`'s).
   `Library::save` and `record_use` return `LibraryError::Io` when the JATS

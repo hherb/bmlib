@@ -302,7 +302,8 @@ impl RetractionWatchStore {
     ///
     /// # Errors
     ///
-    /// `Io` when the folder cannot be listed.
+    /// `BadName` for a `keep` that is not what it says, before anything is
+    /// removed; `Io` when the folder cannot be listed.
     pub fn remove_unused(&self, keep: ExportCopy) -> Result<ExportRemoval, LibraryError> {
         let done = self.0.remove_unused(&keep.into())?;
         Ok(ExportRemoval {

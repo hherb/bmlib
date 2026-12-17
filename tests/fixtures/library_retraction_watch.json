@@ -171,7 +171,7 @@
       "rendered": "{\n  \"format\": \"bmlib-retraction-watch-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"name\": \"export-2026-12-08-3f9a1c2e7b40.csv\",\n  \"sha256\": \"3f9a1c2e7b400000000000000000000000000000000000000000000000000000\",\n  \"size\": 0,\n  \"downloaded_on\": \"2026-12-08\",\n  \"recorded_at\": \"2026-12-08T10:00:00Z\"\n}\n"
     }
   ],
-  "_scenarios": "Each case runs in an empty temporary folder; the store is its 'retraction-watch/' sub-folder. write_raw writes text at a path relative to the store (making its folder), 'copy' names a copy the runner has seen saved or listed. Problems compare as an unordered set; copies in order. 'paths' is every entry under the temporary folder, folders ending in '/'; 'records' compares a record's JSON without recorded_at. Ops beyond the store: write_outside writes at a path relative to the temporary folder; symlink makes a link at a store-relative path ('' is the store itself) to a target relative to the temporary folder; remove_dir removes a store-relative folder; exists_outside asserts a file is still there. raw_copy builds the copy from 'copy' as its name with these fields, unchecked; raw_installation builds the installation unchecked (label 'Test Mac' unless given). unix_only cases are skipped on Windows. A step's expect {error: io|bad_name|bad_installation|digest_mismatch|not_downloaded} names the error.",
+  "_scenarios": "Each case runs in an empty temporary folder; the store is its 'retraction-watch/' sub-folder. write_raw writes text at a path relative to the store (making its folder), 'copy' names a copy the runner has seen saved or listed. Problems compare as an unordered set; copies in order. 'paths' is every entry under the temporary folder, folders ending in '/'; 'records' compares a record's JSON without recorded_at. Ops beyond the store: write_outside writes at a path relative to the temporary folder; symlink makes a link at a store-relative path ('' is the store itself) to a target relative to the temporary folder; remove_dir removes a store-relative folder; exists_outside asserts a file is still there. raw_copy builds the copy from 'copy' (remove_unused: from 'keep') as its name with these fields, unchecked; raw_installation builds the installation unchecked (label 'Test Mac' unless given). unix_only cases are skipped on Windows. A step's expect {error: io|bad_name|bad_installation|digest_mismatch|not_downloaded} names the error.",
   "scenarios": [
     {
       "name": "first save into an empty folder",
@@ -1106,6 +1106,51 @@
       ],
       "paths": [
         "retraction-watch/",
+        "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
+        "retraction-watch/records/"
+      ]
+    },
+    {
+      "name": "a copy to keep that is not what it says removes nothing",
+      "steps": [
+        {
+          "op": "save",
+          "text": "rw dec",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-e13b3ce83ced.csv"
+        },
+        {
+          "op": "save",
+          "text": "rw dec two",
+          "downloaded_on": "2026-12-08",
+          "expect": "export-2026-12-08-35745122950b.csv"
+        },
+        {
+          "op": "remove_unused",
+          "keep": "export-2026-12-08-35745122950b.csv",
+          "raw_copy": {
+            "downloaded_on": "2026-12-08T00:00Z",
+            "digest_prefix": "35745122950b"
+          },
+          "expect": {
+            "error": "bad_name"
+          }
+        },
+        {
+          "op": "remove_unused",
+          "keep": "../export-2026-12-08-35745122950b.csv",
+          "raw_copy": {
+            "downloaded_on": "2026-12-09",
+            "digest_prefix": "35745122950b"
+          },
+          "expect": {
+            "error": "bad_name"
+          }
+        }
+      ],
+      "paths": [
+        "retraction-watch/",
+        "retraction-watch/export-2026-12-08-35745122950b.csv",
         "retraction-watch/export-2026-12-08-e13b3ce83ced.csv",
         "retraction-watch/records/"
       ]
