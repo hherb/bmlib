@@ -6981,14 +6981,14 @@ is lost, and no article failed to parse.
   white space: punctuation (`NCT# 03393013`) is left to `quote_holds_id`.
   Two spaces, and a space inside the number, are not read. Case
   `nct_then_a_space`.
-- **Nine more registries take the same white space**, which the maintainer
-  was not asked about: the figures came after the `NCT` choice, and the
-  change is a commit of its own. PROSPERO's `CRD` (30 IDs), ISRCTN (22), UMIN
-  (14), ACTRN (6), DRKS (5), PACTR (4), KCT (1), IRCT (1) and TCTR (0): 83
-  IDs, each read by hand, all registrations. The rule is a registry whose ID
-  is letters and then a set count of digits. ChiCTR (its pattern takes any
-  letters), NTR (four digits or more), INPLASY and jRCT are left out; a
-  model naming one with a space is still accepted by `is_registry_id`. Case
+- **Nine more registries take the same white space.** The figures came
+  after the `NCT` choice, and the maintainer accepted the nine on
+  2026-12-18. PROSPERO's `CRD` (30 IDs), ISRCTN (22), UMIN (14), ACTRN (6),
+  DRKS (5), PACTR (4), KCT (1), IRCT (1) and TCTR (0): 83 IDs, each read by
+  hand, all registrations. The rule is a registry whose ID is letters and
+  then a set count of digits. ChiCTR (its pattern takes any letters), NTR
+  (four digits or more), INPLASY and jRCT are left out; a model naming one
+  with a space is still accepted by `is_registry_id`. Case
   `a_space_after_the_registry_letters`.
 - **`is_registry_id` closes up one white space between a letter and a
   digit, not all white space.** A model is asked to name an ID as printed,
