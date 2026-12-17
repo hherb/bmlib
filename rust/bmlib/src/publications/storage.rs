@@ -779,8 +779,13 @@ fn title_key(title: &str) -> String {
 /// contradict it (#824). When the DOI (or PMID) finds one row only, and that
 /// row holds a different PMID (or DOI), the record is stored apart from it
 /// without the identifier that row holds (#806); a PMCID is left off with its
-/// PMID, and a WARNING names that row. A row only the record ID finds beside
-/// two papers' rows is kept apart too, and the ID moves to the DOI row.
+/// PMID, and a WARNING names that row. Unless the record carries that row's
+/// title (folded, punctuation aside): then it is that row's paper, and merges
+/// into it without the identifier the row contradicts (#888). A row only the
+/// record ID finds beside two papers' rows is kept apart too, and the ID moves
+/// to the DOI row. After the store `pub_` holds the identifiers it was stored
+/// under: one left off its row is `None`, so its DOI or PMID finds the row
+/// again (#888).
 ///
 /// `record_id` is `(source, id)` (an OpenAlex work `"W123"`, a Europe PMC
 /// `"PPR:PPR123"`). It finds the row again when the record carries neither DOI

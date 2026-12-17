@@ -306,6 +306,14 @@ The Python library is documented separately, in the repository's
   and a WARNING names the row and the record's source; before,
   `store_publication` merged it in and dropped its other identifier silently.
 
+- **A record kept apart no longer puts its title on another paper's row, and
+  its caller can find the row it wrote** (#888), as in Python. A record whose
+  title is the found row's (case, accents, punctuation and white space aside)
+  merges into that row without the identifier the row contradicts, with a
+  WARNING; a different or an empty title keeps it apart. After any store,
+  `pub_` holds the identifiers it was stored under: one left off its row is
+  `None`, the PMCID with the PMID.
+
 - **The multicenter test bounds work, not wall time** (#819, as #533 did for
   `find_passage`). `a_run_of_multicenter_neither_hangs_nor_hides_a_later_match`
   asserted a 2 s wall-clock bound and failed once under a loaded `cargo test

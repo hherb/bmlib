@@ -6225,6 +6225,38 @@ Chosen by the maintainer on 2026-12-16; design
   `tests/test_backends.py`, and in Rust's `publication_storage.rs` by
   `a_doi_row_with_another_pmid_keeps_the_records_pmid_apart` and the other
   tests of its group but #824's three.
+- **Unless the record carries the found row's title: then it merges into that
+  row (#888, the maintainer's choice of 2026-12-17).** "A duplicate loses
+  nothing" did not hold. The row kept apart took the record's own title,
+  abstract and authors, keyed by the other identifier. When the record
+  described the found row's paper and only its other identifier was wrong,
+  that row was one paper's metadata under another paper's PMID (or DOI), and
+  that paper's own record later merged into it: the merge fills and never
+  overwrites, so `get_publication_by_doi` answered with the wrong title for
+  good. 0.14.0 did not do this. A record whose title is the found row's is
+  therefore that row's paper, and merges into it without the identifier the
+  row contradicts (its PMCID left off with its PMID), with a WARNING. **The
+  accepted cost**: a preprint DOI and a journal DOI on one PMID under one
+  title lose the second DOI again, as before #806. **Titles are compared by
+  `_title_key`**: `find_passage`'s fold (case, accents, typographic dashes and
+  quotes; the one Rust is already held to), then ASCII punctuation and white
+  space dropped, so PubMed's closing full stop and its Markdown marks do not
+  count. Not `str.isalnum`, which Rust's `char::is_alphanumeric` disagrees
+  with (#553). A title that folds to nothing matches nothing: an empty title
+  says nothing about whose paper it is. **Not "merge whenever one row is
+  found"**: with different titles the record may be the other paper's, which
+  is #806's loss. Pinned on both backends by
+  `TestARecordWithTheFoundRowsTitleIsThatRowsPaper`, and in Rust by
+  `a_doi_row_with_the_records_title_takes_it_without_its_pmid` and the five
+  tests after it.
+- **After a store, the caller's record holds the identifiers it was stored
+  under (#888).** `store_publication` returns no id, so a caller finds its row
+  by `pub.doi` or `pub.pmid` (BioMedicalNews does, DOI first). An identifier
+  left off the row (#803, #806, the item above) stayed on `pub` and found the
+  other paper's row. It is now `None` on `pub` too, the PMCID with the PMID.
+  PR 823's review had pinned the opposite ("the caller's record keeps its own
+  DOI") with no argument recorded; those three assertions are reversed. One
+  identifier always remains, so `sync`'s unkeyed-record check is unaffected.
 - **The record's grants, affiliations and full-text URLs go to the row that
   agrees with it, not to the DOI row (#824, the maintainer's choice).** When
   #803's rule fires, they go to the one row holding no DOI or PMID that

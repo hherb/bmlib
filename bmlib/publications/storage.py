@@ -582,7 +582,9 @@ def store_publication(
     DOIs and PMIDs are normalized (see :func:`_normalize_doi` /
     :func:`_normalize_pmid`) before lookup and storage so the same work fetched
     from different sources — which disagree on DOI case and prefixes — resolves
-    to a single row. ``pub`` is mutated in place to hold the canonical forms.
+    to a single row. ``pub`` is mutated in place to hold the canonical forms of
+    the identifiers it was stored under: one left off its row (below) is
+    ``None`` afterwards, so its DOI or PMID finds the row again (#888).
 
     A DOI row and a PMID row found apart are consolidated into the DOI's,
     unless either holds a different value of the other identifier: then they
@@ -594,8 +596,11 @@ def store_publication(
     contradict it (#824). When the DOI (or PMID) finds one row only, and that
     row holds a different PMID (or DOI), the record is stored apart from it
     without the identifier that row holds (#806); a PMCID is left off with its
-    PMID, and a WARNING names that row. A row only the record ID finds beside
-    two papers' rows is kept apart too, and the ID moves to the DOI row.
+    PMID, and a WARNING names that row. Unless the record carries that row's
+    title (:func:`_title_key`): then it is that row's paper, and merges into
+    it without the identifier the row contradicts (#888). A row only the
+    record ID finds beside two papers' rows is kept apart too, and the ID
+    moves to the DOI row.
 
     The whole store (row consolidation, insert/merge, full-text sources, grants
     and affiliations) is one atomic transaction. Standalone calls commit on
@@ -604,8 +609,8 @@ def store_publication(
 
     Args:
         conn: An open DB-API connection.
-        pub: The publication to store; mutated in place to hold canonical
-            identifiers.
+        pub: The publication to store; mutated in place to hold the canonical
+            identifiers it was stored under.
         fulltext_sources: Full-text locations to record alongside it. These
             accumulate — every source's URLs are kept. Like ``grants`` and
             ``affiliations``, they go to the row agreeing with the record, or

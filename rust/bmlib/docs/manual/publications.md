@@ -171,7 +171,11 @@ PMID that differs from the record's, and to neither when both contradict it,
 and a row only the record ID finds is kept apart, its ID moved to the DOI row
 *(unreleased)* (#824). A DOI (or PMID) that finds one row only, holding a
 different PMID (or DOI), is the same wrong link *(unreleased)*: the record is
-stored apart, without the identifier that row holds (#806).
+stored apart, without the identifier that row holds (#806), unless it carries
+that row's title (folded, punctuation aside): then it merges into the row
+without the identifier the row contradicts *(unreleased)* (#888). After a
+store the record holds the identifiers it was stored under, so its DOI or PMID
+finds the row again *(unreleased)* (#888).
 `get_publication_by_pmid`, `get_grants` (insertion order) and
 `get_author_affiliations` (by `position`) read back; `add_fulltext_source` adds
 one location and returns `false` for a `(publication, url)` pair already held.
