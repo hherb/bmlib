@@ -49,6 +49,18 @@ All notable changes to bmlib are documented here. The format is based on
   too); `NCT 0516 7019` and `ChiCTR is good` stay refused. Seven cases and
   three quotes in `registry_ids.json`; `refused_not_folded` in
   `transparency_replies.json` takes another refused example.
+- **An EU CT number is one ID with and without its fourth group** (#871,
+  Python and Rust; the maintainer's call of 2026-12-18). The last two digits
+  count the resubmissions of one application (EMA's CTIS sponsor handbook,
+  §2.7.2), so IDs are compared without them: `2023-507370-41`,
+  `2023-507370-41-00` and `2023-507370-41-01` are one ID to
+  `find_registry_ids` (reported at its first span, as printed there), to
+  `registry_ids_found` and to the reply reader's folding (#872).
+  `quote_holds_id` still asks for the fourth group: a quote printing
+  `2023-507370-41` does not hold `2023-507370-41-00`. Case `eudract` is
+  re-pinned (two IDs become one), six cases and a quote are new, and
+  `folded_prefix_words` in `transparency_replies.json` folds its
+  `2004-000123-12-01`.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
 - **CRediT roles in the JATS canonical text** (`jats-2`), both languages:
@@ -465,6 +477,19 @@ All notable changes to bmlib are documented here. The format is based on
   folds case (macOS, Windows), a `Records/` folder is `records/` itself, whose
   records the scan reads, and not a stray folder.
 
+- **One unreadable PRISMA judgement no longer discards its part, and a quote
+  too short to back a claim is not searched** (#910, both languages; the
+  PRISMA agent is unreleased). `read_part_reply` lists an item whose
+  judgement is not one of the five strings (such as `"Reported"` or
+  `"partially_reported"`) in `missing`, with a WARNING naming the value; the
+  other items are kept, where the part was unreadable before. `verify_quotes`,
+  which every quote-checking agent shares, refuses a quote of fewer than
+  `QUOTE_MIN_WORDS` (2) word tokens unless it is one token mixing letters and
+  digits (an ID): `"."` was found in any paper and backed any claim. Such a
+  quote is listed in `quotes_not_found`. New: `QUOTE_MIN_WORDS` and
+  `quote_is_too_short` in `bmlib.quality`, pinned by
+  `tests/fixtures/quote_pieces.json`.
+
 - **A digest that lost part of the paper is refused by the agents that cannot
   say so** (#906, both languages). The RoB 2, design, outcome and transparency
   agents used a digest whose condensation lost a batch (`PARTIAL`) as if it
@@ -475,6 +500,21 @@ All notable changes to bmlib are documented here. The format is based on
   still comes back `PARTIAL` is `CONDENSATION_FAILED`. Neither is kept, so a
   retry condenses again. `PicoAgent` still keeps a partial digest, with its
   status and a note; `Prisma2020Agent` already refused one.
+
+- **A transparency re-check that finds nothing reads `not_reported`** (#909,
+  both languages; the agent is unreleased). `TransparencyAgent.recheck` on a
+  paper over the budget condenses it for the one statement asked. The
+  condense prompt keeps only what bears on it, so a paper without the
+  statement left an empty digest, which was refused as
+  `CONDENSATION_FAILED`: the case a re-check is for failed, and a retry asked
+  the same. Now an empty digest of a run that read every batch (not
+  `PARTIAL`) answers the statement `not_reported`, no quote, with the
+  explanation `EMPTY_DIGEST_EXPLANATION` and `condensed_from_chars` set, and
+  no request to the model. `assess` still refuses an empty digest, and a run
+  that lost a batch is still refused (#906). `condense_text` raises
+  `EmptyDigestError` (a `CondensationRefusedError`, with the run's `status`)
+  for an empty digest. Shared fixture: the `nothing_found` case and
+  `prompts.empty_digest_explanation` in `transparency_replies.json`.
 
 - **`remove_unused` refuses a copy to keep that is not what it says** (#902,
   both languages and the FFI; the store is unreleased). `ExportStore`'s one

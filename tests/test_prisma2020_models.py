@@ -197,9 +197,19 @@ def test_a_reply_of_only_asked_items_lists_none_unasked() -> None:
     assert part.to_dict()["unasked"] == []
 
 
-def test_unknown_judgement_is_unreadable() -> None:
-    with pytest.raises(ValueError, match="maybe"):
-        read_part_reply(_reply(_entry("7", "maybe")), ["7"], TEXT, 0.85)
+@pytest.mark.parametrize("bad", ["maybe", "Reported", "partially_reported", None, 3, ["reported"]])
+def test_an_unknown_judgement_costs_its_item_only(
+    bad: object, caplog: pytest.LogCaptureFixture
+) -> None:
+    # #910: one bad word used to discard the whole part.
+    reply = _reply({**_entry("7", "reported"), "judgement": bad}, _entry("8", "reported", [QUOTE]))
+    with caplog.at_level(logging.WARNING, logger="bmlib.quality.prisma2020_models"):
+        part = read_part_reply(reply, ["7", "8"], TEXT, 0.85)
+    assert part.missing == ["7"]
+    assert [row.id for row in part.items] == ["8"]
+    assert [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING] == [
+        f"PRISMA reply has item '7' with unknown judgement {bad!r}; the item is read as missing"
+    ]
 
 
 def test_duplicate_id_is_unreadable() -> None:

@@ -704,8 +704,9 @@ impl<'a> Prisma2020Agent<'a> {
     /// [`PrismaPrepared::text`], the paper as passed, never the digest.
     ///
     /// Citation offsets are `char` indices into that text. An item the reply
-    /// leaves out is listed in [`PartAssessment::missing`], for the caller to
-    /// ask again.
+    /// leaves out, or answers with a judgement that is not one of the five
+    /// strings (#910), is listed in [`PartAssessment::missing`], for the caller
+    /// to ask again.
     ///
     /// # Errors
     ///

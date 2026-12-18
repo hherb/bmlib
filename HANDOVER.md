@@ -66,8 +66,11 @@ findings that have no PR):
   closed** (the maintainer's to close).
 - **#907**: this branch.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
-  condense prompt asks for nothing where the statement is absent. **The
-  maintainer's call**: `not_reported`, or an error kind of its own.
+  condense prompt asks for nothing where the statement is absent. The
+  maintainer chose `not_reported`, and PR #921 does that. It left two open:
+  #922 (Python's `assess` sends an empty digest from a caller's condenser,
+  where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
+  digest now also fires for a re-check's answer).
 - **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
   that item `missing`, with a WARNING), and a one-character quote backs any
   claim (a floor, or the limit stated).
@@ -90,8 +93,8 @@ version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 93 "unreleased" markers outside the changelogs, and Unreleased's two Added and
 two Fixed headings to merge. The day samplers for #833 and #759 are due on
 2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
-notes must not call them measured. #871, #865 and #861 are open on unreleased
-surface.
+notes must not call them measured. #865 and #861 are open on unreleased
+surface; #871 is settled by PR #920.
 
 **Not checked by the review**: Windows and Linux branches of `library/`, a live
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged

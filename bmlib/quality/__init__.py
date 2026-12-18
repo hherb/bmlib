@@ -155,7 +155,13 @@ from bmlib.quality.outcome_agent import (
     outcome_prompt_chars,
     read_outcome_reply,
 )
-from bmlib.quality.pico_agent import PICO_PARTS, PicoAgent, verify_quotes
+from bmlib.quality.pico_agent import (
+    PICO_PARTS,
+    QUOTE_MIN_WORDS,
+    PicoAgent,
+    quote_is_too_short,
+    verify_quotes,
+)
 from bmlib.quality.pico_models import (
     PicoCitation,
     PicoContradictedQuote,
@@ -281,6 +287,8 @@ __all__ = [
     "PicoPrepared",
     "PicoSuitability",
     "verify_quotes",
+    "QUOTE_MIN_WORDS",
+    "quote_is_too_short",
     # The PRISMA 2020 checklist
     "Prisma2020Agent",
     "PrismaCondenser",

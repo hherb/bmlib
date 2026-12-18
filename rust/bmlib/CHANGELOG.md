@@ -33,6 +33,10 @@ The Python library is documented separately, in the repository's
   letters and the number (`NCT 05167019`, `CRD 42020123456`).
   `is_registry_id` closes up one white space between a letter and a digit
   first.
+- **An EU CT number is one ID with and without its fourth group** (#871, as
+  in Python; the argument is the root `CHANGELOG.md`'s). IDs are compared
+  without the last two digits, which count resubmissions; `quote_holds_id`
+  still asks for them.
 
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:
@@ -301,6 +305,13 @@ The Python library is documented separately, in the repository's
   as Python, as it already did for a record that is not UTF-8 or does not
   parse. The shared `special_entries` case now matches that reason exactly.
 
+- **One unreadable PRISMA judgement no longer discards its part, and a quote
+  too short to back a claim is not searched** (#910, as in Python; the
+  argument is the root `CHANGELOG.md`'s). `read_part_reply` lists the item in
+  `PartAssessment::missing` with a WARN; `verify_quotes` lists a quote
+  `quote_is_too_short` refuses in its not-found list. New:
+  `quality::QUOTE_MIN_WORDS` and `quality::quote_is_too_short`.
+
 - **A digest that lost part of the paper is refused by the agents that cannot
   say so** (#906, as in Python; the argument is the root `CHANGELOG.md`'s).
   `condense_once`, shared by the RoB 2, design, outcome and transparency
@@ -308,6 +319,13 @@ The Python library is documented separately, in the repository's
   `Failure::CondensationFailed` for a digest whose status is still
   `ProcessingStatus::Partial`. A `Rob2Digests` does not keep the failure, so
   a retry condenses again.
+
+- **A transparency re-check that finds nothing reads `not_reported`** (#909,
+  as in Python; the argument is the root `CHANGELOG.md`'s).
+  `TransparencyAgent::recheck` answers a statement `not_reported` (no quote,
+  `EMPTY_DIGEST_EXPLANATION`) when the condensation read every batch and kept
+  nothing, without a request; `assess` and every other caller of
+  `condense_once` still refuse that digest as `CondensationFailed`.
 
 - **`remove_unused` refuses a copy to keep that is not what it says** (#902,
   both languages and the FFI; the store is unreleased). `ExportStore`'s one

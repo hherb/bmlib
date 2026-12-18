@@ -37,7 +37,9 @@ use crate::context_processor::{
 };
 use crate::llm::LLMMessage;
 use crate::quality::agent_chat::JsonChat;
-use crate::quality::cochrane_assessor::{condense_checked, Condenser, LlmCondenser};
+use crate::quality::cochrane_assessor::{
+    condense_checked, CondenseRefusal, Condenser, LlmCondenser,
+};
 use crate::quality::pico_agent::{
     PICO_CONDENSE_CONSOLIDATION_PROMPT, PICO_CONDENSE_EXTRACTION_PROMPT, READ_ATTEMPTS,
 };
@@ -278,6 +280,28 @@ pub fn condense_once(
     stage: &str,
     stop: Option<&AtomicBool>,
 ) -> Result<String, Failure> {
+    condense_once_or_empty(condenser, query, title, text, config, stage, stop, false)
+}
+
+/// [`condense_once`], but with `empty_ok` an empty digest of a run that did not
+/// end `partial` is returned as `""` instead of refused (#909): the caller
+/// asked for one thing, and the paper holds none of it. Python's
+/// `_condense_once(empty_ok=)`.
+///
+/// # Errors
+///
+/// As [`condense_once`].
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn condense_once_or_empty(
+    condenser: Option<&mut dyn QueryCondenser>,
+    query: &str,
+    title: &str,
+    text: &str,
+    config: &ProcessingConfig,
+    stage: &str,
+    stop: Option<&AtomicBool>,
+    empty_ok: bool,
+) -> Result<String, Failure> {
     let Some(condenser) = condenser else {
         return Err(Failure::CondensationFailed(
             "no condenser configured".to_string(),
@@ -300,6 +324,15 @@ pub fn condense_once(
             config.max_context_chars,
         )
     };
+    if let Err(CondenseRefusal {
+        empty: Some(status),
+        ..
+    }) = &condensed
+    {
+        if empty_ok && *status != ProcessingStatus::Partial {
+            return Ok(String::new());
+        }
+    }
     let (digest, _notes, status) = condensed.map_err(|refusal| {
         let message = refused(&refusal.reason);
         match refusal.request {

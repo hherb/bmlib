@@ -44,7 +44,12 @@ from bmlib.llm import LLMClient, LLMMessage, LLMResponse
 from bmlib.llm.providers.ollama import MAX_NUM_CTX
 from bmlib.llm.stream import Stop, stop_reader
 from bmlib.llm.utils import http_status
-from bmlib.quality._condense import CondensationRefusedError, condense_text, is_retryable_request
+from bmlib.quality._condense import (
+    CondensationRefusedError,
+    EmptyDigestError,
+    condense_text,
+    is_retryable_request,
+)
 from bmlib.quality.cochrane_assessor import DEFAULT_CONDENSE_THRESHOLD_CHARS
 from bmlib.quality.pico_agent import (
     _NOT_A_REQUEST_FAILURE,
@@ -275,7 +280,9 @@ class _FullTextAgent(BaseAgent):
         if self._stop_requested():
             raise self._error(AgentFailure.STOPPED, STOPPED_MESSAGE) from cause
 
-    def _condense_once(self, title: str, text: str, query: str, stage: str) -> str:
+    def _condense_once(
+        self, title: str, text: str, query: str, stage: str, *, empty_ok: bool = False
+    ) -> str:
         """Condense *text* for *query* within ``condense_config``, returning the digest.
 
         :meth:`_condense`'s rules, and one more: a digest that lost part of the
@@ -285,9 +292,15 @@ class _FullTextAgent(BaseAgent):
         with ``retryable`` and ``status``; a digest that still comes back
         ``PARTIAL`` (a skipped item, or a condenser that went on) is
         ``CONDENSATION_FAILED``.  The notes and the status are not kept.
+
+        With *empty_ok*, an empty digest of a run that lost nothing is returned
+        as ``""`` instead of refused (#909): the caller asked for one thing,
+        and the paper holds none of it.
         """
         config = dataclasses.replace(self.condense_config, continue_on_error=False)
-        digest, _notes, status = self._condense(title, text, query, stage, config)
+        digest, _notes, status = self._condense(
+            title, text, query, stage, config, empty_ok=empty_ok
+        )
         if status is ProcessingStatus.PARTIAL:
             raise self._error(
                 AgentFailure.CONDENSATION_FAILED,
@@ -298,12 +311,21 @@ class _FullTextAgent(BaseAgent):
         return digest
 
     def _condense(
-        self, title: str, text: str, query: str, stage: str, config: ProcessingConfig
+        self,
+        title: str,
+        text: str,
+        query: str,
+        stage: str,
+        config: ProcessingConfig,
+        *,
+        empty_ok: bool = False,
     ) -> tuple[str, list[str], ProcessingStatus]:
         """Condense *text* for *query* within *config*: the digest, its notes and status.
 
         A bmlib defect or missing SDK behind a failed condensation propagates
-        unwrapped; a stop wins over whatever else went wrong.
+        unwrapped; a stop wins over whatever else went wrong.  With *empty_ok*,
+        an empty digest of a run that did not end ``PARTIAL`` is returned as
+        ``("", [], status)`` (#909).
         """
         self._raise_if_stopped()
         defect: BaseException | None = None
@@ -319,6 +341,12 @@ class _FullTextAgent(BaseAgent):
             raise self._error(AgentFailure.STOPPED, STOPPED_MESSAGE) from exc
         except CondensationRefusedError as exc:
             self._raise_if_stopped(exc)
+            if (
+                empty_ok
+                and isinstance(exc, EmptyDigestError)
+                and exc.status is not ProcessingStatus.PARTIAL
+            ):
+                return "", [], exc.status
             cause = exc.__cause__
             if isinstance(cause, _NOT_A_REQUEST_FAILURE):
                 defect = cause
