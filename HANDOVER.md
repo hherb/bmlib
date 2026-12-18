@@ -1,13 +1,14 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-17 (**#885, PR #916; the pre-release review before
-it**). **0.14.0 is on PyPI** (checked 2026-12-16) and
-tagged `v0.14.0` on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0**
+_Last updated: 2026-12-18 (**#906 and #908 merged, PRs #917 and #918; #885,
+PR #916, and the pre-release review before them**). **0.14.0 is on PyPI**
+(checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
+maintainer's: publish crate 0.5.0**
 (crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
 
-## PR #916 (open): #885, a cell that spans rows is read
+## PR #916 (merged): #885, a cell that spans rows is read
 
 `rowspan` was never read, so the cells under a spanning cell stood one column
 left, in 29% of served tables. Its text is now repeated in every row it covers
@@ -23,8 +24,8 @@ bmlibrarian_lite's Swift parser does not have this rule either
 A full review of everything since 0.14.0 (both languages, the FFI, the docs).
 The gates were green and no reviewer found a crash on ordinary input.
 
-**Its eleven PRs merged on 2026-12-17**, and `main` is merged into PR #916's
-branch (three conflicts, all in the changelogs and this file; no entry lost):
+**Its thirteen PRs merged on 2026-12-17**, the last two (#917, #918) after
+the maintainer chose on #906 and #908:
 
 | PR | Issue | What it fixes |
 |---|---|---|
@@ -39,6 +40,8 @@ branch (three conflicts, all in the changelogs and this file; no entry lost):
 | #904 | #902 | `remove_unused` did not check the copy it is told to keep; the manuals say to check a download before `record_use` |
 | #914 | #911, point 3 | `PartsError` could not be pickled |
 | #915 | #912, four of five | Tests only: the conflicts-of-interest reader, a contradicted PRISMA quote, the export store's write-once `save`, Europe PMC's count of 0 beside records |
+| #917 | #906 | The agents that condense once (RoB 2, design, outcome, transparency) refuse a `PARTIAL` digest, and a `Rob2Digests` no longer keeps one. PICO keeps one with its status and note; PRISMA already refused any status but `COMPLETED` (DECISIONS) |
+| #918 | #908 | IRCT and jRCT IDs, a wider JPRN, an ID found with one white space between its registry's letters and its number (ten registries; the maintainer agreed to `NCT` and accepted the other nine on 2026-12-18), and `is_registry_id` closing up one such space |
 
 **Filed and open, each a decision or blocked** (the review's should-fix
 findings that have no PR):
@@ -48,24 +51,11 @@ findings that have no PR):
   both were wrong. **0.14.0 does the same** when the wide row comes first, and
   a cap at `_MAX_COLSPAN` still gives 24 MB. **PR #916 answers it** with a
   padding budget of 100,000 empty cells: the issue's three documents render to
-  under 80,000 characters there. Close it when #916 merges.
-- **#906** `Rob2Digests` kept a digest whose condensation lost a batch, so a
-  retry sent nothing. **Answered on the branch `fix/partial-digest-906`** (the
-  maintainer's choice, 2026-12-17): the agents that go through
-  `_condense_once` (RoB 2, design, outcome, transparency) refuse a `PARTIAL`
-  digest. PICO keeps one with its status and note, and PRISMA already refused
-  any status but `COMPLETED` (DECISIONS).
+  under 80,000 characters there. #916 has merged; **the issue is still open
+  and can be closed**.
 - **#907** Python's appraisal reader takes 453 MB to refuse a 60 KB file (a
   path string per child). PR #895, which changed the same file, has merged, so
   it can start.
-- **#908** Registry IDs: no IRCT or jRCT, and `NCT 05167019` as printed was
-  refused. **Answered on the branch `fix/registry-ids-908`** (the
-  maintainer's choice, 2026-12-17): both registries, a wider JPRN, an ID
-  found with one white space between its registry's letters and its number,
-  and `is_registry_id` closing up one white space between a letter and a
-  digit. The maintainer agreed to the space for `NCT`; the other nine
-  registries were added on the corpus's figures and are a commit of their
-  own (DECISIONS). #871 (EU CT numbers) is not answered by it and stays open.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
   condense prompt asks for nothing where the statement is absent. **The
   maintainer's call**: `not_reported`, or an error kind of its own.
@@ -400,10 +390,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on `fix/jats-rowspan-885` with `main` at `8f5c127f` merged in**
-  (2026-12-17, PostgreSQL 18 required): Python 12,310 passed + 23 skipped
-  (environmental); Rust workspace 2,112 passed, clippy `-D warnings`
-  clean; the oracle 46 of 46 clean; ruff 0.15.20, mypy clean.
+- **Tests on `main` at `0e85710e`** (2026-12-18, PostgreSQL 18 required):
+  Python 12,315 passed + 24 skipped (environmental); Rust workspace 2,114
+  passed; the oracle 46 of 46 clean. Clippy `-D warnings`, ruff 0.15.20 and
+  mypy were clean on each of PR #917's and #918's branches, and not run
+  again on the merge.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
