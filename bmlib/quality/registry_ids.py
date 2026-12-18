@@ -76,7 +76,7 @@ _COMPILED = tuple(re.compile(p) for p in REGISTRY_PATTERNS)
 _WHOLE = tuple(re.compile(p) for p in REGISTRY_PATTERNS + WHOLE_ONLY_PATTERNS)
 # A leading registry word and its connectors, which do not tell IDs apart.
 _PREFIX = re.compile(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)")
-# ANZCTR's ``p`` after the number, upper-cased as `_normalise` meets it.
+# ANZCTR's ``p`` after the number, upper-cased as `_bare` meets it.
 _ANZCTR_P = re.compile(r"^(ACTRN\d{14})P$")
 # An EU CT number's fourth group, which counts the resubmissions of one
 # application (#871): ``2023-507370-41-00`` and ``2023-507370-41`` are one ID.

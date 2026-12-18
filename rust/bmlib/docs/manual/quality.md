@@ -538,8 +538,9 @@ is not searched for: the bare `2004-000123-12` a model names, and ANZCTR's
 `ACTRN12620000034932p`, the same ID as the text's without the `p`. Since
 #871 an EU CT number's fourth group, which counts resubmissions, does not
 make an ID distinct (`2023-507370-41` and `2023-507370-41-00` are one), and
-`quote_holds_id` still asks for it. Since #908 IRCT and jRCT IDs are found, a JPRN ID with its registry's prefix
-(`JPRN-jRCTs031180001`, `JPRN-JapicCTI-132123`), and an ID printed with one
+`quote_holds_id` still asks for it. Since #908 IRCT and jRCT IDs are found,
+a JPRN ID with its registry's prefix (`JPRN-jRCTs031180001`,
+`JPRN-JapicCTI-132123`), and an ID printed with one
 white space between its registry's letters and its number (`NCT 05167019`,
 the same ID as `NCT05167019`; also ISRCTN, ANZCTR, DRKS, KCT, PACTR, TCTR,
 UMIN, PROSPERO and IRCT, and not ChiCTR, NTR, INPLASY or jRCT).
