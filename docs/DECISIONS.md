@@ -7203,7 +7203,8 @@ The maintainer's call on 2026-12-18, of two options: read it as
   digest of a run that read every batch is that answer. An error kind would
   have left every app to turn it back into `not_reported`.
 - **Only a run that lost nothing.** `condense_text` raises `EmptyDigestError`
-  (Rust: `CondenseRefusal.empty`) with the run's status; the agent reads it
+  (and so, for a caller's own condenser, does `_FullTextAgent._condense`,
+  #922; Rust: `CondenseRefusal.empty`) with the run's status; the agent reads it
   only when the status is not `PARTIAL`, and a `FAILED` run is refused before
   the digest is looked at. `TRUNCATED` counts as lost nothing, as in #906's
   entry. A stop set during the condensation still wins.

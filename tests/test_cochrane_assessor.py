@@ -379,10 +379,13 @@ class TestCondensingOversizedText:
 
         # ``condense_text`` leaves the empty digest's level to its caller (#925).
         assert [
-            (r.name, r.getMessage()) for r in caplog.records if r.levelno >= logging.WARNING
+            (r.name, r.levelno, r.getMessage())
+            for r in caplog.records
+            if r.levelno >= logging.WARNING
         ] == [
             (
                 "bmlib.quality.cochrane_assessor",
+                logging.WARNING,
                 "Could not condense the text of T: the map-reduce produced an empty digest",
             )
         ]
@@ -580,6 +583,9 @@ class TestPublicExports:
         assert quality.CochraneAssessor is CochraneAssessor
 
 
+_CONDENSE_LOGGER = "bmlib.quality._condense"
+
+
 class TestTheCondensationHelper:
     """``condense_text`` is the Cochrane assessor's condensation, taken out so
     a second agent can run it with its own prompts."""
@@ -628,6 +634,53 @@ class TestTheCondensationHelper:
                 stage="extraction",
             )
         assert str(caught.value) == reason
+
+    @pytest.mark.parametrize(
+        ("content", "status", "logger_name", "reason"),
+        [
+            ("", ProcessingStatus.FAILED, _CONDENSE_LOGGER, "the map-reduce failed: None"),
+            (
+                "",
+                ProcessingStatus.COMPLETED,
+                "bmlib.quality.cochrane_assessor",
+                "the map-reduce produced an empty digest",
+            ),
+            (
+                "x" * 201,
+                ProcessingStatus.COMPLETED,
+                _CONDENSE_LOGGER,
+                "the digest is 201 characters, over the 200-character budget (status: completed)",
+            ),
+        ],
+        ids=["failed", "empty", "oversized"],
+    )
+    def test_the_assessor_logs_each_refusal_once(
+        self,
+        caplog: pytest.LogCaptureFixture,
+        content: str,
+        status: ProcessingStatus,
+        logger_name: str,
+        reason: str,
+    ) -> None:
+        """It swallows every refusal into ``None``, so each must be logged, once,
+        at WARNING (#925; Rust's ``tier4_refuses_a_condensation_it_cannot_judge``)."""
+        assessor = make_assessor(
+            json.dumps(_full_response()), condense_config=ProcessingConfig(max_context_chars=200)
+        )
+
+        with (
+            patch.object(
+                LLMChunkProcessor, "process", return_value=self._stub_result(content, status)
+            ),
+            caplog.at_level(logging.DEBUG),
+        ):
+            assert assessor.assess("A trial", "x " * 400) is None
+
+        assert [
+            (r.name, r.levelno, r.getMessage())
+            for r in caplog.records
+            if r.levelno >= logging.WARNING
+        ] == [(logger_name, logging.WARNING, f"Could not condense the text of A trial: {reason}")]
 
     def test_condense_text_runs_its_own_prompts_and_names_its_stage(self) -> None:
         agent = make_assessor()

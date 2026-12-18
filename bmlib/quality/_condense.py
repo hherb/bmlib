@@ -101,6 +101,14 @@ class CondensationRefusedError(Exception):
 EMPTY_DIGEST_REASON = "the map-reduce produced an empty digest"
 
 
+def oversized_digest_reason(digest: str, config: ProcessingConfig, status: ProcessingStatus) -> str:
+    """Why *digest*, longer than ``config.max_context_chars``, is refused."""
+    return (
+        f"the digest is {len(digest)} characters, over the "
+        f"{config.max_context_chars}-character budget (status: {status.value})"
+    )
+
+
 class EmptyDigestError(CondensationRefusedError):
     """The map-reduce kept nothing of the text: an empty digest (#909).
 
@@ -205,10 +213,7 @@ def condense_text(
     # imply it; a status check would not have caught a digest that
     # overflows the budget it was supposed to fit.
     if len(digest) > config.max_context_chars:
-        reason = (
-            f"the digest is {len(digest)} characters, over the "
-            f"{config.max_context_chars}-character budget (status: {result.status.value})"
-        )
+        reason = oversized_digest_reason(digest, config, result.status)
         logger.warning("Could not condense the text of %s: %s", label, reason)
         raise CondensationRefusedError(reason)
 

@@ -297,7 +297,7 @@ class TestAssessed:
                 design(),
                 {"primary_outcomes": [outcome("Mortality")]},
                 *rob2_replies(),
-                condenser=Recording(TEXT),
+                condenser=Recording(TEXT[:100]),  # a digest that fits the budget (#922)
                 temperature=0.4,
                 max_tokens=777,
                 max_retries=2,

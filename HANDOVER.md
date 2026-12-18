@@ -21,6 +21,12 @@ the Cochrane assessor, which swallows refusals into `None`, logs that WARNING
 itself. **#928** (filed and fixed here): Rust's Cochrane assessor logged no
 condensation refusal at all; it now logs Python's WARNING line for each.
 
+**The PR's review** (finalcheck, 2026-12-18) found the #922 fix checked a
+caller's digest for emptiness only, while Rust's `condense_checked` also
+refuses a failed run and an oversized digest, and strips it: `_condense` now
+applies all three in Rust's order (a recheck read a caller's failed empty run
+as `not_reported`). Its two low Rust-only findings are #930.
+
 ## Merged 2026-12-17 and 12-18: the pre-release review of 2026-12-17
 
 A full review of everything since 0.14.0 (both languages, the FFI, the docs).
@@ -43,11 +49,14 @@ the rowspan rule (hherb/bmlibrarian_lite#162).
 - **#926** (an `EU CT` word before a three-group number is not read) and
   **#927** (an ID printed with typographic hyphens is not found): each needs a
   measurement of how papers print it before the patterns move.
+- **#930** Rust's Cochrane assessor logs a host's stop as a condensation
+  refusal, and refuses silently when it has no condenser (PR 929's review).
 
-**Smaller, none filed**: a 1-second stop delay in the full-text agents, a Rust
-panic on a hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned
-without a report note, wording differences between Python's and Rust's
-errors, two manual examples that do not run.
+**Smaller, about twenty, none filed** (the quadratic appraisal read since
+fixed, by #924), among them: a 1-second stop delay in the full-text agents, a
+Rust panic on a hand-edited ledger date, 0.14.0's `europepmc` ledger rows
+orphaned without a report note, wording differences between Python's and
+Rust's errors, two manual examples that do not run.
 
 **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
 version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
@@ -320,7 +329,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
 - **Tests on branch `fix/empty-digest-922-925`** (2026-12-18, PostgreSQL 18
-  required): Python 12,351 passed + 23 skipped (environmental); Rust workspace
+  required): Python 12,359 passed + 23 skipped (environmental); Rust workspace
   2,122 passed; the oracle 46 of 46 clean; clippy `-D warnings`, `cargo fmt`,
   ruff 0.15.20 and mypy clean.
   Other recipes: `postgres_live.rs` with
