@@ -2,7 +2,9 @@
 
 **Version 0.14.0** | **License: AGPL-3.0-or-later** | **Python >=3.11**
 
-bmlib is a shared Python library for biomedical literature tools. It provides LLM abstraction, quality assessment, transparency analysis, full-text retrieval, database utilities, and publication ingestion/sync.
+bmlib is a shared Python library for biomedical literature tools. It provides LLM abstraction, quality assessment (including full-text agents that locate every quote the model gives in the paper), transparency analysis, full-text retrieval and canonical text, in-process embedding, a shared paper library, database utilities, and publication ingestion/sync.
+
+This manual describes `main`. Sections marked *(unreleased)* are on `main` but not yet on PyPI; [`CHANGELOG.md`](../../CHANGELOG.md#unreleased) lists them, and what each costs stored data. On `main`, `RENDERER_VERSION` is 12 and `JATS_CANONICAL_VERSION` 6, so the next release re-renders cached full texts and re-derives stored JATS canonical texts.
 
 A Rust port lives in `rust/bmlib/`; its manual is [`rust/bmlib/docs/manual/`](../../rust/bmlib/docs/manual/index.md).
 
@@ -12,8 +14,8 @@ A Rust port lives in `rust/bmlib/`; its manual is [`rust/bmlib/docs/manual/`](..
 # Core (only jinja2 dependency)
 pip install bmlib
 
-# Editable install with all extras
-pip install -e ".[all,dev]"
+# Editable development install (the project uses uv, never bare pip)
+uv pip install -e ".[all,dev]"
 ```
 
 ### Optional dependency groups
@@ -22,7 +24,7 @@ pip install -e ".[all,dev]"
 |------------------|------------------------------------|--------------------------------------------|
 | `anthropic`      | `pip install bmlib[anthropic]`     | Anthropic Claude API provider              |
 | `ollama`         | `pip install bmlib[ollama]`        | Ollama local model provider                |
-| `openai`         | `pip install bmlib[openai]`        | OpenAI, DeepSeek, Mistral, Gemini, and OpenAI-compatible providers |
+| `openai`         | `pip install bmlib[openai]`        | OpenAI, DeepSeek, Mistral, Gemini, oMLX and OpenAI-compatible providers |
 | `postgresql`     | `pip install bmlib[postgresql]`    | PostgreSQL database backend                |
 | `transparency`   | `pip install bmlib[transparency]`  | Transparency analysis (httpx)              |
 | `publications`   | `pip install bmlib[publications]`  | Publication ingestion and sync (httpx)     |
@@ -38,7 +40,7 @@ pip install -e ".[all,dev]"
 ## Module Overview
 
 bmlib is organised into thirteen modules, each with a focused responsibility (`bmlib.fulltext.meca`
-has its own row, but is part of `fulltext`):
+has its own row, but is part of `fulltext`, so the table has fourteen rows):
 
 | Module | Description | Documentation |
 |--------|-------------|---------------|
@@ -47,17 +49,19 @@ has its own row, but is part of `fulltext`):
 | [`bmlib.templates`](templates.md) | Jinja2-based prompt template engine with directory fallback | [templates.md](templates.md) |
 | [`bmlib.agents`](agents.md) | Base class for LLM-driven tasks | [agents.md](agents.md) |
 | [`bmlib.context_processor`](context_processor.md) | Hierarchical map-reduce over content that exceeds one context window | [context_processor.md](context_processor.md) |
-| [`bmlib.quality`](quality.md) | 4-tier quality assessment pipeline (metadata → LLM classifier → deep assessment → Cochrane risk of bias), rule-based extractors, PICO extraction with verified quotes *(0.12.0)* | [quality.md](quality.md) |
-| [`bmlib.transparency`](transparency.md) | Multi-API transparency analysis (CrossRef, Europe PMC, PubMed, OpenAlex, ClinicalTrials.gov) | [transparency.md](transparency.md) |
-| [`bmlib.publications`](publications.md) | Publication ingestion, deduplication, storage, and multi-source sync; Retraction Watch notices; one paper's record by identifier and a four-state retraction verdict *(0.12.0)* | [publications.md](publications.md) |
-| [`bmlib.fulltext`](fulltext.md) | Tiered full-text retrieval (caller-supplied sources, Europe PMC, Unpaywall, DOI), JATS XML parsing, PDF conversion, section segmentation, disk caching; `bmlib.fulltext.canonical` — one canonical text per paper from JATS, Markdown, plain text, a segmented PDF or HTML, with retrieval chunks *(0.12.0)* | [fulltext.md](fulltext.md) |
+| [`bmlib.quality`](quality.md) | 4-tier quality assessment pipeline (metadata → LLM classifier → deep assessment → Cochrane risk of bias), rule-based extractors, PICO extraction with verified quotes *(0.12.0)*, the unattended evidence weight of a randomised trial — design, primary outcomes, RoB 2 and the evidence ladder *(0.14.0)*, RoB 2 a step at a time, the PRISMA 2020 agent, the transparency agent and registry IDs, and the appraisal file *(unreleased)* | [quality.md](quality.md), [appraisal_file.md](appraisal_file.md) |
+| [`bmlib.transparency`](transparency.md) | Multi-API transparency analysis (CrossRef, Europe PMC, PubMed, OpenAlex, ClinicalTrials.gov). The model's own reading of a paper's statements is `quality`'s [transparency agent](quality.md#transparency-agent-unreleased) | [transparency.md](transparency.md) |
+| [`bmlib.publications`](publications.md) | Publication ingestion, deduplication, storage, and multi-source sync (PubMed, bioRxiv, medRxiv, OpenAlex, and the opt-in `europepmc` for your own search *(0.14.0)*); Retraction Watch notices; one paper's record by identifier and a four-state retraction verdict *(0.12.0)* | [publications.md](publications.md) |
+| [`bmlib.fulltext`](fulltext.md) | Tiered full-text retrieval (a shared library *(0.14.0)*, caller-supplied sources, Europe PMC, Unpaywall, DOI), JATS XML parsing, PDF conversion, section segmentation, disk caching; `bmlib.fulltext.canonical` — one canonical text per paper from JATS, Markdown, plain text, a segmented PDF or HTML, with retrieval chunks *(0.12.0)* | [fulltext.md](fulltext.md) |
 | [`bmlib.citations`](citations.md) | Citation-marker parsing, Vancouver/APA/Harvard/Chicago formatting, reference-list building, locating an LLM's quoted passage *(0.12.0)* (pure stdlib) | [citations.md](citations.md) |
 | [`bmlib.embed`](embeddings.md) | *(0.12.0)* In-process text embedding (arctic-embed-l-v2.0 GGUF via llama-cpp-python), verified model download, a paper's chunks stored and searched | [embeddings.md](embeddings.md) |
 | [`bmlib.secrets`](secrets.md) | *(0.13.0)* API keys by provider in one OS keychain item, read once for `get`s and cached; the same item as Rust's (#686) | [secrets.md](secrets.md) |
 | [`bmlib.fulltext.meca`](meca.md) | medRxiv / bioRxiv MECA bulk archives over requester-pays S3: SigV4 signing, listing, verified downloads *(0.14.0)* (Rust `bmlib::fulltext::meca`, feature `meca`) | [meca.md](meca.md) |
-| [`bmlib.library`](library.md) | A shared folder of research papers several apps read and write: write-once source files, one record per installation, scan, find, read, save *(0.14.0)* (pure stdlib; Rust `bmlib::library`) | [library.md](library.md) |
+| [`bmlib.library`](library.md) | A shared folder of research papers several apps read and write: write-once source files, one record per installation, scan, find, read, save *(0.14.0)*; a shared copy of the Retraction Watch export (`ExportStore`) *(unreleased)* (pure stdlib; Rust `bmlib::library`) | [library.md](library.md) |
 
-The appraisal file (a reviewer's RoB 2 appraisals and machine runs as one JSON file) has its own page: [appraisal_file.md](appraisal_file.md).
+The appraisal file (a reviewer's RoB 2 appraisals and machine runs as one JSON file, `bmlib.quality.appraisal_file`) has its own page: [appraisal_file.md](appraisal_file.md).
+
+Developers: [`CLAUDE.md`](../../CLAUDE.md) holds the conventions and each module's rules in short, [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) the argument and measurements behind them, and [`docs/DECISIONS.md`](../DECISIONS.md) the behaviours that look like bugs but were investigated and kept.
 
 ## Architecture Principles
 
@@ -67,6 +71,7 @@ The appraisal file (a reviewer's RoB 2 appraisals and machine runs as one JSON f
 - **Optional dependencies guarded at the call site**, never at module top level, so importing a module never drags in an extra. The guard has to hold of the *package* too: importing a submodule imports its parent first, so `fulltext` and `context_processor` resolve their extra-bearing exports through a PEP 562 `__getattr__`. The JATS parser, the `fulltext` models and `SectionSegmenter` therefore import on a core install; only `FullTextService` needs `bmlib[fulltext]`.
 - **Provider-agnostic LLM layer.** Model strings use the format `"provider:model_name"` for routing.
 - **A file bmlib writes for a user is published, never written in place.** Cache entries and installed templates are written to a temporary file, `fsync`ed, and `os.replace`d, so an interrupted write leaves the previous file or none — never a truncated one that decodes cleanly and is then trusted forever.
+- **A quote must be found in the paper.** Every full-text agent (PICO, PRISMA 2020, transparency, design, outcomes, RoB 2) locates each quote the model gives in the text you passed, with [`find_passage`](citations.md), and returns the paper's own span; a quote not found is reported, never used. PRISMA 2020 and the transparency agent show a judgement no located quote backs as not reported. Text too long for the model is condensed once, never cut.
 - **A silent loss is a defect.** Where a rule drops content that was in the source, the drop is counted and reported rather than excused: see the JATS parser's per-article WARNING channels in [fulltext.md](fulltext.md#what-the-parser-tells-you-when-it-goes-wrong), and `SyncReport.notes` in [publications.md](publications.md).
 
 ## Quick Start
@@ -105,7 +110,7 @@ from bmlib.quality import QualityManager, QualityFilter
 llm = LLMClient()
 manager = QualityManager(
     llm=llm,
-    classifier_model="anthropic:claude-3-haiku-20240307",
+    classifier_model="anthropic:claude-haiku-5-5",
     assessor_model="anthropic:claude-sonnet-5-5",
 )
 

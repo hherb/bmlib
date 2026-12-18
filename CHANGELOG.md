@@ -949,6 +949,31 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Documentation
 
+- **The overview documents caught up with `main`** (docs only; nothing in the
+  API changed). The README gains the `library` module row, `fulltext.meca`,
+  the full-text agents since PICO (PRISMA 2020, the transparency agent, the
+  evidence weight, the appraisal file) in its feature list, module table and
+  quick start (with a shared-library example), the Rust `meca` and
+  `model-download` features, and a note on what the next release moves
+  (`RENDERER_VERSION` 12, `jats-6`, `publication_record_ids`); it no longer
+  calls crate 0.5.0 released, since crates.io serves 0.4.0.
+  `docs/manual/index.md` covers the same, names oMLX under `openai`, states
+  the quote-backed rule the agents share and points to the developer
+  documents; its quick start's classifier model is current.
+  `docs/manual/quality.md`'s import list claimed to be the whole of
+  `bmlib.quality.__all__` while missing 53 of its 189 names (the appraisal
+  file's, `QUOTE_MIN_WORDS`, `quote_is_too_short`, `assess_outcome`,
+  `covered_start`, `allowed_answers`); it is whole again. The Rust crate's
+  README (ten features, not seven; `library`, `secrets`, the agents) and the
+  Rust manual's index (`meca`, `model-download`, the agents, the appraisal
+  file) follow, and `rust/README.md`'s status table replaces its placeholder
+  rows with the modules ported since. For developers: `CLAUDE.md`'s test map
+  gains the 33 test files it lacked and loses a duplicated tree line, and its
+  `quality/` note and `docs/ARCHITECTURE.md`'s state the full-text agents'
+  shared rules (#906, #909, #910); `ARCHITECTURE.md` lists oMLX. `HANDOVER.md`
+  records PRs #920, #921, #923 and #924 as merged, and `ROADMAP.md` gains
+  rows for #907, #909 and #910.
+
 - **A completed `europepmc` day is not yet whole, measured** (#833's sampler
   run 4, 2026-12-09; filed as #858). Counted from the day's end, no index day
   grew after it was four days old, but one full-text day did (2025-12-03, +7

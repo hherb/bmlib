@@ -1,14 +1,29 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-18 (**#907 and #912's fifth rule, branch
-`fix/appraisal-reader-907`**; before it #906 and #908, PRs #917 and #918). **0.14.0 is on PyPI**
+_Last updated: 2026-12-18 (**the documentation refresh, branch
+`claude/zealous-knuth-gghpz9`**, after PRs #920, #921, #923 and #924 merged
+today; before them #906 and #908, PRs #917 and #918). **0.14.0 is on PyPI**
 (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
 maintainer's: publish crate 0.5.0**
 (crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
 
-## This branch: #907, the appraisal file read in linear time and memory
+## This branch: the documentation brought up to `main`
+
+Docs only; no code, test or fixture changes. The overview documents had
+fallen behind the module pages: the README had no `library` row and described
+none of the full-text agents since PICO; `docs/manual/index.md` named an old
+classifier model and none of the unreleased `quality` work;
+`rust/bmlib/README.md` and the Rust manual's index lacked `library`,
+`secrets`, `meca`, the `keyring` / `model-download` features and the newer
+agents; `rust/README.md`'s status table ended in placeholder rows;
+`CLAUDE.md`'s test map missed 33 test files; and this file still called #907
+in progress. The README and both manual indexes now say what the next release
+moves (`RENDERER_VERSION` 12, `jats-6`), and that crates.io serves 0.4.0.
+ROADMAP gains rows for #907, #909 and #910.
+
+## PR #924 (merged): #907, the appraisal file read in linear time and memory
 
 Python's repeat-name check built every child's path text before visiting any
 (a 60 KB file took 453 MB to refuse); it now holds paths as parent links. Both
@@ -64,20 +79,22 @@ findings that have no PR):
   #916** (a padding budget of 100,000 empty cells; the issue's three documents
   render to under 80,000 characters). **The issue is still open and can be
   closed** (the maintainer's to close).
-- **#907**: this branch.
-- **#909** `TransparencyAgent.recheck` refuses an empty digest though the
+- **#907**: merged as PR #924 (above).
+- **#909** `TransparencyAgent.recheck` refused an empty digest though the
   condense prompt asks for nothing where the statement is absent. The
-  maintainer chose `not_reported`, and PR #921 does that. It left two open:
+  maintainer chose `not_reported`, and PR #921 (merged) does that. It left two open:
   #922 (Python's `assess` sends an empty digest from a caller's condenser,
   where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
   digest now also fires for a re-check's answer).
-- **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
-  that item `missing`, with a WARNING), and a one-character quote backs any
-  claim (a floor, or the limit stated).
+- **#910** PRISMA: one unreadable judgement discarded a whole part, and a
+  one-character quote backed any claim. **Merged as PR #923**: the item is
+  listed `missing` with a WARNING, and `verify_quotes` (every quote-checking
+  agent) refuses a quote under `QUOTE_MIN_WORDS` (2) word tokens unless it is
+  one ID-like token. The issue is closed.
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**: all five rules are now covered (four by PR #915, the fifth on
-  this branch); it closes with this branch's PR.
+- **#912**: all five rules are now covered (four by PR #915, the fifth by
+  PR #924); closed.
 - **#913** Most of bmlib's own exception classes cannot be pickled
   (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
   fixing `PartsError`. Not a blocker.
@@ -358,8 +375,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/appraisal-reader-907`** (2026-12-18, PostgreSQL 18
-  required): Python 12,317 passed + 24 skipped (environmental; `main` at
+- **Tests on branch `fix/appraisal-reader-907`**, the last measured
+  (2026-12-18, PostgreSQL 18 required; the documentation branch after it
+  changes no code): Python 12,317 passed + 24 skipped (environmental; `main` at
   `1e30d0f4` has two fewer); Rust workspace 2,114 passed; the oracle 46 of 46
   clean; clippy `-D warnings`, `cargo fmt`, ruff 0.15.20 and mypy clean.
   Other recipes: `postgres_live.rs` with
@@ -386,9 +404,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**131 open** on 2026-12-18
-(`gh issue list --state open --limit 500 --json number`; re-count against
-`gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
+**134 open** on 2026-12-18, counted after today's merges
+(`gh api repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged;
+re-count against `gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
 yet sorted into the lists below, #577 stays open for its point 3, and #651 is
 #632's residual.
 

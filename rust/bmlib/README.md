@@ -5,10 +5,13 @@ Shared library for biomedical literature tools — a Rust port of the Python
 
 It covers the plumbing a biomedical literature tool needs and would otherwise
 rewrite: a database abstraction over SQLite and PostgreSQL, citation-marker
-parsing and reference formatting, PubMed/bioRxiv/OpenAlex ingestion with
-deduplication, retraction lookup, JATS XML and PDF full-text handling, a
-tiered study-quality assessment pipeline, and a small LLM client with
-malformed-JSON repair and prompt templates.
+parsing and reference formatting, PubMed/bioRxiv/medRxiv/OpenAlex/Europe PMC
+ingestion with deduplication, retraction lookup, JATS XML, PDF and HTML
+full-text handling with one canonical text per paper, a shared paper library,
+a tiered study-quality assessment pipeline with full-text agents (PICO,
+PRISMA 2020, transparency statements, RoB 2 and an evidence weight),
+in-process embedding, API keys in the OS keychain, and an LLM client with
+streaming, malformed-JSON repair and prompt templates.
 
 ## Install
 
@@ -16,7 +19,7 @@ malformed-JSON repair and prompt templates.
 cargo add bmlib
 ```
 
-Seven features. Two are on by default, so `cargo add bmlib` builds the
+Ten features. Two are on by default, so `cargo add bmlib` builds the
 SQLite backend and the real HTTP client; the rest are off, so a caller that
 needs none of them pulls in none:
 
@@ -25,12 +28,13 @@ needs none of them pulls in none:
 | `sqlite` | on | `rusqlite` (SQLite bundled) | The SQLite backend: `db::sqlite`, `db::open_memory`, `db::open_path`. The Quick start below needs it. |
 | `http-ureq` | on | `ureq` | `bmlib::http`, the real `HttpClient`. Without it a caller injects its own transport. |
 | `pdf` | off | `mupdf`, `mupdf-sys` | PDF → text with MuPDF, the engine Python's PyMuPDF binds. Compiled from source and linked statically (a C compiler and libclang); nothing is downloaded or loaded at run time. |
-| `html` | off | `scraper`, `ego-tree` | `fulltext::canonical`'s HTML → canonical text, over html5ever as Python's `html` extra is. |
+| `html` | off | `scraper`, `ego-tree`, `html5ever` | `fulltext::canonical`'s HTML → canonical text, over html5ever as Python's `html` extra is. |
 | `meca` | off | `hmac` | `fulltext::meca`: SigV4 signing and the S3 transport for medRxiv's / bioRxiv's requester-pays MECA archives, as Python's `meca` extra. A download needs `HttpClient::get_with_headers_stream` (`UreqClient` has it). |
 | `postgres` | off | `postgres` | A real PostgreSQL backend. `Dialect::Postgres`, the placeholder rewriter and the PostgreSQL DDL are always present — this adds the driver that can run a statement against a server. |
 | `model-download` | off | nothing | `embed::verify_model`, `ModelError` and, with `http-ureq`, `download_model` and `download_verified`: a pinned, sha256-verified download with no llama.cpp. `embed` implies it. |
 | `embed` | off | `llama-cpp-2` | `embed::Embedder` and model verification; the download also needs `http-ureq`. Builds llama.cpp (cmake and a C++ compiler). The constants and vector rules in `embed` are always present. |
 | `embed-metal` | off | `embed` + llama.cpp's Metal backend | Names Metal explicitly; on macOS `embed` already uses it, and a CPU-only build needs `GGML_METAL=OFF`. |
+| `keyring` | off | `keyring` | `secrets::KeyringVault`, the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service). The rest of `secrets` is always present, and a mobile build brings its own `Vault`. |
 
 ```bash
 cargo add bmlib --features pdf,html,postgres,embed
@@ -90,9 +94,11 @@ fn main() -> Result<(), RepairError> {
 | `db` | Dialects, placeholder rewriting, transactions and nested savepoints, migrations, multi-statement splitting. SQLite always; PostgreSQL behind the feature. |
 | `citations` | `[@id:12345:Smith2023]` marker parsing, Vancouver / APA / Harvard / Chicago formatting, reference lists, missing-document placeholders, and `find_passage`, which locates an LLM's near-verbatim quote in its source. |
 | `context_processor` | Hierarchical map-reduce over content too large for one context window. |
-| `fulltext` | Tiered retrieval, JATS XML parsing, section segmentation, a disk cache, and PDF → text behind the `pdf` feature. `fulltext::canonical`: one canonical text per paper from JATS, Markdown, plain text, a segmented PDF or (behind `html`) an HTML page, every piece a span, with retrieval chunks and a full-text check. |
-| `publications` | PubMed / bioRxiv / medRxiv / OpenAlex fetchers, dedup-by-DOI/PMID with merge-on-upsert, date-range sync, Retraction Watch lookup and `RetractionIndex`, a four-state retraction status, one paper's record by identifier. |
-| `quality` | Four tiers — free metadata classification, an LLM classifier, a deep assessment agent, and a Cochrane-aligned nine-domain risk-of-bias assessment; a PICO agent whose every part carries the passages that back it. |
+| `fulltext` | Tiered retrieval (a shared library first, when given), JATS XML parsing, section segmentation, a disk cache, and PDF → text behind the `pdf` feature. `fulltext::canonical`: one canonical text per paper from JATS, Markdown, plain text, a segmented PDF or (behind `html`) an HTML page, every piece a span, with retrieval chunks and a full-text check. `fulltext::meca` (behind `meca`): medRxiv's and bioRxiv's MECA archives over requester-pays S3. |
+| `publications` | PubMed / bioRxiv / medRxiv / OpenAlex fetchers and the opt-in Europe PMC source, dedup by DOI, PMID or the source's own record ID with merge-on-upsert, date-range sync, Retraction Watch lookup and `RetractionIndex`, a four-state retraction status, one paper's record by identifier. |
+| `quality` | Four tiers — free metadata classification, an LLM classifier, a deep assessment agent, and a Cochrane-aligned nine-domain risk-of-bias assessment. Full-text agents that locate every quote the model gives in the paper: PICO, PRISMA 2020, the transparency agent (with trial and review registry IDs), and the unattended evidence weight of a randomised trial (design, primary outcomes, RoB 2 by its decision rules, the evidence ladder). The appraisal file: a reviewer's RoB 2 appraisals as one JSON file. |
+| `library` | A shared folder of research papers several apps read and write: write-once source files, one record per installation, scan, find, read and save; a shared copy of the Retraction Watch export. |
+| `secrets` | API keys by provider in one OS keychain item (the same item Python's `bmlib.secrets` reads), the keychain itself behind `keyring`. |
 | `transparency` | CrossRef / Europe PMC / PubMed / OpenAlex / ClinicalTrials.gov analysis producing a 0–100 transparency score. |
 | `llm` | One client over three wire protocols (OpenAI-compatible, Anthropic, Ollama's native API), with streaming and context windows; `json_repair`, `text_utils` chunking, a process-wide token tracker. |
 | `embed` | snowflake-arctic-embed-l-v2.0 in process (behind `embed`), pinned and verified model files, the vector rules, and a paper's chunks stored and searched by cosine. |
