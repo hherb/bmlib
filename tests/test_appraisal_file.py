@@ -193,9 +193,8 @@ def test_a_long_name_over_a_long_list_costs_no_copy_of_the_name_per_item() -> No
     assert peak < 2_000_000
 
 
-def test_many_paired_records_are_read_in_linear_time() -> None:
-    """Each run's pairing is looked up, not scanned (#907): about 14 s of CPU before."""
-    n = 12_000
+def _paired_file(n: int) -> bytes:
+    """A file of *n* appraisals, each paired with its own run."""
     wire = copy.deepcopy(CASE)
     a0 = wire["appraisals"][0] | {"outcomes": [], "versions": [], "compared_run": None}
     r0 = wire["machine_runs"][0] | {"steps": []}
@@ -206,11 +205,24 @@ def test_many_paired_records_are_read_in_linear_time() -> None:
     wire["machine_runs"] = [
         r0 | {"uuid": r_uuid.format(k), "appraisal": a_uuid.format(k)} for k in range(n)
     ]
-    data = json.dumps(wire).encode()
-    start = time.process_time()
-    read = read_appraisal_file(data)
-    assert time.process_time() - start < 5
-    assert len(read.file.machine_runs) == n
+    return json.dumps(wire).encode()
+
+
+def test_many_paired_records_are_read_in_linear_time() -> None:
+    """Each run's pairing is looked up, not scanned (#907).
+
+    Four times the records cost about four times the CPU; on ``main`` they
+    cost about thirteen times.  A ratio, so coverage's tracing (which slows
+    both reads alike) does not move it.
+    """
+    cpu: list[float] = []
+    for n in (2_000, 8_000):
+        data = _paired_file(n)
+        start = time.process_time()
+        read = read_appraisal_file(data)
+        cpu.append(time.process_time() - start)
+        assert len(read.file.machine_runs) == n
+    assert cpu[1] / cpu[0] < 8
 
 
 def test_writer_refuses_nan_and_lone_surrogates_as_the_reader_would() -> None:
