@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -366,12 +367,25 @@ class TestCondensingOversizedText:
         assert "DIGEST-MARKER" in final_prompt
         assert "ORIGINAL-MARKER" not in final_prompt
 
-    def test_an_empty_digest_returns_none_rather_than_judging_nothing(self) -> None:
+    def test_an_empty_digest_returns_none_rather_than_judging_nothing(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
         """Running the Cochrane prompt over an empty string returns a
         confident nine-domain assessment of no paper at all."""
         assessor = make_assessor("", "", condense_config=self._tiny_config())
 
-        assert assessor.assess("T", "x " * 400) is None
+        with caplog.at_level(logging.WARNING):
+            assert assessor.assess("T", "x " * 400) is None
+
+        # ``condense_text`` leaves the empty digest's level to its caller (#925).
+        assert [
+            (r.name, r.getMessage()) for r in caplog.records if r.levelno >= logging.WARNING
+        ] == [
+            (
+                "bmlib.quality.cochrane_assessor",
+                "Could not condense the text of T: the map-reduce produced an empty digest",
+            )
+        ]
 
     def test_the_assessment_is_never_made_from_a_failed_condensation(self) -> None:
         assessor = make_assessor(json.dumps(_full_response()), condense_config=self._tiny_config())

@@ -92,6 +92,20 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **An empty digest is refused whichever condenser made it** (#922; Python,
+  where Rust already refused it). A caller's own `QueryCondenser` that
+  returned an empty digest bypassed `condense_text`'s refusal, so the
+  full-text agents (design, outcome, RoB 2, PRISMA, transparency `assess`)
+  sent their question over no paper at all. It is now `CONDENSATION_FAILED`,
+  and a transparency `recheck` reads it `not_reported` as it reads the
+  default condenser's (#909). **`condense_text` no longer logs the empty
+  digest** (#925): a re-check that finds nothing logged a WARNING claiming a
+  failure beside its own INFO line saying it was an answer. The refusing
+  agents raise; the Cochrane assessor, which returns `None`, logs the WARNING
+  itself. Rust's `condense_checked` logs nothing, as before; Rust's Cochrane
+  assessor now logs every refusal it returns `None` for, as Python's does
+  (#928; it logged none).
+
 - **An appraisal file is read in time and memory that grow with its size**
   (#907; the file is unreleased). Two cases, both found by the pre-release
   review. Python's check for a repeated member name built the path text of

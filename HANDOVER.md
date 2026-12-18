@@ -1,92 +1,53 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-18 (**#907 and #912's fifth rule, branch
-`fix/appraisal-reader-907`**; before it #906 and #908, PRs #917 and #918). **0.14.0 is on PyPI**
+_Last updated: 2026-12-18 (**#922 and #925, branch `fix/empty-digest-922-925`**;
+before it PRs #920, #921, #923, #924 merged the same day). **0.14.0 is on PyPI**
 (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
-maintainer's: publish crate 0.5.0**
-(crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
-`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
-link first, remove it after), or decide to go straight to 0.6.0._
+maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
+2026-12-16), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after), or
+decide to go straight to 0.6.0._
 
-## This branch: #907, the appraisal file read in linear time and memory
+## This branch: #922 and #925, the empty digest
 
-Python's repeat-name check built every child's path text before visiting any
-(a 60 KB file took 453 MB to refuse); it now holds paths as parent links. Both
-languages checked each run against every appraisal (quadratic: 13 s of CPU at
-12,000 pairs in Python); the appraisal is now looked up by uuid. Refusals and
-messages are unchanged. The review's 111 s at 41 MB was not reproduced as
-such: the profile of a scaled file showed `_check_pairing` as the only cost
-growing faster than the file. **#912's fifth rule** rides along: the "held
-across records" case's A4 judges D2-D5 and the overall for two outcomes, which
-kills the mutants keying a domain or an overall by anything but its outcome.
-Python pins both halves with a tracemalloc and a CPU-time test; Rust has no
-timing test (its contract replays the refusal order).
+Both from #909's PR (#921), Python only; Rust already behaved this way and its
+`Scripted`-condenser tests pin it. **#922**: a caller's own `QueryCondenser`
+returning an empty digest bypassed `condense_text`, so every full-text agent
+sent its question over no paper. `_FullTextAgent._condense` (the one call site
+of every condenser) now raises `EmptyDigestError` itself, so `recheck`'s
+`empty_ok` still reads it `not_reported`. **#925** (the maintainer chose "the
+caller decides the level"): `condense_text` no longer logs the empty digest;
+the Cochrane assessor, which swallows refusals into `None`, logs that WARNING
+itself. **#928** (filed and fixed here): Rust's Cochrane assessor logged no
+condensation refusal at all; it now logs Python's WARNING line for each.
 
-## PR #916 (merged): #885, a cell that spans rows is read
-
-`rowspan` was never read, so the cells under a spanning cell stood one column
-left, in 29% of served tables. Its text is now repeated in every row it covers
-(the maintainer's call of 2026-12-17; DECISIONS *fulltext*), in both languages,
-with no new field. `RENDERER_VERSION` 12, `jats-6`. Also bounded: the padding
-of `html_content` (36 MB from a 44 kB table since #873).
-**Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive);
-bmlibrarian_lite's Swift parser does not have this rule either
-(bmlibrarian_lite#162).
-
-## The pre-release review of 2026-12-17: what merged, and what it left open
+## Merged 2026-12-17 and 12-18: the pre-release review of 2026-12-17
 
 A full review of everything since 0.14.0 (both languages, the FFI, the docs).
-The gates were green and no reviewer found a crash on ordinary input.
+Its PRs: #889 (#888), #891 (#890), #893 (#892), #895 (#894), #897 (#896), #899
+(#898), #900, #903 (#901), #904 (#902), #914 (#911 point 3), #915 (#912, four
+rules), #916 (#885; `RENDERER_VERSION` 12, `jats-6`), #917 (#906), #918 (#908),
+#920 (#871), #921 (#909), #923 (#910), #924 (#907, #912's fifth rule). Each is
+a CHANGELOG entry and a PR body. **Owed downstream from #916**: StudyAnalyzer
+re-pins (stored JATS texts re-derive); bmlibrarian_lite's Swift parser lacks
+the rowspan rule (hherb/bmlibrarian_lite#162).
 
-**Its thirteen PRs merged on 2026-12-17**, the last two (#917, #918) after
-the maintainer chose on #906 and #908:
+**Still open from it, each a decision or blocked:**
 
-| PR | Issue | What it fixes |
-|---|---|---|
-| #889 | #888 | A record kept apart under #806 left its title under the other paper's PMID; a record with the found row's title now merges (the maintainer's call), and `pub` holds the identifiers it was stored under |
-| #891 | #890 | Rust read a bioRxiv `"collection": null` as an empty day and completed it |
-| #893 | #892 | The batch splitter could stop on an item it had room to cut (`content_chars`, a new hook) |
-| #895 | #894 | The appraisal file accepted a result and a status its own models refuse; `ci_level` is 0.95, not 95 |
-| #897 | #896 | `covered_start` is public: the step path had no way to get the `start` the pipeline uses |
-| #899 | #898 | A record a peer had just replaced read as unreadable (the inode comparison is gone, DECISIONS) |
-| #900 | (none) | This branch: #873's changelog entries, the crate's `JATSAuthorInfo::roles` line, `CLAUDE.md`'s file map and this file |
-| #903 | #901 | `release` rewrote a record through a linked `records/` |
-| #904 | #902 | `remove_unused` did not check the copy it is told to keep; the manuals say to check a download before `record_use` |
-| #914 | #911, point 3 | `PartsError` could not be pickled |
-| #915 | #912, four of five | Tests only: the conflicts-of-interest reader, a contradicted PRISMA quote, the export store's write-once `save`, Europe PMC's count of 0 beside records |
-| #917 | #906 | The agents that condense once (RoB 2, design, outcome, transparency) refuse a `PARTIAL` digest, and a `Rob2Digests` no longer keeps one. PICO keeps one with its status and note; PRISMA already refused any status but `COMPLETED` (DECISIONS) |
-| #918 | #908 | IRCT and jRCT IDs, a wider JPRN, an ID found with one white space between its registry's letters and its number (ten registries; the maintainer agreed to `NCT` and accepted the other nine on 2026-12-18), and `is_registry_id` closing up one such space |
-
-**Filed and open, each a decision or blocked** (the review's should-fix
-findings that have no PR):
-
-- **#905** A small table rendering to tens of megabytes: **answered by PR
-  #916** (a padding budget of 100,000 empty cells; the issue's three documents
-  render to under 80,000 characters). **The issue is still open and can be
-  closed** (the maintainer's to close).
-- **#907**: this branch.
-- **#909** `TransparencyAgent.recheck` refuses an empty digest though the
-  condense prompt asks for nothing where the statement is absent. The
-  maintainer chose `not_reported`, and PR #921 does that. It left two open:
-  #922 (Python's `assess` sends an empty digest from a caller's condenser,
-  where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
-  digest now also fires for a re-check's answer).
-- **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
-  that item `missing`, with a WARNING), and a one-character quote backs any
-  claim (a floor, or the limit stated).
+- **#905** (a small table rendering to tens of megabytes): **answered by PR
+  #916**; the maintainer's to close.
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**: all five rules are now covered (four by PR #915, the fifth on
-  this branch); it closes with this branch's PR.
 - **#913** Most of bmlib's own exception classes cannot be pickled
-  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
-  fixing `PartsError`. Not a blocker.
+  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s). Not a blocker.
+- **#926** (an `EU CT` word before a three-group number is not read) and
+  **#927** (an ID printed with typographic hyphens is not found): each needs a
+  measurement of how papers print it before the patterns move.
 
-**Smaller, about twenty, none filed**: a quadratic appraisal read (111 s at
-41 MB), a 1-second stop delay in the full-text agents, a Rust panic on a
-hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned without a
-report note, wording differences between Python's and Rust's errors, two
-manual examples that do not run.
+**Smaller, none filed**: a 1-second stop delay in the full-text agents, a Rust
+panic on a hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned
+without a report note, wording differences between Python's and Rust's
+errors, two manual examples that do not run.
 
 **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
 version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
@@ -94,7 +55,7 @@ version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 two Fixed headings to merge. The day samplers for #833 and #759 are due on
 2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
 notes must not call them measured. #865 and #861 are open on unreleased
-surface; #871 is settled by PR #920.
+surface.
 
 **Not checked by the review**: Windows and Linux branches of `library/`, a live
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged
@@ -358,10 +319,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/appraisal-reader-907`** (2026-12-18, PostgreSQL 18
-  required): Python 12,317 passed + 24 skipped (environmental; `main` at
-  `1e30d0f4` has two fewer); Rust workspace 2,114 passed; the oracle 46 of 46
-  clean; clippy `-D warnings`, `cargo fmt`, ruff 0.15.20 and mypy clean.
+- **Tests on branch `fix/empty-digest-922-925`** (2026-12-18, PostgreSQL 18
+  required): Python 12,351 passed + 23 skipped (environmental); Rust workspace
+  2,122 passed; the oracle 46 of 46 clean; clippy `-D warnings`, `cargo fmt`,
+  ruff 0.15.20 and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -386,9 +347,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**131 open** on 2026-12-18
+**131 open** on 2026-12-18 (128 once this branch's PR merges)
 (`gh issue list --state open --limit 500 --json number`; re-count against
-`gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
+`gh`). The newest (#755 to #928) are in the sections above; #556–#734 are not
 yet sorted into the lists below, #577 stays open for its point 3, and #651 is
 #632's residual.
 

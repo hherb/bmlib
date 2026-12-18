@@ -45,6 +45,7 @@ from bmlib.llm.providers.ollama import MAX_NUM_CTX
 from bmlib.llm.stream import Stop, stop_reader
 from bmlib.llm.utils import http_status
 from bmlib.quality._condense import (
+    EMPTY_DIGEST_REASON,
     CondensationRefusedError,
     EmptyDigestError,
     condense_text,
@@ -323,7 +324,8 @@ class _FullTextAgent(BaseAgent):
         """Condense *text* for *query* within *config*: the digest, its notes and status.
 
         A bmlib defect or missing SDK behind a failed condensation propagates
-        unwrapped; a stop wins over whatever else went wrong.  With *empty_ok*,
+        unwrapped; a stop wins over whatever else went wrong.  An empty digest
+        is refused whichever condenser made it (#922).  With *empty_ok*,
         an empty digest of a run that did not end ``PARTIAL`` is returned as
         ``("", [], status)`` (#909).
         """
@@ -337,6 +339,9 @@ class _FullTextAgent(BaseAgent):
                 config,
                 stage=stage,
             )
+            if not digest.strip():
+                # A caller's own condenser does not pass through condense_text (#922).
+                raise EmptyDigestError(EMPTY_DIGEST_REASON, status)
         except ProcessingStoppedError as exc:
             raise self._error(AgentFailure.STOPPED, STOPPED_MESSAGE) from exc
         except CondensationRefusedError as exc:

@@ -889,6 +889,13 @@ impl<'a> CochraneAssessor<'a> {
             &self.condense_config,
             "assessment",
         )
+        // Python's line, logged there by `condense_text` or the assessor (#928).
+        .map_err(|refusal| {
+            warn(&format!(
+                "Could not condense the text of {label}: {}",
+                refusal.reason
+            ));
+        })
         .ok()
     }
 }

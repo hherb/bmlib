@@ -97,6 +97,10 @@ class CondensationRefusedError(Exception):
     """
 
 
+#: Why an empty digest is refused, in both languages.
+EMPTY_DIGEST_REASON = "the map-reduce produced an empty digest"
+
+
 class EmptyDigestError(CondensationRefusedError):
     """The map-reduce kept nothing of the text: an empty digest (#909).
 
@@ -153,7 +157,8 @@ def condense_text(
             map-reduce included, chained to what was raised), had any batch
             raise a bmlib defect or an ``ImportError`` (chained to it, even
             when other batches succeeded, #665), produced nothing to judge
-            (:class:`EmptyDigestError`, #909),
+            (:class:`EmptyDigestError`, #909; the one refusal not logged
+            here, #925),
             or produced a digest that still does not fit
             ``config.max_context_chars``.
         ProcessingStoppedError: The agent's stop was set; the run ended there.
@@ -184,10 +189,9 @@ def condense_text(
     digest = result.final_result.content.strip()
     if not digest:
         # A prompt over an empty string returns a confident judgement of no
-        # paper at all.
-        reason = "the map-reduce produced an empty digest"
-        logger.warning("Could not condense the text of %s: %s", label, reason)
-        raise EmptyDigestError(reason, result.status)
+        # paper at all.  Not logged here: a re-check reads it as an answer, so
+        # the level is the caller's (#925).
+        raise EmptyDigestError(EMPTY_DIGEST_REASON, result.status)
 
     # ``result.status`` says how the harness's own run ended — TRUNCATED
     # means the recursion ceiling was hit, PARTIAL means a batch failed —
