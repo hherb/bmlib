@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from pathlib import Path
 from typing import Any
@@ -403,7 +404,9 @@ def _long_text() -> str:
     return TEXT + " " + "Filler sentence about nothing. " * 20
 
 
-def test_a_recheck_whose_digest_is_empty_reads_not_reported() -> None:
+def test_a_recheck_whose_digest_is_empty_reads_not_reported(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """#909: every batch read and nothing kept means the paper holds nothing on it."""
     text = _long_text()
     agent = make_agent(whole_reply(), condense_config=ProcessingConfig(max_context_chars=200))
@@ -413,11 +416,22 @@ def test_a_recheck_whose_digest_is_empty_reads_not_reported() -> None:
         if c["name"] == "nothing_found"
     )
 
-    with _map_reduce(" \n ", ProcessingStatus.COMPLETED):
+    with (
+        _map_reduce(" \n ", ProcessingStatus.COMPLETED),
+        caplog.at_level(logging.INFO, logger="bmlib.quality.transparency_agent"),
+    ):
         reply = agent.recheck("A trial", text, Statement.DATA_AVAILABILITY, min_similarity=SIM)
 
     assert reply.to_dict() == {**case["expected"], "condensed_from_chars": len(text.strip())}
     agent.llm.chat.assert_not_called()
+    assert [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "bmlib.quality.transparency_agent" and r.levelno == logging.INFO
+    ] == [
+        "the transparency re-check of data_availability of 'A trial': the condensed paper"
+        " holds nothing on it, read as not_reported"
+    ]
 
 
 def test_a_recheck_reads_an_empty_digest_of_a_truncated_run() -> None:
@@ -471,3 +485,17 @@ def test_a_stop_during_an_empty_recheck_wins() -> None:
         agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
 
     assert raised.value.kind is ProposalErrorKind.STOPPED
+
+
+def test_assess_does_not_read_an_empty_digest_from_its_condenser_as_nothing_found() -> None:
+    """Only ``recheck`` reads an empty digest as an answer, whatever condenser made it."""
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser(""),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    reply = agent.assess("A trial", _long_text(), min_similarity=SIM)
+
+    assert len(sent_messages(agent)) == 1
+    assert all(s.explanation != EMPTY_DIGEST_EXPLANATION for s in reply.statements)

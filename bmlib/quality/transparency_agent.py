@@ -369,7 +369,8 @@ class TransparencyAgent(_FullTextAgent):
         if len(stripped) > self.condense_config.max_context_chars:
             sent = self._condense_once(title, stripped, query, stage, empty_ok=empty_ok)
             condensed_from = len(stripped)
-            if not sent:
+            # Only a caller that asked for an empty answer gets one, whatever condenser made it.
+            if empty_ok and not sent:
                 logger.info(
                     "%s of %r: the condensed paper holds nothing on it, read as not_reported",
                     stage,
