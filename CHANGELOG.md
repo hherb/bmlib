@@ -92,6 +92,22 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **An appraisal file is read in time and memory that grow with its size**
+  (#907; the file is unreleased). Two cases, both found by the pre-release
+  review. Python's check for a repeated member name built the path text of
+  every child before visiting any, so one long name over a long list cost the
+  name's length per item: a 60 KB file took 453 MB to refuse. It now keeps
+  each path as a link to its parent and joins it only to name the fault. In
+  both languages, each machine run was checked against every appraisal in the
+  file, so a file of many paired records read in time quadratic in their
+  number (13 s of CPU for 12,000 pairs in Python; the review measured 111 s
+  for a 41 MB read, and a profile here found no other cost growing faster than
+  the file). Each run's appraisal is now looked up by uuid. Every refusal and
+  its message is unchanged. **Fixture**: an accepted case's appraisal judges
+  D2-D5 and the overall for two outcomes (#912's fifth rule), so a domain or
+  an overall keyed by anything but its outcome now fails the contract in both
+  languages.
+
 - **An oversized item cut at a sentence break is no longer skipped** (#892,
   both languages). `context_processor` took the measured overflow off the
   budget it had offered the splitter, which is right only when the splitter

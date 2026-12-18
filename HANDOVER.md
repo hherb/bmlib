@@ -1,12 +1,26 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-18 (**#906 and #908 merged, PRs #917 and #918; #885,
-PR #916, and the pre-release review before them**). **0.14.0 is on PyPI**
+_Last updated: 2026-12-18 (**#907 and #912's fifth rule, branch
+`fix/appraisal-reader-907`**; before it #906 and #908, PRs #917 and #918). **0.14.0 is on PyPI**
 (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
 maintainer's: publish crate 0.5.0**
 (crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
+
+## This branch: #907, the appraisal file read in linear time and memory
+
+Python's repeat-name check built every child's path text before visiting any
+(a 60 KB file took 453 MB to refuse); it now holds paths as parent links. Both
+languages checked each run against every appraisal (quadratic: 13 s of CPU at
+12,000 pairs in Python); the appraisal is now looked up by uuid. Refusals and
+messages are unchanged. The review's 111 s at 41 MB was not reproduced as
+such: the profile of a scaled file showed `_check_pairing` as the only cost
+growing faster than the file. **#912's fifth rule** rides along: the "held
+across records" case's A4 judges D2-D5 and the overall for two outcomes, which
+kills the mutants keying a domain or an overall by anything but its outcome.
+Python pins both halves with a tracemalloc and a CPU-time test; Rust has no
+timing test (its contract replays the refusal order).
 
 ## PR #916 (merged): #885, a cell that spans rows is read
 
@@ -46,16 +60,11 @@ the maintainer chose on #906 and #908:
 **Filed and open, each a decision or blocked** (the review's should-fix
 findings that have no PR):
 
-- **#905** A small table can render to tens of megabytes: rows are padded to
-  the widest row. The review called it new with #873 and proposed a width cap;
-  both were wrong. **0.14.0 does the same** when the wide row comes first, and
-  a cap at `_MAX_COLSPAN` still gives 24 MB. **PR #916 answers it** with a
-  padding budget of 100,000 empty cells: the issue's three documents render to
-  under 80,000 characters there. #916 has merged; **the issue is still open
-  and can be closed**.
-- **#907** Python's appraisal reader takes 453 MB to refuse a 60 KB file (a
-  path string per child). PR #895, which changed the same file, has merged, so
-  it can start.
+- **#905** A small table rendering to tens of megabytes: **answered by PR
+  #916** (a padding budget of 100,000 empty cells; the issue's three documents
+  render to under 80,000 characters). **The issue is still open and can be
+  closed** (the maintainer's to close).
+- **#907**: this branch.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
   condense prompt asks for nothing where the statement is absent. The
   maintainer chose `not_reported`, and PR #921 does that. It left two open:
@@ -67,8 +76,8 @@ findings that have no PR):
   claim (a floor, or the limit stated).
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**'s fifth rule: no appraisal fixture case has two outcomes. PR #895
-  has merged, so it can start.
+- **#912**: all five rules are now covered (four by PR #915, the fifth on
+  this branch); it closes with this branch's PR.
 - **#913** Most of bmlib's own exception classes cannot be pickled
   (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
   fixing `PartsError`. Not a blocker.
@@ -91,76 +100,34 @@ surface; #871 is settled by PR #920.
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged
 since 0.14.0 beyond where the new code calls it.
 
-## Merged 2026-12-16: #858, a settled Europe PMC day is fetched again as it ages (PR #887)
+## Merged 2026-12-07 to 12-16: what is still owed or open
 
-The maintainer's call of 2026-12-16 (design
-`docs/superpowers/specs/2026-12-16-europepmc-recheck-design.md`, DECISIONS
-*publications*): `SourceDescriptor.recheck_age_percent`, 50 for `europepmc`,
-re-offers a settled day whatever the window each time it is half as old again
-as at its last fetch. Both languages, thirteen shared oracle cases, no schema change.
-**Breaking in Rust**: the descriptor's literal, `days_needing_fetch`'s last
-argument, `SettleDaysError`'s two new variants.
-**Owed downstream (BMLibrarian, on re-pinning)**: nothing to call, but its topic
-update runs in rounds, newest first, and bmlib offers the due older days to the
-*first* round, which was meant to be quick; its report's `days` counts them.
+Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 
-## Merged 2026-12-16: #883, many markers in one `<aff>` are read once (PR #884)
-
-Python's `_affiliation_is_blank_so_far` and `_file_affiliation`, and Rust's
-twins: a `<sup>` re-read its whole segment, and a `<target>`'s segment was
-held against every cut. Two shapes the issue did not list (runs of leading
-markers, an `<xref>` before them) were quadratic too. Diffed against `main`,
-no article of either corpus moves, so the digests are re-pinned without a
-bump. It also carried the day samplers' 2026-12-15 runs (below).
-
-## Merged 2026-12-16: #873, the `<table>`s of one `<table-wrap>` are panels (PR #886)
-
-Rows wider than a table's first rows were cut from `html_content`, and the
-panels of one table were pooled, all headers before all rows. Each panel is now
-a `<table>` of its own, no cell with text cut; a later panel's header rows
-stand in `body_rows`, above their rows (the maintainer's decision: no API
-break). `RENDERER_VERSION` 11, `jats-5`: DECISIONS, *fulltext*. **The
-maintainer may weigh**: a later panel without a header (53 in 31 archive
-articles) no longer stands under the first one's, though some are that table
-continued. **Its notes were lost once**: merging `main` into #858's branch
-dropped this entry from both CHANGELOGs and from here; after resolving a
-CHANGELOG conflict, check that both sides' entries are still there.
-
-**#885**, found there, is PR #916 (above).
-
-## Merged 2026-12-10 to 12-16 (PRs #870, #875, #878, #880, #881, #882, #884)
-
-- **#873** (PR #886, above) and **#883** (PR #884): the markers of one `<aff>`
-  are read once.
-- **#876** (PR #882): `RegistryId.id_in_quotes()` says whether a located quote
-  prints the ID. **Owed downstream**: StudyAnalyzer re-pins and marks one that
-  is not in its quote in the Transparency tab.
-- **#879** (PR #881): empty elements no longer re-read their parent's buffer;
-  the marker check is still one scan per break (`shortcut:` in `_prints_signed`).
-- **#868 and #874** (PR #875) and **#877** (PR #880, a cell's blocks parted):
-  DECISIONS, *fulltext*. **Owed downstream**: bmlibrarian_lite's Swift parser
-  has none of these rules (hherb/bmlibrarian_lite#855), nor #873's (its issue 856).
-- **#872** (PR #878): an ID the model names in two spellings is one entry.
-- **#867 and #869** (PR #870): three printed forms of a registry ID are read.
-  #871 (an EU CT number with and without its last two digits) is settled by
-  PR #920: one ID, and a quote must still print the fourth group.
-
-## Merged 2026-12-07 to 12-09
-
-- **#860** (PR #866): a registry ID is refused when the same kind of ASCII
-  character runs on past it, **not at a word boundary** (DECISIONS,
-  *quality*). **The maintainer may weigh the cost**: 54 IDs in the PMC
-  package, a superscript reference number set against them, are not found.
-- **#755 item 4** (PR #864, review decisions in #865) and **the transparency
-  agent** (PR #863; `transparency_agent`, `transparency_models`,
-  `registry_ids`, both languages; left by its review: #861, #862).
-- **#855** (PR #856), **#778 items 2-4** (PR #854): `stray_folder` and
-  `special_file`, **breaking** for Rust's `Problem` and the FFI's
-  `LibraryProblem`. Windows still follows a swapped-in link (`shortcut:`).
-- **The Retraction Watch export in a library** (PR #852): **owed**,
-  bmlibrarian_lite reads and writes the shared copy. **#762** (PR #848):
-  both languages read exactly expat's six encodings; `transparency/` still
-  decodes Europe PMC bodies by HTTP charset (#467); left open: #843, #844.
+- **#858** (PR #887; DECISIONS *publications*): `recheck_age_percent`, 50 for
+  `europepmc`, re-offers a settled day each time it is half as old again.
+  **Owed downstream (BMLibrarian)**: bmlib offers the due older days to its
+  topic update's *first* round, which was meant to be quick.
+- **#873** (PR #886, `RENDERER_VERSION` 11): a table's panels are `<table>`s
+  of their own. **The maintainer may weigh**: a later panel without a header
+  (53 in 31 archive articles) no longer stands under the first one's.
+  **After resolving a CHANGELOG conflict, check that both sides' entries are
+  still there**: merging `main` into #858's branch once dropped #873's notes.
+- **#876** (PR #882): **owed downstream**, StudyAnalyzer marks an ID not in
+  its quote in the Transparency tab. **#879** (PR #881): the marker check is
+  still one scan per break (`shortcut:` in `_prints_signed`).
+- **#868, #874, #877, #873, #885**: **owed downstream**, bmlibrarian_lite's
+  Swift parser has none of these rules (hherb/bmlibrarian_lite#855, its issues
+  856 and 162).
+- **The maintainer's calls**: #871 (an EU CT number with and without its last
+  two digits reads as two IDs); #860's cost (54 PMC-package IDs with a
+  superscript reference number set against them are not found).
+- **The transparency agent** (PR #863) left #861 and #862; **#755 item 4**
+  (PR #864) left #865. **#855/#778** (PRs #856, #854): Windows still follows a
+  swapped-in link (`shortcut:`). **The Retraction Watch export in a library**
+  (PR #852): **owed**, bmlibrarian_lite reads and writes the shared copy.
+  **#762** (PR #848) left #843, #844, and #467 (Europe PMC bodies decoded by
+  HTTP charset).
 
 ## Left open by #759 (PR #842, merged)
 
@@ -391,11 +358,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on `main` at `0e85710e`** (2026-12-18, PostgreSQL 18 required):
-  Python 12,315 passed + 24 skipped (environmental); Rust workspace 2,114
-  passed; the oracle 46 of 46 clean. Clippy `-D warnings`, ruff 0.15.20 and
-  mypy were clean on each of PR #917's and #918's branches, and not run
-  again on the merge.
+- **Tests on branch `fix/appraisal-reader-907`** (2026-12-18, PostgreSQL 18
+  required): Python 12,317 passed + 24 skipped (environmental; `main` at
+  `1e30d0f4` has two fewer); Rust workspace 2,114 passed; the oracle 46 of 46
+  clean; clippy `-D warnings`, `cargo fmt`, ruff 0.15.20 and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
@@ -420,128 +386,55 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**134 open** on 2026-12-17
-(`gh issue list --state open --limit 500 --json number`). The newest are #888
-to #913 (the review's issues, above; its PRs share the range), #885
-(JATS, above), #865, #861 and #862 (above), #833, #776, #759 and
-#755 (above); #556–#734 are not yet sorted into
-the lists below, and #577 stays open for its point 3. #651 is #632's residual.
-**#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a
-subsection, the Rust failed-`/Title` test), **#605** (whether a truncated page
-is more than a warning; the maintainer's call) and **#595** (`render_html`'s
-weaker furniture rule; measure the move by diffing before choosing) and
-**#628**'s remaining causes are the PDF path's open work. **#528** and **#529**
-are PR #526's review's, both `find_passage` decisions: a superscript digit makes
-different numbers match exactly (`10³` vs `103`), and a quote whose seeds are
-all too common is rejected at 0.0. **#537** is #507's Rust/FFI half (refusing a
-non-ISO evidence date needs `retraction_status` to return a `Result`, an app API
-change); **#520** is the Rust store's import, which owes #522's nature rule too.
-**Five more filed on 2026-10-17 are in no list below yet**: the FFI spike's
-#491, #492, #493 and #496; and the Rust reader's #495 (per-element recursion
-aborts on deep nesting). They are: the Rust audit's #314 (a decision), the Rust
-side's #332, **#467** (follow #463's port parity), **#468** (follow #227),
-**#471** (follow #470), **#476** (follow #474), **#483** (follow #475), #409
-(follow #406), #411 (follow #407), #416 (follow #413/#415), #421 (follow #414),
-#426 (follow #423), #432 (follow #425/#429; now also #145's five Python-only
-fixtures) and #436 (follow #172), and the Python list: #92, #94, #128, #137,
-#142, #143, #144, #150, #154, #156, #157, #173, #174, #175, #177, #178, #179,
-#197, #201, #204, #207, #209, #212, #222, #233, #235, #240, #242, #244, #245,
-#247, #249, #251, #252, #253, #260, #273, #275, #278, #279, #281, #282, #283,
-#286, #287, #288, #290, #291, #342, #465 (three local transport classes stay
-`transport-`; a decision), **#480** (render affiliations in the cached HTML? a
-decision), **#481** (strip an affiliation's trailing `;`/`,`? a decision), and —
-**not filed**, open by decision since PR #479 and recorded only in
-`docs/DECISIONS.md` — whether a malformed `pmc_id` should WARN rather than DEBUG
-(#304's level), #456 (a Rust regex-engine error still yields a determinate
-answer; a design decision), #451 (label the phrase-search strata's protocols and
-phase-specific trials, a decision), #454 (full-text study typing reads a cited
-trial; a design question), #393 (an element-only citation whose text sits only
-in unread children renders blank), #396 (those children's text reaches no field
-and no counter), #419 and #420 (PR #418's review: count a replaced first page,
-count a partly tagged `<string-name>`'s bare text — both "count it?" decisions),
-#424 (#224's WARNING calls a citation note's `<p>` missing; measured 0), #430 (a
-`<collab>`'s directly held `<email>`/`<ext-link>`/`<on-behalf-of>` welds into
-its name; a per-element decision), #431 (a `contrib-type="collab"` contributor,
-a consortium or its members, is not an author; a role decision), #434 (a cited
-roster's members become cited authors ahead of the group, and the `citation`
-string carries one spelling of a member and not the other), #435 (a double space
-where a roster sits mid-name), **#439** (an element-only citation printed in
-prose — every one an eLife dataset citation — is counted but its DOI reaches no
-field; a decision), #441 (a `<citation-alternatives>` group of two typeset
-renditions prints both) and #442 (an element-only citation inside a related work
-in prose prints its fields run together; invalid JATS), both decisions from PR
-#440's review. Re-count against `gh`.
+**131 open** on 2026-12-18
+(`gh issue list --state open --limit 500 --json number`; re-count against
+`gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
+yet sorted into the lists below, #577 stays open for its point 3, and #651 is
+#632's residual.
 
-**Presentation decisions left**: **#279**, the half #231 could not reach —
-front matter rarely deposits a heading (`<author-notes>` 25 of 2,444 served
-blocks), so its prose still renders under `<h2>Abstract</h2>` in **2,899
-served and 43,282 archive** articles. It needs a *rendering* answer, and the obvious one (closing
-the abstract in `_build_html`) moves `html_content` for every article carrying
-an abstract rather than only the affected ones. **#281** is the same kind of
-question for the bibliography: a `<ref-list>`'s own heading reaches nothing
-and a fixed *References* is printed. **#282** and **#240** are one *nesting*
-decision — an umbrella heading shadowed by an inner container's, and a
-sectioned container's heading (206 served / 1,691 archive, still dropped
-uncounted, `<fn-group>` 85-87% of it) — and may want deciding together.
-**#283** is a heading-*content* question beside them: an `<xref>` inside a
-`<sec>` title reaches the cached `<h2>` as literal Markdown (`fig`/`table`, 51
-xrefs) or a welded footnote marker — 134 titles in 51 of 8,118 served
-articles, older than #231, 0 among the container headings it recovers.
+- **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
+  than a warning? the maintainer's call), #595 (`render_html`'s weaker
+  furniture rule; diff before choosing), #628's remaining causes.
+- **`find_passage` decisions**: #528 (`10³` matches `103`), #529 (a quote of
+  only common seeds is rejected at 0.0).
+- **Rust and FFI**: #537 (#507's half; needs `retraction_status` to return a
+  `Result`), #520 (the store's import, owing #522's nature rule), the FFI
+  spike's #491, #492, #493, #496, the reader's #495 (deep nesting), #314 (a
+  decision), #332, and the port-parity follow-ups #467, #468, #471, #476,
+  #483, #409, #411, #416, #421, #426, #432 (with #145's five Python-only
+  fixtures), #436.
+- **Python decisions**: #465 (three transport classes stay `transport-`),
+  #480 and #481 (affiliations in the cached HTML; their trailing `;`/`,`), and
+  the older list #92, #94, #128 … #342 sorted in the JATS backlog below.
+- **Open by decision, not filed** (`docs/DECISIONS.md`, since PR #479): a
+  malformed `pmc_id` at WARN rather than DEBUG (#304's level), #456, #451,
+  #454, #393, #396, #424, #434, #435, #441, #442.
 
-**Wrong values left**: in the reference arms, **#419** and **#420**, each a
-"count it?" decision. In names, **#430** (19 archive `<collab>` children)
-and **#431** (a role decision, 644 contributors in 12 archive articles).
-**#273** is a decision rather than a wrong value: which *publication* date
-`year` should be, the electronic one or the issue's, sized at 255 of 8,118
-served and 742 of 97,909 archive articles for the first and 364 / 2,566 for
-the second. **#275** is the one *silent* wrong value left — four single slots
-set at a start tag and cleared at the matching close, so a nested element
-defeats them with the accept branch firing; 0 instances in the four artifacts,
-so it pins a direction.
-**The funding field's leftovers** (#257 and #284 are done, PRs #285 and
-#289): **#288**, an award's `<principal-award-recipient>` (968 served / 9,445
-archive articles), needs a shape decision, and `<award-name>` and
-`<issue-sponsor>` ride on it. **#260** (`<custom-meta>` statements,
-`<subtitle>`) is the largest front-matter loss left. Four more measure **0 on
-both artifacts** and are prospective: **#286** (an `<index-term>`'s `<term>`
-counted as a definition drop), **#287** (a statement's own `<fn>` detached
-into front matter), **#290** (two `<institution-wrap>` welded into one
-invented funder, which wants the wrap to become the funder unit) and **#291**
-(two spellings of a Funder Registry id; the property is deferred to the first
-consumer).
+**The JATS backlog: decisions, not effort.** Each issue holds its own
+measurements (served / archive counts); read them there before choosing.
 
-**What still loses content the document carries**: **#439** (an eLife
-dataset citation in a data-availability `<p>`, counted since #391 but
-printed nowhere: 455 archive / 66 served). **#253** (a `<floats-group>`'s `<boxed-text>` panel reaches nothing —
-925 runs in 192 archive articles — and its `<sec>` is an empty heading after the
-body; a position decision). **#249** (an exhibit's second-language caption;
-its latent abstract-erasing half is done with #266). **#242** (`<inline-graphic>` has no handler). **#251**
-(declined metadata that is real content) and **#252** (a nested block
-reordering a caption or abstract string). **#240** (a sectioned `<fn-group>`'s
-heading, dropped uncounted), **#244** (a `<graphic>` owned by neither an
-exhibit nor its footnote matter), **#233** (a formula merged into a dropped
-`<p>` — narrowed by #230 to floats and `<floats-group>`), **#150** (a note-only
-`<ref>` as an empty `<li>` — re-measure on the two artifacts first), **#235**'s
-`<sec>` half, **#128** (all 13,624 hrefs measured use `xlink`, so downgrade it
-rather than shut it), and **#175** (a formula deposited as an image). **#137 is
-measured and larger than its title suggests** — every supplementary-material
-and media legend reaches the prose without its title, in between 8.7% and about
-40% of served articles — so it is a presentation decision about a big
-population. **#245** and **#247** are the `<array>` pair. Every one is a
-decision rather than effort.
+- **Presentation**: #279 (front-matter prose under `<h2>Abstract</h2>`; the
+  obvious fix moves every article's `html_content`), #281 (a `<ref-list>`'s
+  own heading), #282 with #240 (one nesting decision), #283 (an `<xref>` in a
+  `<sec>` title), #137 (supplementary and media legends without their title,
+  8.7% to ~40% of served articles).
+- **Wrong values**: #419, #420 ("count it?"), #430, #431 (a role decision),
+  #273 (which publication date is `year`), #275 (the one *silent* one, 0
+  instances; it pins a direction).
+- **Funding**: #288 (`<principal-award-recipient>`, with `<award-name>` and
+  `<issue-sponsor>`), #260 (`<custom-meta>`, `<subtitle>`: the largest
+  front-matter loss), and four measuring 0 (#286, #287, #290, #291).
+- **Content lost**: #439, #253, #249, #242, #251, #252, #244, #233, #150
+  (re-measure first), #235's `<sec>` half, #128 (downgrade rather than shut),
+  #175, #245 and #247 (the `<array>` pair).
+- **Measured empty, want closing**: #204, #207; #212 is why
+  `sample_api_failures.py` exits 1 on a clean run. **Instrument leavings**:
+  #222, #197, #201, #179.
+- **Contributors and references**: #142, #143, #144. **Formulae**: #178, #177,
+  #174, #173. **#154, #156 and #157 are one job, the funder corpus**: any
+  session extending a funder list (or the ROADMAP's brand-layer row) owes #154
+  first. **#94 and #92** may not be tightened without their samplers.
 
-**Measured-empty, want closing rather than building**: #204 and #207 (0 of
-124). **#212** is why `sample_api_failures.py` exits 1 on a clean run.
-**Instrument-side leavings**: #222, #197 (which members are transient), #201,
-#179.
-
-**JATS contributor and reference half**: #142, #143, #144. Formula family: #178 (the open
-question), #177 (a float shape measuring 0), #174 (MathML flattening), #173
-(a figure's `alt` duplicating its `figcaption`). **#154, #156 and #157 are one job, the
-funder corpus** — any session extending a funder list owes #154 first.
-#292's leftover, the ROADMAP's brand-layer
-row, owes #154 too. **#94 and #92** may not be tightened without their
-samplers.
 
 **The instrument debt is real**: most sessions measure from scratch scripts
 (the two-checkout comparator, the instrumented `_JATSHandler`,

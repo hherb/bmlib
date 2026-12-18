@@ -2117,25 +2117,39 @@ fn check_own_outcomes(steps: &[RunStep], items: &[(&Value, String)]) -> Res<()> 
 /// run names. When the run is that appraisal's first paired run and its outcomes
 /// step is done, each confirmed outcome's `from_proposed` indexes the step's
 /// `outcomes` (#838). A record not in the file is not checked.
-fn check_pairing(run: &MachineRun, path: &str, appraisals: &[Appraisal]) -> Res<()> {
+///
+/// *named* is each appraisal's index by uuid (the uuids are unique by then), and
+/// *listing* the indexes, in file order, of the appraisals whose `paired_runs`
+/// names a run: looked up, not scanned, so a file is not read in time quadratic
+/// in its records (#907).
+fn check_pairing(
+    run: &MachineRun,
+    path: &str,
+    appraisals: &[Appraisal],
+    named: &HashMap<&str, usize>,
+    listing: &HashMap<&str, Vec<usize>>,
+) -> Res<()> {
     let at = format!("{path}.appraisal");
-    let names = |a: &Appraisal| run.appraisal.as_deref() == Some(a.uuid.as_str());
-    let lists = |a: &Appraisal| a.paired_runs.contains(&run.uuid);
-    if let Some(k) = appraisals.iter().position(|a| names(a) && !lists(a)) {
+    let k = run.appraisal.as_deref().and_then(|u| named.get(u).copied());
+    let listed = listing
+        .get(run.uuid.as_str())
+        .map_or(&[][..], Vec::as_slice);
+    if let Some(k) = k.filter(|k| !listed.contains(k)) {
         return fail(
             &at,
             &format!("names appraisals[{k}], whose paired_runs leaves this run out"),
         );
     }
-    if let Some(k) = appraisals.iter().position(|a| lists(a) && !names(a)) {
+    if let Some(other) = listed.iter().find(|&&j| Some(j) != k) {
         return fail(
             &at,
-            &format!("is not appraisals[{k}].uuid, whose paired_runs names this run"),
+            &format!("is not appraisals[{other}].uuid, whose paired_runs names this run"),
         );
     }
-    let Some((k, a)) = appraisals.iter().enumerate().find(|(_, a)| names(a)) else {
+    let Some(k) = k else {
         return Ok(());
     };
+    let a = &appraisals[k];
     if run.paper.text.sha256 != a.paper.text.sha256 {
         return fail(
             &format!("{path}.paper.text.sha256"),
@@ -2311,12 +2325,23 @@ impl AppraisalFile {
             no_repeat(&mut seen, a.uuid.clone(), &format!("{p}.uuid"))?;
             appraisals.push(a);
         }
+        let named: HashMap<&str, usize> = appraisals
+            .iter()
+            .enumerate()
+            .map(|(k, a)| (a.uuid.as_str(), k))
+            .collect();
+        let mut listing: HashMap<&str, Vec<usize>> = HashMap::new();
+        for (k, a) in appraisals.iter().enumerate() {
+            for run in &a.paired_runs {
+                listing.entry(run.as_str()).or_default().push(k);
+            }
+        }
         let mut machine_runs = Vec::new();
         let mut seen_runs = HashMap::new();
         for (item, p) in o.items("machine_runs")? {
             let r = MachineRun::from_json(item, &p)?;
             no_repeat(&mut seen_runs, r.uuid.clone(), &format!("{p}.uuid"))?;
-            check_pairing(&r, &p, &appraisals)?;
+            check_pairing(&r, &p, &appraisals, &named, &listing)?;
             machine_runs.push(r);
         }
         Ok(AppraisalFile {

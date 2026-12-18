@@ -125,6 +125,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **An appraisal file of many paired records is read in linear time** (#907),
+  as in Python (the argument is the root `CHANGELOG.md`'s). `check_pairing`
+  looks each run's appraisal up by uuid instead of scanning every appraisal
+  for every run. Refusals and messages are unchanged. The shared fixture gains
+  an appraisal with domains and overalls for two outcomes (#912).
+
 - **An oversized item cut at a sentence break is no longer skipped** (#892), as
   in Python (the argument is the root `CHANGELOG.md`'s). `Item` gains
   `content_chars()`, the length `split` cuts against, with a default that says

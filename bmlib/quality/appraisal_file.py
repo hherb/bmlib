@@ -1412,7 +1412,13 @@ def _check_own_outcomes(steps: list[RunStep], paths: list[str]) -> None:
             _fail(f"{path}.outcome", "is not an index into outcomes")
 
 
-def _check_pairing(run: MachineRun, path: str, appraisals: list[Appraisal]) -> None:
+def _check_pairing(
+    run: MachineRun,
+    path: str,
+    appraisals: list[Appraisal],
+    named: dict[str, int],
+    listing: dict[str, list[int]],
+) -> None:
     """A run against the appraisals in the file (read after its uuid's repeat check).
 
     A run's ``appraisal``, when in the file, must list the run in its
@@ -1421,32 +1427,38 @@ def _check_pairing(run: MachineRun, path: str, appraisals: list[Appraisal]) -> N
     the one the run names.  When the run is that appraisal's first paired run and
     its outcomes step is done, each confirmed outcome's ``from_proposed`` indexes
     the step's ``outcomes`` (#838).  A record not in the file is not checked.
+
+    *named* is each appraisal's index by uuid (the uuids are unique by then), and
+    *listing* the indexes, in file order, of the appraisals whose ``paired_runs``
+    names a run: looked up, not scanned, so a file is not read in time quadratic
+    in its records (#907).
     """
     at = f"{path}.appraisal"
-    for k, a in enumerate(appraisals):
-        if a.uuid == run.appraisal and run.uuid not in a.paired_runs:
-            _fail(at, f"names appraisals[{k}], whose paired_runs leaves this run out")
-    for k, a in enumerate(appraisals):
-        if run.uuid in a.paired_runs and a.uuid != run.appraisal:
-            _fail(at, f"is not appraisals[{k}].uuid, whose paired_runs names this run")
-    for k, a in enumerate(appraisals):
-        if a.uuid != run.appraisal:
-            continue
-        if run.paper.text.sha256 != a.paper.text.sha256:
-            _fail(f"{path}.paper.text.sha256", f"differs from appraisals[{k}].paper.text.sha256")
-        for j, s in enumerate(run.steps):
-            if s.outcome is not None and s.outcome >= len(a.outcomes):
-                _fail(f"{path}.steps[{j}].outcome", "is not an index into outcomes")
-        if a.paired_runs[0] != run.uuid:
-            continue
-        for j, s in enumerate(run.steps):
-            if isinstance(s.result, OutcomesResult):
-                for i, oc in enumerate(a.outcomes):
-                    if oc.from_proposed is not None and oc.from_proposed >= len(s.result.outcomes):
-                        _fail(
-                            f"appraisals[{k}].outcomes[{i}].from_proposed",
-                            f"is not an index into {path}.steps[{j}].result.outcomes",
-                        )
+    k = named.get(run.appraisal) if run.appraisal is not None else None
+    listed = listing.get(run.uuid, [])
+    if k is not None and k not in listed:
+        _fail(at, f"names appraisals[{k}], whose paired_runs leaves this run out")
+    for other in listed:
+        if other != k:
+            _fail(at, f"is not appraisals[{other}].uuid, whose paired_runs names this run")
+    if k is None:
+        return
+    a = appraisals[k]
+    if run.paper.text.sha256 != a.paper.text.sha256:
+        _fail(f"{path}.paper.text.sha256", f"differs from appraisals[{k}].paper.text.sha256")
+    for j, s in enumerate(run.steps):
+        if s.outcome is not None and s.outcome >= len(a.outcomes):
+            _fail(f"{path}.steps[{j}].outcome", "is not an index into outcomes")
+    if a.paired_runs[0] != run.uuid:
+        return
+    for j, s in enumerate(run.steps):
+        if isinstance(s.result, OutcomesResult):
+            for i, oc in enumerate(a.outcomes):
+                if oc.from_proposed is not None and oc.from_proposed >= len(s.result.outcomes):
+                    _fail(
+                        f"appraisals[{k}].outcomes[{i}].from_proposed",
+                        f"is not an index into {path}.steps[{j}].result.outcomes",
+                    )
 
 
 @dataclass(frozen=True)
@@ -1540,12 +1552,17 @@ class AppraisalFile(_Wire):
             a = Appraisal.from_dict(item, p)
             _no_repeat(seen, a.uuid, f"{p}.uuid")
             appraisals.append(a)
+        named = {a.uuid: k for k, a in enumerate(appraisals)}
+        listing: dict[str, list[int]] = {}
+        for k, a in enumerate(appraisals):
+            for paired in a.paired_runs:
+                listing.setdefault(paired, []).append(k)
         runs: list[MachineRun] = []
         seen_runs: dict[str, str] = {}
         for item, p in o.items("machine_runs"):
             r = MachineRun.from_dict(item, p)
             _no_repeat(seen_runs, r.uuid, f"{p}.uuid")
-            _check_pairing(r, p, appraisals)
+            _check_pairing(r, p, appraisals, named, listing)
             runs.append(r)
         return cls(export, reviewer, tuple(appraisals), tuple(runs))
 
@@ -1641,22 +1658,39 @@ def _check_json(root: Any) -> bool:
     return repeated
 
 
+def _join_path(path: Any) -> str:
+    """The text of a path held as parent links: ``None``, or (its parent's, a name or index)."""
+    parts: list[str | int] = []
+    while path is not None:
+        path, part = path
+        parts.append(part)
+    text = ""
+    for part in reversed(parts):
+        if isinstance(part, int):
+            text = f"{text}[{part}]"
+        else:
+            text = f"{text}.{part}" if text else part
+    return text
+
+
 def _refuse_repeated(root: Any) -> None:
     """Refuse the repeated member name whose second copy comes first in the text (#828).
 
     The path is the object's.  Walks without recursing, as :func:`_check_json`
-    does, so the reader needs no more of the caller's stack for a deep file.
+    does, so the reader needs no more of the caller's stack for a deep file.  A
+    path is held as parent links and joined only for the refusal, so a long name
+    over a long list costs no copy of the name per item (#907).
     """
     # (value, its path), or (a repeated name, its object's path, True): a refusal
     # that waits until the members written before the second copy have been walked.
-    stack: list[tuple[Any, str, bool]] = [(root, "", False)]
+    stack: list[tuple[Any, Any, bool]] = [(root, None, False)]
     while stack:
         v, path, refuse = stack.pop()
         if refuse:
-            _fail(path, f"has a repeated field {json.dumps(v, ensure_ascii=False)}")
-        found: list[tuple[Any, str, bool]] = []
+            _fail(_join_path(path), f"has a repeated field {json.dumps(v, ensure_ascii=False)}")
+        found: list[tuple[Any, Any, bool]] = []
         if isinstance(v, list):
-            found = [(item, f"{path}[{i}]", False) for i, item in enumerate(v)]
+            found = [(item, (path, i), False) for i, item in enumerate(v)]
         elif isinstance(v, dict):
             seen: set[str] = set()
             for key, item in v.pairs if isinstance(v, _Repeated) else v.items():
@@ -1664,7 +1698,7 @@ def _refuse_repeated(root: Any) -> None:
                     found.append((key, path, True))
                     break
                 seen.add(key)
-                found.append((item, f"{path}.{key}" if path else key, False))
+                found.append((item, (path, key), False))
         stack.extend(reversed(found))
 
 
