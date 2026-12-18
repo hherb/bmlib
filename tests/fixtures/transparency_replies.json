@@ -1734,6 +1734,51 @@
     "refused_ids": [],
     "condensed_from_chars": null
    }
+  },
+  {
+   "name": "nothing_found",
+   "asked": [
+    "data_availability"
+   ],
+   "text": "é This study was funded by Pfizer Inc. and the University of Leeds. Dr Smith reports consulting fees from Acme Pharma. The data are available on request from the corresponding author. AB designed the study and CD analysed the data. The trial was registered as NCT01234567 before enrolment.",
+   "reply": {
+    "statements": [
+     {
+      "statement": "data_availability",
+      "judgement": "not_reported",
+      "explanation": "The paper, condensed for this statement alone, held no passage about it.",
+      "quotes": [],
+      "data_level": null
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": []
+   },
+   "warnings": 0,
+   "expected": {
+    "statements": [
+     {
+      "statement": "data_availability",
+      "model_judgement": "not_reported",
+      "judgement": "not_reported",
+      "unbacked": false,
+      "explanation": "The paper, condensed for this statement alone, held no passage about it.",
+      "data_level": null,
+      "quoted": {
+       "citations": [],
+       "quotes_not_found": [],
+       "quotes_contradicted": [],
+       "quotes_dropped": 0
+      }
+     }
+    ],
+    "funders": [],
+    "conflicts": [],
+    "registry_ids": [],
+    "refused_ids": [],
+    "condensed_from_chars": null
+   }
   }
  ],
  "prompts": {
@@ -1754,6 +1799,7 @@
    "data_availability": "Keep verbatim every sentence that says whether and how the study's data, code or materials can be had, wherever it sits (for example end-matter, acknowledgements, author notes, footnotes, the methods, the abstract or supplementary material): data availability statements, repositories and accession numbers, requests to the authors, access restrictions, and statements that data are not available.",
    "author_contributions": "Keep verbatim every sentence that says what each author did, wherever it sits (for example end-matter, acknowledgements, author notes, footnotes, the methods or the title page): author contribution statements, CRediT roles, initials with tasks, and who designed, collected, analysed or wrote.",
    "registration": "Keep verbatim every sentence that names the study's design (trial, systematic review, observational study, case report, laboratory study) and every sentence about registration or a protocol, wherever it sits (for example the title, abstract, methods, end-matter, acknowledgements or footnotes): registry names, registry IDs, PROSPERO, OSF, INPLASY, ClinicalTrials.gov, and statements that the study was not registered."
-  }
+  },
+  "empty_digest_explanation": "The paper, condensed for this statement alone, held no passage about it."
  }
 }

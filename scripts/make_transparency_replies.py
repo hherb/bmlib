@@ -35,11 +35,13 @@ from pathlib import Path
 from typing import Any
 
 from bmlib.quality.transparency_agent import (
+    EMPTY_DIGEST_EXPLANATION,
     STATEMENT_DEFINITIONS,
     TRANSPARENCY_CONDENSE_QUERY,
     TRANSPARENCY_PROMPT_VERSION,
     TRANSPARENCY_SYSTEM_PROMPT,
     TRANSPARENCY_TASK_PROMPT,
+    _nothing_found_reply,
 )
 from bmlib.quality.transparency_models import (
     ALL_STATEMENTS,
@@ -311,6 +313,14 @@ CASES: list[tuple[str, list[str], Any, int]] = [
         _reply(_only("funding"), conflicts=[{"author": None, "declared": "fees", "quotes": [COI]}]),
         1,
     ),
+    # What a re-check answers when the condensation kept nothing (#909); each
+    # language's agent test holds its reply to this case's reading.
+    (
+        "nothing_found",
+        ["data_availability"],
+        _nothing_found_reply([Statement("data_availability")]),
+        0,
+    ),
 ]
 
 
@@ -342,6 +352,7 @@ def build_contract() -> dict[str, Any]:
         "condense_query": TRANSPARENCY_CONDENSE_QUERY,
         "definitions": {s.value: STATEMENT_DEFINITIONS[s] for s in ALL_STATEMENTS},
         "condense_queries": {s.value: s.condense_query() for s in ALL_STATEMENTS},
+        "empty_digest_explanation": EMPTY_DIGEST_EXPLANATION,
     }
     return {"min_similarity": MIN_SIMILARITY, "cases": cases, "prompts": prompts}
 

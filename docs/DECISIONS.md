@@ -7110,6 +7110,37 @@ The maintainer's choice on 2026-12-17. Both points read as an inconsistency.
   (`full_text_agent.rs`) and `a_digest_that_lost_a_batch_is_refused_and_not_kept`
   (`rob2_agent.rs`).
 
+## quality — a re-check whose digest is empty reads `not_reported` (#909)
+
+The maintainer's call on 2026-12-18, of two options: read it as
+`not_reported`, or give it an error kind of its own for an app to word.
+
+- **Why `not_reported` and not an error.** A re-check is asked only after the
+  whole-paper question read a condensed paper's statement `not_reported`, to
+  see whether the statement is really absent. The condense prompt keeps only
+  what bears on the statement and says nothing of what is absent, so an empty
+  digest of a run that read every batch is that answer. An error kind would
+  have left every app to turn it back into `not_reported`.
+- **Only a run that lost nothing.** `condense_text` raises `EmptyDigestError`
+  (Rust: `CondenseRefusal.empty`) with the run's status; the agent reads it
+  only when the status is not `PARTIAL`, and a `FAILED` run is refused before
+  the digest is looked at. `TRUNCATED` counts as lost nothing, as in #906's
+  entry. A stop set during the condensation still wins.
+- **Only `recheck`.** `assess` asks all five statements, and a paper that
+  bears on none of them is more likely a condensation gone wrong than a paper
+  with no front or end matter, so it still refuses the empty digest as
+  `CONDENSATION_FAILED`. So do the design, outcome and RoB 2 agents.
+- **No question is sent.** A prompt over an empty paper is judged as no paper
+  (the reason `condense_text` refuses one), so the reply is built, not asked:
+  each asked statement `not_reported`, no quote, `EMPTY_DIGEST_EXPLANATION`,
+  read through `read_transparency_reply` like a model's reply, with
+  `condensed_from_chars` set. `registration` reads `not_reported`, not
+  `not_applicable`, as the whole-paper question already read it.
+- Tests: `test_a_recheck_whose_digest_is_empty_reads_not_reported` and its
+  neighbours in `tests/test_transparency_agent.py`, Rust's
+  `a_recheck_whose_digest_is_empty_reads_not_reported` and neighbours in
+  `transparency_agent.rs`, both held to the fixture case `nothing_found`.
+
 ## fulltext — a `<break/>` is white space, unless a word goes on (#868, #874)
 
 One arm in `startElement` (`start_element` in Rust) gives the open buffer a

@@ -40,6 +40,7 @@ The prompts are shared with Rust's ``quality::transparency_agent`` through
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from bmlib.quality._full_text_agent import (
     LABEL_CHARS,
@@ -57,6 +58,7 @@ from bmlib.quality.transparency_models import (
 )
 
 __all__ = [
+    "EMPTY_DIGEST_EXPLANATION",
     "STATEMENT_DEFINITIONS",
     "TRANSPARENCY_CONDENSE_QUERY",
     "TRANSPARENCY_PROMPT_VERSION",
@@ -209,6 +211,36 @@ TRANSPARENCY_CONDENSE_QUERY = (
 )
 
 
+#: The explanation of a statement a re-check found nothing on (#909): the
+#: paper, condensed for that statement alone, kept no passage.
+EMPTY_DIGEST_EXPLANATION = (
+    "The paper, condensed for this statement alone, held no passage about it."
+)
+
+
+def _nothing_found_reply(asked: list[Statement]) -> dict[str, Any]:
+    """The reply that reads every *asked* statement as ``not_reported``, no quote (#909).
+
+    What a re-check answers when the condensation kept nothing; read through
+    :func:`read_transparency_reply` like a model's reply.
+    """
+    return {
+        "statements": [
+            {
+                "statement": s.value,
+                "judgement": "not_reported",
+                "explanation": EMPTY_DIGEST_EXPLANATION,
+                "quotes": [],
+                "data_level": None,
+            }
+            for s in asked
+        ],
+        "funders": [],
+        "conflicts": [],
+        "registry_ids": [],
+    }
+
+
 def _question(asked: list[Statement]) -> str:
     """The question for the *asked* statements, with their definitions put in."""
     definitions = "\n\n".join(STATEMENT_DEFINITIONS[s] for s in asked)
@@ -287,7 +319,12 @@ class TransparencyAgent(_FullTextAgent):
         """Ask one *statement* over the paper, condensed for it alone if it does not fit.
 
         A text that fits the window is asked whole, without condensing.  The
-        arguments, result and errors are those of :meth:`assess`.
+        arguments, result and errors are those of :meth:`assess`, but for one
+        case (#909): when the condensation reads every batch and keeps nothing,
+        the paper holds nothing on *statement*, and the reply reads it
+        ``not_reported`` (no quote, :data:`EMPTY_DIGEST_EXPLANATION`), with no
+        request to the model.  :meth:`assess` refuses that digest as
+        ``CONDENSATION_FAILED``, as a run that lost a batch is here too.
         """
         return self._ask(
             title,
@@ -296,6 +333,7 @@ class TransparencyAgent(_FullTextAgent):
             statement.condense_query(),
             min_similarity,
             f"the transparency re-check of {statement.value}",
+            empty_ok=True,
         )
 
     def _ask(
@@ -306,8 +344,15 @@ class TransparencyAgent(_FullTextAgent):
         query: str,
         min_similarity: float,
         stage: str,
+        *,
+        empty_ok: bool = False,
     ) -> TransparencyReply:
-        """The flow both questions share: check, condense once if over budget, ask, read."""
+        """The flow both questions share: check, condense once if over budget, ask, read.
+
+        With *empty_ok*, a digest the condensation left empty, every batch
+        read, answers each statement asked ``not_reported`` without a request
+        (#909): a prompt over an empty paper would be judged as no paper.
+        """
         try:
             similarity = check_min_similarity(min_similarity)
         except ValueError as exc:
@@ -322,8 +367,19 @@ class TransparencyAgent(_FullTextAgent):
 
         sent, condensed_from = stripped, None
         if len(stripped) > self.condense_config.max_context_chars:
-            sent = self._condense_once(title, stripped, query, stage)
+            sent = self._condense_once(title, stripped, query, stage, empty_ok=empty_ok)
             condensed_from = len(stripped)
+            if not sent:
+                logger.info(
+                    "%s of %r: the condensed paper holds nothing on it, read as not_reported",
+                    stage,
+                    title[:LABEL_CHARS],
+                )
+                reply = read_transparency_reply(
+                    _nothing_found_reply(asked), asked, original, similarity
+                )
+                reply.condensed_from_chars = condensed_from
+                return reply
 
         prompt = f"{_question(asked)}\n\nPaper Title: {title}\n\nPaper Text:\n{sent}"
         label = f"{stage} of {title[:LABEL_CHARS]!r}"
