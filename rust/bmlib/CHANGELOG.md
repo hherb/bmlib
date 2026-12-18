@@ -299,6 +299,13 @@ The Python library is documented separately, in the repository's
   as Python, as it already did for a record that is not UTF-8 or does not
   parse. The shared `special_entries` case now matches that reason exactly.
 
+- **One unreadable PRISMA judgement no longer discards its part, and a quote
+  too short to back a claim is not searched** (#910, as in Python; the
+  argument is the root `CHANGELOG.md`'s). `read_part_reply` lists the item in
+  `PartAssessment::missing` with a WARN; `verify_quotes` lists a quote
+  `quote_is_too_short` refuses in its not-found list. New:
+  `quality::QUOTE_MIN_WORDS` and `quality::quote_is_too_short`.
+
 - **A digest that lost part of the paper is refused by the agents that cannot
   say so** (#906, as in Python; the argument is the root `CHANGELOG.md`'s).
   `condense_once`, shared by the RoB 2, design, outcome and transparency

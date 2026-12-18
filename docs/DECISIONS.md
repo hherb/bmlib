@@ -7157,6 +7157,40 @@ The maintainer's choice on 2026-12-17. Both points read as an inconsistency.
   (`full_text_agent.rs`) and `a_digest_that_lost_a_batch_is_refused_and_not_kept`
   (`rob2_agent.rs`).
 
+## quality — one bad PRISMA judgement, and a quote too short to back a claim (#910)
+
+The maintainer's choices on 2026-12-18, both found by the pre-release review
+of 2026-12-17.
+
+- **An item whose judgement is not one of the five strings is `missing`, not
+  the whole part unreadable.** `read_part_reply` raised for one item's
+  `"partially_reported"` or `"Reported"`, so ten good answers were lost with
+  it, and the re-ask sent the identical request. The item is now listed in
+  `missing`, as one the reply left out is, and logged at WARNING with the
+  value. Do not fold case or near-misses into a judgement instead: a
+  judgement is the model's word, shown beside the paper's span, and a
+  guessed one would be bmlib's. Tests:
+  `tests/test_prisma2020_models.py::test_an_unknown_judgement_costs_its_item_only`
+  and Rust's `an_unknown_judgement_costs_its_item_only`.
+- **A quote must hold two word tokens, or be one ID, to back a claim.**
+  `"quotes": ["."]` was found in any paper, so any claim was shown backed.
+  `verify_quotes` (Rust's twin) lists a shorter quote under
+  `quotes_not_found`, unsearched, with an INFO log naming the reason. A word
+  token is a maximal run of Unicode letters and numbers (Python's `\w`
+  without the underscore, Rust's `[\p{L}\p{N}]+`); one token mixing letters
+  (`L`) and decimal digits (`Nd`) is an ID and enough alone. The floor is a
+  floor, not a measure of evidence: `"the results"` passes it. It is placed in
+  `verify_quotes` so every agent gets it at once; it is not a
+  `PassageContradiction`, which says the paper refutes a quote, and not
+  `quotes_dropped`, a count that would lose the quote's text. Measured on
+  StudyAnalyzer's own stored runs (79 PICO and 177 RoB 2/design/outcome
+  citations, real model quotes): none falls under the floor; the shortest
+  RoB 2 quote holds three words. Known limit: a script written without spaces
+  is one token per run, so a Chinese or Japanese quote reads as too short
+  (no paper in that population was). Neither change moves a prompt version:
+  the prompts are unchanged, and only how a reply is read moved. Tests: the
+  `floor_cases` and the verify case `too-short-quotes-are-not-searched` of
+  `tests/fixtures/quote_pieces.json`, read by both languages.
 ## quality — a re-check whose digest is empty reads `not_reported` (#909)
 
 The maintainer's call on 2026-12-18, of two options: read it as

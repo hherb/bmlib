@@ -133,7 +133,8 @@ impl ItemAssessment {
 pub struct PartAssessment {
     /// The items read, in the order asked.
     pub items: Vec<ItemAssessment>,
-    /// Asked ids the reply did not contain.
+    /// Asked ids the reply did not contain, or answered with a judgement that
+    /// is not one of the five strings (#910).
     pub missing: Vec<&'static str>,
     /// Ids the reply answered that were not asked, in the reply's order.
     pub unasked: Vec<String>,
@@ -238,15 +239,16 @@ fn text_field(value: Option<&Value>, name: &str) -> Result<String, String> {
 /// Read a part's reply and verify every item's quotes against `text`.
 ///
 /// Items come back in the order of `asked`. An item the reply lacks is listed
-/// in `missing`; one it adds (not in `asked`) is listed in `unasked`, its
-/// answer unread, with a WARN. An integer id is read as its decimal digits
-/// (`7` as `"7"`).
+/// in `missing`, and so is one whose judgement is not one of the five strings
+/// (`"Reported"` included), with a WARN naming the value (#910); one it adds
+/// (not in `asked`) is listed in `unasked`, its answer unread, with a WARN. An
+/// integer id is read as its decimal digits (`7` as `"7"`).
 ///
 /// # Errors
 ///
 /// A message naming the problem: `items` is not a list, an entry is not an
-/// object, an id is absent or repeated, a judgement is not one of the five
-/// strings, or `min_similarity` is refused. The message lets a re-ask name it.
+/// object, an id is absent or repeated, or `min_similarity` is refused. The
+/// message lets a re-ask name it.
 pub fn read_part_reply(
     data: &Value,
     asked: &[&'static str],
@@ -310,16 +312,21 @@ pub fn read_part_reply(
             part.missing.push(row.id);
             continue;
         };
-        let claimed = entry
+        let Some(claimed) = entry
             .get("judgement")
             .and_then(Value::as_str)
             .and_then(Judgement::parse)
-            .ok_or_else(|| {
-                format!(
-                    "item {asked_id}: unknown judgement {}",
-                    entry.get("judgement").unwrap_or(&Value::Null)
-                )
-            })?;
+        else {
+            // One bad word costs its item, not the part (#910): read as
+            // missing, as an item the reply left out is.
+            log::warn!(
+                target: "bmlib.quality.prisma2020_models",
+                "PRISMA reply has item {asked_id:?} with unknown judgement {}; the item is read as missing",
+                entry.get("judgement").unwrap_or(&Value::Null)
+            );
+            part.missing.push(row.id);
+            continue;
+        };
         let (citations, quotes_not_found, quotes_contradicted, quotes_dropped) =
             verify_quotes(entry.get("quotes"), text, min_similarity).map_err(|e| e.to_string())?;
         let (judgement, unbacked) =

@@ -20,6 +20,9 @@
 //! is `docs/superpowers/specs/2026-10-30-pico-agent-design.md`).
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::LazyLock;
+
+use regex::Regex;
 
 use serde_json::Value;
 
@@ -207,6 +210,39 @@ INSTRUCTIONS:
 
 Consolidated passages:"##;
 
+/// How many word tokens a quote must hold to back a claim (#910): `"."` or
+/// `"the"` is found in any paper, so it would back anything. A single token
+/// that mixes letters and decimal digits (an ID such as `NCT01234567`) is
+/// enough on its own. Python's `QUOTE_MIN_WORDS` is the same, and
+/// `tests/fixtures/quote_pieces.json` pins both.
+pub const QUOTE_MIN_WORDS: usize = 2;
+
+/// A word token: a maximal run of Unicode letters and numbers (Python's `\w`
+/// without the underscore).
+static WORD_TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[\p{L}\p{N}]+").expect("a valid pattern"));
+
+/// A Unicode letter, and a decimal digit (Python's `isalpha` and `isdecimal`).
+static LETTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{L}").expect("a valid pattern"));
+static DIGIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{Nd}").expect("a valid pattern"));
+
+/// Whether `quote` holds too few words to back a claim (#910). Python's
+/// `quote_is_too_short`.
+///
+/// True when it holds fewer than [`QUOTE_MIN_WORDS`] word tokens, unless it is
+/// one token that mixes letters and decimal digits, as an ID does. `"."` and
+/// `"the"` are too short; `"Wellcome Trust"`, `"n = 120"` and `"NCT01234567"`
+/// are not.
+#[must_use]
+pub fn quote_is_too_short(quote: &str) -> bool {
+    let tokens: Vec<&str> = WORD_TOKEN.find_iter(quote).map(|m| m.as_str()).collect();
+    match tokens.as_slice() {
+        tokens if tokens.len() >= QUOTE_MIN_WORDS => false,
+        [token] => !(LETTER.is_match(token) && DIGIT.is_match(token)),
+        _ => true,
+    }
+}
+
 /// The quotes found, the quotes lost, the quotes the paper contradicts
 /// (#647), and how many were not usable text.
 pub type QuoteCheck = (
@@ -217,6 +253,9 @@ pub type QuoteCheck = (
 );
 
 /// Locate the model's quotes in `text`. Python's `verify_quotes`.
+///
+/// A quote too short to back a claim ([`quote_is_too_short`]) is listed as not
+/// found, unsearched (#910).
 ///
 /// # Errors
 ///
@@ -249,6 +288,14 @@ pub fn verify_quotes(
             dropped += 1;
             continue;
         };
+        if quote_is_too_short(quote) {
+            log::info!(
+                target: "bmlib.quality.pico_agent",
+                "Quote {quote:?} is listed as not found: it holds fewer than {QUOTE_MIN_WORDS} words (#910)"
+            );
+            not_found.push(quote.to_string());
+            continue;
+        }
         let matches = locate(quote, text, min_similarity)?;
         if let Some(contradiction) = matches.iter().find_map(|m| m.contradiction) {
             contradicted.push(PicoContradictedQuote {
@@ -1063,7 +1110,7 @@ mod tests {
         );
 
         let found = read_part(
-            Some(&part(json!({"quotes": [quote, "placebo"]}))),
+            Some(&part(json!({"quotes": [quote, "or placebo"]}))),
             TEXT,
             SIM,
         )

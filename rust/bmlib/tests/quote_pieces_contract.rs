@@ -20,7 +20,7 @@
 
 use bmlib::citations::passage_match::ELLIPSIS_PIECE_MIN_WORDS;
 use bmlib::citations::split_at_ellipses;
-use bmlib::quality::verify_quotes;
+use bmlib::quality::{quote_is_too_short, verify_quotes, QUOTE_MIN_WORDS};
 use serde_json::{json, Value};
 
 const FIXTURE: &str = include_str!("../../../tests/fixtures/quote_pieces.json");
@@ -35,6 +35,26 @@ fn min_piece_words_matches_the_contract() {
         fixture()["min_piece_words"].as_u64(),
         Some(ELLIPSIS_PIECE_MIN_WORDS as u64)
     );
+}
+
+#[test]
+fn min_quote_words_matches_the_contract() {
+    assert_eq!(
+        fixture()["min_quote_words"].as_u64(),
+        Some(QUOTE_MIN_WORDS as u64)
+    );
+}
+
+#[test]
+fn floor_cases() {
+    for case in fixture()["floor_cases"].as_array().expect("floor_cases") {
+        let quote = case["quote"].as_str().unwrap();
+        assert_eq!(
+            quote_is_too_short(quote),
+            case["too_short"].as_bool().unwrap(),
+            "{quote:?}"
+        );
+    }
 }
 
 #[test]

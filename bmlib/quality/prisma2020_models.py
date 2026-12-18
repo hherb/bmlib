@@ -93,6 +93,9 @@ class ItemAssessment:
 class PartAssessment:
     """One part's items, the asked ids left out, the ids answered unasked, run notes.
 
+    ``missing`` lists the asked ids the reply left out or answered with a
+    judgement that is not one of the five strings (#910).
+
     ``unasked`` lists the ids the reply answered although they were not asked,
     in the reply's order and as it spelled them (an integer read as its
     digits); their answers are not read (#807).
@@ -182,15 +185,16 @@ def read_part_reply(
     """Read a part's reply and verify every item's quotes against *text*.
 
     Items come back in the order of *asked*.  An item the reply lacks is listed
-    in ``missing``; one it adds (not in *asked*) is listed in ``unasked``, its
-    answer unread, with a WARNING.  An integer id is read as its decimal digits
-    (``7`` as ``"7"``).
+    in ``missing``, and so is one whose judgement is not one of the five
+    strings (``"Reported"`` included), with a WARNING naming the value (#910);
+    one it adds (not in *asked*) is listed in ``unasked``, its answer unread,
+    with a WARNING.  An integer id is read as its decimal digits (``7`` as
+    ``"7"``).
 
     Raises:
         UnreadableReplyError: A ``ValueError`` saying that ``items`` is not a
-            list, an entry is not an object, an id is absent or repeated, or a
-            judgement is not one of the five strings; the message names it, so
-            a re-ask can.
+            list, an entry is not an object, or an id is absent or repeated;
+            the message names it, so a re-ask can.
         ValueError: An id of *asked* is not on the checklist (a caller's
             mistake, not the model's).
     """
@@ -233,11 +237,19 @@ def read_part_reply(
         if entry is None:
             part.missing.append(item_id)
             continue
-        raw = str(entry.get("judgement"))
+        raw = entry.get("judgement")
         try:
-            claimed = Judgement(raw)
+            claimed = Judgement(str(raw))
         except ValueError:
-            raise UnreadableReplyError(f"item {item_id}: unknown judgement {raw!r}") from None
+            # One bad word costs its item, not the part (#910): read as missing,
+            # as an item the reply left out is.
+            logger.warning(
+                "PRISMA reply has item %r with unknown judgement %r; the item is read as missing",
+                item_id,
+                raw,
+            )
+            part.missing.append(item_id)
+            continue
         citations, not_found, contradicted, dropped = verify_quotes(
             entry.get("quotes"), text, min_similarity
         )

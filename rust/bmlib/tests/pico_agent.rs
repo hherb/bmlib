@@ -178,3 +178,31 @@ impl ContextModel for NoModel {
 fn the_pico_condenser_builds() {
     PicoAgent::pico_condenser(&NoModel, 0.1, 4096).expect("both prompts carry both placeholders");
 }
+
+#[test]
+fn a_too_short_quote_is_lost_and_says_why() {
+    // #910: "placebo" is in the text, so only the floor keeps it from citing.
+    common::log_capture::start();
+    let (citations, not_found, contradicted, dropped) = bmlib::quality::verify_quotes(
+        Some(&serde_json::json!(["placebo"])),
+        "Patients received metformin or placebo.",
+        0.85,
+    )
+    .unwrap();
+    assert!(citations.is_empty());
+    assert_eq!(not_found, ["placebo"]);
+    assert!(contradicted.is_empty());
+    assert_eq!(dropped, 0);
+    let records: Vec<(log::Level, String)> = common::log_capture::take("bmlib.quality.pico_agent")
+        .into_iter()
+        .map(|r| (r.level, r.message))
+        .collect();
+    assert_eq!(
+        records,
+        [(
+            log::Level::Info,
+            "Quote \"placebo\" is listed as not found: it holds fewer than 2 words (#910)"
+                .to_string()
+        )]
+    );
+}

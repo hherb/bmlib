@@ -181,7 +181,7 @@
       ],
       "min_similarity": 0.9,
       "replies": [
-        "{\"items\": [{\"id\": \"6\", \"judgement\": \"maybe\", \"explanation\": \"why\", \"quotes\": [\"We searched MEDLINE and Embase from inception to March 2020\"]}]}",
+        "{\"items\": [{\"id\": \"6\", \"judgement\": \"reported\", \"explanation\": \"why\", \"quotes\": []}, {\"id\": \"6\", \"judgement\": \"reported\", \"explanation\": \"why\", \"quotes\": []}]}",
         "{\"items\": [{\"id\": \"6\", \"judgement\": \"partly_reported\", \"explanation\": \"Two databases with an end date; no other sources.\", \"quotes\": [\"We searched MEDLINE and Embase from inception to March 2020\"]}, {\"id\": \"7\", \"judgement\": \"not_reported\", \"explanation\": \"No search string is given.\", \"quotes\": []}, {\"id\": \"8\", \"judgement\": \"reported\", \"explanation\": \"Two independent reviewers screened.\", \"quotes\": [\"Two reviewers independently screened titles and abstracts\"]}]}"
       ],
       "text": "Methods. Studies were eligible if they were randomised trials of adults with asthma. We searched MEDLINE and Embase from inception to March 2020. Two reviewers independently screened titles and abstracts, resolving disagreements by discussion.",
@@ -189,6 +189,23 @@
     },
     "fn": "part",
     "name": "unreadable_then_whole"
+  },
+  {
+    "args": {
+      "item_ids": [
+        "6",
+        "7",
+        "8"
+      ],
+      "min_similarity": 0.9,
+      "replies": [
+        "{\"items\": [{\"id\": \"6\", \"judgement\": \"Reported\", \"explanation\": \"Two databases with an end date; no other sources.\", \"quotes\": [\"We searched MEDLINE and Embase from inception to March 2020\"]}, {\"id\": \"7\", \"judgement\": \"not_reported\", \"explanation\": \"No search string is given.\", \"quotes\": []}, {\"id\": \"8\", \"judgement\": \"reported\", \"explanation\": \"Two independent reviewers screened.\", \"quotes\": [\"Two reviewers independently screened titles and abstracts\"]}]}"
+      ],
+      "text": "Methods. Studies were eligible if they were randomised trials of adults with asthma. We searched MEDLINE and Embase from inception to March 2020. Two reviewers independently screened titles and abstracts, resolving disagreements by discussion.",
+      "title": "Inhaled steroids in asthma: a systematic review"
+    },
+    "fn": "part",
+    "name": "unknown_judgement_is_missing"
   },
   {
     "args": {

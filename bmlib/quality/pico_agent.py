@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 from collections.abc import Callable
 from typing import Any, TypeVar
 
@@ -123,6 +124,34 @@ _NOT_A_REQUEST_FAILURE: tuple[type[BaseException], ...] = (*_BUG_TYPES, ImportEr
 
 #: What the stop's refusal and :attr:`PicoErrorKind.STOPPED` say.
 STOPPED_MESSAGE = "stopped before the next request was sent"
+
+#: How many word tokens a quote must hold to back a claim (#910): ``"."`` or
+#: ``"the"`` is found in any paper, so it would back anything.  A single token
+#: that mixes letters and decimal digits (an ID such as ``NCT01234567``) is
+#: enough on its own.  Rust's ``QUOTE_MIN_WORDS`` is the same, and
+#: ``tests/fixtures/quote_pieces.json`` pins both.
+QUOTE_MIN_WORDS = 2
+
+#: A word token: a maximal run of Unicode letters and numbers (``\w`` without
+#: the underscore), Rust's ``[\p{L}\p{N}]+``.
+_WORD_TOKEN = re.compile(r"[^\W_]+")
+
+
+def quote_is_too_short(quote: str) -> bool:
+    """Whether *quote* holds too few words to back a claim (#910).
+
+    True when it holds fewer than :data:`QUOTE_MIN_WORDS` word tokens, unless
+    it is one token that mixes letters and decimal digits, as an ID does.
+    ``"."`` and ``"the"`` are too short; ``"Wellcome Trust"``, ``"n = 120"``
+    and ``"NCT01234567"`` are not.
+    """
+    tokens = _WORD_TOKEN.findall(quote)
+    if len(tokens) >= QUOTE_MIN_WORDS:
+        return False
+    if len(tokens) == 1:
+        token = tokens[0]
+        return not (any(c.isalpha() for c in token) and any(c.isdecimal() for c in token))
+    return True
 
 
 class _UnreadableReplyError(ValueError):
@@ -344,7 +373,9 @@ def verify_quotes(
     Returns:
         ``(citations, not_found, contradicted, dropped)``: the paper's spans
         for the quotes found, in the order the quotes came and each span once;
-        the quotes not found, verbatim; the quotes the paper contradicts, each
+        the quotes not found, verbatim (a quote too short to back a claim,
+        :func:`quote_is_too_short`, among them, unsearched, #910); the quotes
+        the paper contradicts, each
         with :func:`~bmlib.citations.find_passage`'s reason (#647); and how
         many were not usable text at all.  An absent
         ``quotes`` (``None``) drops nothing, and a bare string reads as a list
@@ -371,6 +402,14 @@ def verify_quotes(
     for quote in quotes:
         if not isinstance(quote, str) or not quote.strip():
             dropped += 1
+            continue
+        if quote_is_too_short(quote):
+            logger.info(
+                "Quote %r is listed as not found: it holds fewer than %d words (#910)",
+                quote,
+                QUOTE_MIN_WORDS,
+            )
+            not_found.append(quote)
             continue
         matches = _locate(quote, text, min_similarity)
         contradiction = next((m.contradiction for m in matches if m.contradiction), None)
