@@ -26,7 +26,7 @@ import pytest
 
 from bmlib.citations import split_at_ellipses
 from bmlib.citations.passage_match import ELLIPSIS_PIECE_MIN_WORDS
-from bmlib.quality import verify_quotes
+from bmlib.quality import QUOTE_MIN_WORDS, quote_is_too_short, verify_quotes
 
 _FIXTURE = json.loads(
     (Path(__file__).parent / "fixtures" / "quote_pieces.json").read_text(encoding="utf-8")
@@ -35,6 +35,15 @@ _FIXTURE = json.loads(
 
 def test_min_piece_words_matches_the_contract() -> None:
     assert _FIXTURE["min_piece_words"] == ELLIPSIS_PIECE_MIN_WORDS
+
+
+def test_min_quote_words_matches_the_contract() -> None:
+    assert _FIXTURE["min_quote_words"] == QUOTE_MIN_WORDS
+
+
+@pytest.mark.parametrize("case", _FIXTURE["floor_cases"], ids=lambda c: repr(c["quote"]))
+def test_floor_case(case: dict[str, Any]) -> None:
+    assert quote_is_too_short(case["quote"]) is case["too_short"]
 
 
 @pytest.mark.parametrize("case", _FIXTURE["split_cases"], ids=lambda c: c["name"])

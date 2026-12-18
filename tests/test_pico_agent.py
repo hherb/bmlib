@@ -141,10 +141,10 @@ class TestReadingAReply:
     def test_a_found_quote_outranks_a_contradicted_one(self) -> None:
         quote = "Adults aged 40-60 were randomised to metformin or placebo."
 
-        result = read_part(part(quotes=[quote, "placebo"]), TEXT, SIM)
+        result = read_part(part(quotes=[quote, "or placebo"]), TEXT, SIM)
 
         assert result.state is PicoPartState.VERIFIED
-        assert [c.text for c in result.citations] == ["placebo"]
+        assert [c.text for c in result.citations] == ["or placebo"]
         assert [q.quote for q in result.quotes_contradicted] == [quote]
 
     def test_contradicted_quotes_keep_their_order_and_repeats(self) -> None:
@@ -214,13 +214,13 @@ class TestReadingAReply:
         assert result.quotes_dropped == 1
 
     def test_a_non_string_quote_is_dropped_and_counted(self) -> None:
-        result = read_part(part(quotes=[3, "  ", "metformin"]), TEXT, SIM)
+        result = read_part(part(quotes=[3, "  ", "to metformin"]), TEXT, SIM)
 
         assert result.quotes_dropped == 2
-        assert [c.text for c in result.citations] == ["metformin"]
+        assert [c.text for c in result.citations] == ["to metformin"]
 
     def test_a_repeated_span_is_cited_once(self) -> None:
-        result = read_part(part(quotes=["metformin", "Metformin"]), TEXT, SIM)
+        result = read_part(part(quotes=["to metformin", "To metformin"]), TEXT, SIM)
 
         assert len(result.citations) == 1
 
@@ -359,10 +359,10 @@ class TestVerifyQuotes:
     ) -> None:
         contradicted = "Adults aged 40-60 were randomised to metformin or placebo."
         citations, lost, refuted, dropped = verify_quotes(
-            ["placebo", "unrelated words here", None, contradicted], TEXT, SIM
+            ["or placebo", "unrelated words here", None, contradicted], TEXT, SIM
         )
 
-        assert [c.text for c in citations] == ["placebo"]
+        assert [c.text for c in citations] == ["or placebo"]
         assert lost == ["unrelated words here"]
         assert refuted == [PicoContradictedQuote(contradicted, PassageContradiction.NUMBER)]
         assert dropped == 1
@@ -965,8 +965,8 @@ class TestTheThresholdIsTheCallers:
 
 class TestWhatAReplyGives:
     def test_citations_keep_the_quotes_order(self) -> None:
-        result = read_part(part(quotes=["placebo", "metformin"]), TEXT, SIM)
-        assert [c.text for c in result.citations] == ["placebo", "metformin"]
+        result = read_part(part(quotes=["or placebo", "to metformin"]), TEXT, SIM)
+        assert [c.text for c in result.citations] == ["or placebo", "to metformin"]
 
     def test_an_unverified_part_counts_in_the_mean(self) -> None:
         extraction = read_extraction(

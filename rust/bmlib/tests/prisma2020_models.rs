@@ -268,10 +268,42 @@ fn a_reply_of_only_asked_items_lists_none_unasked() {
 }
 
 #[test]
-fn unknown_judgement_is_unreadable() {
-    let error =
-        read_part_reply(&reply(vec![entry("7", "maybe", &[])]), &["7"], TEXT, 0.85).unwrap_err();
-    assert!(error.contains("maybe"), "{error}");
+fn an_unknown_judgement_costs_its_item_only() {
+    // #910: one bad word used to discard the whole part.
+    for bad in [
+        json!("maybe"),
+        json!("Reported"),
+        json!("partially_reported"),
+        Value::Null,
+        json!(3),
+        json!(["reported"]),
+    ] {
+        let mut seven = entry("7", "reported", &[]);
+        seven["judgement"] = bad.clone();
+        common::log_capture::start();
+        let part = read_part_reply(
+            &reply(vec![seven, entry("8", "reported", &[QUOTE])]),
+            &["7", "8"],
+            TEXT,
+            0.85,
+        )
+        .unwrap();
+        assert_eq!(part.missing, vec!["7"], "{bad}");
+        let read: Vec<&str> = part.items.iter().map(|row| row.id).collect();
+        assert_eq!(read, ["8"], "{bad}");
+        let warnings: Vec<String> = common::log_capture::take("bmlib.quality.prisma2020_models")
+            .into_iter()
+            .filter(|r| r.level == log::Level::Warn)
+            .map(|r| r.message)
+            .collect();
+        assert_eq!(
+            warnings,
+            [format!(
+                "PRISMA reply has item \"7\" with unknown judgement {bad}; the item is read as missing"
+            )],
+            "{bad}"
+        );
+    }
 }
 
 #[test]

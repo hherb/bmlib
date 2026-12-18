@@ -1102,6 +1102,7 @@ extract_prepared(prepared: PicoPrepared, *, min_similarity: float) -> PicoExtrac
 ```
 
 - **`min_similarity` is required and has no default.** It is `find_passage`'s threshold: how close a quote must be to a span of the text to count as found. It is set by measurement, by the caller. A value outside (0, 1], NaN or a `bool` raises `ValueError` before any request.
+- *(unreleased, #910)* **A quote too short to back a claim is not searched.** `"."` or `"the"` is found in any paper, so it would back anything. A quote must hold at least `QUOTE_MIN_WORDS` (2) word tokens, runs of Unicode letters and numbers, or be one token that mixes letters and decimal digits, as an ID does (`NCT01234567`). `quote_is_too_short` says which; a shorter quote is listed in `quotes_not_found`, and logged at INFO with the reason. The rule is `verify_quotes`', so it holds for every agent that locates quotes: PICO, PRISMA 2020, the design, outcome and RoB 2 steps, D5's facts and transparency. A one-word quote such as a funder's name alone (`"Wellcome"`) no longer backs a claim. Text without spaces between words (Chinese, Japanese) is one token per run, so a quote in it reads as too short.
 - **Citation offsets are code points into `text` exactly as passed**, so `text[c.start:c.end]` is the passage to highlight. Quotes are searched in `text` only, never in `title`; a caller who wants a title quote found puts the title in `text` (a `CanonicalText.text` already starts with it).
 - **The caller chooses the text.** An abstract keeps the suitability check cheap; the full text gives the extraction its evidence.
 - *(0.13.0, #640)* **`num_ctx`** is sent with every request the agent makes, the condenser's included, so Ollama loads the model with that window rather than its own, often much smaller, default (and does not drop the start of a paper that would not fit). `None` sends none; other providers ignore it. A value that is not an `int` in 1..2³²−1 (a `bool` included) raises `ValueError` at construction.
@@ -1283,7 +1284,7 @@ The rule only ever downgrades. A `not_reported` is never upgraded because a quot
 `PartAssessment` carries:
 
 - `items`, in the order the ids were asked.
-- `missing`: asked ids the reply left out, for the caller to ask again.
+- `missing`: asked ids the reply left out, for the caller to ask again. *(unreleased, #910)* An item whose judgement is not one of the five strings (`"Reported"`, `"partially_reported"`, `null`) is listed here too, and logged at WARNING with the value; the part's other items are kept. Before, one such item made the whole part unreadable.
 - `unasked`: ids the reply answered though they were not asked, in reply order and as spelled (#807). Their answers are not read, and each is logged at WARNING.
 - `condensed_from_chars`, `condensation_status` and `notes`, as PICO's results carry them.
 

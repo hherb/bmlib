@@ -449,6 +449,19 @@ All notable changes to bmlib are documented here. The format is based on
   folds case (macOS, Windows), a `Records/` folder is `records/` itself, whose
   records the scan reads, and not a stray folder.
 
+- **One unreadable PRISMA judgement no longer discards its part, and a quote
+  too short to back a claim is not searched** (#910, both languages; the
+  PRISMA agent is unreleased). `read_part_reply` lists an item whose
+  judgement is not one of the five strings (`"Reported"`,
+  `"partially_reported"`) in `missing`, with a WARNING naming the value; the
+  other items are kept, where the part was unreadable before. `verify_quotes`,
+  which every quote-checking agent shares, refuses a quote of fewer than
+  `QUOTE_MIN_WORDS` (2) word tokens unless it is one token mixing letters and
+  digits (an ID): `"."` was found in any paper and backed any claim. Such a
+  quote is listed in `quotes_not_found`. New: `QUOTE_MIN_WORDS` and
+  `quote_is_too_short` in `bmlib.quality`, pinned by
+  `tests/fixtures/quote_pieces.json`.
+
 - **A digest that lost part of the paper is refused by the agents that cannot
   say so** (#906, both languages). The RoB 2, design, outcome and transparency
   agents used a digest whose condensation lost a batch (`PARTIAL`) as if it
