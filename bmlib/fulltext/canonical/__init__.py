@@ -21,9 +21,11 @@ See :mod:`bmlib.fulltext.canonical.model` for the layout and the offset unit.
 
 from bmlib.fulltext.canonical.assess import (
     MIN_BODY_WORDS,
+    UNSPACED_SCRIPT_RANGES,
     FullTextAssessment,
     assess_full_text,
     count_words,
+    is_unspaced_script,
 )
 from bmlib.fulltext.canonical.chunk import (
     ABBREVIATIONS,
@@ -102,6 +104,7 @@ __all__ = [
     "PDF_CANONICAL_VERSION",
     "PLAIN_TEXT_VERSION",
     "TOP_LEVEL",
+    "UNSPACED_SCRIPT_RANGES",
     "BlockDraft",
     "BlockKind",
     "CanonicalBlock",
@@ -125,6 +128,7 @@ __all__ = [
     "chunk_canonical",
     "count_words",
     "is_abbreviation",
+    "is_unspaced_script",
     "is_white_space",
     "join_soft_hyphens",
     "normalise_whitespace",

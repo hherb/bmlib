@@ -98,6 +98,13 @@ def written_cases() -> list[tuple[str, str]]:
         ("table-rows-count", "## Methods\n\n" + "\n".join([row] * (n // 10)) + "\n\n## Results"),
         # U+001C is not White_Space; U+00A0 and U+3000 are: four words.
         ("white-space-rule", "## Methods\n\na\u001cb c\u00a0d\u3000e\n\n## Results"),
+        # Each Han character is a word, and so is each "。" (in no unspaced
+        # script, alone between two): "研究" is two words, "结果。" three, so
+        # n // 2 + 3 * (n // 6 + 1) words, just over n.
+        (
+            "unspaced-script-words",
+            "## Methods\n\n" + "研究" * (n // 4) + "\n\n## Results\n\n" + "结果。" * (n // 6 + 1),
+        ),
         ("no-headings", words(n)),
         ("empty", ""),
     ]

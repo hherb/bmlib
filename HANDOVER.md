@@ -1,26 +1,27 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-18 (**#907 and #912's fifth rule, branch
-`fix/appraisal-reader-907`**; before it #906 and #908, PRs #917 and #918). **0.14.0 is on PyPI**
+_Last updated: 2026-12-18 (**words in scripts without spaces, and #871's
+quote rule, branch `fix/cjk-words-eu-ct-quote`**; before it #907, PR #924). **0.14.0 is on PyPI**
 (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
 maintainer's: publish crate 0.5.0**
 (crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
 
-## This branch: #907, the appraisal file read in linear time and memory
+## This branch: words in scripts without spaces, and #871's quote rule
 
-Python's repeat-name check built every child's path text before visiting any
-(a 60 KB file took 453 MB to refuse); it now holds paths as parent links. Both
-languages checked each run against every appraisal (quadratic: 13 s of CPU at
-12,000 pairs in Python); the appraisal is now looked up by uuid. Refusals and
-messages are unchanged. The review's 111 s at 41 MB was not reproduced as
-such: the profile of a scaled file showed `_check_pairing` as the only cost
-growing faster than the file. **#912's fifth rule** rides along: the "held
-across records" case's A4 judges D2-D5 and the overall for two outcomes, which
-kills the mutants keying a domain or an overall by anything but its outcome.
-Python pins both halves with a tracemalloc and a CPU-time test; Rust has no
-timing test (its contract replays the refusal order).
+The maintainer's calls of 2026-12-18 on the two points PRs #920 and #923 left
+to sign off (DECISIONS, *words in scripts without spaces*). In Han, kana,
+Thai, Lao, Khmer and Myanmar (`UNSPACED_SCRIPT_RANGES`) each character is a
+word, for `quote_is_too_short`, `count_words` and the ellipsis pieces of
+`verify_quotes`; a Chinese quote was refused by #910's floor. And
+`quote_holds_id` compares by `_normalise`, so a quote printing
+`2023-507370-41` holds `2023-507370-41-00`. Kana and the Southeast Asian
+scripts count high (a shortcut: ICU would segment them). **Filed**: #931 (the
+PDF title's junk rule, a `pdf-8` call) and #932 (the heading table is English
+only, so a paper headed in another language is never full text).
+**PR #924 (merged)**: #907, the appraisal file read in linear time and memory,
+and #912's fifth rule.
 
 ## PR #916 (merged): #885, a cell that spans rows is read
 
@@ -64,20 +65,17 @@ findings that have no PR):
   #916** (a padding budget of 100,000 empty cells; the issue's three documents
   render to under 80,000 characters). **The issue is still open and can be
   closed** (the maintainer's to close).
-- **#907**: this branch.
+- **#907**: closed by PR #924.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
   condense prompt asks for nothing where the statement is absent. The
   maintainer chose `not_reported`, and PR #921 does that. It left two open:
   #922 (Python's `assess` sends an empty digest from a caller's condenser,
   where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
   digest now also fires for a re-check's answer).
-- **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
-  that item `missing`, with a WARNING), and a one-character quote backs any
-  claim (a floor, or the limit stated).
+- **#910**: closed by PR #923; its CJK limit is lifted on this branch.
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**: all five rules are now covered (four by PR #915, the fifth on
-  this branch); it closes with this branch's PR.
+- **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
 - **#913** Most of bmlib's own exception classes cannot be pickled
   (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
   fixing `PartsError`. Not a blocker.

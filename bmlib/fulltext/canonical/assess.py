@@ -43,6 +43,31 @@ from bmlib.fulltext.segmenter import match_section_type
 #: shorter paper is misjudged.
 MIN_BODY_WORDS = 1000
 
+#: The code point ranges, inclusive, of the scripts written without spaces
+#: between words: Thai, Lao, Myanmar, Khmer, the Japanese kana (with the
+#: iteration marks and ideographic zero) and Han.  Each of their characters
+#: counts as a word of its own (:func:`count_words`,
+#: :func:`bmlib.quality.quote_is_too_short`), as Unicode's default word
+#: boundaries (UAX #29) split Han.  Rust's ``UNSPACED_SCRIPT_RANGES`` is the
+#: same, and ``tests/fixtures/quote_pieces.json`` pins both.
+#: shortcut: a word of kana, Thai, Lao, Khmer or Myanmar spans several
+#: characters, so their counts run high; a dictionary segmenter (ICU) would
+#: count them right, once a paper in those scripts is measured.
+UNSPACED_SCRIPT_RANGES: tuple[tuple[int, int], ...] = (
+    (0x0E00, 0x0E7F),  # Thai
+    (0x0E80, 0x0EFF),  # Lao
+    (0x1000, 0x109F),  # Myanmar
+    (0x1780, 0x17FF),  # Khmer
+    (0x3005, 0x3007),  # 々 〆 〇
+    (0x3040, 0x30FF),  # Hiragana, Katakana
+    (0x31F0, 0x31FF),  # Katakana Phonetic Extensions
+    (0x3400, 0x4DBF),  # CJK Unified Ideographs Extension A
+    (0x4E00, 0x9FFF),  # CJK Unified Ideographs
+    (0xF900, 0xFAFF),  # CJK Compatibility Ideographs
+    (0xFF66, 0xFF9F),  # Halfwidth Katakana
+    (0x20000, 0x323AF),  # CJK Unified Ideographs Extensions B to H
+)
+
 #: Headings whose sections, and those nested under them, are not the body.
 _NOT_BODY = frozenset({SectionType.ABSTRACT, SectionType.REFERENCES})
 
@@ -83,12 +108,26 @@ class FullTextAssessment:
         }
 
 
+def is_unspaced_script(ch: str) -> bool:
+    """Whether *ch* is in a script written without spaces (:data:`UNSPACED_SCRIPT_RANGES`)."""
+    code = ord(ch)
+    return any(low <= code <= high for low, high in UNSPACED_SCRIPT_RANGES)
+
+
 def count_words(text: str) -> int:
-    """The number of runs of characters that are not :func:`is_white_space`."""
+    """The number of words in *text*.
+
+    A word is a run of characters that are not :func:`is_white_space`, but a
+    character of a script written without spaces (:func:`is_unspaced_script`)
+    is a word on its own: ``"研究ACE2"`` is three words.
+    """
     words = 0
     in_word = False
     for ch in text:
         if is_white_space(ch):
+            in_word = False
+        elif is_unspaced_script(ch):
+            words += 1
             in_word = False
         elif not in_word:
             words += 1

@@ -31,8 +31,9 @@ use crate::citations::passage_match::ELLIPSIS_PIECE_MIN_WORDS;
 use crate::citations::{find_passage, split_at_ellipses, InvalidSimilarity, PassageMatch};
 use crate::context_processor::llm_processor::{ContextModel, PromptTemplates};
 use crate::context_processor::ProcessingConfig;
+use crate::fulltext::canonical::{count_words, UNSPACED_SCRIPT_RANGES};
 use crate::llm::LLMMessage;
-use crate::pyvalue::{is_python_space, python_strip};
+use crate::pyvalue::python_strip;
 use crate::quality::agent_chat::{JsonChat, STOPPED_MESSAGE};
 use crate::quality::cochrane_assessor::{
     clamped_confidence, condense_checked, Condenser, LlmCondenser,
@@ -217,10 +218,19 @@ Consolidated passages:"##;
 /// `tests/fixtures/quote_pieces.json` pins both.
 pub const QUOTE_MIN_WORDS: usize = 2;
 
-/// A word token: a maximal run of Unicode letters and numbers (Python's `\w`
-/// without the underscore).
-static WORD_TOKEN: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"[\p{L}\p{N}]+").expect("a valid pattern"));
+/// A word token: one letter or number of a script written without spaces
+/// ([`UNSPACED_SCRIPT_RANGES`]), or a maximal run of the other Unicode letters
+/// and numbers (Python's `\w` without the underscore). Python's `_WORD_TOKEN`.
+static WORD_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
+    let unspaced: String = UNSPACED_SCRIPT_RANGES
+        .iter()
+        .map(|(low, high)| format!("\\x{{{low:X}}}-\\x{{{high:X}}}"))
+        .collect();
+    Regex::new(&format!(
+        "[[\\p{{L}}\\p{{N}}]&&[{unspaced}]]|[[\\p{{L}}\\p{{N}}]--[{unspaced}]]+"
+    ))
+    .expect("a valid pattern")
+});
 
 /// A Unicode letter, and a decimal digit (Python's `isalpha` and `isdecimal`).
 static LETTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{L}").expect("a valid pattern"));
@@ -230,9 +240,10 @@ static DIGIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{Nd}").expect("a
 /// `quote_is_too_short`.
 ///
 /// True when it holds fewer than [`QUOTE_MIN_WORDS`] word tokens, unless it is
-/// one token that mixes letters and decimal digits, as an ID does. `"."` and
-/// `"the"` are too short; `"Wellcome Trust"`, `"n = 120"` and `"NCT01234567"`
-/// are not.
+/// one token that mixes letters and decimal digits, as an ID does. A letter of
+/// a script written without spaces is a token on its own, so `"研究"` is two.
+/// `"."`, `"the"` and `"研"` are too short; `"Wellcome Trust"`, `"n = 120"`,
+/// `"研究"` and `"NCT01234567"` are not.
 #[must_use]
 pub fn quote_is_too_short(quote: &str) -> bool {
     let tokens: Vec<&str> = WORD_TOKEN.find_iter(quote).map(|m| m.as_str()).collect();
@@ -338,8 +349,9 @@ pub fn verify_quotes(
 /// and all) is matched as before. When it is neither found nor contradicted
 /// and it holds an ellipsis, the pieces [`split_at_ellipses`] cuts it into are
 /// located one by one, unless a piece is shorter than
-/// [`ELLIPSIS_PIECE_MIN_WORDS`] words, which would match almost anywhere:
-/// then the whole quote's miss stands.
+/// [`ELLIPSIS_PIECE_MIN_WORDS`] words ([`count_words`], which counts a
+/// character of a script written without spaces as a word), which would match
+/// almost anywhere: then the whole quote's miss stands.
 fn locate(
     quote: &str,
     text: &str,
@@ -350,13 +362,11 @@ fn locate(
         return Ok(vec![whole]);
     }
     let pieces = split_at_ellipses(quote);
-    let words = |piece: &String| {
-        piece
-            .split(is_python_space)
-            .filter(|w| !w.is_empty())
-            .count()
-    };
-    if pieces.is_empty() || pieces.iter().any(|p| words(p) < ELLIPSIS_PIECE_MIN_WORDS) {
+    if pieces.is_empty()
+        || pieces
+            .iter()
+            .any(|p| count_words(p) < ELLIPSIS_PIECE_MIN_WORDS)
+    {
         return Ok(vec![whole]);
     }
     pieces

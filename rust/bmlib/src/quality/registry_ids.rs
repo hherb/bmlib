@@ -230,16 +230,16 @@ fn bare(id: &str) -> String {
 /// Only letters and digits are compared, without case, whatever stands between
 /// them, because papers print `NCT 05167019`, `NCT# 03393013` and EudraCT
 /// numbers with a typographic hyphen. What the comparison of IDs drops is not
-/// asked for (a PROSPERO or EudraCT word, ANZCTR's `p`), but for an EU CT
-/// number's fourth group, which is (#871): a quote that prints
-/// `2023-507370-41` does not print `2023-507370-41-00`. An ID cut out of a
-/// longer number or word is not held, by the rule [`find_registry_ids`]
+/// asked for (a PROSPERO or EudraCT word, ANZCTR's `p`, an EU CT number's
+/// fourth group, #871): a quote that prints `2023-507370-41` or
+/// `2023-507370-41-01` holds `2023-507370-41-00`, the same ID. An ID cut out
+/// of a longer number or word is not held, by the rule [`find_registry_ids`]
 /// searches by. A string [`is_registry_id`] refuses is held by no quote.
 pub fn quote_holds_id(quote: &str, id: &str) -> bool {
     if !is_registry_id(id) {
         return false;
     }
-    let chars: Vec<String> = bare(id)
+    let chars: Vec<String> = normalise(id)
         .to_lowercase()
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || !c.is_ascii())

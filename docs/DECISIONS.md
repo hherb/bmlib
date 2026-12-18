@@ -7026,13 +7026,9 @@ The maintainer's call on 2026-12-18. The cases named are in
   check digits), so a fourth group exists only in the EU CT format, and the
   handbook's own example (`2025-123456-12`) does not start with 5. Case
   `eudract` is re-pinned: `2004-000123-12` and `2004-000123-12-00` are one ID.
-- **`quote_holds_id` still asks for the fourth group.** It answers whether a
-  quote prints the ID as named (#876), so it compares the ID without its
-  registry word and ANZCTR's `p` (`_bare`), not by `_normalise`. A quote
-  printing `2023-507370-41-00` holds `2023-507370-41`, as before; one
-  printing `-41` does not hold `-41-00`, nor `-41-00` hold `-41-01` (quotes
-  `eu_ct_number_with_more_than_printed`,
-  `eu_ct_number_with_another_counter`).
+- ~~**`quote_holds_id` still asks for the fourth group.**~~ Reversed the same
+  day (the next section): a quote holds an EU CT number with or without its
+  fourth group, as the IDs are compared.
 - **Measured**: of the 97,909 articles of PMC's
   `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`, 17 hold a four-group
   number in their XML (ASCII hyphens; a typographic hyphen is not searched
@@ -7185,12 +7181,54 @@ of 2026-12-17.
   `quotes_dropped`, a count that would lose the quote's text. Measured on
   StudyAnalyzer's own stored runs (79 PICO and 177 RoB 2/design/outcome
   citations, real model quotes): none falls under the floor; the shortest
-  RoB 2 quote holds three words. Known limit: a script written without spaces
-  is one token per run, so a Chinese or Japanese quote reads as too short
-  (no paper in that population was). Neither change moves a prompt version:
+  RoB 2 quote holds three words. A script written without spaces was one
+  token per run, so a Chinese or Japanese quote read as too short; the next
+  section gives such scripts a word per character. Neither change moves a prompt version:
   the prompts are unchanged, and only how a reply is read moved. Tests: the
   `floor_cases` and the verify case `too-short-quotes-are-not-searched` of
   `tests/fixtures/quote_pieces.json`, read by both languages.
+## quality — words in scripts without spaces, and an EU CT quote without its fourth group (#910, #871)
+
+The maintainer's calls on 2026-12-18, on the two points the #910 and #871
+PRs left to sign off.
+
+- **In a script written without spaces, each character is a word.** Han,
+  the Japanese kana, Thai, Lao, Khmer and Myanmar
+  (`UNSPACED_SCRIPT_RANGES` in `bmlib.fulltext.canonical`, twelve inclusive
+  code point ranges, the same in Rust) put no space between words, so a
+  run-based count read a Chinese sentence as one word. Three rules count
+  that way now: `quote_is_too_short` (a letter or number of such a script is
+  a token on its own, so `"研究"` passes the floor and `"研"` does not),
+  `count_words` (`"研究ACE2"` is three words; `assess_full_text`'s
+  `body_words`) and the ellipsis rule of `verify_quotes`, whose pieces are
+  now counted by `count_words` in both languages (before, by Python's
+  white space in each, which also split at U+001C–U+001F: a piece of an
+  LLM's quote holding one of those counts one word fewer now). Han is split
+  per character as Unicode's default word boundaries (UAX #29) split it.
+  **Shortcut**: a word of kana, Thai, Lao, Khmer or Myanmar spans several
+  characters, so their counts run high; a dictionary segmenter (ICU) would
+  count them right, once a paper in those scripts is measured. Hangul is
+  written with spaces and is not in the list. Two neighbours are left open:
+  the PDF metadata title's three-word junk rule counts by white space (#931,
+  a converter change, `pdf-8`), and the heading table that
+  `assess_full_text` needs is English only, so a paper headed in another
+  language is not full text whatever its length (#932).
+- **A quote holds an EU CT number with or without its fourth group.**
+  `quote_holds_id` compares the ID by `_normalise`, as `find_registry_ids`
+  and `registry_ids_found` do (#871), not by `_bare`: a quote printing
+  `2023-507370-41` or `2023-507370-41-01` holds `2023-507370-41-00`, the same
+  application. A quote that runs the number into more digits
+  (`2023-507370-4100`) or prints another third group (`-42`) still does not.
+  Quotes `eu_ct_number_printed_without_its_tail` and
+  `eu_ct_number_with_another_counter` are re-pinned to `true`; two new
+  quotes pin the refusals.
+- **Tests**: `unspaced_script_ranges`, seven `floor_cases` and the verify
+  case `unspaced-script-pieces` in `tests/fixtures/quote_pieces.json`; case
+  `unspaced-script-words` in `tests/fixtures/full_text_assessment.json`;
+  the quotes above in `tests/fixtures/registry_ids.json`; every range's ends
+  counted by `test_each_character_of_an_unspaced_script_is_a_word` and its
+  Rust twin.
+
 ## quality — a re-check whose digest is empty reads `not_reported` (#909)
 
 The maintainer's call on 2026-12-18, of two options: read it as
