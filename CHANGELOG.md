@@ -452,7 +452,7 @@ All notable changes to bmlib are documented here. The format is based on
 - **One unreadable PRISMA judgement no longer discards its part, and a quote
   too short to back a claim is not searched** (#910, both languages; the
   PRISMA agent is unreleased). `read_part_reply` lists an item whose
-  judgement is not one of the five strings (`"Reported"`,
+  judgement is not one of the five strings (such as `"Reported"` or
   `"partially_reported"`) in `missing`, with a WARNING naming the value; the
   other items are kept, where the part was unreadable before. `verify_quotes`,
   which every quote-checking agent shares, refuses a quote of fewer than

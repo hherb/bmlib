@@ -93,6 +93,9 @@ class ItemAssessment:
 class PartAssessment:
     """One part's items, the asked ids left out, the ids answered unasked, run notes.
 
+    ``missing`` lists the asked ids the reply left out or answered with a
+    judgement that is not one of the five strings (#910).
+
     ``unasked`` lists the ids the reply answered although they were not asked,
     in the reply's order and as it spelled them (an integer read as its
     digits); their answers are not read (#807).

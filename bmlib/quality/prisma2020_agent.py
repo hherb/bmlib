@@ -618,7 +618,8 @@ class Prisma2020Agent(_FullTextAgent):
 
         Every quote is located in ``prepared.text``, the paper as passed, never
         the digest; citation offsets are code points into it.  An item the
-        reply leaves out is listed in ``missing``, for the caller to ask again.
+        reply leaves out, or answers with a judgement that is not one of the five
+        strings (#910), is listed in ``missing``, for the caller to ask again.
 
         Raises:
             ValueError: *min_similarity* is not a number in (0, 1], *item_ids*

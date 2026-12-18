@@ -1297,7 +1297,7 @@ An integer id in a reply reads as its digits (`7` as `"7"`, `-0` as `"0"`). One 
 A call returns its result or raises `PrismaError`, whose `kind` (`PrismaErrorKind`) has PICO's values and meanings: `EMPTY_INPUT`, `REQUEST_FAILED` (with `retryable` and `status`), `TRUNCATED`, `UNUSABLE_REPLY`, `CONDENSATION_FAILED` and `STOPPED`. See [PICO's failures](#failures). Two differ in what helps:
 
 - `TRUNCATED` on a part: the reply hit `max_tokens`. Split the part (plan it with a smaller budget) or raise `max_tokens`.
-- `UNUSABLE_REPLY`: no reply parsed as a JSON object within `chat_json`'s retries, or two replies in a row parsed but could not be read. A reply cannot be read when `items` is not a list, an entry is not an object, an id is absent or repeated, a judgement is not one of the five, or a suitability reply lacks a boolean `is_systematic_review` or `is_meta_analysis`. The re-ask happens once, after a WARNING from `bmlib.quality._full_text_agent`.
+- `UNUSABLE_REPLY`: no reply parsed as a JSON object within `chat_json`'s retries, or two replies in a row parsed but could not be read. A reply cannot be read when `items` is not a list, an entry is not an object, an id is absent or repeated, or a suitability reply lacks a boolean `is_systematic_review` or `is_meta_analysis`. *(unreleased, #910)* An item whose judgement is not one of the five is listed in `missing` instead. The re-ask happens once, after a WARNING from `bmlib.quality._full_text_agent`.
 
 A caller's mistake is a `ValueError` before any request, as listed above. What no retry can cure (a bmlib defect, an unknown provider, a missing SDK) propagates unwrapped, as from `PicoAgent`.
 

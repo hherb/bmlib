@@ -133,7 +133,8 @@ impl ItemAssessment {
 pub struct PartAssessment {
     /// The items read, in the order asked.
     pub items: Vec<ItemAssessment>,
-    /// Asked ids the reply did not contain.
+    /// Asked ids the reply did not contain, or answered with a judgement that
+    /// is not one of the five strings (#910).
     pub missing: Vec<&'static str>,
     /// Ids the reply answered that were not asked, in the reply's order.
     pub unasked: Vec<String>,

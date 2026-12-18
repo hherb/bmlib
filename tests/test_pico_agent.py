@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import logging
 import pickle
 import threading
 from collections.abc import Sequence
@@ -369,6 +370,17 @@ class TestVerifyQuotes:
 
     def test_absent_quotes_are_none_and_drop_nothing(self) -> None:
         assert verify_quotes(None, TEXT, SIM) == ([], [], [], 0)
+
+    def test_a_too_short_quote_is_lost_and_says_why(self, caplog: pytest.LogCaptureFixture) -> None:
+        # #910: "placebo" is in the paper, so only the floor keeps it from citing.
+        with caplog.at_level(logging.INFO, logger="bmlib.quality.pico_agent"):
+            assert verify_quotes(["placebo"], TEXT, SIM) == ([], ["placebo"], [], 0)
+        assert [(r.levelno, r.getMessage()) for r in caplog.records] == [
+            (
+                logging.INFO,
+                "Quote 'placebo' is listed as not found: it holds fewer than 2 words (#910)",
+            )
+        ]
 
 
 # --- The agent ---
