@@ -177,6 +177,7 @@ CASES: list[tuple[str, list[str], Any, int]] = [
     ),
     (
         # #872: a PROSPERO or EudraCT word folds in either order; other IDs do not.
+        # #871: so does an EU CT number's fourth group (`-01` into the first ID).
         "folded_prefix_words",
         REG,
         _reply(

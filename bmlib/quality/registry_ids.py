@@ -78,6 +78,9 @@ _WHOLE = tuple(re.compile(p) for p in REGISTRY_PATTERNS + WHOLE_ONLY_PATTERNS)
 _PREFIX = re.compile(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)")
 # ANZCTR's ``p`` after the number, upper-cased as `_normalise` meets it.
 _ANZCTR_P = re.compile(r"^(ACTRN\d{14})P$")
+# An EU CT number's fourth group, which counts the resubmissions of one
+# application (#871): ``2023-507370-41-00`` and ``2023-507370-41`` are one ID.
+_EU_CT_COUNTER = re.compile(r"^(\d{4}-\d{6}-\d{2})-\d{2}$")
 # One white space between a letter and a digit (``ISRCTN 12345678``), #908.
 _LETTER_SPACE_DIGIT = re.compile(r"([A-Za-z])[\s\x1c-\x1f]([0-9])")
 
@@ -172,9 +175,14 @@ def find_registry_ids(text: str) -> list[RegistryMatch]:
     return _distinct(_scan(text))
 
 
-def _normalise(ident: str) -> str:
+def _bare(ident: str) -> str:
     """Upper case, no whitespace, no leading PROSPERO or EudraCT word, no ANZCTR ``p``."""
     return _ANZCTR_P.sub(r"\1", _PREFIX.sub("", "".join(ident.upper().split()), count=1))
+
+
+def _normalise(ident: str) -> str:
+    """The form two IDs are compared in: `_bare`, and no EU CT number's fourth group (#871)."""
+    return _EU_CT_COUNTER.sub(r"\1", _bare(ident))
 
 
 def quote_holds_id(quote: str, ident: str) -> bool:
@@ -182,14 +190,16 @@ def quote_holds_id(quote: str, ident: str) -> bool:
 
     Only letters and digits are compared, without case, whatever stands between
     them, because papers print ``NCT 05167019``, ``NCT# 03393013`` and EudraCT
-    numbers with a typographic hyphen.  What `_normalise` drops is not asked
-    for (a PROSPERO or EudraCT word, ANZCTR's ``p``).  An ID cut out of a longer
-    number or word is not held, by `_cut_from_longer`'s rule.  A string
-    `is_registry_id` refuses is held by no quote.
+    numbers with a typographic hyphen.  What the comparison of IDs drops is
+    not asked for (a PROSPERO or EudraCT word, ANZCTR's ``p``), but for an EU
+    CT number's fourth group, which is (#871): a quote that prints
+    ``2023-507370-41`` does not print ``2023-507370-41-00``.  An ID cut out
+    of a longer number or word is not held, by `_cut_from_longer`'s rule.  A
+    string `is_registry_id` refuses is held by no quote.
     """
     if not is_registry_id(ident):
         return False
-    chars = [c for c in _normalise(ident).lower() if c.isalnum() or not c.isascii()]
+    chars = [c for c in _bare(ident).lower() if c.isalnum() or not c.isascii()]
     before = "(?:^|[^0-9])" if _ascii_digit(chars[0]) else ""
     after = "(?:$|[^0-9])" if _ascii_digit(chars[-1]) else "(?:$|[^a-z])"
     return re.search(before + "[^a-z0-9]*".join(chars) + after, quote.lower()) is not None

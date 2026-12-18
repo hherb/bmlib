@@ -202,8 +202,20 @@ pub fn find_registry_ids(text: &str) -> Vec<RegistryMatch> {
     distinct(scan(text))
 }
 
-/// Upper case, no whitespace (Python's), no leading PROSPERO or EudraCT word, no ANZCTR `p`.
+/// An EU CT number's fourth group, which counts the resubmissions of one
+/// application (#871): `2023-507370-41-00` and `2023-507370-41` are one ID.
+fn eu_ct_counter() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"^(\d{4}-\d{6}-\d{2})-\d{2}$").expect("fixed pattern"))
+}
+
+/// The form two IDs are compared in: [`bare`], and no EU CT number's fourth group (#871).
 pub(crate) fn normalise(id: &str) -> String {
+    eu_ct_counter().replace(&bare(id), "$1").into_owned()
+}
+
+/// Upper case, no whitespace (Python's), no leading PROSPERO or EudraCT word, no ANZCTR `p`.
+fn bare(id: &str) -> String {
     let squashed: String = id
         .chars()
         .filter(|c| !crate::pyvalue::is_python_space(*c))
@@ -218,14 +230,16 @@ pub(crate) fn normalise(id: &str) -> String {
 /// Only letters and digits are compared, without case, whatever stands between
 /// them, because papers print `NCT 05167019`, `NCT# 03393013` and EudraCT
 /// numbers with a typographic hyphen. What the comparison of IDs drops is not
-/// asked for (a PROSPERO or EudraCT word, ANZCTR's `p`). An ID cut out of a
+/// asked for (a PROSPERO or EudraCT word, ANZCTR's `p`), but for an EU CT
+/// number's fourth group, which is (#871): a quote that prints
+/// `2023-507370-41` does not print `2023-507370-41-00`. An ID cut out of a
 /// longer number or word is not held, by the rule [`find_registry_ids`]
 /// searches by. A string [`is_registry_id`] refuses is held by no quote.
 pub fn quote_holds_id(quote: &str, id: &str) -> bool {
     if !is_registry_id(id) {
         return false;
     }
-    let chars: Vec<String> = normalise(id)
+    let chars: Vec<String> = bare(id)
         .to_lowercase()
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || !c.is_ascii())

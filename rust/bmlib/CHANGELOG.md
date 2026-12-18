@@ -33,6 +33,10 @@ The Python library is documented separately, in the repository's
   letters and the number (`NCT 05167019`, `CRD 42020123456`).
   `is_registry_id` closes up one white space between a letter and a digit
   first.
+- **An EU CT number is one ID with and without its fourth group** (#871, as
+  in Python; the argument is the root `CHANGELOG.md`'s). IDs are compared
+  without the last two digits, which count resubmissions; `quote_holds_id`
+  still asks for them.
 
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:
