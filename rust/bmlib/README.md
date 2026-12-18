@@ -34,7 +34,7 @@ needs none of them pulls in none:
 | `model-download` | off | nothing | `embed::verify_model`, `ModelError` and, with `http-ureq`, `download_model` and `download_verified`: a pinned, sha256-verified download with no llama.cpp. `embed` implies it. |
 | `embed` | off | `llama-cpp-2` | `embed::Embedder` and model verification; the download also needs `http-ureq`. Builds llama.cpp (cmake and a C++ compiler). The constants and vector rules in `embed` are always present. |
 | `embed-metal` | off | `embed` + llama.cpp's Metal backend | Names Metal explicitly; on macOS `embed` already uses it, and a CPU-only build needs `GGML_METAL=OFF`. |
-| `keyring` | off | `keyring` | `secrets::KeyringVault`, the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service). The rest of `secrets` is always present, and a mobile build brings its own `Vault`. |
+| `keyring` | off | `keyring`, `keyring-core` | `secrets::KeyringVault`, the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service). The rest of `secrets` is always present, and a mobile build brings its own `Vault`. |
 
 ```bash
 cargo add bmlib --features pdf,html,postgres,embed

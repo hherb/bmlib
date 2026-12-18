@@ -515,8 +515,9 @@ The Python library is documented separately, in the repository's
 
 ## [0.5.0] - 2026-11-17
 
-Published with the Python library's 0.14.0, from the same merge commit. **The
-shared paper library and the evidence weight**, both languages built
+Tagged with the Python library's 0.14.0, from the same merge commit, and not
+yet on crates.io, which serves 0.4.0 (checked 2026-12-18). **The shared
+paper library and the evidence weight**, both languages built
 together against shared fixtures: `bmlib::library` keeps several apps' papers
 in one folder of plain files (bmlib-ffi's `PaperLibrary` and `LibraryScan`
 for Swift and Kotlin), and `FullTextService::with_library` reads and fills it.

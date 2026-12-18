@@ -19,8 +19,9 @@ classifier model and none of the unreleased `quality` work;
 `secrets`, `meca`, the `keyring` / `model-download` features and the newer
 agents; `rust/README.md`'s status table ended in placeholder rows;
 `CLAUDE.md`'s test map missed 33 test files; and this file still called #907
-in progress. The README and both manual indexes now say what the next release
-moves (`RENDERER_VERSION` 12, `jats-6`), and that crates.io serves 0.4.0.
+in progress. The README says what the next release moves (`RENDERER_VERSION`
+12, `jats-6`) and that crates.io serves 0.4.0; `docs/manual/index.md` says the
+first, the Rust manual's index the second.
 ROADMAP gains rows for #907, #909 and #910.
 
 ## PR #924 (merged): #907, the appraisal file read in linear time and memory
@@ -72,8 +73,8 @@ the maintainer chose on #906 and #908:
 | #917 | #906 | The agents that condense once (RoB 2, design, outcome, transparency) refuse a `PARTIAL` digest, and a `Rob2Digests` no longer keeps one. PICO keeps one with its status and note; PRISMA already refused any status but `COMPLETED` (DECISIONS) |
 | #918 | #908 | IRCT and jRCT IDs, a wider JPRN, an ID found with one white space between its registry's letters and its number (ten registries; the maintainer agreed to `NCT` and accepted the other nine on 2026-12-18), and `is_registry_id` closing up one such space |
 
-**Filed and open, each a decision or blocked** (the review's should-fix
-findings that have no PR):
+**Filed, each a decision or blocked when open** (the review's should-fix
+findings that had no PR; closed ones are marked):
 
 - **#905** A small table rendering to tens of megabytes: **answered by PR
   #916** (a padding budget of 100,000 empty cells; the issue's three documents
@@ -82,10 +83,11 @@ findings that have no PR):
 - **#907**: merged as PR #924 (above).
 - **#909** `TransparencyAgent.recheck` refused an empty digest though the
   condense prompt asks for nothing where the statement is absent. The
-  maintainer chose `not_reported`, and PR #921 (merged) does that. It left two open:
-  #922 (Python's `assess` sends an empty digest from a caller's condenser,
-  where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
-  digest now also fires for a re-check's answer).
+  maintainer chose `not_reported`, and PR #921 (merged) does that. It left two
+  open: #922 (Python's `assess` sends an empty digest from a caller's
+  condenser, where Rust refuses it) and #925 (`condense_text`'s WARNING for an
+  empty digest now also fires for a re-check's answer); open PR #929 fixes
+  both.
 - **#910** PRISMA: one unreadable judgement discarded a whole part, and a
   one-character quote backed any claim. **Merged as PR #923**: the item is
   listed `missing` with a WARNING, and `verify_quotes` (every quote-checking
@@ -100,7 +102,7 @@ findings that have no PR):
   fixing `PartsError`. Not a blocker.
 
 **Smaller, about twenty, none filed**: a quadratic appraisal read (111 s at
-41 MB), a 1-second stop delay in the full-text agents, a Rust panic on a
+41 MB; since fixed, by #924), a 1-second stop delay in the full-text agents, a Rust panic on a
 hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned without a
 report note, wording differences between Python's and Rust's errors, two
 manual examples that do not run.
@@ -136,8 +138,7 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 - **#868, #874, #877, #873, #885**: **owed downstream**, bmlibrarian_lite's
   Swift parser has none of these rules (hherb/bmlibrarian_lite#855, its issues
   856 and 162).
-- **The maintainer's calls**: #871 (an EU CT number with and without its last
-  two digits reads as two IDs); #860's cost (54 PMC-package IDs with a
+- **The maintainer's calls**: #860's cost (54 PMC-package IDs with a
   superscript reference number set against them are not found).
 - **The transparency agent** (PR #863) left #861 and #862; **#755 item 4**
   (PR #864) left #865. **#855/#778** (PRs #856, #854): Windows still follows a
@@ -404,11 +405,14 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**134 open** on 2026-12-18, counted after today's merges
-(`gh api repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged;
-re-count against `gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
-yet sorted into the lists below, #577 stays open for its point 3, and #651 is
-#632's residual.
+**135 open** on 2026-12-18, counted after today's merges (`gh api
+repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged; re-count
+against `gh`). The newest (#755 to #913) are in the sections above, and #926
+to #935 came after: #926 and #927 from PR #920 (an `EU CT` word before a
+three-group number; an ID printed with typographic hyphens), #928 and #930
+from open PR #929 (it fixes #928), #931, #932 and #935 from open PR #933.
+#556–#734 are not yet sorted into the lists below, #577 stays open for its
+point 3, and #651 is #632's residual.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

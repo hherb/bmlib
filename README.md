@@ -21,12 +21,12 @@ It covers the plumbing such a tool would otherwise rewrite:
   vector store.
 - **Assessment.** Tiered study-quality assessment up to a Cochrane nine-domain
   risk of bias. Full-text agents that locate every quote the model gives in
-  the paper's own text and report any they cannot find: PICO extraction, a PRISMA 2020 reporting check
-  for systematic reviews, a reading of a paper's funding, conflicts, data,
-  contributions and registration statements, and an unattended evidence weight
-  for a randomised trial (design, primary outcomes, RoB 2 and a GRADE-style
-  ladder). A reviewer's RoB 2 appraisals as one portable file. Transparency
-  and bias analysis over five public APIs.
+  the paper's own text and report any they cannot find: PICO extraction, a
+  PRISMA 2020 reporting check for systematic reviews, a reading of a paper's
+  funding, conflicts, data, contributions and registration statements, and an
+  unattended evidence weight for a randomised trial (design, primary outcomes,
+  RoB 2 and a GRADE-style ladder). A reviewer's RoB 2 appraisals as one
+  portable file. Transparency and bias analysis over five public APIs.
 - **LLM layer.** A unified client (Anthropic, OpenAI, Ollama, DeepSeek,
   Mistral, Gemini and OpenAI-compatible servers) with streaming, tool calling,
   reasoning traces, context windows, JSON repair and chunking.
@@ -128,9 +128,10 @@ embedding recipe are unchanged. `ensure_schema()` adds the
 `publication_record_ids` table, so a record with neither DOI nor PMID is
 stored once. The new material is mostly in `quality`: the PRISMA 2020 agent,
 the transparency agent and registry-ID finder, RoB 2 a step at a time and the
-appraisal file. Two public dataclasses gain a field (`SourceDescriptor`,
-`FetchedRecord`), and a `europepmc` sync records its days per query, so its
-first run re-fetches its window.
+appraisal file. Three public dataclasses gain fields (`SourceDescriptor`
+`ledger_param` and `recheck_age_percent`, `FetchedRecord` `source_record_id`,
+`JATSAuthorInfo` `roles`), and a `europepmc` sync records its days per query,
+so its first run re-fetches its window.
 
 ## Modules
 
@@ -351,7 +352,7 @@ print(folders[0].folder, lib.read(file) == b"%PDF a paper")
 
 A source file is written once and named for its SHA-256. Each installation
 writes only its own record, and `release` drops one installation's use of a
-file without deleting it. `FullTextService(library=lib, installation=me)`
+file without deleting it. `FullTextService(email=..., library=lib, installation=me)`
 reads the library before the network and keeps what it downloads there.
 
 ### Canonical Text and Chunks
@@ -462,14 +463,14 @@ for statement in reply.statements:
     print(statement.statement, statement.judgement, statement.unbacked)
 ```
 
-Every quote these agents get from the model is located in the text you
-passed, and the ones not found are reported. PRISMA 2020 and the transparency
-agent go further: a judgement that no located quote backs is shown as not
-reported, never taken on the model's word. Text longer than the model's
-context is condensed once, never cut, and a condensation that lost part of the
-paper is refused rather than used. Each step can also be
-run on its own (RoB 2 a domain at a time, for an app where a reader confirms
-each answer); see [docs/manual/quality.md](docs/manual/quality.md).
+Every quote these agents get from the model is located in the text you passed,
+and the ones not found are reported. PRISMA 2020 and the transparency agent go
+further: a judgement that no located quote backs is shown as not reported,
+never taken on the model's word. Text longer than the model's context is
+condensed once, never cut, and a condensation that lost part of the paper is
+refused rather than used. Each step can also be run on its own (RoB 2 a domain
+at a time, for an app where a reader confirms each answer); see
+[docs/manual/quality.md](docs/manual/quality.md).
 
 ### Citations
 
@@ -544,13 +545,15 @@ It goes beyond reproducing Python in two ways:
   [`tests/fixtures/`](tests/fixtures/) are asserted by both test suites. These
   cover canonical text, passage matching, the vector store, the embedding
   model, record lookup, retraction status, PDF extraction, streaming, the
-  keychain format, the shared library, the S3 signing, and every quality
-  agent's prompts and reply reading (PRISMA 2020, RoB 2, the evidence ladder,
-  registry IDs, the transparency agent and the appraisal file).
+  keychain format, the shared library, the S3 signing, and the prompts and
+  reply reading of PRISMA 2020, RoB 2, the evidence ladder, registry IDs, the
+  transparency agent and the appraisal file; PICO, the Cochrane assessor and
+  Tiers 2 and 3 are held to Rust by oracle corpora instead.
 
 ### Install
 
 ```bash
+# crates.io serves 0.4.0, which has no `meca` feature yet.
 cargo add bmlib
 cargo add bmlib --features pdf,html,postgres,embed
 # A build that brings its own storage and transport (as the mobile apps do).
@@ -602,9 +605,10 @@ as a doc-test, so its examples always match the current API.
 [`rust/bmlib-ffi/`](rust/bmlib-ffi/) exposes part of the crate to Swift
 (iOS/macOS) and Kotlin (Android) through UniFFI. It currently covers the JATS
 reader with its audit, the retraction verdict, Crossref request and response
-handling, `RetractionIndex`, which packs the Retraction Watch export into
-one file an app can store, and the shared paper library (`PaperLibrary`). It is a spike and is not published. Its
-[README](rust/bmlib-ffi/README.md) covers the contract and the build.
+handling, `RetractionIndex`, which packs the Retraction Watch export into one
+file an app can store, and the shared paper library (`PaperLibrary`). It is a
+spike and is not published. Its [README](rust/bmlib-ffi/README.md) covers the
+contract and the build.
 
 ### Testing the Rust side
 

@@ -228,7 +228,7 @@ registry, and `.gitignore` covers it.
 | `fulltext/library_store` | 319 lines | 1 file | **ported** — `FullTextService` reading a shared library before its cache and chain. `library_store.rs` and `service_library.rs` (`fulltext_library_ids.json`, `fulltext_library_scenarios.json`) |
 | `library/` | 3,357 lines, 11 files | 10 files | **ported** — the shared paper library, and the Retraction Watch export kept in it. `library_contract.rs`, `library_save.rs`, `library_dataless.rs`, `library_retraction_watch.rs` over `library_cases.json`, `library/sample/` and `library_retraction_watch.json`; exported to the apps through `bmlib-ffi` |
 | `secrets` | 500 lines | 1 file | **ported** — one keychain item per app, the same item Python reads; the OS keychain behind the `keyring` feature. `secrets_contract.rs` (`secret_key_list.json`), and CI's `keychain-interop` job runs both languages on one real item |
-| `llm/stream`, `give_up`, `model_listing`, `context_window` | 1,301 lines | 4 files | **ported** — streamed chat with cancellation, a cancelled stream's connection given up, model listing, the known context windows. `llm_stream_contract.rs`, `llm_chat_stream.rs`, `stream_give_up_contract.rs`, `llm_model_listing.rs`, `llm_context_window.rs`, `llm_ollama_contract.rs`, `llm_anthropic_thinking.rs` |
+| `llm/stream`, `give_up`, `model_listing`, `context_window` | 1,301 lines | 3 files, the give-up in `client.rs` and `http.rs` | **ported** — streamed chat with cancellation, a cancelled stream's connection given up, model listing, the known context windows. `llm_stream_contract.rs`, `llm_chat_stream.rs`, `stream_give_up_contract.rs`, `llm_model_listing.rs`, `llm_context_window.rs`, `llm_ollama_contract.rs`, `llm_anthropic_thinking.rs` |
 | `embed/store` | 521 lines | 1 file | **ported** — see `embed/` above |
 | `quality/prisma2020_*` | 2,363 lines, 4 files | 4 files | **ported** — the checklist, the split into parts, the strict-evidence reader and the agent. `prisma2020_checklist_contract.rs`, `prisma2020_parts_contract.rs`, `prisma2020_models.rs`, and `prisma2020_oracle.rs` over whole agent runs |
 | `quality/transparency_*`, `registry_ids` | 1,123 lines, 3 files | 3 files | **ported** — the transparency agent, its reply reader and the registry-ID finder. `registry_ids_contract.rs`, `transparency_replies_contract.rs` |
@@ -239,6 +239,7 @@ The rows from `fulltext/canonical/` on were each built in both languages at
 once, after the original port, and are held together mostly by shared
 fixtures in `tests/fixtures/` (asserted by both test suites) rather than by an
 oracle corpus.
+
 Phase order is in §8 of the port plan.
 
 ## What `db/` established
