@@ -37,6 +37,8 @@
 
 use std::sync::atomic::AtomicBool;
 
+use serde_json::{json, Value};
+
 use crate::context_processor::ProcessingConfig;
 use crate::pyvalue::python_strip;
 use crate::quality::agent_chat::JsonChat;
@@ -46,8 +48,8 @@ use crate::quality::cochrane_assessor::{
 pub use crate::quality::design_agent::ProposalError;
 use crate::quality::full_text_agent::DEFAULT_MAX_TOKENS;
 use crate::quality::full_text_agent::{
-    ask_until_readable, check_similarity, check_stop, condense_once, step_prompt_chars, Sampling,
-    LABEL_CHARS,
+    ask_until_readable, check_similarity, check_stop, condense_once_or_empty, step_prompt_chars,
+    Sampling, LABEL_CHARS,
 };
 pub use crate::quality::full_text_agent::{LlmQueryCondenser, QueryCondenser};
 use crate::quality::transparency_models::{read_transparency_reply, Statement, TransparencyReply};
@@ -167,6 +169,32 @@ pub const STATEMENT_DEFINITIONS: [(Statement, &str); 5] = [
 
 /// What the condensation keeps when all five statements are asked.
 pub const TRANSPARENCY_CONDENSE_QUERY: &str = r##"Every sentence that bears on the paper's transparency statements, kept verbatim, wherever it sits (end-matter, author notes, footnotes, acknowledgements, methods, abstract): who funded the study; the authors' conflicts or competing interests; whether and how the data can be had; what each author contributed; and the study's design with any registration, registry name or registry ID."##;
+
+/// The explanation of a statement a re-check found nothing on (#909): the
+/// paper, condensed for that statement alone, kept no passage. Python's
+/// `EMPTY_DIGEST_EXPLANATION`.
+pub const EMPTY_DIGEST_EXPLANATION: &str =
+    "The paper, condensed for this statement alone, held no passage about it.";
+
+/// The reply that reads every `asked` statement as `not_reported`, no quote
+/// (#909): what a re-check answers when the condensation kept nothing, read
+/// through [`read_transparency_reply`] like a model's reply. Python's
+/// `_nothing_found_reply`.
+fn nothing_found_reply(asked: &[Statement]) -> Value {
+    let statements: Vec<Value> = asked
+        .iter()
+        .map(|s| {
+            json!({
+                "statement": s.as_str(),
+                "judgement": "not_reported",
+                "explanation": EMPTY_DIGEST_EXPLANATION,
+                "quotes": [],
+                "data_level": null,
+            })
+        })
+        .collect();
+    json!({"statements": statements, "funders": [], "conflicts": [], "registry_ids": []})
+}
 
 /// What a condensation's note calls the call it is for, for `statement` alone.
 fn recheck_stage(statement: Statement) -> String {
@@ -305,13 +333,19 @@ impl<'a> TransparencyAgent<'a> {
             TRANSPARENCY_CONDENSE_QUERY,
             min_similarity,
             "the transparency assessment",
+            false,
         )
     }
 
     /// Ask one `statement` over the paper, condensed for it alone if it does
     /// not fit. A text that fits the window is asked whole, without
     /// condensing. The arguments, result and errors are those of
-    /// [`TransparencyAgent::assess`].
+    /// [`TransparencyAgent::assess`], but for one case (#909): when the
+    /// condensation reads every batch and keeps nothing, the paper holds
+    /// nothing on `statement`, and the reply reads it `not_reported` (no
+    /// quote, [`EMPTY_DIGEST_EXPLANATION`]), with no request to the model.
+    /// `assess` refuses that digest as `CondensationFailed`, as a run that
+    /// lost a batch is here too.
     ///
     /// # Errors
     ///
@@ -330,11 +364,16 @@ impl<'a> TransparencyAgent<'a> {
             statement.condense_query(),
             min_similarity,
             &recheck_stage(statement),
+            true,
         )
     }
 
     /// The flow both questions share: check, condense once if over budget,
-    /// ask, read.
+    /// ask, read. With `empty_ok`, a digest the condensation left empty, every
+    /// batch read, answers each statement asked `not_reported` without a
+    /// request (#909): a prompt over an empty paper would be judged as no
+    /// paper.
+    #[allow(clippy::too_many_arguments)]
     fn ask(
         &mut self,
         title: &str,
@@ -343,6 +382,7 @@ impl<'a> TransparencyAgent<'a> {
         query: &str,
         min_similarity: f64,
         stage: &str,
+        empty_ok: bool,
     ) -> Result<TransparencyReply, ProposalError> {
         check_similarity(min_similarity).map_err(|_| ProposalError::InvalidSimilarity)?;
         let title = python_strip(title);
@@ -356,7 +396,7 @@ impl<'a> TransparencyAgent<'a> {
         let condensed = stripped_chars > self.condense_config.max_context_chars;
         let digest;
         let sent = if condensed {
-            digest = condense_once(
+            digest = condense_once_or_empty(
                 match self.condenser.as_mut() {
                     Some(condenser) => Some(&mut **condenser),
                     None => None,
@@ -367,7 +407,24 @@ impl<'a> TransparencyAgent<'a> {
                 &self.condense_config,
                 stage,
                 self.stop,
+                empty_ok,
             )?;
+            if digest.is_empty() {
+                log::info!(
+                    target: "bmlib.quality.transparency_agent",
+                    "{stage} of {}: the condensed paper holds nothing on it, read as not_reported",
+                    crate::pyvalue::repr_str(&title.chars().take(LABEL_CHARS).collect::<String>())
+                );
+                let mut reply = read_transparency_reply(
+                    &nothing_found_reply(asked),
+                    asked,
+                    text,
+                    min_similarity,
+                )
+                .map_err(ProposalError::Unreadable)?;
+                reply.condensed_from_chars = Some(stripped_chars);
+                return Ok(reply);
+            }
             digest.as_str()
         } else {
             stripped
@@ -809,6 +866,124 @@ mod tests {
             prompts["condense_queries"].as_object().expect("map").len(),
             5
         );
+        assert_eq!(
+            EMPTY_DIGEST_EXPLANATION,
+            prompts["empty_digest_explanation"]
+        );
+    }
+
+    /// A [`Scripted`] condenser whose digest is `digest`, ending `status`.
+    fn ending(digest: &str, status: ProcessingStatus) -> Scripted {
+        let mut condenser = Scripted::new(digest);
+        condenser.status = status;
+        condenser
+    }
+
+    /// #909: every batch read and nothing kept means the paper holds nothing
+    /// on the statement; the reply is the fixture's `nothing_found` reading.
+    #[test]
+    fn a_recheck_whose_digest_is_empty_reads_not_reported() {
+        let text = format!("{} {}", text(), filler());
+        let fixture: Value = serde_json::from_str(FIXTURE).expect("the fixture is JSON");
+        let case = fixture["cases"]
+            .as_array()
+            .expect("cases")
+            .iter()
+            .find(|c| c["name"] == "nothing_found")
+            .expect("the nothing_found case");
+        let mut expected = case["expected"].clone();
+        expected["condensed_from_chars"] = json!(text.trim().chars().count());
+        let mut condenser = ending(" \n ", ProcessingStatus::Completed);
+        let mut chat = Canned::of(whole_reply());
+        let reply = TransparencyAgent::new(&mut chat)
+            .with_condenser(&mut condenser)
+            .with_condense_config(small_budget(200))
+            .recheck("A trial", &text, Statement::DataAvailability, SIM)
+            .expect("read");
+        assert_eq!(reply.to_json(), expected);
+        assert!(chat.sent.is_empty());
+    }
+
+    /// A run stopped at the recursion ceiling read every batch (#906).
+    #[test]
+    fn a_recheck_reads_an_empty_digest_of_a_truncated_run() {
+        let text = format!("{} {}", text(), filler());
+        let mut condenser = ending("", ProcessingStatus::Truncated);
+        let mut chat = Canned::of(whole_reply());
+        let reply = TransparencyAgent::new(&mut chat)
+            .with_condenser(&mut condenser)
+            .with_condense_config(small_budget(200))
+            .recheck("A trial", &text, Statement::Funding, SIM)
+            .expect("read");
+        assert_eq!(reply.statements[0].judgement.as_str(), "not_reported");
+    }
+
+    /// #906 holds: an empty digest of a run that lost a batch proves nothing.
+    #[test]
+    fn an_empty_digest_that_lost_a_batch_is_still_refused() {
+        let text = format!("{} {}", text(), filler());
+        let mut condenser = ending("", ProcessingStatus::Partial);
+        let mut chat = Canned::of(whole_reply());
+        let error = TransparencyAgent::new(&mut chat)
+            .with_condenser(&mut condenser)
+            .with_condense_config(small_budget(200))
+            .recheck("A trial", &text, Statement::Funding, SIM)
+            .expect_err("refused");
+        assert!(
+            matches!(&error, ProposalError::CondensationFailed(m) if m.contains("empty digest")),
+            "{error:?}"
+        );
+        assert!(chat.sent.is_empty());
+    }
+
+    #[test]
+    fn assess_still_refuses_an_empty_digest() {
+        let text = format!("{} {}", text(), filler());
+        let mut condenser = ending("", ProcessingStatus::Completed);
+        let mut chat = Canned::of(whole_reply());
+        let error = TransparencyAgent::new(&mut chat)
+            .with_condenser(&mut condenser)
+            .with_condense_config(small_budget(200))
+            .assess("A trial", &text, SIM)
+            .expect_err("refused");
+        assert!(
+            matches!(&error, ProposalError::CondensationFailed(m)
+                if m.contains("the map-reduce produced an empty digest")),
+            "{error:?}"
+        );
+    }
+
+    /// A condenser that sets the stop while it runs, then keeps nothing.
+    struct StopsWhileCondensing<'s>(&'s AtomicBool);
+
+    impl QueryCondenser for StopsWhileCondensing<'_> {
+        fn condense(
+            &mut self,
+            _query: &str,
+            _text: &str,
+            _label: &str,
+            _config: &ProcessingConfig,
+        ) -> ProcessingResult {
+            self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+            let mut result = ProcessingResult::failed("unused");
+            result.status = ProcessingStatus::Completed;
+            result
+        }
+    }
+
+    #[test]
+    fn a_stop_during_an_empty_recheck_wins() {
+        let text = format!("{} {}", text(), filler());
+        let stop = AtomicBool::new(false);
+        let mut condenser = StopsWhileCondensing(&stop);
+        let mut chat = Canned::of(whole_reply());
+        let error = TransparencyAgent::new(&mut chat)
+            .with_condenser(&mut condenser)
+            .with_condense_config(small_budget(200))
+            .with_stop(&stop)
+            .recheck("A trial", &text, Statement::Funding, SIM)
+            .expect_err("stopped");
+        assert!(matches!(error, ProposalError::Stopped), "{error:?}");
     }
 
     #[test]

@@ -520,7 +520,10 @@ this section gives the Rust shapes.
 `with_max_retries`, `with_condense_config`). `assess(title, text,
 min_similarity)` asks all five statements and `recheck(title, text,
 statement, min_similarity)` one, each returning
-`Result<TransparencyReply, ProposalError>`. The modules are reached by path
+`Result<TransparencyReply, ProposalError>`. A `recheck` whose condensation
+read every batch and kept nothing reads the statement `not_reported`
+(`EMPTY_DIGEST_EXPLANATION`, no quote) without a request (#909); `assess`
+refuses that digest as `CondensationFailed`. The modules are reached by path
 (`bmlib::quality::transparency_agent`, `transparency_models`,
 `registry_ids`), not from the `quality` root. `transparency_prompt_chars(&asked)`
 measures the prompt around the paper. `registry_ids` offers

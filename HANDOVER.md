@@ -57,8 +57,11 @@ findings that have no PR):
   path string per child). PR #895, which changed the same file, has merged, so
   it can start.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
-  condense prompt asks for nothing where the statement is absent. **The
-  maintainer's call**: `not_reported`, or an error kind of its own.
+  condense prompt asks for nothing where the statement is absent. The
+  maintainer chose `not_reported`, and PR #921 does that. It left two open:
+  #922 (Python's `assess` sends an empty digest from a caller's condenser,
+  where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
+  digest now also fires for a re-check's answer).
 - **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
   that item `missing`, with a WARNING), and a one-character quote backs any
   claim (a floor, or the limit stated).

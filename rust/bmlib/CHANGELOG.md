@@ -307,6 +307,13 @@ The Python library is documented separately, in the repository's
   `ProcessingStatus::Partial`. A `Rob2Digests` does not keep the failure, so
   a retry condenses again.
 
+- **A transparency re-check that finds nothing reads `not_reported`** (#909,
+  as in Python; the argument is the root `CHANGELOG.md`'s).
+  `TransparencyAgent::recheck` answers a statement `not_reported` (no quote,
+  `EMPTY_DIGEST_EXPLANATION`) when the condensation read every batch and kept
+  nothing, without a request; `assess` and every other caller of
+  `condense_once` still refuse that digest as `CondensationFailed`.
+
 - **`remove_unused` refuses a copy to keep that is not what it says** (#902,
   both languages and the FFI; the store is unreleased). `ExportStore`'s one
   delete did not check `keep` as `read` and `record_use` do, and compares days

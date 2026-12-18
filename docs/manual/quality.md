@@ -1332,7 +1332,7 @@ for f in reply.funders:
 one = agent.recheck(title, full_text, Statement.FUNDING, min_similarity=0.9)
 ```
 
-`assess` asks all five statements; `recheck` asks one, condensed for it alone if the paper does not fit. Text over `condense_config.max_context_chars` is condensed once by the [Cochrane map-reduce](#condensing-oversized-text); nothing is cut. *(unreleased, #906)* A digest that lost part of the paper is refused, as the design agent refuses one: the step fails as the request that lost it, or as `CONDENSATION_FAILED`. Errors are `ProposalError`, as for the design agent. `transparency_prompt_chars(asked)` measures the prompt around the paper.
+`assess` asks all five statements; `recheck` asks one, condensed for it alone if the paper does not fit. Text over `condense_config.max_context_chars` is condensed once by the [Cochrane map-reduce](#condensing-oversized-text); nothing is cut. *(unreleased, #906)* A digest that lost part of the paper is refused, as the design agent refuses one: the step fails as the request that lost it, or as `CONDENSATION_FAILED`. *(unreleased, #909)* A `recheck` whose condensation read every batch and kept nothing reads the statement `not_reported`, with no quote and `EMPTY_DIGEST_EXPLANATION` as its explanation, and sends no question: the condensation keeps only what bears on the statement, so the paper holds nothing on it. `assess` refuses an empty digest as `CONDENSATION_FAILED`. Errors are `ProposalError`, as for the design agent. `transparency_prompt_chars(asked)` measures the prompt around the paper.
 
 ### The reply
 

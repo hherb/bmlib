@@ -472,6 +472,21 @@ All notable changes to bmlib are documented here. The format is based on
   retry condenses again. `PicoAgent` still keeps a partial digest, with its
   status and a note; `Prisma2020Agent` already refused one.
 
+- **A transparency re-check that finds nothing reads `not_reported`** (#909,
+  both languages; the agent is unreleased). `TransparencyAgent.recheck` on a
+  paper over the budget condenses it for the one statement asked. The
+  condense prompt keeps only what bears on it, so a paper without the
+  statement left an empty digest, which was refused as
+  `CONDENSATION_FAILED`: the case a re-check is for failed, and a retry asked
+  the same. Now an empty digest of a run that read every batch (not
+  `PARTIAL`) answers the statement `not_reported`, no quote, with the
+  explanation `EMPTY_DIGEST_EXPLANATION` and `condensed_from_chars` set, and
+  no request to the model. `assess` still refuses an empty digest, and a run
+  that lost a batch is still refused (#906). `condense_text` raises
+  `EmptyDigestError` (a `CondensationRefusedError`, with the run's `status`)
+  for an empty digest. Shared fixture: the `nothing_found` case and
+  `prompts.empty_digest_explanation` in `transparency_replies.json`.
+
 - **`remove_unused` refuses a copy to keep that is not what it says** (#902,
   both languages and the FFI; the store is unreleased). `ExportStore`'s one
   delete did not check `keep` as `read` and `record_use` do, and compares days
