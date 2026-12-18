@@ -211,7 +211,7 @@ def _paired_file(n: int) -> bytes:
 def test_many_paired_records_are_read_in_linear_time() -> None:
     """Each run's pairing is looked up, not scanned (#907).
 
-    Four times the records cost about four times the CPU; on ``main`` they
+    Four times the records cost about four times the CPU; before #907 they
     cost about thirteen times.  A ratio, so coverage's tracing (which slows
     both reads alike) does not move it.
     """
