@@ -465,8 +465,16 @@ def held_across_records() -> dict[str, Any]:
     A5's first paired run C8 has its outcomes step pending, so A5's ``from_proposed``
     3 is not held to the one outcome C7, its second, proposed (#838); and two
     outcomes with no ``from_proposed`` are no repeat.
+
+    A4's version judges D2-D5 and the overall for both its outcomes: a domain or
+    an overall is one per outcome, not one per version (#912).
     """
-    confirmed = copy.deepcopy(full_export()["appraisals"][0]["outcomes"][0])
+    exported = full_export()["appraisals"][0]
+    confirmed = copy.deepcopy(exported["outcomes"][0])
+    v0 = version(0)
+    v0["domains"] += [d | {"outcome": 1} for d in copy.deepcopy(v0["domains"][1:])]
+    overall = copy.deepcopy(exported["versions"][1]["overalls"][0])
+    v0["overalls"] = [overall, overall | {"outcome": 1, "ladder": None}]
     a = appraisal(
         0xA4,
         confirmed_at=WHEN,
@@ -474,6 +482,7 @@ def held_across_records() -> dict[str, Any]:
         rct_layout="parallel",
         outcomes=[confirmed, confirmed | {"name": "Stroke", "from_proposed": None}],
         paired_runs=[uid(0xC4)],
+        versions=[v0],
     )
     text = {"converter_version": "2", "sha256": SHA}
     d2 = domain_result("low", [machine_answer("2.1", "N")])

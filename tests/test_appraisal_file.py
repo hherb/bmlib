@@ -23,6 +23,8 @@ import inspect
 import json
 import pickle
 import sys
+import time
+import tracemalloc
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -171,6 +173,44 @@ def test_a_repeat_at_the_deepest_nesting_needs_none_of_the_callers_stack() -> No
     finally:
         sys.setrecursionlimit(limit)
     assert str(e.value) == "[0]" * deepest + ': has a repeated field "a"'
+
+
+def test_a_long_name_over_a_long_list_costs_no_copy_of_the_name_per_item() -> None:
+    """The repeat walk joins a path only to refuse (#907): 20 MB of paths before."""
+    name = "n" * 10_000
+    wire = json.loads(
+        json.dumps({name: [0] * 2_000})[:-2] + ', {"a": 1, "a": 2}]}',
+        object_pairs_hook=_object_pairs,
+    )
+    tracemalloc.start()
+    try:
+        with pytest.raises(AppraisalFileError) as e:
+            _refuse_repeated(wire)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert str(e.value) == f'{name}[2000]: has a repeated field "a"'
+    assert peak < 2_000_000
+
+
+def test_many_paired_records_are_read_in_linear_time() -> None:
+    """Each run's pairing is looked up, not scanned (#907): about 14 s of CPU before."""
+    n = 12_000
+    wire = copy.deepcopy(CASE)
+    a0 = wire["appraisals"][0] | {"outcomes": [], "versions": [], "compared_run": None}
+    r0 = wire["machine_runs"][0] | {"steps": []}
+    a_uuid, r_uuid = "{:08x}-0000-4000-8000-00000000000a", "{:08x}-0000-4000-8000-00000000000c"
+    wire["appraisals"] = [
+        a0 | {"uuid": a_uuid.format(k), "paired_runs": [r_uuid.format(k)]} for k in range(n)
+    ]
+    wire["machine_runs"] = [
+        r0 | {"uuid": r_uuid.format(k), "appraisal": a_uuid.format(k)} for k in range(n)
+    ]
+    data = json.dumps(wire).encode()
+    start = time.process_time()
+    read = read_appraisal_file(data)
+    assert time.process_time() - start < 5
+    assert len(read.file.machine_runs) == n
 
 
 def test_writer_refuses_nan_and_lone_surrogates_as_the_reader_would() -> None:
