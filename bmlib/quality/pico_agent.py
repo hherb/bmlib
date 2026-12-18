@@ -133,14 +133,25 @@ STOPPED_MESSAGE = "stopped before the next request was sent"
 #: ``tests/fixtures/quote_pieces.json`` pins both.
 QUOTE_MIN_WORDS = 2
 
-#: The scripts written without spaces, as a character class's ranges.
-_UNSPACED = "".join(f"\\U{low:08x}-\\U{high:08x}" for low, high in UNSPACED_SCRIPT_RANGES)
+
+def _class_ranges(ranges: tuple[tuple[int, int], ...]) -> str:
+    return "".join(f"\\U{low:08x}-\\U{high:08x}" for low, high in ranges)
+
+
+#: The scripts written without spaces, as a character class's ranges, and the
+#: same split at the Basic Multilingual Plane.
+_UNSPACED = _class_ranges(UNSPACED_SCRIPT_RANGES)
+_UNSPACED_BMP = _class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[1] <= 0xFFFF))
+_UNSPACED_ASTRAL = _class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[0] > 0xFFFF))
 
 #: A word token: one letter or number of a script written without spaces
 #: (:data:`~bmlib.fulltext.canonical.UNSPACED_SCRIPT_RANGES`), or a maximal
 #: run of the other Unicode letters and numbers (``\w`` without the
-#: underscore).  Rust's ``WORD_TOKEN``.
-_WORD_TOKEN = re.compile(rf"(?![\W_])[{_UNSPACED}]|[^\W_{_UNSPACED}]+")
+#: underscore).  Rust's ``WORD_TOKEN``.  Above the BMP the range alone decides:
+#: every character assigned there is a Han letter, but Python 3.11's tables
+#: (Unicode 14) lack Extensions H and I, which Rust's (16) hold.  The BMP
+#: ranges' letters and numbers are the same from Unicode 14 to 16 (measured).
+_WORD_TOKEN = re.compile(rf"(?![\W_])[{_UNSPACED_BMP}]|[{_UNSPACED_ASTRAL}]|[^\W_{_UNSPACED}]+")
 
 
 def quote_is_too_short(quote: str) -> bool:
@@ -148,8 +159,8 @@ def quote_is_too_short(quote: str) -> bool:
 
     True when it holds fewer than :data:`QUOTE_MIN_WORDS` word tokens, unless
     it is one token that mixes letters and decimal digits, as an ID does.  A
-    letter of a script written without spaces is a token on its own, so
-    ``"研究"`` is two.  ``"."``, ``"the"`` and ``"研"`` are too short;
+    letter or number of a script written without spaces is a token on its
+    own, so ``"研究"`` is two.  ``"."``, ``"the"`` and ``"研"`` are too short;
     ``"Wellcome Trust"``, ``"n = 120"``, ``"研究"`` and ``"NCT01234567"`` are
     not.
     """

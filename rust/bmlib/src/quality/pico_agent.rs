@@ -221,13 +221,21 @@ pub const QUOTE_MIN_WORDS: usize = 2;
 /// A word token: one letter or number of a script written without spaces
 /// ([`UNSPACED_SCRIPT_RANGES`]), or a maximal run of the other Unicode letters
 /// and numbers (Python's `\w` without the underscore). Python's `_WORD_TOKEN`.
+/// Above the BMP the range alone decides: every character assigned there is a
+/// Han letter, and Python 3.11's tables (Unicode 14) lack Extensions H and I.
 static WORD_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    let unspaced: String = UNSPACED_SCRIPT_RANGES
-        .iter()
-        .map(|(low, high)| format!("\\x{{{low:X}}}-\\x{{{high:X}}}"))
-        .collect();
+    let ranges = |keep: fn(&(u32, u32)) -> bool| -> String {
+        UNSPACED_SCRIPT_RANGES
+            .iter()
+            .filter(|r| keep(r))
+            .map(|(low, high)| format!("\\x{{{low:X}}}-\\x{{{high:X}}}"))
+            .collect()
+    };
+    let unspaced = ranges(|_| true);
+    let bmp = ranges(|&(_, high)| high <= 0xFFFF);
+    let astral = ranges(|&(low, _)| low > 0xFFFF);
     Regex::new(&format!(
-        "[[\\p{{L}}\\p{{N}}]&&[{unspaced}]]|[[\\p{{L}}\\p{{N}}]--[{unspaced}]]+"
+        "[[\\p{{L}}\\p{{N}}]&&[{bmp}]]|[{astral}]|[[\\p{{L}}\\p{{N}}]--[{unspaced}]]+"
     ))
     .expect("a valid pattern")
 });
@@ -240,8 +248,9 @@ static DIGIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{Nd}").expect("a
 /// `quote_is_too_short`.
 ///
 /// True when it holds fewer than [`QUOTE_MIN_WORDS`] word tokens, unless it is
-/// one token that mixes letters and decimal digits, as an ID does. A letter of
-/// a script written without spaces is a token on its own, so `"研究"` is two.
+/// one token that mixes letters and decimal digits, as an ID does. A letter or
+/// number of a script written without spaces is a token on its own, so
+/// `"研究"` is two.
 /// `"."`, `"the"` and `"研"` are too short; `"Wellcome Trust"`, `"n = 120"`,
 /// `"研究"` and `"NCT01234567"` are not.
 #[must_use]

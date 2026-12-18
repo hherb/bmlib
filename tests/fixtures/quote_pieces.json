@@ -154,6 +154,26 @@
    "quote": "한국",
    "too_short": true,
    "_note": "Hangul is written with spaces: one word"
+  },
+  {
+   "quote": "𱍐𱍑",
+   "too_short": false,
+   "_note": "Extension H (Unicode 15): above the BMP the range alone decides, as Python 3.11 lacks it"
+  },
+  {
+   "quote": "𮯰𮯱",
+   "too_short": false,
+   "_note": "Extension I (Unicode 15.1)"
+  },
+  {
+   "quote": "研・",
+   "too_short": true,
+   "_note": "U+30FB is punctuation inside the kana range: not a word"
+  },
+  {
+   "quote": "ที่",
+   "too_short": true,
+   "_note": "Thai: the two combining marks are not words of their own"
   }
  ],
  "split_cases": [
@@ -437,6 +457,50 @@
     ],
     "not_found": [
      "研……主要结局"
+    ],
+    "contradicted": [],
+    "dropped": 0
+   }
+  },
+  {
+   "name": "unspaced-script-short-piece",
+   "quotes": [
+    "两组……采用意向治疗分析",
+    "随机分配……采用意向治疗分析"
+   ],
+   "text": "研究。两组。随机分配。采用意向治疗分析。",
+   "min_similarity": 0.99,
+   "expected": {
+    "citations": [
+     {
+      "start": 6,
+      "end": 10,
+      "text": "随机分配"
+     },
+     {
+      "start": 11,
+      "end": 19,
+      "text": "采用意向治疗分析"
+     }
+    ],
+    "not_found": [
+     "两组……采用意向治疗分析"
+    ],
+    "contradicted": [],
+    "dropped": 0
+   }
+  },
+  {
+   "name": "python-whitespace-piece-floor",
+   "quotes": [
+    "alpha\u001cbeta gamma … delta epsilon zeta"
+   ],
+   "text": "alpha\u001cbeta gamma. Then delta epsilon zeta.",
+   "min_similarity": 0.99,
+   "expected": {
+    "citations": [],
+    "not_found": [
+     "alpha\u001cbeta gamma … delta epsilon zeta"
     ],
     "contradicted": [],
     "dropped": 0

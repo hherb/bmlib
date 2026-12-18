@@ -44,14 +44,15 @@ from bmlib.fulltext.segmenter import match_section_type
 MIN_BODY_WORDS = 1000
 
 #: The code point ranges, inclusive, of the scripts written without spaces
-#: between words: Thai, Lao, Myanmar, Khmer, the Japanese kana (with the
-#: iteration marks and ideographic zero) and Han.  Each of their characters
-#: counts as a word of its own (:func:`count_words`,
-#: :func:`bmlib.quality.quote_is_too_short`), as Unicode's default word
+#: between words: Thai, Lao, Myanmar, Khmer, the Japanese kana and Han (with
+#: 々, 〆 and 〇).  Each of their characters is a word of its own to
+#: :func:`count_words`, and each letter or number to
+#: :func:`bmlib.quality.quote_is_too_short`, as Unicode's default word
 #: boundaries (UAX #29) split Han.  Rust's ``UNSPACED_SCRIPT_RANGES`` is the
 #: same, and ``tests/fixtures/quote_pieces.json`` pins both.
 #: shortcut: a word of kana, Thai, Lao, Khmer or Myanmar spans several
-#: characters, so their counts run high; a dictionary segmenter (ICU) would
+#: characters, and :func:`count_words` counts their combining and punctuation
+#: marks too, so their counts run high; a dictionary segmenter (ICU) would
 #: count them right, once a paper in those scripts is measured.
 UNSPACED_SCRIPT_RANGES: tuple[tuple[int, int], ...] = (
     (0x0E00, 0x0E7F),  # Thai
@@ -65,7 +66,7 @@ UNSPACED_SCRIPT_RANGES: tuple[tuple[int, int], ...] = (
     (0x4E00, 0x9FFF),  # CJK Unified Ideographs
     (0xF900, 0xFAFF),  # CJK Compatibility Ideographs
     (0xFF66, 0xFF9F),  # Halfwidth Katakana
-    (0x20000, 0x323AF),  # CJK Unified Ideographs Extensions B to H
+    (0x20000, 0x323AF),  # Han: Extensions B to I, Compatibility Supplement (not J)
 )
 
 #: Headings whose sections, and those nested under them, are not the body.

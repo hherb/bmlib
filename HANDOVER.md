@@ -1,12 +1,12 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-18 (**words in scripts without spaces, and #871's
-quote rule, branch `fix/cjk-words-eu-ct-quote`**; before it #907, PR #924). **0.14.0 is on PyPI**
-(checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
-maintainer's: publish crate 0.5.0**
-(crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
-`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
-link first, remove it after), or decide to go straight to 0.6.0._
+_Last updated: 2026-12-18 (**words in scripts without spaces, and #871's quote
+rule, branch `fix/cjk-words-eu-ct-quote`**; before it #907, PR #924). **0.14.0
+is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed,
+the maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
+2026-12-16), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after), or
+decide to go straight to 0.6.0._
 
 ## This branch: words in scripts without spaces, and #871's quote rule
 
@@ -18,10 +18,17 @@ word, for `quote_is_too_short`, `count_words` and the ellipsis pieces of
 `quote_holds_id` compares by `_normalise`, so a quote printing
 `2023-507370-41` holds `2023-507370-41-00`. Kana and the Southeast Asian
 scripts count high (a shortcut: ICU would segment them). **Filed**: #931 (the
-PDF title's junk rule, a `pdf-8` call) and #932 (the heading table is English
-only, so a paper headed in another language is never full text).
-**PR #924 (merged)**: #907, the appraisal file read in linear time and memory,
-and #912's fifth rule.
+PDF title's junk rule, a `pdf-8` call), #932 (the heading table is English
+only, so a paper headed in another language is never full text) and #935
+(`find_passage` reads a run of Han as one word at a match's edges, so most
+quoted Chinese phrases are still not found). **The PR's review** (finalcheck,
+2026-12-18): the quote floor read Han Extensions H and I through Python's
+Unicode tables, which differ between 3.11, 3.12 and Rust, so above the BMP the
+range alone now decides (the BMP ranges measured stable from Unicode 14 to
+16); new fixture cases pin the piece floor for Han and U+001C, the letter test
+inside the ranges, and the `2023-507370-4100` refusal, which is new for the
+four-group ID. **PR #924 (merged)**: #907, the appraisal file read in linear
+time and memory, and #912's fifth rule.
 
 ## PR #916 (merged): #885, a cell that spans rows is read
 
@@ -117,8 +124,7 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 - **#868, #874, #877, #873, #885**: **owed downstream**, bmlibrarian_lite's
   Swift parser has none of these rules (hherb/bmlibrarian_lite#855, its issues
   856 and 162).
-- **The maintainer's calls**: #871 (an EU CT number with and without its last
-  two digits reads as two IDs); #860's cost (54 PMC-package IDs with a
+- **The maintainer's calls**: #860's cost (54 PMC-package IDs with a
   superscript reference number set against them are not found).
 - **The transparency agent** (PR #863) left #861 and #862; **#755 item 4**
   (PR #864) left #865. **#855/#778** (PRs #856, #854): Windows still follows a
@@ -356,9 +362,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/appraisal-reader-907`** (2026-12-18, PostgreSQL 18
-  required): Python 12,317 passed + 24 skipped (environmental; `main` at
-  `1e30d0f4` has two fewer); Rust workspace 2,114 passed; the oracle 46 of 46
+- **Tests on branch `fix/cjk-words-eu-ct-quote`** (2026-12-18, PostgreSQL 18
+  required): Python 12,365 passed + 23 skipped (environmental); Rust
+  workspace 2,124 passed; the oracle 46 of 46
   clean; clippy `-D warnings`, `cargo fmt`, ruff 0.15.20 and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -384,7 +390,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**131 open** on 2026-12-18
+**135 open** on 2026-12-18
 (`gh issue list --state open --limit 500 --json number`; re-count against
 `gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
 yet sorted into the lists below, #577 stays open for its point 3, and #651 is

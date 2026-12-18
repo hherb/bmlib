@@ -1747,6 +1747,12 @@
    "quote": "EU CT 2023-507370-42",
    "id": "2023-507370-41-00",
    "holds": false
+  },
+  {
+   "name": "eu_ct_number_run_into_more_digits_four_groups",
+   "quote": "EU CT 2023-507370-4100",
+   "id": "2023-507370-41-00",
+   "holds": false
   }
  ]
 }
