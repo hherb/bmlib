@@ -49,6 +49,18 @@ All notable changes to bmlib are documented here. The format is based on
   too); `NCT 0516 7019` and `ChiCTR is good` stay refused. Seven cases and
   three quotes in `registry_ids.json`; `refused_not_folded` in
   `transparency_replies.json` takes another refused example.
+- **An EU CT number is one ID with and without its fourth group** (#871,
+  Python and Rust; the maintainer's call of 2026-12-18). The last two digits
+  count the resubmissions of one application (EMA's CTIS sponsor handbook,
+  §2.7.2), so IDs are compared without them: `2023-507370-41`,
+  `2023-507370-41-00` and `2023-507370-41-01` are one ID to
+  `find_registry_ids` (reported at its first span, as printed there), to
+  `registry_ids_found` and to the reply reader's folding (#872).
+  `quote_holds_id` still asks for the fourth group: a quote printing
+  `2023-507370-41` does not hold `2023-507370-41-00`. Case `eudract` is
+  re-pinned (two IDs become one), six cases and a quote are new, and
+  `folded_prefix_words` in `transparency_replies.json` folds its
+  `2004-000123-12-01`.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
 - **CRediT roles in the JATS canonical text** (`jats-2`), both languages:

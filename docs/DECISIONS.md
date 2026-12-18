@@ -6997,7 +6997,53 @@ is lost, and no article failed to parse.
   and `NCT 0516 7019`. Case `a_space_between_the_letters_and_the_digits`.
   `refused_not_folded` (`transparency_replies.json`) now refuses
   `NCT0123 4567`, which still normalises to the accepted ID beside it.
-- #871 (an EU CT number without its last two digits) is not answered here.
+- #871 (an EU CT number without its last two digits) is not answered here;
+  it is settled in the next section.
+
+## quality — an EU CT number is one ID with and without its fourth group (#871)
+
+The maintainer's call on 2026-12-18. The cases named are in
+`tests/fixtures/registry_ids.json`.
+
+- **IDs are compared without an EU CT number's fourth group.** EMA's CTIS
+  sponsor handbook (EMA/186412/2021, version 6.5.1 of 14 December 2026,
+  §2.7.2, read in full this time) says a resubmitted application "will
+  maintain the same EU CT number, apart from the last two digits which will
+  correspond to the number of times the application has been resubmitted
+  (e.g.: from 2025-123456-12-00 to 2025-123456-12-01)". So
+  `2023-507370-41`, `-41-00` and `-41-01` name one trial. `_normalise`
+  (Rust's `normalise`) drops the group; `find_registry_ids` reports the
+  first span, as printed there, so which spelling is reported follows the
+  text's order (cases `eu_ct_number_without_its_counter_first`,
+  `eu_ct_number_with_its_counter_first`, `eu_ct_number_resubmitted`). A
+  model naming `2023-507370-41` or `-41-01` for the text's `-41-00` no
+  longer has the text's ID listed as unnamed (cases
+  `eu_ct_number_named_without_its_counter`,
+  `eu_ct_number_named_with_another_counter`), and the reply reader folds the
+  two (`folded_prefix_words`, `transparency_replies.json`).
+- **Every four-group number is folded, not only one whose second group
+  starts with 5.** A legacy EudraCT number has three groups (year, sequence,
+  check digits), so a fourth group exists only in the EU CT format, and the
+  handbook's own example (`2025-123456-12`) does not start with 5. Case
+  `eudract` is re-pinned: `2004-000123-12` and `2004-000123-12-00` are one ID.
+- **`quote_holds_id` still asks for the fourth group.** It answers whether a
+  quote prints the ID as named (#876), so it compares the ID without its
+  registry word and ANZCTR's `p` (`_bare`), not by `_normalise`. A quote
+  printing `2023-507370-41-00` holds `2023-507370-41`, as before; one
+  printing `-41` does not hold `-41-00`, nor `-41-00` hold `-41-01` (quotes
+  `eu_ct_number_with_more_than_printed`,
+  `eu_ct_number_with_another_counter`).
+- **Measured**: of the 97,909 articles of PMC's
+  `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`, 17 hold a four-group
+  number in their XML (ASCII hyphens; a typographic hyphen is not searched
+  for by either rule); in their canonical text `find_registry_ids` gives the
+  same 39 IDs before and after, so no article prints one number in two
+  forms. The change shows where a model names a number in another form than
+  the text prints, which the corpus cannot count.
+- **Left open**: `EU CT number 2023-507370-41` is still not found in running
+  text (case `eu_ct_word_not_read` pins that): the three-group form is
+  searched for only under the EudraCT word, and an `EU CT` word pattern
+  would be new.
 
 ## quality — three printed forms of a registry ID (#867, #869)
 
@@ -7075,7 +7121,8 @@ now, no article failing to parse).
     held by its surroundings, and none is with its last digit changed.
   - An EU CT number without its last two digits is held by a quote that
     prints them, since the quote does print what was named; the other way
-    round is not. Whether the two are one ID stays #871.
+    round is not. Whether the two are one ID stays #871 (since settled:
+    one ID, and a quote must still print the fourth group).
   - A refused ID passed as `named` to `registry_ids_found` still hides the
     text's: no caller passes one, so the docstring says not to.
 

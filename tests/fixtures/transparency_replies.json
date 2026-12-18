@@ -832,22 +832,12 @@
        "quotes_contradicted": [],
        "quotes_dropped": 0
       }
-     },
-     {
-      "id": "2004-000123-12-01",
-      "quoted": {
-       "citations": [],
-       "quotes_not_found": [],
-       "quotes_contradicted": [],
-       "quotes_dropped": 0
-      }
      }
     ],
     "refused_ids": [],
     "condensed_from_chars": null
    },
    "ids_in_quotes": [
-    false,
     false,
     false,
     false
