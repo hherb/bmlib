@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from bmlib.agents.base import JSON_CORRECTION_NOTE
-from bmlib.context_processor import ProcessingConfig, ProcessingStatus
+from bmlib.context_processor import (
+    ExtractionResult,
+    LLMChunkProcessor,
+    ProcessingConfig,
+    ProcessingResult,
+    ProcessingStatus,
+)
 from bmlib.llm.data_types import LLMResponse
 from bmlib.quality.design_agent import ProposalError, ProposalErrorKind
 from bmlib.quality.pico_agent import (
@@ -35,6 +42,7 @@ from bmlib.quality.pico_agent import (
     PICO_CONDENSE_EXTRACTION_PROMPT,
 )
 from bmlib.quality.transparency_agent import (
+    EMPTY_DIGEST_EXPLANATION,
     STATEMENT_DEFINITIONS,
     TRANSPARENCY_CONDENSE_QUERY,
     TRANSPARENCY_PROMPT_VERSION,
@@ -355,6 +363,7 @@ def test_prompts_match_fixture() -> None:
     assert prompts["condense_query"] == TRANSPARENCY_CONDENSE_QUERY
     assert prompts["definitions"] == {s.value: STATEMENT_DEFINITIONS[s] for s in ALL_STATEMENTS}
     assert prompts["condense_queries"] == {s.value: s.condense_query() for s in ALL_STATEMENTS}
+    assert prompts["empty_digest_explanation"] == EMPTY_DIGEST_EXPLANATION
 
 
 def test_transparency_prompt_chars_counts_the_longest_sent_prompt() -> None:
@@ -371,3 +380,122 @@ def test_transparency_prompt_chars_counts_the_longest_sent_prompt() -> None:
                 for t in (PICO_CONDENSE_EXTRACTION_PROMPT, PICO_CONDENSE_CONSOLIDATION_PROMPT)
             )
             assert len(question) >= condensing
+
+
+def _map_reduce(content: str, status: ProcessingStatus, stop: Any = None) -> Any:
+    """Stand in for the map-reduce run by the agent's own condenser (``condense_text``)."""
+
+    def process(*args: Any, **kwargs: Any) -> ProcessingResult:
+        if stop is not None:
+            stop.set()
+        return ProcessingResult(
+            final_result=ExtractionResult(content=content, confidence=1.0),
+            status=status,
+            total_items_processed=1,
+            batches_created=1,
+            recursion_levels_used=0,
+            successful_batches=1,
+        )
+
+    return patch.object(LLMChunkProcessor, "process", side_effect=process)
+
+
+def _long_text() -> str:
+    return TEXT + " " + "Filler sentence about nothing. " * 20
+
+
+def test_a_recheck_whose_digest_is_empty_reads_not_reported(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """#909: every batch read and nothing kept means the paper holds nothing on it."""
+    text = _long_text()
+    agent = make_agent(whole_reply(), condense_config=ProcessingConfig(max_context_chars=200))
+    case = next(
+        c
+        for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+        if c["name"] == "nothing_found"
+    )
+
+    with (
+        _map_reduce(" \n ", ProcessingStatus.COMPLETED),
+        caplog.at_level(logging.INFO, logger="bmlib.quality.transparency_agent"),
+    ):
+        reply = agent.recheck("A trial", text, Statement.DATA_AVAILABILITY, min_similarity=SIM)
+
+    assert reply.to_dict() == {**case["expected"], "condensed_from_chars": len(text.strip())}
+    agent.llm.chat.assert_not_called()
+    assert [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "bmlib.quality.transparency_agent" and r.levelno == logging.INFO
+    ] == [
+        "the transparency re-check of data_availability of 'A trial': the condensed paper"
+        " holds nothing on it, read as not_reported"
+    ]
+
+
+def test_a_recheck_reads_an_empty_digest_of_a_truncated_run() -> None:
+    """A run stopped at the recursion ceiling read every batch (#906)."""
+    agent = make_agent(whole_reply(), condense_config=ProcessingConfig(max_context_chars=200))
+
+    with _map_reduce("", ProcessingStatus.TRUNCATED):
+        reply = agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
+
+    assert [s.judgement.value for s in reply.statements] == ["not_reported"]
+
+
+def test_an_empty_digest_that_lost_a_batch_is_still_refused() -> None:
+    """#906 holds: an empty digest of a run that lost a batch proves nothing."""
+    agent = make_agent(whole_reply(), condense_config=ProcessingConfig(max_context_chars=200))
+
+    with (
+        _map_reduce("", ProcessingStatus.PARTIAL),
+        pytest.raises(ProposalError) as raised,
+    ):
+        agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert "empty digest" in str(raised.value)
+    agent.llm.chat.assert_not_called()
+
+
+def test_assess_still_refuses_an_empty_digest() -> None:
+    agent = make_agent(whole_reply(), condense_config=ProcessingConfig(max_context_chars=200))
+
+    with (
+        _map_reduce("", ProcessingStatus.COMPLETED),
+        pytest.raises(ProposalError) as raised,
+    ):
+        agent.assess("A trial", _long_text(), min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert "the map-reduce produced an empty digest" in str(raised.value)
+
+
+def test_a_stop_during_an_empty_recheck_wins() -> None:
+    stop = threading.Event()
+    agent = make_agent(
+        whole_reply(), stop=stop, condense_config=ProcessingConfig(max_context_chars=200)
+    )
+
+    with (
+        _map_reduce("", ProcessingStatus.COMPLETED, stop),
+        pytest.raises(ProposalError) as raised,
+    ):
+        agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.STOPPED
+
+
+def test_assess_does_not_read_an_empty_digest_from_its_condenser_as_nothing_found() -> None:
+    """Only ``recheck`` reads an empty digest as an answer, whatever condenser made it."""
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser(""),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    reply = agent.assess("A trial", _long_text(), min_similarity=SIM)
+
+    assert len(sent_messages(agent)) == 1
+    assert all(s.explanation != EMPTY_DIGEST_EXPLANATION for s in reply.statements)

@@ -925,6 +925,7 @@ pub(crate) fn condense_checked(
             ),
             // Python's `__cause__` (#616): a failed request failed the run.
             request: worst_request(&result),
+            empty: None,
         });
     }
 
@@ -934,7 +935,11 @@ pub(crate) fn condense_checked(
     if digest.is_empty() {
         // A prompt over an empty string returns a confident judgement of no
         // paper at all.
-        return Err("the map-reduce produced an empty digest".into());
+        return Err(CondenseRefusal {
+            reason: "the map-reduce produced an empty digest".into(),
+            request: None,
+            empty: Some(result.status),
+        });
     }
 
     // `result.status` says how the harness's own run ended — `truncated`
@@ -1003,6 +1008,10 @@ pub(crate) struct CondenseRefusal {
     pub(crate) reason: String,
     /// The request that failed the run, when one did (#616).
     pub(crate) request: Option<RequestFailure>,
+    /// How the run ended, when it was refused for an empty digest: Python's
+    /// `EmptyDigestError.status` (#909). A caller that asked for one thing may
+    /// read an empty digest of a run that lost nothing as "none of it".
+    pub(crate) empty: Option<ProcessingStatus>,
 }
 
 impl From<String> for CondenseRefusal {
@@ -1010,6 +1019,7 @@ impl From<String> for CondenseRefusal {
         CondenseRefusal {
             reason,
             request: None,
+            empty: None,
         }
     }
 }

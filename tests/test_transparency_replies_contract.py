@@ -98,7 +98,6 @@ def test_the_contract_covers_the_strict_evidence_rule() -> None:
         "2004-000123-12",
         "PROSPERO CRD42020123456",
         "NCT01234568",
-        "2004-000123-12-01",
     ]
     refused = cases["refused_not_folded"]["expected"]
     assert [r["id"] for r in refused["registry_ids"]] == ["NCT01234567"]

@@ -76,11 +76,6 @@
      "EudraCT 2004-000123-12",
      4,
      26
-    ],
-    [
-     "2004-000123-12-00",
-     31,
-     48
     ]
    ],
    "found": [
@@ -88,11 +83,6 @@
      "EudraCT 2004-000123-12",
      4,
      26
-    ],
-    [
-     "2004-000123-12-00",
-     31,
-     48
     ]
    ],
    "is_id": {
@@ -1457,6 +1447,118 @@
     "UMIN  000012345": false,
     "DRKS 000123456": false
    }
+  },
+  {
+   "name": "eu_ct_number_named_without_its_counter",
+   "text": "Registered as EudraCT 2023-507370-41-00.",
+   "named": [
+    "2023-507370-41"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2023-507370-41-00",
+     14,
+     39
+    ]
+   ],
+   "found": [],
+   "is_id": {
+    "2023-507370-41": true
+   }
+  },
+  {
+   "name": "eu_ct_number_without_its_counter_first",
+   "text": "EudraCT 2023-507370-41 and EudraCT 2023-507370-41-00.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2023-507370-41",
+     0,
+     22
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2023-507370-41",
+     0,
+     22
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "eu_ct_number_with_its_counter_first",
+   "text": "EudraCT 2023-507370-41-00 and EudraCT 2023-507370-41.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2023-507370-41-00",
+     0,
+     25
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2023-507370-41-00",
+     0,
+     25
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "eu_ct_number_resubmitted",
+   "text": "2023-507370-41-00 and 2023-507370-41-01.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "2023-507370-41-00",
+     0,
+     17
+    ]
+   ],
+   "found": [
+    [
+     "2023-507370-41-00",
+     0,
+     17
+    ]
+   ],
+   "is_id": {
+    "2023-507370-41-01": true
+   }
+  },
+  {
+   "name": "eu_ct_number_named_with_another_counter",
+   "text": "Registered as 2023-507370-41-00; resubmitted as 2023-507370-41-01.",
+   "named": [
+    "2023-507370-41-01"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "2023-507370-41-00",
+     14,
+     31
+    ]
+   ],
+   "found": [],
+   "is_id": {}
+  },
+  {
+   "name": "eu_ct_word_not_read",
+   "text": "EU CT number 2023-507370-41.",
+   "named": [],
+   "skip": [],
+   "find": [],
+   "found": [],
+   "is_id": {
+    "2023-507370-41": true
+   }
   }
  ],
  "quotes": [
@@ -1626,6 +1728,12 @@
    "name": "irct_another_number",
    "quote": "Trial IRCT20120215009014N354.",
    "id": "IRCT20120215009014N35",
+   "holds": false
+  },
+  {
+   "name": "eu_ct_number_with_another_counter",
+   "quote": "EU CT 2023-507370-41-00",
+   "id": "2023-507370-41-01",
    "holds": false
   }
  ]

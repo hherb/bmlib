@@ -97,6 +97,20 @@ class CondensationRefusedError(Exception):
     """
 
 
+class EmptyDigestError(CondensationRefusedError):
+    """The map-reduce kept nothing of the text: an empty digest (#909).
+
+    Refused like any :class:`CondensationRefusedError`, but told apart, so a
+    caller that asked for one statement alone may read it as "the paper says
+    nothing about it".  ``status`` is how the run ended: a ``PARTIAL`` run
+    lost part of the text, so its empty digest proves nothing.
+    """
+
+    def __init__(self, reason: str, status: ProcessingStatus) -> None:
+        super().__init__(reason)
+        self.status = status
+
+
 def condense_text(
     agent: BaseAgent,
     text: str,
@@ -138,7 +152,8 @@ def condense_text(
         CondensationRefusedError: The run failed (a provider failure during the
             map-reduce included, chained to what was raised), had any batch
             raise a bmlib defect or an ``ImportError`` (chained to it, even
-            when other batches succeeded, #665), produced nothing to judge,
+            when other batches succeeded, #665), produced nothing to judge
+            (:class:`EmptyDigestError`, #909),
             or produced a digest that still does not fit
             ``config.max_context_chars``.
         ProcessingStoppedError: The agent's stop was set; the run ended there.
@@ -172,7 +187,7 @@ def condense_text(
         # paper at all.
         reason = "the map-reduce produced an empty digest"
         logger.warning("Could not condense the text of %s: %s", label, reason)
-        raise CondensationRefusedError(reason)
+        raise EmptyDigestError(reason, result.status)
 
     # ``result.status`` says how the harness's own run ended — TRUNCATED
     # means the recursion ceiling was hit, PARTIAL means a batch failed —

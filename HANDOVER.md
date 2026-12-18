@@ -57,8 +57,11 @@ findings that have no PR):
   path string per child). PR #895, which changed the same file, has merged, so
   it can start.
 - **#909** `TransparencyAgent.recheck` refuses an empty digest though the
-  condense prompt asks for nothing where the statement is absent. **The
-  maintainer's call**: `not_reported`, or an error kind of its own.
+  condense prompt asks for nothing where the statement is absent. The
+  maintainer chose `not_reported`, and PR #921 does that. It left two open:
+  #922 (Python's `assess` sends an empty digest from a caller's condenser,
+  where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
+  digest now also fires for a re-check's answer).
 - **#910** PRISMA: one unreadable judgement discards a whole part (proposed:
   that item `missing`, with a WARNING), and a one-character quote backs any
   claim (a floor, or the limit stated).
@@ -81,8 +84,8 @@ version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 93 "unreleased" markers outside the changelogs, and Unreleased's two Added and
 two Fixed headings to merge. The day samplers for #833 and #759 are due on
 2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
-notes must not call them measured. #871, #865 and #861 are open on unreleased
-surface.
+notes must not call them measured. #865 and #861 are open on unreleased
+surface; #871 is settled by PR #920.
 
 **Not checked by the review**: Windows and Linux branches of `library/`, a live
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged
@@ -139,10 +142,8 @@ CHANGELOG conflict, check that both sides' entries are still there.
   has none of these rules (hherb/bmlibrarian_lite#855), nor #873's (its issue 856).
 - **#872** (PR #878): an ID the model names in two spellings is one entry.
 - **#867 and #869** (PR #870): three printed forms of a registry ID are read.
-  **The maintainer's call**: #871 (an EU CT number with and without its last
-  two digits is two IDs, though they name one trial, so a model naming
-  `2023-507370-41` for a text's `EudraCT 2023-507370-41-00` has the text's ID
-  listed as unnamed).
+  #871 (an EU CT number with and without its last two digits) is settled by
+  PR #920: one ID, and a quote must still print the fourth group.
 
 ## Merged 2026-12-07 to 12-09
 
@@ -422,7 +423,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 **134 open** on 2026-12-17
 (`gh issue list --state open --limit 500 --json number`). The newest are #888
 to #913 (the review's issues, above; its PRs share the range), #885
-(JATS, above), #871 (above), #865, #861 and #862 (above), #833, #776, #759 and
+(JATS, above), #865, #861 and #862 (above), #833, #776, #759 and
 #755 (above); #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. #651 is #632's residual.
 **#623** (pdf-4's review residuals: indent misses, a numbered quantity read as a

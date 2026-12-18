@@ -520,7 +520,10 @@ this section gives the Rust shapes.
 `with_max_retries`, `with_condense_config`). `assess(title, text,
 min_similarity)` asks all five statements and `recheck(title, text,
 statement, min_similarity)` one, each returning
-`Result<TransparencyReply, ProposalError>`. The modules are reached by path
+`Result<TransparencyReply, ProposalError>`. A `recheck` whose condensation
+read every batch and kept nothing reads the statement `not_reported`
+(`EMPTY_DIGEST_EXPLANATION`, no quote) without a request (#909); `assess`
+refuses that digest as `CondensationFailed`. The modules are reached by path
 (`bmlib::quality::transparency_agent`, `transparency_models`,
 `registry_ids`), not from the `quality` root. `transparency_prompt_chars(&asked)`
 measures the prompt around the paper. `registry_ids` offers
@@ -536,8 +539,11 @@ number printed under the EudraCT word is read whole
 (`EudraCT 2022-500123-12-00`). `is_registry_id` takes two forms running text
 is not searched for: the bare `2004-000123-12` a model names, and ANZCTR's
 `ACTRN12620000034932p`, the same ID as the text's without the `p`. Since
-#908 IRCT and jRCT IDs are found, a JPRN ID with its registry's prefix
-(`JPRN-jRCTs031180001`, `JPRN-JapicCTI-132123`), and an ID printed with one
+#871 an EU CT number's fourth group, which counts resubmissions, does not
+make an ID distinct (`2023-507370-41` and `2023-507370-41-00` are one), and
+`quote_holds_id` still asks for it. Since #908 IRCT and jRCT IDs are found,
+a JPRN ID with its registry's prefix (`JPRN-jRCTs031180001`,
+`JPRN-JapicCTI-132123`), and an ID printed with one
 white space between its registry's letters and its number (`NCT 05167019`,
 the same ID as `NCT05167019`; also ISRCTN, ANZCTR, DRKS, KCT, PACTR, TCTR,
 UMIN, PROSPERO and IRCT, and not ChiCTR, NTR, INPLASY or jRCT).
