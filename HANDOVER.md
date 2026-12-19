@@ -1,55 +1,49 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-19 (**the documentation refresh, PR #934, merged**,
-and this follow-up putting back two of `main`'s ROADMAP rows its last merge
-dropped; before it PR #933, words in scripts without
-spaces and #871's quote rule, and PR #929, #922, #925 and #928). **0.14.0
-is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed,
-the maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
-2026-12-18), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after), or
-decide to go straight to 0.6.0._
+_Last updated: 2026-12-19 (**#913, every exception picklable, branch
+`fix/pickle-exceptions-913`**, built on open PR #936, the docs follow-up to
+PR #934; before them PRs #933 and #929). **0.14.0 is on PyPI** (checked
+2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the maintainer's:
+publish crate 0.5.0** (crates.io serves 0.4.0, checked 2026-12-18), from a
+clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*:
+remake the token link first, remove it after), or decide to go straight to
+0.6.0._
 
-## PR #934 (merged): the documentation brought up to `main`
+## This branch: #913, every exception bmlib defines can be pickled
 
-Docs only; no code, test or fixture changes. The overview documents had
-fallen behind the module pages: the README had no `library` row and described
-none of the full-text agents since PICO; `docs/manual/index.md` named an old
-classifier model and none of the unreleased `quality` work;
-`rust/bmlib/README.md` and the Rust manual's index lacked `library`,
-`secrets`, `meca`, the `keyring` / `model-download` features and the newer
-agents; `rust/README.md`'s status table ended in placeholder rows;
-`CLAUDE.md`'s test map missed 33 test files; and this file still called #907
-in progress. The README says what the next release moves (`RENDERER_VERSION`
-12, `jats-6`) and that crates.io serves 0.4.0; `docs/manual/index.md` says the
-first, the Rust manual's index the second.
-ROADMAP gains rows for #907, #909 and #910. **The follow-up**: #934 merged at
-its own merge of `main` (after PRs #929 and #933), which kept the branch's side
-of ROADMAP and so dropped `main`'s row for words in scripts without spaces and
-its revised #871 row, and left this file calling #929 open; both are put back
-here.
+Python only. A process pool pickles what a worker raised, and 18 classes could
+not be rebuilt from their message alone (a `TypeError` killed the pool), six
+came back with another message (`BadName`, `NewerLibrary`, `ReadOnly`,
+`RecordProblem`, `Rob2Error`, `_UnclosedRegionError`), and six hand-written
+reducers dropped `add_note` notes. `bmlib/_pickling.py`'s `reduce_by_state`
+rebuilds a copy from `args` without `__init__`, then restores its attributes
+(a cycle through one pickles too); each affected class sets
+`__reduce__ = reduce_by_state` (for `bmlib.library` and `ContextWindowError`,
+the base). `EvidenceWeightError` needs none: it failed only through its cause.
+`PDFExtractionError` keeps its own reducer (with `self.__dict__`), because an
+import of `bmlib._pickling` in `pdf_converter.py` would have to be classified
+in `test_renderer_version.py`'s import net, whose one exclusion list is held
+to the JATS renderer's imports. `tests/test_exception_pickling.py` walks every
+module: a new exception class fails it until it has a sample. The eleven
+reducers that already passed (`embed`, `canonical.html`,
+`FullTextExhaustedError`) are left as they were.
+**Based on PR #936's branch**: merge #936 first, or this PR carries it.
+
+## PR #934 (merged) and its follow-up, open PR #936
+
+#934 brought the overview documents up to `main` (README, both manual
+indexes, the Rust READMEs, `CLAUDE.md`'s test map). Its last merge of `main`
+dropped two of `main`'s ROADMAP rows and left this file stale; #936 puts them
+back.
 
 ## PR #933 (merged): words in scripts without spaces, and #871's quote rule
 
-The maintainer's calls of 2026-12-18 on the two points PRs #920 and #923 left
-to sign off (DECISIONS, *words in scripts without spaces*). In Han, kana,
-Thai, Lao, Khmer and Myanmar (`UNSPACED_SCRIPT_RANGES`) each character is a
-word, for `quote_is_too_short`, `count_words` and the ellipsis pieces of
-`verify_quotes`; a Chinese quote was refused by #910's floor. And
-`quote_holds_id` compares by `_normalise`, so a quote printing
-`2023-507370-41` holds `2023-507370-41-00`. Kana and the Southeast Asian
-scripts count high (a shortcut: ICU would segment them). **Filed**: #931 (the
-PDF title's junk rule, a `pdf-8` call), #932 (the heading table is English
-only, so a paper headed in another language is never full text) and #935
-(`find_passage` reads a run of Han as one word at a match's edges, so most
-quoted Chinese phrases are still not found). **The PR's review** (finalcheck,
-2026-12-18): the quote floor read Han Extensions H and I through Python's
-Unicode tables, which differ between 3.11, 3.12 and Rust, so above the BMP the
-range alone now decides (the BMP ranges measured stable from Unicode 14 to
-16); new fixture cases pin the piece floor for Han and U+001C, the letter test
-inside the ranges, and the `2023-507370-4100` refusal, which is new for the
-four-group ID. **PR #924 (merged)**: #907, the appraisal file read in linear
-time and memory, and #912's fifth rule.
+The maintainer's calls of 2026-12-18 (DECISIONS, *words in scripts without
+spaces*): in Han, kana, Thai, Lao, Khmer and Myanmar each character is a word
+for the quote floor, `count_words` and the ellipsis pieces, and
+`quote_holds_id` compares by `_normalise`. **Filed from it**: #931 (the PDF
+title's junk rule, a `pdf-8` call), #932 (the heading table is English only)
+and #935 (`find_passage` reads a run of Han as one word at a match's edges).
 
 ## PR #916 (merged): #885, a cell that spans rows is read
 
@@ -105,8 +99,7 @@ findings that had no PR; closed ones are marked):
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
 - **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
-- **#913** Most of bmlib's own exception classes cannot be pickled
-  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s). Not a blocker.
+- **#913**: fixed on this branch (above).
 - **#926** (an `EU CT` word before a three-group number is not read) and
   **#927** (an ID printed with typographic hyphens is not found): each needs a
   measurement of how papers print it before the patterns move.
@@ -212,51 +205,24 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 
 ## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
 
-Each is a CHANGELOG entry and a PR body. What a session must not forget:
+What is still owed from them (the release notes must say the rest):
 
-- **A Europe PMC day includes the full texts that arrived on it** (#792,
-  PR #834): after upgrading, one `sync()` over the whole range fetches what
-  0.14.0 missed (owed by BMLibrarian's topic libraries once they re-pin).
-- **A source's days recorded per query** (#793, PR #826; #831, PR #836): `europepmc`'s
-  days are recorded under `europepmc?query=sha256:<hex>`; Rust's
-  `sync_source` takes the source's descriptor and names the ledger itself
-  (breaking). Days a 0.14.0 sync recorded under plain `europepmc` are no
-  longer read (the first run re-fetches its window).
-- **Two-paper merges** (#803 PR #804, #806 PR #823, #824 PR #825): a DOI and
-  a PMID naming two papers never merge them; a record's child rows go to the
-  row that agrees with it. Papers already merged away stay merged. **#888**:
-  a record with the found row's title merges into it, and `pub` holds what it
-  was stored under. **Owed downstream**: BioMedicalNews's lookup by `pub.doi`
-  is right again once it re-pins.
-- **A record with neither DOI nor PMID is stored once** (#794, PR #802,
-  `publication_record_ids`); each gains one more row on its first re-fetch.
-  **Not pinned**: Rust has no test of the concurrent-writer insert (Python's
-  `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
-- **RoB 2 a step at a time** (PRs #815, #817, #820, #821): `plan_rob2`,
-  `assess_domain`, `escalate_outcome`, `combine_outcome`, `assess_outcome`;
-  a stored evidence weight is rebuilt on read (#813); invalid Rust
-  `LadderSettings` are `InvalidSettings` (#818).
+- **After upgrading, one `sync()` over the whole range** fetches the Europe
+  PMC full texts 0.14.0 missed (#792), and days recorded under plain
+  `europepmc` are no longer read (#793, #831: the first run re-fetches its
+  window). Owed by BMLibrarian's topic libraries once they re-pin.
+- **Two-paper merges** (#803, #806, #824, #888): BioMedicalNews's lookup by
+  `pub.doi` is right again once it re-pins.
+- **Not pinned**: Rust has no test of #794's concurrent-writer insert
+  (Python's `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
-Read the CHANGELOG's `[0.14.0]` summary, *Changed — breaking*, and the
-crate's `[0.5.0]`. **Nothing stored goes stale.** An app must act on:
-
-- **Rust struct literals and exhaustive matches**: `SourceDescriptor` names
-  `opt_in`; `JatsReport` names `debug` (#782), as does bmlib-ffi's
-  `JatsParseReport`; `HttpPageSource` and `BiorxivFetcher` name `endpoint`;
-  `HtmlError::TooLarge { tags }` replaces `{ length }` (two StudyAnalyzer
-  tests); `TooManyElements` gains `tags`; `ChatJsonError::WrongShape` gains
-  `short_reply`.
-- **The library** is new since 0.13.0. A `match` / `switch` / `when` on
-  `Problem` / `LibraryProblem` needs `BadFolderName` and `UndecodableName`, and
-  one on `LibraryError` needs `ForeignJats`. Once StudyAnalyzer re-pins, it can
-  drop its `foreign_jats` check, its `stored_name` shortcut and its U+FFFD
-  refusal (its #141). MedicalFactChecker re-pins the xcframework (step 3).
-- **Python**: `ALL_SOURCES` lists the opt-in `europepmc`, which fails without
-  a `query`; `sync(sources=None)` fetches `*-details`; a caller's `pdf` source
-  no longer ends the full-text chain; Tier 1c adds one scripted request.
-- **BMLibrarian** bumps its pin for `/details`; MECA bulk is next (#776).
+The CHANGELOG's `[0.14.0]` summary and *Changed — breaking*, and the crate's
+`[0.5.0]`, list what an app must act on; nothing stored goes stale. Still
+owed downstream: StudyAnalyzer's re-pin (drop its `foreign_jats` check,
+`stored_name` shortcut and U+FFFD refusal, its #141), MedicalFactChecker's
+xcframework (step 3), BMLibrarian's `/details` pin, then MECA bulk (#776).
 
 ## Open since the merges of 2026-11-14 to 11-17 (#778, #789, #790, #795, #796)
 
@@ -388,11 +354,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/cjk-words-eu-ct-quote`**, the last measured
-  (2026-12-18, PostgreSQL 18 required; the documentation PRs after it
-  changes no code): Python 12,365 passed + 23 skipped (environmental); Rust
-  workspace 2,124 passed; the oracle 46 of 46
-  clean; clippy `-D warnings`, `cargo fmt`, ruff 0.15.20 and mypy clean.
+- **Tests on branch `fix/pickle-exceptions-913`**, the last measured
+  (2026-12-19, PostgreSQL 18 required): Python 12,461 passed + 23 skipped
+  (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
+  Rust was not touched; last measured on `fix/cjk-words-eu-ct-quote`
+  (2026-12-18): workspace 2,124 passed, clippy `-D warnings` and `cargo fmt`
+  clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

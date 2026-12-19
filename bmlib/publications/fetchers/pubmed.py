@@ -32,6 +32,7 @@ from collections.abc import Callable, Mapping
 from datetime import date, timedelta
 from typing import Any, NamedTuple
 
+from bmlib._pickling import reduce_by_state
 from bmlib.fulltext.models import FullTextSourceEntry
 from bmlib.publications.fetchers._reconcile import reconcile_delivery
 from bmlib.publications.models import (
@@ -774,6 +775,8 @@ class _Partition(NamedTuple):
 
 class _UnsplittableDayError(Exception):
     """A single Entrez day holds more records than one session can serve."""
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(self, edat_day: date, count: int) -> None:
         self.edat_day = edat_day

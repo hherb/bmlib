@@ -55,6 +55,7 @@ uv pip install -e ".[all,dev]"
 bmlib/
 ├── __init__.py              # Package root, exports __version__
 ├── _atomic.py               # atomic_write() — publish a file so no partial version is visible (private, stdlib only)
+├── _pickling.py             # reduce_by_state() — pickle an exception whose __init__ takes its fields, notes kept (private, stdlib only)
 ├── _strict_json.py          # strict_json_loads() — JSON as serde_json reads it, NaN/1e999/lone surrogates/depth >127 refused (private, stdlib only)
 ├── _user_agent.py           # user_agent() — the one User-Agent every HTTP request carries (private, stdlib only)
 ├── agents/                  # LLM-driven task base class and per-agent metrics
@@ -369,6 +370,7 @@ uvx ruff@0.15.20 check . && uvx ruff@0.15.20 format --check .
 | `secrets.py`         | `test_secrets.py` (the shared `secret_key_list.json`, and each platform's store faked), `test_secrets_interop.py` (Rust and Python on one real item; CI's `keychain-interop` job, else skipped) |
 | `templates/`         | `test_templates.py`                                        |
 | (every package)      | `test_package_exports.py` — every name in every `__all__` resolves |
+| (every package)      | `test_exception_pickling.py` — every exception class bmlib defines survives a pickle round trip (#913); a new class needs a sample |
 | `_atomic.py`         | `test_atomic.py` — only what belongs to the helper itself (the 38-char temp-name overhead `fulltext.cache`'s filename cap is arithmetic over, and the exception the caller gets back). The five load-bearing details are pinned at the call sites, where the behaviour is delivered: `test_templates.py::TestInstallingDefaultsIsAtomic` and `test_fulltext_cache.py::TestWritesAreAtomic` |
 | `_user_agent.py`     | Pinned at its two call sites, where the header is delivered: `test_transparency.py::test_analyze_sends_it` and `test_sync.py::test_the_client_carries_the_shared_user_agent` |
 | `transparency/`      | `test_transparency.py`, `test_funder_matching.py`          |

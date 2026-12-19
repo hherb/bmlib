@@ -185,8 +185,11 @@ class PDFExtractionError(ValueError):
         return cls(PDFErrorKind.ENCRYPTED, _ENCRYPTED_MESSAGE)
 
     def __reduce__(self) -> tuple[Any, ...]:
-        """Pickle with every argument, which ``BaseException`` would drop."""
-        return (type(self), (self.kind, str(self), self.engine_messages))
+        """Pickle with every argument, not the message alone, and any notes.
+
+        Not ``bmlib._pickling``'s: ``test_renderer_version.py`` would have to classify the import.
+        """
+        return (type(self), (self.kind, str(self), self.engine_messages), self.__dict__)
 
 
 @dataclass(frozen=True)

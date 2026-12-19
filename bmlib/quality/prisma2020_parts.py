@@ -31,6 +31,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from bmlib._pickling import reduce_by_state
 from bmlib.quality.prisma2020_checklist import ChecklistItem, ChecklistSection, item
 
 __all__ = [
@@ -77,9 +78,7 @@ class PartsError(Exception):
         self.needed = needed
         self.budget = budget
 
-    def __reduce__(self) -> tuple[type[PartsError], tuple[str, str, int, int]]:
-        # ``args`` holds the message, not the fields, so the default cannot rebuild it.
-        return type(self), (self.kind, self.id, self.needed, self.budget)
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
 
 @dataclass(frozen=True)

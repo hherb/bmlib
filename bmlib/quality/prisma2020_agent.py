@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, TypeVar
 
+from bmlib._pickling import reduce_by_state
 from bmlib.agents.base import JSON_CORRECTION_NOTE, ChatJsonError, ChatJsonTruncatedError
 from bmlib.context_processor import ProcessingConfig, ProcessingStatus
 from bmlib.llm import LLMClient
@@ -442,9 +443,7 @@ class PrismaError(Exception):
         self.retryable = retryable
         self.status = status
 
-    def __reduce__(self) -> tuple[Any, ...]:
-        # Exception's default rebuilds with ``cls(*self.args)``, which lacks ``kind``.
-        return (type(self), (self.kind, str(self), self.retryable, self.status))
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
 
 def _request_error(exc: Exception) -> PrismaError:

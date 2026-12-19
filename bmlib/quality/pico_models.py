@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from bmlib._pickling import reduce_by_state
 from bmlib.citations import PassageContradiction, PassageMatch
 
 
@@ -120,10 +121,7 @@ class PicoError(Exception):
         self.retryable = retryable
         self.status = status
 
-    def __reduce__(self) -> tuple[Any, ...]:
-        # Exception's default rebuilds with ``cls(*self.args)`` — here
-        # ``PicoError(message)``, which lacks ``kind`` and raises TypeError.
-        return (type(self), (self.kind, str(self), self.retryable, self.status))
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
 
 def _read(data: object, key: str, kinds: type | tuple[type, ...], *, nullable: bool = False) -> Any:

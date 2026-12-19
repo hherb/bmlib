@@ -93,6 +93,27 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Every exception bmlib defines can be pickled** (#913, Python). A process
+  pool pickles what a worker raised, and pickle rebuilds an error by calling
+  its class with the message alone. 18 classes whose `__init__` takes their
+  fields could not be rebuilt, so the pool died with a `TypeError` in place
+  of the error: `ProposalError`, `Rob2RunError`, `EvidenceWeightError`
+  (through its cause), `ContextWindowError` and `NoSuchModelError`,
+  `EmptyDigestError`, eleven `bmlib.library` errors and a private PubMed one.
+  Six came back with another message: `BadName`, `NewerLibrary` and
+  `ReadOnly` wrapped twice, `RecordProblem` (whatever its kind, so an
+  unreadable record read as a newer one) and `Rob2Error` rebuilt from the
+  wrong field, and the transparency analyzer's `_UnclosedRegionError` naming
+  one element per character of its message. A copy is now rebuilt from the
+  original's `args` without calling `__init__`, and its attributes restored
+  (`bmlib/_pickling.py`), so notes added with `add_note` survive too, which
+  the hand-written reducers of `PicoError`, `PrismaError`, `PartsError`,
+  `AppraisalFileError`, `ThinkingRefusedError` and `PDFExtractionError` had
+  dropped (the last keeps its own reducer, now with its attributes, so the
+  PDF converter gains no import outside `bmlib.fulltext`).
+  `tests/test_exception_pickling.py` walks every module, so a new class cannot
+  be added without a sample.
+
 - **What a caller's condenser returns is checked as the default's is**
   (#922; Python, where Rust's `condense_checked` already checked every
   condenser). A caller's own `QueryCondenser` bypassed `condense_text`'s

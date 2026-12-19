@@ -30,6 +30,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from enum import Enum
 
+from bmlib._pickling import reduce_by_state
+
 ROB2_ALGORITHM_VERSION = "rob2-2019-08-22/assignment/parallel/1"
 
 
@@ -146,6 +148,8 @@ class Rob2Error(ValueError):
     ``NotAllowed`` (``question`` and ``answer``), ``EscalationUndecided``, and
     ``UnreadableAnswer`` (``value``).
     """
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(
         self,
