@@ -55,7 +55,7 @@ uv pip install -e ".[all,dev]"
 bmlib/
 ├── __init__.py              # Package root, exports __version__
 ├── _atomic.py               # atomic_write() — publish a file so no partial version is visible (private, stdlib only)
-├── _pickling.py           # reduce_by_state — pickle an exception whose __init__ takes its fields, notes kept (private, stdlib only)
+├── _pickling.py             # reduce_by_state() — pickle an exception whose __init__ takes its fields, notes kept (private, stdlib only)
 ├── _strict_json.py          # strict_json_loads() — JSON as serde_json reads it, NaN/1e999/lone surrogates/depth >127 refused (private, stdlib only)
 ├── _user_agent.py           # user_agent() — the one User-Agent every HTTP request carries (private, stdlib only)
 ├── agents/                  # LLM-driven task base class and per-agent metrics

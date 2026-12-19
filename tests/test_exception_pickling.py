@@ -20,7 +20,7 @@ A process pool pickles what a worker raised. ``BaseException.__reduce__``
 rebuilds an error by calling its class with ``args``, which holds only the
 message, so a class whose ``__init__`` takes its fields failed to rebuild and
 the pool died with a ``TypeError`` in place of the error. The walk below finds
-every class, so a new one cannot be added without a sample here.
+every module-level class, so a new one cannot be added without a sample here.
 """
 
 from __future__ import annotations
@@ -74,7 +74,7 @@ _PROPOSAL = design_agent.ProposalError(
 )
 _ROB2_RUN = rob2_agent.Rob2RunError(rob2_agent.Rob2RunErrorKind.NO_OUTCOMES, "none")
 
-# One instance of every class, built with every field it takes set away from its default.
+# At least one instance of every class but NEVER_BUILT, each field set away from its default.
 SAMPLES: list[BaseException] = [
     agents_base.ChatJsonEmptyError("empty"),
     agents_base.ChatJsonError("bad"),
@@ -160,13 +160,13 @@ SAMPLES: list[BaseException] = [
     rob2_algorithm.Rob2Error(
         "answer_not_allowed", question="1.1", answer=rob2_algorithm.Answer.PY, value="x"
     ),
-    secrets.SecretError("locked", secrets.SecretErrorKind.STORE),
+    secrets.SecretError("locked", secrets.SecretErrorKind.AMBIGUOUS_ITEM),
     analyzer._UnclosedRegionError(("sub-article", "response")),
     analyzer._UnterminatedMarkupError("markup"),
 ]
 
 
-# A base no code builds itself (it reads ``what`` from its subclasses).
+# A base that cannot be built: its ``__init__`` reads ``what``, which only its subclasses set.
 NEVER_BUILT: set[type[BaseException]] = {model.ModelVerificationError}
 
 
@@ -186,8 +186,13 @@ def _defined_exception_classes() -> set[type[BaseException]]:
 
 
 def _state(exc: BaseException) -> Any:
-    """What an error carries: its type, message, ``args`` and fields, nested errors read alike."""
-    fields = {k: _state(v) if isinstance(v, BaseException) else v for k, v in vars(exc).items()}
+    """What an error carries: its type, message, ``args`` and typed fields, nested errors alike.
+
+    A field's type is compared too: a ``StrEnum`` member equals its string, ``True`` equals 1.
+    """
+    fields = {
+        k: _state(v) if isinstance(v, BaseException) else (type(v), v) for k, v in vars(exc).items()
+    }
     return type(exc), str(exc), exc.args, fields
 
 
@@ -200,4 +205,12 @@ def test_it_survives_a_round_trip(exc: BaseException) -> None:
     exc.add_note("a note")
     back = pickle.loads(pickle.dumps(exc))
     assert _state(back) == _state(exc)
-    assert vars(exc), "the note at least is a field"
+
+
+def test_an_attribute_may_refer_back_to_the_error() -> None:
+    exc = lib.LibraryError("library")
+    exc.me = exc  # a cycle, as a downstream subclass may make
+
+    back = pickle.loads(pickle.dumps(exc))
+
+    assert back.me is back

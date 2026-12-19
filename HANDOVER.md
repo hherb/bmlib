@@ -16,13 +16,17 @@ not be rebuilt from their message alone (a `TypeError` killed the pool), six
 came back with another message (`BadName`, `NewerLibrary`, `ReadOnly`,
 `RecordProblem`, `Rob2Error`, `_UnclosedRegionError`), and six hand-written
 reducers dropped `add_note` notes. `bmlib/_pickling.py`'s `reduce_by_state`
-rebuilds a copy from `args` and attributes without `__init__`; each base sets
-`__reduce__ = reduce_by_state`. `PDFExtractionError` keeps its own reducer
-(with `self.__dict__`), because an import in `pdf_converter.py` would join the
-PDF converter's digest; the digest is re-pinned without a version bump.
-`tests/test_exception_pickling.py` walks every module: a new exception class
-fails it until it has a sample. The eleven reducers that already passed
-(`embed`, `canonical.html`, `FullTextExhaustedError`) are left as they were.
+rebuilds a copy from `args` without `__init__`, then restores its attributes
+(a cycle through one pickles too); each affected class sets
+`__reduce__ = reduce_by_state` (for `bmlib.library` and `ContextWindowError`,
+the base). `EvidenceWeightError` needs none: it failed only through its cause.
+`PDFExtractionError` keeps its own reducer (with `self.__dict__`), because an
+import of `bmlib._pickling` in `pdf_converter.py` would have to be classified
+in `test_renderer_version.py`'s import net, whose one exclusion list is held
+to the JATS renderer's imports. `tests/test_exception_pickling.py` walks every
+module: a new exception class fails it until it has a sample. The eleven
+reducers that already passed (`embed`, `canonical.html`,
+`FullTextExhaustedError`) are left as they were.
 **Based on PR #936's branch**: merge #936 first, or this PR carries it.
 
 ## PR #934 (merged) and its follow-up, open PR #936
@@ -351,7 +355,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
 - **Tests on branch `fix/pickle-exceptions-913`**, the last measured
-  (2026-12-19, PostgreSQL 18 required): Python 12,460 passed + 23 skipped
+  (2026-12-19, PostgreSQL 18 required): Python 12,461 passed + 23 skipped
   (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
   Rust was not touched; last measured on `fix/cjk-words-eu-ct-quote`
   (2026-12-18): workspace 2,124 passed, clippy `-D warnings` and `cargo fmt`

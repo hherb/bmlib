@@ -36,7 +36,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from bmlib._pickling import reduce_by_state
 from bmlib.context_processor import ProcessingConfig
 from bmlib.llm.client import LLMClient
 from bmlib.llm.stream import Stop
@@ -90,8 +89,6 @@ class EvidenceWeightError(Exception):
             ``error.cause.retryable`` and ``error.cause.status`` say whether
             to try again; a ``Rob2RunError`` has neither.
     """
-
-    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(self, cause: ProposalError | Rob2RunError) -> None:
         super().__init__(str(cause))

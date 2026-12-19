@@ -26,7 +26,7 @@ from bmlib._pickling import reduce_by_state
 class LibraryError(Exception):
     """Base of every library failure; the subclasses are Rust's variants."""
 
-    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
+    __reduce__ = reduce_by_state  # a subclass's ``args`` holds its message, not its fields (#913)
 
 
 class Unreachable(LibraryError):
