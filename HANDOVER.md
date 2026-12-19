@@ -350,12 +350,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/pickle-exceptions-913`**, the last measured
-  (2026-12-19, PostgreSQL 18 required): Python 12,461 passed + 23 skipped
-  (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
-  Rust was not touched; last measured on `fix/cjk-words-eu-ct-quote`
-  (2026-12-18): workspace 2,124 passed, clippy `-D warnings` and `cargo fmt`
-  clean.
+- **Tests on branch `fix/ids-dashes-eu-ct-han-edges-926-927-935`**, the last
+  measured (2026-12-19, PostgreSQL 18 required): Python 12,469 passed + 23
+  skipped (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
+  clean. Rust workspace 2,124 passed, clippy `-D warnings`, `cargo fmt` and
+  `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

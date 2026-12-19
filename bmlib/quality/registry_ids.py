@@ -30,15 +30,17 @@ from dataclasses import dataclass
 # Source: bmlibrarian's TRIAL_REGISTRY_PATTERNS.  PROSPERO is widened to take
 # the bare CRD number and the 12 digits it has issued since 2025; it alone is
 # under a case-insensitive flag throughout (inline, so Rust shares the string).
-# ChiCTR's class is ASCII and ends at a letter or digit: ``\w`` differs between
-# Python and Rust, and took the CJK word after an ID.  INPLASY, OSF, IRCT,
-# jRCT and EU CTR are new, and so are JPRN's registry prefixes
+# ChiCTR's tail is ASCII: ``\w`` differs between Python and Rust, and took the
+# CJK word after an ID.  A hyphen joins only its letter group and its number
+# (``ChiCTR-IOR-17013080``), so an ID stops at a dash before a word or a second
+# ID (``ChiCTR2000029308—the``, a typographic dash read as ``-``).  INPLASY,
+# OSF, IRCT, jRCT and EU CTR are new, and so are JPRN's registry prefixes
 # (``JPRN-jRCTs031180001``) and the one white space between a registry's
 # letters and its number (``NCT 05167019``, #908).  The second EudraCT pattern
 # reads an EU CT number printed under that word (#867); it is its own pattern,
 # not an optional tail, so that ``EudraCT 2004-000123-12-001`` still gives the
 # first one's match.  The two EU CT patterns read an EU CT number under its
-# own word (``EU CT``, ``EU-CT``, ``EUCT``, CTIS's name), in its three-group
+# own word (``EU CT``, ``EU-CT``, ``EUCT`` or ``CTIS``), in its three-group
 # form too (#926), the same pair for the same reason.
 # OSF spells out both cases (#869: its DOIs are printed in capitals), because a
 # case-insensitive flag reads U+0131 as ``i`` in Python and not in Rust.
@@ -52,7 +54,7 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
     r"(?:EU[\s\x1c-\x1f-]?CT|CTIS)(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"(?:EU[\s\x1c-\x1f-]?CT|CTIS)(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
     r"ACTRN[\s\x1c-\x1f]?\d{14}",
-    r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
+    r"ChiCTR(?:-[A-Za-z]{2,5})?-?[0-9][A-Za-z0-9]*",
     r"CTRI/\d{4}/\d+/\d+",
     r"DRKS[\s\x1c-\x1f]?\d{8}",
     r"JPRN-[A-Za-z]+-?\d+",
@@ -98,7 +100,8 @@ _LETTER_SPACE_DIGIT = re.compile(r"([A-Za-z])[\s\x1c-\x1f]([0-9])")
 
 @dataclass(frozen=True)
 class RegistryMatch:
-    """One registry ID: its text and its span (code points, end exclusive)."""
+    """One registry ID: its text, with ``-`` for a typographic dash (`DASHES`),
+    and its span (code points, end exclusive)."""
 
     id: str
     start: int
@@ -209,8 +212,8 @@ def quote_holds_id(quote: str, ident: str) -> bool:
     Only letters and digits are compared, without case, whatever stands between
     them, because papers print ``NCT 05167019``, ``NCT# 03393013`` and EudraCT
     numbers with a typographic hyphen.  What the comparison of IDs drops is
-    not asked for (a PROSPERO or EudraCT word, ANZCTR's ``p``, an EU CT
-    number's fourth group, #871): a quote that prints ``2023-507370-41`` or
+    not asked for (a PROSPERO, EudraCT or EU CT word, ANZCTR's ``p``, an EU
+    CT number's fourth group, #871): a quote that prints ``2023-507370-41`` or
     ``2023-507370-41-01`` holds ``2023-507370-41-00``, the same ID.  An ID
     cut out of a longer number or word is not held, by `_cut_from_longer`'s
     rule.  A string `is_registry_id` refuses is held by no quote.

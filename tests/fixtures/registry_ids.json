@@ -7,7 +7,7 @@
   "(?:EU[\\s\\x1c-\\x1f-]?CT|CTIS)(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
   "(?:EU[\\s\\x1c-\\x1f-]?CT|CTIS)(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}-\\d{2}",
   "ACTRN[\\s\\x1c-\\x1f]?\\d{14}",
-  "ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
+  "ChiCTR(?:-[A-Za-z]{2,5})?-?[0-9][A-Za-z0-9]*",
   "CTRI/\\d{4}/\\d+/\\d+",
   "DRKS[\\s\\x1c-\\x1f]?\\d{8}",
   "JPRN-[A-Za-z]+-?\\d+",
@@ -1689,6 +1689,23 @@
    "is_id": {}
   },
   {
+   "name": "eu_ct_ctis_and_dashed_word_are_one_id",
+   "text": "CTIS 2023-507370-41 and EU-CT 2023-507370-41-00.",
+   "named": [
+    "2023-507370-41"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "CTIS 2023-507370-41",
+     0,
+     19
+    ]
+   ],
+   "found": [],
+   "is_id": {}
+  },
+  {
    "name": "eu_ct_word_before_a_tail_that_is_no_counter",
    "text": "EU CT 2023-507370-41-001 and CTIS 2024-513658-31-0.",
    "named": [],
@@ -1779,7 +1796,65 @@
     "EudraCT 2004–000123–12": true,
     "2023‑507370‑41‑00": true,
     "ChiCTR﹣2000029308": true,
-    "EudraCT 2004­000123­12": false
+    "EudraCT 2004­000123­12": false,
+    "EudraCT 2004‒000123‒12": true,
+    "EudraCT 2004—000123—12": true,
+    "EudraCT 2004―000123―12": true
+   }
+  },
+  {
+   "name": "chictr_stops_at_a_dash_before_a_word",
+   "text": "Registered as ChiCTR2000029308—the trial; ChiCTR1900021123–ChiCTR1900021125 and ChiCTR-ID: ChiCTR2100053123.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "ChiCTR2000029308",
+     14,
+     30
+    ],
+    [
+     "ChiCTR1900021123",
+     42,
+     58
+    ],
+    [
+     "ChiCTR1900021125",
+     59,
+     75
+    ],
+    [
+     "ChiCTR2100053123",
+     91,
+     107
+    ]
+   ],
+   "found": [
+    [
+     "ChiCTR2000029308",
+     14,
+     30
+    ],
+    [
+     "ChiCTR1900021123",
+     42,
+     58
+    ],
+    [
+     "ChiCTR1900021125",
+     59,
+     75
+    ],
+    [
+     "ChiCTR2100053123",
+     91,
+     107
+    ]
+   ],
+   "is_id": {
+    "ChiCTR-IOR-17013080": true,
+    "ChiCTR2000029308—a": false,
+    "ChiCTR-ID": false
    }
   },
   {
@@ -1997,6 +2072,12 @@
    "name": "eu_ct_word_named",
    "quote": "EU CT number 2023-507370-41",
    "id": "EU CT 2023-507370-41-00",
+   "holds": true
+  },
+  {
+   "name": "ctis_word_named_as_eu_ct",
+   "quote": "CTIS 2023-507370-41",
+   "id": "EU-CT 2023-507370-41-00",
    "holds": true
   },
   {

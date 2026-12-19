@@ -35,7 +35,8 @@ Search strategy:
 
 1. Exact substring match of the normalised passage (similarity 1.0), at the
    first occurrence that neither starts nor ends inside a word or inside one
-   source character; "HR 0.9" is not an exact match in "HR 0.95".
+   source character; "HR 0.9" is not an exact match in "HR 0.95".  In a
+   script written without spaces each character counts as a word (#935).
 2. Size check: a passage longer than ``len(text) * (2-s)/s`` cannot reach
    threshold ``s`` against any window, so it is rejected without a search.
 3. Seed voting: the passage is cut into short non-overlapping seeds, each

@@ -855,6 +855,32 @@
    }
   },
   {
+   "name": "han-edge-inside-one-source-character",
+   "passage": "株式",
+   "text": "㍿の報告",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null
+   }
+  },
+  {
+   "name": "han-edge-cuts-a-variation-selector",
+   "passage": "研究",
+   "text": "研究󠄀受体",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null
+   }
+  },
+  {
    "name": "thai-edge-inside-a-word-shortcut",
    "passage": "การศึกษา",
    "text": "ผลการศึกษาพบว่า",

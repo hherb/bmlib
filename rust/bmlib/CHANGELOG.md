@@ -48,6 +48,8 @@ The Python library is documented separately, in the repository's
   `CHANGELOG.md`'s). `REGISTRY_PATTERNS` has 23 entries; the new public
   `quality::registry_ids::DASHES` are read as `-` before any pattern is tried,
   so a found ID's `id` reads with `-` at the text's code-point offsets.
+  ChiCTR's pattern is narrowed with it, so an ID stops at a dash before a
+  word or a second ID.
 - **`find_passage` takes a quoted phrase inside a run of Han** (#935, as in
   Python): an exact match's edge beside a character of a script written
   without spaces cuts nothing.

@@ -76,7 +76,11 @@ All notable changes to bmlib are documented here. The format is based on
   is `EudraCT 2004-000123-12`). Case `eu_ct_word_not_read` is reversed as
   `eu_ct_word_read`; six cases, two quotes and the `dashes` key are new in
   `registry_ids.json`. Neither rule was measured on a corpus first (the
-  maintainer's call).
+  maintainer's call). **ChiCTR's pattern is narrowed** (PR #938's review), so
+  the fold does not carry an ID on through a dash: a hyphen joins only its
+  letter group and its number, so `ChiCTR2000029308—the` gives
+  `ChiCTR2000029308` (not `ChiCTR2000029308-the`), an en-dash range gives two
+  IDs, and `ChiCTR-ID` is no ID. Case `chictr_stops_at_a_dash_before_a_word`.
 - **`find_passage` takes a quoted phrase inside a run of Han** (#935, Python
   and Rust). An exact match's edge cuts nothing when the character on either
   side is of a script written without spaces (`is_unspaced_script`), where

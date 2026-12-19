@@ -18,7 +18,8 @@
 
 Ported from bmlibrarian's ``writing`` package (Phase 2 row 4 of the
 porting analysis), with the database-backed pieces severed: the caller
-supplies ``DocumentMetadata``, and everything here is pure stdlib.
+supplies ``DocumentMetadata``, and everything here is pure stdlib
+(``find_passage`` imports ``bmlib.fulltext.canonical.is_unspaced_script``).
 
 Example::
 
