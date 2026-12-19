@@ -113,7 +113,7 @@ version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 two Fixed headings to merge. The day samplers for #833 and #759 are due on
 2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
 notes must not call them measured. #865 and #861 are open on unreleased
-surface; #871 is settled by PR #920.
+surface.
 
 **Not checked by the review**: Windows and Linux branches of `library/`, a live
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged

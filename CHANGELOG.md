@@ -56,11 +56,12 @@ All notable changes to bmlib are documented here. The format is based on
   `2023-507370-41-00` and `2023-507370-41-01` are one ID to
   `find_registry_ids` (reported at its first span, as printed there), to
   `registry_ids_found` and to the reply reader's folding (#872).
-  `quote_holds_id` still asks for the fourth group: a quote printing
-  `2023-507370-41` does not hold `2023-507370-41-00`. Case `eudract` is
-  re-pinned (two IDs become one), six cases and a quote are new, and
-  `folded_prefix_words` in `transparency_replies.json` folds its
-  `2004-000123-12-01`.
+  `quote_holds_id` compares the same way (the maintainer's second call of that
+  day): a quote printing `2023-507370-41` or `2023-507370-41-01` holds
+  `2023-507370-41-00`, and one running the number into more digits
+  (`2023-507370-4100`) no longer does. Case `eudract` is re-pinned (two IDs
+  become one), six cases and a quote are new, and `folded_prefix_words` in
+  `transparency_replies.json` folds its `2004-000123-12-01`.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
 - **CRediT roles in the JATS canonical text** (`jats-2`), both languages:
@@ -91,6 +92,24 @@ All notable changes to bmlib are documented here. The format is based on
   `RetractionWatchStore`, `PaperLibrary.retraction_watch()`.
 
 ### Fixed
+
+- **What a caller's condenser returns is checked as the default's is**
+  (#922; Python, where Rust's `condense_checked` already checked every
+  condenser). A caller's own `QueryCondenser` bypassed `condense_text`'s
+  refusals: with an empty digest the full-text agents (design, outcome, RoB 2,
+  PRISMA, transparency `assess`) sent their question over no paper at all,
+  and a failed run or a digest over `max_context_chars` was sent too. Each is
+  now `CONDENSATION_FAILED` (a RoB 2 domain is `DomainFailed`), in Rust's
+  order, and the digest is stripped first. A transparency `recheck` reads an
+  empty digest `not_reported`, as it reads the default condenser's (#909),
+  unless the run failed or lost a batch. **`condense_text` no longer logs the
+  empty digest** (#925): a re-check that finds nothing logged a WARNING
+  claiming a failure beside its own INFO line saying it was an answer. The
+  refusing agents raise (RoB 2 logs the domain it could not assess); the
+  Cochrane assessor, which returns `None`, logs the WARNING itself. Rust's
+  `condense_checked` logs nothing, as before; Rust's Cochrane assessor now
+  logs a failed run, an empty digest and a digest over the budget, as
+  Python's does (#928; it logged none).
 
 - **An appraisal file is read in time and memory that grow with its size**
   (#907; the file is unreleased). Two cases, both found by the pre-release
@@ -489,6 +508,20 @@ All notable changes to bmlib are documented here. The format is based on
   quote is listed in `quotes_not_found`. New: `QUOTE_MIN_WORDS` and
   `quote_is_too_short` in `bmlib.quality`, pinned by
   `tests/fixtures/quote_pieces.json`.
+- **In a script written without spaces, each character is a word** (Python and
+  Rust; the maintainer's call of 2026-12-18). Han, kana, Thai, Lao, Khmer and
+  Myanmar (new: `UNSPACED_SCRIPT_RANGES` and `is_unspaced_script` in
+  `bmlib.fulltext.canonical`) are counted a word per character by
+  `quote_is_too_short` (`"研究"` backs a claim, `"研"` does not), by
+  `count_words` (so `assess_full_text`'s `body_words`) and by the ellipsis
+  rule of `verify_quotes`, whose pieces are now counted by `count_words` in
+  both languages. Kana and the Southeast Asian scripts count high, a word
+  spanning several characters there. A piece holding U+001C–U+001F, which
+  Python's white space split at, counts differently now. Above the BMP the
+  quote floor counts a character of the ranges by its range alone, so Python
+  3.11 and 3.12, whose Unicode tables lack Han Extensions H and I, agree with
+  Rust. Left open: #931, #932 and #935 (`find_passage` reads a run of Han as
+  one word at a match's edges).
 
 - **A digest that lost part of the paper is refused by the agents that cannot
   say so** (#906, both languages). The RoB 2, design, outcome and transparency

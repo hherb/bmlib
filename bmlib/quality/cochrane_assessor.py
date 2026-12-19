@@ -43,7 +43,7 @@ from typing import Any
 from bmlib.agents.base import BaseAgent
 from bmlib.context_processor import ProcessingConfig, ProcessingStatus, ProgressCallback
 from bmlib.llm import LLMClient
-from bmlib.quality._condense import CondensationRefusedError, condense_text
+from bmlib.quality._condense import CondensationRefusedError, EmptyDigestError, condense_text
 from bmlib.quality._json_fields import as_dict, as_float, as_str_list, as_text
 from bmlib.quality.cochrane_models import (
     ROB_JUDGEMENT_UNCLEAR,
@@ -599,6 +599,11 @@ class CochraneAssessor(BaseAgent):
                 stage="assessment",
                 progress_callback=self.condense_progress,
             )
+        except EmptyDigestError as exc:
+            # ``condense_text`` leaves this one's level to its caller (#925):
+            # here it is a refusal.
+            logger.warning("Could not condense the text of %s: %s", label, exc)
+            return None
         except CondensationRefusedError:
             # ``condense_text`` has logged the reason; this agent's contract
             # is ``None``.

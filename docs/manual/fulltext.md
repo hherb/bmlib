@@ -3117,7 +3117,7 @@ The helpers the converters share are public too:
 |------|------|
 | `is_white_space(ch)` | Unicode `White_Space`, as Rust decides it: `str.isspace()` less U+001C–U+001F |
 | `normalise_whitespace(text)` | Each run of `is_white_space` characters to one space, then trimmed |
-| `count_words(text)` | Runs of non-`is_white_space` characters; what `body_words` counts |
+| `count_words(text)` | Runs of non-`is_white_space` characters, each character of a script written without spaces (`is_unspaced_script`, `UNSPACED_SCRIPT_RANGES`: Han, kana, Thai, Lao, Khmer, Myanmar) a word on its own; what `body_words` counts |
 | `split_lines(text)` | Lines, `\r\n` and a lone `\r` read as `\n` |
 | `split_paragraphs(text)` | `BlockDraft` paragraphs separated by blank (whitespace-only) lines, each line joined by a space; plain text's and the PDF converter's rule |
 | `strip_inline(text)` | Inline Markdown markup removed (emphasis, code spans, links, images, autolinks, escapes), as the Markdown converter reads it |

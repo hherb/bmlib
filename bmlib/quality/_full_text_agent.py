@@ -45,10 +45,12 @@ from bmlib.llm.providers.ollama import MAX_NUM_CTX
 from bmlib.llm.stream import Stop, stop_reader
 from bmlib.llm.utils import http_status
 from bmlib.quality._condense import (
+    EMPTY_DIGEST_REASON,
     CondensationRefusedError,
     EmptyDigestError,
     condense_text,
     is_retryable_request,
+    oversized_digest_reason,
 )
 from bmlib.quality.cochrane_assessor import DEFAULT_CONDENSE_THRESHOLD_CHARS
 from bmlib.quality.pico_agent import (
@@ -323,7 +325,9 @@ class _FullTextAgent(BaseAgent):
         """Condense *text* for *query* within *config*: the digest, its notes and status.
 
         A bmlib defect or missing SDK behind a failed condensation propagates
-        unwrapped; a stop wins over whatever else went wrong.  With *empty_ok*,
+        unwrapped; a stop wins over whatever else went wrong.  A failed run, an
+        empty digest and an oversized one are refused whichever condenser made
+        them (#922), and the digest is stripped.  With *empty_ok*,
         an empty digest of a run that did not end ``PARTIAL`` is returned as
         ``("", [], status)`` (#909).
         """
@@ -337,6 +341,16 @@ class _FullTextAgent(BaseAgent):
                 config,
                 stage=stage,
             )
+            # condense_text refuses its own; a caller's condenser need not go
+            # through it, so its rules are applied here, in the order of Rust's
+            # condense_checked (#922).
+            digest = digest.strip()
+            if status is ProcessingStatus.FAILED:
+                raise CondensationRefusedError("the condenser's run failed")
+            if not digest:
+                raise EmptyDigestError(EMPTY_DIGEST_REASON, status)
+            if len(digest) > config.max_context_chars:
+                raise CondensationRefusedError(oversized_digest_reason(digest, config, status))
         except ProcessingStoppedError as exc:
             raise self._error(AgentFailure.STOPPED, STOPPED_MESSAGE) from exc
         except CondensationRefusedError as exc:
