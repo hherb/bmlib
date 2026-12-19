@@ -419,6 +419,23 @@ def test_a_refused_condensation_without_a_request_failure_failed_the_condensatio
     assert caught.value.kind is PrismaErrorKind.CONDENSATION_FAILED
 
 
+class _Empty:
+    """A caller's condenser that keeps nothing of the paper."""
+
+    def condense(self, *args: Any, **kwargs: Any) -> Any:
+        return "", [], ProcessingStatus.COMPLETED
+
+
+def test_an_empty_digest_from_a_callers_condenser_is_refused() -> None:
+    """#922: refused as ``condense_text`` refuses it, before any request."""
+    agent = make_agent(_SUITABLE, condenser=_Empty(), condense_config=SMALL)
+    with pytest.raises(PrismaError) as caught:
+        agent.check_suitability(TITLE, TEXT)
+    assert caught.value.kind is PrismaErrorKind.CONDENSATION_FAILED
+    assert str(caught.value).endswith("the map-reduce produced an empty digest")
+    agent.llm.chat.assert_not_called()
+
+
 def test_a_defect_behind_a_refused_condensation_propagates_unchained() -> None:
     agent = make_agent(
         _SUITABLE, condenser=_Refusing(TypeError("a bmlib bug")), condense_config=SMALL

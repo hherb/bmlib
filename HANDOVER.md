@@ -84,14 +84,18 @@ findings that have no PR):
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
 - **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
 - **#913** Most of bmlib's own exception classes cannot be pickled
-  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
-  fixing `PartsError`. Not a blocker.
+  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s). Not a blocker.
+- **#926** (an `EU CT` word before a three-group number is not read) and
+  **#927** (an ID printed with typographic hyphens is not found): each needs a
+  measurement of how papers print it before the patterns move.
+- **#930** Rust's Cochrane assessor logs a host's stop as a condensation
+  refusal, and refuses silently when it has no condenser (PR 929's review).
 
-**Smaller, about twenty, none filed**: a quadratic appraisal read (111 s at
-41 MB), a 1-second stop delay in the full-text agents, a Rust panic on a
-hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned without a
-report note, wording differences between Python's and Rust's errors, two
-manual examples that do not run.
+**Smaller, about twenty, none filed** (the quadratic appraisal read since
+fixed, by #924), among them: a 1-second stop delay in the full-text agents, a
+Rust panic on a hand-edited ledger date, 0.14.0's `europepmc` ledger rows
+orphaned without a report note, wording differences between Python's and
+Rust's errors, two manual examples that do not run.
 
 **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
 version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
@@ -99,7 +103,7 @@ version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 two Fixed headings to merge. The day samplers for #833 and #759 are due on
 2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
 notes must not call them measured. #865 and #861 are open on unreleased
-surface; #871 is settled by PR #920.
+surface.
 
 **Not checked by the review**: Windows and Linux branches of `library/`, a live
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged
@@ -392,7 +396,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 **135 open** on 2026-12-18
 (`gh issue list --state open --limit 500 --json number`; re-count against
-`gh`). The newest (#755 to #913) are in the sections above; #556–#734 are not
+`gh`). The newest (#755 to #928) are in the sections above; #556–#734 are not
 yet sorted into the lists below, #577 stays open for its point 3, and #651 is
 #632's residual.
 

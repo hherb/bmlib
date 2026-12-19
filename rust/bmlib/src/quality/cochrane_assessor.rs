@@ -812,7 +812,7 @@ impl<'a> CochraneAssessor<'a> {
     /// depends on it.
     ///
     /// The Python also takes the study's `label`, which it uses in log lines
-    /// only; the port's tiers have no logger, so it is not carried.
+    /// only; the port logs nothing here, so it is not carried.
     fn attempt_assessment(
         &mut self,
         title: &str,
@@ -889,6 +889,13 @@ impl<'a> CochraneAssessor<'a> {
             &self.condense_config,
             "assessment",
         )
+        // Python's line, logged there by `condense_text` or the assessor (#928).
+        .map_err(|refusal| {
+            warn(&format!(
+                "Could not condense the text of {label}: {}",
+                refusal.reason
+            ));
+        })
         .ok()
     }
 }
