@@ -20,6 +20,7 @@
 
 use bmlib::citations::passage_match::ELLIPSIS_PIECE_MIN_WORDS;
 use bmlib::citations::split_at_ellipses;
+use bmlib::fulltext::canonical::{count_words, UNSPACED_SCRIPT_RANGES};
 use bmlib::quality::{quote_is_too_short, verify_quotes, QUOTE_MIN_WORDS};
 use serde_json::{json, Value};
 
@@ -43,6 +44,32 @@ fn min_quote_words_matches_the_contract() {
         fixture()["min_quote_words"].as_u64(),
         Some(QUOTE_MIN_WORDS as u64)
     );
+}
+
+#[test]
+fn unspaced_script_ranges_match_the_contract() {
+    let ranges: Vec<Value> = UNSPACED_SCRIPT_RANGES
+        .iter()
+        .map(|(low, high)| json!([low, high]))
+        .collect();
+    assert_eq!(fixture()["unspaced_script_ranges"], Value::Array(ranges));
+}
+
+/// Both ends of every range are a word each; a neighbour in no range is not.
+#[test]
+fn each_character_of_an_unspaced_script_is_a_word() {
+    let at = |code: u32| char::from_u32(code).expect("a scalar value");
+    let in_a_range = |code: u32| {
+        UNSPACED_SCRIPT_RANGES
+            .iter()
+            .any(|&(low, high)| (low..=high).contains(&code))
+    };
+    for &(low, high) in &UNSPACED_SCRIPT_RANGES {
+        assert_eq!(count_words(&format!("a{}{}b", at(low), at(high))), 4);
+        for code in [low - 1, high + 1].into_iter().filter(|&c| !in_a_range(c)) {
+            assert_eq!(count_words(&at(code).to_string().repeat(2)), 1, "{code:X}");
+        }
+    }
 }
 
 #[test]

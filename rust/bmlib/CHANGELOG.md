@@ -36,7 +36,13 @@ The Python library is documented separately, in the repository's
 - **An EU CT number is one ID with and without its fourth group** (#871, as
   in Python; the argument is the root `CHANGELOG.md`'s). IDs are compared
   without the last two digits, which count resubmissions; `quote_holds_id`
-  still asks for them.
+  compares the same way.
+- **A word per character in scripts written without spaces** (as in Python;
+  the argument is the root `CHANGELOG.md`'s). New:
+  `fulltext::canonical::UNSPACED_SCRIPT_RANGES` and `is_unspaced_script`.
+  `count_words`, `quality::quote_is_too_short` and the ellipsis pieces of
+  `verify_quotes`, now counted by `count_words`, count each character of Han,
+  kana, Thai, Lao, Khmer and Myanmar as a word.
 
 - **The Retraction Watch export in a library** (StudyAnalyzer's design
   `2026-12-08-overview-retraction-design.md` §4), both languages and the FFI:

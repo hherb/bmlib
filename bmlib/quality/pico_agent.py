@@ -64,6 +64,7 @@ from bmlib.agents.base import (
 from bmlib.citations import PassageMatch, find_passage, split_at_ellipses
 from bmlib.citations.passage_match import ELLIPSIS_PIECE_MIN_WORDS
 from bmlib.context_processor import ProcessingConfig, ProcessingStoppedError, ProgressCallback
+from bmlib.fulltext.canonical.assess import UNSPACED_SCRIPT_RANGES, count_words
 from bmlib.llm import LLMClient, LLMMessage, LLMResponse
 from bmlib.llm.providers.ollama import MAX_NUM_CTX
 from bmlib.llm.stream import Stop, stop_reader
@@ -132,18 +133,36 @@ STOPPED_MESSAGE = "stopped before the next request was sent"
 #: ``tests/fixtures/quote_pieces.json`` pins both.
 QUOTE_MIN_WORDS = 2
 
-#: A word token: a maximal run of Unicode letters and numbers (``\w`` without
-#: the underscore), Rust's ``[\p{L}\p{N}]+``.
-_WORD_TOKEN = re.compile(r"[^\W_]+")
+
+def _class_ranges(ranges: tuple[tuple[int, int], ...]) -> str:
+    return "".join(f"\\U{low:08x}-\\U{high:08x}" for low, high in ranges)
+
+
+#: The scripts written without spaces, as a character class's ranges, and the
+#: same split at the Basic Multilingual Plane.
+_UNSPACED = _class_ranges(UNSPACED_SCRIPT_RANGES)
+_UNSPACED_BMP = _class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[1] <= 0xFFFF))
+_UNSPACED_ASTRAL = _class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[0] > 0xFFFF))
+
+#: A word token: one letter or number of a script written without spaces
+#: (:data:`~bmlib.fulltext.canonical.UNSPACED_SCRIPT_RANGES`), or a maximal
+#: run of the other Unicode letters and numbers (``\w`` without the
+#: underscore).  Rust's ``WORD_TOKEN``.  Above the BMP the range alone decides:
+#: every character assigned there is a Han letter, but Python 3.11's tables
+#: (Unicode 14) lack Extensions H and I, which Rust's (16) hold.  The BMP
+#: ranges' letters and numbers are the same from Unicode 14 to 16 (measured).
+_WORD_TOKEN = re.compile(rf"(?![\W_])[{_UNSPACED_BMP}]|[{_UNSPACED_ASTRAL}]|[^\W_{_UNSPACED}]+")
 
 
 def quote_is_too_short(quote: str) -> bool:
     """Whether *quote* holds too few words to back a claim (#910).
 
     True when it holds fewer than :data:`QUOTE_MIN_WORDS` word tokens, unless
-    it is one token that mixes letters and decimal digits, as an ID does.
-    ``"."`` and ``"the"`` are too short; ``"Wellcome Trust"``, ``"n = 120"``
-    and ``"NCT01234567"`` are not.
+    it is one token that mixes letters and decimal digits, as an ID does.  A
+    letter or number of a script written without spaces is a token on its
+    own, so ``"研究"`` is two.  ``"."``, ``"the"`` and ``"研"`` are too short;
+    ``"Wellcome Trust"``, ``"n = 120"``, ``"研究"`` and ``"NCT01234567"`` are
+    not.
     """
     tokens = _WORD_TOKEN.findall(quote)
     if len(tokens) >= QUOTE_MIN_WORDS:
@@ -445,8 +464,10 @@ def _locate(quote: str, text: str, min_similarity: float) -> list[PassageMatch]:
     contradicted and it holds an ellipsis, the pieces
     :func:`~bmlib.citations.split_at_ellipses` cuts it into are located one by
     one — unless a piece is shorter than
-    :data:`~bmlib.citations.passage_match.ELLIPSIS_PIECE_MIN_WORDS` words,
-    which would match almost anywhere: then the whole quote's miss stands.
+    :data:`~bmlib.citations.passage_match.ELLIPSIS_PIECE_MIN_WORDS` words
+    (:func:`~bmlib.fulltext.canonical.count_words`, which counts a character
+    of a script written without spaces as a word), which would match almost
+    anywhere: then the whole quote's miss stands.
 
     Returns:
         One match per piece located, or the whole quote's match alone.
@@ -455,7 +476,7 @@ def _locate(quote: str, text: str, min_similarity: float) -> list[PassageMatch]:
     if whole.matched or whole.contradiction is not None:
         return [whole]
     pieces = split_at_ellipses(quote)
-    if not pieces or any(len(piece.split()) < ELLIPSIS_PIECE_MIN_WORDS for piece in pieces):
+    if not pieces or any(count_words(piece) < ELLIPSIS_PIECE_MIN_WORDS for piece in pieces):
         return [whole]
     return [find_passage(piece, text, min_similarity) for piece in pieces]
 

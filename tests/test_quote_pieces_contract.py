@@ -26,6 +26,7 @@ import pytest
 
 from bmlib.citations import split_at_ellipses
 from bmlib.citations.passage_match import ELLIPSIS_PIECE_MIN_WORDS
+from bmlib.fulltext.canonical import UNSPACED_SCRIPT_RANGES, count_words
 from bmlib.quality import QUOTE_MIN_WORDS, quote_is_too_short, verify_quotes
 
 _FIXTURE = json.loads(
@@ -39,6 +40,19 @@ def test_min_piece_words_matches_the_contract() -> None:
 
 def test_min_quote_words_matches_the_contract() -> None:
     assert _FIXTURE["min_quote_words"] == QUOTE_MIN_WORDS
+
+
+def test_unspaced_script_ranges_match_the_contract() -> None:
+    assert [list(r) for r in UNSPACED_SCRIPT_RANGES] == _FIXTURE["unspaced_script_ranges"]
+
+
+def test_each_character_of_an_unspaced_script_is_a_word() -> None:
+    """Both ends of every range are a word each; a neighbour in no range is not."""
+    for low, high in UNSPACED_SCRIPT_RANGES:
+        assert count_words(f"a{chr(low)}{chr(high)}b") == 4
+        for code in (low - 1, high + 1):
+            if not any(lo <= code <= hi for lo, hi in UNSPACED_SCRIPT_RANGES):
+                assert count_words(chr(code) * 2) == 1, hex(code)
 
 
 @pytest.mark.parametrize("case", _FIXTURE["floor_cases"], ids=lambda c: repr(c["quote"]))

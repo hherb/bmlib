@@ -30,7 +30,10 @@ pub mod model;
 pub mod pdf;
 pub mod plain;
 
-pub use assess::{assess_full_text, count_words, FullTextAssessment, MIN_BODY_WORDS};
+pub use assess::{
+    assess_full_text, count_words, is_unspaced_script, FullTextAssessment, MIN_BODY_WORDS,
+    UNSPACED_SCRIPT_RANGES,
+};
 pub use chunk::{
     chunk_canonical, is_abbreviation, sentence_spans, Chunk, ChunkError, ABBREVIATIONS,
     CHUNKER_VERSION, DEFAULT_MAX_CHARS, DEFAULT_OVERLAP_CHARS,
