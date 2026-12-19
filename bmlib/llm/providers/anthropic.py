@@ -18,13 +18,13 @@
 
 from __future__ import annotations
 
-import functools
 import logging
 import os
 import time
 from collections.abc import Callable
 from typing import Any, Literal
 
+from bmlib._pickling import reduce_by_state
 from bmlib.llm.context_window import ModelLimits, as_dict, fetch_model_limits
 from bmlib.llm.data_types import (
     LLMMessage,
@@ -102,10 +102,7 @@ class ThinkingRefusedError(ValueError):
         super().__init__(message)
         self.reason: ThinkingRefusalReason = reason
 
-    def __reduce__(self) -> tuple[Any, ...]:
-        # ``reason`` is keyword-only, which pickle's default (``cls(*args)``)
-        # cannot pass, so the error could not cross a process pool.
-        return (functools.partial(type(self), reason=self.reason), self.args)
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
 
 class AnthropicProvider(BaseProvider):

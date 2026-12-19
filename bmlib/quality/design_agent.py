@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from bmlib._pickling import reduce_by_state
 from bmlib.quality._full_text_agent import (
     LABEL_CHARS,
     AgentFailure,
@@ -172,6 +173,8 @@ class ProposalError(Exception):
         ValueError: ``retryable`` or ``status`` given for a kind other than
             ``REQUEST_FAILED``.
     """
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(
         self,

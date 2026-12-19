@@ -27,6 +27,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from bmlib._pickling import reduce_by_state
 from bmlib.context_processor import (
     LLMChunkProcessor,
     ModelCallError,
@@ -117,6 +118,8 @@ class EmptyDigestError(CondensationRefusedError):
     nothing about it".  ``status`` is how the run ended: a ``PARTIAL`` run
     lost part of the text, so its empty digest proves nothing.
     """
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(self, reason: str, status: ProcessingStatus) -> None:
         super().__init__(reason)

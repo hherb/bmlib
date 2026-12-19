@@ -54,6 +54,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Literal
 
+from bmlib._pickling import reduce_by_state
+
 # Public names of 0.14.0's rob2_agent, now defined beside _status_code; still importable here.
 from bmlib.quality._full_text_agent import HTTP_STATUS_MAX as HTTP_STATUS_MAX
 from bmlib.quality._full_text_agent import HTTP_STATUS_MIN as HTTP_STATUS_MIN
@@ -947,6 +949,8 @@ class Rob2RunErrorKind(Enum):
 
 class Rob2RunError(Exception):
     """A run that ended without a result; ``kind`` says why, the message says more."""
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(self, kind: Rob2RunErrorKind, message: str) -> None:
         super().__init__(message)

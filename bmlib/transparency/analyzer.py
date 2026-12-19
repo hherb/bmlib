@@ -39,6 +39,8 @@ from dataclasses import dataclass, field, fields
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, SupportsIndex, TypeGuard
 
+from bmlib._pickling import reduce_by_state
+
 if TYPE_CHECKING:  # Annotation only; the real import is guarded in analyze().
     import httpx
 
@@ -2423,6 +2425,8 @@ class _UnclosedRegionError(ValueError):
         open_elements: The regions still open at the end of the body,
             outermost first — never empty.
     """
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(self, open_elements: tuple[str, ...]) -> None:
         self.open_elements = open_elements

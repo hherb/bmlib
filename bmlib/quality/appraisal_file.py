@@ -57,6 +57,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, NoReturn, TypeVar
 
+from bmlib._pickling import reduce_by_state
 from bmlib.quality.evidence_ladder import U32_MAX, EffectScale, Level
 from bmlib.quality.rob2_algorithm import (
     ROB2_ALGORITHM_VERSION,
@@ -137,9 +138,7 @@ class AppraisalFileError(Exception):
         self.detail = detail
         super().__init__(f"{self.path}: {reason}")
 
-    def __reduce__(self) -> tuple[type[AppraisalFileError], tuple[str, str, str | None]]:
-        """Pickle and copy by (path, reason, detail), so a refusal crosses processes."""
-        return (type(self), (self.path, self.reason, self.detail))
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
 
 def _fail(path: str, reason: str, detail: str | None = None) -> NoReturn:

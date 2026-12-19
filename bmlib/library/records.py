@@ -26,6 +26,7 @@ import math
 from dataclasses import dataclass
 from typing import Any, NoReturn, TypeGuard
 
+from bmlib._pickling import reduce_by_state
 from bmlib._strict_json import strict_json_loads
 from bmlib.library.constants import DIGEST_PREFIX_HEX, RECORD_FORMAT, RECORD_VERSION
 from bmlib.library.errors import LibraryError
@@ -62,6 +63,8 @@ class RecordProblem(Exception):
     ``kind`` is ``"unreadable"`` (``reason`` says why) or ``"newer"`` (``version`` is the
     version a newer bmlib wrote).
     """
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(self, kind: str, reason: str = "", version: int = 0) -> None:
         """Make the problem; the message is *reason*, or one naming *version*."""

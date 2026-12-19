@@ -33,6 +33,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, TypeVar
 
+from bmlib._pickling import reduce_by_state
 from bmlib.llm.utils import http_status
 
 logger = logging.getLogger(__name__)
@@ -109,6 +110,8 @@ class ContextWindowError(RuntimeError):
     provider answered with (a 401 or 403 is a refused key), or ``None`` where
     no HTTP answer came (#664; Rust's ``ContextWindowError::Transport``).
     """
+
+    __reduce__ = reduce_by_state  # ``args`` holds the message, not the fields (#913)
 
     def __init__(
         self, message: str, *, provider: str, model: str, status: int | None = None
