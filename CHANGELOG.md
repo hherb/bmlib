@@ -62,6 +62,35 @@ All notable changes to bmlib are documented here. The format is based on
   (`2023-507370-4100`) no longer does. Case `eudract` is re-pinned (two IDs
   become one), six cases and a quote are new, and `folded_prefix_words` in
   `transparency_replies.json` folds its `2004-000123-12-01`.
+- **An EU CT number under its own word, and an ID printed with a
+  typographic dash** (#926, #927, Python and Rust; the maintainer's calls of
+  2026-12-19). `REGISTRY_PATTERNS` gains a pair of EU CT patterns, keyed on
+  `EU CT`, `EU-CT`, `EUCT` or `CTIS` and its connectors, that read the
+  number's three-group form too (`EU CT number 2023-507370-41` was not
+  found), the same pair as EudraCT's for the same reason; the word is
+  dropped when IDs are compared. And a typographic dash (`DASHES`, new and
+  public: U+2010 to U+2015, U+2212, U+FE63, U+FF0D) reads as `-` before any
+  pattern is tried, in running text, in `is_registry_id` and when IDs are
+  compared, one code point for one, so offsets do not move: a found ID's `id`
+  reads with `-` where the text printed another dash (`EudraCT 2004‑000123‑12`
+  is `EudraCT 2004-000123-12`). Case `eu_ct_word_not_read` is reversed as
+  `eu_ct_word_read`; six cases, two quotes and the `dashes` key are new in
+  `registry_ids.json`. Neither rule was measured on a corpus first (the
+  maintainer's call). **ChiCTR's pattern is narrowed** (PR #938's review), so
+  the fold does not carry an ID on through a dash: a hyphen joins only its
+  letter group and its number, so `ChiCTR2000029308—the` gives
+  `ChiCTR2000029308` (not `ChiCTR2000029308-the`), an en-dash range gives two
+  IDs, and `ChiCTR-ID` is no ID. Case `chictr_stops_at_a_dash_before_a_word`.
+- **`find_passage` takes a quoted phrase inside a run of Han** (#935, Python
+  and Rust). An exact match's edge cuts nothing when the character on either
+  side is of a script written without spaces (`is_unspaced_script`), where
+  each character is a word, as UAX #29 splits Han: `主要结局` is found inside
+  `主要结局是第12周的疼痛`, and `12周的疼痛` too, where both came back not
+  found since #933 let such quotes past the floor. An edge between two digits
+  or two Latin letters still cuts (`2周`, `CE2受体`). A word of kana, Thai,
+  Lao, Khmer or Myanmar spans several characters, so there a match may start
+  or end inside a word, the shortcut `count_words` takes. Six cases in
+  `passage_match.json`.
 - **`is_industry_funder` is public** in `bmlib.transparency.analyzer`;
   `_is_industry_funder` stays as an alias.
 - **CRediT roles in the JATS canonical text** (`jats-2`), both languages:

@@ -162,7 +162,8 @@ Python does. `Citation` compares by all four fields, as in Python.
 really is in its source and returns the source's own wording. It forgives
 case, whitespace, typographic quotes and dashes, accents and compatibility
 forms, and rejects a paraphrase below the threshold; an exact match never
-starts or ends inside a word. The Python page's section on it applies here
+starts or ends inside a word, and in a script written without spaces each
+character is a word (#935). The Python page's section on it applies here
 unchanged — the two are held to the same shared fixture — except for the
 types:
 

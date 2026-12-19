@@ -536,7 +536,12 @@ its last, or an ASCII letter directly after its last letter, is no ID
 otherwise does not hide it (`RecruitingNCT04248998`, `ACTRN12620000034932p`).
 An OSF ID is read in either case (`10.17605/OSF.IO/ABC12`), and an EU CT
 number printed under the EudraCT word is read whole
-(`EudraCT 2022-500123-12-00`). `is_registry_id` takes two forms running text
+(`EudraCT 2022-500123-12-00`), and since #926 one under its own word (`EU CT`,
+`EU-CT`, `EUCT`, `CTIS`), in its three-group form too
+(`EU CT number 2023-507370-41`). Since #927 a typographic dash in an ID
+(`DASHES`: U+2010 to U+2015, the minus sign, U+FE63, U+FF0D) reads as `-`,
+so `EudraCT 2004‑000123‑12` is found as `EudraCT 2004-000123-12`, at the
+same code-point offsets. `is_registry_id` takes two forms running text
 is not searched for: the bare `2004-000123-12` a model names, and ANZCTR's
 `ACTRN12620000034932p`, the same ID as the text's without the `p`. Since
 #871 an EU CT number's fourth group, which counts resubmissions, does not
