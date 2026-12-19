@@ -1,34 +1,42 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-18 (**words in scripts without spaces, and #871's quote
-rule, branch `fix/cjk-words-eu-ct-quote`**; before it #907, PR #924). **0.14.0
-is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed,
-the maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
-2026-12-16), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
-*Publishing to crates.io*: remake the token link first, remove it after), or
-decide to go straight to 0.6.0._
+_Last updated: 2026-12-18 (**the documentation refresh, branch
+`claude/zealous-knuth-gghpz9`**, after PRs #920, #921, #923 and #924 merged
+today; before them #906 and #908, PRs #917 and #918). **0.14.0 is on PyPI**
+(checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
+maintainer's: publish crate 0.5.0**
+(crates.io serves 0.4.0, checked 2026-12-16), from a clean worktree of
+`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
+link first, remove it after), or decide to go straight to 0.6.0._
 
-## This branch: words in scripts without spaces, and #871's quote rule
+## This branch: the documentation brought up to `main`
 
-The maintainer's calls of 2026-12-18 on the two points PRs #920 and #923 left
-to sign off (DECISIONS, *words in scripts without spaces*). In Han, kana,
-Thai, Lao, Khmer and Myanmar (`UNSPACED_SCRIPT_RANGES`) each character is a
-word, for `quote_is_too_short`, `count_words` and the ellipsis pieces of
-`verify_quotes`; a Chinese quote was refused by #910's floor. And
-`quote_holds_id` compares by `_normalise`, so a quote printing
-`2023-507370-41` holds `2023-507370-41-00`. Kana and the Southeast Asian
-scripts count high (a shortcut: ICU would segment them). **Filed**: #931 (the
-PDF title's junk rule, a `pdf-8` call), #932 (the heading table is English
-only, so a paper headed in another language is never full text) and #935
-(`find_passage` reads a run of Han as one word at a match's edges, so most
-quoted Chinese phrases are still not found). **The PR's review** (finalcheck,
-2026-12-18): the quote floor read Han Extensions H and I through Python's
-Unicode tables, which differ between 3.11, 3.12 and Rust, so above the BMP the
-range alone now decides (the BMP ranges measured stable from Unicode 14 to
-16); new fixture cases pin the piece floor for Han and U+001C, the letter test
-inside the ranges, and the `2023-507370-4100` refusal, which is new for the
-four-group ID. **PR #924 (merged)**: #907, the appraisal file read in linear
-time and memory, and #912's fifth rule.
+Docs only; no code, test or fixture changes. The overview documents had
+fallen behind the module pages: the README had no `library` row and described
+none of the full-text agents since PICO; `docs/manual/index.md` named an old
+classifier model and none of the unreleased `quality` work;
+`rust/bmlib/README.md` and the Rust manual's index lacked `library`,
+`secrets`, `meca`, the `keyring` / `model-download` features and the newer
+agents; `rust/README.md`'s status table ended in placeholder rows;
+`CLAUDE.md`'s test map missed 33 test files; and this file still called #907
+in progress. The README says what the next release moves (`RENDERER_VERSION`
+12, `jats-6`) and that crates.io serves 0.4.0; `docs/manual/index.md` says the
+first, the Rust manual's index the second.
+ROADMAP gains rows for #907, #909 and #910.
+
+## PR #924 (merged): #907, the appraisal file read in linear time and memory
+
+Python's repeat-name check built every child's path text before visiting any
+(a 60 KB file took 453 MB to refuse); it now holds paths as parent links. Both
+languages checked each run against every appraisal (quadratic: 13 s of CPU at
+12,000 pairs in Python); the appraisal is now looked up by uuid. Refusals and
+messages are unchanged. The review's 111 s at 41 MB was not reproduced as
+such: the profile of a scaled file showed `_check_pairing` as the only cost
+growing faster than the file. **#912's fifth rule** rides along: the "held
+across records" case's A4 judges D2-D5 and the overall for two outcomes, which
+kills the mutants keying a domain or an overall by anything but its outcome.
+Python pins both halves with a tracemalloc and a CPU-time test; Rust has no
+timing test (its contract replays the refusal order).
 
 ## PR #916 (merged): #885, a cell that spans rows is read
 
@@ -65,37 +73,39 @@ the maintainer chose on #906 and #908:
 | #917 | #906 | The agents that condense once (RoB 2, design, outcome, transparency) refuse a `PARTIAL` digest, and a `Rob2Digests` no longer keeps one. PICO keeps one with its status and note; PRISMA already refused any status but `COMPLETED` (DECISIONS) |
 | #918 | #908 | IRCT and jRCT IDs, a wider JPRN, an ID found with one white space between its registry's letters and its number (ten registries; the maintainer agreed to `NCT` and accepted the other nine on 2026-12-18), and `is_registry_id` closing up one such space |
 
-**Filed and open, each a decision or blocked** (the review's should-fix
-findings that have no PR):
+**Filed, each a decision or blocked when open** (the review's should-fix
+findings that had no PR; closed ones are marked):
 
 - **#905** A small table rendering to tens of megabytes: **answered by PR
   #916** (a padding budget of 100,000 empty cells; the issue's three documents
   render to under 80,000 characters). **The issue is still open and can be
   closed** (the maintainer's to close).
-- **#907**: closed by PR #924.
-- **#909** `TransparencyAgent.recheck` refuses an empty digest though the
+- **#907**: merged as PR #924 (above).
+- **#909** `TransparencyAgent.recheck` refused an empty digest though the
   condense prompt asks for nothing where the statement is absent. The
-  maintainer chose `not_reported`, and PR #921 does that. It left two open:
-  #922 (Python's `assess` sends an empty digest from a caller's condenser,
-  where Rust refuses it) and #925 (`condense_text`'s WARNING for an empty
-  digest now also fires for a re-check's answer).
-- **#910**: closed by PR #923; its CJK limit is lifted on this branch.
+  maintainer chose `not_reported`, and PR #921 (merged) does that. It left two
+  open: #922 (Python's `assess` sends an empty digest from a caller's
+  condenser, where Rust refuses it) and #925 (`condense_text`'s WARNING for an
+  empty digest now also fires for a re-check's answer); open PR #929 fixes
+  both.
+- **#910** PRISMA: one unreadable judgement discarded a whole part, and a
+  one-character quote backed any claim. **Merged as PR #923**: the item is
+  listed `missing` with a WARNING, and `verify_quotes` (every quote-checking
+  agent) refuses a quote under `QUOTE_MIN_WORDS` (2) word tokens unless it is
+  one ID-like token. The issue is closed.
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
+- **#912**: all five rules are now covered (four by PR #915, the fifth by
+  PR #924); closed.
 - **#913** Most of bmlib's own exception classes cannot be pickled
-  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s). Not a blocker.
-- **#926** (an `EU CT` word before a three-group number is not read) and
-  **#927** (an ID printed with typographic hyphens is not found): each needs a
-  measurement of how papers print it before the patterns move.
-- **#930** Rust's Cochrane assessor logs a host's stop as a condensation
-  refusal, and refuses silently when it has no condenser (PR 929's review).
+  (`Rob2RunError`, `ProposalError`, most of `bmlib.library`'s); found while
+  fixing `PartsError`. Not a blocker.
 
-**Smaller, about twenty, none filed** (the quadratic appraisal read since
-fixed, by #924), among them: a 1-second stop delay in the full-text agents, a
-Rust panic on a hand-edited ledger date, 0.14.0's `europepmc` ledger rows
-orphaned without a report note, wording differences between Python's and
-Rust's errors, two manual examples that do not run.
+**Smaller, about twenty, none filed**: a quadratic appraisal read (111 s at
+41 MB; since fixed, by #924), a 1-second stop delay in the full-text agents, a Rust panic on a
+hand-edited ledger date, 0.14.0's `europepmc` ledger rows orphaned without a
+report note, wording differences between Python's and Rust's errors, two
+manual examples that do not run.
 
 **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
 version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
@@ -366,9 +376,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/cjk-words-eu-ct-quote`** (2026-12-18, PostgreSQL 18
-  required): Python 12,365 passed + 23 skipped (environmental); Rust
-  workspace 2,124 passed; the oracle 46 of 46
+- **Tests on branch `fix/appraisal-reader-907`**, the last measured
+  (2026-12-18, PostgreSQL 18 required; the documentation branch after it
+  changes no code): Python 12,317 passed + 24 skipped (environmental; `main` at
+  `1e30d0f4` has two fewer); Rust workspace 2,114 passed; the oracle 46 of 46
   clean; clippy `-D warnings`, `cargo fmt`, ruff 0.15.20 and mypy clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -394,11 +405,14 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**135 open** on 2026-12-18
-(`gh issue list --state open --limit 500 --json number`; re-count against
-`gh`). The newest (#755 to #928) are in the sections above; #556–#734 are not
-yet sorted into the lists below, #577 stays open for its point 3, and #651 is
-#632's residual.
+**135 open** on 2026-12-18, counted after today's merges (`gh api
+repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged; re-count
+against `gh`). The newest (#755 to #913) are in the sections above, and #926
+to #935 came after: #926 and #927 from PR #920 (an `EU CT` word before a
+three-group number; an ID printed with typographic hyphens), #928 and #930
+from open PR #929 (it fixes #928), #931, #932 and #935 from open PR #933.
+#556–#734 are not yet sorted into the lists below, #577 stays open for its
+point 3, and #651 is #632's residual.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

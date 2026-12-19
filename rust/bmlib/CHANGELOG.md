@@ -515,10 +515,21 @@ The Python library is documented separately, in the repository's
   complete although the stop was set. Nothing else about its results
   changes.
 
+### Documentation
+
+- The crate's README and the manual's index describe the crate as it is on
+  `main`: ten features, not seven (`meca`, `model-download` and `keyring` were
+  missing from one table or the other), the `library` and `secrets` modules,
+  `fulltext::meca`, the full-text agents (PICO, PRISMA 2020, the transparency
+  agent, the evidence weight) and the appraisal file, whose pages for both
+  languages are the Python manual's. The index says that crates.io still
+  serves 0.4.0. Docs only; no item changed.
+
 ## [0.5.0] - 2026-11-17
 
-Published with the Python library's 0.14.0, from the same merge commit. **The
-shared paper library and the evidence weight**, both languages built
+Tagged with the Python library's 0.14.0, from the same merge commit, and not
+yet on crates.io, which serves 0.4.0 (checked 2026-12-18). **The shared
+paper library and the evidence weight**, both languages built
 together against shared fixtures: `bmlib::library` keeps several apps' papers
 in one folder of plain files (bmlib-ffi's `PaperLibrary` and `LibraryScan`
 for Swift and Kotlin), and `FullTextService::with_library` reads and fills it.

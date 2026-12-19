@@ -84,6 +84,8 @@ from bmlib.quality import (
     PicoPrepared,  # (0.13.0)
     PicoSuitability,
     verify_quotes,
+    QUOTE_MIN_WORDS,  # (unreleased, #910) shared by every quote-checking agent
+    quote_is_too_short,
     # The PRISMA 2020 agent (unreleased)
     CHECKLIST,
     KEY_ITEMS,
@@ -115,6 +117,8 @@ from bmlib.quality import (
     EvidenceWeightError,
     NoPrimaryOutcome,
     NotCovered,
+    assess_outcome,  # (unreleased) one outcome's ladder, as the pipeline builds it
+    covered_start,   # (unreleased, #896) the start level the pipeline uses
     # ... its design and outcome proposals
     DESIGN_CONDENSE_QUERY,
     DESIGN_PROMPT_VERSION,
@@ -176,6 +180,7 @@ from bmlib.quality import (
     read_domain_reply,
     read_escalation_reply,
     rob2_overall,
+    allowed_answers,
     # ... and the evidence ladder
     LADDER_VERSION,
     EffectScale,
@@ -188,10 +193,60 @@ from bmlib.quality import (
     build_ladder,
     paper_weight,
     start_level,
+    # The appraisal file (unreleased; its own page, appraisal_file.md)
+    read_appraisal_file,
+    write_appraisal_file,
+    MAX_APPRAISAL_FILE_BYTES,
+    AppraisalFile,
+    AppraisalFileError,
+    AppraisalFileRead,
+    # ... and the records it holds
+    AnalysisRecord,
+    Appraisal,
+    AppraisalOutcome,
+    AppraisalVersion,
+    Consent,
+    ContradictedRecord,
+    D5Record,
+    DesignResult,
+    DomainRecord,
+    EscalationResult,
+    EscalationState,
+    ExportInfo,
+    ExportKind,
+    Expertise,
+    FactRecord,
+    LadderRecord,
+    LadderStepRecord,
+    Lost,
+    MachineAnswerRecord,
+    MachineRun,
+    Mark,
+    MeasurementRecord,
+    OutcomeRecord,
+    OutcomesResult,
+    PaperRef,
+    Producer,
+    QuoteRecord,
+    ReaderAnswer,
+    ReaderDomain,
+    ReaderOverall,
+    Reviewer,
+    RunKind,
+    RunStatus,
+    RunStep,
+    RunVersions,
+    SecondLook,
+    SourcesUsed,
+    StepFailure,
+    StepKind,
+    StepStatus,
+    TextRef,
+    VersionKind,
 )
 ```
 
-The list above is the complete `bmlib.quality.__all__`. Everything else must be imported from its submodule:
+The list above is the complete `bmlib.quality.__all__` (189 names). Everything else must be imported from its submodule:
 
 ```python
 from bmlib.quality.cochrane_formatter import format_complete_assessment_markdown

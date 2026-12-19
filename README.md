@@ -20,17 +20,25 @@ It covers the plumbing such a tool would otherwise rewrite:
 - **Embedding.** snowflake-arctic-embed-l-v2.0 in process, with a per-paper
   vector store.
 - **Assessment.** Tiered study-quality assessment up to a Cochrane nine-domain
-  risk of bias. PICO extraction whose every part is backed by the paper's own
-  quoted passages. Transparency and bias analysis over five public APIs.
+  risk of bias. Full-text agents that locate every quote the model gives in
+  the paper's own text and report any they cannot find: PICO extraction, a
+  PRISMA 2020 reporting check for systematic reviews, a reading of a paper's
+  funding, conflicts, data, contributions and registration statements, and an
+  unattended evidence weight for a randomised trial (design, primary outcomes,
+  RoB 2 and a GRADE-style ladder). A reviewer's RoB 2 appraisals as one
+  portable file. Transparency and bias analysis over five public APIs.
 - **LLM layer.** A unified client (Anthropic, OpenAI, Ollama, DeepSeek,
   Mistral, Gemini and OpenAI-compatible servers) with streaming, tool calling,
   reasoning traces, context windows, JSON repair and chunking.
+- **A shared paper library.** A folder of papers that several apps read and
+  write, plain files and no database, safe to keep in iCloud, Dropbox or
+  Syncthing.
 - **Infrastructure.** Citation formatting, a database layer over SQLite and
   PostgreSQL, prompt templates, and API keys in the OS keychain.
 
 | | Python package `bmlib` | Rust crate `bmlib` |
 |---|---|---|
-| **Version** | 0.14.0 | 0.5.0 (released with Python 0.14.0) |
+| **Version** | 0.14.0 | 0.5.0, cut with Python 0.14.0 (crates.io still serves 0.4.0) |
 | **Requires** | Python ≥ 3.11 | Rust ≥ 1.85 (edition 2021) |
 | **Install** | `pip install bmlib` | `cargo add bmlib` |
 | **Source** | [`bmlib/`](bmlib/) | [`rust/bmlib/`](rust/bmlib/) |
@@ -106,9 +114,24 @@ unchanged, and so is `ensure_schema()`. A re-fetch labels bioRxiv and medRxiv
 full-text sources with their version. The CHANGELOG's 0.14.0 summary says what
 each change costs. If you are upgrading from 0.12 or earlier, read the 0.13.0
 summary as well, since it makes stored PDF and Markdown canonical texts stale
-(and 0.12.0's from 0.11 or earlier). The
-[unreleased](CHANGELOG.md#unreleased) section covers what is on `main` since
-then.
+(and 0.12.0's from 0.11 or earlier).
+
+### On `main` since 0.14.0
+
+The [unreleased](CHANGELOG.md#unreleased) section covers what is on `main`
+and not yet on PyPI; the next release is planned as 0.15.0 (crate 0.6.0).
+**It moves stored data**: `RENDERER_VERSION` is 12, so every cached full text
+re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 6 (`jats-6`),
+so stored JATS canonical texts, and the chunks, embeddings and citations that
+point into them, re-derive. The other canonical texts, the chunker and the
+embedding recipe are unchanged. `ensure_schema()` adds the
+`publication_record_ids` table, so a record with neither DOI nor PMID is
+stored once. The new material is mostly in `quality`: the PRISMA 2020 agent,
+the transparency agent and registry-ID finder, RoB 2 a step at a time and the
+appraisal file. Three public dataclasses gain fields (`SourceDescriptor`
+`ledger_param` and `recheck_age_percent`, `FetchedRecord` `source_record_id`,
+`JATSAuthorInfo` `roles`), and a `europepmc` sync records its days per query,
+so its first run re-fetches its window.
 
 ## Modules
 
@@ -122,10 +145,11 @@ the Python manual. The Rust manual has a page for each module too.
 | [**templates**](docs/manual/templates.md) | Jinja2 prompt templates that look in a user directory first, then a default directory |
 | [**agents**](docs/manual/agents.md) | `BaseAgent` for LLM-driven tasks: `chat_json` with retry and truncation handling, and per-agent metrics |
 | [**context_processor**](docs/manual/context_processor.md) | Hierarchical map-reduce over content larger than one context window. No batch is ever larger than `max_context_chars` |
-| [**quality**](docs/manual/quality.md) | Four-tier quality assessment (PubMed metadata → LLM classifier → deep assessment → Cochrane nine-domain risk of bias), rule-based study-type and sample-size extractors, and **`PicoAgent`**, whose PICO parts carry quotes verified against the source |
-| [**transparency**](docs/manual/transparency.md) | A 0–100 transparency score (funding, COI, data availability, trial registration and results, open access) from CrossRef, Europe PMC, PubMed, OpenAlex and ClinicalTrials.gov. A failed source is recorded as failed, never scored as a negative finding |
+| [**quality**](docs/manual/quality.md) | Four-tier quality assessment (PubMed metadata → LLM classifier → deep assessment → Cochrane nine-domain risk of bias) and rule-based study-type and sample-size extractors. Full-text agents that locate every quote the model gives in the paper and report any they cannot find: **`PicoAgent`**, **`Prisma2020Agent`** (how fully a systematic review reports each PRISMA 2020 item), **`TransparencyAgent`** (funding, conflicts, data availability, contributions, registration, with trial and review registry IDs), and **`assess_unattended`** (a parallel-group RCT's design, primary outcomes, RoB 2 and evidence ladder, to one weight). Also the RoB 2 decision rules, and the [appraisal file](docs/manual/appraisal_file.md): a reviewer's RoB 2 appraisals as one JSON file |
+| [**transparency**](docs/manual/transparency.md) | A 0–100 transparency score (funding, COI, data availability, trial registration and results, open access) from CrossRef, Europe PMC, PubMed, OpenAlex and ClinicalTrials.gov. A failed source is recorded as failed, never scored as a negative finding. (The model's own reading of the paper's statements is `quality`'s `TransparencyAgent`.) |
 | [**publications**](docs/manual/publications.md) | Ingestion from PubMed, bioRxiv, medRxiv, OpenAlex and (opt-in, for your own search) Europe PMC, with dedup, merge-on-upsert and date-range sync whose day bookkeeping never marks a short day complete. Also covers grants and affiliations, **`lookup_record`** for one paper, **Retraction Watch** import and lookup, and a **four-state retraction verdict** |
-| [**fulltext**](docs/manual/fulltext.md) | Tiered retrieval (your own sources → Europe PMC XML/PDF → Unpaywall → DOI), a JATS parser that reports what it drops, PDF → text, section segmentation and a disk cache. **`fulltext.canonical`** gives one canonical text per paper from JATS, Markdown, plain text, a PDF or HTML, with every piece a code-point span, plus sentence-aware chunks and a check of whether the text is a whole paper |
+| [**fulltext**](docs/manual/fulltext.md) | Tiered retrieval (a shared library, your own sources → Europe PMC XML/PDF → Unpaywall → DOI), a JATS parser that reports what it drops, PDF → text, section segmentation and a disk cache. **`fulltext.canonical`** gives one canonical text per paper from JATS, Markdown, plain text, a PDF or HTML, with every piece a code-point span, plus sentence-aware chunks and a check of whether the text is a whole paper. [**`fulltext.meca`**](docs/manual/meca.md) lists and downloads medRxiv's and bioRxiv's MECA bulk archives from requester-pays S3 |
+| [**library**](docs/manual/library.md) | A shared folder of research papers that several apps read and write: write-once source files named for their digest, one record per installation (so a sync service has nothing to merge), scan, find, read and save. Nothing is ever deleted automatically. Also keeps a shared copy of the Retraction Watch export. Pure stdlib |
 | [**embed**](docs/manual/embeddings.md) | snowflake-arctic-embed-l-v2.0 run in process from pinned, checksum-verified GGUF files. `embed.store` keeps a paper's chunks and vectors in the database and ranks them by cosine similarity, and refuses a vector set that is stale |
 | [**citations**](docs/manual/citations.md) | `[@id:N:Label]` citation markers, Vancouver/APA/Harvard/Chicago formatting, reference lists, and **`find_passage`**, which finds an LLM's near-verbatim quote in its source and returns the source's own wording. Pure stdlib |
 | [**secrets**](docs/manual/secrets.md) | API keys by provider in one OS keychain item, read once and cached. It is the same item as the Rust crate's *(0.13.0)* |
@@ -306,6 +330,31 @@ if result.html:
     print(result.html[:200])
 ```
 
+### A Shared Paper Library
+
+```python
+import tempfile
+from pathlib import Path
+from bmlib.library import Installation, PaperInfo, SourceKind, canonical_ids, find, open_library
+
+lib = open_library(Path(tempfile.mkdtemp()))  # an empty folder becomes a library
+me = Installation("myapp", "aaaa", "My Mac")  # one app on one machine
+paper = PaperInfo(
+    ids=canonical_ids(pmid="38012345", doi="10.1/x"),
+    title="Metformin and cognition", year=2024, first_author="Smith",
+)
+file = lib.save(me, paper, b"%PDF a paper", SourceKind.PDF, "https://example.org/x.pdf")
+
+# Another app finds the paper by any identifier it knows, and reads the file.
+folders = find(lib.scan(), canonical_ids(doi="10.1/X"))
+print(folders[0].folder, lib.read(file) == b"%PDF a paper")
+```
+
+A source file is written once and named for its SHA-256. Each installation
+writes only its own record, and `release` drops one installation's use of a
+file without deleting it. `FullTextService(email=..., library=lib, installation=me)`
+reads the library before the network and keeps what it downloads there.
+
 ### Canonical Text and Chunks
 
 ```python
@@ -385,6 +434,44 @@ if agent.check_suitability(title, abstract).is_suitable:
 Each part's citations are spans of the text you passed in, found by
 `find_passage`. A part is never backed by the model's own copy of a quote.
 
+### Evidence Weight, PRISMA 2020 and Transparency Statements
+
+```python
+from bmlib.quality import CHECKLIST, Assessed, LadderSettings, Prisma2020Agent, assess_unattended, plan_parts
+from bmlib.quality.transparency_agent import TransparencyAgent
+
+model = "anthropic:claude-sonnet-5-5"
+
+# A randomised trial: design → primary outcomes → RoB 2 → evidence ladder → one weight.
+weight = assess_unattended(
+    client, model, settings=LadderSettings(), title=title, text=full_text, min_similarity=0.9
+)
+if isinstance(weight, Assessed):  # else NotCovered or NoPrimaryOutcome, and why
+    print(weight.paper_weight)       # None when no outcome's ladder could be built
+
+# A systematic review, checked against PRISMA 2020 one part at a time.
+prisma = Prisma2020Agent(llm=client, model=model)
+for plan in plan_parts(CHECKLIST, 12_000):
+    ids = list(plan.item_ids)
+    part = prisma.assess_part(prisma.prepare_part(title, full_text, ids), ids, min_similarity=0.9)
+    for row in part.items:
+        print(row.id, row.judgement)
+
+# What the paper says about funding, conflicts, data, contributions and registration.
+reply = TransparencyAgent(llm=client, model=model).assess(title, full_text, min_similarity=0.9)
+for statement in reply.statements:
+    print(statement.statement, statement.judgement, statement.unbacked)
+```
+
+Every quote these agents get from the model is located in the text you passed,
+and the ones not found are reported. PRISMA 2020 and the transparency agent go
+further: a judgement that no located quote backs is shown as not reported,
+never taken on the model's word. Text longer than the model's context is
+condensed once, never cut, and a condensation that lost part of the paper is
+refused rather than used. Each step can also be run on its own (RoB 2 a domain
+at a time, for an app where a reader confirms each answer); see
+[docs/manual/quality.md](docs/manual/quality.md).
+
 ### Citations
 
 ```python
@@ -457,12 +544,16 @@ It goes beyond reproducing Python in two ways:
   (`scripts/rerun_rust_oracle.py`). The shared contracts in
   [`tests/fixtures/`](tests/fixtures/) are asserted by both test suites. These
   cover canonical text, passage matching, the vector store, the embedding
-  model, record lookup, retraction status, PDF extraction, streaming and the
-  keychain format.
+  model, record lookup, retraction status, PDF extraction, streaming, the
+  keychain format, the shared library, the S3 signing, and the prompts and
+  reply reading of PRISMA 2020, RoB 2, the evidence ladder, registry IDs, the
+  transparency agent and the appraisal file; PICO, the Cochrane assessor and
+  Tiers 2 and 3 are held to Rust by oracle corpora instead.
 
 ### Install
 
 ```bash
+# crates.io serves 0.4.0, which has no `meca` feature yet.
 cargo add bmlib
 cargo add bmlib --features pdf,html,postgres,embed
 # A build that brings its own storage and transport (as the mobile apps do).
@@ -476,7 +567,9 @@ cargo add bmlib --no-default-features
 | `http-ureq` | on | `bmlib::http::UreqClient`, the real `HttpClient`. Without it, pass in your own transport |
 | `pdf` | off | PDF → text with MuPDF, the engine PyMuPDF binds, compiled from source and linked statically. Needs a C compiler and libclang |
 | `html` | off | HTML → canonical text over html5ever, the parser Python's `html` extra uses |
+| `meca` | off | `fulltext::meca`: SigV4 signing and the S3 transport for medRxiv's and bioRxiv's MECA archives |
 | `postgres` | off | A PostgreSQL driver. Dialect handling and the PostgreSQL DDL are always present |
+| `model-download` | off | The pinned, sha256-verified model download without llama.cpp. `embed` implies it |
 | `embed` / `embed-metal` | off | `embed::Embedder` over llama.cpp (`llama-cpp-2`, pinned exactly). Needs cmake and a C++ compiler |
 | `keyring` | off | `secrets::KeyringVault`, the OS keychain |
 
@@ -512,9 +605,10 @@ as a doc-test, so its examples always match the current API.
 [`rust/bmlib-ffi/`](rust/bmlib-ffi/) exposes part of the crate to Swift
 (iOS/macOS) and Kotlin (Android) through UniFFI. It currently covers the JATS
 reader with its audit, the retraction verdict, Crossref request and response
-handling, and `RetractionIndex`, which packs the Retraction Watch export into
-one file an app can store. It is a spike and is not published. Its
-[README](rust/bmlib-ffi/README.md) covers the contract and the build.
+handling, `RetractionIndex`, which packs the Retraction Watch export into one
+file an app can store, and the shared paper library (`PaperLibrary`). It is a
+spike and is not published. Its [README](rust/bmlib-ffi/README.md) covers the
+contract and the build.
 
 ### Testing the Rust side
 
@@ -542,6 +636,7 @@ tests/fixtures/        shared contracts both languages assert against
 tests/data/            committed measurement corpora behind calibrated rules
 scripts/               live samplers that re-measure those corpora, and fixture generators
 docs/manual/           Python manual, one page per module
+docs/ARCHITECTURE.md   the reasoning and measurements behind each module's rules
 docs/DECISIONS.md      deliberate non-fixes, each with the test that pins it
 rust/bmlib/            the Rust crate (its own README, CHANGELOG and manual)
 rust/bmlib-ffi/        UniFFI bindings for the mobile apps (spike)
@@ -584,11 +679,12 @@ Some notes on the commands above:
 
 | Where | What |
 |-------|------|
-| [docs/manual/](docs/manual/index.md) | Python API manual, one page per module |
+| [docs/manual/](docs/manual/index.md) | Python API manual, one page per module, plus [the appraisal file format](docs/manual/appraisal_file.md) |
 | [rust/bmlib/docs/manual/](rust/bmlib/docs/manual/index.md) | Rust manual, one page per module, plus `cargo doc -p bmlib --open` for each item |
 | [CHANGELOG.md](CHANGELOG.md) · [rust/bmlib/CHANGELOG.md](rust/bmlib/CHANGELOG.md) | What changed, per release and unreleased |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Deliberate non-fixes: things that look like bugs but were investigated and closed as correct |
 | [docs/SESSION-RULES.md](docs/SESSION-RULES.md) | Standing rules for measuring, instrumenting and logging |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The full argument behind each module rule and design pattern that [`CLAUDE.md`](CLAUDE.md) states in short |
 | [ROADMAP.md](ROADMAP.md) · [HANDOVER.md](HANDOVER.md) · [HANDOVER_RUST.md](HANDOVER_RUST.md) | Planned work, and what is still open in each language |
 | [rust/README.md](rust/README.md) | The Rust port in detail: status, oracle, gaps |
 | [docs/plans/2026-09-26-rust-port-roadblocks.md](docs/plans/2026-09-26-rust-port-roadblocks.md) | The analysis behind the port: scope, dependency policy, phase order |

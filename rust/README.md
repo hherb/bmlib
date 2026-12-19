@@ -27,10 +27,13 @@ rust/
     │   │   ├── base.rs         batching, recursion, consolidation
     │   │   ├── data_types.rs   config, results, strategies, status
     │   │   └── mod.rs
-    │   ├── fulltext/   port of bmlib/fulltext/ (models, cache, service, readers, converters)
+    │   ├── fulltext/   port of bmlib/fulltext/ (models, cache, service, readers, converters,
+    │   │               canonical/ text, meca/ archives, the library store)
     │   ├── transparency/  port of bmlib/transparency/ (models + the multi-API analyzer)
     │   ├── llm/        port of bmlib/llm/ (complete: types, protocols, client)
     │   │   ├── json_repair.rs   repair malformed LLM JSON (fixes #299)
+    │   │   ├── stream.rs        a streamed answer read one event at a time
+    │   │   ├── context_window.rs, model_listing.rs, thinking.rs, pricing.rs
     │   │   ├── text_utils.rs    TextChunker + the text helpers
     │   │   ├── utils.rs         JSON span location
     │   │   └── mod.rs
@@ -38,6 +41,7 @@ rust/
     │   │   ├── models.rs         Publication, child rows, validators (88 oracle cases)
     │   │   ├── schema.rs         both DDLs, byte-for-byte (9 tests)
     │   │   ├── storage.rs        dedup, merge, per-source child rows
+    │   │   ├── lookup.rs         lookup_record — one paper's record by PMID, DOI, PMC ID or PPR
     │   │   ├── retractions.rs    Retraction Watch parse + the retraction rule
     │   │   ├── retraction_status.rs  one verdict from the export, Crossref and the PubMed label;
     │   │   │                     RetractionIndex, the export as one file for the apps (#504)
@@ -46,11 +50,15 @@ rust/
     │   │   │   ├── reconcile.rs  delivered-vs-promised, three rules
     │   │   │   ├── registry.rs   the Fetcher trait, HttpClient, registry
     │   │   │   ├── biorxiv.rs    bioRxiv/medRxiv walker
+    │   │   │   ├── europepmc.rs  Europe PMC: lookup normaliser and the opt-in day source
     │   │   │   ├── openalex.rs   OpenAlex cursor walker (fixed #313; Python adopted it)
     │   │   │   └── pubmed.rs     the PubmedArticle XML reader
     │   │   ├── csv.rs            CSV with Python's physical `line_num`
     │   │   └── mod.rs
-    │   ├── quality/    port of bmlib/quality/ (pure half)
+    │   ├── quality/    port of bmlib/quality/: the tiers, the Cochrane assessor and,
+    │   │   │           among others, pico_agent, prisma2020_*, transparency_agent,
+    │   │   │           registry_ids, design_agent, outcome_agent, rob2_*,
+    │   │   │           evidence_ladder, evidence_weight and appraisal_file
     │   │   ├── cochrane_formatter.rs  Markdown + HTML renderers (fixes #312)
     │   │   ├── cochrane_models.rs  nine-domain RoB + study characteristics
     │   │   ├── data_models.rs    StudyDesign, QualityTier, QualityAssessment, QualityFilter
@@ -71,8 +79,16 @@ rust/
     │   ├── embed/      port of bmlib/embed/ (1,183 Python lines)
     │   │   ├── embedder.rs  Embedder over llama-cpp-2 (feature `embed`)
     │   │   ├── model.rs     the pinned GGUF files, verify_model, download_model
+    │   │   ├── store.rs     a paper's chunks and vectors in the database, ranked by cosine
     │   │   ├── vectors.rs   constants, truncate_and_normalize, query_text, check_texts
     │   │   └── mod.rs
+    │   ├── library/    port of bmlib/library/ — the shared paper library, and the
+    │   │               Retraction Watch export kept in it
+    │   ├── agents/     port of bmlib/agents/ — the retry/truncation loop and metrics
+    │   ├── secrets.rs  API keys in one OS keychain item (KeyringVault behind `keyring`)
+    │   ├── templates.rs  the prompt templates' two-directory lookup
+    │   ├── http.rs     UreqClient, the real HttpClient (feature `http-ureq`)
+    │   ├── atomic.rs   atomic_write
     │   └── db/         port of bmlib/db/ (787 Python lines)
     │       ├── backend.rs       dialects, placeholder rewriting
     │       ├── error.rs         DbError — backend + caller-abort
@@ -207,11 +223,22 @@ registry, and `.gitignore` covers it.
 | `publications/fetchers/europepmc` | 517 lines | 1 file | **ported** — `normalize` (for `lookup_record`) and the opt-in day-by-day sync source (`walk`, `EuropePmcFetcher`); 36 oracle cases (`europepmc_sync_cases.json`) plus named tests in `tests/europepmc_sync.rs` |
 | `publications/fetchers/pubmed` | 1,583 lines | 1 file | **ported** — reader, ladder, walk, part loop, transport, `fetch_pubmed`, and `PubMedFetcher` over them (6 named tests). 83 named tests + 148 oracle cases |
 | `embed/` | 1,183 lines, 5 files | 5 files | **ported** — the vector rules and model files held to the shared contract (7 tests), the verified download (15 tests against a loopback server and 2 without), and the `Embedder` over llama-cpp-2 behind the `embed` feature: 9 live tests against the reference vectors when `BMLIB_EMBED_MODEL` names a GGUF file, plus 1 without a model, and 5 model-free unit tests of batch packing, the token limit and the query check. `embed::store` (StudyAnalyzer item 8) follows `bmlib/embed/store.py`: 7 contract tests over `vector_store.json`, 37 SQLite tests, a PostgreSQL round trip, 3 more live tests (`load_model`, and the store over the real embedder) and 2 more without a model (a missing file, a file of another size) |
-| `quality/` (pure half) | ~2,000 | — | |
-| `llm/` (pure half) | ~1,280 | — | |
-| `publications/` | 4,190 | — | |
-| `fulltext/` | 11,855 | — | |
-| `transparency/` | 4,439 | — | |
+| `fulltext/canonical/` | 2,470 lines, 9 files | 9 files | **ported** — one canonical text per paper from JATS, Markdown, plain text, a segmented PDF and (feature `html`) an HTML page, the chunker and the full-text check. Held to Python byte for byte by `tests/fixtures/canonical_text.json` (`canonical_text_contract.rs`), the chunk fixture (`canonical_chunks_contract.rs`), `pdf_extraction.{pdf,json}` and `full_text_assessment.json` |
+| `fulltext/meca/` | 971 lines, 3 files | 3 files | **ported** behind the `meca` feature — SigV4 signing and the S3 listing and download for medRxiv's / bioRxiv's MECA archives. `meca_s3_contract.rs` (`s3_sigv4.json`, `s3_responses.json`) and `meca_s3.rs` |
+| `fulltext/library_store` | 319 lines | 1 file | **ported** — `FullTextService` reading a shared library before its cache and chain. `library_store.rs` and `service_library.rs` (`fulltext_library_ids.json`, `fulltext_library_scenarios.json`) |
+| `library/` | 3,357 lines, 11 files | 10 files | **ported** — the shared paper library, and the Retraction Watch export kept in it. `library_contract.rs`, `library_save.rs`, `library_dataless.rs`, `library_retraction_watch.rs` over `library_cases.json`, `library/sample/` and `library_retraction_watch.json`; exported to the apps through `bmlib-ffi` |
+| `secrets` | 500 lines | 1 file | **ported** — one keychain item per app, the same item Python reads; the OS keychain behind the `keyring` feature. `secrets_contract.rs` (`secret_key_list.json`), and CI's `keychain-interop` job runs both languages on one real item |
+| `llm/stream`, `give_up`, `model_listing`, `context_window` | 1,301 lines | 3 files, the give-up in `client.rs` and `http.rs` | **ported** — streamed chat with cancellation, a cancelled stream's connection given up, model listing, the known context windows. `llm_stream_contract.rs`, `llm_chat_stream.rs`, `stream_give_up_contract.rs`, `llm_model_listing.rs`, `llm_context_window.rs`, `llm_ollama_contract.rs`, `llm_anthropic_thinking.rs` |
+| `embed/store` | 521 lines | 1 file | **ported** — see `embed/` above |
+| `quality/prisma2020_*` | 2,363 lines, 4 files | 4 files | **ported** — the checklist, the split into parts, the strict-evidence reader and the agent. `prisma2020_checklist_contract.rs`, `prisma2020_parts_contract.rs`, `prisma2020_models.rs`, and `prisma2020_oracle.rs` over whole agent runs |
+| `quality/transparency_*`, `registry_ids` | 1,123 lines, 3 files | 3 files | **ported** — the transparency agent, its reply reader and the registry-ID finder. `registry_ids_contract.rs`, `transparency_replies_contract.rs` |
+| `quality/` evidence weight (`design_agent`, `outcome_agent`, `rob2_*`, `evidence_ladder`, `evidence_weight`, `_full_text_agent`) | 5,710 lines, 10 files | 10 files | **ported** — the design and outcome proposals, the RoB 2 questions, decision rules, assessor and D5 from facts, the ladder and the unattended pipeline. `design_replies_contract.rs`, `outcome_replies_contract.rs`, `rob2_algorithm_contract.rs`, `rob2_contract.rs`, `rob2_d5_contract.rs`, `evidence_ladder_contract.rs`, `evidence_weight_contract.rs`, `quote_pieces_contract.rs` |
+| `quality/appraisal_file` | 1,765 lines | 1 file | **ported** — the RoB 2 appraisal file, read and written on par. `appraisal_file_contract.rs` (`appraisal_file.json`) |
+
+The rows from `fulltext/canonical/` on were each built in both languages at
+once, after the original port, and are held together mostly by shared
+fixtures in `tests/fixtures/` (asserted by both test suites) rather than by an
+oracle corpus.
 
 Phase order is in §8 of the port plan.
 
