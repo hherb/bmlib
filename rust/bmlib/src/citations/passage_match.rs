@@ -55,6 +55,7 @@ use unicode_normalization::char::{canonical_combining_class, is_combining_mark};
 use unicode_normalization::UnicodeNormalization;
 
 use super::sequence_matcher::SequenceMatcher;
+use crate::fulltext::canonical::is_unspaced_script;
 use crate::pyvalue::is_python_space;
 
 /// Shortest seed used for voting; shorter seeds match almost anywhere.
@@ -762,7 +763,11 @@ fn exact_at(passage: &[char], text: &[char], offsets: &[usize]) -> Option<usize>
 /// Whether a window edge at `index` of normalised `text` cuts into something:
 /// the characters either side come from one source character ("ﬁ", "≠"),
 /// the one after it is a combining mark (it belongs to the one before), or
-/// both are word characters. An edge at either end of the text cuts nothing.
+/// both are word characters, unless one of them is of a script written
+/// without spaces ([`is_unspaced_script`], #935): there each character is a
+/// word (UAX #29 splits Han so), so a quoted phrase may start or end inside a
+/// run of Han, or between Han and a digit. An edge at either end of the text
+/// cuts nothing.
 fn cuts(text: &[char], offsets: &[usize], index: usize) -> bool {
     if index == 0 || index >= text.len() {
         return false;
@@ -770,7 +775,9 @@ fn cuts(text: &[char], offsets: &[usize], index: usize) -> bool {
     let (before, after) = (text[index - 1], text[index]);
     offsets[index - 1] == offsets[index]
         || is_combining_mark(after)
-        || (is_word_char(before) && is_word_char(after))
+        || (is_word_char(before)
+            && is_word_char(after)
+            && !(is_unspaced_script(before) || is_unspaced_script(after)))
 }
 
 /// Letters, digits and combining marks, as Python's `str.isalnum()` or

@@ -83,6 +83,8 @@ from enum import StrEnum
 from functools import lru_cache
 from itertools import accumulate
 
+from bmlib.fulltext.canonical.assess import is_unspaced_script
+
 # Shortest seed used for voting; shorter seeds match almost anywhere.
 SEED_MIN_LENGTH = 4
 # Seeds occurring more often than this carry no location signal and are skipped.
@@ -638,7 +640,11 @@ def _cuts(text: str, offsets: list[int], index: int) -> bool:
     It does when the characters either side come from one source character
     (a multi-code-point fold such as "ﬁ" or "≠"), when the character after it
     is a combining mark (which belongs to the character before), or when both
-    are word characters. An edge at either end of the text cuts nothing.
+    are word characters, unless one of them is of a script written without
+    spaces (:func:`~bmlib.fulltext.canonical.is_unspaced_script`, #935):
+    there each character is a word (UAX #29 splits Han so), so a quoted
+    phrase may start or end inside a run of Han, or between Han and a digit.
+    An edge at either end of the text cuts nothing.
 
     Args:
         text: Normalised text.
@@ -654,7 +660,11 @@ def _cuts(text: str, offsets: list[int], index: int) -> bool:
     return (
         offsets[index - 1] == offsets[index]
         or _is_mark(after)
-        or (_is_word_char(before) and _is_word_char(after))
+        or (
+            _is_word_char(before)
+            and _is_word_char(after)
+            and not (is_unspaced_script(before) or is_unspaced_script(after))
+        )
     )
 
 

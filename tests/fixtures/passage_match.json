@@ -785,6 +785,88 @@
     "min_similarity_at_least": 0.95,
     "contradiction": "number"
    }
+  },
+  {
+   "name": "unspaced-phrase-inside-a-sentence",
+   "passage": "主要结局",
+   "text": "患者被随机分配到两组。主要结局是第12周的疼痛。采用意向治疗分析。",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 11,
+    "end": 15,
+    "text": "主要结局",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "unspaced-phrase-after-han-before-a-digit",
+   "passage": "12周的疼痛",
+   "text": "患者被随机分配到两组。主要结局是第12周的疼痛。采用意向治疗分析。",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 17,
+    "end": 23,
+    "text": "12周的疼痛",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "unspaced-text-cut-inside-a-number",
+   "passage": "2周",
+   "text": "患者被随机分配到两组。主要结局是第12周的疼痛。采用意向治疗分析。",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null
+   }
+  },
+  {
+   "name": "latin-word-between-han",
+   "passage": "ACE2",
+   "text": "研究ACE2受体",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 2,
+    "end": 6,
+    "text": "ACE2",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "latin-word-cut-beside-han",
+   "passage": "CE2受体",
+   "text": "研究ACE2受体",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null
+   }
+  },
+  {
+   "name": "thai-edge-inside-a-word-shortcut",
+   "passage": "การศึกษา",
+   "text": "ผลการศึกษาพบว่า",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 2,
+    "end": 10,
+    "text": "การศึกษา",
+    "similarity": 1.0
+   }
   }
  ],
  "invalid_thresholds": [
