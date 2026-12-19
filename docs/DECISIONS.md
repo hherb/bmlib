@@ -7246,6 +7246,52 @@ PRs left to sign off.
   counted by `test_each_character_of_an_unspaced_script_is_a_word` and its
   Rust twin.
 
+## quality — an EU CT word, typographic dashes, and Han at a quote's edge (#926, #927, #935)
+
+The maintainer's calls on 2026-12-19, taken from the rules the session
+proposed; none was measured on a corpus first (the maintainer's call: the
+issues asked for a measurement).
+
+- **An EU CT number under its own word** (#926). Two patterns,
+  `(?:EU[\s\x1c-\x1f-]?CT|CTIS)` and EudraCT's connectors before the
+  three-group number, and the same with the fourth group: a pair, not an
+  optional tail, for EudraCT's reason (`EU CT 2023-507370-41-001` gives the
+  three-group match, case `eu_ct_word_before_a_tail_that_is_no_counter`).
+  The words are `EU CT`, `EU-CT`, `EUCT` and `CTIS`, upper case only.
+  `EUCTR2004-000123-12-GB`, the EU Clinical Trials Register's form, is not
+  read (`R` is no connector); it would be a pattern of its own. `_PREFIX`
+  drops the word, so `EU CT 2023-507370-41` and the bare number are one ID
+  (case `eu_ct_word_named_bare`). A bare three-group number in running text
+  is still not searched for.
+- **A typographic dash reads as `-`** (#927). `DASHES` (U+2010 to U+2015,
+  U+2212, U+FE63, U+FF0D) are folded before any pattern is tried, not added
+  to each pattern's class: one place, and every pattern that spells `-`
+  takes them. Folding is one code point for one, so offsets stand. The found
+  ID's `id` reads with `-` (the folded form), which is what `_bare` compares
+  anyway; the source's own characters are at the offsets. `is_registry_id`
+  and `_bare` fold too, so a model naming `EudraCT 2004–000123–12` is
+  accepted and is the text's ID. `quote_holds_id` already compared letters
+  and digits only. U+00AD, the soft hyphen, is not a dash here (an
+  `is_id` entry of case `typographic_dashes` pins its refusal), nor are
+  U+2E3A/B and U+FE58 (not in the proposal; unmeasured).
+- **Han at an exact match's edge** (#935). `_cuts` (Rust's `cuts`) lets an
+  edge stand between two word characters when either is of a script written
+  without spaces (`is_unspaced_script`). The proposal was "both"; "either"
+  was taken while building, because `12周的疼痛` inside `第12周的疼痛`
+  starts between Han and a digit, a boundary for UAX #29 too (each Han
+  character is a word), and "both" would have refused it. A Latin word or a
+  number still cannot be cut beside Han (`CE2受体` in `研究ACE2受体`; `2周`
+  in `12周`), since its own other side is a spaced-script pair.
+  **Shortcut**, the one `count_words` takes: a word of kana, Thai, Lao,
+  Khmer or Myanmar spans several characters, so a match may start or end
+  inside one (case `thai-edge-inside-a-word-shortcut` pins it). A segmenter
+  (ICU) would close that once such papers are measured. The fuzzy search's
+  window refinement still finds boundaries by spaces only; the issue's
+  examples did not need it.
+- **Tests**: the cases above in `tests/fixtures/registry_ids.json` (and its
+  new `dashes` key, asserted in both languages) and six cases in
+  `tests/fixtures/passage_match.json`, hand-written.
+
 ## quality — a re-check whose digest is empty reads `not_reported` (#909)
 
 The maintainer's call on 2026-12-18, of two options: read it as
