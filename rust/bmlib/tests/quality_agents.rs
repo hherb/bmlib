@@ -1049,6 +1049,7 @@ fn tier4_notes_a_condensation_that_did_not_complete() {
 /// Results.
 #[test]
 fn tier4_refuses_a_condensation_it_cannot_judge() {
+    common::log_capture::start();
     let oversized = "x".repeat(50_000);
     let tight = ProcessingConfig::default().with_max_context_chars(48_000);
 
@@ -1090,6 +1091,27 @@ fn tier4_refuses_a_condensation_it_cannot_judge() {
         );
     }
     assert_eq!(chat.source.calls, 0);
+
+    // Each refusal says why, as Python's line does (#928).
+    let logged: Vec<(log::Level, String)> =
+        common::log_capture::take("bmlib.quality.cochrane_assessor")
+            .into_iter()
+            .map(|r| (r.level, r.message))
+            .collect();
+    let why = |reason: &str| {
+        (
+            log::Level::Warn,
+            format!("Could not condense the text of A trial: {reason}"),
+        )
+    };
+    assert_eq!(
+        logged,
+        [
+            why("the map-reduce failed: None"),
+            why("the map-reduce produced an empty digest"),
+            why("the digest is 48001 characters, over the 48000-character budget (status: completed)"),
+        ]
+    );
 
     // No condenser at all: refused rather than sent whole.
     let mut chat = ScriptedChat::answering(&cochrane_json(), Some("stop"));

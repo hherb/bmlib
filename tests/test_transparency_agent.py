@@ -107,7 +107,7 @@ class ScriptedCondenser:
         self, query: str, text: str, label: str, config: ProcessingConfig, *, stage: str
     ) -> tuple[str, list[str], ProcessingStatus]:
         self.calls.append((query, text))
-        return self.digest, [], ProcessingStatus.COMPLETED
+        return self.digest, [], self.status
 
 
 def make_agent(*replies: Any, **kwargs: Any) -> TransparencyAgent:
@@ -432,6 +432,8 @@ def test_a_recheck_whose_digest_is_empty_reads_not_reported(
         "the transparency re-check of data_availability of 'A trial': the condensed paper"
         " holds nothing on it, read as not_reported"
     ]
+    # An answer, not a failure: nothing claims one (#925).
+    assert [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING] == []
 
 
 def test_a_recheck_reads_an_empty_digest_of_a_truncated_run() -> None:
@@ -487,15 +489,110 @@ def test_a_stop_during_an_empty_recheck_wins() -> None:
     assert raised.value.kind is ProposalErrorKind.STOPPED
 
 
-def test_assess_does_not_read_an_empty_digest_from_its_condenser_as_nothing_found() -> None:
-    """Only ``recheck`` reads an empty digest as an answer, whatever condenser made it."""
+def test_assess_refuses_an_empty_digest_from_a_callers_condenser() -> None:
+    """#922: a caller's condenser does not pass through ``condense_text``; as in Rust."""
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser(" \n "),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    with pytest.raises(ProposalError) as raised:
+        agent.assess("A trial", _long_text(), min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert str(raised.value).endswith("the map-reduce produced an empty digest")
+    agent.llm.chat.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("digest", "status", "reason"),
+    [
+        ("A digest.", ProcessingStatus.FAILED, "the condenser's run failed"),
+        ("", ProcessingStatus.FAILED, "the condenser's run failed"),
+        (
+            "x" * 201,
+            ProcessingStatus.COMPLETED,
+            "the digest is 201 characters, over the 200-character budget (status: completed)",
+        ),
+    ],
+    ids=["failed", "failed-and-empty", "oversized"],
+)
+def test_assess_refuses_what_a_callers_condenser_could_not_condense(
+    digest: str, status: ProcessingStatus, reason: str
+) -> None:
+    """#922: every rule of Rust's ``condense_checked``, in its order, for a caller's condenser."""
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser(digest, status),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    with pytest.raises(ProposalError) as raised:
+        agent.assess("A trial", _long_text(), min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert str(raised.value).endswith(f": {reason}")
+    agent.llm.chat.assert_not_called()
+
+
+def test_a_recheck_refuses_an_empty_digest_from_a_callers_condenser_that_failed() -> None:
+    """A failed run is no answer, empty or not: Rust refuses it before looking at the digest."""
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser("", ProcessingStatus.FAILED),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    with pytest.raises(ProposalError) as raised:
+        agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert str(raised.value).endswith(": the condenser's run failed")
+    agent.llm.chat.assert_not_called()
+
+
+def test_a_callers_digest_is_stripped_before_it_is_measured_and_sent() -> None:
+    """As ``condense_text`` strips its own, and Rust strips every condenser's."""
+    digest = "x" * 200
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser(f"\n  {digest}  \n"),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    agent.assess("A trial", _long_text(), min_similarity=SIM)
+
+    (messages,) = sent_messages(agent)
+    assert f"\n  {digest}" not in messages[-1].content
+    assert digest in messages[-1].content
+
+
+def test_a_recheck_reads_an_empty_digest_from_a_callers_condenser_as_nothing_found() -> None:
     agent = make_agent(
         whole_reply(),
         condenser=ScriptedCondenser(""),
         condense_config=ProcessingConfig(max_context_chars=200),
     )
 
-    reply = agent.assess("A trial", _long_text(), min_similarity=SIM)
+    reply = agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
 
-    assert len(sent_messages(agent)) == 1
-    assert all(s.explanation != EMPTY_DIGEST_EXPLANATION for s in reply.statements)
+    assert [(s.judgement.value, s.explanation) for s in reply.statements] == [
+        ("not_reported", EMPTY_DIGEST_EXPLANATION)
+    ]
+    agent.llm.chat.assert_not_called()
+
+
+def test_a_recheck_refuses_an_empty_digest_from_a_callers_condenser_that_lost_a_batch() -> None:
+    agent = make_agent(
+        whole_reply(),
+        condenser=ScriptedCondenser("", ProcessingStatus.PARTIAL),
+        condense_config=ProcessingConfig(max_context_chars=200),
+    )
+
+    with pytest.raises(ProposalError) as raised:
+        agent.recheck("A trial", _long_text(), Statement.FUNDING, min_similarity=SIM)
+
+    assert raised.value.kind is ProposalErrorKind.CONDENSATION_FAILED
+    assert str(raised.value).endswith("the map-reduce produced an empty digest")
+    agent.llm.chat.assert_not_called()

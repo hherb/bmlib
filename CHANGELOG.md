@@ -92,6 +92,24 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **What a caller's condenser returns is checked as the default's is**
+  (#922; Python, where Rust's `condense_checked` already checked every
+  condenser). A caller's own `QueryCondenser` bypassed `condense_text`'s
+  refusals: with an empty digest the full-text agents (design, outcome, RoB 2,
+  PRISMA, transparency `assess`) sent their question over no paper at all,
+  and a failed run or a digest over `max_context_chars` was sent too. Each is
+  now `CONDENSATION_FAILED` (a RoB 2 domain is `DomainFailed`), in Rust's
+  order, and the digest is stripped first. A transparency `recheck` reads an
+  empty digest `not_reported`, as it reads the default condenser's (#909),
+  unless the run failed or lost a batch. **`condense_text` no longer logs the
+  empty digest** (#925): a re-check that finds nothing logged a WARNING
+  claiming a failure beside its own INFO line saying it was an answer. The
+  refusing agents raise (RoB 2 logs the domain it could not assess); the
+  Cochrane assessor, which returns `None`, logs the WARNING itself. Rust's
+  `condense_checked` logs nothing, as before; Rust's Cochrane assessor now
+  logs a failed run, an empty digest and a digest over the budget, as
+  Python's does (#928; it logged none).
+
 - **An appraisal file is read in time and memory that grow with its size**
   (#907; the file is unreleased). Two cases, both found by the pre-release
   review. Python's check for a repeated member name built the path text of

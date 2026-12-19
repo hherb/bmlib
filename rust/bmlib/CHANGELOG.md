@@ -125,6 +125,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **The Cochrane assessor says why it refused a condensation** (#928, as in
+  Python). `assess` returned `None` for a refused condensation and logged
+  nothing; it now logs one WARNING, `Could not condense the text of <label>:
+  <reason>` (a failed run, an empty digest, or a digest over the budget),
+  under the target `bmlib.quality.cochrane_assessor`.
+
 - **An appraisal file of many paired records is read in linear time** (#907),
   as in Python (the argument is the root `CHANGELOG.md`'s). `check_pairing`
   looks each run's appraisal up by uuid instead of scanning every appraisal
