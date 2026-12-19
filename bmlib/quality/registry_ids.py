@@ -37,7 +37,9 @@ from dataclasses import dataclass
 # letters and its number (``NCT 05167019``, #908).  The second EudraCT pattern
 # reads an EU CT number printed under that word (#867); it is its own pattern,
 # not an optional tail, so that ``EudraCT 2004-000123-12-001`` still gives the
-# first one's match.
+# first one's match.  The two EU CT patterns read an EU CT number under its
+# own word (``EU CT``, ``EU-CT``, ``EUCT``, CTIS's name), in its three-group
+# form too (#926), the same pair for the same reason.
 # OSF spells out both cases (#869: its DOIs are printed in capitals), because a
 # case-insensitive flag reads U+0131 as ``i`` in Python and not in Rust.
 # ``\x1c-\x1f`` stands beside each ``\s`` because Python's ``\s`` holds those
@@ -47,6 +49,8 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
     r"ISRCTN[\s\x1c-\x1f]?\d{8,}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
+    r"(?:EU[\s\x1c-\x1f-]?CT|CTIS)(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
+    r"(?:EU[\s\x1c-\x1f-]?CT|CTIS)(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
     r"ACTRN[\s\x1c-\x1f]?\d{14}",
     r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
     r"CTRI/\d{4}/\d+/\d+",
@@ -72,10 +76,17 @@ REGISTRY_PATTERNS: tuple[str, ...] = (
 # without (#869).
 WHOLE_ONLY_PATTERNS: tuple[str, ...] = (r"\d{4}-\d{6}-\d{2}", r"ACTRN\d{14}p")
 
+# Typographic dashes PDF extraction and publisher HTML print inside an ID
+# (#927): U+2010-U+2015, the minus sign, the small and the full-width
+# hyphen-minus.  Each is read as ``-`` before any pattern is tried, one code
+# point for one, so offsets do not move and a found ID reads with ``-``.
+DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d"
+_FOLD_DASHES = str.maketrans(dict.fromkeys(DASHES, "-"))
+
 _COMPILED = tuple(re.compile(p) for p in REGISTRY_PATTERNS)
 _WHOLE = tuple(re.compile(p) for p in REGISTRY_PATTERNS + WHOLE_ONLY_PATTERNS)
 # A leading registry word and its connectors, which do not tell IDs apart.
-_PREFIX = re.compile(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)")
+_PREFIX = re.compile(r"^(?:PROSPERO|(?:EUDRACT|EU-?CT|CTIS)(?:[:.#-]|NUMBERS?|NR|NO)*)")
 # ANZCTR's ``p`` after the number, upper-cased as `_bare` meets it.
 _ANZCTR_P = re.compile(r"^(ACTRN\d{14})P$")
 # An EU CT number's fourth group, which counts the resubmissions of one
@@ -100,9 +111,9 @@ def is_registry_id(candidate: str) -> bool:
     One white space between a letter and a digit is closed up first (#908):
     papers print ``NCT 05167019`` and a model names the ID as printed.  No
     other white space is, so ``ChiCTR is good`` and ``NCT 0516 7019`` are
-    refused.
+    refused.  A typographic dash reads as ``-`` (`DASHES`, #927).
     """
-    stripped = _LETTER_SPACE_DIGIT.sub(r"\1\2", candidate.strip())
+    stripped = _LETTER_SPACE_DIGIT.sub(r"\1\2", candidate.strip().translate(_FOLD_DASHES))
     return any(p.fullmatch(stripped) for p in _WHOLE)
 
 
@@ -139,7 +150,10 @@ def _scan(text: str) -> list[RegistryMatch]:
     """Every match in text order; where two overlap, the earlier (then longer) wins.
 
     A match cut out of a longer number or path is no match (`_cut_from_longer`).
+    The text's typographic dashes read as ``-`` (`DASHES`), so a match's ``id``
+    has ``-`` where the text may print another dash.
     """
+    text = text.translate(_FOLD_DASHES)
     hits = sorted(
         (m.start(), -m.end(), m.group())
         for p in _COMPILED
@@ -176,8 +190,12 @@ def find_registry_ids(text: str) -> list[RegistryMatch]:
 
 
 def _bare(ident: str) -> str:
-    """Upper case, no whitespace, no leading PROSPERO or EudraCT word, no ANZCTR ``p``."""
-    return _ANZCTR_P.sub(r"\1", _PREFIX.sub("", "".join(ident.upper().split()), count=1))
+    """Upper case, ``-`` for a dash, no whitespace, no leading registry word, no ANZCTR ``p``.
+
+    The registry words dropped are PROSPERO, EudraCT and EU CT's (`_PREFIX`).
+    """
+    squashed = "".join(ident.translate(_FOLD_DASHES).upper().split())
+    return _ANZCTR_P.sub(r"\1", _PREFIX.sub("", squashed, count=1))
 
 
 def _normalise(ident: str) -> str:

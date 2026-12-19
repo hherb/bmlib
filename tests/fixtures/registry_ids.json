@@ -4,6 +4,8 @@
   "ISRCTN[\\s\\x1c-\\x1f]?\\d{8,}",
   "EudraCT(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
   "EudraCT(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}-\\d{2}",
+  "(?:EU[\\s\\x1c-\\x1f-]?CT|CTIS)(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}",
+  "(?:EU[\\s\\x1c-\\x1f-]?CT|CTIS)(?:[\\s\\x1c-\\x1f:.#-]|(?i:numbers?|nr|no))*\\d{4}-\\d{6}-\\d{2}-\\d{2}",
   "ACTRN[\\s\\x1c-\\x1f]?\\d{14}",
   "ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
   "CTRI/\\d{4}/\\d+/\\d+",
@@ -26,6 +28,7 @@
   "\\d{4}-\\d{6}-\\d{2}",
   "ACTRN\\d{14}p"
  ],
+ "dashes": "‐‑‒–—―−﹣－",
  "cases": [
   {
    "name": "short_nct",
@@ -1550,15 +1553,251 @@
    "is_id": {}
   },
   {
-   "name": "eu_ct_word_not_read",
+   "name": "eu_ct_word_read",
    "text": "EU CT number 2023-507370-41.",
    "named": [],
    "skip": [],
-   "find": [],
-   "found": [],
+   "find": [
+    [
+     "EU CT number 2023-507370-41",
+     0,
+     27
+    ]
+   ],
+   "found": [
+    [
+     "EU CT number 2023-507370-41",
+     0,
+     27
+    ]
+   ],
    "is_id": {
-    "2023-507370-41": true
+    "2023-507370-41": true,
+    "EU CT number 2023-507370-41": true
    }
+  },
+  {
+   "name": "eu_ct_word_forms",
+   "text": "EU CT 2023-507370-41; EU-CT: 2024-513658-31; EUCT 2022-500123-12; EU CT No. 2022-500127-16-00 and CTIS number 2022-500124-13-01.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EU CT 2023-507370-41",
+     0,
+     20
+    ],
+    [
+     "EU-CT: 2024-513658-31",
+     22,
+     43
+    ],
+    [
+     "EUCT 2022-500123-12",
+     45,
+     64
+    ],
+    [
+     "EU CT No. 2022-500127-16-00",
+     66,
+     93
+    ],
+    [
+     "CTIS number 2022-500124-13-01",
+     98,
+     127
+    ]
+   ],
+   "found": [
+    [
+     "EU CT 2023-507370-41",
+     0,
+     20
+    ],
+    [
+     "EU-CT: 2024-513658-31",
+     22,
+     43
+    ],
+    [
+     "EUCT 2022-500123-12",
+     45,
+     64
+    ],
+    [
+     "EU CT No. 2022-500127-16-00",
+     66,
+     93
+    ],
+    [
+     "CTIS number 2022-500124-13-01",
+     98,
+     127
+    ]
+   ],
+   "is_id": {
+    "EU-CT 2023-507370-41": true,
+    "CTIS 2023-507370-41-00": true,
+    "EUCT2023-507370-41": true,
+    "EU CT 2023-507370": false,
+    "EU CTX 2023-507370-41": false
+   }
+  },
+  {
+   "name": "eu_ct_word_named_bare",
+   "text": "Registered as EU CT 2023-507370-41-00.",
+   "named": [
+    "2023-507370-41"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EU CT 2023-507370-41-00",
+     14,
+     37
+    ]
+   ],
+   "found": [],
+   "is_id": {}
+  },
+  {
+   "name": "eu_ct_word_named_with_its_word",
+   "text": "EU CT number 2023-507370-41 and EudraCT 2004-000123-12.",
+   "named": [
+    "EU CT 2023-507370-41-00"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EU CT number 2023-507370-41",
+     0,
+     27
+    ],
+    [
+     "EudraCT 2004-000123-12",
+     32,
+     54
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2004-000123-12",
+     32,
+     54
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "eu_ct_word_before_a_tail_that_is_no_counter",
+   "text": "EU CT 2023-507370-41-001 and CTIS 2024-513658-31-0.",
+   "named": [],
+   "skip": [],
+   "find": [
+    [
+     "EU CT 2023-507370-41",
+     0,
+     20
+    ],
+    [
+     "CTIS 2024-513658-31",
+     29,
+     48
+    ]
+   ],
+   "found": [
+    [
+     "EU CT 2023-507370-41",
+     0,
+     20
+    ],
+    [
+     "CTIS 2024-513658-31",
+     29,
+     48
+    ]
+   ],
+   "is_id": {}
+  },
+  {
+   "name": "typographic_dashes",
+   "text": "é EudraCT 2004‑000123‑12, EudraCT 2005–000123–12, ChiCTR−2000029308, 2023－507370－41－00 and EU CT 2024‐513658‐31.",
+   "named": [
+    "EudraCT 2004-000123-12"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EudraCT 2004-000123-12",
+     2,
+     24
+    ],
+    [
+     "EudraCT 2005-000123-12",
+     26,
+     48
+    ],
+    [
+     "ChiCTR-2000029308",
+     50,
+     67
+    ],
+    [
+     "2023-507370-41-00",
+     69,
+     86
+    ],
+    [
+     "EU CT 2024-513658-31",
+     91,
+     111
+    ]
+   ],
+   "found": [
+    [
+     "EudraCT 2005-000123-12",
+     26,
+     48
+    ],
+    [
+     "ChiCTR-2000029308",
+     50,
+     67
+    ],
+    [
+     "2023-507370-41-00",
+     69,
+     86
+    ],
+    [
+     "EU CT 2024-513658-31",
+     91,
+     111
+    ]
+   ],
+   "is_id": {
+    "EudraCT 2004–000123–12": true,
+    "2023‑507370‑41‑00": true,
+    "ChiCTR﹣2000029308": true,
+    "EudraCT 2004­000123­12": false
+   }
+  },
+  {
+   "name": "typographic_dash_named",
+   "text": "EU CT 2023-507370-41-00.",
+   "named": [
+    "2023–507370–41–00"
+   ],
+   "skip": [],
+   "find": [
+    [
+     "EU CT 2023-507370-41-00",
+     0,
+     23
+    ]
+   ],
+   "found": [],
+   "is_id": {}
   }
  ],
  "quotes": [
@@ -1753,6 +1992,18 @@
    "quote": "EU CT 2023-507370-4100",
    "id": "2023-507370-41-00",
    "holds": false
+  },
+  {
+   "name": "eu_ct_word_named",
+   "quote": "EU CT number 2023-507370-41",
+   "id": "EU CT 2023-507370-41-00",
+   "holds": true
+  },
+  {
+   "name": "typographic_dashes_both_sides",
+   "quote": "EU CT number 2023‑507370‑41",
+   "id": "EU CT 2023–507370–41",
+   "holds": true
   }
  ]
 }
