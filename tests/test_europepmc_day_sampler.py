@@ -246,7 +246,43 @@ class TestTheSummary:
             f"{INDEX_DAY}  2026-12-02  age 4: 50  age 8: 50  (+0)",
             f"{INDEX_DAY}  2026-12-03  age 3: 20  age 7: 25  (+5)",
             f"{INDEX_DAY}: 3 days counted more than once, 1 grew, 1 shrank",
+            f"{INDEX_DAY}: 1 days counted once settled and again since, 0 grew (+0)",
         ]
+
+    @staticmethod
+    def _one_day(*counts: tuple[str, int]) -> dict[str, Any]:
+        return {
+            "snapshots": [
+                {"taken_at": taken, "counts": {INDEX_DAY: {"2026-12-01": found}}}
+                for taken, found in counts
+            ]
+        }
+
+    # 2026-12-01 is over at 2026-12-02 12:00 UTC, and settled three days later.
+    def test_a_count_a_second_before_the_day_settled_is_not_a_settled_count(self) -> None:
+        corpus = self._one_day(("2026-12-05T11:59:59+00:00", 50), ("2026-12-09T00:00:00+00:00", 13))
+        assert sampler.settled_growth(corpus) == {}
+
+    def test_a_count_taken_as_the_day_settles_is_one(self) -> None:
+        corpus = self._one_day(
+            ("2026-12-05T12:00:00+00:00", 20),
+            ("2026-12-06T00:00:00+00:00", 12),
+            ("2026-12-09T00:00:00+00:00", 13),
+        )
+        assert sampler.settled_growth(corpus) == {INDEX_DAY: (1, 0, 0)}
+
+    def test_growth_is_counted_from_the_highest_settled_count(self) -> None:
+        corpus = self._one_day(
+            ("2026-12-05T12:00:00-00:00", 10),
+            ("2026-12-06T00:00:00+00:00", 12),
+            ("2026-12-09T00:00:00+00:00", 17),
+        )
+        assert sampler.settled_growth(corpus) == {INDEX_DAY: (1, 1, 5)}
+
+    def test_settled_is_the_fetchers_settle_period(self) -> None:
+        from bmlib.publications.fetchers.europepmc import EUROPEPMC_SETTLE_DAYS
+
+        assert sampler.SETTLE_DAYS == EUROPEPMC_SETTLE_DAYS
 
     def test_one_snapshot_shows_no_change(self, capsys: pytest.CaptureFixture[str]) -> None:
         sampler.print_summary({"snapshots": self.CORPUS["snapshots"][:1]})
