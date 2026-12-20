@@ -34,7 +34,8 @@ wrong without reading here first.
   near-verbatim quote in its source and returns the source's own span,
   rejecting a paraphrase below a `difflib` similarity threshold; an exact
   match never starts or ends inside a word or one source character (#527:
-  upstream's `=` matched `≠`), and a fuzzy match whose best window changes a
+  upstream's `=` matched `≠`; in a script written without spaces each
+  character counts as a word, #935), and a fuzzy match whose best window changes a
   number, a negation or a direction is rejected with `contradiction` set
   (#632; a dropped bracketed marker such as `[12]` excepted). The Rust port is held to it by the shared
   `tests/fixtures/passage_match.json` and an oracle, and ports

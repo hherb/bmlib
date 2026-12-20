@@ -1,40 +1,36 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-19 (**#913, every exception picklable, branch
-`fix/pickle-exceptions-913`**, built on open PR #936, the docs follow-up to
-PR #934; before them PRs #933 and #929). **0.14.0 is on PyPI** (checked
-2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the maintainer's:
-publish crate 0.5.0** (crates.io serves 0.4.0, checked 2026-12-18), from a
-clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*:
-remake the token link first, remove it after), or decide to go straight to
-0.6.0._
+_Last updated: 2026-12-19 (**#926, #927 and #935, branch
+`fix/ids-dashes-eu-ct-han-edges-926-927-935`**; before it PRs #937 (#913,
+every exception picklable), #936 and #934 (the overview documents), #933 and
+#929). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on
+`e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io serves
+0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
+(`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
+remove it after), or decide to go straight to 0.6.0._
 
-## This branch: #913, every exception bmlib defines can be pickled
+## This branch: an EU CT word, typographic dashes, Han at a quote's edge
 
-Python only. A process pool pickles what a worker raised, and 18 classes could
-not be rebuilt from their message alone (a `TypeError` killed the pool), six
-came back with another message (`BadName`, `NewerLibrary`, `ReadOnly`,
-`RecordProblem`, `Rob2Error`, `_UnclosedRegionError`), and six hand-written
-reducers dropped `add_note` notes. `bmlib/_pickling.py`'s `reduce_by_state`
-rebuilds a copy from `args` without `__init__`, then restores its attributes
-(a cycle through one pickles too); each affected class sets
-`__reduce__ = reduce_by_state` (for `bmlib.library` and `ContextWindowError`,
-the base). `EvidenceWeightError` needs none: it failed only through its cause.
-`PDFExtractionError` keeps its own reducer (with `self.__dict__`), because an
-import of `bmlib._pickling` in `pdf_converter.py` would have to be classified
-in `test_renderer_version.py`'s import net, whose one exclusion list is held
-to the JATS renderer's imports. `tests/test_exception_pickling.py` walks every
-module: a new exception class fails it until it has a sample. The eleven
-reducers that already passed (`embed`, `canonical.html`,
-`FullTextExhaustedError`) are left as they were.
-**Based on PR #936's branch**: merge #936 first, or this PR carries it.
+The maintainer's calls of 2026-12-19 (DECISIONS, *quality — an EU CT word,
+typographic dashes, and Han at a quote's edge*), both languages, no corpus
+measured first (the maintainer's call). **#926**: two EU CT patterns keyed on
+`EU CT`, `EU-CT`, `EUCT` or `CTIS`, the three-group number too; the word is
+dropped when IDs are compared. **#927**: `DASHES` (U+2010 to U+2015, U+2212,
+U+FE63, U+FF0D) read as `-` before any pattern, one code point for one, so a
+found ID's `id` reads with `-` at the text's offsets. **#935**: an exact
+match's edge cuts nothing when either side is of a script written without
+spaces; "either", not the proposed "both", so `12周的疼痛` (Han, then a
+digit) is found. Fixtures: `registry_ids.json` (six cases, two quotes, the
+`dashes` key; `eu_ct_word_not_read` reversed), `passage_match.json` (six
+cases, hand-written). **Owed downstream**: StudyAnalyzer re-pins.
 
-## PR #934 (merged) and its follow-up, open PR #936
+## PR #937 (merged): #913, every exception bmlib defines can be pickled
 
-#934 brought the overview documents up to `main` (README, both manual
-indexes, the Rust READMEs, `CLAUDE.md`'s test map). Its last merge of `main`
-dropped two of `main`'s ROADMAP rows and left this file stale; #936 puts them
-back.
+Python only. `bmlib/_pickling.py`'s `reduce_by_state` rebuilds a copy from
+`args` without `__init__`, then restores its attributes;
+`tests/test_exception_pickling.py` walks every module, so a new exception
+class fails it until it has a sample. PR #936 (merged) put back two ROADMAP
+rows PR #934's merge of `main` had dropped.
 
 ## PR #933 (merged): words in scripts without spaces, and #871's quote rule
 
@@ -43,7 +39,8 @@ spaces*): in Han, kana, Thai, Lao, Khmer and Myanmar each character is a word
 for the quote floor, `count_words` and the ellipsis pieces, and
 `quote_holds_id` compares by `_normalise`. **Filed from it**: #931 (the PDF
 title's junk rule, a `pdf-8` call), #932 (the heading table is English only)
-and #935 (`find_passage` reads a run of Han as one word at a match's edges).
+and #935 (`find_passage` reads a run of Han as one word at a match's edges;
+fixed on this branch).
 
 ## PR #916 (merged): #885, a cell that spans rows is read
 
@@ -99,10 +96,9 @@ findings that had no PR; closed ones are marked):
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
 - **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
-- **#913**: fixed on this branch (above).
-- **#926** (an `EU CT` word before a three-group number is not read) and
-  **#927** (an ID printed with typographic hyphens is not found): each needs a
-  measurement of how papers print it before the patterns move.
+- **#913**: closed by PR #937.
+- **#926**, **#927**: fixed on this branch (above), without the measurement
+  the issues asked for (the maintainer's call).
 - **#930** Rust's Cochrane assessor logs a host's stop as a condensation
   refusal, and refuses silently when it has no condenser (PR 929's review).
 
@@ -354,12 +350,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/pickle-exceptions-913`**, the last measured
-  (2026-12-19, PostgreSQL 18 required): Python 12,461 passed + 23 skipped
-  (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
-  Rust was not touched; last measured on `fix/cjk-words-eu-ct-quote`
-  (2026-12-18): workspace 2,124 passed, clippy `-D warnings` and `cargo fmt`
-  clean.
+- **Tests on branch `fix/ids-dashes-eu-ct-han-edges-926-927-935`**, the last
+  measured (2026-12-19, PostgreSQL 18 required): Python 12,469 passed + 23
+  skipped (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
+  clean. Rust workspace 2,124 passed, clippy `-D warnings`, `cargo fmt` and
+  `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

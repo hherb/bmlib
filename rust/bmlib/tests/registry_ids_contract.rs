@@ -17,7 +17,7 @@
 //! The shared registry-ID contract, `tests/fixtures/registry_ids.json`.
 
 use bmlib::quality::registry_ids::{
-    find_registry_ids, is_registry_id, quote_holds_id, registry_ids_found, RegistryMatch,
+    find_registry_ids, is_registry_id, quote_holds_id, registry_ids_found, RegistryMatch, DASHES,
     REGISTRY_PATTERNS, WHOLE_ONLY_PATTERNS,
 };
 use serde_json::Value;
@@ -66,6 +66,7 @@ fn patterns_match_fixture() {
         .map(|p| p.as_str().expect("pattern"))
         .collect();
     assert_eq!(WHOLE_ONLY_PATTERNS.to_vec(), whole_only);
+    assert_eq!(DASHES, fixture["dashes"].as_str().expect("dashes"));
 }
 
 #[test]

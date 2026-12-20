@@ -7040,7 +7040,8 @@ The maintainer's call on 2026-12-18. The cases named are in
 - **Left open** (#926): `EU CT number 2023-507370-41` is still not found in
   running text (case `eu_ct_word_not_read` pins that): the three-group form is
   searched for only under the EudraCT word, and an `EU CT` word pattern would
-  be new.
+  be new. Since taken in *quality — an EU CT word, typographic dashes, and
+  Han at a quote's edge*; the case is now `eu_ct_word_read`.
 
 ## quality — three printed forms of a registry ID (#867, #869)
 
@@ -7225,7 +7226,8 @@ PRs left to sign off.
   only, so a paper headed in another language is not full text whatever its
   length (#932); and `find_passage` reads a run of Han as one word at an exact
   match's edges, so a quoted phrase inside a Chinese sentence is not found
-  unless punctuation bounds it (#935).
+  unless punctuation bounds it (#935; since taken in *quality — an EU CT
+  word, typographic dashes, and Han at a quote's edge*).
 - **A quote holds an EU CT number with or without its fourth group.**
   `quote_holds_id` compares the ID by `_normalise`, as `find_registry_ids` and
   `registry_ids_found` do (#871), not by `_bare`: a quote printing
@@ -7245,6 +7247,71 @@ PRs left to sign off.
   quotes above in `tests/fixtures/registry_ids.json`; every range's ends
   counted by `test_each_character_of_an_unspaced_script_is_a_word` and its
   Rust twin.
+
+## quality — an EU CT word, typographic dashes, and Han at a quote's edge (#926, #927, #935)
+
+The maintainer's calls on 2026-12-19, taken from the rules the session
+proposed; none was measured on a corpus first (the maintainer's call: the
+issues asked for a measurement).
+
+- **An EU CT number under its own word** (#926). Two patterns,
+  `(?:EU[\s\x1c-\x1f-]?CT|CTIS)` and EudraCT's connectors before the
+  three-group number, and the same with the fourth group: a pair, not an
+  optional tail, for EudraCT's reason (`EU CT 2023-507370-41-001` gives the
+  three-group match, case `eu_ct_word_before_a_tail_that_is_no_counter`).
+  The words are `EU CT`, `EU-CT`, `EUCT` and `CTIS`, upper case only.
+  `EUCTR2004-000123-12-GB`, the EU Clinical Trials Register's form, is not
+  read (`R` is no connector); it would be a pattern of its own. `_PREFIX`
+  drops the word, so `EU CT 2023-507370-41` and the bare number are one ID
+  (case `eu_ct_word_named_bare`). A bare three-group number in running text
+  is still not searched for.
+- **A typographic dash reads as `-`** (#927). `DASHES` (U+2010 to U+2015,
+  U+2212, U+FE63, U+FF0D) are folded before any pattern is tried, not added
+  to each pattern's class: one place, and every pattern that spells `-`
+  takes them. Folding is one code point for one, so offsets stand. The found
+  ID's `id` reads with `-` (the folded form), which is what `_bare` compares
+  anyway; the source's own characters are at the offsets. `is_registry_id`
+  and `_bare` fold too, so a model naming `EudraCT 2004–000123–12` is
+  accepted and is the text's ID. `quote_holds_id` already compared the
+  quote's letters and digits only; the ID's dashes pass its
+  `is_registry_id` check by the same fold. U+00AD, the soft hyphen, is not a
+  dash here (an `is_id` entry of case `typographic_dashes` pins its
+  refusal), nor are U+2E3A/B and U+FE58 (not in the proposal; unmeasured).
+- **ChiCTR's pattern is narrowed with the fold** (PR #938's review; the
+  maintainer's call of 2026-12-19). `ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]` let any
+  `-` continue an ID, so once en and em dashes read as `-`,
+  `ChiCTR2000029308—the` gave `ChiCTR2000029308-the` and an en-dash range of
+  two IDs gave one (an ASCII hyphen did so on `main` already). Now
+  `ChiCTR(?:-[A-Za-z]{2,5})?-?[0-9][A-Za-z0-9]*`: one letter group, then the
+  number, then letters and digits with no dash. Measured over the canonical
+  text of the 422 articles of `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26`
+  whose bytes print `chictr` in any case: the IDs printed are `ChiCTR` and 9
+  or 10 digits, or `ChiCTR-` and a group of 3 or 4 capitals (`IOR`, `TRC`,
+  `TNRC` …) and 8 or 9 digits. Against the PR's previous head, one ID moves
+  in one article, the false `ChiCTR-ID` (from `ChiCTR-ID: ChiCTR2100053…`),
+  and no other registry's ID moves; against `main`, the fold's 9 dashed
+  ChiCTR IDs in 8 articles are kept. No article in it prints a dash running
+  into a word after an ID, so the case is pinned by
+  `chictr_stops_at_a_dash_before_a_word`, not by the corpus. A comma inside
+  the number (`ChiCTR-ROC-17,012,944`) is read as `ChiCTR-ROC-17`, as
+  before.
+- **Han at an exact match's edge** (#935). `_cuts` (Rust's `cuts`) lets an
+  edge stand between two word characters when either is of a script written
+  without spaces (`is_unspaced_script`). The proposal was "both"; "either"
+  was taken while building, because `12周的疼痛` inside `第12周的疼痛`
+  starts between Han and a digit, a boundary for UAX #29 too (each Han
+  character is a word), and "both" would have refused it. A Latin word or a
+  number still cannot be cut beside Han (`CE2受体` in `研究ACE2受体`; `2周`
+  in `12周`), since its own other side is a spaced-script pair.
+  **Shortcut**, the one `count_words` takes: a word of kana, Thai, Lao,
+  Khmer or Myanmar spans several characters, so a match may start or end
+  inside one (case `thai-edge-inside-a-word-shortcut` pins it). A segmenter
+  (ICU) would close that once such papers are measured. The fuzzy search's
+  window refinement still finds boundaries by spaces only; the issue's
+  examples did not need it.
+- **Tests**: the cases above in `tests/fixtures/registry_ids.json` (and its
+  new `dashes` key, asserted in both languages) and six cases in
+  `tests/fixtures/passage_match.json`, hand-written.
 
 ## quality — a re-check whose digest is empty reads `not_reported` (#909)
 

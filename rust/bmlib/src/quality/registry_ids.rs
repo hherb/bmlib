@@ -28,25 +28,31 @@ use std::sync::OnceLock;
 /// Source: bmlibrarian's `TRIAL_REGISTRY_PATTERNS`. PROSPERO is widened to
 /// take the bare CRD number and the 12 digits it has issued since 2025; it
 /// alone is under a case-insensitive flag throughout (inline, so Python shares
-/// the string). ChiCTR's class is ASCII and ends at a letter or digit: `\w`
-/// differs between Python and Rust, and took the CJK word after an ID.
-/// INPLASY, OSF, IRCT, jRCT and EU CTR are new, and so are JPRN's registry
-/// prefixes (`JPRN-jRCTs031180001`) and the one white space between a
-/// registry's letters and its number (`NCT 05167019`, #908). The second
-/// EudraCT pattern reads an EU CT number printed under that word (#867); it
-/// is its own pattern, not an optional tail, so that
-/// `EudraCT 2004-000123-12-001` still gives the first one's match. OSF
-/// spells out both cases (#869: its DOIs are printed in
-/// capitals), because a case-insensitive flag reads U+0131 as `i` in Python
-/// and not in Rust. `\x1c-\x1f` stands beside each `\s` because Python's `\s`
-/// holds those four and Rust's does not.
-pub const REGISTRY_PATTERNS: [&str; 21] = [
+/// the string). ChiCTR's tail is ASCII: `\w` differs between Python and
+/// Rust, and took the CJK word after an ID. A hyphen joins only its letter
+/// group and its number (`ChiCTR-IOR-17013080`), so an ID stops at a dash
+/// before a word or a second ID (`ChiCTR2000029308—the`, a typographic dash
+/// read as `-`). INPLASY, OSF, IRCT, jRCT and EU CTR are new, and so are
+/// JPRN's registry prefixes (`JPRN-jRCTs031180001`) and the one white space
+/// between a registry's letters and its number (`NCT 05167019`, #908). The
+/// second EudraCT pattern reads an EU CT number printed under that word
+/// (#867); it is its own pattern, not an optional tail, so that
+/// `EudraCT 2004-000123-12-001` still gives the first one's match. The two
+/// EU CT patterns read an EU CT number under its own word (`EU CT`,
+/// `EU-CT`, `EUCT` or `CTIS`), in its three-group form too (#926), the same
+/// pair for the same reason. OSF spells out both cases (#869: its DOIs are
+/// printed in capitals), because a case-insensitive flag reads U+0131 as `i`
+/// in Python and not in Rust. `\x1c-\x1f` stands beside each `\s` because
+/// Python's `\s` holds those four and Rust's does not.
+pub const REGISTRY_PATTERNS: [&str; 23] = [
     r"NCT[\s\x1c-\x1f]?\d{8}",
     r"ISRCTN[\s\x1c-\x1f]?\d{8,}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
     r"EudraCT(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
+    r"(?:EU[\s\x1c-\x1f-]?CT|CTIS)(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}",
+    r"(?:EU[\s\x1c-\x1f-]?CT|CTIS)(?:[\s\x1c-\x1f:.#-]|(?i:numbers?|nr|no))*\d{4}-\d{6}-\d{2}-\d{2}",
     r"ACTRN[\s\x1c-\x1f]?\d{14}",
-    r"ChiCTR[A-Za-z0-9_-]*[A-Za-z0-9]",
+    r"ChiCTR(?:-[A-Za-z]{2,5})?-?[0-9][A-Za-z0-9]*",
     r"CTRI/\d{4}/\d+/\d+",
     r"DRKS[\s\x1c-\x1f]?\d{8}",
     r"JPRN-[A-Za-z]+-?\d+",
@@ -70,10 +76,24 @@ pub const REGISTRY_PATTERNS: [&str; 21] = [
 /// without (#869).
 pub const WHOLE_ONLY_PATTERNS: [&str; 2] = [r"\d{4}-\d{6}-\d{2}", r"ACTRN\d{14}p"];
 
+/// Typographic dashes PDF extraction and publisher HTML print inside an ID
+/// (#927): U+2010..=U+2015, the minus sign, the small and the full-width
+/// hyphen-minus. Each is read as `-` before any pattern is tried, one code
+/// point for one, so code-point offsets do not move and a found ID reads
+/// with `-`.
+pub const DASHES: &str = "\u{2010}\u{2011}\u{2012}\u{2013}\u{2014}\u{2015}\u{2212}\u{fe63}\u{ff0d}";
+
+/// `text` with every [`DASHES`] character replaced by `-`.
+fn fold_dashes(text: &str) -> String {
+    text.chars()
+        .map(|c| if DASHES.contains(c) { '-' } else { c })
+        .collect()
+}
+
 /// One registry ID: its text and its span (code points, end exclusive).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegistryMatch {
-    /// The ID as written in the text.
+    /// The ID as written in the text, with `-` for a typographic dash ([`DASHES`]).
     pub id: String,
     /// First code point of the match.
     pub start: usize,
@@ -109,7 +129,8 @@ fn searching() -> &'static [(Regex, Regex)] {
 fn prefix() -> &'static Regex {
     static CELL: OnceLock<Regex> = OnceLock::new();
     CELL.get_or_init(|| {
-        Regex::new(r"^(?:PROSPERO|EUDRACT(?:[:.#-]|NUMBERS?|NR|NO)*)").expect("fixed pattern")
+        Regex::new(r"^(?:PROSPERO|(?:EUDRACT|EU-?CT|CTIS)(?:[:.#-]|NUMBERS?|NR|NO)*)")
+            .expect("fixed pattern")
     })
 }
 
@@ -123,13 +144,14 @@ fn anzctr_p() -> &'static Regex {
 ///
 /// One white space between a letter and a digit is closed up first (#908):
 /// papers print `NCT 05167019` and a model names the ID as printed. No other
-/// white space is, so `ChiCTR is good` and `NCT 0516 7019` are refused.
+/// white space is, so `ChiCTR is good` and `NCT 0516 7019` are refused. A
+/// typographic dash reads as `-` ([`DASHES`], #927).
 pub fn is_registry_id(candidate: &str) -> bool {
     static CELL: OnceLock<Regex> = OnceLock::new();
     let letter_space_digit =
         CELL.get_or_init(|| Regex::new(r"([A-Za-z])[\s\x1c-\x1f]([0-9])").expect("fixed pattern"));
-    let stripped =
-        letter_space_digit.replace_all(crate::pyvalue::python_strip(candidate), "${1}${2}");
+    let folded = fold_dashes(crate::pyvalue::python_strip(candidate));
+    let stripped = letter_space_digit.replace_all(&folded, "${1}${2}");
     compiled()
         .iter()
         .any(|(_, whole)| whole.is_match(&stripped))
@@ -159,8 +181,11 @@ fn cut_from_longer(text: &str, start: usize, end: usize) -> bool {
 
 /// Every match in text order; where two overlap, the earlier (then longer)
 /// wins. A match cut out of a longer number or path is no match
-/// ([`cut_from_longer`]).
+/// ([`cut_from_longer`]). The text's typographic dashes read as `-`
+/// ([`DASHES`]), so a match's `id` has `-` where the text may print another
+/// dash; one code point stands for one, so the offsets are the text's.
 fn scan(text: &str) -> Vec<RegistryMatch> {
+    let text = &fold_dashes(text);
     // (byte start, byte end) from every searched pattern.
     let mut hits: Vec<(usize, usize)> = searching()
         .iter()
@@ -214,9 +239,10 @@ pub(crate) fn normalise(id: &str) -> String {
     eu_ct_counter().replace(&bare(id), "$1").into_owned()
 }
 
-/// Upper case, no whitespace (Python's), no leading PROSPERO or EudraCT word, no ANZCTR `p`.
+/// Upper case, `-` for a dash, no whitespace (Python's), no leading registry
+/// word (PROSPERO, EudraCT or EU CT's, [`prefix`]), no ANZCTR `p`.
 fn bare(id: &str) -> String {
-    let squashed: String = id
+    let squashed: String = fold_dashes(id)
         .chars()
         .filter(|c| !crate::pyvalue::is_python_space(*c))
         .collect::<String>()
@@ -230,8 +256,8 @@ fn bare(id: &str) -> String {
 /// Only letters and digits are compared, without case, whatever stands between
 /// them, because papers print `NCT 05167019`, `NCT# 03393013` and EudraCT
 /// numbers with a typographic hyphen. What the comparison of IDs drops is not
-/// asked for (a PROSPERO or EudraCT word, ANZCTR's `p`, an EU CT number's
-/// fourth group, #871): a quote that prints `2023-507370-41` or
+/// asked for (a PROSPERO, EudraCT or EU CT word, ANZCTR's `p`, an EU CT
+/// number's fourth group, #871): a quote that prints `2023-507370-41` or
 /// `2023-507370-41-01` holds `2023-507370-41-00`, the same ID. An ID cut out
 /// of a longer number or word is not held, by the rule [`find_registry_ids`]
 /// searches by. A string [`is_registry_id`] refuses is held by no quote.
