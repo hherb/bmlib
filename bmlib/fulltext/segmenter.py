@@ -352,18 +352,46 @@ class SectionSegmenter:
     #: ``FRONT_MATTER``, ``OTHER`` and ``UNKNOWN`` must have an entry here —
     #: ``test_every_section_type_is_produced_or_declared_reserved`` enforces
     #: it, so a member added without a producer fails the build.
+    #:
+    #: Besides English, each type lists the headings that papers in German,
+    #: French, Spanish, Portuguese, Italian, Dutch, Polish, Russian, Chinese
+    #: and Japanese print (#932). Each one was counted in the top-level
+    #: headings of PMC's open-access papers in that language
+    #: (``scripts/measure_heading_languages.py``; the counts are in
+    #: DECISIONS). A heading the survey did not show is not a member. Korean
+    #: is absent because its PMC papers head their sections in English.
     SECTION_PATTERNS: dict[SectionType, list[str]] = {
         SectionType.ABSTRACT: [
             r"^abstract$",
             r"^summary$",
+            # Other languages (#932): see the note above the table.
+            r"^zusammenfassung$",
         ],
         SectionType.INTRODUCTION: [
             r"^introduction$",
             r"^background\s+and\s+introduction$",
+            r"^einleitung$",
+            r"^einführung$",
+            r"^introducción$",
+            r"^introdução$",
+            r"^introduzione$",
+            r"^inleiding$",
+            r"^introductie$",
+            r"^wstęp$",
+            r"^wprowadzenie$",
+            r"^введение$",
+            r"^前言$",
+            r"^引言$",
+            r"^はじめに$",
+            r"^緒言$",
+            r"^序論$",
         ],
         SectionType.BACKGROUND: [
             r"^background$",
             r"^literature\s+review$",
+            r"^hintergrund$",
+            r"^hintergrund\s+und\s+fragestellung$",
+            r"^обоснование$",
         ],
         SectionType.METHODS: [
             r"^methods$",
@@ -372,31 +400,116 @@ class SectionSegmenter:
             r"^methods\s+and\s+materials$",
             r"^experimental\s+procedures?$",
             r"^experimental\s+methods$",
+            r"^methoden$",
+            r"^methodik$",
+            r"^methode$",
+            r"^(?:material|patienten)\s+und\s+methoden$",
+            r"^studiendesign\s+und\s+untersuchungsmethoden$",
+            r"^m[ée]thodes?$",
+            r"^méthodologie$",
+            r"^(?:matériels?|patients?)\s+et\s+méthodes?$",
+            r"^m[ée]todos?$",
+            r"^metodología$",
+            r"^metodologia$",
+            r"^(?:materiales|material)\s+y\s+m[ée]todos?$",
+            r"^(?:materiais|material|pacientes)\s+e\s+métodos?$",
+            r"^materiał\s+i\s+metody$",
+            r"^методы$",
+            r"^материалы\s+и\s+методы$",
+            r"^方法$",
+            r"^方法学$",
+            r"^实验部分$",
+            r"^(?:材料|资料|病例|对象|研究对象)[与和及]方法$",
         ],
         SectionType.RESULTS: [
             r"^results$",
             r"^findings$",
             r"^results\s+and\s+discussion$",
+            r"^ergebnisse$",
+            r"^résultats$",
+            r"^resultados$",
+            r"^resultados\s+(?:y|e)\s+(?:discusión|discussão)$",
+            r"^resultaten$",
+            r"^wyniki$",
+            r"^результаты$",
+            r"^результаты\s+и\s+обсуждение$",
+            r"^结果$",
+            r"^结果[与和]讨论$",
+            r"^結果$",
         ],
         SectionType.DISCUSSION: [
             r"^discussion$",
             r"^discussion\s+and\s+conclusion$",
+            r"^diskussion$",
+            r"^discusión$",
+            r"^discussão$",
+            r"^discussao$",
+            r"^beschouwing$",
+            r"^discussie$",
+            r"^dyskusja$",
+            r"^обсуждение$",
+            r"^讨论$",
+            r"^讨论[及并与]文献复习$",
+            r"^讨论与展望$",
+            r"^考察$",
         ],
         SectionType.CONCLUSION: [
             r"^conclusion$",
             r"^conclusions$",
             r"^concluding\s+remarks$",
             r"^summary\s+and\s+conclusions?$",
+            r"^fazit$",
+            r"^fazit\s+für\s+die\s+praxis$",
+            r"^fazit\s+und\s+ausblick$",
+            r"^schlussfolgerung(?:en)?$",
+            r"^schlussfolgerung\s+der\s+autoren$",
+            r"^resümee$",
+            r"^conclusiones$",
+            r"^conclusión$",
+            r"^conclusão$",
+            r"^conclusões$",
+            r"^conclusao$",
+            r"^considerações\s+finais$",
+            r"^consideraciones\s+finales$",
+            r"^conclusioni$",
+            r"^conclusie$",
+            r"^wnioski$",
+            r"^podsumowanie$",
+            r"^заключение$",
+            r"^выводы$",
+            r"^结论$",
+            r"^总结$",
+            r"^结语$",
+            r"^小结$",
+            r"^(?:总结|结论|小结)与展望$",
+            r"^結論$",
+            r"^おわりに$",
         ],
         SectionType.ACKNOWLEDGMENTS: [
             r"^acknowledgments?$",
             r"^acknowledgements?$",
+            r"^remerciements$",
+            r"^agradecimentos$",
+            r"^agradecimientos$",
         ],
         SectionType.REFERENCES: [
             r"^references$",
             r"^bibliography$",
             r"^literature\s+cited$",
             r"^works\s+cited$",
+            r"^literatur$",
+            r"^(?:weiterführende|verwendete)\s+literatur$",
+            r"^références$",
+            r"^referências$",
+            r"^referencias$",
+            r"^referencias\s+bibliográficas$",
+            r"^bibliografía$",
+            r"^bibliografia$",
+            r"^literatuur$",
+            r"^referenties$",
+            r"^piśmiennictwo$",
+            r"^参考文献$",
+            r"^参\s*考\s*文\s*献$",
         ],
         SectionType.SUPPLEMENTARY: [
             r"^supplementary\s+materials?$",
@@ -423,6 +536,10 @@ class SectionSegmenter:
             r"^funding\s+statement$",
             r"^source\s+of\s+funding$",
             r"^sources?\s+of\s+support$",
+            r"^financement$",
+            r"^source\s+de\s+financement$",
+            r"^financiación$",
+            r"^financiamiento$",
         ],
         SectionType.CONFLICTS: [
             r"^conflicts?\s+of\s+interest$",
@@ -433,6 +550,9 @@ class SectionSegmenter:
             r"^conflict\s+of\s+interest\s+statement$",
             r"^declaration\s+of\s+competing\s+interests?$",
             r"^potential\s+conflicts?\s+of\s+interest$",
+            r"^(?:conflits?|liens)\s+d['’]\s*intérêts?$",
+            r"^conflits\s+des\s+intérêts$",
+            r"^conflicto\s+de\s+intereses$",
         ],
         SectionType.DATA_AVAILABILITY: [
             r"^data\s+availability$",
@@ -517,7 +637,9 @@ class SectionSegmenter:
         match, then an unanchored word-bounded search, are the 0.7 fallbacks;
         ``(UNKNOWN, 0.0)`` means no pattern claimed it.
         """
-        normalized = text.lower().strip()
+        # NFC, so a heading whose accents arrive decomposed (`e` + U+0301)
+        # still meets the table's composed `é` (#932).
+        normalized = unicodedata.normalize("NFC", text).lower().strip()
         normalized = _LEADING_NUMBERING_RE.sub("", normalized)
         normalized = _TRAILING_PUNCTUATION_RE.sub("", normalized)
 

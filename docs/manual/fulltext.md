@@ -2562,7 +2562,11 @@ both missed the ratio or the floor once the body size was measured by
 characters. A partial match keeps both, since that is how a body line naming a
 section became a heading. Candidate headings are classified against an
 anchored, case-insensitive pattern table (`"3.  Results"` matches: leading
-numbering and trailing punctuation are stripped first). A heading no
+numbering and trailing punctuation are stripped first, after NFC). Besides
+English, the table holds the headings papers in German, French, Spanish,
+Portuguese, Italian, Dutch, Polish, Russian, Chinese and Japanese print
+(*`"pdf-8"`, #932*: `Methoden`, `Résultats`, `材料与方法`, `参考文献`, `考察`
+…), each one counted in PMC's open-access papers in that language. A heading no
 anchored pattern claims is tried against a few less common names, as the
 whole heading only and at 0.7 *(0.13.0, `"pdf-7"`, #636)*: "Method",
 "Result", "Discussions", "Experimental" and "Experimental Section"
@@ -2778,8 +2782,11 @@ first-page line (issue #56).
 A metadata title is now believed only where **the document itself prints it**.
 Both sides are normalised — line-break hyphenation closed up, **lines holding
 nothing but a number dropped**, then NFKD, combining marks dropped,
-lowercased, reduced to `[a-z0-9]+` tokens joined by single spaces — and the
-title is accepted when page 1's normalised text contains it **as whole
+lowercased, reduced to `[a-z0-9]+` tokens joined by single spaces (each
+letter of a script written without spaces, Han, kana or Thai, is a token of
+its own *(`"pdf-8"`, #931)*, so a Chinese title is three words or more, and
+found on page 1, like any other; Greek, Cyrillic and Hangul letters still
+separate tokens) — and the title is accepted when page 1's normalised text contains it **as whole
 tokens**. That absorbs case, the terminal period metadata usually drops,
 en-dash versus hyphen, ligatures, diacritics and the line break a wrapped
 title carries, while rejecting a string the paper never states.
@@ -2997,7 +3004,8 @@ doc.converter_version                     # "jats-6"
   its full-text page. `assess_full_text(text)` reads any canonical text and
   returns a `FullTextAssessment`: `is_full_text`, the `section_types` its
   headings were classified as (by `bmlib.fulltext.segmenter.match_section_type`)
-  and `body_words`. It is a paper when a *Methods* heading and a *Results* or
+  and `body_words`. The headings may be in any of the languages the table
+holds (#932). It is a paper when a *Methods* heading and a *Results* or
   *Discussion* one lie outside the abstract and the references, and the blocks outside the
   abstract and the references hold at least `MIN_BODY_WORDS` (1,000) words. A
   section nested under *Abstract* (or *References*) is theirs, so a structured
@@ -3015,7 +3023,9 @@ doc.converter_version                     # "jats-6"
   the body size by characters, not lines, *0.13.0*; `"pdf-6"` keeps an
   unnamed numbered top-level heading its subsections number from, as
   `OTHER`, *0.13.0*; `"pdf-7"` names "Method", "Result", "Discussions"
-  and "Experimental" headings, *0.13.0*) and
+  and "Experimental" headings, *0.13.0*; `"pdf-8"` names headings in ten
+  other languages and reads a title in a script without spaces, #931 and
+  #932) and
   `HTML_CANONICAL_VERSION`. A
   stored canonical text whose version is older than the current one may be
   laid out differently now; what to do about that is the caller's call.

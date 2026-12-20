@@ -5674,5 +5674,943 @@
     }
    ]
   }
+ },
+ {
+  "name": "match_section_type/i18n-Methoden",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Methoden"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Material und Methoden",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Material und Methoden"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Fazit für die Praxis",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Fazit für die Praxis"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Literatur",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Literatur"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Matériel et méthodes",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Matériel et méthodes"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Conflits d’intérêts",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Conflits d’intérêts"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Conflits d'intérêts",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Conflits d'intérêts"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Résultats",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Résultats"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Material y metodos",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Material y metodos"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Considerações finais",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Considerações finais"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-МАТЕРИАЛЫ И МЕТОДЫ",
+  "fn": "match_section_type",
+  "args": {
+   "text": "МАТЕРИАЛЫ И МЕТОДЫ"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Обсуждение",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Обсуждение"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-1 资料与方法",
+  "fn": "match_section_type",
+  "args": {
+   "text": "1 资料与方法"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-2 结果与讨论",
+  "fn": "match_section_type",
+  "args": {
+   "text": "2 结果与讨论"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-讨论及文献复习",
+  "fn": "match_section_type",
+  "args": {
+   "text": "讨论及文献复习"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-参考文献:",
+  "fn": "match_section_type",
+  "args": {
+   "text": "参考文献:"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-参考文献：",
+  "fn": "match_section_type",
+  "args": {
+   "text": "参考文献："
+  }
+ },
+ {
+  "name": "match_section_type/i18n-参 考 文 献",
+  "fn": "match_section_type",
+  "args": {
+   "text": "参 考 文 献"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-2. 方法",
+  "fn": "match_section_type",
+  "args": {
+   "text": "2. 方法"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-ii. 方法",
+  "fn": "match_section_type",
+  "args": {
+   "text": "ii. 方法"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-4. 考察",
+  "fn": "match_section_type",
+  "args": {
+   "text": "4. 考察"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-研究方法论",
+  "fn": "match_section_type",
+  "args": {
+   "text": "研究方法论"
+  }
+ },
+ {
+  "name": "match_section_type/i18n-Piśmiennictwo",
+  "fn": "match_section_type",
+  "args": {
+   "text": "Piśmiennictwo"
+  }
+ },
+ {
+  "name": "match_section_type/abstract-zusammenfassung",
+  "fn": "match_section_type",
+  "args": {
+   "text": "zusammenfassung"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-einleitung",
+  "fn": "match_section_type",
+  "args": {
+   "text": "einleitung"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-einführung",
+  "fn": "match_section_type",
+  "args": {
+   "text": "einführung"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-introducción",
+  "fn": "match_section_type",
+  "args": {
+   "text": "introducción"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-introdução",
+  "fn": "match_section_type",
+  "args": {
+   "text": "introdução"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-introduzione",
+  "fn": "match_section_type",
+  "args": {
+   "text": "introduzione"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-inleiding",
+  "fn": "match_section_type",
+  "args": {
+   "text": "inleiding"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-introductie",
+  "fn": "match_section_type",
+  "args": {
+   "text": "introductie"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-wstęp",
+  "fn": "match_section_type",
+  "args": {
+   "text": "wstęp"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-wprowadzenie",
+  "fn": "match_section_type",
+  "args": {
+   "text": "wprowadzenie"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-введение",
+  "fn": "match_section_type",
+  "args": {
+   "text": "введение"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-前言",
+  "fn": "match_section_type",
+  "args": {
+   "text": "前言"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-引言",
+  "fn": "match_section_type",
+  "args": {
+   "text": "引言"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-はじめに",
+  "fn": "match_section_type",
+  "args": {
+   "text": "はじめに"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-1. 緒言",
+  "fn": "match_section_type",
+  "args": {
+   "text": "1. 緒言"
+  }
+ },
+ {
+  "name": "match_section_type/background-hintergrund",
+  "fn": "match_section_type",
+  "args": {
+   "text": "hintergrund"
+  }
+ },
+ {
+  "name": "match_section_type/background-hintergrund und fragestellung",
+  "fn": "match_section_type",
+  "args": {
+   "text": "hintergrund und fragestellung"
+  }
+ },
+ {
+  "name": "match_section_type/background-обоснование",
+  "fn": "match_section_type",
+  "args": {
+   "text": "обоснование"
+  }
+ },
+ {
+  "name": "match_section_type/methods-methoden",
+  "fn": "match_section_type",
+  "args": {
+   "text": "methoden"
+  }
+ },
+ {
+  "name": "match_section_type/methods-methodik",
+  "fn": "match_section_type",
+  "args": {
+   "text": "methodik"
+  }
+ },
+ {
+  "name": "match_section_type/methods-methode",
+  "fn": "match_section_type",
+  "args": {
+   "text": "methode"
+  }
+ },
+ {
+  "name": "match_section_type/methods-material und methoden",
+  "fn": "match_section_type",
+  "args": {
+   "text": "material und methoden"
+  }
+ },
+ {
+  "name": "match_section_type/methods-studiendesign und untersuchungsmethoden",
+  "fn": "match_section_type",
+  "args": {
+   "text": "studiendesign und untersuchungsmethoden"
+  }
+ },
+ {
+  "name": "match_section_type/methods-methode",
+  "fn": "match_section_type",
+  "args": {
+   "text": "methode"
+  }
+ },
+ {
+  "name": "match_section_type/methods-méthodologie",
+  "fn": "match_section_type",
+  "args": {
+   "text": "méthodologie"
+  }
+ },
+ {
+  "name": "match_section_type/methods-matériel et méthodes",
+  "fn": "match_section_type",
+  "args": {
+   "text": "matériel et méthodes"
+  }
+ },
+ {
+  "name": "match_section_type/methods-métodos",
+  "fn": "match_section_type",
+  "args": {
+   "text": "métodos"
+  }
+ },
+ {
+  "name": "match_section_type/methods-metodología",
+  "fn": "match_section_type",
+  "args": {
+   "text": "metodología"
+  }
+ },
+ {
+  "name": "match_section_type/methods-metodologia",
+  "fn": "match_section_type",
+  "args": {
+   "text": "metodologia"
+  }
+ },
+ {
+  "name": "match_section_type/methods-materiales y métodos",
+  "fn": "match_section_type",
+  "args": {
+   "text": "materiales y métodos"
+  }
+ },
+ {
+  "name": "match_section_type/methods-materiais e métodos",
+  "fn": "match_section_type",
+  "args": {
+   "text": "materiais e métodos"
+  }
+ },
+ {
+  "name": "match_section_type/methods-materiał i metody",
+  "fn": "match_section_type",
+  "args": {
+   "text": "materiał i metody"
+  }
+ },
+ {
+  "name": "match_section_type/methods-методы",
+  "fn": "match_section_type",
+  "args": {
+   "text": "методы"
+  }
+ },
+ {
+  "name": "match_section_type/methods-материалы и методы",
+  "fn": "match_section_type",
+  "args": {
+   "text": "материалы и методы"
+  }
+ },
+ {
+  "name": "match_section_type/methods-方法",
+  "fn": "match_section_type",
+  "args": {
+   "text": "方法"
+  }
+ },
+ {
+  "name": "match_section_type/methods-方法学",
+  "fn": "match_section_type",
+  "args": {
+   "text": "方法学"
+  }
+ },
+ {
+  "name": "match_section_type/methods-1 实验部分",
+  "fn": "match_section_type",
+  "args": {
+   "text": "1 实验部分"
+  }
+ },
+ {
+  "name": "match_section_type/methods-材料与方法",
+  "fn": "match_section_type",
+  "args": {
+   "text": "材料与方法"
+  }
+ },
+ {
+  "name": "match_section_type/results-ergebnisse",
+  "fn": "match_section_type",
+  "args": {
+   "text": "ergebnisse"
+  }
+ },
+ {
+  "name": "match_section_type/results-résultats",
+  "fn": "match_section_type",
+  "args": {
+   "text": "résultats"
+  }
+ },
+ {
+  "name": "match_section_type/results-resultados",
+  "fn": "match_section_type",
+  "args": {
+   "text": "resultados"
+  }
+ },
+ {
+  "name": "match_section_type/results-resultados e discussão",
+  "fn": "match_section_type",
+  "args": {
+   "text": "resultados e discussão"
+  }
+ },
+ {
+  "name": "match_section_type/results-resultaten",
+  "fn": "match_section_type",
+  "args": {
+   "text": "resultaten"
+  }
+ },
+ {
+  "name": "match_section_type/results-wyniki",
+  "fn": "match_section_type",
+  "args": {
+   "text": "wyniki"
+  }
+ },
+ {
+  "name": "match_section_type/results-результаты",
+  "fn": "match_section_type",
+  "args": {
+   "text": "результаты"
+  }
+ },
+ {
+  "name": "match_section_type/results-результаты и обсуждение",
+  "fn": "match_section_type",
+  "args": {
+   "text": "результаты и обсуждение"
+  }
+ },
+ {
+  "name": "match_section_type/results-结果",
+  "fn": "match_section_type",
+  "args": {
+   "text": "结果"
+  }
+ },
+ {
+  "name": "match_section_type/results-2 结果与讨论",
+  "fn": "match_section_type",
+  "args": {
+   "text": "2 结果与讨论"
+  }
+ },
+ {
+  "name": "match_section_type/results-3. 結果",
+  "fn": "match_section_type",
+  "args": {
+   "text": "3. 結果"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-diskussion",
+  "fn": "match_section_type",
+  "args": {
+   "text": "diskussion"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-discusión",
+  "fn": "match_section_type",
+  "args": {
+   "text": "discusión"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-discussão",
+  "fn": "match_section_type",
+  "args": {
+   "text": "discussão"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-discussao",
+  "fn": "match_section_type",
+  "args": {
+   "text": "discussao"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-beschouwing",
+  "fn": "match_section_type",
+  "args": {
+   "text": "beschouwing"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-discussie",
+  "fn": "match_section_type",
+  "args": {
+   "text": "discussie"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-dyskusja",
+  "fn": "match_section_type",
+  "args": {
+   "text": "dyskusja"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-обсуждение",
+  "fn": "match_section_type",
+  "args": {
+   "text": "обсуждение"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-讨论",
+  "fn": "match_section_type",
+  "args": {
+   "text": "讨论"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-讨论及文献复习",
+  "fn": "match_section_type",
+  "args": {
+   "text": "讨论及文献复习"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-讨论与展望",
+  "fn": "match_section_type",
+  "args": {
+   "text": "讨论与展望"
+  }
+ },
+ {
+  "name": "match_section_type/discussion-4. 考察",
+  "fn": "match_section_type",
+  "args": {
+   "text": "4. 考察"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-fazit",
+  "fn": "match_section_type",
+  "args": {
+   "text": "fazit"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-fazit für die praxis",
+  "fn": "match_section_type",
+  "args": {
+   "text": "fazit für die praxis"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-fazit und ausblick",
+  "fn": "match_section_type",
+  "args": {
+   "text": "fazit und ausblick"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-schlussfolgerung",
+  "fn": "match_section_type",
+  "args": {
+   "text": "schlussfolgerung"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-schlussfolgerung der autoren",
+  "fn": "match_section_type",
+  "args": {
+   "text": "schlussfolgerung der autoren"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-resümee",
+  "fn": "match_section_type",
+  "args": {
+   "text": "resümee"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusiones",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusiones"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusión",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusión"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusão",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusão"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusões",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusões"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusao",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusao"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-considerações finais",
+  "fn": "match_section_type",
+  "args": {
+   "text": "considerações finais"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-consideraciones finales",
+  "fn": "match_section_type",
+  "args": {
+   "text": "consideraciones finales"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusioni",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusioni"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-conclusie",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conclusie"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-wnioski",
+  "fn": "match_section_type",
+  "args": {
+   "text": "wnioski"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-podsumowanie",
+  "fn": "match_section_type",
+  "args": {
+   "text": "podsumowanie"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-заключение",
+  "fn": "match_section_type",
+  "args": {
+   "text": "заключение"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-выводы",
+  "fn": "match_section_type",
+  "args": {
+   "text": "выводы"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-3 结论",
+  "fn": "match_section_type",
+  "args": {
+   "text": "3 结论"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-总结",
+  "fn": "match_section_type",
+  "args": {
+   "text": "总结"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-结语",
+  "fn": "match_section_type",
+  "args": {
+   "text": "结语"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-小结",
+  "fn": "match_section_type",
+  "args": {
+   "text": "小结"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-总结与展望",
+  "fn": "match_section_type",
+  "args": {
+   "text": "总结与展望"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-結論",
+  "fn": "match_section_type",
+  "args": {
+   "text": "結論"
+  }
+ },
+ {
+  "name": "match_section_type/conclusion-おわりに",
+  "fn": "match_section_type",
+  "args": {
+   "text": "おわりに"
+  }
+ },
+ {
+  "name": "match_section_type/acknowledgments-remerciements",
+  "fn": "match_section_type",
+  "args": {
+   "text": "remerciements"
+  }
+ },
+ {
+  "name": "match_section_type/acknowledgments-agradecimentos.",
+  "fn": "match_section_type",
+  "args": {
+   "text": "agradecimentos."
+  }
+ },
+ {
+  "name": "match_section_type/acknowledgments-agradecimientos.",
+  "fn": "match_section_type",
+  "args": {
+   "text": "agradecimientos."
+  }
+ },
+ {
+  "name": "match_section_type/references-literatur",
+  "fn": "match_section_type",
+  "args": {
+   "text": "literatur"
+  }
+ },
+ {
+  "name": "match_section_type/references-weiterführende literatur",
+  "fn": "match_section_type",
+  "args": {
+   "text": "weiterführende literatur"
+  }
+ },
+ {
+  "name": "match_section_type/references-références",
+  "fn": "match_section_type",
+  "args": {
+   "text": "références"
+  }
+ },
+ {
+  "name": "match_section_type/references-referências",
+  "fn": "match_section_type",
+  "args": {
+   "text": "referências"
+  }
+ },
+ {
+  "name": "match_section_type/references-referencias",
+  "fn": "match_section_type",
+  "args": {
+   "text": "referencias"
+  }
+ },
+ {
+  "name": "match_section_type/references-referencias bibliográficas",
+  "fn": "match_section_type",
+  "args": {
+   "text": "referencias bibliográficas"
+  }
+ },
+ {
+  "name": "match_section_type/references-bibliografía",
+  "fn": "match_section_type",
+  "args": {
+   "text": "bibliografía"
+  }
+ },
+ {
+  "name": "match_section_type/references-bibliografia",
+  "fn": "match_section_type",
+  "args": {
+   "text": "bibliografia"
+  }
+ },
+ {
+  "name": "match_section_type/references-literatuur",
+  "fn": "match_section_type",
+  "args": {
+   "text": "literatuur"
+  }
+ },
+ {
+  "name": "match_section_type/references-referenties",
+  "fn": "match_section_type",
+  "args": {
+   "text": "referenties"
+  }
+ },
+ {
+  "name": "match_section_type/references-piśmiennictwo",
+  "fn": "match_section_type",
+  "args": {
+   "text": "piśmiennictwo"
+  }
+ },
+ {
+  "name": "match_section_type/references-参考文献:",
+  "fn": "match_section_type",
+  "args": {
+   "text": "参考文献:"
+  }
+ },
+ {
+  "name": "match_section_type/references-参考文献:",
+  "fn": "match_section_type",
+  "args": {
+   "text": "参考文献:"
+  }
+ },
+ {
+  "name": "match_section_type/funding-financement",
+  "fn": "match_section_type",
+  "args": {
+   "text": "financement"
+  }
+ },
+ {
+  "name": "match_section_type/funding-source de financement",
+  "fn": "match_section_type",
+  "args": {
+   "text": "source de financement"
+  }
+ },
+ {
+  "name": "match_section_type/funding-financiación",
+  "fn": "match_section_type",
+  "args": {
+   "text": "financiación"
+  }
+ },
+ {
+  "name": "match_section_type/funding-financiamiento.",
+  "fn": "match_section_type",
+  "args": {
+   "text": "financiamiento."
+  }
+ },
+ {
+  "name": "match_section_type/conflicts-conflits d’intérêts",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conflits d’intérêts"
+  }
+ },
+ {
+  "name": "match_section_type/conflicts-conflits des intérêts",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conflits des intérêts"
+  }
+ },
+ {
+  "name": "match_section_type/conflicts-conflicto de intereses",
+  "fn": "match_section_type",
+  "args": {
+   "text": "conflicto de intereses"
+  }
+ },
+ {
+  "name": "match_section_type/introduction-序論",
+  "fn": "match_section_type",
+  "args": {
+   "text": "序論"
+  }
  }
 ]

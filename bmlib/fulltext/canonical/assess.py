@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from bmlib.fulltext._scripts import UNSPACED_SCRIPT_RANGES
 from bmlib.fulltext.canonical.model import CanonicalText, is_white_space
 from bmlib.fulltext.models import SectionType
 from bmlib.fulltext.segmenter import match_section_type
@@ -42,32 +43,6 @@ from bmlib.fulltext.segmenter import match_section_type
 #: words and a research letter to about 1,000; a longer abstract page or a
 #: shorter paper is misjudged.
 MIN_BODY_WORDS = 1000
-
-#: The code point ranges, inclusive, of the scripts written without spaces
-#: between words: Thai, Lao, Myanmar, Khmer, the Japanese kana and Han (with
-#: 々, 〆 and 〇).  Each of their characters is a word of its own to
-#: :func:`count_words`, and each letter or number to
-#: :func:`bmlib.quality.quote_is_too_short`, as Unicode's default word
-#: boundaries (UAX #29) split Han.  Rust's ``UNSPACED_SCRIPT_RANGES`` is the
-#: same, and ``tests/fixtures/quote_pieces.json`` pins both.
-#: shortcut: a word of kana, Thai, Lao, Khmer or Myanmar spans several
-#: characters, and :func:`count_words` counts their combining and punctuation
-#: marks too, so their counts run high; a dictionary segmenter (ICU) would
-#: count them right, once a paper in those scripts is measured.
-UNSPACED_SCRIPT_RANGES: tuple[tuple[int, int], ...] = (
-    (0x0E00, 0x0E7F),  # Thai
-    (0x0E80, 0x0EFF),  # Lao
-    (0x1000, 0x109F),  # Myanmar
-    (0x1780, 0x17FF),  # Khmer
-    (0x3005, 0x3007),  # 々 〆 〇
-    (0x3040, 0x30FF),  # Hiragana, Katakana
-    (0x31F0, 0x31FF),  # Katakana Phonetic Extensions
-    (0x3400, 0x4DBF),  # CJK Unified Ideographs Extension A
-    (0x4E00, 0x9FFF),  # CJK Unified Ideographs
-    (0xF900, 0xFAFF),  # CJK Compatibility Ideographs
-    (0xFF66, 0xFF9F),  # Halfwidth Katakana
-    (0x20000, 0x323AF),  # Han: Extensions B to I, Compatibility Supplement (not J)
-)
 
 #: Headings whose sections, and those nested under them, are not the body.
 _NOT_BODY = frozenset({SectionType.ABSTRACT, SectionType.REFERENCES})

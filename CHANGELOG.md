@@ -122,6 +122,27 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A PDF title in a script without spaces is read** (#931, Python and Rust,
+  `"pdf-8"`). The title rule normalised to `[a-z0-9]+` runs, so a Chinese or
+  Japanese metadata title normalised to nothing and was always refused. Each
+  letter of a script written without spaces (`UNSPACED_SCRIPT_RANGES`, now
+  defined in the leaf module `bmlib.fulltext._scripts` and re-exported as
+  before) is a token of its own, so such a title has words to count and to
+  find on page 1. Limit: no word boundary falls inside Han, so a `/Title` cut
+  inside a run of it is accepted (pinned by a test). Greek, Cyrillic and
+  Hangul titles still normalise to nothing.
+- **Section headings in ten other languages** (#932, Python and Rust,
+  `"pdf-8"`). `SectionSegmenter.SECTION_PATTERNS` gains the headings papers in
+  German, French, Spanish, Portuguese, Italian, Dutch, Polish, Russian,
+  Chinese and Japanese print (111 patterns), each counted in PMC's
+  open-access papers in that language by the new
+  `scripts/measure_heading_languages.py`; `match_section_type` reads a
+  heading in NFC. Over all 16,207 non-English articles of PMC's `oa_comm`
+  baseline, `assess_full_text`'s heading rule now holds for 7,051 (113
+  before), and none lost it; over the 97,431 English-tagged articles of
+  `PMC012xxxxxx`, 5 headings move (18 times), each a non-English heading
+  (`referências`, `références` …). The canonical JATS, Markdown and HTML
+  texts carry no section type, so only the PDF converter's version moves.
 - **Every exception bmlib defines can be pickled** (#913, Python). A process
   pool pickles what a worker raised, and pickle rebuilds an error by calling
   its class with the message alone. 18 classes whose `__init__` takes their

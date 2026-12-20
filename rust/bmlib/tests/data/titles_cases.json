@@ -562,5 +562,112 @@
       },
       "page_one_text": "Study Of Things"
     }
+  },
+  {
+    "name": "normalise/han",
+    "fn": "normalise",
+    "args": {
+      "text": "新冠病毒研究"
+    }
+  },
+  {
+    "name": "normalise/han-beside-latin",
+    "fn": "normalise",
+    "args": {
+      "text": "COVID-19患者"
+    }
+  },
+  {
+    "name": "normalise/kana-marks-and-dot",
+    "fn": "normalise",
+    "args": {
+      "text": "ケア・プラン"
+    }
+  },
+  {
+    "name": "normalise/thai-marks",
+    "fn": "normalise",
+    "args": {
+      "text": "สัตว์ทดลอง"
+    }
+  },
+  {
+    "name": "normalise/halfwidth-katakana",
+    "fn": "normalise",
+    "args": {
+      "text": "ｹｱﾌﾟﾗﾝ"
+    }
+  },
+  {
+    "name": "normalise/astral-han",
+    "fn": "normalise",
+    "args": {
+      "text": "𠀀𠀁𪜀"
+    }
+  },
+  {
+    "name": "normalise/cyrillic-still-empty",
+    "fn": "normalise",
+    "args": {
+      "text": "Исследование"
+    }
+  },
+  {
+    "name": "normalise/hangul-still-empty",
+    "fn": "normalise",
+    "args": {
+      "text": "연구 결과"
+    }
+  },
+  {
+    "name": "looks_like_junk/han-four",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "新冠病毒"
+    }
+  },
+  {
+    "name": "looks_like_junk/han-two",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "研究"
+    }
+  },
+  {
+    "name": "looks_like_junk/thai",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "การศึกษา"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/han-printed",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "新冠肺炎患者的研究"
+      },
+      "page_one_text": "中华医学杂志\n新冠肺炎患者的研究\n张三"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/han-not-printed",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "新冠肺炎患者的研究"
+      },
+      "page_one_text": "中华医学杂志\n糖尿病的治疗\n张三"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/han-inside-a-longer-run",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "新冠肺炎患者"
+      },
+      "page_one_text": "重症新冠肺炎患者的研究"
+    }
   }
 ]

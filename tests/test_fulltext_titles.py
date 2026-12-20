@@ -392,3 +392,48 @@ class TestALineNumberedManuscriptStillCorroborates:
         assert accepted_metadata_title({"title": "Effects of aspirin"}, "1\n2\n3\n") == (
             "Effects of aspirin"
         )
+
+
+class TestATitleInAScriptWithoutSpaces:
+    """#931: each letter of a script written without spaces is a word.
+
+    Before, ``normalise`` kept only ``[a-z0-9]`` runs, so a Chinese title
+    normalised to nothing and was refused however long it was.
+    """
+
+    def test_each_han_character_is_a_token(self) -> None:
+        assert normalise("新冠病毒研究") == "新 冠 病 毒 研 究"
+
+    def test_han_beside_latin_splits_at_the_script(self) -> None:
+        assert normalise("COVID-19患者") == "covid 19 患 者"
+
+    def test_kana_punctuation_is_a_separator_not_a_word(self) -> None:
+        """The katakana middle dot is punctuation, so it separates and is not
+        counted; プ folds to フ as NFKD drops its mark, as it drops an accent."""
+        assert normalise("ケア・プラン") == "ケ ア フ ラ ン"
+
+    def test_a_han_title_of_three_characters_or_more_is_not_junk(self) -> None:
+        assert looks_like_junk("新冠病毒") is False
+
+    def test_a_two_character_han_title_is_junk(self) -> None:
+        """The three-word floor counts characters here, as it counts words in English."""
+        assert looks_like_junk("研究") is True
+
+    def test_a_chinese_title_printed_on_page_one_is_accepted(self) -> None:
+        page = "中华医学杂志\n新冠肺炎患者的研究\n张三"
+        title = "新冠肺炎患者的研究"
+        assert accepted_metadata_title({"title": title}, page) == title
+
+    def test_a_chinese_title_the_page_never_prints_is_rejected(self) -> None:
+        page = "中华医学杂志\n糖尿病的治疗\n张三"
+        assert accepted_metadata_title({"title": "新冠肺炎患者的研究"}, page) is None
+
+    def test_a_cyrillic_title_still_normalises_to_nothing(self) -> None:
+        """Only the scripts written without spaces gained tokens; the rest are unchanged."""
+        assert normalise("Исследование") == ""
+
+    def test_a_title_cut_inside_a_run_of_han_is_accepted(self) -> None:
+        """The known limit (the shortcut note in ``accepted_metadata_title``):
+        no word boundary falls inside Han, so anchoring cannot catch the cut."""
+        page = "重症新冠肺炎患者的研究"
+        assert accepted_metadata_title({"title": "新冠肺炎患者"}, page) == "新冠肺炎患者"

@@ -141,6 +141,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A PDF title in a script without spaces is read, and section headings in
+  ten other languages** (#931, #932, as in Python; `"pdf-8"`).
+  `titles::normalise` makes each letter of a script written without spaces a
+  token of its own, and `SECTION_PATTERNS` gains the 111 non-English
+  headings Python's table has, in its order; `match_section_type` reads a
+  heading in NFC. The Python CHANGELOG has the survey's numbers.
 - **The Cochrane assessor says why it refused a condensation** (#928, as in
   Python). `assess` returned `None` for a refused condensation and logged
   nothing; it now logs one WARNING, `Could not condense the text of <label>:

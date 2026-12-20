@@ -7628,6 +7628,64 @@ case `inline/rowspan-885/...`. What reads as an oversight:
   of the 100,000, and none of the 16 million `rowspan`s in the served bundle and
   the archive is malformed, 0 or above 200.
 
+## fulltext — a title in a script without spaces, and headings in other languages (#931, #932)
+
+The maintainer's calls of 2026-12-20: fix #931 though it needs `pdf-8`, and
+give #932 the headings of other languages in the segmenter's table (not a
+wider list in `assess_full_text` alone), from a survey of real papers.
+
+- **#931's remedy as filed would not have worked.** The issue proposed
+  counting the title with `count_words`, but `normalise` keeps only
+  `[a-z0-9]+` runs, so a Chinese title was already the empty string before
+  any count. Instead each letter or number of a script written without
+  spaces is a token of its own in `normalise` (the PICO agent's rule: above
+  the BMP the range alone decides), so `looks_like_junk` counts it as
+  `count_words` would and corroboration finds it on page 1 by whole
+  characters. `UNSPACED_SCRIPT_RANGES` moved to the leaf
+  `bmlib.fulltext._scripts`, as `_titles` importing `canonical.assess` would
+  be a cycle (the canonical package imports the segmenter, which imports
+  `_titles`). **Left as a limit**: anchoring holds only at a run's edge, so a
+  `/Title` cut inside a run of Han is accepted (a `shortcut:` note and a
+  test); Greek, Cyrillic and Hangul titles still normalise to nothing, as the
+  Rust port's note on `normalise` already chose. Nothing was measured: the
+  title corpus (`tests/data/pdf_metadata_titles.json`) holds no CJK row.
+- **#932: the survey.** `scripts/measure_heading_languages.py` over the 13
+  `oa_comm_xml` baseline packages of 2025-06-26: 16,207 articles whose
+  `<article>` has an `xml:lang` other than `en` (de 4,295, fr 4,239, zh
+  3,574, pt 2,160, es 1,401, ru 335, ko 68, nl 45, pl 40, it 20, ja 12, and
+  21 in seven others), and their top-level `<sec>` and `<ref-list>` titles. A
+  member is a heading of one of the table's types that at least 2 of those
+  articles print (after the segmenter's numbering and punctuation are
+  stripped); the most printed are `literatur` 3,976, `fazit für die praxis`
+  1,834, `références` 2,621, `résultats` 1,482, `讨论` 1,593, `结果` 1,490,
+  `referências` 2,042 and `заключение` 299. Japanese's 12 papers are too
+  few to count, so the IMRaD headings they print (はじめに, 緒言, 序論, 方法,
+  結果, 考察, 結論, おわりに, 参考文献) are members whole. Korean is absent: its
+  PMC papers head their sections in English (61 of 68). Unaccented spellings
+  printed by 2 or more (`methodes`, `metodo`, `discussao`) are members too.
+  111 patterns in all.
+- **Not members**: case-report headings (`Anamnese`, `Patient et
+  observation` 1,494, `病例资料`, `Relato de caso`), which have no type in
+  the table and fail the IMRaD check in English too; `展望`, `Ausblick`
+  (outlook); `临床资料` (clinical data: a methods section in a study, the case
+  in a report).
+- **What it moves.** `assess_full_text`'s heading rule (*Methods* and
+  *Results* or *Discussion*) holds for 7,051 of the 16,207 articles, against
+  113 before, and no article that held it loses it. Over the 97,431
+  English-tagged articles of `PMC012xxxxxx` (599,991 headings), 5 headings
+  move, 18 times in all, each a non-English heading in an `en`-tagged paper
+  (`referências` 14, `références`, `discusión`, `método`, `introdução`); no
+  English heading moves. The canonical JATS, Markdown and HTML texts carry
+  no section type (only the PDF converter reads the table), so #932 bumps
+  `pdf-` alone, not every converter as the issue expected; the verdict of
+  `assess_full_text` moves for every format.
+- **NFC before matching.** `match_section_type` normalises the heading to NFC,
+  so an accent that arrives decomposed meets the table's composed `é`.
+- **The partial pass and Han.** No `\b` falls inside a run of Han, so the
+  word-bounded search never finds `方法` in `研究方法论`, and compound
+  headings (`结果与讨论`, `讨论及文献复习`, `总结与展望`) are members of their
+  own. Roman numbering is not stripped, so `ii. 方法` is found at 0.7.
+
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
 The design is StudyAnalyzer's `docs/superpowers/specs/2026-11-13-shared-paper-library-design.md`;

@@ -1,28 +1,38 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-19 (**#926, #927 and #935, branch
-`fix/ids-dashes-eu-ct-han-edges-926-927-935`**; before it PRs #937 (#913,
-every exception picklable), #936 and #934 (the overview documents), #933 and
-#929). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on
+_Last updated: 2026-12-20 (**#931 and #932, branch
+`fix/cjk-titles-headings-931-932`**; before it PRs #938 (#926, #927, #935),
+#937 (#913, every exception picklable), #936 and #934 (the overview
+documents), #933 and #929). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on
 `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io serves
 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: an EU CT word, typographic dashes, Han at a quote's edge
+## This branch: a PDF title in a script without spaces, headings in ten other languages
 
-The maintainer's calls of 2026-12-19 (DECISIONS, *quality — an EU CT word,
-typographic dashes, and Han at a quote's edge*), both languages, no corpus
-measured first (the maintainer's call). **#926**: two EU CT patterns keyed on
-`EU CT`, `EU-CT`, `EUCT` or `CTIS`, the three-group number too; the word is
-dropped when IDs are compared. **#927**: `DASHES` (U+2010 to U+2015, U+2212,
-U+FE63, U+FF0D) read as `-` before any pattern, one code point for one, so a
-found ID's `id` reads with `-` at the text's offsets. **#935**: an exact
-match's edge cuts nothing when either side is of a script written without
-spaces; "either", not the proposed "both", so `12周的疼痛` (Han, then a
-digit) is found. Fixtures: `registry_ids.json` (six cases, two quotes, the
-`dashes` key; `eu_ct_word_not_read` reversed), `passage_match.json` (six
-cases, hand-written). **Owed downstream**: StudyAnalyzer re-pins.
+The maintainer's calls of 2026-12-20 (DECISIONS, *fulltext — a title in a
+script without spaces, and headings in other languages*), both languages,
+`pdf-8`. **#931**: the issue's remedy (count with `count_words`) could not
+work, since `normalise` dropped every non-ASCII letter; each letter of a
+script written without spaces is now a token of its own, and
+`UNSPACED_SCRIPT_RANGES` lives in the leaf `bmlib.fulltext._scripts` (an
+import cycle otherwise). A `/Title` cut inside a run of Han is accepted (a
+`shortcut:` note). **#932**: 111 headings in ten languages, each counted by
+`scripts/measure_heading_languages.py` over the 13 local `oa_comm` packages
+(`~/pmc_archive/packages`, ~6 minutes with one process each);
+`match_section_type` reads NFC. Only `pdf-` bumps: the other canonical texts
+carry no section type. Fixtures: `titles_cases.json`, `segmenter_cases.json`
+(one case per pattern; the size pin is 173), `full_text_assessment.json`
+(two cases). **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts
+re-derive). **Filed**: #940 (Greek, Cyrillic and Hangul PDF titles still
+normalise to nothing; the maintainer's call).
+
+## PR #938 (merged): an EU CT word, typographic dashes, Han at a quote's edge
+
+#926, #927 and #935 on the maintainer's calls of 2026-12-19 (DECISIONS, *quality
+— an EU CT word, typographic dashes, and Han at a quote's edge*). StudyAnalyzer
+re-pinned (its PR #219).
 
 ## PR #937 (merged): #913, every exception bmlib defines can be pickled
 
@@ -37,9 +47,8 @@ rows PR #934's merge of `main` had dropped.
 The maintainer's calls of 2026-12-18 (DECISIONS, *words in scripts without
 spaces*): in Han, kana, Thai, Lao, Khmer and Myanmar each character is a word
 for the quote floor, `count_words` and the ellipsis pieces, and
-`quote_holds_id` compares by `_normalise`. **Filed from it**: #931 (the PDF
-title's junk rule, a `pdf-8` call), #932 (the heading table is English only)
-and #935 (`find_passage` reads a run of Han as one word at a match's edges;
+`quote_holds_id` compares by `_normalise`. **Filed from it**: #931 and #932 (this
+branch) and #935 (`find_passage` reads a run of Han as one word at a match's edges;
 fixed on this branch).
 
 ## PR #916 (merged): #885, a cell that spans rows is read

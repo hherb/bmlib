@@ -41,6 +41,12 @@
 //!
 //! The backstop applies in both, so an unrunnable check is never a free pass.
 
+use std::sync::LazyLock;
+
+use regex::Regex;
+
+use crate::fulltext::canonical::UNSPACED_SCRIPT_RANGES;
+
 /// A title of fewer than this many words is not an article title.
 ///
 /// **Retained as defence-in-depth, not as a member the corpus currently earns.**
@@ -79,26 +85,41 @@ pub const MAX_LINE_NUMBER_DIGITS: usize = 4;
 pub fn normalise(text: &str) -> String {
     let closed = close_line_break_hyphens(text);
     let stripped = strip_combining_marks(&closed);
-    // **ASCII-only tokens**, which is what the Python's `[a-z0-9]+` matches.
-    // A non-ASCII letter is therefore a *separator* and not a word character: a
-    // Greek or Cyrillic title normalises to nothing and is refused as wordless,
-    // and a ligature NFKD does not decompose (`æ`) splits the token it sits in.
-    // Reproduced rather than widened — a widened class would make two spellings
-    // compare equal that the source tells apart, which is a new claim about a
-    // document rather than a tidier reading of one.
-    let mut out = String::with_capacity(stripped.len());
-    let mut in_run = false;
-    for ch in stripped.chars().flat_map(char::to_lowercase) {
-        if ch.is_ascii_alphanumeric() {
-            out.push(ch);
-            in_run = true;
-        } else if in_run {
-            out.push(' ');
-            in_run = false;
-        }
-    }
-    out.trim_end().to_string()
+    let lowered: String = stripped.chars().flat_map(char::to_lowercase).collect();
+    TOKEN
+        .find_iter(&lowered)
+        .map(|m| m.as_str())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
+
+/// A token: a run of ASCII letters and digits, which is what the Python's
+/// `[a-z0-9]+` matches, or one letter or number of a script written without
+/// spaces (#931; [`UNSPACED_SCRIPT_RANGES`]), so that a Chinese title has
+/// words to count and to find on page 1. Above the Basic Multilingual Plane
+/// the range alone decides, as in the PICO agent's `WORD_TOKEN`.
+///
+/// **Every other non-ASCII letter is a separator**: a Greek or Cyrillic title
+/// normalises to nothing and is refused as wordless, and a ligature NFKD does
+/// not decompose (`æ`) splits the token it sits in. Reproduced rather than
+/// widened — a widened class would make two spellings compare equal that the
+/// source tells apart, which is a new claim about a document rather than a
+/// tidier reading of one.
+static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
+    let ranges = |keep: fn(&(u32, u32)) -> bool| -> String {
+        UNSPACED_SCRIPT_RANGES
+            .iter()
+            .filter(|r| keep(r))
+            .map(|(low, high)| format!("\\x{{{low:X}}}-\\x{{{high:X}}}"))
+            .collect()
+    };
+    let bmp = ranges(|&(_, high)| high <= 0xFFFF);
+    let astral = ranges(|&(low, _)| low > 0xFFFF);
+    Regex::new(&format!(
+        "[a-z0-9]+|[[\\p{{L}}\\p{{N}}]&&[{bmp}]]|[{astral}]"
+    ))
+    .expect("a fixed pattern")
+});
 
 /// Close a hyphen that sits immediately before a line break.
 ///

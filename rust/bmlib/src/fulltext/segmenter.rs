@@ -25,6 +25,7 @@ use crate::fulltext::models::{Section, SectionType, SegmentedDocument, TextBlock
 use crate::fulltext::titles::accepted_metadata_title;
 use regex::Regex;
 use std::sync::OnceLock;
+use unicode_normalization::UnicodeNormalization;
 
 /// Confidence for sections that **contain rather than classify**: front matter,
 /// and the whole-document fallback when no heading was detected.
@@ -351,15 +352,48 @@ pub fn join_blocks(blocks: &[TextBlock]) -> String {
 ///
 /// Each pattern is anchored (`^…$`); the partial search strips the anchors and
 /// adds word boundaries. Both are compiled once and shared.
+///
+/// Besides English, each type lists the headings that papers in German,
+/// French, Spanish, Portuguese, Italian, Dutch, Polish, Russian, Chinese and
+/// Japanese print (#932), each one counted in PMC's open-access papers in that
+/// language (`scripts/measure_heading_languages.py`; the counts are in
+/// DECISIONS). Python's `SectionSegmenter.SECTION_PATTERNS`, in the same order.
 pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
-    (SectionType::Abstract, &["^abstract$", "^summary$"]),
+    (
+        SectionType::Abstract,
+        &["^abstract$", "^summary$", "^zusammenfassung$"],
+    ),
     (
         SectionType::Introduction,
-        &["^introduction$", "^background\\s+and\\s+introduction$"],
+        &[
+            "^introduction$",
+            "^background\\s+and\\s+introduction$",
+            "^einleitung$",
+            "^einführung$",
+            "^introducción$",
+            "^introdução$",
+            "^introduzione$",
+            "^inleiding$",
+            "^introductie$",
+            "^wstęp$",
+            "^wprowadzenie$",
+            "^введение$",
+            "^前言$",
+            "^引言$",
+            "^はじめに$",
+            "^緒言$",
+            "^序論$",
+        ],
     ),
     (
         SectionType::Background,
-        &["^background$", "^literature\\s+review$"],
+        &[
+            "^background$",
+            "^literature\\s+review$",
+            "^hintergrund$",
+            "^hintergrund\\s+und\\s+fragestellung$",
+            "^обоснование$",
+        ],
     ),
     (
         SectionType::Methods,
@@ -370,15 +404,65 @@ pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
             "^methods\\s+and\\s+materials$",
             "^experimental\\s+procedures?$",
             "^experimental\\s+methods$",
+            "^methoden$",
+            "^methodik$",
+            "^methode$",
+            "^(?:material|patienten)\\s+und\\s+methoden$",
+            "^studiendesign\\s+und\\s+untersuchungsmethoden$",
+            "^m[ée]thodes?$",
+            "^méthodologie$",
+            "^(?:matériels?|patients?)\\s+et\\s+méthodes?$",
+            "^m[ée]todos?$",
+            "^metodología$",
+            "^metodologia$",
+            "^(?:materiales|material)\\s+y\\s+m[ée]todos?$",
+            "^(?:materiais|material|pacientes)\\s+e\\s+métodos?$",
+            "^materiał\\s+i\\s+metody$",
+            "^методы$",
+            "^материалы\\s+и\\s+методы$",
+            "^方法$",
+            "^方法学$",
+            "^实验部分$",
+            "^(?:材料|资料|病例|对象|研究对象)[与和及]方法$",
         ],
     ),
     (
         SectionType::Results,
-        &["^results$", "^findings$", "^results\\s+and\\s+discussion$"],
+        &[
+            "^results$",
+            "^findings$",
+            "^results\\s+and\\s+discussion$",
+            "^ergebnisse$",
+            "^résultats$",
+            "^resultados$",
+            "^resultados\\s+(?:y|e)\\s+(?:discusión|discussão)$",
+            "^resultaten$",
+            "^wyniki$",
+            "^результаты$",
+            "^результаты\\s+и\\s+обсуждение$",
+            "^结果$",
+            "^结果[与和]讨论$",
+            "^結果$",
+        ],
     ),
     (
         SectionType::Discussion,
-        &["^discussion$", "^discussion\\s+and\\s+conclusion$"],
+        &[
+            "^discussion$",
+            "^discussion\\s+and\\s+conclusion$",
+            "^diskussion$",
+            "^discusión$",
+            "^discussão$",
+            "^discussao$",
+            "^beschouwing$",
+            "^discussie$",
+            "^dyskusja$",
+            "^обсуждение$",
+            "^讨论$",
+            "^讨论[及并与]文献复习$",
+            "^讨论与展望$",
+            "^考察$",
+        ],
     ),
     (
         SectionType::Conclusion,
@@ -387,11 +471,43 @@ pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
             "^conclusions$",
             "^concluding\\s+remarks$",
             "^summary\\s+and\\s+conclusions?$",
+            "^fazit$",
+            "^fazit\\s+für\\s+die\\s+praxis$",
+            "^fazit\\s+und\\s+ausblick$",
+            "^schlussfolgerung(?:en)?$",
+            "^schlussfolgerung\\s+der\\s+autoren$",
+            "^resümee$",
+            "^conclusiones$",
+            "^conclusión$",
+            "^conclusão$",
+            "^conclusões$",
+            "^conclusao$",
+            "^considerações\\s+finais$",
+            "^consideraciones\\s+finales$",
+            "^conclusioni$",
+            "^conclusie$",
+            "^wnioski$",
+            "^podsumowanie$",
+            "^заключение$",
+            "^выводы$",
+            "^结论$",
+            "^总结$",
+            "^结语$",
+            "^小结$",
+            "^(?:总结|结论|小结)与展望$",
+            "^結論$",
+            "^おわりに$",
         ],
     ),
     (
         SectionType::Acknowledgments,
-        &["^acknowledgments?$", "^acknowledgements?$"],
+        &[
+            "^acknowledgments?$",
+            "^acknowledgements?$",
+            "^remerciements$",
+            "^agradecimentos$",
+            "^agradecimientos$",
+        ],
     ),
     (
         SectionType::References,
@@ -400,6 +516,19 @@ pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
             "^bibliography$",
             "^literature\\s+cited$",
             "^works\\s+cited$",
+            "^literatur$",
+            "^(?:weiterführende|verwendete)\\s+literatur$",
+            "^références$",
+            "^referências$",
+            "^referencias$",
+            "^referencias\\s+bibliográficas$",
+            "^bibliografía$",
+            "^bibliografia$",
+            "^literatuur$",
+            "^referenties$",
+            "^piśmiennictwo$",
+            "^参考文献$",
+            "^参\\s*考\\s*文\\s*献$",
         ],
     ),
     (
@@ -424,6 +553,10 @@ pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
             "^funding\\s+statement$",
             "^source\\s+of\\s+funding$",
             "^sources?\\s+of\\s+support$",
+            "^financement$",
+            "^source\\s+de\\s+financement$",
+            "^financiación$",
+            "^financiamiento$",
         ],
     ),
     (
@@ -437,6 +570,9 @@ pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
             "^conflict\\s+of\\s+interest\\s+statement$",
             "^declaration\\s+of\\s+competing\\s+interests?$",
             "^potential\\s+conflicts?\\s+of\\s+interest$",
+            "^(?:conflits?|liens)\\s+d['\u{2019}]\\s*intérêts?$",
+            "^conflits\\s+des\\s+intérêts$",
+            "^conflicto\\s+de\\s+intereses$",
         ],
     ),
     (
@@ -601,7 +737,10 @@ fn compiled() -> &'static CompiledTables {
 /// failing that an unanchored word-bounded search, are the `0.7` fallbacks; `(SectionType::Unknown, 0.0)` means no pattern claimed it.
 #[must_use]
 pub fn match_section_type(text: &str) -> (SectionType, f64) {
-    let normalized = text.trim().to_lowercase();
+    // NFC, so a heading whose accents arrive decomposed (`e` + U+0301) still
+    // meets the table's composed `é` (#932).
+    let normalized: String = text.nfc().collect();
+    let normalized = normalized.trim().to_lowercase();
     let normalized = leading_numbering().replace(&normalized, "");
     let normalized = trailing_punctuation().replace(&normalized, "");
 

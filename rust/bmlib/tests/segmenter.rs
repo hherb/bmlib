@@ -246,14 +246,15 @@ fn every_pattern_compiles_and_matches_something() {
         );
         total += patterns.len();
     }
-    assert_eq!(total, 62, "the table's size is a decision, not a detail");
+    // 62 in English, and 111 for ten other languages (#932).
+    assert_eq!(total, 173, "the table's size is a decision, not a detail");
     // The anchored-only variants (#636) are cases of their own too.
     let variants: usize = VARIANT_PATTERNS.iter().map(|(_, p)| p.len()).sum();
     assert_eq!(variants, 5, "the variant table's size is a decision too");
     total += variants;
 
     // **Every pattern is exercised by the oracle**, which carries one case per
-    // heading spelling — 96 of the 169 cases are pattern cases. This test asserts
+    // heading spelling (#932's from the survey's own headings). This test asserts
     // that the corpus still covers the table, so a pattern added without a case
     // fails here rather than going unexercised.
     let cases: Value = serde_json::from_str(CASES).expect("cases parse");

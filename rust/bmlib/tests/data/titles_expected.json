@@ -368,5 +368,75 @@
     "name": "accepted_metadata_title/anchor-not-substring",
     "ok": true,
     "value": null
+  },
+  {
+    "name": "normalise/han",
+    "ok": true,
+    "value": "新 冠 病 毒 研 究"
+  },
+  {
+    "name": "normalise/han-beside-latin",
+    "ok": true,
+    "value": "covid 19 患 者"
+  },
+  {
+    "name": "normalise/kana-marks-and-dot",
+    "ok": true,
+    "value": "ケ ア フ ラ ン"
+  },
+  {
+    "name": "normalise/thai-marks",
+    "ok": true,
+    "value": "ส ต ว ท ด ล อ ง"
+  },
+  {
+    "name": "normalise/halfwidth-katakana",
+    "ok": true,
+    "value": "ケ ア フ ラ ン"
+  },
+  {
+    "name": "normalise/astral-han",
+    "ok": true,
+    "value": "𠀀 𠀁 𪜀"
+  },
+  {
+    "name": "normalise/cyrillic-still-empty",
+    "ok": true,
+    "value": ""
+  },
+  {
+    "name": "normalise/hangul-still-empty",
+    "ok": true,
+    "value": ""
+  },
+  {
+    "name": "looks_like_junk/han-four",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "looks_like_junk/han-two",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "looks_like_junk/thai",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "accepted_metadata_title/han-printed",
+    "ok": true,
+    "value": "新冠肺炎患者的研究"
+  },
+  {
+    "name": "accepted_metadata_title/han-not-printed",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "accepted_metadata_title/han-inside-a-longer-run",
+    "ok": true,
+    "value": "新冠肺炎患者"
   }
 ]
