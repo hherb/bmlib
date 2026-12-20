@@ -23,6 +23,8 @@ import sys
 import tarfile
 from pathlib import Path
 
+import pytest
+
 _PATH = Path(__file__).resolve().parent.parent / "scripts" / "measure_heading_languages.py"
 _spec = importlib.util.spec_from_file_location("bmlib_heading_language_survey", _PATH)
 if _spec is None or _spec.loader is None:  # pragma: no cover - the script is in-tree
@@ -81,3 +83,23 @@ class TestMeasure:
         (tmp_path / "empty").mkdir()
         _, faults = survey.measure([tmp_path / "full", tmp_path / "empty"])
         assert faults == 2
+
+    def test_the_parse_decides_the_language_and_lowercases_it(self, tmp_path: Path) -> None:
+        """The head regex is a filter; the parsed attribute files the article."""
+        (tmp_path / "a.xml").write_bytes(article("DE", "Methoden"))
+        tally, _ = survey.measure([tmp_path])
+        assert set(tally) == {"de"}
+
+
+class TestMain:
+    def test_a_fault_exits_non_zero_and_a_clean_run_zero(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        (tmp_path / "empty").mkdir()
+        (tmp_path / "good").mkdir()
+        (tmp_path / "good" / "a.xml").write_bytes(article("fr", "Résultats"))
+        monkeypatch.setattr(sys, "argv", ["measure", str(tmp_path / "empty")])
+        assert survey.main() == 1
+        monkeypatch.setattr(sys, "argv", ["measure", str(tmp_path / "good")])
+        assert survey.main() == 0
+        assert '"résultats"' in capsys.readouterr().out

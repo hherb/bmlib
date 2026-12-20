@@ -3332,7 +3332,7 @@
     "name": "match_section_type/i18n-参考文献：",
     "ok": true,
     "value": {
-      "confidence": 0.7,
+      "confidence": 1.0,
       "section_type": "references"
     }
   },
@@ -4270,6 +4270,352 @@
     "value": {
       "confidence": 1.0,
       "section_type": "introduction"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Méthodes",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Liens d’intérêts",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conflicts"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Liens d'intérêt",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conflicts"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Patients et méthodes",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Patienten und Methoden",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Verwendete Literatur",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "references"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-材料和方法",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-材料及方法",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-研究对象与方法",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-结果和讨论",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "results"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-讨论与文献复习",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "discussion"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-结论与展望",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conclusion"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-小结与展望",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conclusion"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Resultados y discusión",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "results"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Schlussfolgerungen",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conclusion"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Metodo",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/i18n-Zusammenfassung und Ausblick",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conclusion"
+    }
+  },
+  {
+    "name": "match_section_type/introduction-緒言",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "introduction"
+    }
+  },
+  {
+    "name": "match_section_type/methods-实验部分",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/results-結果",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "results"
+    }
+  },
+  {
+    "name": "match_section_type/discussion-考察",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "discussion"
+    }
+  },
+  {
+    "name": "match_section_type/conclusion-结论",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "conclusion"
+    }
+  },
+  {
+    "name": "match_section_type/acknowledgments-Agradecimentos",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "acknowledgments"
+    }
+  },
+  {
+    "name": "match_section_type/acknowledgments-Agradecimientos",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "acknowledgments"
+    }
+  },
+  {
+    "name": "match_section_type/references-参考文献",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "references"
+    }
+  },
+  {
+    "name": "match_section_type/funding-Funding and Acknowledgements",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "funding"
+    }
+  },
+  {
+    "name": "match_section_type/funding-Financiamiento",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "funding"
+    }
+  },
+  {
+    "name": "match_section_type/variant-methods-bare-Experimental",
+    "ok": true,
+    "value": {
+      "confidence": 0.7,
+      "section_type": "methods"
+    }
+  },
+  {
+    "name": "match_section_type/variant-discussion-bare-Discussions",
+    "ok": true,
+    "value": {
+      "confidence": 0.7,
+      "section_type": "discussion"
+    }
+  },
+  {
+    "name": "match_section_type/python-word-boundary-circled-number-before-han",
+    "ok": true,
+    "value": {
+      "confidence": 0.0,
+      "section_type": "unknown"
+    }
+  },
+  {
+    "name": "match_section_type/python-word-boundary-superscript-after-accented",
+    "ok": true,
+    "value": {
+      "confidence": 0.0,
+      "section_type": "unknown"
+    }
+  },
+  {
+    "name": "match_section_type/python-word-boundary-superscript-after-latin",
+    "ok": true,
+    "value": {
+      "confidence": 0.0,
+      "section_type": "unknown"
+    }
+  },
+  {
+    "name": "match_section_type/python-word-boundary-dotless-i",
+    "ok": true,
+    "value": {
+      "confidence": 1.0,
+      "section_type": "introduction"
+    }
+  },
+  {
+    "name": "match_section_type/python-word-boundary-combining-mark-after",
+    "ok": true,
+    "value": {
+      "confidence": 0.7,
+      "section_type": "results"
+    }
+  },
+  {
+    "name": "segment_document/body-size-bold-han-headings",
+    "ok": true,
+    "value": {
+      "file_path": "",
+      "sections": [
+        {
+          "confidence": 0.5,
+          "content": "本研究纳入了二零二零年至二零二二年间在我院就诊的全部患者共一百二十例。\n本研究纳入了二零二零年至二零二二年间在我院就诊的全部患者共一百二十例。",
+          "page_end": 0,
+          "page_start": 0,
+          "section_type": "front_matter",
+          "subsections": [],
+          "title": "Front Matter"
+        },
+        {
+          "confidence": 1.0,
+          "content": "本研究纳入了二零二零年至二零二二年间在我院就诊的全部患者共一百二十例。\n本研究纳入了二零二零年至二零二二年间在我院就诊的全部患者共一百二十例。",
+          "page_end": 0,
+          "page_start": 0,
+          "section_type": "methods",
+          "subsections": [],
+          "title": "方法"
+        },
+        {
+          "confidence": 1.0,
+          "content": "本研究纳入了二零二零年至二零二二年间在我院就诊的全部患者共一百二十例。\n本研究纳入了二零二零年至二零二二年间在我院就诊的全部患者共一百二十例。",
+          "page_end": 0,
+          "page_start": 0,
+          "section_type": "results",
+          "subsections": [],
+          "title": "结果"
+        }
+      ],
+      "title": null
+    }
+  },
+  {
+    "name": "segment_document/body-size-bold-german-headings",
+    "ok": true,
+    "value": {
+      "file_path": "",
+      "sections": [
+        {
+          "confidence": 0.5,
+          "content": "Eingeschlossen wurden alle Patienten, die zwischen 2020 und 2022 behandelt wurden.\nEingeschlossen wurden alle Patienten, die zwischen 2020 und 2022 behandelt wurden.",
+          "page_end": 0,
+          "page_start": 0,
+          "section_type": "front_matter",
+          "subsections": [],
+          "title": "Front Matter"
+        },
+        {
+          "confidence": 1.0,
+          "content": "Eingeschlossen wurden alle Patienten, die zwischen 2020 und 2022 behandelt wurden.\nEingeschlossen wurden alle Patienten, die zwischen 2020 und 2022 behandelt wurden.",
+          "page_end": 0,
+          "page_start": 0,
+          "section_type": "methods",
+          "subsections": [],
+          "title": "Material und Methoden"
+        },
+        {
+          "confidence": 1.0,
+          "content": "Eingeschlossen wurden alle Patienten, die zwischen 2020 und 2022 behandelt wurden.\nEingeschlossen wurden alle Patienten, die zwischen 2020 und 2022 behandelt wurden.",
+          "page_end": 0,
+          "page_start": 0,
+          "section_type": "results",
+          "subsections": [],
+          "title": "Ergebnisse"
+        }
+      ],
+      "title": null
     }
   }
 ]

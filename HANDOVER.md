@@ -19,13 +19,18 @@ work, since `normalise` dropped every non-ASCII letter; each letter of a
 script written without spaces is now a token of its own, and
 `UNSPACED_SCRIPT_RANGES` lives in the leaf `bmlib.fulltext._scripts` (an
 import cycle otherwise). A `/Title` cut inside a run of Han is accepted (a
-`shortcut:` note). **#932**: 111 headings in ten languages, each counted by
+`shortcut:` note). **#932**: 112 headings in ten languages, each counted by
 `scripts/measure_heading_languages.py` over the 13 local `oa_comm` packages
 (`~/pmc_archive/packages`, ~6 minutes with one process each);
-`match_section_type` reads NFC. Only `pdf-` bumps: the other canonical texts
-carry no section type. Fixtures: `titles_cases.json`, `segmenter_cases.json`
-(one case per pattern; the size pin is 173), `full_text_assessment.json`
-(two cases). **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts
+`match_section_type` reads NFC and drops a full-width colon. Only `pdf-`
+bumps: the other canonical texts carry no section type. Fixtures:
+`titles_cases.json`, `segmenter_cases.json` (at least one case per pattern,
+which Rust's `every_pattern_compiles_and_matches_something` now checks
+pattern by pattern; the size pin is 174), `full_text_assessment.json` (two
+cases). **The review's round** also made Rust's word-bounded fallback and
+its case folding follow Python's (`①`, `¹`, a combining mark, `ı`; older
+than #932) and typed `zusammenfassung und ausblick` a conclusion
+(DECISIONS). **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts
 re-derive). **Filed**: #940 (Greek, Cyrillic and Hangul PDF titles still
 normalise to nothing; the maintainer's call).
 
@@ -364,12 +369,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
-  `jats-6`).
-- **Tests on branch `data/day-samplers-2026-12-20`**, the last measured
-  (2026-12-20, PostgreSQL 18 required): Python 12,473 passed + 23 skipped
+  `jats-6`, `pdf-8`).
+- **Tests on branch `fix/cjk-titles-headings-931-932`**, the last measured
+  (2026-12-20, PostgreSQL 18 required): Python 12,527 passed + 23 skipped
   (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
-  Rust untouched since PR #938: workspace 2,124 passed, clippy `-D warnings`,
-  `cargo fmt` and `cargo doc -D warnings` clean.
+  Rust: workspace 2,124 passed, clippy `-D warnings`, `cargo fmt` and
+  `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

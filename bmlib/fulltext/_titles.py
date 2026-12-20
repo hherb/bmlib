@@ -143,8 +143,8 @@ def normalise(text: str) -> str:
         text: A metadata title, or a page's text with newlines.
 
     Returns:
-        The normalised form, possibly empty when *text* holds no word
-        characters at all.
+        The normalised form, possibly empty when *text* holds no ASCII letter
+        or digit and no letter or number of a script written without spaces.
     """
     closed = _LINE_BREAK_HYPHEN_RE.sub("", text)
     decomposed = unicodedata.normalize("NFKD", closed)

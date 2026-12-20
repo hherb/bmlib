@@ -4,7 +4,7 @@
 
 bmlib is a shared Python library for biomedical literature tools. It provides LLM abstraction, quality assessment (including full-text agents that locate every quote the model gives in the paper), transparency analysis, full-text retrieval and canonical text, in-process embedding, a shared paper library, database utilities, and publication ingestion/sync.
 
-This manual describes `main`. Sections marked *(unreleased)* are on `main` but not yet on PyPI; [`CHANGELOG.md`](../../CHANGELOG.md#unreleased) lists them, and what each costs stored data. On `main`, `RENDERER_VERSION` is 12 and `JATS_CANONICAL_VERSION` 6, so the next release re-renders cached full texts and re-derives stored JATS canonical texts.
+This manual describes `main`. Sections marked *(unreleased)* are on `main` but not yet on PyPI; [`CHANGELOG.md`](../../CHANGELOG.md#unreleased) lists them, and what each costs stored data. On `main`, `RENDERER_VERSION` is 12, `JATS_CANONICAL_VERSION` 6 and `PDF_CANONICAL_VERSION` 8, so the next release re-renders cached full texts and re-derives stored JATS and PDF canonical texts.
 
 A Rust port lives in `rust/bmlib/`; its manual is [`rust/bmlib/docs/manual/`](../../rust/bmlib/docs/manual/index.md).
 

@@ -438,5 +438,20 @@
     "name": "accepted_metadata_title/han-inside-a-longer-run",
     "ok": true,
     "value": "新冠肺炎患者"
+  },
+  {
+    "name": "normalise/astral-edges",
+    "ok": true,
+    "value": "𮯰 𲎯"
+  },
+  {
+    "name": "looks_like_junk/han-three",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "accepted_metadata_title/han-default-title-on-an-image-only-page",
+    "ok": true,
+    "value": "新建文档"
   }
 ]

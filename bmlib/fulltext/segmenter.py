@@ -98,7 +98,8 @@ _HEADING_NUMBER_RE = re.compile(r"^([1-9][0-9]?(?:\.[0-9]{1,2})*)\.?\s+(.)")
 
 # "1.2  Introduction" -> "introduction"; "Discussion:" -> "discussion".
 _LEADING_NUMBERING_RE = re.compile(r"^[\d.\s)\]]+")
-_TRAILING_PUNCTUATION_RE = re.compile(r"[:.?!]+$")
+# The full-width colon too: Chinese papers print "参考文献：" (11 in #932's survey).
+_TRAILING_PUNCTUATION_RE = re.compile(r"[:.?!：]+$")
 
 
 # Page furniture (#591): a line whose text, digits aside, recurs at one height
@@ -461,6 +462,7 @@ class SectionSegmenter:
             r"^fazit$",
             r"^fazit\s+für\s+die\s+praxis$",
             r"^fazit\s+und\s+ausblick$",
+            r"^zusammenfassung\s+und\s+ausblick$",
             r"^schlussfolgerung(?:en)?$",
             r"^schlussfolgerung\s+der\s+autoren$",
             r"^resümee$",

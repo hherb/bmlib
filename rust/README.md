@@ -403,7 +403,7 @@ rust/oracle/jats_text_cases.json  74 cases, all diffed strictly
 rust/oracle/dump_parse_audit.py   the unwind audit, every field alone
 rust/oracle/parse_audit_cases.json 42 cases, all diffed strictly
 rust/oracle/dump_titles.py        PDF-title corroboration + normalisation
-rust/oracle/titles_cases.json     74 cases, all diffed strictly
+rust/oracle/titles_cases.json     91 cases, all diffed strictly
 rust/oracle/dump_transparency.py  the enum partitions and the risk rule
 rust/oracle/transparency_cases.json 43 cases, all diffed strictly
 rust/oracle/dump_analyzer.py      the multi-API analysis itself
@@ -418,7 +418,7 @@ rust/bmlib/tests/data/funder_matcher_expected.json 417 names, 407 of them scorin
 rust/oracle/dump_jats.py          the JATS reader, over 77 whole articles
 rust/oracle/jats_cases.json       the corpus the reader port targets
 rust/oracle/dump_segmenter.py     the PDF section segmenter
-rust/oracle/segmenter_cases.json  169 cases, all diffed strictly
+rust/oracle/segmenter_cases.json  392 cases, all diffed strictly
 rust/oracle/dump_pdf_text.py      PDF line/span assembly behind the PdfTextExtractor trait
 rust/oracle/pdf_text_cases.json   71 cases, all diffed strictly
 rust/oracle/dump_cache.py         cache-filename sanitisation

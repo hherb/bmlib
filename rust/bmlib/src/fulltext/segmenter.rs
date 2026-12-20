@@ -357,7 +357,9 @@ pub fn join_blocks(blocks: &[TextBlock]) -> String {
 /// French, Spanish, Portuguese, Italian, Dutch, Polish, Russian, Chinese and
 /// Japanese print (#932), each one counted in PMC's open-access papers in that
 /// language (`scripts/measure_heading_languages.py`; the counts are in
-/// DECISIONS). Python's `SectionSegmenter.SECTION_PATTERNS`, in the same order.
+/// DECISIONS). A heading the survey did not show is not a member. Korean is
+/// absent because its PMC papers head their sections in English. Python's
+/// `SectionSegmenter.SECTION_PATTERNS`, in the same order.
 pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
     (
         SectionType::Abstract,
@@ -474,6 +476,7 @@ pub const SECTION_PATTERNS: &[(SectionType, &[&str])] = &[
             "^fazit$",
             "^fazit\\s+für\\s+die\\s+praxis$",
             "^fazit\\s+und\\s+ausblick$",
+            "^zusammenfassung\\s+und\\s+ausblick$",
             "^schlussfolgerung(?:en)?$",
             "^schlussfolgerung\\s+der\\s+autoren$",
             "^resümee$",
@@ -623,7 +626,8 @@ static LEADING_NUMBERING: OnceLock<Regex> = OnceLock::new();
 /// not. Group 1 is the number, whose parts give the heading's depth; the letter
 /// is Unicode category L, as Python's check of the character after the number.
 static HEADING_NUMBER: OnceLock<Regex> = OnceLock::new();
-/// The punctuation a heading may trail: `"Discussion:"`.
+/// The punctuation a heading may trail: `"Discussion:"`, and the full-width
+/// colon of `"参考文献："` (11 in #932's survey).
 static TRAILING_PUNCTUATION: OnceLock<Regex> = OnceLock::new();
 /// The compiled tables: anchored patterns, anchored variants, then the
 /// partial-search ones.
@@ -697,7 +701,7 @@ fn first_word_fits(above: &TextBlock, line: &TextBlock) -> bool {
 }
 
 fn trailing_punctuation() -> &'static Regex {
-    TRAILING_PUNCTUATION.get_or_init(|| Regex::new(r"[:.?!]+$").expect("a fixed pattern"))
+    TRAILING_PUNCTUATION.get_or_init(|| Regex::new(r"[:.?!：]+$").expect("a fixed pattern"))
 }
 
 fn compiled() -> &'static CompiledTables {
@@ -710,9 +714,18 @@ fn compiled() -> &'static CompiledTables {
             for pattern in *patterns {
                 exact_set.push(Regex::new(&format!("(?i){pattern}")).expect("a fixed pattern"));
                 // The Python strips the anchors and wraps the rest in `\b(?:…)\b`.
+                // Its `\w` is `str.isalnum()` or `_`: a number of category No
+                // (`①`, `¹`) is a word character and a combining mark is not,
+                // the reverse of `regex`'s Unicode `\b`. Every body starts and
+                // ends with a letter, so an explicit non-word neighbour is that
+                // `\b` exactly (`is_match` reads no span).
                 let body = pattern.trim_start_matches('^').trim_end_matches('$');
-                partial_set
-                    .push(Regex::new(&format!(r"(?i)\b(?:{body})\b")).expect("a fixed pattern"));
+                partial_set.push(
+                    Regex::new(&format!(
+                        r"(?i)(?:^|[^\p{{L}}\p{{N}}_])(?:{body})(?:$|[^\p{{L}}\p{{N}}_])"
+                    ))
+                    .expect("a fixed pattern"),
+                );
             }
             exact.push((*section_type, exact_set));
             partial.push((*section_type, partial_set));
@@ -740,7 +753,9 @@ pub fn match_section_type(text: &str) -> (SectionType, f64) {
     // NFC, so a heading whose accents arrive decomposed (`e` + U+0301) still
     // meets the table's composed `é` (#932).
     let normalized: String = text.nfc().collect();
-    let normalized = normalized.trim().to_lowercase();
+    // Python's IGNORECASE also equates `ı` with `i`, which `regex`'s simple
+    // case folding does not; of the table's letters it is the only one.
+    let normalized = normalized.trim().to_lowercase().replace('ı', "i");
     let normalized = leading_numbering().replace(&normalized, "");
     let normalized = trailing_punctuation().replace(&normalized, "");
 

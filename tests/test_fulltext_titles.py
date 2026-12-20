@@ -415,6 +415,22 @@ class TestATitleInAScriptWithoutSpaces:
     def test_a_han_title_of_three_characters_or_more_is_not_junk(self) -> None:
         assert looks_like_junk("新冠病毒") is False
 
+    def test_a_three_character_han_title_is_not_junk(self) -> None:
+        """The floor itself: three characters are three words."""
+        assert looks_like_junk("糖尿病") is False
+
+    def test_above_the_bmp_the_range_alone_decides(self) -> None:
+        """U+2EBF0 (Extension I) and U+323AF, the last code point of the range,
+        are tokens though Python 3.11's tables lack them; U+323B0 (Extension J)
+        lies past the range and separates."""
+        assert normalise("\U0002ebf0\U000323af\U000323b0") == "\U0002ebf0 \U000323af"
+
+    def test_a_default_title_on_an_image_only_page_is_accepted(self) -> None:
+        """As in English: with no page text to check against, only a measured
+        junk shape is refused, and the corpus holds no CJK default title
+        (``looks_like_junk``'s members are earned, not listed)."""
+        assert accepted_metadata_title({"title": "新建文档"}, "") == "新建文档"
+
     def test_a_two_character_han_title_is_junk(self) -> None:
         """The three-word floor counts characters here, as it counts words in English."""
         assert looks_like_junk("研究") is True

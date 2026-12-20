@@ -34,9 +34,10 @@ from __future__ import annotations
 #: boundaries (UAX #29) split Han.  Rust's ``UNSPACED_SCRIPT_RANGES`` is the
 #: same, and ``tests/fixtures/quote_pieces.json`` pins both.
 #: shortcut: a word of kana, Thai, Lao, Khmer or Myanmar spans several
-#: characters, and :func:`count_words` counts their combining and punctuation
-#: marks too, so their counts run high; a dictionary segmenter (ICU) would
-#: count them right, once a paper in those scripts is measured.
+#: characters, and :func:`~bmlib.fulltext.canonical.count_words` counts their
+#: combining and punctuation marks too, so their counts run high; a
+#: dictionary segmenter (ICU) would count them right, once a paper in those
+#: scripts is measured.
 UNSPACED_SCRIPT_RANGES: tuple[tuple[int, int], ...] = (
     (0x0E00, 0x0E7F),  # Thai
     (0x0E80, 0x0EFF),  # Lao

@@ -16,8 +16,8 @@
 
 //! The PDF section segmenter — the oracle and the named tests.
 //!
-//! The corpus (169 cases) diffs every pattern, the heading predicate, the
-//! paragraph rule and 31 whole documents against Python's. The named tests state
+//! The corpus diffs every pattern, the heading predicate, the paragraph rule
+//! and whole documents against Python's. The named tests state
 //! the rules the oracle cannot: why the fallback has its own confidence, and why
 //! a negative gap is not a paragraph break.
 
@@ -246,28 +246,44 @@ fn every_pattern_compiles_and_matches_something() {
         );
         total += patterns.len();
     }
-    // 62 in English, and 111 for ten other languages (#932).
-    assert_eq!(total, 173, "the table's size is a decision, not a detail");
+    // 62 in English, and 112 for ten other languages (#932).
+    assert_eq!(total, 174, "the table's size is a decision, not a detail");
     // The anchored-only variants (#636) are cases of their own too.
     let variants: usize = VARIANT_PATTERNS.iter().map(|(_, p)| p.len()).sum();
     assert_eq!(variants, 5, "the variant table's size is a decision too");
-    total += variants;
 
-    // **Every pattern is exercised by the oracle**, which carries one case per
-    // heading spelling (#932's from the survey's own headings). This test asserts
-    // that the corpus still covers the table, so a pattern added without a case
-    // fails here rather than going unexercised.
+    // **Every pattern is exercised by the oracle**, which carries a case per
+    // heading spelling (#932's from the survey's own headings): some case's
+    // text, trimmed and lowercased, is matched by the pattern itself and
+    // classified under its type. A pattern added without a case fails here
+    // by name, rather than going unexercised.
     let cases: Value = serde_json::from_str(CASES).expect("cases parse");
-    let pattern_cases = cases
+    let texts: Vec<&str> = cases
         .as_array()
         .expect("cases")
         .iter()
         .filter(|c| c["fn"].as_str() == Some("match_section_type"))
-        .count();
-    assert!(
-        pattern_cases >= total,
-        "the corpus must have at least one case per pattern: {pattern_cases} cases, {total} patterns"
-    );
+        .map(|c| c["args"]["text"].as_str().expect("a text"))
+        .collect();
+    let tables = [
+        (SECTION_PATTERNS, 1.0),
+        (VARIANT_PATTERNS, PARTIAL_MATCH_CONFIDENCE),
+    ];
+    for (table, confidence) in tables {
+        for (section_type, patterns) in table {
+            for pattern in *patterns {
+                let regex = regex::Regex::new(&format!("(?i){pattern}")).expect("compiles");
+                assert!(
+                    texts.iter().any(|text| {
+                        regex.is_match(&text.trim().to_lowercase())
+                            && match_section_type(text) == (*section_type, confidence)
+                    }),
+                    "no case exercises {pattern:?} ({})",
+                    section_type.as_str()
+                );
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

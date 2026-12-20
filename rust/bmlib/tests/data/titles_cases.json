@@ -669,5 +669,29 @@
       },
       "page_one_text": "重症新冠肺炎患者的研究"
     }
+  },
+  {
+    "name": "normalise/astral-edges",
+    "fn": "normalise",
+    "args": {
+      "text": "𮯰𲎯𲎰"
+    }
+  },
+  {
+    "name": "looks_like_junk/han-three",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "糖尿病"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/han-default-title-on-an-image-only-page",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "新建文档"
+      },
+      "page_one_text": ""
+    }
   }
 ]

@@ -123,8 +123,9 @@ and not yet on PyPI; the next release is planned as 0.15.0 (crate 0.6.0).
 **It moves stored data**: `RENDERER_VERSION` is 12, so every cached full text
 re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 6 (`jats-6`),
 so stored JATS canonical texts, and the chunks, embeddings and citations that
-point into them, re-derive. The other canonical texts, the chunker and the
-embedding recipe are unchanged. `ensure_schema()` adds the
+point into them, re-derive; `PDF_CANONICAL_VERSION` is 8 (`pdf-8`), so stored
+PDF canonical texts re-derive too. The Markdown, plain-text and HTML canonical
+texts, the chunker and the embedding recipe are unchanged. `ensure_schema()` adds the
 `publication_record_ids` table, so a record with neither DOI nor PMID is
 stored once. The new material is mostly in `quality`: the PRISMA 2020 agent,
 the transparency agent and registry-ID finder, RoB 2 a step at a time and the

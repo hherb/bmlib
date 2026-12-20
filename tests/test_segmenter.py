@@ -337,6 +337,22 @@ class TestAHeadingInAnotherLanguage:
         """NFC first, or ``e`` + U+0301 would miss ``résultats``."""
         assert match_section_type("Re\u0301sultats") == (SectionType.RESULTS, 1.0)
 
+    def test_a_full_width_colon_is_trailing_punctuation(self):
+        """Chinese papers print ``参考文献：`` (11 in the survey), an exact heading."""
+        assert match_section_type("参考文献：") == (SectionType.REFERENCES, 1.0)
+
+    def test_summary_and_outlook_is_a_conclusion_as_fazit_und_ausblick_is(self):
+        """Plain ``Zusammenfassung`` stays ABSTRACT, as ``Summary`` does."""
+        assert match_section_type("Zusammenfassung und Ausblick") == (SectionType.CONCLUSION, 1.0)
+        assert match_section_type("Zusammenfassung") == (SectionType.ABSTRACT, 1.0)
+
+    def test_a_number_mark_beside_a_heading_is_a_word_character(self):
+        """Python's ``\\b``: ``①`` and ``¹`` are word characters, so the partial
+        pass finds nothing; a combining mark is not one. Rust copies this."""
+        assert match_section_type("①方法") == (SectionType.UNKNOWN, 0.0)
+        assert match_section_type("Résultats¹") == (SectionType.UNKNOWN, 0.0)
+        assert match_section_type("Results\u0333") == (SectionType.RESULTS, 0.7)
+
     def test_a_han_heading_inside_a_longer_run_is_not_searched_out(self):
         """No word boundary falls inside a run of Han, so the partial pass
         cannot find 方法 in 研究方法论 (a methodology essay's own title)."""
