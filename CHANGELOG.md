@@ -1093,7 +1093,10 @@ All notable changes to bmlib are documented here. The format is based on
   34 days (+2,611 records). Of those, 1,321 are on the full-text day
   2025-12-03, whose full texts rose by 1,372 a year on; by index day the
   open-access search grew on 30 of 35 days (+1,415) and the unfiltered one on
-  none.
+  none. **Run 6 (2026-12-20)**, counted the same way: the fetcher's own search
+  grew on 34 of 43 settled days (+1,317, 322 of them on the full-text day
+  2025-12-03), the open-access index search on 36 (+1,055), the unfiltered one
+  on none.
 
 - **The unattended evidence weight is in both quality manuals** (#811).
   `docs/manual/quality.md` gains *Unattended evidence weight*:
