@@ -66,7 +66,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -95,6 +95,9 @@ DEFAULT_SEARCHES = (
     "(OPEN_ACCESS:Y) AND (FIRST_IDATE:[{day} TO {day}] OR FT_CDATE:[{day} TO {day}])",
 )
 DEFAULT_RECENT_DAYS = 35
+#: ``EUROPEPMC_SETTLE_DAYS`` as the fetcher has it (a test holds the two equal):
+#: a day is settled this many days after it is over, at 12:00 UTC the next day.
+SETTLE_DAYS = 3
 # The fetcher's own pace.
 REQUEST_INTERVAL_SECONDS = 1.0
 HOW_TO_REDERIVE = (
@@ -206,6 +209,33 @@ def summarise(corpus: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def settled_growth(corpus: dict[str, Any]) -> dict[str, tuple[int, int, int]]:
+    """Per search: days counted once settled and again since, how many grew, by how much.
+
+    A day's latest count is set against its highest count taken once it had
+    settled (``SETTLE_DAYS`` past 12:00 UTC the day after it). A gain is a
+    record ``sync()`` had already completed the day without.
+    """
+    in_order = sorted(corpus["snapshots"], key=lambda s: datetime.fromisoformat(s["taken_at"]))
+    series: dict[tuple[str, str], list[tuple[datetime, int]]] = {}
+    for snapshot in in_order:
+        taken = datetime.fromisoformat(snapshot["taken_at"])
+        for search, per_day in snapshot["counts"].items():
+            for day, found in per_day.items():
+                series.setdefault((search, day), []).append((taken, found))
+    tally: dict[str, tuple[int, int, int]] = {}
+    for (search, day), points in sorted(series.items()):
+        over = datetime.combine(date.fromisoformat(day), datetime.min.time(), UTC)
+        settled = over + timedelta(days=1 + SETTLE_DAYS, hours=12)
+        earlier = [found for taken, found in points[:-1] if taken >= settled]
+        if not earlier:
+            continue
+        gain = points[-1][1] - max(earlier)
+        days, grew, total = tally.get(search, (0, 0, 0))
+        tally[search] = (days + 1, grew + (gain > 0), total + max(gain, 0))
+    return tally
+
+
 def print_summary(corpus: dict[str, Any]) -> None:
     """Print each re-counted day's series, and how many days moved under each search."""
     rows = summarise(corpus)
@@ -217,6 +247,8 @@ def print_summary(corpus: dict[str, Any]) -> None:
         grew = sum(row["change"] > 0 for row in mine)
         shrank = sum(row["change"] < 0 for row in mine)
         print(f"{search}: {len(mine)} days counted more than once, {grew} grew, {shrank} shrank")
+    for search, (days, grew, gain) in settled_growth(corpus).items():
+        print(f"{search}: {days} days counted once settled and again since, {grew} grew (+{gain})")
     if not rows:
         print("no day has been counted twice yet: run again on a later day")
 

@@ -1,57 +1,50 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-19 (**#926, #927 and #935, branch
-`fix/ids-dashes-eu-ct-han-edges-926-927-935`**; before it PRs #937 (#913,
-every exception picklable), #936 and #934 (the overview documents), #933 and
-#929). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on
+_Last updated: 2026-12-20 (**the day samplers' 2026-12-20 runs, branch
+`data/day-samplers-2026-12-20`**; before it PRs #938 (#926, #927, #935), #937
+(#913, every exception picklable), #936 and #934 (the overview documents)).
+**0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on
 `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io serves
 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: an EU CT word, typographic dashes, Han at a quote's edge
+## This branch: the day samplers' 2026-12-20 runs
 
-The maintainer's calls of 2026-12-19 (DECISIONS, *quality — an EU CT word,
-typographic dashes, and Han at a quote's edge*), both languages, no corpus
-measured first (the maintainer's call). **#926**: two EU CT patterns keyed on
-`EU CT`, `EU-CT`, `EUCT` or `CTIS`, the three-group number too; the word is
-dropped when IDs are compared. **#927**: `DASHES` (U+2010 to U+2015, U+2212,
-U+FE63, U+FF0D) read as `-` before any pattern, one code point for one, so a
-found ID's `id` reads with `-` at the text's offsets. **#935**: an exact
-match's edge cuts nothing when either side is of a script written without
-spaces; "either", not the proposed "both", so `12周的疼痛` (Han, then a
-digit) is found. Fixtures: `registry_ids.json` (six cases, two quotes, the
-`dashes` key; `eu_ct_word_not_read` reversed), `passage_match.json` (six
-cases, hand-written). **Owed downstream**: StudyAnalyzer re-pins.
+Data and docs only; no code changes. Both runs started 2026-12-20 04:17 UTC,
+and nothing went unmeasured.
 
-## PR #937 (merged): #913, every exception bmlib defines can be pickled
+- **#759, `/details` run 7** (100 of 100 totals, a time of day no earlier run
+  covered): of 44 days per server counted twice from age 0.5, **none
+  changed**. In seven runs no total has moved after age 0.5. **The maintainer's
+  call of 2026-12-20: `DETAILS_SETTLE_DAYS` stays 7 until the run due
+  2027-01-05**, then set it (the plateau's age less 0.5, plus a margin, in both
+  languages).
+- **#833, Europe PMC run 6** (53 days × 5 searches), against each day's highest
+  count taken once settled: the fetcher's own search grew on 34 of 43 settled
+  days (+1,317, 322 of them on the full-text day 2025-12-03), open access by
+  index day on 36 (+1,055), the RCT series on 28 (+93), and no first-index day
+  grew. That is #858's case, late open access. `--summary` now prints this
+  tally itself (`settled_growth`, its `SETTLE_DAYS` held equal to
+  `EUROPEPMC_SETTLE_DAYS` by a test).
 
-Python only. `bmlib/_pickling.py`'s `reduce_by_state` rebuilds a copy from
-`args` without `__init__`, then restores its attributes;
-`tests/test_exception_pickling.py` walks every module, so a new exception
-class fails it until it has a sample. PR #936 (merged) put back two ROADMAP
-rows PR #934's merge of `main` had dropped.
+## Merged 2026-12-17 to 12-19: what is still owed
 
-## PR #933 (merged): words in scripts without spaces, and #871's quote rule
+The argument is in each PR body, `CHANGELOG.md` and DECISIONS.
 
-The maintainer's calls of 2026-12-18 (DECISIONS, *words in scripts without
-spaces*): in Han, kana, Thai, Lao, Khmer and Myanmar each character is a word
-for the quote floor, `count_words` and the ellipsis pieces, and
-`quote_holds_id` compares by `_normalise`. **Filed from it**: #931 (the PDF
-title's junk rule, a `pdf-8` call), #932 (the heading table is English only)
-and #935 (`find_passage` reads a run of Han as one word at a match's edges;
-fixed on this branch).
-
-## PR #916 (merged): #885, a cell that spans rows is read
-
-`rowspan` was never read, so the cells under a spanning cell stood one column
-left, in 29% of served tables. Its text is now repeated in every row it covers
-(the maintainer's call of 2026-12-17; DECISIONS *fulltext*), in both languages,
-with no new field. `RENDERER_VERSION` 12, `jats-6`. Also bounded: the padding
-of `html_content` (36 MB from a 44 kB table since #873).
-**Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive);
-bmlibrarian_lite's Swift parser does not have this rule either
-(bmlibrarian_lite#162).
+- **PR #938** (#926, #927, #935; the maintainer's calls of 2026-12-19, no
+  corpus measured first): EU CT numbers under their own word, typographic
+  dashes read as `-` (`DASHES`), and an exact quote's edge in a script without
+  spaces. **Owed downstream**: StudyAnalyzer re-pins.
+- **PR #937** (#913): every exception bmlib defines pickles
+  (`_pickling.reduce_by_state`); `tests/test_exception_pickling.py` fails for a
+  new exception class until it has a sample.
+- **PR #933** (words in scripts without spaces, #871's quote rule) filed #931
+  (the PDF title's junk rule, a `pdf-8` call) and #932 (the heading table is
+  English only).
+- **PR #916** (#885, `rowspan` read; `RENDERER_VERSION` 12, `jats-6`): **owed
+  downstream**, StudyAnalyzer re-pins (stored JATS texts re-derive), and
+  bmlibrarian_lite's Swift parser lacks the rule (bmlibrarian_lite#162).
 
 ## The pre-release review of 2026-12-17: what merged, and what it left open
 
@@ -69,7 +62,7 @@ the maintainer chose on #906 and #908:
 | #895 | #894 | The appraisal file accepted a result and a status its own models refuse; `ci_level` is 0.95, not 95 |
 | #897 | #896 | `covered_start` is public: the step path had no way to get the `start` the pipeline uses |
 | #899 | #898 | A record a peer had just replaced read as unreadable (the inode comparison is gone, DECISIONS) |
-| #900 | (none) | This branch: #873's changelog entries, the crate's `JATSAuthorInfo::roles` line, `CLAUDE.md`'s file map and this file |
+| #900 | (none) | Docs only: #873's changelog entries, the crate's `JATSAuthorInfo::roles` line, `CLAUDE.md`'s file map and this file |
 | #903 | #901 | `release` rewrote a record through a linked `records/` |
 | #904 | #902 | `remove_unused` did not check the copy it is told to keep; the manuals say to check a download before `record_use` |
 | #914 | #911, point 3 | `PartsError` could not be pickled |
@@ -97,7 +90,7 @@ findings that had no PR; closed ones are marked):
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
 - **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
 - **#913**: closed by PR #937.
-- **#926**, **#927**: fixed on this branch (above), without the measurement
+- **#926**, **#927**: closed by PR #938 (above), without the measurement
   the issues asked for (the maintainer's call).
 - **#930** Rust's Cochrane assessor logs a host's stop as a condensation
   refusal, and refuses silently when it has no condenser (PR 929's review).
@@ -111,8 +104,9 @@ Rust's errors, two manual examples that do not run.
 **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
 version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 93 "unreleased" markers outside the changelogs, and Unreleased's two Added and
-two Fixed headings to merge. The day samplers for #833 and #759 are due on
-2026-12-20 and 2027-01-05; until then the settle constants are bounds, and the
+two Fixed headings to merge. The day samplers for #833 and #759 ran on
+2026-12-20 and are due again on 2027-01-05; until then the settle constants
+are bounds, and the
 notes must not call them measured. #865 and #861 are open on unreleased
 surface.
 
@@ -150,17 +144,18 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 
 ## Left open by #759 (PR #842, merged)
 
-- **Owed: run `scripts/sample_biorxiv_details_days.py` again**, ideally on
-  #833's days (2026-12-20, 2027-01-05), about fifteen minutes a
+- **Owed: run `scripts/sample_biorxiv_details_days.py` again** on
+  2027-01-05 (with #833's run), about fifteen minutes a
   run, **at several times of day**, and read `--summary`. Its ages run from
   midnight UTC at the day's end; `sync()` counts a day over at age 0.5, and a
   day is final from the first fetch at age 0.5 + `DETAILS_SETTLE_DAYS`, so the
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-6** (2026-12-07 08:10 to 12-15 12:01 UTC; corpus
-  `tests/data/biorxiv_details_day_counts.json`): of 38 days per server counted
-  twice from age 0.5 **none changed** (2026-12-07 up to age 7.5). **Next**: 12-20.
+- **Runs 1-7** (2026-12-07 08:10 to 12-20 04:17 UTC; corpus
+  `tests/data/biorxiv_details_day_counts.json`): of 44 days per server counted
+  twice from age 0.5 **none changed** (2026-12-07 up to age 12.2). **Next**:
+  2027-01-05, then set the constant (the maintainer's call of 2026-12-20).
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -178,13 +173,13 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
   earlier count, the fetcher's own open-access search gained 2,611 records on 29
   of 34 days, 1,321 of them on 2025-12-03 (1,372 full texts stamped with a day a
   year old). No settle period covers a gain at age 376, so do not raise the
-  constant for it; this branch re-fetches the days. The bulk gains of 2026-12-05
+  constant for it; #858 (PR #887) re-fetches the days. The bulk gains of 2026-12-05
   and 12-06 (20 → 2,459 open access) came on days not yet settled when last
   counted, so they prove no loss.
-- **Owed, #833: run `scripts/sample_europepmc_days.py` on 2026-12-20 and
-  2027-01-05** (20 to 90 minutes) and read each day's growth over its highest
-  count taken once settled (3 days past 12:00 UTC after the day): it says how
-  late records come, so whether 50 in `EUROPEPMC_RECHECK_AGE_PERCENT` fits.
+- **Owed, #833: run `scripts/sample_europepmc_days.py` on 2027-01-05** (20 to
+  90 minutes; run 6 was 2026-12-20, above) and read `--summary`'s growth once
+  settled: it says how late records come, so whether 50 in
+  `EUROPEPMC_RECHECK_AGE_PERCENT` fits.
 - StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (Evidence weight).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
@@ -350,11 +345,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-6`).
-- **Tests on branch `fix/ids-dashes-eu-ct-han-edges-926-927-935`**, the last
-  measured (2026-12-19, PostgreSQL 18 required): Python 12,469 passed + 23
-  skipped (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust workspace 2,124 passed, clippy `-D warnings`, `cargo fmt` and
-  `cargo doc -D warnings` clean.
+- **Tests on branch `data/day-samplers-2026-12-20`**, the last measured
+  (2026-12-20, PostgreSQL 18 required): Python 12,473 passed + 23 skipped
+  (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
+  Rust untouched since PR #938: workspace 2,124 passed, clippy `-D warnings`,
+  `cargo fmt` and `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

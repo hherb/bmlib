@@ -395,7 +395,7 @@ The `scripts/sample_*.py` runners hit live APIs and are the evidence behind cura
 | `sample_api_failures.py` | the `_ORDINARY_STATUSES` sets, the `User-Agent`, #457's 500 reading |
 | `sample_extractor_signals.py` | `quality/extractors.py`, run before **and after** a change; `test_extractor_sampler.py` fails until the committed corpora are re-measured (#368) |
 | `sample_html_pages.py` | `HTML_ELEMENT_ALLOWANCE` and `ELEMENTS_PER_TAG` (Rust), `HTML_MAX_TAGS`, `HTML_PARSE_MAX_BYTES` — real pages' elements, sizes, `<` counts and the parse child's peak memory, fetched (`tests/data/html_page_shapes.json`, #726) and saved with SingleFile (`--saved-dir`, `tests/data/html_saved_page_shapes.json`, #656) |
-| `sample_europepmc_days.py` | `EUROPEPMC_SETTLE_DAYS` and the day clause of `fetch_europepmc` — each run appends a snapshot of day counts to `tests/data/europepmc_day_counts.json`, so run it on several days; `--summary` reads a day's counts by age (#792, #833) |
+| `sample_europepmc_days.py` | `EUROPEPMC_SETTLE_DAYS` and the day clause of `fetch_europepmc` — each run appends a snapshot of day counts to `tests/data/europepmc_day_counts.json`, so run it on several days; `--summary` reads a day's counts by age, and its growth once settled (#792, #833) |
 | `sample_biorxiv_details_days.py` | `DETAILS_SETTLE_DAYS` — each run appends a snapshot of the `total` each `/details` day declares, both servers, to `tests/data/biorxiv_details_day_counts.json`, so run it on several days at several times of day; `--summary` reads a day's totals by age from the day's end in UTC (#759) |
 
 Rules the samplers share. These are the ones a new instrument gets wrong:
