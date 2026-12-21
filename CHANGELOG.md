@@ -122,6 +122,30 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A PDF title in Cyrillic, Greek or Korean is read** (#940, Python and
+  Rust, `"pdf-9"`). Their letters separated tokens, so a Russian, Ukrainian,
+  Bulgarian, Greek or Korean metadata title normalised to nothing and was
+  always refused. A token may now hold Cyrillic and Hangul letters beside
+  ASCII's, and Greek letters three or more together. A Greek letter alone or
+  in a pair is still a separator (`_GREEK_WORD_MIN_LETTERS`): English titles
+  use them as symbols (`Pol α`, `β-Thalassemia`), and counting every Greek
+  letter refused 5 of the title corpus's 325 rows that are accepted today
+  (the `/Title` had dropped the letter, or the page printed it from a symbol
+  font). With the rule no row's verdict moves. The price is that a Greek
+  word of one or two letters (`η`, `με`) is dropped, from both sides. A final
+  `ς` reads as `σ`, a Hangul syllable is compared as its jamo, and two
+  characters a PDF prints for another are read as the one meant: U+2206
+  INCREMENT as `Δ`, and U+318D (the interpunct of Korean typesetting) as a
+  separator. Measured on 54 real PDFs in Russian, Ukrainian, Bulgarian, Greek
+  and Korean: of the 46 whose page 1 has text, the article's title is found
+  on 40 (none before; the other six print a cover or an English title first,
+  or their record title is damaged). The tests use real titles and pages
+  from those PDFs; the title corpus still holds no row in these scripts.
+  Other scripts (Arabic, Hebrew, Devanagari) and the letters NFKD does not
+  fold (`ø`, `ß`) still separate. Of the 97,904 article titles in PMC's
+  `oa_comm` package `PMC012xxxxxx`, 16 now normalise differently: 11 Russian
+  ones, three English ones holding a Cyrillic letter typed for a Latin one,
+  and two English ones holding three Greek letters together.
 - **A `<role>` is read as a name is** (#861, Python and Rust, `"jats-7"`).
   `JATSAuthorInfo.roles` kept a marker deposited inside a `<role>`
   (`Super<xref ref-type="fn">a</xref>vision` read `Superavision`), and took a
@@ -149,7 +173,7 @@ All notable changes to bmlib are documented here. The format is based on
   before) is a token of its own, so such a title has words to count and to
   find on page 1. Limit: no word boundary falls inside Han, so a `/Title` cut
   inside a run of it is accepted (pinned by a test). Greek, Cyrillic and
-  Hangul titles still normalise to nothing (filed as #940).
+  Hangul titles are #940, above.
 - **Section headings in ten other languages** (#932, Python and Rust,
   `"pdf-8"`). `SectionSegmenter.SECTION_PATTERNS` gains the headings papers in
   German, French, Spanish, Portuguese, Italian, Dutch, Polish, Russian,

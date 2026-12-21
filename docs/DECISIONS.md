@@ -7648,7 +7648,8 @@ wider list in `assess_full_text` alone), from a survey of real papers.
   `_titles`). **Left as a limit**: anchoring holds only at a run's edge, so a
   `/Title` cut inside a run of Han is accepted (a `shortcut:` note and a
   test); Greek, Cyrillic and Hangul titles still normalise to nothing, as the
-  Rust port's note on its token pattern already chose. Nothing was measured: the
+  Rust port's note on its token pattern already chose (until #940, the
+  section after this one). Nothing was measured: the
   title corpus (`tests/data/pdf_metadata_titles.json`) holds no CJK row.
 - **#932: the survey.** `scripts/measure_heading_languages.py` over the 13
   `oa_comm_xml` baseline packages of 2025-06-26: 16,207 articles whose
@@ -7705,6 +7706,83 @@ wider list in `assess_full_text` alone), from a survey of real papers.
   word-bounded search never finds `方法` in `研究方法论`, and compound
   headings (`结果与讨论`, `讨论及文献复习`, `总结与展望`) are members of their
   own. Roman numbering is not stripped, so `ii. 方法` is found at 0.7.
+
+## fulltext — a PDF title in Cyrillic, Greek or Korean (#940)
+
+The maintainer's call of 2026-12-22: these titles are read, in both
+languages, with a `pdf-` bump (`pdf-9`); the method was left open.
+
+- **Not every Unicode letter, as the issue suggested, and not every Greek
+  letter.** The first cut let a token hold any letter of the three scripts.
+  Over the title corpus (`tests/data/pdf_metadata_titles.json`, 325 rows)
+  that refused five rows accepted today, four of them `match` rows: in
+  PMC12786485, PMC12787331 and PMC12838782 the `/Title` dropped the Greek
+  letter the page prints (`-Thalassemia` for `β-Thalassemia`), and in
+  10.1101/2024.08.08.607175 and 10.64898/2026.08.17.745327 the page prints
+  `α` from a symbol font, as U+F061. They match only while the letter is a
+  separator on both sides. All 78 Greek runs in the corpus (3 in titles, 75
+  on pages) are one letter long. So **a Greek letter is a word character
+  only three or more together** (`_GREEK_WORD_MIN_LETTERS`), and with that
+  no row's verdict, title or junk reading moves. The corpus constrains the
+  bound only to be more than 1; 3 rather than 2 is argued from `γδ` and `αβ`
+  (T cells), not measured. The price is a Greek word of one or two letters
+  (`η`, `με`, `το`), dropped from both sides alike: do not "fix" that by
+  lowering the bound without re-running the corpus.
+- **Only the three scripts.** `ø`, `ß`, Arabic, Hebrew and Devanagari still
+  separate (pinned by `test_other_scripts_still_separate`). Widening to
+  `[^\W_]+` would have moved every title with a letter NFKD does not fold,
+  and the two languages' Unicode tables would have had to agree everywhere;
+  over three blocks they are compared code point by code point
+  (`normalise/table-*` in `rust/oracle/titles_cases.json`, identical under
+  Python 3.11, 3.12 and 3.13 and in Rust).
+- **Hangul is compared as jamo.** NFKD spells a syllable as its conjoining
+  jamo, so the token class is the jamo block alone and a PDF that stores
+  jamo matches one that stores syllables. The normalised form is not meant
+  to be shown.
+- **A final sigma is a sigma.** Rust lowercases by character and has no
+  word end; Python's `str.lower()` applies the final-sigma rule. Folding `ς`
+  to `σ` makes the two agree and makes a title set in capitals match.
+- **Two characters are read as the one a PDF means by them**, each from a
+  real page: U+2206 INCREMENT for `Δ` (the Adobe Glyph List's name for the
+  glyph `Delta`; doi:10.56883/aijmt.2011.511) and U+318D HANGUL LETTER ARAEA
+  as a separator (Korean typesetting's interpunct, where the record has
+  U+00B7; doi:10.56786/phwr.2022.15.43.2734). An araea that is a vowel of a
+  Middle Korean word is thereby a separator too; no such title was seen.
+- **Rust's `is_combining_mark` follows Python.** It named four blocks; a
+  Cyrillic titlo (U+0483) lies in none, so the word around it split in Rust
+  alone. It now asks for a canonical combining class, as
+  `unicodedata.combining` does, which also stops an enclosing circle
+  (U+20DD, class 0) from joining two words in Rust alone.
+- **What was measured, and what was not.** 54 open-access PDFs found through
+  Crossref on 2026-12-22 (12 Russian, 12 Ukrainian, 12 Bulgarian, 6 Greek, 12
+  Korean; a Greek publisher's site refused the downloads, hence 6). On the
+  46 whose page 1 has text, the record's title is found on page 1 in 40
+  (none on `main`); the other six print a cover (2) or an English title
+  first (3), or the record title carries `&amp;` (1). **Only 2 of the 54
+  carry a `/Title` in their own script** (40 are empty, 12 hold a file name,
+  a job name or an English title): one real Greek title, now accepted, and
+  one word-processor file name in Hangul on an image-only page, now accepted
+  unchecked, as an ASCII file name of three words already is. So the tests
+  use real record titles against real pages, and the corpus still holds no
+  row in these scripts: the acceptance rate of real `/Title` values there is
+  not measured (#944: the sampler can neither draw nor label such a row).
+- **Left as a limit**: a Cyrillic letter typed for a Latin one inside an
+  English word (`Аmygdala`, 3 of 97,904 titles in `PMC012xxxxxx`) now joins
+  its word instead of splitting it; both sides read it alike.
+- **Left as a limit: a Korean title wrapped inside a word is refused.**
+  Korean typesetting breaks a line between any two syllables, with no hyphen
+  to say so, and a line break always separates two tokens (`비\n교` is not
+  `비교`). None of the 54 PDFs was refused for it, so the rule is not widened
+  for it (a `shortcut:` note at the containment test, both languages).
+- **Rust closes a hyphenated line break as Python does** (found in review,
+  older than #940). Python's `\s*\n\s*` takes the whole run of whitespace;
+  Rust took one line break and spaces, tabs and CRs, so a line number inside
+  the break (`слу-\n12\nчай`, which leaves a blank line once it is cut) or a
+  no-break space kept the word split in Rust alone. Python's reading stands
+  where it costs a title too: a compound broken at its own hyphen around a
+  line number (`anti-\n1\ntumor`) closes to `antitumor`, so the corpus's
+  10.64898/2026.05.07.723520, which Rust alone accepted, is now refused by
+  both, as `anti-\ntumor` always was.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 

@@ -182,7 +182,7 @@ registry, and `.gitignore` covers it.
 | `context_processor/` | 1,710 lines, 4 files | 3 files | **ported**, 20 named tests + 62 oracle cases. The rendering hooks (`format_item` / `format_consolidated_item`) are reached through `ItemRouting`; until round 46 nothing called them |
 | `fulltext/jats_text` | 1,816 (reader) | 1 file | **ported** — whitespace, locator joining, LaTeX deposits, formula spacing. 12 named tests + 74 oracle cases |
 | `fulltext/_parse_audit` | 345 lines | 1 file | **ported** — the unwind audit. 7 named tests + 42 oracle cases |
-| `fulltext/_titles` | 289 lines | 1 file | **ported** — the PDF-title corroboration. 15 named tests + 74 oracle cases |
+| `fulltext/_titles` | 390 lines | 1 file | **ported** — the PDF-title corroboration. 16 named tests + 154 oracle cases |
 | `fulltext/models` | 915 lines | 1 file | **ported** — 14 structs, 2 enums; every field list diffed against Python's. 4 unit tests |
 | `transparency/models` | 707 lines | 1 file | **ported** — 4 enums, both partitions named, `calculate_risk_level`. 9 named tests + 43 oracle cases |
 | `fulltext/jats_parser` (reader) | 3,214 code | 1 file | **ported** — 77/77 oracle documents byte-for-byte; 13 QUIRKs recorded. 23 named tests + 77 oracle cases |
@@ -403,7 +403,7 @@ rust/oracle/jats_text_cases.json  74 cases, all diffed strictly
 rust/oracle/dump_parse_audit.py   the unwind audit, every field alone
 rust/oracle/parse_audit_cases.json 42 cases, all diffed strictly
 rust/oracle/dump_titles.py        PDF-title corroboration + normalisation
-rust/oracle/titles_cases.json     91 cases, all diffed strictly
+rust/oracle/titles_cases.json     154 cases, all diffed strictly
 rust/oracle/dump_transparency.py  the enum partitions and the risk rule
 rust/oracle/transparency_cases.json 43 cases, all diffed strictly
 rust/oracle/dump_analyzer.py      the multi-API analysis itself

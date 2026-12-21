@@ -46,6 +46,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::fulltext::canonical::UNSPACED_SCRIPT_RANGES;
+use crate::pyvalue::is_python_space;
 
 /// A title of fewer than this many words is not an article title.
 ///
@@ -72,22 +73,78 @@ pub const MIN_TITLE_WORDS: usize = 3;
 /// page with its distinguishing token gone.
 pub const MAX_LINE_NUMBER_DIGITS: usize = 4;
 
+/// Cyrillic (with its Supplement) and Hangul (#940), as inclusive code point
+/// ranges: their letters and numbers make words as ASCII's do. Hangul is its
+/// jamo block alone, because NFKD spells every syllable, compatibility jamo
+/// and halfwidth jamo as conjoining jamo before `TOKEN` sees it. The Python's
+/// `_WORD_SCRIPT_RANGES`; the `normalise/table-*` oracle cases hold both
+/// languages' Unicode tables to one answer for every code point of these
+/// ranges and of [`GREEK_RANGE`].
+const WORD_SCRIPT_RANGES: [(u32, u32); 2] = [(0x0400, 0x052F), (0x1100, 0x11FF)];
+
+/// Greek and Coptic (#940). Its letters make a word only
+/// [`GREEK_WORD_MIN_LETTERS`] or more together.
+const GREEK_RANGE: (u32, u32) = (0x0370, 0x03FF);
+
+/// Fewer Greek letters than this together are a symbol, not a word.
+///
+/// An English title uses Greek letters as symbols (`Pol α`, `NF-κB`,
+/// `β-Thalassemia`), and the two sides often disagree about them: of the
+/// corpus's 325 rows, three `/Title` values dropped the letter the page prints
+/// and two pages print it from a symbol font, as a private-use code point. All
+/// five are accepted while the letter is a separator on both sides, and all
+/// five are refused if it is a word. Every one of the corpus's 78 Greek runs is
+/// a single letter, so the corpus constrains this bound only to be more than 1.
+/// **3 rather than 2 is argued, not measured**: `γδ` and `αβ` (T cells) are
+/// symbols too.
+///
+/// The cost is to Greek itself: a word of one or two letters (`η`, `με`, `το`)
+/// is dropped, from both sides alike, so it is neither counted nor compared.
+pub const GREEK_WORD_MIN_LETTERS: usize = 3;
+
 /// Reduce `text` to the form both sides of the corroboration test compare in.
 ///
 /// Line-break hyphenation is closed up first; the text is then decomposed,
 /// its combining marks dropped, lowercased, and reduced to its tokens (runs of
-/// ASCII letters and digits, and each letter or number of a script written
-/// without spaces: see `TOKEN`) joined by single spaces, so `"新冠病毒"` is
-/// `"新 冠 病 毒"` (#931). That absorbs the differences which separate a correct
-/// metadata title from its printed form — case, the terminal period metadata
-/// usually drops, en-dash versus hyphen, ligatures, diacritics, and the line
-/// break a wrapped title carries — while keeping every difference that changes
-/// what the string says.
+/// ASCII letters and digits, of Cyrillic and Hangul and of Greek words, and
+/// each letter or number of a script written without spaces: see `TOKEN`)
+/// joined by single spaces, so `"新冠病毒"` is `"新 冠 病 毒"` (#931). That
+/// absorbs the differences which separate a correct metadata title from its
+/// printed form — case, the terminal period metadata usually drops, en-dash
+/// versus hyphen, ligatures, diacritics, and the line break a wrapped title
+/// carries — while keeping every difference that changes what the string says.
+///
+/// Three consequences of the fold in Cyrillic, Greek and Hangul (#940): `й`
+/// reads as `и` (as `é` reads as `e`), a final `ς` reads as `σ`, and a Hangul
+/// syllable is compared as its jamo. The final sigma is folded by name because
+/// the two languages lowercase `Σ` differently (`char::to_lowercase` knows no
+/// word end, Python's `str.lower()` does), and because a title set in capitals
+/// has no final sigma to tell apart.
+///
+/// Two characters a PDF's text gives for another are read as the one meant,
+/// each seen in a real PDF's page 1 beside a record title that spells the
+/// character itself. U+2206 INCREMENT is what the Adobe Glyph List calls the
+/// glyph `Delta`, so a Greek page prints `Διεπιστημονική` with it (`Ω` and `μ`
+/// arrive as U+2126 and U+00B5, which NFKD already folds). U+318D HANGUL
+/// LETTER ARAEA is the interpunct of Korean typesetting where the record has
+/// U+00B7; NFKD would make it a jamo and join the two words, so it is a space
+/// before NFKD sees it.
 #[must_use]
 pub fn normalise(text: &str) -> String {
-    let closed = close_line_break_hyphens(text);
+    let closed: String = close_line_break_hyphens(text)
+        .chars()
+        .map(|c| match c {
+            '\u{2206}' => '\u{0394}',
+            '\u{318d}' => ' ',
+            other => other,
+        })
+        .collect();
     let stripped = strip_combining_marks(&closed);
-    let lowered: String = stripped.chars().flat_map(char::to_lowercase).collect();
+    let lowered: String = stripped
+        .chars()
+        .flat_map(char::to_lowercase)
+        .map(|c| if c == 'ς' { 'σ' } else { c })
+        .collect();
     TOKEN
         .find_iter(&lowered)
         .map(|m| m.as_str())
@@ -95,18 +152,18 @@ pub fn normalise(text: &str) -> String {
         .join(" ")
 }
 
-/// A token: a run of ASCII letters and digits, which is what the Python's
-/// `[a-z0-9]+` matches, or one letter or number of a script written without
-/// spaces (#931; [`UNSPACED_SCRIPT_RANGES`]), so that a Chinese title has
-/// words to count and to find on page 1. Above the Basic Multilingual Plane
-/// the range alone decides, as in the PICO agent's `WORD_TOKEN`.
+/// A token: a run of ASCII letters and digits, of the letters and numbers of
+/// Cyrillic and Hangul ([`WORD_SCRIPT_RANGES`]) and of Greek letters
+/// [`GREEK_WORD_MIN_LETTERS`] or more together (#940), or one letter or number
+/// of a script written without spaces (#931; [`UNSPACED_SCRIPT_RANGES`]), so
+/// that a Russian or a Chinese title has words to count and to find on page 1.
+/// Above the Basic Multilingual Plane the range alone decides, as in the PICO
+/// agent's `WORD_TOKEN`.
 ///
-/// **Every other non-ASCII letter is a separator**: a Greek or Cyrillic title
-/// normalises to nothing and is refused as wordless, and a ligature NFKD does
-/// not decompose (`æ`) splits the token it sits in. Reproduced rather than
-/// widened — a widened class would make two spellings compare equal that the
-/// source tells apart, which is a new claim about a document rather than a
-/// tidier reading of one.
+/// **Every other non-ASCII letter is a separator**: an Arabic or Hebrew title
+/// normalises to nothing and is refused as junk, a Greek letter alone or in a
+/// pair is a symbol, and a ligature NFKD does not decompose (`æ`) splits the
+/// token it sits in.
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
     let ranges = |keep: fn(&(u32, u32)) -> bool| -> String {
         UNSPACED_SCRIPT_RANGES
@@ -117,8 +174,18 @@ static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
     };
     let bmp = ranges(|&(_, high)| high <= 0xFFFF);
     let astral = ranges(|&(low, _)| low > 0xFFFF);
+    let class = |spans: &[(u32, u32)]| -> String {
+        let spans: String = spans
+            .iter()
+            .map(|(low, high)| format!("\\x{{{low:X}}}-\\x{{{high:X}}}"))
+            .collect();
+        format!("[[\\p{{L}}\\p{{N}}]&&[{spans}]]")
+    };
+    let word = class(&WORD_SCRIPT_RANGES);
+    let greek = class(&[GREEK_RANGE]);
     Regex::new(&format!(
-        "[a-z0-9]+|[[\\p{{L}}\\p{{N}}]&&[{bmp}]]|[{astral}]"
+        "(?:[a-z0-9]|{word}|{greek}{{{GREEK_WORD_MIN_LETTERS},}})+\
+         |[[\\p{{L}}\\p{{N}}]&&[{bmp}]]|[{astral}]"
     ))
     .expect("a fixed pattern")
 });
@@ -140,23 +207,17 @@ pub fn close_line_break_hyphens(text: &str) -> String {
     while index < chars.len() {
         let ch = chars[index];
         if is_hyphen(ch) {
-            // Look past horizontal whitespace and one line break.
-            let mut probe = index + 1;
-            while probe < chars.len()
-                && (chars[probe] == ' ' || chars[probe] == '\t' || chars[probe] == '\r')
-            {
-                probe += 1;
-            }
-            if probe < chars.len() && chars[probe] == '\n' {
-                probe += 1;
-                while probe < chars.len()
-                    && (chars[probe] == ' ' || chars[probe] == '\t' || chars[probe] == '\r')
-                {
-                    probe += 1;
-                }
-                // A break follows the hyphen, so the hyphen and the break go and
-                // the word joins up.
-                index = probe;
+            // Python's `\s*\n\s*`: the whole run of whitespace, where it holds a
+            // line break. A line number cut from the page leaves a blank line
+            // here, so the run may hold more than one.
+            let run = chars[index + 1..]
+                .iter()
+                .take_while(|c| is_python_space(**c))
+                .count();
+            let after = index + 1 + run;
+            if chars[index + 1..after].contains(&'\n') {
+                // The hyphen and the break go and the word joins up.
+                index = after;
                 continue;
             }
         }
@@ -302,6 +363,11 @@ pub fn accepted_metadata_title_why(
     // ("新冠肺炎患者" on a page printing "重症新冠肺炎患者的研究") is accepted.
     // Upgrade (match whole printed lines there) once a measured CJK row shows
     // a truncated /Title (#931).
+    //
+    // shortcut: Korean is typeset with line breaks inside a word and no hyphen,
+    // and a break always separates here, so a Korean title wrapped that way is
+    // refused. Upgrade (compare Hangul without its spaces) once a measured
+    // Korean /Title is lost to it (#940).
     if format!(" {page} ").contains(&format!(" {wanted} ")) {
         return Ok(title);
     }
@@ -338,10 +404,13 @@ pub fn strip_combining_marks(text: &str) -> String {
 
 /// Whether `ch` is a combining mark this module drops.
 ///
-/// The combining diacritical marks block, plus the combining half marks. A mark
-/// outside it is kept, because a mark this module cannot name is not one it
-/// should silently delete from a title.
+/// **A character with a canonical combining class**, which is what the Python's
+/// `unicodedata.combining(c)` asks. It was four named blocks until #940, and
+/// that differed from Python both ways: a Cyrillic titlo (U+0483) or a mark of
+/// the Combining Diacritical Marks Supplement (U+1DC4) was kept and split the
+/// word it sat in, and an enclosing circle (U+20DD, class 0) was dropped and
+/// joined two.
 #[must_use]
 pub fn is_combining_mark(ch: char) -> bool {
-    matches!(ch as u32, 0x0300..=0x036f | 0x1ab0..=0x1aff | 0x20d0..=0x20ff | 0xfe20..=0xfe2f)
+    unicode_normalization::char::canonical_combining_class(ch) != 0
 }

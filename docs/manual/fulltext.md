@@ -2786,11 +2786,33 @@ lowercased, reduced to `[a-z0-9]+` tokens joined by single spaces (each
 letter of a script written without spaces, Han, kana or Thai, is a token of
 its own *(unreleased, `"pdf-8"`, #931)*, so a Chinese title of three
 characters or more has three words or more and is found on page 1 like any
-other; Greek, Cyrillic and Hangul letters still separate tokens) — and the
-title is accepted when page 1's normalised text contains it **as whole
-tokens**. That absorbs case, the terminal period metadata usually drops,
-en-dash versus hyphen, ligatures, diacritics and the line break a wrapped
-title carries, while rejecting a string the paper never states.
+other) — and the title is accepted when page 1's normalised text contains it
+**as whole tokens**. That absorbs case, the terminal period metadata usually
+drops, en-dash versus hyphen, ligatures, diacritics and the line break a
+wrapped title carries, while rejecting a string the paper never states.
+
+**Cyrillic, Greek and Korean titles** *(unreleased, `"pdf-9"`, #940)*: a
+token may also hold Cyrillic and Hangul letters, and Greek letters three or
+more together, so a Russian, Ukrainian, Greek or Korean title has words to
+count and to find. What that means in each script:
+
+- **Cyrillic**: `й` reads as `и` and `ё` as `е`, as `é` reads as `e` (NFKD
+  splits off the mark, on both sides alike).
+- **Greek**: accents are dropped and a final `ς` reads as `σ`, so a title
+  set in capitals matches. **A Greek letter alone or in a pair is still a
+  separator**, because English titles use them as symbols (`TGF-β`, `γδ`)
+  and the `/Title` often drops them or the page prints them from a symbol
+  font; the price is that a Greek word of one or two letters (`η`, `με`) is
+  neither counted nor compared. A `Δ` the page prints as U+2206 INCREMENT is
+  read as `Δ`.
+- **Korean**: a syllable is compared as its jamo, however the PDF spells it,
+  and U+318D `ㆍ` between two words is the interpunct it is typeset as. A
+  title the page wraps inside a word, as Korean typesetting does without a
+  hyphen, is refused: a line break separates two tokens.
+
+Every other letter outside ASCII still separates: `ø` and `ß`, Arabic,
+Hebrew, Devanagari. A title wholly in one of those scripts normalises to
+nothing and is refused.
 
 The line-number step matters more than it sounds: preprint servers number the
 lines of a submitted manuscript and PyMuPDF reports each number as its own
@@ -3026,7 +3048,8 @@ doc.converter_version                     # "jats-7"
   `OTHER`, *0.13.0*; `"pdf-7"` names "Method", "Result", "Discussions"
   and "Experimental" headings, *0.13.0*; `"pdf-8"` names headings in ten
   other languages and reads a title in a script without spaces, #931 and
-  #932, *unreleased*) and
+  #932, *unreleased*; `"pdf-9"` reads a title in Cyrillic, Greek or Korean,
+  #940, *unreleased*) and
   `HTML_CANONICAL_VERSION`. A
   stored canonical text whose version is older than the current one may be
   laid out differently now; what to do about that is the caller's call.

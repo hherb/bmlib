@@ -16,14 +16,14 @@
 
 //! The PDF-title corroboration — the oracle and the named tests.
 //!
-//! The corpus (74 cases) diffs each function against Python's, including 40
+//! The corpus (154 cases) diffs each function against Python's, including 89
 //! normalisation cases chosen to exercise every transformation the rule claims to
 //! absorb. The named tests state the two arguments the oracle cannot: why the
 //! uncheckable cases are opposite, and why the junk backstop runs first.
 
 use bmlib::fulltext::titles::{
     accepted_metadata_title, accepted_metadata_title_why, looks_like_junk, normalise,
-    page_text_for_matching, TitleRefusal,
+    page_text_for_matching, TitleRefusal, GREEK_WORD_MIN_LETTERS,
 };
 use serde_json::{json, Value};
 
@@ -184,14 +184,71 @@ fn the_fold_is_nfkd_and_not_a_guess() {
     assert_eq!(normalise("\u{de}or"), "or");
     // A character NFKD *does* fold, for contrast — `é` is a base plus a mark.
     assert_eq!(normalise("Caf\u{e9}"), "cafe");
-    // **A non-ASCII letter is a separator, not a word character**, because the
-    // token rule is `[a-z0-9]+` — so a Greek title keeps only its Latin words and
-    // a wholly Cyrillic one normalises to nothing.
-    assert_eq!(normalise("\u{3b1}\u{3b2}\u{3b3} study"), "study");
-    assert_eq!(normalise("\u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b}"), "");
+    // **A letter outside ASCII is a separator, not a word character**, unless
+    // it is Cyrillic, Hangul or one of three or more Greek letters together
+    // (#940) — so an Arabic title normalises to nothing.
+    assert_eq!(
+        normalise("\u{62f}\u{631}\u{627}\u{633}\u{629} \u{633}\u{631}\u{64a}\u{631}\u{64a}\u{629}"),
+        ""
+    );
     // Which means such a title is refused as **junk**, not as wordless: the
     // junk rule counts words and runs first. See the refusal test.
-    assert!(normalise("\u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b}").is_empty());
+}
+
+/// **#940: Cyrillic and Hangul letters make words, and Greek letters do three
+/// or more together.** The oracle holds every code point of the three ranges;
+/// these state the rule.
+#[test]
+fn greek_cyrillic_and_hangul_letters_make_words() {
+    assert_eq!(
+        normalise("\u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b}"),
+        "\u{436}\u{443}\u{440}\u{43d}\u{430}\u{43b}"
+    );
+    // A Hangul syllable is compared as its jamo, however the PDF spells it.
+    assert_eq!(
+        normalise("\u{d55c}\u{ae00}"),
+        "\u{1112}\u{1161}\u{11ab}\u{1100}\u{1173}\u{11af}"
+    );
+    // Three Greek letters are a word; one or two are a symbol, as an English
+    // title uses them, and still separate.
+    assert_eq!(
+        normalise("\u{391}\u{392}\u{393} study"),
+        "\u{3b1}\u{3b2}\u{3b3} study"
+    );
+    assert_eq!(
+        normalise("NF-\u{3ba}B in \u{3b3}\u{3b4} T cells"),
+        "nf b in t cells"
+    );
+    assert_eq!(GREEK_WORD_MIN_LETTERS, 3, "the bound is a decision");
+    // A final sigma is a sigma: `char::to_lowercase` knows no word end, and a
+    // title set in capitals has none to tell apart.
+    assert_eq!(
+        normalise("\u{3a6}\u{3a1}\u{39f}\u{39d}\u{3a4}\u{399}\u{394}\u{391}\u{3a3}"),
+        normalise("\u{3c6}\u{3c1}\u{3bf}\u{3bd}\u{3c4}\u{3af}\u{3b4}\u{3b1}\u{3c2}")
+    );
+    assert_eq!(
+        normalise("\u{3c6}\u{3c1}\u{3bf}\u{3bd}\u{3c4}\u{3af}\u{3b4}\u{3b1}\u{3c2}"),
+        "\u{3c6}\u{3c1}\u{3bf}\u{3bd}\u{3c4}\u{3b9}\u{3b4}\u{3b1}\u{3c3}"
+    );
+    // A Delta printed as U+2206 INCREMENT is a Delta, and U+318D between two
+    // Korean words is an interpunct, not the jamo NFKD would make of it.
+    assert_eq!(normalise("\u{2206}\u{3b9}\u{3b5}\u{3c0}\u{3b9}\u{3c3}\u{3c4}\u{3b7}\u{3bc}\u{3bf}\u{3bd}\u{3b9}\u{3ba}\u{3ae}"), normalise("\u{394}\u{3b9}\u{3b5}\u{3c0}\u{3b9}\u{3c3}\u{3c4}\u{3b7}\u{3bc}\u{3bf}\u{3bd}\u{3b9}\u{3ba}\u{3ae}"));
+    assert_eq!(
+        normalise("\u{cf54}\u{d638}\u{d2b8}\u{318d}\u{b808}\u{c9c0}\u{c2a4}\u{d2b8}\u{b9ac}"),
+        normalise("\u{cf54}\u{d638}\u{d2b8}\u{b7}\u{b808}\u{c9c0}\u{c2a4}\u{d2b8}\u{b9ac}")
+    );
+}
+
+/// **A combining mark is a character with a canonical combining class**, as
+/// Python's `unicodedata.combining` has it. Four named blocks stood here until
+/// #940 and differed both ways.
+#[test]
+fn a_combining_mark_is_one_by_its_combining_class() {
+    // A Cyrillic titlo and a mark of the supplement are dropped: the word joins.
+    assert_eq!(normalise("\u{430}\u{483}\u{431}"), "\u{430}\u{431}");
+    assert_eq!(normalise("a\u{1dc4}b"), "ab");
+    // An enclosing circle has class 0: it stays, and separates.
+    assert_eq!(normalise("a\u{20dd}b"), "a b");
 }
 
 // ---------------------------------------------------------------------------
@@ -369,9 +426,14 @@ fn every_refusal_names_its_reason() {
         Err(TitleRefusal::JunkShape)
     );
     assert_eq!(
-        accepted_metadata_title_why(Some("\u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b} \u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b} \u{416}\u{443}\u{440}"), page),
+        accepted_metadata_title_why(Some("\u{62f}\u{631}\u{627}\u{633}\u{629} \u{633}\u{631}\u{64a}\u{631}\u{64a}\u{629} \u{62c}\u{62f}\u{64a}\u{62f}\u{629}"), page),
         Err(TitleRefusal::JunkShape),
-        "a wholly non-ASCII title is junk too, since it counts as no words"
+        "a title in a script with no tokens is junk too, since it counts as no words"
+    );
+    // A Cyrillic title has words since #940, so it is judged against the page.
+    assert_eq!(
+        accepted_metadata_title_why(Some("\u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b} \u{416}\u{443}\u{440}\u{43d}\u{430}\u{43b} \u{416}\u{443}\u{440}"), page),
+        Err(TitleRefusal::NotPrinted)
     );
     assert_eq!(
         accepted_metadata_title_why(Some("A Perfectly Good Title"), page),
