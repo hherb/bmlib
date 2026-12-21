@@ -1,12 +1,11 @@
 # HANDOVER — bmlib development
 
 _Last updated: 2026-12-22 (**#940, branch `fix/pdf-titles-scripts-940`**;
-**PR #942 (#861, #930) is open beside it**; before them PRs #941 (#931, #932),
-#939 (the day samplers' 2026-12-20 runs), #938 (#926, #927, #935) and #937
-(#913, every exception picklable)). **0.14.0 is on PyPI**
-(checked 2026-12-16) and tagged `v0.14.0` on
-`e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io serves
-0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
+before it PRs #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
+2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
+picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
+on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
+serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
@@ -31,12 +30,23 @@ hold every code point of the three blocks, identical under Python 3.11 to
   scripts. Only 2 of the 54 PDFs carry a `/Title` in their own script, and
   the sampler's own labeller keeps `[a-z0-9]+` only.
 - **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts re-derive).
-- **PR #942 is open on its own branch** (`fix/jats-roles-861`: #861 and
-  #930, `jats-7`). Both PRs edit this file, both changelogs and ROADMAP at
-  the same places, so the second to merge needs `main` merged in first.
+- **The review's round** made Rust close a hyphenated line break as Python
+  does (a line number inside it kept the word split in Rust alone), and
+  states a limit: a Korean title wrapped inside a word is refused (DECISIONS).
 
-## Merged 2026-12-20 and 12-21: PRs #941 and #939
+**Decisions the maintainer owes before 0.15.0**: #911 (rename PRISMA's
+`Judgement` to `PrismaJudgement` and export it; the FFI's `Export*` names
+under #496), #865 (three, on the library's display text), and closing #905
+(answered by PR #916).
 
+## Merged 2026-12-20 to 12-22: PRs #942, #941 and #939
+
+- **PR #942** (#861, both languages, `jats-7`; #930, Rust only): a marker
+  inside a `<role>` is cut as from a name, and a `<role>` in the
+  contributor's `<bio>` or `<author-comment>` is not theirs. Nothing moved in
+  106,027 articles, so this pins a direction. `Condenser::stop_requested()`
+  keeps a host's stop out of the Cochrane assessor's log. **Owed
+  downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive).
 - **PR #941** (#931, #932; `pdf-8`): each letter of a script written without
   spaces is a token of the PDF title's `normalise`
   (`UNSPACED_SCRIPT_RANGES`, in the leaf `bmlib.fulltext._scripts`; a
@@ -45,7 +55,7 @@ hold every code point of the three blocks, identical under Python 3.11 to
   `scripts/measure_heading_languages.py` over the 13 local `oa_comm`
   packages (`~/pmc_archive/packages`, ~6 minutes). Rust's
   `every_pattern_compiles_and_matches_something` checks pattern by pattern
-  (the size pin is 174).
+  (the size pin is 174). **Owed downstream**: done, StudyAnalyzer PR #220.
 - **PR #939**, data and docs only. **#759, `/details` run 7**: in seven runs
   no total has moved after age 0.5. **The maintainer's call of 2026-12-20:
   `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05**, then set it
@@ -75,8 +85,11 @@ A full review of everything since 0.14.0 (both languages, the FFI, the docs).
 The gates were green and no reviewer found a crash on ordinary input.
 
 **Its thirteen PRs merged on 2026-12-17** (#889, #891, #893, #895, #897,
-#899, #900, #903, #904, #914, #915, #917, #918; each PR body and
-`CHANGELOG.md` say what it fixes).
+#899, #900, #903, #904, #914, #915, #917, #918; each is a CHANGELOG entry and
+a PR body). Two a session should know: #917 (#906), the agents that condense
+once refuse a `PARTIAL` digest, PICO keeps one with its status and PRISMA
+refuses any status but `COMPLETED`; and #918 (#908), IRCT and jRCT IDs, and an
+ID with one white space between its registry's letters and its number.
 
 **Filed, each a decision or blocked when open** (the review's should-fix
 findings that had no PR; closed ones are marked):
@@ -85,23 +98,13 @@ findings that had no PR; closed ones are marked):
   #916** (a padding budget of 100,000 empty cells; the issue's three documents
   render to under 80,000 characters). **The issue is still open and can be
   closed** (the maintainer's to close).
-- **#907**: closed by PR #924.
-- **#909** `TransparencyAgent.recheck` refused an empty digest though the
-  condense prompt asks for nothing where the statement is absent. The
-  maintainer chose `not_reported`, and PR #921 does that. It left two open:
-  #922 (Python's `assess` sent an empty digest from a caller's condenser,
-  where Rust refused it) and #925 (`condense_text`'s WARNING for an empty
-  digest also fired for a re-check's answer), both closed by PR #929 with
-  #928.
-- **#910**: closed by PR #923; its CJK limit lifted by PR #933.
 - **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
   name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **#912**: closed by PR #924 (four rules by PR #915, the fifth there).
-- **#913**: closed by PR #937.
-- **#926**, **#927**: closed by PR #938 (above), without the measurement
-  the issues asked for (the maintainer's call).
-- **#930** Rust's Cochrane assessor logs a host's stop as a condensation
-  refusal, and refuses silently when it has no condenser (PR 929's review).
+- **Closed**: #907 and #912 (PR #924), #909 with #922, #925 and #928 (PRs
+  #921, #929), #910 (PR #923; its CJK limit lifted by PR #933), #913 (PR
+  #937), #926 and #927 (PR #938, without the measurement the issues asked
+  for: the maintainer's call).
+- **#930**: fixed on this branch (above).
 
 **Smaller, about twenty, none filed** (the quadratic appraisal read since
 fixed, by #924), among them: a 1-second stop delay in the full-text agents, a
@@ -115,8 +118,7 @@ version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
 two Fixed headings to merge. The day samplers for #833 and #759 ran on
 2026-12-20 and are due again on 2027-01-05; until then the settle constants
 are bounds, and the
-notes must not call them measured. #865 and #861 are open on unreleased
-surface.
+notes must not call them measured. #865 is open on unreleased surface.
 
 **Not checked by the review**: Windows and Linux branches of `library/`, a live
 model, an iCloud folder, the crate's publish rehearsal, and code unchanged
@@ -143,7 +145,7 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
   856 and 162).
 - **The maintainer's calls**: #860's cost (54 PMC-package IDs with a
   superscript reference number set against them are not found).
-- **The transparency agent** (PR #863) left #861 and #862; **#755 item 4**
+- **The transparency agent** (PR #863) left #862 (#861 is fixed, above); **#755 item 4**
   (PR #864) left #865. **#855/#778** (PRs #856, #854): Windows still follows a
   swapped-in link (`shortcut:`). **The Retraction Watch export in a library**
   (PR #852): **owed**, bmlibrarian_lite reads and writes the shared copy.
@@ -160,10 +162,6 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
   summary's change and tally count only from age 0.5. Then set
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
-- **Runs 1-7** (2026-12-07 08:10 to 12-20 04:17 UTC; corpus
-  `tests/data/biorxiv_details_day_counts.json`): of 44 days per server counted
-  twice from age 0.5 **none changed** (2026-12-07 up to age 12.2). **Next**:
-  2027-01-05, then set the constant (the maintainer's call of 2026-12-20).
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
@@ -352,11 +350,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
-  `jats-6`, `pdf-9`; `jats-7` with PR #942).
-- **Tests on branch `fix/pdf-titles-scripts-940`**, the last measured
-  (2026-12-22, PostgreSQL 18 required): Python 12,550 passed + 23 skipped
-  (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
-  Rust: workspace 2,126 passed, clippy `-D warnings`, `cargo fmt` and
+  `jats-7`, `pdf-9`).
+- **Tests on branch `fix/pdf-titles-scripts-940`** with PR #942 merged in, the
+  last measured (2026-12-22, PostgreSQL 18 required): Python 12,554 passed + 23
+  skipped (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
+  clean. Rust: workspace 2,129 passed, clippy `-D warnings`, `cargo fmt` and
   `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -382,9 +380,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**128 open** on 2026-12-22 (`gh api repos/hherb/bmlib/issues?state=open`,
-pull requests excluded, paged; re-count against `gh`). The newest (#755 to
-#935) are in the sections above; #556–#734 are not yet sorted into the lists
+**125 open** once this branch merges, on 2026-12-22 (`gh api
+repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged; re-count
+against `gh`). The newest (#755 to #944) are in the sections above;
+#556–#734 are not yet sorted into the lists
 below, #577 stays open for its point 3, and #651 is #632's residual.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more

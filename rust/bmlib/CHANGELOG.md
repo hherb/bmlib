@@ -156,6 +156,19 @@ The Python library is documented separately, in the repository's
   takes the whole run of whitespace around the break, as Python does, where a
   line number inside a hyphenated break or a no-break space beside it kept the
   word split in Rust alone.
+- **A `<role>` is read as a name is** (#861, as in Python; `"jats-7"`; the
+  argument is the root `CHANGELOG.md`'s). A marker inside a `<role>` is cut
+  from it, and a `<role>` inside the contributor's `<bio>` or
+  `<author-comment>` is not read as theirs. Rust alone: the link a figure or
+  table `<xref>` leaves in a contributor's own name is cut too, as Python
+  always did (`The ABC[Fig 1](#f1) Group` was the name).
+- **The Cochrane assessor does not log a host's stop as a failure, and says
+  when it has no condenser** (#930, Rust only; Python's assessor has neither
+  path). `Condenser` gains `stop_requested()`, false by default, and
+  `LlmCondenser` answers with its model's: a condensation refused while it
+  is true logs no WARNING (the stop rule of #642). An oversized text and no
+  condenser configured now logs `Could not condense the text of <label>: no
+  condenser configured`, where it returned `None` in silence.
 - **A PDF title in a script without spaces is read, and section headings in
   ten other languages** (#931, #932, as in Python; `"pdf-8"`).
   `titles::normalise` makes each letter of a script written without spaces a

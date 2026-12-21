@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1425,7 +1425,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1538,7 +1538,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1600,7 +1600,82 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
+      }
+    },
+    {
+      "name": "jats/role-markers",
+      "format": "jats",
+      "input": "<?xml version=\"1.0\"?>\n<article xmlns:xlink=\"http://www.w3.org/1999/xlink\"><front><article-meta>\n<title-group><article-title>Roles with markers</article-title></title-group>\n<contrib-group>\n<contrib contrib-type=\"author\"><name><surname>Smith</surname><given-names>Jane</given-names></name><role vocab=\"credit\">Super<xref ref-type=\"fn\" rid=\"n1\">a</xref>vision</role><role>Formal <xref ref-type=\"aff\" rid=\"a1\">1</xref> analysis</role><role><xref ref-type=\"fn\" rid=\"n1\">*</xref></role>\n<bio><p>She served <related-object>the trial as <role>Coordinator</role></related-object>.</p></bio>\n<author-comment><p>See <related-article related-article-type=\"companion\">the essay's <role>Guest editor</role></related-article>.</p></author-comment></contrib>\n<contrib contrib-type=\"author\"><collab>The ABC<xref ref-type=\"fig\" rid=\"f1\">Fig 1</xref> Group</collab><role>Investigation</role></contrib>\n</contrib-group>\n<aff id=\"a1\">Somewhere</aff>\n</article-meta></front>\n<body><sec><title>Methods</title><p>We counted.</p></sec></body>\n</article>\n",
+      "expected": {
+        "text": "Roles with markers\n\nShe served the trial as Coordinator.\n\nSee the essay's Guest editor.\n\nMethods\n\nWe counted.\n\nAuthor contributions\n\nJane Smith: Supervision, Formal analysis\n\nThe ABC Group: Investigation",
+        "title_span": {
+          "start": 0,
+          "end": 18
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": null,
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 20,
+                  "end": 56
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 58,
+                  "end": 87
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 89,
+              "end": 96
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 98,
+                  "end": 109
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 111,
+              "end": 131
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 133,
+                  "end": 173
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 175,
+                  "end": 203
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1670,7 +1745,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1732,7 +1807,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1808,7 +1883,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {
@@ -1877,7 +1952,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-6"
+        "converter_version": "jats-7"
       }
     },
     {

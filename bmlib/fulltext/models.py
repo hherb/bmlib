@@ -105,8 +105,10 @@ class JATSAuthorInfo:
     string_name: str = ""
     #: The contributor's roles, each the text of one ``<role>`` in their
     #: ``<contrib>`` (PLOS deposits its CRediT contributions only this way),
-    #: whitespace normalised, in document order. Only a contributor in the
-    #: article's own list has them read; empty means none was deposited.
+    #: less any cross-reference marker or note, whitespace normalised, in
+    #: document order. A ``<role>`` in their ``<bio>`` or ``<author-comment>``
+    #: is not theirs (#861). Only a contributor in the article's own list has
+    #: them read; empty means none of these was deposited.
     roles: list[str] = field(default_factory=list)
 
     @property

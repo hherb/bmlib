@@ -879,7 +879,7 @@
      }
     ],
     "source_format": "jats",
-    "converter_version": "jats-6"
+    "converter_version": "jats-7"
    },
    "max_chars": 30,
    "overlap_chars": 10,

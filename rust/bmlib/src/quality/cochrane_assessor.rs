@@ -368,6 +368,13 @@ pub trait Condenser {
     /// implementation batches to the same budget the agent measures the digest
     /// against.
     fn condense(&mut self, text: &str, label: &str, config: &ProcessingConfig) -> ProcessingResult;
+
+    /// Whether the caller has asked the run to end (#642). A refusal while
+    /// this is true is the host's stop, not a failure, so
+    /// [`CochraneAssessor`] does not log it (#930). The default never stops.
+    fn stop_requested(&self) -> bool {
+        false
+    }
 }
 
 /// The map-reduce the [`Condenser`] seam exists for, for real.
@@ -499,6 +506,10 @@ impl Condenser for LlmCondenser<'_> {
             // configuration: the refusal is a result rather than a panic.
             Err(error) => ProcessingResult::failed(error),
         }
+    }
+
+    fn stop_requested(&self) -> bool {
+        self.model.stop_requested()
     }
 }
 
@@ -881,22 +892,29 @@ impl<'a> CochraneAssessor<'a> {
         text: &str,
         label: &str,
     ) -> Option<(String, Vec<String>, ProcessingStatus)> {
-        let condenser = self.condenser.as_mut()?;
-        condense_checked(
+        // Python's line, logged there by `condense_text` or the assessor (#928).
+        let refused =
+            |reason: &str| warn(&format!("Could not condense the text of {label}: {reason}"));
+        let Some(condenser) = self.condenser.as_mut() else {
+            // Rust only (#930); the wording is `full_text_agent::condense_once`'s.
+            refused("no condenser configured");
+            return None;
+        };
+        let condensed = condense_checked(
             &mut **condenser,
             text,
             label,
             &self.condense_config,
             "assessment",
-        )
-        // Python's line, logged there by `condense_text` or the assessor (#928).
-        .map_err(|refusal| {
-            warn(&format!(
-                "Could not condense the text of {label}: {}",
-                refusal.reason
-            ));
-        })
-        .ok()
+        );
+        condensed
+            .map_err(|refusal| {
+                // A refusal under the host's stop ends the run unlogged (#642, #930).
+                if !condenser.stop_requested() {
+                    refused(&refusal.reason);
+                }
+            })
+            .ok()
     }
 }
 

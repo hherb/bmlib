@@ -146,6 +146,25 @@ All notable changes to bmlib are documented here. The format is based on
   `oa_comm` package `PMC012xxxxxx`, 16 now normalise differently: 11 Russian
   ones, three English ones holding a Cyrillic letter typed for a Latin one,
   and two English ones holding three Greek letters together.
+- **A `<role>` is read as a name is** (#861, Python and Rust, `"jats-7"`).
+  `JATSAuthorInfo.roles` kept a marker deposited inside a `<role>`
+  (`Super<xref ref-type="fn">a</xref>vision` read `Superavision`), and took a
+  `<role>` printed in the contributor's `<bio>` or `<author-comment>` for the
+  contributor's own. The role arm now cuts what a name arm cuts (#425: every
+  `<xref>`, a note, an `<aff>`) and asks, as a name arm does (#258), whether
+  the role is the contributor's own; a role holding nothing but a marker is
+  no role. The JATS 1.3 Tag Library admits an `<xref>` and an `<fn>` in a
+  `<role>`, and a `<role>` in that prose only inside a `<related-article>`
+  or `<related-object>`, where it is the other work's. Measured against
+  `main`, no article's roles, canonical text or HTML moves in the served
+  bundle `PMC10030002_PMC10040000.xml.gz` (8,118 articles, 765 with a
+  `<role>`) or in the archive package
+  `oa_comm_xml.PMC012xxxxxx.baseline.2025-06-26` (97,909 articles, 44,074
+  with one), and no `<role>` in either holds an `<xref>` or an `<fn>`, so
+  this pins a direction. `to_html()` prints no role, so `RENDERER_VERSION`
+  stays 12; `JATS_CANONICAL_VERSION` is 7, since the canonical text's
+  `Author contributions` can move, so a stored JATS canonical text of an
+  earlier version re-derives. Shared fixture case `jats/role-markers`.
 - **A PDF title in a script without spaces is read** (#931, Python and Rust,
   `"pdf-8"`). The title rule normalised to `[a-z0-9]+` runs, so a Chinese or
   Japanese metadata title normalised to nothing and was always refused. Each
@@ -1087,7 +1106,7 @@ All notable changes to bmlib are documented here. The format is based on
   evidence weight, the appraisal file) in its feature list, module table and
   quick start (with a shared-library example), the Rust `meca` and
   `model-download` features, and a note on what the next release moves
-  (`RENDERER_VERSION` 12, `jats-6`, `publication_record_ids`); it no longer
+  (`RENDERER_VERSION` 12, `jats-7`, `publication_record_ids`); it no longer
   calls crate 0.5.0 released, since crates.io serves 0.4.0.
   `docs/manual/index.md` covers the same, names oMLX under `openai`, states
   the quote-backed rule the agents share and points to the developer
