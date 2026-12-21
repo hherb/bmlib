@@ -22441,6 +22441,46 @@ class TestAContributorsRolesAreRead:
         assert (author.collab, author.roles) == ("The XYZ Network", ["Investigation"])
         assert "Investigation" not in parser.to_html()
 
+    def test_a_marker_inside_a_role_is_no_part_of_it(self) -> None:
+        """Issue #861: a role is cut as a name is (#425), whatever the marker's type.
+
+        JATS admits an ``<xref>`` and an ``<fn>`` in a ``<role>``. A role that
+        holds nothing but a marker names no role.
+        """
+        article = JATSParser(
+            _article_with_meta(
+                """<contrib-group><contrib contrib-type="author">
+  <name><surname>Smith</surname></name>
+  <role>Super<xref ref-type="fn" rid="n1">a</xref>vision</role>
+  <role>Formal <xref ref-type="aff" rid="a1">1</xref> analysis<fn><p>See note</p></fn></role>
+  <role><xref ref-type="fn" rid="n1">*</xref></role>
+</contrib></contrib-group>"""
+            )
+        ).parse()
+
+        assert [a.roles for a in article.authors] == [["Supervision", "Formal analysis"]]
+
+    def test_a_role_in_the_contributors_prose_is_not_the_contributors(self) -> None:
+        """Issue #861: a ``<bio>`` and an ``<author-comment>`` are prose (#258).
+
+        JATS admits a ``<role>`` there only inside a related work, where it is
+        that work's contributor's role. The prose itself still prints it.
+        """
+        parser = JATSParser(
+            _article_with_meta(
+                """<contrib-group><contrib contrib-type="author">
+  <name><surname>Smith</surname></name>
+  <role>Investigation</role>
+  <bio><p>She served <related-object>the trial as
+    <role>Coordinator</role></related-object>.</p></bio>
+  <author-comment><p>See <related-article related-article-type="companion">the
+    essay's <role>Guest editor</role></related-article>.</p></author-comment>
+</contrib></contrib-group>"""
+            )
+        )
+
+        assert [a.roles for a in parser.parse().authors] == [["Investigation"]]
+
 
 def _only_cell(cell: str) -> str:
     """The text of the one body cell of a table whose ``<td>`` holds ``cell``."""

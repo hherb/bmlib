@@ -1687,6 +1687,46 @@ fn a_contributors_roles_are_read() {
     assert_eq!(roles, expected);
 }
 
+/// A `<role>` is read as a name is (#861): a marker in it is cut, one holding
+/// nothing but a marker names no role, and a role in the contributor's
+/// `<bio>` or `<author-comment>` is prose about them (Python's
+/// `TestAContributorsRolesAreRead`).
+#[test]
+fn a_role_is_cut_and_owned_as_a_name_is() {
+    let xml = "<article><front><article-meta><contrib-group>\
+        <contrib contrib-type=\"author\"><name><surname>Smith</surname></name>\
+        <role>Super<xref ref-type=\"fn\" rid=\"n1\">a</xref>vision</role>\
+        <role>Formal <xref ref-type=\"aff\" rid=\"a1\">1</xref> analysis<fn><p>See note</p></fn></role>\
+        <role><xref ref-type=\"fn\" rid=\"n1\">*</xref></role>\
+        <role>Investigation</role>\
+        <bio><p>She served <related-object>the trial as \
+        <role>Coordinator</role></related-object>.</p></bio>\
+        <author-comment><p>See <related-article related-article-type=\"companion\">the \
+        essay's <role>Guest editor</role></related-article>.</p></author-comment>\
+        </contrib></contrib-group></article-meta></front></article>";
+    let article = parse(xml).expect("parses");
+    assert_eq!(
+        article.authors[0].roles,
+        ["Supervision", "Formal analysis", "Investigation"]
+    );
+}
+
+/// A figure or table `<xref>` is no part of a contributor's own name either:
+/// its link replaces its text without merging, so the link is cut where it is
+/// appended (Python's `_append_link`, #861).
+#[test]
+fn a_figure_or_table_link_is_no_part_of_a_contributors_name() {
+    let xml = "<article><front><article-meta><contrib-group>\
+        <contrib contrib-type=\"author\"><collab>The ABC<xref ref-type=\"fig\" rid=\"f1\">Fig 1</xref> \
+        Group</collab></contrib>\
+        <contrib contrib-type=\"author\"><string-name>Jane Smith<xref ref-type=\"table\" rid=\"t1\"/>\
+        </string-name></contrib>\
+        </contrib-group></article-meta></front></article>";
+    let article = parse(xml).expect("parses");
+    let names: Vec<String> = article.authors.iter().map(author_full_name).collect();
+    assert_eq!(names, ["The ABC Group", "Jane Smith"]);
+}
+
 /// A contributor's own name, as Python's name arms read it: a marker, an
 /// affiliation and a roster are cut, leaving one space at a seam that had
 /// whitespace, none at one that did not.

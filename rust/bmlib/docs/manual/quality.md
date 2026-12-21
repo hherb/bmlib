@@ -255,7 +255,10 @@ implementation of your own must return `Err` for a completion cut off at the
 output ceiling. The result records `condensed_from_chars` and
 `condensation_status`. *(0.4.0, #609)* `.with_progress(|info| …)` hands
 the condensation's every `ProgressInfo` to a callback, Python's
-`condense_progress`, for both agents.
+`condense_progress`, for both agents. A refused condensation logs one WARNING
+with its reason, a missing condenser's included, unless the condenser's
+`stop_requested()` is true: `LlmCondenser` answers with its model's, so a
+host's stop ends the run unlogged *(unreleased, #930)*.
 
 ```rust,ignore
 let mut condenser = LlmCondenser::new(&my_context_model, 0.1, 4096)?;

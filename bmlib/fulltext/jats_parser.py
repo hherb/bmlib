@@ -4660,8 +4660,9 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         spans alone, and a name arm (#425, #429; `_NAME_ELEMENTS`), which
         passes ``name`` and cuts every span: neither is a sentence, so the
         marker a reader follows in prose is not part of it, and a consortium's
-        roster is not its name. Only an accumulating element's arm may call
-        it, the spans being those of the buffer that element's close popped.
+        roster is not its name. The ``<role>`` arm reads its text as a name
+        arm does (#861). Only an accumulating element's arm may call it, the
+        spans being those of the buffer that element's close popped.
 
         A cut leaves at most one space at its seam, and one only where
         whitespace stood on either side of what it removed: a note set off by
@@ -5091,7 +5092,9 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
         ``Smith, Jane`` stored as ``Jones, Bob``) and a ``<collab>`` there
         became the author's collaboration. The same test decides the merge
         refusal of ``_UNDIVIDED_NAME_ELEMENTS``, which cut a ``<string-name>``
-        or ``<collab>`` out of the bio paragraph that printed it.
+        or ``<collab>`` out of the bio paragraph that printed it. The
+        ``<role>`` arm asks it of a role too (#861): JATS admits one in that
+        prose only inside a related work, whose contributor's role it is.
 
         The walk stops at the innermost ``<contrib>``, so #120's roster — a
         ``<contrib>`` inside a ``<collab>``'s ``<contrib-group>`` — is still
@@ -8886,8 +8889,11 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
                 # see JATSAuthorInfo for why it is not folded into `surname`.
                 self.current_author.collab = collab.strip()
         elif name == "role":
-            role = _normalize_whitespace(element_text)
-            if self.current_author and role:
+            # Read as a name is (issue #861): without what points from it
+            # (#425), and only where it is the contributor's own, a <bio> and
+            # an <author-comment> being prose about them (#258).
+            role = _normalize_whitespace(self._without_notes(element_text, name=True))
+            if self.current_author and role and self._contrib_owns_name():
                 self.current_author.roles.append(role)
         elif name == "on-behalf-of":
             # Counted, not extracted. A fourth spelling: JATS 1.2 admits

@@ -1092,7 +1092,20 @@ fn tier4_refuses_a_condensation_it_cannot_judge() {
     }
     assert_eq!(chat.source.calls, 0);
 
-    // Each refusal says why, as Python's line does (#928).
+    // No condenser at all: refused rather than sent whole.
+    let mut chat = ScriptedChat::answering(&cochrane_json(), Some("stop"));
+    {
+        let mut assessor = CochraneAssessor::new(&mut chat);
+        assert_eq!(
+            assessor.assess(Some("A trial"), Some(&oversized), AssessOptions::default()),
+            None
+        );
+        assert_eq!(assessor.get_stats().failed_assessments, 1);
+    }
+    assert_eq!(chat.source.calls, 0);
+
+    // Each refusal says why, as Python's line does (#928), the missing
+    // condenser's included (#930).
     let logged: Vec<(log::Level, String)> =
         common::log_capture::take("bmlib.quality.cochrane_assessor")
             .into_iter()
@@ -1110,20 +1123,72 @@ fn tier4_refuses_a_condensation_it_cannot_judge() {
             why("the map-reduce failed: None"),
             why("the map-reduce produced an empty digest"),
             why("the digest is 48001 characters, over the 48000-character budget (status: completed)"),
+            why("no condenser configured"),
         ]
     );
+}
 
-    // No condenser at all: refused rather than sent whole.
-    let mut chat = ScriptedChat::answering(&cochrane_json(), Some("stop"));
-    {
-        let mut assessor = CochraneAssessor::new(&mut chat);
-        assert_eq!(
-            assessor.assess(Some("A trial"), Some(&oversized), AssessOptions::default()),
-            None
-        );
-        assert_eq!(assessor.get_stats().failed_assessments, 1);
+/// A model whose every call fails, for a host that has or has not set its stop.
+struct FailingModel {
+    stopped: bool,
+}
+
+impl ContextModel for FailingModel {
+    fn complete(
+        &self,
+        _prompt: &str,
+        _temperature: f64,
+        _max_tokens: i64,
+    ) -> Result<String, String> {
+        Err("the request was given up".to_string())
     }
-    assert_eq!(chat.source.calls, 0);
+
+    fn complete_json(
+        &self,
+        _prompt: &str,
+        _temperature: f64,
+        _max_tokens: i64,
+    ) -> Result<Value, String> {
+        Err("the request was given up".to_string())
+    }
+
+    fn stop_requested(&self) -> bool {
+        self.stopped
+    }
+}
+
+/// A condensation that ends because the host set its stop is refused without
+/// a WARNING: the stop is the host's own doing, not a failure (#930, the stop
+/// rule of #642). The same failure with no stop set is logged.
+#[test]
+fn tier4_does_not_log_a_hosts_stop_as_a_condensation_failure() {
+    let oversized = "x".repeat(50_000);
+    for (stopped, lines) in [(true, 0), (false, 1)] {
+        common::log_capture::start();
+        let model = FailingModel { stopped };
+        let mut condenser = LlmCondenser::new(&model, 0.1, 4096).expect("valid prompts");
+        let mut chat = ScriptedChat::answering(&cochrane_json(), Some("stop"));
+        {
+            let mut assessor = CochraneAssessor::new(&mut chat).with_condenser(&mut condenser);
+            assert_eq!(
+                assessor.assess(Some("A trial"), Some(&oversized), AssessOptions::default()),
+                None
+            );
+        }
+        assert_eq!(chat.source.calls, 0, "nothing was judged");
+        let logged = common::log_capture::take("bmlib.quality.cochrane_assessor");
+        assert_eq!(logged.len(), lines, "stopped: {stopped}, {logged:?}");
+        for record in &logged {
+            assert_eq!(record.level, log::Level::Warn);
+            assert!(
+                record
+                    .message
+                    .starts_with("Could not condense the text of A trial: the map-reduce failed: "),
+                "{}",
+                record.message
+            );
+        }
+    }
 }
 
 /// The digest is measured **after** stripping, and a digest exactly at the
