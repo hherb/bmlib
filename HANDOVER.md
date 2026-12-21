@@ -1,15 +1,40 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-20 (**the day samplers' 2026-12-20 runs, branch
-`data/day-samplers-2026-12-20`**; before it PRs #938 (#926, #927, #935), #937
-(#913, every exception picklable), #936 and #934 (the overview documents)).
-**0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on
+_Last updated: 2026-12-20 (**#931 and #932, branch
+`fix/cjk-titles-headings-931-932`**; before it PRs #939 (the day samplers'
+2026-12-20 runs), #938 (#926, #927, #935), #937 (#913, every exception
+picklable), #936 and #934 (the overview documents)). **0.14.0 is on PyPI**
+(checked 2026-12-16) and tagged `v0.14.0` on
 `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io serves
 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: the day samplers' 2026-12-20 runs
+## This branch: a PDF title in a script without spaces, headings in ten other languages
+
+The maintainer's calls of 2026-12-20 (DECISIONS, *fulltext — a title in a
+script without spaces, and headings in other languages*), both languages,
+`pdf-8`. **#931**: the issue's remedy (count with `count_words`) could not
+work, since `normalise` dropped every non-ASCII letter; each letter of a
+script written without spaces is now a token of its own, and
+`UNSPACED_SCRIPT_RANGES` lives in the leaf `bmlib.fulltext._scripts` (an
+import cycle otherwise). A `/Title` cut inside a run of Han is accepted (a
+`shortcut:` note). **#932**: 112 headings in ten languages, each counted by
+`scripts/measure_heading_languages.py` over the 13 local `oa_comm` packages
+(`~/pmc_archive/packages`, ~6 minutes with one process each);
+`match_section_type` reads NFC and drops a full-width colon. Only `pdf-`
+bumps: the other canonical texts carry no section type. Fixtures:
+`titles_cases.json`, `segmenter_cases.json` (at least one case per pattern,
+which Rust's `every_pattern_compiles_and_matches_something` now checks
+pattern by pattern; the size pin is 174), `full_text_assessment.json` (two
+cases). **The review's round** also made Rust's word-bounded fallback and
+its case folding follow Python's (`①`, `¹`, a combining mark, `ı`; older
+than #932) and typed `zusammenfassung und ausblick` a conclusion
+(DECISIONS). **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts
+re-derive). **Filed**: #940 (Greek, Cyrillic and Hangul PDF titles still
+normalise to nothing; the maintainer's call).
+
+## PR #939 (merged): the day samplers' 2026-12-20 runs
 
 Data and docs only; no code changes. Both runs started 2026-12-20 04:17 UTC,
 and nothing went unmeasured.
@@ -344,12 +369,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
-  `jats-6`).
-- **Tests on branch `data/day-samplers-2026-12-20`**, the last measured
-  (2026-12-20, PostgreSQL 18 required): Python 12,473 passed + 23 skipped
+  `jats-6`, `pdf-8`).
+- **Tests on branch `fix/cjk-titles-headings-931-932`**, the last measured
+  (2026-12-20, PostgreSQL 18 required): Python 12,527 passed + 23 skipped
   (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
-  Rust untouched since PR #938: workspace 2,124 passed, clippy `-D warnings`,
-  `cargo fmt` and `cargo doc -D warnings` clean.
+  Rust: workspace 2,124 passed, clippy `-D warnings`, `cargo fmt` and
+  `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

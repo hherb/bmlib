@@ -141,6 +141,20 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A PDF title in a script without spaces is read, and section headings in
+  ten other languages** (#931, #932, as in Python; `"pdf-8"`).
+  `titles::normalise` makes each letter of a script written without spaces a
+  token of its own, and `SECTION_PATTERNS` gains the 112 non-English
+  headings Python's table has, in its order; `match_section_type` reads a
+  heading in NFC and drops a trailing full-width colon. The Python CHANGELOG
+  has the survey's numbers.
+- **`match_section_type` reads a heading as Python does** (found by #932's
+  review, older than it). The word-bounded fallback used `regex`'s Unicode
+  `\b`, for which `①` and `¹` are not word characters and a combining mark
+  is; Python's `\b` is the reverse, so `"①方法"` and `"Résultats¹"` were
+  found at 0.7 in Rust alone. And Python's case-insensitive match equates
+  `ı` with `i`, which `regex` does not. Both now follow Python, pinned by
+  the oracle.
 - **The Cochrane assessor says why it refused a condensation** (#928, as in
   Python). `assess` returned `None` for a refused condensation and logged
   nothing; it now logs one WARNING, `Could not condense the text of <label>:

@@ -42,9 +42,26 @@ import unicodedata
 from collections.abc import Mapping
 from typing import Any
 
+from bmlib.fulltext._scripts import UNSPACED_SCRIPT_RANGES
+
 logger = logging.getLogger(__name__)
 
-_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+def _class_ranges(ranges: tuple[tuple[int, int], ...]) -> str:
+    """*ranges* as the inside of a regex character class."""
+    return "".join(f"\\U{low:08x}-\\U{high:08x}" for low, high in ranges)
+
+
+# A token: a run of ASCII letters and digits, or one letter or number of a
+# script written without spaces (#931), so that a Chinese title has words to
+# count and to find on page 1. Above the Basic Multilingual Plane the range
+# alone decides, as in `bmlib.quality.pico_agent`'s `_WORD_TOKEN`: every
+# character assigned there is Han, and Python 3.11's tables lack the newest.
+_TOKEN_RE = re.compile(
+    r"[a-z0-9]+"
+    rf"|(?![\W_])[{_class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[1] <= 0xFFFF))}]"
+    rf"|[{_class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[0] > 0xFFFF))}]"
+)
 # A hyphen immediately before a line break is typesetting, not spelling: the
 # word continues on the next line. Anchored on the break, so an ordinary
 # mid-line hyphen is left alone and `dose-response` stays two tokens.
@@ -116,14 +133,18 @@ def normalise(text: str) -> str:
     which separate a correct metadata title from its printed form — case, the
     terminal period metadata usually drops, en-dash versus hyphen, ligatures,
     diacritics, and the line break a wrapped title carries — while keeping
-    every difference that changes what the string says.
+    every difference that changes what the string says. A letter or number of
+    a script written without spaces (Han, kana, Thai; see
+    :data:`~bmlib.fulltext.canonical.UNSPACED_SCRIPT_RANGES`) is a token of its
+    own, so ``"新冠病毒"`` normalises to ``"新 冠 病 毒"`` (#931). Every other
+    non-ASCII letter (Greek, Cyrillic, Hangul) is still a separator.
 
     Args:
         text: A metadata title, or a page's text with newlines.
 
     Returns:
-        The normalised form, possibly empty when *text* holds no word
-        characters at all.
+        The normalised form, possibly empty when *text* holds no ASCII letter
+        or digit and no letter or number of a script written without spaces.
     """
     closed = _LINE_BREAK_HYPHEN_RE.sub("", text)
     decomposed = unicodedata.normalize("NFKD", closed)
@@ -289,6 +310,12 @@ def accepted_metadata_title(metadata: Mapping[str, Any], page_one_text: str | No
     # so this costs nothing already accounted for. The corpus holds no
     # `truncated` row, so that class is unmeasured rather than shown safe —
     # which is why the rule is tightened here rather than left to the corpus.
+    #
+    # shortcut: a script written without spaces has a token per character, so
+    # anchoring holds only at a run's edge: a /Title cut inside a run of Han
+    # ("新冠肺炎患者" on a page printing "重症新冠肺炎患者的研究") is accepted.
+    # Upgrade (match whole printed lines there) once a measured CJK row shows
+    # a truncated /Title (#931).
     if f" {wanted} " in f" {page} ":
         return title
     # The one heuristic rejection, and so the one worth a reader's attention:

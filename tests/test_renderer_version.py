@@ -88,6 +88,7 @@ PDF_SOURCES = (
     *PLAIN_TEXT_SOURCES,
     "canonical/pdf.py",
     "models.py",
+    "_scripts.py",
     "_titles.py",
     "segmenter.py",
     "pdf_converter.py",
@@ -131,7 +132,7 @@ NOT_RENDERING = {
 CANONICAL_PINNED = (6, "d681b715339bf9ca9a552bdb95864da314d2f541e1d1df655a5fbfdbca882f45")
 PLAIN_TEXT_PINNED = (1, "0bcaf643207714fffded4b3b666145131f2988cf43fc1a21bf57089997c6a34d")
 MARKDOWN_PINNED = (2, "fc16d56ea6df7b4e33e6d1bc72f3f78e17e1265213dc20160ab88a6cfb6e5dcd")
-PDF_PINNED = (7, "0ead0c21c7b6efbdfa9cfc082744e2e12448818d6e3b25a4e3e9c8a54f46ae58")
+PDF_PINNED = (8, "ccd7e1f48e568050bccd78c228bad470118142dbcf9cbee68c9df0dcf9339907")
 HTML_PINNED = (1, "81817347913d5816c06bfcf362fb0e9cea221576683f2c6cec2ad4ae50c3ac1a")
 CHUNKER_PINNED = (1, "ef8ad47f8c4ee52e960c7349272ff39813c62b0f5ac34b2ba09fc5e41771f845")
 

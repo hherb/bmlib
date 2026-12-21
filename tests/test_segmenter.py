@@ -291,6 +291,78 @@ class TestAVariantNameMatchesOnlyAWholeHeading:
         assert not segmenter._is_potential_header(variant, 10.5)
 
 
+class TestAHeadingInAnotherLanguage:
+    """#932: the headings that papers in ten other languages print.
+
+    Each heading below is one the survey counted in PMC's open-access papers
+    of that language (``scripts/measure_heading_languages.py``; DECISIONS).
+    """
+
+    @pytest.mark.parametrize(
+        ("heading", "section_type"),
+        [
+            ("Methoden", SectionType.METHODS),
+            ("Material und Methoden", SectionType.METHODS),
+            ("Ergebnisse", SectionType.RESULTS),
+            ("Diskussion", SectionType.DISCUSSION),
+            ("Fazit für die Praxis", SectionType.CONCLUSION),
+            ("Literatur", SectionType.REFERENCES),
+            ("Matériel et méthodes", SectionType.METHODS),
+            ("Résultats", SectionType.RESULTS),
+            ("Conflits d’intérêts", SectionType.CONFLICTS),
+            ("Références", SectionType.REFERENCES),
+            ("Materiales y métodos", SectionType.METHODS),
+            ("Material y metodos", SectionType.METHODS),
+            ("Discusión", SectionType.DISCUSSION),
+            ("Considerações finais", SectionType.CONCLUSION),
+            ("Referências", SectionType.REFERENCES),
+            ("Beschouwing", SectionType.DISCUSSION),
+            ("Piśmiennictwo", SectionType.REFERENCES),
+            ("МАТЕРИАЛЫ И МЕТОДЫ", SectionType.METHODS),
+            ("Обсуждение", SectionType.DISCUSSION),
+            ("1 资料与方法", SectionType.METHODS),
+            ("结果", SectionType.RESULTS),
+            ("2 结果与讨论", SectionType.RESULTS),
+            ("讨论及文献复习", SectionType.DISCUSSION),
+            ("参考文献:", SectionType.REFERENCES),
+            ("参 考 文 献", SectionType.REFERENCES),
+            ("2. 方法", SectionType.METHODS),
+            ("4. 考察", SectionType.DISCUSSION),
+        ],
+    )
+    def test_a_surveyed_heading_classifies_exactly(self, heading, section_type):
+        assert match_section_type(heading) == (section_type, 1.0)
+
+    def test_a_decomposed_accent_meets_the_composed_pattern(self):
+        """NFC first, or ``e`` + U+0301 would miss ``résultats``."""
+        assert match_section_type("Re\u0301sultats") == (SectionType.RESULTS, 1.0)
+
+    def test_a_full_width_colon_is_trailing_punctuation(self):
+        """Chinese papers print ``参考文献：`` (11 in the survey), an exact heading."""
+        assert match_section_type("参考文献：") == (SectionType.REFERENCES, 1.0)
+
+    def test_summary_and_outlook_is_a_conclusion_as_fazit_und_ausblick_is(self):
+        """Plain ``Zusammenfassung`` stays ABSTRACT, as ``Summary`` does."""
+        assert match_section_type("Zusammenfassung und Ausblick") == (SectionType.CONCLUSION, 1.0)
+        assert match_section_type("Zusammenfassung") == (SectionType.ABSTRACT, 1.0)
+
+    def test_a_number_mark_beside_a_heading_is_a_word_character(self):
+        """Python's ``\\b``: ``①`` and ``¹`` are word characters, so the partial
+        pass finds nothing; a combining mark is not one. Rust copies this."""
+        assert match_section_type("①方法") == (SectionType.UNKNOWN, 0.0)
+        assert match_section_type("Résultats¹") == (SectionType.UNKNOWN, 0.0)
+        assert match_section_type("Results\u0333") == (SectionType.RESULTS, 0.7)
+
+    def test_a_han_heading_inside_a_longer_run_is_not_searched_out(self):
+        """No word boundary falls inside a run of Han, so the partial pass
+        cannot find 方法 in 研究方法论 (a methodology essay's own title)."""
+        assert match_section_type("研究方法论") == (SectionType.UNKNOWN, 0.0)
+
+    def test_a_han_heading_after_roman_numbering_is_found_partially(self):
+        """Roman numbering is not stripped, so the word-bounded search finds it."""
+        assert match_section_type("ii. 方法") == (SectionType.METHODS, PARTIAL_MATCH_CONFIDENCE)
+
+
 class TestSectionTypeCoverage:
     def test_every_section_type_is_produced_or_declared_reserved(self):
         # TITLE is reserved for callers, FRONT_MATTER and UNKNOWN are the

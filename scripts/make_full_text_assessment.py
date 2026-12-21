@@ -105,6 +105,18 @@ def written_cases() -> list[tuple[str, str]]:
             "unspaced-script-words",
             "## Methods\n\n" + "研究" * (n // 4) + "\n\n## Results\n\n" + "结果。" * (n // 6 + 1),
         ),
+        # #932: a paper headed in Chinese, and one in German, with the
+        # references heading of each language kept out of the body.
+        (
+            "chinese-headings",
+            "## 1 资料与方法\n\n" + "研究" * (n // 2) + "\n\n## 2 结果\n\nx\n\n## 3 讨论\n\ny"
+            "\n\n## 参考文献\n\n" + "研究" * n,
+        ),
+        (
+            "german-headings",
+            f"## Einleitung\n\n{words(100)}\n\n## Material und Methoden\n\n{words(n)}"
+            f"\n\n## Ergebnisse\n\nx\n\n## Diskussion\n\ny\n\n## Literatur\n\n{words(n)}",
+        ),
         ("no-headings", words(n)),
         ("empty", ""),
     ]
