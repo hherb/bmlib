@@ -1,57 +1,58 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-20 (**#931 and #932, branch
-`fix/cjk-titles-headings-931-932`**; before it PRs #939 (the day samplers'
-2026-12-20 runs), #938 (#926, #927, #935), #937 (#913, every exception
-picklable), #936 and #934 (the overview documents)). **0.14.0 is on PyPI**
+_Last updated: 2026-12-22 (**#940, branch `fix/pdf-titles-scripts-940`**;
+**PR #942 (#861, #930) is open beside it**; before them PRs #941 (#931, #932),
+#939 (the day samplers' 2026-12-20 runs), #938 (#926, #927, #935) and #937
+(#913, every exception picklable)). **0.14.0 is on PyPI**
 (checked 2026-12-16) and tagged `v0.14.0` on
 `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io serves
 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: a PDF title in a script without spaces, headings in ten other languages
+## This branch: a PDF title in Cyrillic, Greek or Korean (#940)
 
-The maintainer's calls of 2026-12-20 (DECISIONS, *fulltext — a title in a
-script without spaces, and headings in other languages*), both languages,
-`pdf-8`. **#931**: the issue's remedy (count with `count_words`) could not
-work, since `normalise` dropped every non-ASCII letter; each letter of a
-script written without spaces is now a token of its own, and
-`UNSPACED_SCRIPT_RANGES` lives in the leaf `bmlib.fulltext._scripts` (an
-import cycle otherwise). A `/Title` cut inside a run of Han is accepted (a
-`shortcut:` note). **#932**: 112 headings in ten languages, each counted by
-`scripts/measure_heading_languages.py` over the 13 local `oa_comm` packages
-(`~/pmc_archive/packages`, ~6 minutes with one process each);
-`match_section_type` reads NFC and drops a full-width colon. Only `pdf-`
-bumps: the other canonical texts carry no section type. Fixtures:
-`titles_cases.json`, `segmenter_cases.json` (at least one case per pattern,
-which Rust's `every_pattern_compiles_and_matches_something` now checks
-pattern by pattern; the size pin is 174), `full_text_assessment.json` (two
-cases). **The review's round** also made Rust's word-bounded fallback and
-its case folding follow Python's (`①`, `¹`, a combining mark, `ı`; older
-than #932) and typed `zusammenfassung und ausblick` a conclusion
-(DECISIONS). **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts
-re-derive). **Filed**: #940 (Greek, Cyrillic and Hangul PDF titles still
-normalise to nothing; the maintainer's call).
+The maintainer's call of 2026-12-22 (DECISIONS, *fulltext — a PDF title in
+Cyrillic, Greek or Korean*), both languages, `pdf-9`. A token of the title's
+`normalise` may hold Cyrillic and Hangul letters, and Greek letters three or
+more together (`_GREEK_WORD_MIN_LETTERS`); a final `ς` reads as `σ`, U+2206
+as `Δ`, U+318D as a separator. **Not every Greek letter**: that refused 5 of
+the title corpus's 325 rows (English titles whose `/Title` dropped the
+letter, or whose page prints it from a symbol font), and with the rule no
+row moves. Rust's `is_combining_mark` now asks for a combining class, as
+Python does. Fixture: `titles_cases.json` (149 cases; `normalise/table-*`
+hold every code point of the three blocks, identical under Python 3.11 to
+3.13 and in Rust).
 
-## PR #939 (merged): the day samplers' 2026-12-20 runs
+- **Measured**: 54 real PDFs (Crossref, 2026-12-22): the record title is
+  found on page 1 in 40 of the 46 with text, none on `main`. Of 97,904
+  article titles in `PMC012xxxxxx`, 16 normalise differently (11 Russian).
+- **Not measured**: the title corpus holds no row in these scripts. Only 2
+  of the 54 PDFs carry a `/Title` in their own script, so adding rows needs
+  the sampler pointed at a source where such titles are common.
+- **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts re-derive).
+- **PR #942 is open on its own branch** (`fix/jats-roles-861`: #861 and
+  #930, `jats-7`). Both PRs edit this file, both changelogs and ROADMAP at
+  the same places, so the second to merge needs `main` merged in first.
 
-Data and docs only; no code changes. Both runs started 2026-12-20 04:17 UTC,
-and nothing went unmeasured.
+## Merged 2026-12-20 and 12-21: PRs #941 and #939
 
-- **#759, `/details` run 7** (100 of 100 totals, a time of day no earlier run
-  covered): of 44 days per server counted twice from age 0.5, **none
-  changed**. In seven runs no total has moved after age 0.5. **The maintainer's
-  call of 2026-12-20: `DETAILS_SETTLE_DAYS` stays 7 until the run due
-  2027-01-05**, then set it (the plateau's age less 0.5, plus a margin, in both
-  languages).
-- **#833, Europe PMC run 6** (53 days × 5 searches), against each day's highest
-  count taken once settled: the fetcher's own search grew on 34 of 43 settled
-  days (+1,317, 322 of them on the full-text day 2025-12-03), open access by
-  index day on 36 (+1,055), the RCT series on 28 (+93), and no first-index day
-  grew. That is #858's case, late open access. `--summary` now prints this
-  tally itself (`settled_growth`, its `SETTLE_DAYS` held equal to
-  `EUROPEPMC_SETTLE_DAYS` by a test).
+- **PR #941** (#931, #932; `pdf-8`): each letter of a script written without
+  spaces is a token of the PDF title's `normalise`
+  (`UNSPACED_SCRIPT_RANGES`, in the leaf `bmlib.fulltext._scripts`; a
+  `/Title` cut inside a run of Han is accepted, a `shortcut:` note), and
+  `SECTION_PATTERNS` holds 112 headings in ten languages, each counted by
+  `scripts/measure_heading_languages.py` over the 13 local `oa_comm`
+  packages (`~/pmc_archive/packages`, ~6 minutes). Rust's
+  `every_pattern_compiles_and_matches_something` checks pattern by pattern
+  (the size pin is 174).
+- **PR #939**, data and docs only. **#759, `/details` run 7**: in seven runs
+  no total has moved after age 0.5. **The maintainer's call of 2026-12-20:
+  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05**, then set it
+  (the plateau's age less 0.5, plus a margin, in both languages). **#833,
+  Europe PMC run 6**: the fetcher's own search grew on 34 of 43 settled days
+  (+1,317), which is #858's case, late open access; `--summary` prints the
+  tally itself (`settled_growth`).
 
 ## Merged 2026-12-17 to 12-19: what is still owed
 
@@ -64,9 +65,6 @@ The argument is in each PR body, `CHANGELOG.md` and DECISIONS.
 - **PR #937** (#913): every exception bmlib defines pickles
   (`_pickling.reduce_by_state`); `tests/test_exception_pickling.py` fails for a
   new exception class until it has a sample.
-- **PR #933** (words in scripts without spaces, #871's quote rule) filed #931
-  (the PDF title's junk rule, a `pdf-8` call) and #932 (the heading table is
-  English only).
 - **PR #916** (#885, `rowspan` read; `RENDERER_VERSION` 12, `jats-6`): **owed
   downstream**, StudyAnalyzer re-pins (stored JATS texts re-derive), and
   bmlibrarian_lite's Swift parser lacks the rule (bmlibrarian_lite#162).
@@ -76,24 +74,9 @@ The argument is in each PR body, `CHANGELOG.md` and DECISIONS.
 A full review of everything since 0.14.0 (both languages, the FFI, the docs).
 The gates were green and no reviewer found a crash on ordinary input.
 
-**Its thirteen PRs merged on 2026-12-17**, the last two (#917, #918) after
-the maintainer chose on #906 and #908:
-
-| PR | Issue | What it fixes |
-|---|---|---|
-| #889 | #888 | A record kept apart under #806 left its title under the other paper's PMID; a record with the found row's title now merges (the maintainer's call), and `pub` holds the identifiers it was stored under |
-| #891 | #890 | Rust read a bioRxiv `"collection": null` as an empty day and completed it |
-| #893 | #892 | The batch splitter could stop on an item it had room to cut (`content_chars`, a new hook) |
-| #895 | #894 | The appraisal file accepted a result and a status its own models refuse; `ci_level` is 0.95, not 95 |
-| #897 | #896 | `covered_start` is public: the step path had no way to get the `start` the pipeline uses |
-| #899 | #898 | A record a peer had just replaced read as unreadable (the inode comparison is gone, DECISIONS) |
-| #900 | (none) | Docs only: #873's changelog entries, the crate's `JATSAuthorInfo::roles` line, `CLAUDE.md`'s file map and this file |
-| #903 | #901 | `release` rewrote a record through a linked `records/` |
-| #904 | #902 | `remove_unused` did not check the copy it is told to keep; the manuals say to check a download before `record_use` |
-| #914 | #911, point 3 | `PartsError` could not be pickled |
-| #915 | #912, four of five | Tests only: the conflicts-of-interest reader, a contradicted PRISMA quote, the export store's write-once `save`, Europe PMC's count of 0 beside records |
-| #917 | #906 | The agents that condense once (RoB 2, design, outcome, transparency) refuse a `PARTIAL` digest, and a `Rob2Digests` no longer keeps one. PICO keeps one with its status and note; PRISMA already refused any status but `COMPLETED` (DECISIONS) |
-| #918 | #908 | IRCT and jRCT IDs, a wider JPRN, an ID found with one white space between its registry's letters and its number (ten registries; the maintainer agreed to `NCT` and accepted the other nine on 2026-12-18), and `is_registry_id` closing up one such space |
+**Its thirteen PRs merged on 2026-12-17** (#889, #891, #893, #895, #897,
+#899, #900, #903, #904, #914, #915, #917, #918; each PR body and
+`CHANGELOG.md` say what it fixes).
 
 **Filed, each a decision or blocked when open** (the review's should-fix
 findings that had no PR; closed ones are marked):
@@ -369,11 +352,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
-  `jats-6`, `pdf-8`).
-- **Tests on branch `fix/cjk-titles-headings-931-932`**, the last measured
-  (2026-12-20, PostgreSQL 18 required): Python 12,527 passed + 23 skipped
+  `jats-6`, `pdf-9`; `jats-7` with PR #942).
+- **Tests on branch `fix/pdf-titles-scripts-940`**, the last measured
+  (2026-12-22, PostgreSQL 18 required): Python 12,550 passed + 23 skipped
   (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean.
-  Rust: workspace 2,124 passed, clippy `-D warnings`, `cargo fmt` and
+  Rust: workspace 2,126 passed, clippy `-D warnings`, `cargo fmt` and
   `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -399,7 +382,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**132 open** on 2026-12-19 (`gh api repos/hherb/bmlib/issues?state=open`,
+**127 open** on 2026-12-22 (`gh api repos/hherb/bmlib/issues?state=open`,
 pull requests excluded, paged; re-count against `gh`). The newest (#755 to
 #935) are in the sections above; #556–#734 are not yet sorted into the lists
 below, #577 stays open for its point 3, and #651 is #632's residual.

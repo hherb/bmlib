@@ -606,14 +606,14 @@
     }
   },
   {
-    "name": "normalise/cyrillic-still-empty",
+    "name": "normalise/cyrillic-one-word",
     "fn": "normalise",
     "args": {
       "text": "Исследование"
     }
   },
   {
-    "name": "normalise/hangul-still-empty",
+    "name": "normalise/hangul-two-words",
     "fn": "normalise",
     "args": {
       "text": "연구 결과"
@@ -692,6 +692,451 @@
         "title": "新建文档"
       },
       "page_one_text": ""
+    }
+  },
+  {
+    "name": "normalise/russian-real",
+    "fn": "normalise",
+    "args": {
+      "text": "Молекулярно-генетическое исследование фенилкетонурии у пациентов из Грузии"
+    }
+  },
+  {
+    "name": "normalise/russian-real-wrapped",
+    "fn": "normalise",
+    "args": {
+      "text": "Безопасность и эффективность авалглюкозидазы альфа по сравнению с алглюкозидазой альфа у пациентов с болезнью Помпе с поздним началом: рандомизированное многоцентровое исследование III фазы COMET"
+    }
+  },
+  {
+    "name": "normalise/ukrainian-real",
+    "fn": "normalise",
+    "args": {
+      "text": "Клінічна ефективність у віддалений період відновлювального лікування хворих з ішемічною хворобою серця після хірургічної реваскуляризації хворих"
+    }
+  },
+  {
+    "name": "normalise/greek-real",
+    "fn": "normalise",
+    "args": {
+      "text": "Καθυστερημένη αναζήτηση φροντίδας στην κατάθλιψη. Αντιλήψεις ασθενών με καταθλιπτική διαταραχή"
+    }
+  },
+  {
+    "name": "normalise/korean-real",
+    "fn": "normalise",
+    "args": {
+      "text": "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교"
+    }
+  },
+  {
+    "name": "normalise/russian-page",
+    "fn": "normalise",
+    "args": {
+      "text": "30\n4’2023\nТОМ 13    VOL. 13\nНервно-мышечные БО Л Е З Н И\nNeuromuscular DISEASES\nОригинальные исследования | Original reports\nБезопасность и эффективность авалглюкозидазы \nальфа по сравнению с алглюкозидазой альфа  \nу пациентов с болезнью Помпе с поздним \nначалом: рандомизированное многоцентровое \nисследование III фазы COMET*\nДж. Диас-Манера1–3, П.С. Кишнани4, Х. Кушлаф5"
+    }
+  },
+  {
+    "name": "normalise/korean-page",
+    "fn": "normalise",
+    "args": {
+      "text": "www.phwr.org  Vol 18, No 33, 2025\n1223\n서      론\n쯔쯔가무시증(scrub typhus)은 쯔쯔가무시균(Orientia \ntsutsugamushi)에 감염된 털진드기의 유충이 성장을 위해 숙\n주동물(사람 등)에 붙어 체액을 섭취하는 과정에서 감염되는 \n급성 발열성 질환이다.\n쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교\n남호진1 \n, 임슬기1 "
+    }
+  },
+  {
+    "name": "normalise/greek-capitals",
+    "fn": "normalise",
+    "args": {
+      "text": "ΚΑΘΥΣΤΕΡΗΜΈΝΗ ΑΝΑΖΉΤΗΣΗ ΦΡΟΝΤΊΔΑΣ ΣΤΗΝ ΚΑΤΆΘΛΙΨΗ. ΑΝΤΙΛΉΨΕΙΣ ΑΣΘΕΝΏΝ ΜΕ ΚΑΤΑΘΛΙΠΤΙΚΉ ΔΙΑΤΑΡΑΧΉ"
+    }
+  },
+  {
+    "name": "normalise/greek-final-sigma",
+    "fn": "normalise",
+    "args": {
+      "text": "ΦΡΟΝΤΙΔΑΣ φροντίδας ΟΔΟΣ2 ΟΔΟΣ. ΑΣΑ ςςς"
+    }
+  },
+  {
+    "name": "normalise/greek-symbols",
+    "fn": "normalise",
+    "args": {
+      "text": "NF-κB and IFNγ in γδ T cells, TGF-β1, Δ9-THC, 5α-reductase"
+    }
+  },
+  {
+    "name": "normalise/greek-three-letters-are-a-word",
+    "fn": "normalise",
+    "args": {
+      "text": "ΑΒΓ αβ αβγδ"
+    }
+  },
+  {
+    "name": "normalise/greek-short-words",
+    "fn": "normalise",
+    "args": {
+      "text": "Η υγεία και το παιδί"
+    }
+  },
+  {
+    "name": "normalise/greek-joins-ascii",
+    "fn": "normalise",
+    "args": {
+      "text": "Οι ασθενείς με COVID19λοίμωξη abγδ abγδε γδεab"
+    }
+  },
+  {
+    "name": "normalise/greek-symbol-variants",
+    "fn": "normalise",
+    "args": {
+      "text": "ϐϑϕ ϰϱϵ µµµ ΩΩΩ 5 µm 10 kΩ"
+    }
+  },
+  {
+    "name": "normalise/cyrillic-joins-ascii",
+    "fn": "normalise",
+    "args": {
+      "text": "COVID-19 у детей, ИЛ-6 и IgG4-связанные"
+    }
+  },
+  {
+    "name": "normalise/cyrillic-breve-and-diaeresis",
+    "fn": "normalise",
+    "args": {
+      "text": "Клинический случай: ёж, її, Қазақстан"
+    }
+  },
+  {
+    "name": "normalise/cyrillic-beside-greek",
+    "fn": "normalise",
+    "args": {
+      "text": "абγδвг абγδεвг"
+    }
+  },
+  {
+    "name": "normalise/hangul-syllables-and-jamo",
+    "fn": "normalise",
+    "args": {
+      "text": "한글 한글"
+    }
+  },
+  {
+    "name": "normalise/hangul-compatibility-and-halfwidth-jamo",
+    "fn": "normalise",
+    "args": {
+      "text": "ㅎㅏㄴ ﾾￂﾤ"
+    }
+  },
+  {
+    "name": "normalise/hangul-beside-latin-and-han",
+    "fn": "normalise",
+    "args": {
+      "text": "COVID-19 환자의 預後 연구"
+    }
+  },
+  {
+    "name": "normalise/punctuation-inside-the-ranges",
+    "fn": "normalise",
+    "args": {
+      "text": "ναι;οχι·ίσως а҂б"
+    }
+  },
+  {
+    "name": "normalise/cyrillic-titlo",
+    "fn": "normalise",
+    "args": {
+      "text": "а҃б"
+    }
+  },
+  {
+    "name": "normalise/mark-of-the-supplement",
+    "fn": "normalise",
+    "args": {
+      "text": "a᷄b"
+    }
+  },
+  {
+    "name": "normalise/enclosing-mark",
+    "fn": "normalise",
+    "args": {
+      "text": "a⃝b а҈б"
+    }
+  },
+  {
+    "name": "normalise/hangul-tone-mark",
+    "fn": "normalise",
+    "args": {
+      "text": "ᄒ〮ᅡᆫ"
+    }
+  },
+  {
+    "name": "normalise/other-scripts-still-separate",
+    "fn": "normalise",
+    "args": {
+      "text": "Bjørn Æsop Straße دراسة سريرية מחקר קליני नैदानिक अध्ययन Հետազոտություն ქართული"
+    }
+  },
+  {
+    "name": "normalise/range-edges",
+    "fn": "normalise",
+    "args": {
+      "text": "ͯͰ ϿЀ ԯ԰Ա ჿᄀ ᇿሀ a԰a aԱa aჿa aሀa"
+    }
+  },
+  {
+    "name": "normalise/table-greek",
+    "fn": "normalise",
+    "args": {
+      "text": "ͰͰͰ ͱͱͱ ͲͲͲ ͳͳͳ ʹʹʹ ͵͵͵ ͶͶͶ ͷͷͷ ͸͸͸ ͹͹͹ ͺͺͺ ͻͻͻ ͼͼͼ ͽͽͽ ;;; ͿͿͿ ΀΀΀ ΁΁΁ ΂΂΂ ΃΃΃ ΄΄΄ ΅΅΅ ΆΆΆ ··· ΈΈΈ ΉΉΉ ΊΊΊ ΋΋΋ ΌΌΌ ΍΍΍ ΎΎΎ ΏΏΏ ΐΐΐ ΑΑΑ ΒΒΒ ΓΓΓ ΔΔΔ ΕΕΕ ΖΖΖ ΗΗΗ ΘΘΘ ΙΙΙ ΚΚΚ ΛΛΛ ΜΜΜ ΝΝΝ ΞΞΞ ΟΟΟ ΠΠΠ ΡΡΡ ΢΢΢ ΣΣΣ ΤΤΤ ΥΥΥ ΦΦΦ ΧΧΧ ΨΨΨ ΩΩΩ ΪΪΪ ΫΫΫ άάά έέέ ήήή ίίί ΰΰΰ ααα βββ γγγ δδδ εεε ζζζ ηηη θθθ ιιι κκκ λλλ μμμ ννν ξξξ οοο πππ ρρρ ςςς σσσ τττ υυυ φφφ χχχ ψψψ ωωω ϊϊϊ ϋϋϋ όόό ύύύ ώώώ ϏϏϏ ϐϐϐ ϑϑϑ ϒϒϒ ϓϓϓ ϔϔϔ ϕϕϕ ϖϖϖ ϗϗϗ ϘϘϘ ϙϙϙ ϚϚϚ ϛϛϛ ϜϜϜ ϝϝϝ ϞϞϞ ϟϟϟ ϠϠϠ ϡϡϡ ϢϢϢ ϣϣϣ ϤϤϤ ϥϥϥ ϦϦϦ ϧϧϧ ϨϨϨ ϩϩϩ ϪϪϪ ϫϫϫ ϬϬϬ ϭϭϭ ϮϮϮ ϯϯϯ ϰϰϰ ϱϱϱ ϲϲϲ ϳϳϳ ϴϴϴ ϵϵϵ ϶϶϶ ϷϷϷ ϸϸϸ ϹϹϹ ϺϺϺ ϻϻϻ ϼϼϼ ϽϽϽ ϾϾϾ ϿϿϿ"
+    }
+  },
+  {
+    "name": "normalise/table-greek-extended",
+    "fn": "normalise",
+    "args": {
+      "text": "ἀἀἀ ἁἁἁ ἂἂἂ ἃἃἃ ἄἄἄ ἅἅἅ ἆἆἆ ἇἇἇ ἈἈἈ ἉἉἉ ἊἊἊ ἋἋἋ ἌἌἌ ἍἍἍ ἎἎἎ ἏἏἏ ἐἐἐ ἑἑἑ ἒἒἒ ἓἓἓ ἔἔἔ ἕἕἕ ἖἖἖ ἗἗἗ ἘἘἘ ἙἙἙ ἚἚἚ ἛἛἛ ἜἜἜ ἝἝἝ ἞἞἞ ἟἟἟ ἠἠἠ ἡἡἡ ἢἢἢ ἣἣἣ ἤἤἤ ἥἥἥ ἦἦἦ ἧἧἧ ἨἨἨ ἩἩἩ ἪἪἪ ἫἫἫ ἬἬἬ ἭἭἭ ἮἮἮ ἯἯἯ ἰἰἰ ἱἱἱ ἲἲἲ ἳἳἳ ἴἴἴ ἵἵἵ ἶἶἶ ἷἷἷ ἸἸἸ ἹἹἹ ἺἺἺ ἻἻἻ ἼἼἼ ἽἽἽ ἾἾἾ ἿἿἿ ὀὀὀ ὁὁὁ ὂὂὂ ὃὃὃ ὄὄὄ ὅὅὅ ὆὆὆ ὇὇὇ ὈὈὈ ὉὉὉ ὊὊὊ ὋὋὋ ὌὌὌ ὍὍὍ ὎὎὎ ὏὏὏ ὐὐὐ ὑὑὑ ὒὒὒ ὓὓὓ ὔὔὔ ὕὕὕ ὖὖὖ ὗὗὗ ὘὘὘ ὙὙὙ ὚὚὚ ὛὛὛ ὜὜὜ ὝὝὝ ὞὞὞ ὟὟὟ ὠὠὠ ὡὡὡ ὢὢὢ ὣὣὣ ὤὤὤ ὥὥὥ ὦὦὦ ὧὧὧ ὨὨὨ ὩὩὩ ὪὪὪ ὫὫὫ ὬὬὬ ὭὭὭ ὮὮὮ ὯὯὯ ὰὰὰ άάά ὲὲὲ έέέ ὴὴὴ ήήή ὶὶὶ ίίί ὸὸὸ όόό ὺὺὺ ύύύ ὼὼὼ ώώώ ὾὾὾ ὿὿὿ ᾀᾀᾀ ᾁᾁᾁ ᾂᾂᾂ ᾃᾃᾃ ᾄᾄᾄ ᾅᾅᾅ ᾆᾆᾆ ᾇᾇᾇ ᾈᾈᾈ ᾉᾉᾉ ᾊᾊᾊ ᾋᾋᾋ ᾌᾌᾌ ᾍᾍᾍ ᾎᾎᾎ ᾏᾏᾏ ᾐᾐᾐ ᾑᾑᾑ ᾒᾒᾒ ᾓᾓᾓ ᾔᾔᾔ ᾕᾕᾕ ᾖᾖᾖ ᾗᾗᾗ ᾘᾘᾘ ᾙᾙᾙ ᾚᾚᾚ ᾛᾛᾛ ᾜᾜᾜ ᾝᾝᾝ ᾞᾞᾞ ᾟᾟᾟ ᾠᾠᾠ ᾡᾡᾡ ᾢᾢᾢ ᾣᾣᾣ ᾤᾤᾤ ᾥᾥᾥ ᾦᾦᾦ ᾧᾧᾧ ᾨᾨᾨ ᾩᾩᾩ ᾪᾪᾪ ᾫᾫᾫ ᾬᾬᾬ ᾭᾭᾭ ᾮᾮᾮ ᾯᾯᾯ ᾰᾰᾰ ᾱᾱᾱ ᾲᾲᾲ ᾳᾳᾳ ᾴᾴᾴ ᾵᾵᾵ ᾶᾶᾶ ᾷᾷᾷ ᾸᾸᾸ ᾹᾹᾹ ᾺᾺᾺ ΆΆΆ ᾼᾼᾼ ᾽᾽᾽ ιιι ᾿᾿᾿ ῀῀῀ ῁῁῁ ῂῂῂ ῃῃῃ ῄῄῄ ῅῅῅ ῆῆῆ ῇῇῇ ῈῈῈ ΈΈΈ ῊῊῊ ΉΉΉ ῌῌῌ ῍῍῍ ῎῎῎ ῏῏῏ ῐῐῐ ῑῑῑ ῒῒῒ ΐΐΐ ῔῔῔ ῕῕῕ ῖῖῖ ῗῗῗ ῘῘῘ ῙῙῙ ῚῚῚ ΊΊΊ ῜῜῜ ῝῝῝ ῞῞῞ ῟῟῟ ῠῠῠ ῡῡῡ ῢῢῢ ΰΰΰ ῤῤῤ ῥῥῥ ῦῦῦ ῧῧῧ ῨῨῨ ῩῩῩ ῪῪῪ ΎΎΎ ῬῬῬ ῭῭῭ ΅΅΅ ``` ῰῰῰ ῱῱῱ ῲῲῲ ῳῳῳ ῴῴῴ ῵῵῵ ῶῶῶ ῷῷῷ ῸῸῸ ΌΌΌ ῺῺῺ ΏΏΏ ῼῼῼ ´´´ ῾῾῾ ῿῿῿"
+    }
+  },
+  {
+    "name": "normalise/table-cyrillic",
+    "fn": "normalise",
+    "args": {
+      "text": "Ѐ Ё Ђ Ѓ Є Ѕ І Ї Ј Љ Њ Ћ Ќ Ѝ Ў Џ А Б В Г Д Е Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я а б в г д е ж з и й к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я ѐ ё ђ ѓ є ѕ і ї ј љ њ ћ ќ ѝ ў џ Ѡ ѡ Ѣ ѣ Ѥ ѥ Ѧ ѧ Ѩ ѩ Ѫ ѫ Ѭ ѭ Ѯ ѯ Ѱ ѱ Ѳ ѳ Ѵ ѵ Ѷ ѷ Ѹ ѹ Ѻ ѻ Ѽ ѽ Ѿ ѿ Ҁ ҁ ҂ ҃ ҄ ҅ ҆ ҇ ҈ ҉ Ҋ ҋ Ҍ ҍ Ҏ ҏ Ґ ґ Ғ ғ Ҕ ҕ Җ җ Ҙ ҙ Қ қ Ҝ ҝ Ҟ ҟ Ҡ ҡ Ң ң Ҥ ҥ Ҧ ҧ Ҩ ҩ Ҫ ҫ Ҭ ҭ Ү ү Ұ ұ Ҳ ҳ Ҵ ҵ Ҷ ҷ Ҹ ҹ Һ һ Ҽ ҽ Ҿ ҿ Ӏ Ӂ ӂ Ӄ ӄ Ӆ ӆ Ӈ ӈ Ӊ ӊ Ӌ ӌ Ӎ ӎ ӏ Ӑ ӑ Ӓ ӓ Ӕ ӕ Ӗ ӗ Ә ә Ӛ ӛ Ӝ ӝ Ӟ ӟ Ӡ ӡ Ӣ ӣ Ӥ ӥ Ӧ ӧ Ө ө Ӫ ӫ Ӭ ӭ Ӯ ӯ Ӱ ӱ Ӳ ӳ Ӵ ӵ Ӷ ӷ Ӹ ӹ Ӻ ӻ Ӽ ӽ Ӿ ӿ Ԁ ԁ Ԃ ԃ Ԅ ԅ Ԇ ԇ Ԉ ԉ Ԋ ԋ Ԍ ԍ Ԏ ԏ Ԑ ԑ Ԓ ԓ Ԕ ԕ Ԗ ԗ Ԙ ԙ Ԛ ԛ Ԝ ԝ Ԟ ԟ Ԡ ԡ Ԣ ԣ Ԥ ԥ Ԧ ԧ Ԩ ԩ Ԫ ԫ Ԭ ԭ Ԯ ԯ"
+    }
+  },
+  {
+    "name": "normalise/table-hangul-jamo",
+    "fn": "normalise",
+    "args": {
+      "text": "ᄀ ᄁ ᄂ ᄃ ᄄ ᄅ ᄆ ᄇ ᄈ ᄉ ᄊ ᄋ ᄌ ᄍ ᄎ ᄏ ᄐ ᄑ ᄒ ᄓ ᄔ ᄕ ᄖ ᄗ ᄘ ᄙ ᄚ ᄛ ᄜ ᄝ ᄞ ᄟ ᄠ ᄡ ᄢ ᄣ ᄤ ᄥ ᄦ ᄧ ᄨ ᄩ ᄪ ᄫ ᄬ ᄭ ᄮ ᄯ ᄰ ᄱ ᄲ ᄳ ᄴ ᄵ ᄶ ᄷ ᄸ ᄹ ᄺ ᄻ ᄼ ᄽ ᄾ ᄿ ᅀ ᅁ ᅂ ᅃ ᅄ ᅅ ᅆ ᅇ ᅈ ᅉ ᅊ ᅋ ᅌ ᅍ ᅎ ᅏ ᅐ ᅑ ᅒ ᅓ ᅔ ᅕ ᅖ ᅗ ᅘ ᅙ ᅚ ᅛ ᅜ ᅝ ᅞ ᅟ ᅠ ᅡ ᅢ ᅣ ᅤ ᅥ ᅦ ᅧ ᅨ ᅩ ᅪ ᅫ ᅬ ᅭ ᅮ ᅯ ᅰ ᅱ ᅲ ᅳ ᅴ ᅵ ᅶ ᅷ ᅸ ᅹ ᅺ ᅻ ᅼ ᅽ ᅾ ᅿ ᆀ ᆁ ᆂ ᆃ ᆄ ᆅ ᆆ ᆇ ᆈ ᆉ ᆊ ᆋ ᆌ ᆍ ᆎ ᆏ ᆐ ᆑ ᆒ ᆓ ᆔ ᆕ ᆖ ᆗ ᆘ ᆙ ᆚ ᆛ ᆜ ᆝ ᆞ ᆟ ᆠ ᆡ ᆢ ᆣ ᆤ ᆥ ᆦ ᆧ ᆨ ᆩ ᆪ ᆫ ᆬ ᆭ ᆮ ᆯ ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᆶ ᆷ ᆸ ᆹ ᆺ ᆻ ᆼ ᆽ ᆾ ᆿ ᇀ ᇁ ᇂ ᇃ ᇄ ᇅ ᇆ ᇇ ᇈ ᇉ ᇊ ᇋ ᇌ ᇍ ᇎ ᇏ ᇐ ᇑ ᇒ ᇓ ᇔ ᇕ ᇖ ᇗ ᇘ ᇙ ᇚ ᇛ ᇜ ᇝ ᇞ ᇟ ᇠ ᇡ ᇢ ᇣ ᇤ ᇥ ᇦ ᇧ ᇨ ᇩ ᇪ ᇫ ᇬ ᇭ ᇮ ᇯ ᇰ ᇱ ᇲ ᇳ ᇴ ᇵ ᇶ ᇷ ᇸ ᇹ ᇺ ᇻ ᇼ ᇽ ᇾ ᇿ"
+    }
+  },
+  {
+    "name": "normalise/table-hangul-other-blocks",
+    "fn": "normalise",
+    "args": {
+      "text": "㄰ ㄱ ㄲ ㄳ ㄴ ㄵ ㄶ ㄷ ㄸ ㄹ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅁ ㅂ ㅃ ㅄ ㅅ ㅆ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅘ ㅙ ㅚ ㅛ ㅜ ㅝ ㅞ ㅟ ㅠ ㅡ ㅢ ㅣ ㅤ ㅥ ㅦ ㅧ ㅨ ㅩ ㅪ ㅫ ㅬ ㅭ ㅮ ㅯ ㅰ ㅱ ㅲ ㅳ ㅴ ㅵ ㅶ ㅷ ㅸ ㅹ ㅺ ㅻ ㅼ ㅽ ㅾ ㅿ ㆀ ㆁ ㆂ ㆃ ㆄ ㆅ ㆆ ㆇ ㆈ ㆉ ㆊ ㆋ ㆌ ㆍ ㆎ ㆏ ꥠ ꥡ ꥢ ꥣ ꥤ ꥥ ꥦ ꥧ ꥨ ꥩ ꥪ ꥫ ꥬ ꥭ ꥮ ꥯ ꥰ ꥱ ꥲ ꥳ ꥴ ꥵ ꥶ ꥷ ꥸ ꥹ ꥺ ꥻ ꥼ ꥽ ꥾ ꥿ ힰ ힱ ힲ ힳ ힴ ힵ ힶ ힷ ힸ ힹ ힺ ힻ ힼ ힽ ힾ ힿ ퟀ ퟁ ퟂ ퟃ ퟄ ퟅ ퟆ ퟇ ퟈ ퟉ ퟊ ퟋ ퟌ ퟍ ퟎ ퟏ ퟐ ퟑ ퟒ ퟓ ퟔ ퟕ ퟖ ퟗ ퟘ ퟙ ퟚ ퟛ ퟜ ퟝ ퟞ ퟟ ퟠ ퟡ ퟢ ퟣ ퟤ ퟥ ퟦ ퟧ ퟨ ퟩ ퟪ ퟫ ퟬ ퟭ ퟮ ퟯ ퟰ ퟱ ퟲ ퟳ ퟴ ퟵ ퟶ ퟷ ퟸ ퟹ ퟺ ퟻ ퟼ ퟽ ퟾ ퟿ ﾠ ﾡ ﾢ ﾣ ﾤ ﾥ ﾦ ﾧ ﾨ ﾩ ﾪ ﾫ ﾬ ﾭ ﾮ ﾯ ﾰ ﾱ ﾲ ﾳ ﾴ ﾵ ﾶ ﾷ ﾸ ﾹ ﾺ ﾻ ﾼ ﾽ ﾾ ﾿ ￀ ￁ ￂ ￃ ￄ ￅ ￆ ￇ ￈ ￉ ￊ ￋ ￌ ￍ ￎ ￏ ￐ ￑ ￒ ￓ ￔ ￕ ￖ ￗ ￘ ￙ ￚ ￛ ￜ 가 힣 힤"
+    }
+  },
+  {
+    "name": "looks_like_junk/russian-real",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "Молекулярно-генетическое исследование фенилкетонурии у пациентов из Грузии"
+    }
+  },
+  {
+    "name": "looks_like_junk/ukrainian-real",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "Клінічна ефективність у віддалений період відновлювального лікування хворих з ішемічною хворобою серця після хірургічної реваскуляризації хворих"
+    }
+  },
+  {
+    "name": "looks_like_junk/greek-real",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "Καθυστερημένη αναζήτηση φροντίδας στην κατάθλιψη. Αντιλήψεις ασθενών με καταθλιπτική διαταραχή"
+    }
+  },
+  {
+    "name": "looks_like_junk/korean-real",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교"
+    }
+  },
+  {
+    "name": "looks_like_junk/cyrillic-two-words",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "Клинический случай"
+    }
+  },
+  {
+    "name": "looks_like_junk/greek-two-words",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "Κλινική μελέτη"
+    }
+  },
+  {
+    "name": "looks_like_junk/hangul-two-words",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "환자 현황"
+    }
+  },
+  {
+    "name": "looks_like_junk/greek-three-words-one-short",
+    "fn": "looks_like_junk",
+    "args": {
+      "title": "Η κλινική μελέτη"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/russian-wrapped-over-five-lines",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Безопасность и эффективность авалглюкозидазы альфа по сравнению с алглюкозидазой альфа у пациентов с болезнью Помпе с поздним началом: рандомизированное многоцентровое исследование III фазы COMET"
+      },
+      "page_one_text": "30\n4’2023\nТОМ 13    VOL. 13\nНервно-мышечные БО Л Е З Н И\nNeuromuscular DISEASES\nОригинальные исследования | Original reports\nБезопасность и эффективность авалглюкозидазы \nальфа по сравнению с алглюкозидазой альфа  \nу пациентов с болезнью Помпе с поздним \nначалом: рандомизированное многоцентровое \nисследование III фазы COMET*\nДж. Диас-Манера1–3, П.С. Кишнани4, Х. Кушлаф5"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/ukrainian-wrapped-over-three-lines",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Клінічна ефективність у віддалений період відновлювального лікування хворих з ішемічною хворобою серця після хірургічної реваскуляризації хворих"
+      },
+      "page_one_text": "ISSN 1681–2778. ШПИТАЛЬНА ХІРУРГІЯ. Журнал імені Л. Я. Ковальчука. 2017. № 4\n27\nОРИГІНАЛЬНІ ДОСЛІДЖЕННЯ\nУДК 616.12-005.4-06-089\nDOI 10.11603/2414-4533.2017.4.8313\n© О. В. КОЛОДЕНКО \nКлінічна ефективність у віддалений період відновлювального \nлікування хворих з ішемічною хворобою серця після хірургічної \nреваскуляризації хворих\nМета роботи: вивчити клінічну ефективність у віддалений період"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/korean-printed",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교"
+      },
+      "page_one_text": "www.phwr.org  Vol 18, No 33, 2025\n1223\n서      론\n쯔쯔가무시증(scrub typhus)은 쯔쯔가무시균(Orientia \ntsutsugamushi)에 감염된 털진드기의 유충이 성장을 위해 숙\n주동물(사람 등)에 붙어 체액을 섭취하는 과정에서 감염되는 \n급성 발열성 질환이다.\n쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교\n남호진1 \n, 임슬기1 "
+    }
+  },
+  {
+    "name": "accepted_metadata_title/greek-set-in-capitals",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Καθυστερημένη αναζήτηση φροντίδας στην κατάθλιψη. Αντιλήψεις ασθενών με καταθλιπτική διαταραχή"
+      },
+      "page_one_text": "ΨΥΧΟΛΟΓΙΑ\nΚΑΘΥΣΤΕΡΗΜΈΝΗ ΑΝΑΖΉΤΗΣΗ ΦΡΟΝΤΊΔΑΣ ΣΤΗΝ ΚΑΤΆΘΛΙΨΗ. ΑΝΤΙΛΉΨΕΙΣ ΑΣΘΕΝΏΝ ΜΕ ΚΑΤΑΘΛΙΠΤΙΚΉ ΔΙΑΤΑΡΑΧΉ\nΠερίληψη"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/russian-not-printed",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Молекулярно-генетическое исследование фенилкетонурии у пациентов из Грузии"
+      },
+      "page_one_text": "ISSN 1681–2778. ШПИТАЛЬНА ХІРУРГІЯ. Журнал імені Л. Я. Ковальчука. 2017. № 4\n27\nОРИГІНАЛЬНІ ДОСЛІДЖЕННЯ\nУДК 616.12-005.4-06-089\nDOI 10.11603/2414-4533.2017.4.8313\n© О. В. КОЛОДЕНКО \nКлінічна ефективність у віддалений період відновлювального \nлікування хворих з ішемічною хворобою серця після хірургічної \nреваскуляризації хворих\nМета роботи: вивчити клінічну ефективність у віддалений період"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/korean-not-printed",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교"
+      },
+      "page_one_text": "ISSN 1681–2778. ШПИТАЛЬНА ХІРУРГІЯ. Журнал імені Л. Я. Ковальчука. 2017. № 4\n27\nОРИГІНАЛЬНІ ДОСЛІДЖЕННЯ\nУДК 616.12-005.4-06-089\nDOI 10.11603/2414-4533.2017.4.8313\n© О. В. КОЛОДЕНКО \nКлінічна ефективність у віддалений період відновлювального \nлікування хворих з ішемічною хворобою серця після хірургічної \nреваскуляризації хворих\nМета роботи: вивчити клінічну ефективність у віддалений період"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/ukrainian-cut-inside-a-word",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Клінічна ефективність у віддалений період віднов"
+      },
+      "page_one_text": "ISSN 1681–2778. ШПИТАЛЬНА ХІРУРГІЯ. Журнал імені Л. Я. Ковальчука. 2017. № 4\n27\nОРИГІНАЛЬНІ ДОСЛІДЖЕННЯ\nУДК 616.12-005.4-06-089\nDOI 10.11603/2414-4533.2017.4.8313\n© О. В. КОЛОДЕНКО \nКлінічна ефективність у віддалений період відновлювального \nлікування хворих з ішемічною хворобою серця після хірургічної \nреваскуляризації хворих\nМета роботи: вивчити клінічну ефективність у віддалений період"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/cyrillic-on-an-image-only-page",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Молекулярно-генетическое исследование фенилкетонурии у пациентов из Грузии"
+      },
+      "page_one_text": ""
+    }
+  },
+  {
+    "name": "accepted_metadata_title/metadata-lost-its-greek-letter",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Ineffective Erythropoiesis Markers in -Thalassemia: A Systematic Review"
+      },
+      "page_one_text": "Ineffective Erythropoiesis Markers in β-Thalassemia: A\nSystematic Review"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/page-prints-alpha-from-a-symbol-font",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "FACT-(H3-H4) complex stimulates Pol α activity to coordinate DNA synthesis"
+      },
+      "page_one_text": "FACT-(H3-H4) complex stimulates Pol  activity to coordinate DNA\nsynthesis"
+    }
+  },
+  {
+    "name": "normalise/increment-sign-is-a-delta",
+    "fn": "normalise",
+    "args": {
+      "text": "∆ιεπιστηµονική Διεπιστημονική ∆ήµητρα"
+    }
+  },
+  {
+    "name": "normalise/increment-sign-alone-is-a-symbol",
+    "fn": "normalise",
+    "args": {
+      "text": "∆9-THC and ∆∆Ct"
+    }
+  },
+  {
+    "name": "normalise/araea-is-an-interpunct",
+    "fn": "normalise",
+    "args": {
+      "text": "코호트ㆍ레지스트리 코호트·레지스트리 ᄒᆞᆫ"
+    }
+  },
+  {
+    "name": "normalise/greek-page-with-increment-and-micro",
+    "fn": "normalise",
+    "args": {
+      "text": "© Approaches / ΕΕΜΑΠΕ 2011 \n ISSN: 1791-9622 \n \n91 \n \nΜουσικοτροπώντας: Η Μουσική Πράξη ως \nΥγεία και Θεραπεία µέσα από µια \n∆ιεπιστηµονική Προοπτική \nΓιώργος Τσίρης & ∆ήµητρα Παπασταύρου \nΠερίληψη "
+    }
+  },
+  {
+    "name": "normalise/greek-real-metadata",
+    "fn": "normalise",
+    "args": {
+      "text": "Γνώσεις και στάσεις των επαγγελματιών υγείας στη χρήση των εναλλακτικών θεραπειών"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/greek-metadata-wrapped-over-two-lines",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Γνώσεις και στάσεις των επαγγελματιών υγείας στη χρήση των εναλλακτικών θεραπειών"
+      },
+      "page_one_text": "ΤΟ ΒΗΜΑ ΤΟΥ ΑΣΚΛΗΠΙΟΥ® \nΤόμος 14, Τεύχος 1 (Ιανουάριος - Μάρτιος 2015) \nΣελίδα | 61  \n \nISSN: 2241-6005 \n_ΕΡΕΥΝΑ_ \n \nΓνώσεις και στάσεις των επαγγελματιών υγείας στη χρήση των \nεναλλακτικών θεραπειών \nΑνδρικόπουλος Αλέξανδρος1, Ρεκλείτη Μαρία2, Σαρίδη Μαρία3"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/greek-delta-printed-as-increment",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "Μουσικοτροπώντας: Η Μουσική Πράξη ως Υγεία και Θεραπεία μέσα από μια Διεπιστημονική Προοπτική"
+      },
+      "page_one_text": "© Approaches / ΕΕΜΑΠΕ 2011 \n ISSN: 1791-9622 \n \n91 \n \nΜουσικοτροπώντας: Η Μουσική Πράξη ως \nΥγεία και Θεραπεία µέσα από µια \n∆ιεπιστηµονική Προοπτική \nΓιώργος Τσίρης & ∆ήµητρα Παπασταύρου \nΠερίληψη "
+    }
+  },
+  {
+    "name": "accepted_metadata_title/korean-araea-interpunct",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "뇌졸중 환자 코호트·레지스트리 구축을 통한 질환 관리 연구 성과"
+      },
+      "page_one_text": "www.phwr.org  Vol 15, No 43, 2022\n2734\n서      론\n뇌졸중 환자 코호트ㆍ레지스트리 구축을 통한 질환 관리 연구 성과\n이응준1, 김도연2, 정한영1"
     }
   }
 ]

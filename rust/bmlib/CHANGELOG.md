@@ -141,6 +141,18 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A PDF title in Cyrillic, Greek or Korean is read** (#940, as in Python;
+  `"pdf-9"`; the argument and the measurements are the root `CHANGELOG.md`'s).
+  `titles::normalise` lets a token hold Cyrillic and Hangul letters beside
+  ASCII's, and Greek letters `GREEK_WORD_MIN_LETTERS` (3, new) or more
+  together; a final `ς` reads as `σ`, U+2206 as `Δ` and U+318D as a
+  separator. **`titles::is_combining_mark` changes**: a combining mark is
+  now any character with a canonical combining class, which is what Python
+  asks. The four named blocks it was differed both ways: a Cyrillic titlo
+  (U+0483) or a mark of the Combining Diacritical Marks Supplement split the
+  word it sat in, and an enclosing circle (U+20DD) joined two. The oracle
+  now holds every code point of the Greek, Cyrillic and Hangul jamo blocks
+  to Python's answer.
 - **A PDF title in a script without spaces is read, and section headings in
   ten other languages** (#931, #932, as in Python; `"pdf-8"`).
   `titles::normalise` makes each letter of a script written without spaces a

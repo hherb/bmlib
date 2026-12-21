@@ -31,6 +31,7 @@ corpus. These are the unit cases.
 from __future__ import annotations
 
 import logging
+import unicodedata
 
 from bmlib.fulltext._titles import accepted_metadata_title, looks_like_junk, normalise
 
@@ -444,12 +445,258 @@ class TestATitleInAScriptWithoutSpaces:
         page = "中华医学杂志\n糖尿病的治疗\n张三"
         assert accepted_metadata_title({"title": "新冠肺炎患者的研究"}, page) is None
 
-    def test_a_cyrillic_title_still_normalises_to_nothing(self) -> None:
-        """Only the scripts written without spaces gained tokens; the rest are unchanged."""
-        assert normalise("Исследование") == ""
-
     def test_a_title_cut_inside_a_run_of_han_is_accepted(self) -> None:
         """The known limit (the shortcut note in ``accepted_metadata_title``):
         no word boundary falls inside Han, so anchoring cannot catch the cut."""
         page = "重症新冠肺炎患者的研究"
         assert accepted_metadata_title({"title": "新冠肺炎患者"}, page) == "新冠肺炎患者"
+
+
+class TestATitleInGreekCyrillicOrHangul:
+    """#940: the letters of Greek, Cyrillic and Hangul join a word.
+
+    Before, each was a separator, so a Russian, Ukrainian, Greek or Korean
+    title normalised to nothing and was refused however long it was. Every
+    title here is a real article's, as its Crossref record gives it, and every
+    page is page 1 of that article's PDF as PyMuPDF reads it (read
+    2026-12-22); ``tests/data/pdf_metadata_titles.json`` holds no row in
+    these scripts.
+    """
+
+    #: Генетика, 2019, doi:10.1134/s001667581908006x.
+    RUSSIAN = "Молекулярно-генетическое исследование фенилкетонурии у пациентов из Грузии"
+
+    #: Нервно-мышечные болезни, 2023, doi:10.17650/2222-8721-2023-13-4-30-48.
+    RUSSIAN_WRAPPED = (
+        "Безопасность и эффективность авалглюкозидазы альфа по сравнению с "
+        "алглюкозидазой альфа у пациентов с болезнью Помпе с поздним началом: "
+        "рандомизированное многоцентровое исследование III фазы COMET"
+    )
+    RUSSIAN_WRAPPED_PAGE = (
+        "30\n4’2023\nТОМ 13    VOL. 13\nНервно-мышечные БО Л Е З Н И\n"
+        "Neuromuscular DISEASES\nОригинальные исследования | Original reports\n"
+        "Безопасность и эффективность авалглюкозидазы \n"
+        "альфа по сравнению с алглюкозидазой альфа  \n"
+        "у пациентов с болезнью Помпе с поздним \n"
+        "началом: рандомизированное многоцентровое \n"
+        "исследование III фазы COMET*\n"
+        "Дж. Диас-Манера1–3, П.С. Кишнани4, Х. Кушлаф5"
+    )
+
+    #: Шпитальна хірургія, 2017, doi:10.11603/2414-4533.2017.4.8313.
+    UKRAINIAN = (
+        "Клінічна ефективність у віддалений період відновлювального лікування "
+        "хворих з ішемічною хворобою серця після хірургічної реваскуляризації хворих"
+    )
+    UKRAINIAN_PAGE = (
+        "ISSN 1681–2778. ШПИТАЛЬНА ХІРУРГІЯ. Журнал імені Л. Я. Ковальчука. 2017. № 4\n"
+        "27\nОРИГІНАЛЬНІ ДОСЛІДЖЕННЯ\nУДК 616.12-005.4-06-089\n"
+        "DOI 10.11603/2414-4533.2017.4.8313\n© О. В. КОЛОДЕНКО \n"
+        "Клінічна ефективність у віддалений період відновлювального \n"
+        "лікування хворих з ішемічною хворобою серця після хірургічної \n"
+        "реваскуляризації хворих\n"
+        "Мета роботи: вивчити клінічну ефективність у віддалений період"
+    )
+
+    #: Psychology: the Journal of the Hellenic Psychological Society, 2023,
+    #: doi:10.12681/psy_hps.30963.
+    GREEK = (
+        "Καθυστερημένη αναζήτηση φροντίδας στην κατάθλιψη. "
+        "Αντιλήψεις ασθενών με καταθλιπτική διαταραχή"
+    )
+
+    #: Το Βήμα του Ασκληπιού, 2015, doi:10.18780/va.v14i1.482: the PDF's own
+    #: ``/Title``, the one real metadata title in Greek among 54 PDFs read.
+    GREEK_METADATA = (
+        "Γνώσεις και στάσεις των επαγγελματιών υγείας στη χρήση των εναλλακτικών θεραπειών"
+    )
+    GREEK_METADATA_PAGE = (
+        "ΤΟ ΒΗΜΑ ΤΟΥ ΑΣΚΛΗΠΙΟΥ® \nΤόμος 14, Τεύχος 1 (Ιανουάριος - Μάρτιος 2015) \n"
+        "Σελίδα | 61  \n \nISSN: 2241-6005 \n_ΕΡΕΥΝΑ_ \n \n"
+        "Γνώσεις και στάσεις των επαγγελματιών υγείας στη χρήση των \n"
+        "εναλλακτικών θεραπειών \n"
+        "Ανδρικόπουλος Αλέξανδρος1, Ρεκλείτη Μαρία2, Σαρίδη Μαρία3"
+    )
+
+    #: Approaches, 2011, doi:10.56883/aijmt.2011.511. Its page prints Δ as
+    #: U+2206 INCREMENT and μ as U+00B5 MICRO SIGN.
+    GREEK_INCREMENT = (
+        "Μουσικοτροπώντας: Η Μουσική Πράξη ως Υγεία και Θεραπεία "
+        "μέσα από μια Διεπιστημονική Προοπτική"
+    )
+    GREEK_INCREMENT_PAGE = (
+        "© Approaches / ΕΕΜΑΠΕ 2011 \n ISSN: 1791-9622 \n \n91 \n \n"
+        "Μουσικοτροπώντας: Η Μουσική Πράξη ως \n"
+        "Υγεία και Θεραπεία \u00b5έσα από \u00b5ια \n"
+        "\u2206ιεπιστη\u00b5ονική Προοπτική \n"
+        "Γιώργος Τσίρης & \u2206ή\u00b5ητρα Παπασταύρου \nΠερίληψη "
+    )
+
+    #: Public Health Weekly Report, 2025, doi:10.56786/phwr.2025.18.33.1.
+    KOREAN = "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교"
+    KOREAN_PAGE = (
+        "www.phwr.org\u2003 Vol 18, No 33, 2025\n1223\n서      론\n"
+        "쯔쯔가무시증(scrub typhus)은 쯔쯔가무시균(Orientia \n"
+        "tsutsugamushi)에 감염된 털진드기의 유충이 성장을 위해 숙\n"
+        "주동물(사람 등)에 붙어 체액을 섭취하는 과정에서 감염되는 \n"
+        "급성 발열성 질환이다.\n"
+        "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교\n"
+        "남호진1 \n, 임슬기1 "
+    )
+
+    #: Public Health Weekly Report, 2022, doi:10.56786/phwr.2022.15.43.2734.
+    #: The record has U+00B7 MIDDLE DOT where the page has U+318D HANGUL
+    #: LETTER ARAEA.
+    KOREAN_ARAEA = "뇌졸중 환자 코호트\u00b7레지스트리 구축을 통한 질환 관리 연구 성과"
+    KOREAN_ARAEA_PAGE = (
+        "www.phwr.org  Vol 15, No 43, 2022\n2734\n서      론\n"
+        "뇌졸중 환자 코호트\u318d레지스트리 구축을 통한 질환 관리 연구 성과\n"
+        "이응준1, 김도연2, 정한영1"
+    )
+
+    def test_a_russian_title_keeps_its_words(self) -> None:
+        """й folds to и as é folds to e: NFKD splits off the breve, and both
+        sides of the comparison lose it alike."""
+        assert normalise(self.RUSSIAN) == (
+            "молекулярно генетическое исследование фенилкетонурии у пациентов из грузии"
+        )
+        assert normalise("Клинический случай") == "клиническии случаи"
+
+    def test_a_greek_title_keeps_its_words_without_their_accents(self) -> None:
+        assert normalise(self.GREEK) == (
+            "καθυστερημενη αναζητηση φροντιδασ στην καταθλιψη "
+            "αντιληψεισ ασθενων καταθλιπτικη διαταραχη"
+        )
+
+    def test_a_greek_word_of_one_or_two_letters_is_dropped(self) -> None:
+        """The price of the symbol rule below: ``με`` above, ``η`` and ``το``
+        here, from the title and the page alike."""
+        assert normalise("Η υγεία και το παιδί") == "υγεια και παιδι"
+
+    def test_a_final_sigma_is_a_sigma(self) -> None:
+        """A page that sets the title in capitals has no final sigma to tell
+        apart, and Rust lowercases Σ to σ wherever it stands; ς is read as σ
+        so that the capitals and the running text agree in both languages."""
+        assert normalise(self.GREEK.upper()) == normalise(self.GREEK)
+        assert normalise("ΦΡΟΝΤΙΔΑΣ") == normalise("φροντίδας") == "φροντιδασ"
+
+    def test_a_korean_title_keeps_its_words(self) -> None:
+        """NFKD spells a syllable as its jamo, so the comparison form is jamo;
+        composed again it is the title's words. ‧ (U+2027) separates."""
+        assert unicodedata.normalize("NFC", normalise(self.KOREAN)) == (
+            "쯔쯔가무시증 환자 신고 기준 개정 전 후의 환자 현황 비교"
+        )
+
+    def test_a_syllable_and_its_jamo_are_one_spelling(self) -> None:
+        """A PDF may spell 한 as one syllable or as three conjoining jamo."""
+        assert normalise("\ud55c\uae00 연구") == normalise(
+            "\u1112\u1161\u11ab\u1100\u1173\u11af 연구"
+        )
+
+    def test_a_greek_letter_alone_or_in_a_pair_is_a_symbol(self) -> None:
+        """As before #940: an English title's α and γδ still separate."""
+        assert normalise("TGF-β1 signalling") == "tgf 1 signalling"
+        assert normalise("NF-κB and IFNγ in γδ T cells") == "nf b and ifn in t cells"
+        assert normalise("ΑΒΓ") == "αβγ"
+
+    def test_a_title_whose_metadata_lost_its_greek_letter_is_still_accepted(self) -> None:
+        """Rows PMC12786485 and 10.1101/2024.08.08.607175 of the corpus: the
+        ``/Title`` dropped the β the page prints, and a page prints α from a
+        symbol font as U+F061. Both are accepted today and stay so."""
+        title = "Ineffective Erythropoiesis Markers in -Thalassemia: A Systematic Review"
+        page = "Ineffective Erythropoiesis Markers in β-Thalassemia: A\nSystematic Review"
+        assert accepted_metadata_title({"title": title}, page) == title
+        title = "FACT-(H3-H4) complex stimulates Pol α activity to coordinate DNA synthesis"
+        page = "FACT-(H3-H4) complex stimulates Pol \uf061 activity to coordinate DNA\nsynthesis"
+        assert accepted_metadata_title({"title": title}, page) == title
+
+    def test_letters_and_digits_of_these_scripts_join_ascii_in_one_word(self) -> None:
+        assert normalise("COVID-19 у детей") == "covid 19 у детеи"
+        assert normalise("Οι ασθενείς με COVID19λοίμωξη") == "ασθενεισ covid19λοιμωξη"
+        assert normalise("ИЛ-6 и IgG4-связанные") == "ил 6 и igg4 связанные"
+
+    def test_punctuation_inside_the_ranges_still_separates(self) -> None:
+        """The ranges hold more than letters: the Greek question mark and ano
+        teleia, the Cyrillic thousands sign."""
+        assert normalise("ναι\u037eοχι\u0387ίσως") == "ναι οχι ισωσ"
+        assert normalise("а\u0482б") == "а б"
+
+    def test_a_combining_cyrillic_mark_is_dropped_not_a_separator(self) -> None:
+        """U+0483 COMBINING CYRILLIC TITLO has a combining class, as an accent has."""
+        assert normalise("а\u0483б") == "аб"
+
+    def test_other_scripts_still_separate(self) -> None:
+        """Only these three gained tokens: a letter NFKD does not fold to
+        ASCII still splits its word, and Arabic, Hebrew and Devanagari still
+        normalise to nothing."""
+        assert normalise("Bjørn Æsop Straße") == "bj rn sop stra e"
+        assert normalise("دراسة سريرية") == ""
+        assert normalise("מחקר קליני") == ""
+        assert normalise("नैदानिक अध्ययन") == ""
+
+    def test_titles_of_three_words_are_not_junk(self) -> None:
+        for title in (self.RUSSIAN, self.UKRAINIAN, self.GREEK, self.KOREAN):
+            assert looks_like_junk(title) is False, title
+
+    def test_a_two_word_title_is_junk_as_in_english(self) -> None:
+        assert looks_like_junk("Клинический случай") is True
+        assert looks_like_junk("Κλινική μελέτη") is True
+        assert looks_like_junk("환자 현황") is True
+
+    def test_a_russian_title_wrapped_over_five_lines_is_accepted(self) -> None:
+        assert (
+            accepted_metadata_title({"title": self.RUSSIAN_WRAPPED}, self.RUSSIAN_WRAPPED_PAGE)
+            == self.RUSSIAN_WRAPPED
+        )
+
+    def test_a_ukrainian_title_wrapped_over_three_lines_is_accepted(self) -> None:
+        assert (
+            accepted_metadata_title({"title": self.UKRAINIAN}, self.UKRAINIAN_PAGE)
+            == self.UKRAINIAN
+        )
+
+    def test_a_korean_title_printed_on_page_one_is_accepted(self) -> None:
+        assert accepted_metadata_title({"title": self.KOREAN}, self.KOREAN_PAGE) == self.KOREAN
+
+    def test_a_greek_metadata_title_wrapped_over_two_lines_is_accepted(self) -> None:
+        assert (
+            accepted_metadata_title({"title": self.GREEK_METADATA}, self.GREEK_METADATA_PAGE)
+            == self.GREEK_METADATA
+        )
+
+    def test_a_delta_printed_as_the_increment_sign_is_a_delta(self) -> None:
+        assert normalise("\u2206ιεπιστη\u00b5ονική") == normalise("Διεπιστημονική")
+        assert (
+            accepted_metadata_title({"title": self.GREEK_INCREMENT}, self.GREEK_INCREMENT_PAGE)
+            == self.GREEK_INCREMENT
+        )
+
+    def test_an_increment_sign_alone_is_still_a_symbol(self) -> None:
+        assert normalise("\u22069-THC and \u2206\u2206Ct") == "9 thc and ct"
+
+    def test_an_araea_between_two_words_is_an_interpunct(self) -> None:
+        """NFKD would make it the jamo U+119E and join the two words."""
+        assert normalise(self.KOREAN_ARAEA_PAGE.split("\n")[3]) == normalise(self.KOREAN_ARAEA)
+        assert (
+            accepted_metadata_title({"title": self.KOREAN_ARAEA}, self.KOREAN_ARAEA_PAGE)
+            == self.KOREAN_ARAEA
+        )
+
+    def test_a_greek_title_set_in_capitals_is_accepted(self) -> None:
+        """The page here is the title in capitals, not a PDF's page: no PDF
+        read set its title so."""
+        page = "ΨΥΧΟΛΟΓΙΑ\n" + self.GREEK.upper() + "\nΠερίληψη"
+        assert accepted_metadata_title({"title": self.GREEK}, page) == self.GREEK
+
+    def test_a_title_the_page_never_prints_is_rejected(self) -> None:
+        """Another article's page: before #940 both sides kept only their
+        Latin words, so a page sharing those would have matched."""
+        assert accepted_metadata_title({"title": self.RUSSIAN}, self.UKRAINIAN_PAGE) is None
+        assert accepted_metadata_title({"title": self.UKRAINIAN}, self.RUSSIAN_WRAPPED_PAGE) is None
+        assert accepted_metadata_title({"title": self.KOREAN}, self.UKRAINIAN_PAGE) is None
+
+    def test_a_title_cut_inside_a_word_is_rejected(self) -> None:
+        """Anchoring holds here as in English: these scripts have word edges."""
+        cut = self.UKRAINIAN[: self.UKRAINIAN.index("відновлювального") + 6]
+        assert cut.endswith("віднов")
+        assert accepted_metadata_title({"title": cut}, self.UKRAINIAN_PAGE) is None

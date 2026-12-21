@@ -52,13 +52,62 @@ def _class_ranges(ranges: tuple[tuple[int, int], ...]) -> str:
     return "".join(f"\\U{low:08x}-\\U{high:08x}" for low, high in ranges)
 
 
-# A token: a run of ASCII letters and digits, or one letter or number of a
-# script written without spaces (#931), so that a Chinese title has words to
-# count and to find on page 1. Above the Basic Multilingual Plane the range
-# alone decides, as in `bmlib.quality.pico_agent`'s `_WORD_TOKEN`: every
-# character assigned there is Han, and Python 3.11's tables lack the newest.
+#: Cyrillic and Hangul (#940), as inclusive code point ranges: their letters
+#: and numbers make words as ASCII's do. Hangul is its jamo block alone: NFKD
+#: spells every syllable, compatibility jamo and halfwidth jamo as conjoining
+#: jamo before the pattern sees it. Rust's ``WORD_SCRIPT_RANGES`` is the same,
+#: and the ``normalise/table-*`` cases of ``rust/oracle/titles_cases.json``
+#: hold both languages' Unicode tables to one answer for every code point of
+#: these ranges and of :data:`_GREEK_RANGE`.
+_WORD_SCRIPT_RANGES: tuple[tuple[int, int], ...] = (
+    (0x0400, 0x052F),  # Cyrillic, Cyrillic Supplement
+    (0x1100, 0x11FF),  # Hangul Jamo
+)
+
+#: Greek and Coptic (#940). Its letters make a word only
+#: :data:`_GREEK_WORD_MIN_LETTERS` or more together.
+_GREEK_RANGE: tuple[int, int] = (0x0370, 0x03FF)
+
+#: Fewer Greek letters than this together are a symbol, not a word.
+#:
+#: An English title uses Greek letters as symbols (``Pol α``, ``NF-κB``,
+#: ``β-Thalassemia``), and the two sides often disagree about them: of the
+#: corpus's 325 rows, three ``/Title`` values dropped the letter the page
+#: prints and two pages print it from a symbol font, as a private-use code
+#: point. All five are accepted while the letter is a separator on both
+#: sides, and all five are refused if it is a word. Every one of the corpus's
+#: 78 Greek runs (3 in titles, 75 on pages) is a single letter, so the corpus
+#: constrains this bound only to be more than 1. 3 rather than 2 is argued,
+#: not measured: ``γδ`` and ``αβ`` (T cells) are symbols too.
+#:
+#: The cost is to Greek itself: a word of one or two letters (``η``, ``με``,
+#: ``το``) is dropped, from both sides alike, so it is neither counted nor
+#: compared.
+_GREEK_WORD_MIN_LETTERS = 3
+
+#: Two characters a PDF's text gives for another (#940), each seen in a real
+#: PDF's page 1 beside a record title that spells the character itself.
+#: U+2206 INCREMENT is what the Adobe Glyph List calls the glyph ``Delta``, so
+#: a Greek page prints ``Διεπιστημονική`` with it (doi:10.56883/aijmt.2011.511;
+#: ``Ω`` and ``μ`` arrive as U+2126 and U+00B5, which NFKD already folds).
+#: U+318D HANGUL LETTER ARAEA is the interpunct of Korean typesetting
+#: (``코호트ㆍ레지스트리``, doi:10.56786/phwr.2022.15.43.2734) where the record
+#: has U+00B7; NFKD would make it a jamo and join the two words, so it is a
+#: space before NFKD sees it. Written as escapes: neither can be told from its
+#: twin in a source file.
+_PDF_SPELLINGS = str.maketrans({"\u2206": "\u0394", "\u318d": " "})
+
+# A token: a run of ASCII letters and digits, of the letters and numbers of
+# Cyrillic and Hangul, and of Greek words (#940), or one letter or number of a
+# script written without spaces (#931), so that a Russian or a Chinese title
+# has words to count and to find on page 1. Above the Basic Multilingual Plane
+# the range alone decides, as in `bmlib.quality.pico_agent`'s `_WORD_TOKEN`:
+# every character assigned there is Han, and Python 3.11's tables lack the
+# newest.
 _TOKEN_RE = re.compile(
-    r"[a-z0-9]+"
+    r"(?:[a-z0-9]"
+    rf"|(?![\W_])[{_class_ranges(_WORD_SCRIPT_RANGES)}]"
+    rf"|(?:(?![\W_])[{_class_ranges((_GREEK_RANGE,))}]){{{_GREEK_WORD_MIN_LETTERS},}})+"
     rf"|(?![\W_])[{_class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[1] <= 0xFFFF))}]"
     rf"|[{_class_ranges(tuple(r for r in UNSPACED_SCRIPT_RANGES if r[0] > 0xFFFF))}]"
 )
@@ -128,28 +177,38 @@ def normalise(text: str) -> str:
     """Reduce *text* to the form both sides of the corroboration test compare in.
 
     Line-break hyphenation is closed up first; the text is then decomposed to
-    NFKD, its combining marks dropped, lowercased, and reduced to its
-    ``[a-z0-9]+`` runs joined by single spaces. That absorbs the differences
-    which separate a correct metadata title from its printed form — case, the
-    terminal period metadata usually drops, en-dash versus hyphen, ligatures,
-    diacritics, and the line break a wrapped title carries — while keeping
-    every difference that changes what the string says. A letter or number of
-    a script written without spaces (Han, kana, Thai; see
-    :data:`~bmlib.fulltext.canonical.UNSPACED_SCRIPT_RANGES`) is a token of its
-    own, so ``"新冠病毒"`` normalises to ``"新 冠 病 毒"`` (#931). Every other
-    non-ASCII letter (Greek, Cyrillic, Hangul) is still a separator.
+    NFKD, its combining marks dropped, lowercased, and reduced to its tokens
+    joined by single spaces. A token is a run of ASCII letters and digits, of
+    the letters and numbers of Cyrillic and Hangul, and of Greek letters three
+    or more together (#940). That absorbs the differences which separate a
+    correct metadata title from its printed form — case, the terminal period
+    metadata usually drops, en-dash versus hyphen, ligatures, diacritics, and
+    the line break a wrapped title carries — while keeping every difference
+    that changes what the string says. Three consequences of the fold in
+    those scripts: ``й`` reads as ``и`` (as ``é`` reads as ``e``), a final
+    ``ς`` reads as ``σ`` (a title set in capitals has no final sigma to tell
+    apart), and a Hangul syllable is compared as its jamo. Two characters a
+    PDF prints for another are read as the one meant
+    (:data:`_PDF_SPELLINGS`).
+
+    A letter or number of a script written without spaces (Han, kana, Thai;
+    see :data:`~bmlib.fulltext.canonical.UNSPACED_SCRIPT_RANGES`) is a token
+    of its own, so ``"新冠病毒"`` normalises to ``"新 冠 病 毒"`` (#931). Every
+    other letter outside ASCII is still a separator: ``ø``, Arabic, Hebrew,
+    and a Greek letter alone or in a pair, which is a symbol (``TGF-β``,
+    ``γδ``; see :data:`_GREEK_WORD_MIN_LETTERS`).
 
     Args:
         text: A metadata title, or a page's text with newlines.
 
     Returns:
-        The normalised form, possibly empty when *text* holds no ASCII letter
-        or digit and no letter or number of a script written without spaces.
+        The normalised form, possibly empty when *text* holds no letter or
+        number of ASCII or of the scripts above.
     """
-    closed = _LINE_BREAK_HYPHEN_RE.sub("", text)
+    closed = _LINE_BREAK_HYPHEN_RE.sub("", text).translate(_PDF_SPELLINGS)
     decomposed = unicodedata.normalize("NFKD", closed)
     stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
-    return " ".join(_TOKEN_RE.findall(stripped.lower()))
+    return " ".join(_TOKEN_RE.findall(stripped.lower().replace("ς", "σ")))
 
 
 #: A title of fewer than this many words is not an article title.

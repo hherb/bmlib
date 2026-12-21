@@ -157,12 +157,12 @@
   {
     "name": "normalise/greek",
     "ok": true,
-    "value": "study"
+    "value": "αβγ study"
   },
   {
     "name": "normalise/cyrillic",
     "ok": true,
-    "value": ""
+    "value": "журнал"
   },
   {
     "name": "normalise/digits",
@@ -400,14 +400,14 @@
     "value": "𠀀 𠀁 𪜀"
   },
   {
-    "name": "normalise/cyrillic-still-empty",
+    "name": "normalise/cyrillic-one-word",
     "ok": true,
-    "value": ""
+    "value": "исследование"
   },
   {
-    "name": "normalise/hangul-still-empty",
+    "name": "normalise/hangul-two-words",
     "ok": true,
-    "value": ""
+    "value": "연구 결과"
   },
   {
     "name": "looks_like_junk/han-four",
@@ -453,5 +453,295 @@
     "name": "accepted_metadata_title/han-default-title-on-an-image-only-page",
     "ok": true,
     "value": "新建文档"
+  },
+  {
+    "name": "normalise/russian-real",
+    "ok": true,
+    "value": "молекулярно генетическое исследование фенилкетонурии у пациентов из грузии"
+  },
+  {
+    "name": "normalise/russian-real-wrapped",
+    "ok": true,
+    "value": "безопасность и эффективность авалглюкозидазы альфа по сравнению с алглюкозидазои альфа у пациентов с болезнью помпе с поздним началом рандомизированное многоцентровое исследование iii фазы comet"
+  },
+  {
+    "name": "normalise/ukrainian-real",
+    "ok": true,
+    "value": "клінічна ефективність у віддалении період відновлювального лікування хворих з ішемічною хворобою серця після хірургічноі реваскуляризаціі хворих"
+  },
+  {
+    "name": "normalise/greek-real",
+    "ok": true,
+    "value": "καθυστερημενη αναζητηση φροντιδασ στην καταθλιψη αντιληψεισ ασθενων καταθλιπτικη διαταραχη"
+  },
+  {
+    "name": "normalise/korean-real",
+    "ok": true,
+    "value": "쯔쯔가무시증 환자 신고 기준 개정 전 후의 환자 현황 비교"
+  },
+  {
+    "name": "normalise/russian-page",
+    "ok": true,
+    "value": "30 4 2023 том 13 vol 13 нервно мышечные бо л е з н и neuromuscular diseases оригинальные исследования original reports безопасность и эффективность авалглюкозидазы альфа по сравнению с алглюкозидазои альфа у пациентов с болезнью помпе с поздним началом рандомизированное многоцентровое исследование iii фазы comet дж диас манера1 3 п с кишнани4 х кушлаф5"
+  },
+  {
+    "name": "normalise/korean-page",
+    "ok": true,
+    "value": "www phwr org vol 18 no 33 2025 1223 서 론 쯔쯔가무시증 scrub typhus 은 쯔쯔가무시균 orientia tsutsugamushi 에 감염된 털진드기의 유충이 성장을 위해 숙 주동물 사람 등 에 붙어 체액을 섭취하는 과정에서 감염되는 급성 발열성 질환이다 쯔쯔가무시증 환자 신고 기준 개정 전 후의 환자 현황 비교 남호진1 임슬기1"
+  },
+  {
+    "name": "normalise/greek-capitals",
+    "ok": true,
+    "value": "καθυστερημενη αναζητηση φροντιδασ στην καταθλιψη αντιληψεισ ασθενων καταθλιπτικη διαταραχη"
+  },
+  {
+    "name": "normalise/greek-final-sigma",
+    "ok": true,
+    "value": "φροντιδασ φροντιδασ οδοσ2 οδοσ ασα σσσ"
+  },
+  {
+    "name": "normalise/greek-symbols",
+    "ok": true,
+    "value": "nf b and ifn in t cells tgf 1 9 thc 5 reductase"
+  },
+  {
+    "name": "normalise/greek-three-letters-are-a-word",
+    "ok": true,
+    "value": "αβγ αβγδ"
+  },
+  {
+    "name": "normalise/greek-short-words",
+    "ok": true,
+    "value": "υγεια και παιδι"
+  },
+  {
+    "name": "normalise/greek-joins-ascii",
+    "ok": true,
+    "value": "ασθενεισ covid19λοιμωξη ab abγδε γδεab"
+  },
+  {
+    "name": "normalise/greek-symbol-variants",
+    "ok": true,
+    "value": "βθφ κρε μμμ ωωω 5 m 10 k"
+  },
+  {
+    "name": "normalise/cyrillic-joins-ascii",
+    "ok": true,
+    "value": "covid 19 у детеи ил 6 и igg4 связанные"
+  },
+  {
+    "name": "normalise/cyrillic-breve-and-diaeresis",
+    "ok": true,
+    "value": "клиническии случаи еж іі қазақстан"
+  },
+  {
+    "name": "normalise/cyrillic-beside-greek",
+    "ok": true,
+    "value": "аб вг абγδεвг"
+  },
+  {
+    "name": "normalise/hangul-syllables-and-jamo",
+    "ok": true,
+    "value": "한글 한글"
+  },
+  {
+    "name": "normalise/hangul-compatibility-and-halfwidth-jamo",
+    "ok": true,
+    "value": "하ᄂ 하ᄂ"
+  },
+  {
+    "name": "normalise/hangul-beside-latin-and-han",
+    "ok": true,
+    "value": "covid 19 환자의 預 後 연구"
+  },
+  {
+    "name": "normalise/punctuation-inside-the-ranges",
+    "ok": true,
+    "value": "ναι οχι ισωσ а б"
+  },
+  {
+    "name": "normalise/cyrillic-titlo",
+    "ok": true,
+    "value": "аб"
+  },
+  {
+    "name": "normalise/mark-of-the-supplement",
+    "ok": true,
+    "value": "ab"
+  },
+  {
+    "name": "normalise/enclosing-mark",
+    "ok": true,
+    "value": "a b а б"
+  },
+  {
+    "name": "normalise/hangul-tone-mark",
+    "ok": true,
+    "value": "한"
+  },
+  {
+    "name": "normalise/other-scripts-still-separate",
+    "ok": true,
+    "value": "bj rn sop stra e"
+  },
+  {
+    "name": "normalise/range-edges",
+    "ok": true,
+    "value": "е ԯ ᄀ ᇿ a a a a a a a a"
+  },
+  {
+    "name": "normalise/table-greek",
+    "ok": true,
+    "value": "ͱͱͱ ͱͱͱ ͳͳͳ ͳͳͳ ͷͷͷ ͷͷͷ ͻͻͻ ͼͼͼ ͽͽͽ ϳϳϳ ααα εεε ηηη ιιι οοο υυυ ωωω ιιι ααα βββ γγγ δδδ εεε ζζζ ηηη θθθ ιιι κκκ λλλ μμμ ννν ξξξ οοο πππ ρρρ σσσ τττ υυυ φφφ χχχ ψψψ ωωω ιιι υυυ ααα εεε ηηη ιιι υυυ ααα βββ γγγ δδδ εεε ζζζ ηηη θθθ ιιι κκκ λλλ μμμ ννν ξξξ οοο πππ ρρρ σσσ σσσ τττ υυυ φφφ χχχ ψψψ ωωω ιιι υυυ οοο υυυ ωωω ϗϗϗ βββ θθθ υυυ υυυ υυυ φφφ πππ ϗϗϗ ϙϙϙ ϙϙϙ ϛϛϛ ϛϛϛ ϝϝϝ ϝϝϝ ϟϟϟ ϟϟϟ ϡϡϡ ϡϡϡ ϣϣϣ ϣϣϣ ϥϥϥ ϥϥϥ ϧϧϧ ϧϧϧ ϩϩϩ ϩϩϩ ϫϫϫ ϫϫϫ ϭϭϭ ϭϭϭ ϯϯϯ ϯϯϯ κκκ ρρρ σσσ ϳϳϳ θθθ εεε ϸϸϸ ϸϸϸ σσσ ϻϻϻ ϻϻϻ ϼϼϼ ͻͻͻ ͼͼͼ ͽͽͽ"
+  },
+  {
+    "name": "normalise/table-greek-extended",
+    "ok": true,
+    "value": "ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα εεε εεε εεε εεε εεε εεε εεε εεε εεε εεε εεε εεε ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι οοο οοο οοο οοο οοο οοο οοο οοο οοο οοο οοο οοο υυυ υυυ υυυ υυυ υυυ υυυ υυυ υυυ υυυ υυυ υυυ υυυ ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ααα ααα εεε εεε ηηη ηηη ιιι ιιι οοο οοο υυυ υυυ ωωω ωωω ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ηηη ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ωωω ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ααα ιιι ηηη ηηη ηηη ηηη ηηη εεε εεε ηηη ηηη ηηη ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι ιιι υυυ υυυ υυυ υυυ ρρρ ρρρ υυυ υυυ υυυ υυυ υυυ υυυ ρρρ ωωω ωωω ωωω ωωω ωωω οοο οοο ωωω ωωω ωωω"
+  },
+  {
+    "name": "normalise/table-cyrillic",
+    "ok": true,
+    "value": "е е ђ г є ѕ і і ј љ њ ћ к и у џ а б в г д е ж з и и к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я а б в г д е ж з и и к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я е е ђ г є ѕ і і ј љ њ ћ к и у џ ѡ ѡ ѣ ѣ ѥ ѥ ѧ ѧ ѩ ѩ ѫ ѫ ѭ ѭ ѯ ѯ ѱ ѱ ѳ ѳ ѵ ѵ ѵ ѵ ѹ ѹ ѻ ѻ ѽ ѽ ѿ ѿ ҁ ҁ ҋ ҋ ҍ ҍ ҏ ҏ ґ ґ ғ ғ ҕ ҕ җ җ ҙ ҙ қ қ ҝ ҝ ҟ ҟ ҡ ҡ ң ң ҥ ҥ ҧ ҧ ҩ ҩ ҫ ҫ ҭ ҭ ү ү ұ ұ ҳ ҳ ҵ ҵ ҷ ҷ ҹ ҹ һ һ ҽ ҽ ҿ ҿ ӏ ж ж ӄ ӄ ӆ ӆ ӈ ӈ ӊ ӊ ӌ ӌ ӎ ӎ ӏ а а а а ӕ ӕ е е ә ә ә ә ж ж з з ӡ ӡ и и и и о о ө ө ө ө э э у у у у у у ч ч ӷ ӷ ы ы ӻ ӻ ӽ ӽ ӿ ӿ ԁ ԁ ԃ ԃ ԅ ԅ ԇ ԇ ԉ ԉ ԋ ԋ ԍ ԍ ԏ ԏ ԑ ԑ ԓ ԓ ԕ ԕ ԗ ԗ ԙ ԙ ԛ ԛ ԝ ԝ ԟ ԟ ԡ ԡ ԣ ԣ ԥ ԥ ԧ ԧ ԩ ԩ ԫ ԫ ԭ ԭ ԯ ԯ"
+  },
+  {
+    "name": "normalise/table-hangul-jamo",
+    "ok": true,
+    "value": "ᄀ ᄁ ᄂ ᄃ ᄄ ᄅ ᄆ ᄇ ᄈ ᄉ ᄊ ᄋ ᄌ ᄍ ᄎ ᄏ ᄐ ᄑ ᄒ ᄓ ᄔ ᄕ ᄖ ᄗ ᄘ ᄙ ᄚ ᄛ ᄜ ᄝ ᄞ ᄟ ᄠ ᄡ ᄢ ᄣ ᄤ ᄥ ᄦ ᄧ ᄨ ᄩ ᄪ ᄫ ᄬ ᄭ ᄮ ᄯ ᄰ ᄱ ᄲ ᄳ ᄴ ᄵ ᄶ ᄷ ᄸ ᄹ ᄺ ᄻ ᄼ ᄽ ᄾ ᄿ ᅀ ᅁ ᅂ ᅃ ᅄ ᅅ ᅆ ᅇ ᅈ ᅉ ᅊ ᅋ ᅌ ᅍ ᅎ ᅏ ᅐ ᅑ ᅒ ᅓ ᅔ ᅕ ᅖ ᅗ ᅘ ᅙ ᅚ ᅛ ᅜ ᅝ ᅞ ᅟ ᅠ ᅡ ᅢ ᅣ ᅤ ᅥ ᅦ ᅧ ᅨ ᅩ ᅪ ᅫ ᅬ ᅭ ᅮ ᅯ ᅰ ᅱ ᅲ ᅳ ᅴ ᅵ ᅶ ᅷ ᅸ ᅹ ᅺ ᅻ ᅼ ᅽ ᅾ ᅿ ᆀ ᆁ ᆂ ᆃ ᆄ ᆅ ᆆ ᆇ ᆈ ᆉ ᆊ ᆋ ᆌ ᆍ ᆎ ᆏ ᆐ ᆑ ᆒ ᆓ ᆔ ᆕ ᆖ ᆗ ᆘ ᆙ ᆚ ᆛ ᆜ ᆝ ᆞ ᆟ ᆠ ᆡ ᆢ ᆣ ᆤ ᆥ ᆦ ᆧ ᆨ ᆩ ᆪ ᆫ ᆬ ᆭ ᆮ ᆯ ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᆶ ᆷ ᆸ ᆹ ᆺ ᆻ ᆼ ᆽ ᆾ ᆿ ᇀ ᇁ ᇂ ᇃ ᇄ ᇅ ᇆ ᇇ ᇈ ᇉ ᇊ ᇋ ᇌ ᇍ ᇎ ᇏ ᇐ ᇑ ᇒ ᇓ ᇔ ᇕ ᇖ ᇗ ᇘ ᇙ ᇚ ᇛ ᇜ ᇝ ᇞ ᇟ ᇠ ᇡ ᇢ ᇣ ᇤ ᇥ ᇦ ᇧ ᇨ ᇩ ᇪ ᇫ ᇬ ᇭ ᇮ ᇯ ᇰ ᇱ ᇲ ᇳ ᇴ ᇵ ᇶ ᇷ ᇸ ᇹ ᇺ ᇻ ᇼ ᇽ ᇾ ᇿ"
+  },
+  {
+    "name": "normalise/table-hangul-other-blocks",
+    "ok": true,
+    "value": "ᄀ ᄁ ᆪ ᄂ ᆬ ᆭ ᄃ ᄄ ᄅ ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᄚ ᄆ ᄇ ᄈ ᄡ ᄉ ᄊ ᄋ ᄌ ᄍ ᄎ ᄏ ᄐ ᄑ ᄒ ᅡ ᅢ ᅣ ᅤ ᅥ ᅦ ᅧ ᅨ ᅩ ᅪ ᅫ ᅬ ᅭ ᅮ ᅯ ᅰ ᅱ ᅲ ᅳ ᅴ ᅵ ᅠ ᄔ ᄕ ᇇ ᇈ ᇌ ᇎ ᇓ ᇗ ᇙ ᄜ ᇝ ᇟ ᄝ ᄞ ᄠ ᄢ ᄣ ᄧ ᄩ ᄫ ᄬ ᄭ ᄮ ᄯ ᄲ ᄶ ᅀ ᅇ ᅌ ᇱ ᇲ ᅗ ᅘ ᅙ ᆄ ᆅ ᆈ ᆑ ᆒ ᆔ ᆡ ᅠ ᄀ ᄁ ᆪ ᄂ ᆬ ᆭ ᄃ ᄄ ᄅ ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᄚ ᄆ ᄇ ᄈ ᄡ ᄉ ᄊ ᄋ ᄌ ᄍ ᄎ ᄏ ᄐ ᄑ ᄒ ᅡ ᅢ ᅣ ᅤ ᅥ ᅦ ᅧ ᅨ ᅩ ᅪ ᅫ ᅬ ᅭ ᅮ ᅯ ᅰ ᅱ ᅲ ᅳ ᅴ ᅵ 가 힣"
+  },
+  {
+    "name": "looks_like_junk/russian-real",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "looks_like_junk/ukrainian-real",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "looks_like_junk/greek-real",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "looks_like_junk/korean-real",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "looks_like_junk/cyrillic-two-words",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "looks_like_junk/greek-two-words",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "looks_like_junk/hangul-two-words",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "looks_like_junk/greek-three-words-one-short",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "accepted_metadata_title/russian-wrapped-over-five-lines",
+    "ok": true,
+    "value": "Безопасность и эффективность авалглюкозидазы альфа по сравнению с алглюкозидазой альфа у пациентов с болезнью Помпе с поздним началом: рандомизированное многоцентровое исследование III фазы COMET"
+  },
+  {
+    "name": "accepted_metadata_title/ukrainian-wrapped-over-three-lines",
+    "ok": true,
+    "value": "Клінічна ефективність у віддалений період відновлювального лікування хворих з ішемічною хворобою серця після хірургічної реваскуляризації хворих"
+  },
+  {
+    "name": "accepted_metadata_title/korean-printed",
+    "ok": true,
+    "value": "쯔쯔가무시증 환자 신고 기준 개정 전‧후의 환자 현황 비교"
+  },
+  {
+    "name": "accepted_metadata_title/greek-set-in-capitals",
+    "ok": true,
+    "value": "Καθυστερημένη αναζήτηση φροντίδας στην κατάθλιψη. Αντιλήψεις ασθενών με καταθλιπτική διαταραχή"
+  },
+  {
+    "name": "accepted_metadata_title/russian-not-printed",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "accepted_metadata_title/korean-not-printed",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "accepted_metadata_title/ukrainian-cut-inside-a-word",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "accepted_metadata_title/cyrillic-on-an-image-only-page",
+    "ok": true,
+    "value": "Молекулярно-генетическое исследование фенилкетонурии у пациентов из Грузии"
+  },
+  {
+    "name": "accepted_metadata_title/metadata-lost-its-greek-letter",
+    "ok": true,
+    "value": "Ineffective Erythropoiesis Markers in -Thalassemia: A Systematic Review"
+  },
+  {
+    "name": "accepted_metadata_title/page-prints-alpha-from-a-symbol-font",
+    "ok": true,
+    "value": "FACT-(H3-H4) complex stimulates Pol α activity to coordinate DNA synthesis"
+  },
+  {
+    "name": "normalise/increment-sign-is-a-delta",
+    "ok": true,
+    "value": "διεπιστημονικη διεπιστημονικη δημητρα"
+  },
+  {
+    "name": "normalise/increment-sign-alone-is-a-symbol",
+    "ok": true,
+    "value": "9 thc and ct"
+  },
+  {
+    "name": "normalise/araea-is-an-interpunct",
+    "ok": true,
+    "value": "코호트 레지스트리 코호트 레지스트리 ᄒᆞᆫ"
+  },
+  {
+    "name": "normalise/greek-page-with-increment-and-micro",
+    "ok": true,
+    "value": "approaches εεμαπε 2011 issn 1791 9622 91 μουσικοτροπωντασ μουσικη πραξη υγεια και θεραπεια μεσα απο μια διεπιστημονικη προοπτικη γιωργοσ τσιρησ δημητρα παπασταυρου περιληψη"
+  },
+  {
+    "name": "normalise/greek-real-metadata",
+    "ok": true,
+    "value": "γνωσεισ και στασεισ των επαγγελματιων υγειασ στη χρηση των εναλλακτικων θεραπειων"
+  },
+  {
+    "name": "accepted_metadata_title/greek-metadata-wrapped-over-two-lines",
+    "ok": true,
+    "value": "Γνώσεις και στάσεις των επαγγελματιών υγείας στη χρήση των εναλλακτικών θεραπειών"
+  },
+  {
+    "name": "accepted_metadata_title/greek-delta-printed-as-increment",
+    "ok": true,
+    "value": "Μουσικοτροπώντας: Η Μουσική Πράξη ως Υγεία και Θεραπεία μέσα από μια Διεπιστημονική Προοπτική"
+  },
+  {
+    "name": "accepted_metadata_title/korean-araea-interpunct",
+    "ok": true,
+    "value": "뇌졸중 환자 코호트·레지스트리 구축을 통한 질환 관리 연구 성과"
   }
 ]
