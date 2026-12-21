@@ -2806,7 +2806,9 @@ count and to find. What that means in each script:
   neither counted nor compared. A `Δ` the page prints as U+2206 INCREMENT is
   read as `Δ`.
 - **Korean**: a syllable is compared as its jamo, however the PDF spells it,
-  and U+318D `ㆍ` between two words is the interpunct it is typeset as.
+  and U+318D `ㆍ` between two words is the interpunct it is typeset as. A
+  title the page wraps inside a word, as Korean typesetting does without a
+  hyphen, is refused: a line break separates two tokens.
 
 Every other letter outside ASCII still separates: `ø` and `ß`, Arabic,
 Hebrew, Devanagari. A title wholly in one of those scripts normalises to

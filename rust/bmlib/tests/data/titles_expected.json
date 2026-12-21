@@ -743,5 +743,30 @@
     "name": "accepted_metadata_title/korean-araea-interpunct",
     "ok": true,
     "value": "뇌졸중 환자 코호트·레지스트리 구축을 통한 질환 관리 연구 성과"
+  },
+  {
+    "name": "normalise/wrapped-hyphen-blank-line",
+    "ok": true,
+    "value": "hydraulic"
+  },
+  {
+    "name": "normalise/wrapped-hyphen-nbsp",
+    "ok": true,
+    "value": "hydraulic"
+  },
+  {
+    "name": "normalise/wrapped-hyphen-information-separator",
+    "ok": true,
+    "value": "hydraulic"
+  },
+  {
+    "name": "accepted_metadata_title/russian-line-number-inside-a-hyphenated-break",
+    "ok": true,
+    "value": "Клинический случай болезни Помпе"
+  },
+  {
+    "name": "accepted_metadata_title/compound-broken-at-its-own-hyphen-around-a-line-number",
+    "ok": true,
+    "value": null
   }
 ]

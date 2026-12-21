@@ -152,7 +152,10 @@ The Python library is documented separately, in the repository's
   (U+0483) or a mark of the Combining Diacritical Marks Supplement split the
   word it sat in, and an enclosing circle (U+20DD) joined two. The oracle
   now holds every code point of the Greek, Cyrillic and Hangul jamo blocks
-  to Python's answer.
+  to Python's answer. **`titles::close_line_break_hyphens` changes** too: it
+  takes the whole run of whitespace around the break, as Python does, where a
+  line number inside a hyphenated break or a no-break space beside it kept the
+  word split in Rust alone.
 - **A PDF title in a script without spaces is read, and section headings in
   ten other languages** (#931, #932, as in Python; `"pdf-8"`).
   `titles::normalise` makes each letter of a script written without spaces a

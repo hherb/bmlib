@@ -1138,5 +1138,46 @@
       },
       "page_one_text": "www.phwr.org  Vol 15, No 43, 2022\n2734\n서      론\n뇌졸중 환자 코호트ㆍ레지스트리 구축을 통한 질환 관리 연구 성과\n이응준1, 김도연2, 정한영1"
     }
+  },
+  {
+    "name": "normalise/wrapped-hyphen-blank-line",
+    "fn": "normalise",
+    "args": {
+      "text": "hydrau-\n\nlic"
+    }
+  },
+  {
+    "name": "normalise/wrapped-hyphen-nbsp",
+    "fn": "normalise",
+    "args": {
+      "text": "hydrau-\u00a0\n\u00a0lic"
+    }
+  },
+  {
+    "name": "normalise/wrapped-hyphen-information-separator",
+    "fn": "normalise",
+    "args": {
+      "text": "hydrau-\u001f\n\u001flic"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/russian-line-number-inside-a-hyphenated-break",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "\u041a\u043b\u0438\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0441\u043b\u0443\u0447\u0430\u0439 \u0431\u043e\u043b\u0435\u0437\u043d\u0438 \u041f\u043e\u043c\u043f\u0435"
+      },
+      "page_one_text": "\u041a\u043b\u0438\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0441\u043b\u0443-\n12\n\u0447\u0430\u0439 \u0431\u043e\u043b\u0435\u0437\u043d\u0438 \u041f\u043e\u043c\u043f\u0435"
+    }
+  },
+  {
+    "name": "accepted_metadata_title/compound-broken-at-its-own-hyphen-around-a-line-number",
+    "fn": "accepted_metadata_title",
+    "args": {
+      "metadata": {
+        "title": "The anti-tumor effect of metformin"
+      },
+      "page_one_text": "The anti-\n1\ntumor effect of metformin"
+    }
   }
 ]

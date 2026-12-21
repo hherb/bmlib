@@ -46,6 +46,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::fulltext::canonical::UNSPACED_SCRIPT_RANGES;
+use crate::pyvalue::is_python_space;
 
 /// A title of fewer than this many words is not an article title.
 ///
@@ -206,23 +207,17 @@ pub fn close_line_break_hyphens(text: &str) -> String {
     while index < chars.len() {
         let ch = chars[index];
         if is_hyphen(ch) {
-            // Look past horizontal whitespace and one line break.
-            let mut probe = index + 1;
-            while probe < chars.len()
-                && (chars[probe] == ' ' || chars[probe] == '\t' || chars[probe] == '\r')
-            {
-                probe += 1;
-            }
-            if probe < chars.len() && chars[probe] == '\n' {
-                probe += 1;
-                while probe < chars.len()
-                    && (chars[probe] == ' ' || chars[probe] == '\t' || chars[probe] == '\r')
-                {
-                    probe += 1;
-                }
-                // A break follows the hyphen, so the hyphen and the break go and
-                // the word joins up.
-                index = probe;
+            // Python's `\s*\n\s*`: the whole run of whitespace, where it holds a
+            // line break. A line number cut from the page leaves a blank line
+            // here, so the run may hold more than one.
+            let run = chars[index + 1..]
+                .iter()
+                .take_while(|c| is_python_space(**c))
+                .count();
+            let after = index + 1 + run;
+            if chars[index + 1..after].contains(&'\n') {
+                // The hyphen and the break go and the word joins up.
+                index = after;
                 continue;
             }
         }
@@ -368,6 +363,11 @@ pub fn accepted_metadata_title_why(
     // ("新冠肺炎患者" on a page printing "重症新冠肺炎患者的研究") is accepted.
     // Upgrade (match whole printed lines there) once a measured CJK row shows
     // a truncated /Title (#931).
+    //
+    // shortcut: Korean is typeset with line breaks inside a word and no hyphen,
+    // and a break always separates here, so a Korean title wrapped that way is
+    // refused. Upgrade (compare Hangul without its spaces) once a measured
+    // Korean /Title is lost to it (#940).
     if format!(" {page} ").contains(&format!(" {wanted} ")) {
         return Ok(title);
     }

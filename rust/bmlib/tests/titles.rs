@@ -16,7 +16,7 @@
 
 //! The PDF-title corroboration — the oracle and the named tests.
 //!
-//! The corpus (149 cases) diffs each function against Python's, including 86
+//! The corpus (154 cases) diffs each function against Python's, including 89
 //! normalisation cases chosen to exercise every transformation the rule claims to
 //! absorb. The named tests state the two arguments the oracle cannot: why the
 //! uncheckable cases are opposite, and why the junk backstop runs first.

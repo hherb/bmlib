@@ -20,7 +20,7 @@ as `Δ`, U+318D as a separator. **Not every Greek letter**: that refused 5 of
 the title corpus's 325 rows (English titles whose `/Title` dropped the
 letter, or whose page prints it from a symbol font), and with the rule no
 row moves. Rust's `is_combining_mark` now asks for a combining class, as
-Python does. Fixture: `titles_cases.json` (149 cases; `normalise/table-*`
+Python does. Fixture: `titles_cases.json` (154 cases; `normalise/table-*`
 hold every code point of the three blocks, identical under Python 3.11 to
 3.13 and in Rust).
 

@@ -375,6 +375,11 @@ def accepted_metadata_title(metadata: Mapping[str, Any], page_one_text: str | No
     # ("新冠肺炎患者" on a page printing "重症新冠肺炎患者的研究") is accepted.
     # Upgrade (match whole printed lines there) once a measured CJK row shows
     # a truncated /Title (#931).
+    #
+    # shortcut: Korean is typeset with line breaks inside a word and no hyphen,
+    # and a break always separates here, so a Korean title wrapped that way is
+    # refused. Upgrade (compare Hangul without its spaces) once a measured
+    # Korean /Title is lost to it (#940).
     if f" {wanted} " in f" {page} ":
         return title
     # The one heuristic rejection, and so the one worth a reader's attention:

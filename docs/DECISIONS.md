@@ -7769,6 +7769,20 @@ languages, with a `pdf-` bump (`pdf-9`); the method was left open.
 - **Left as a limit**: a Cyrillic letter typed for a Latin one inside an
   English word (`Аmygdala`, 3 of 97,904 titles in `PMC012xxxxxx`) now joins
   its word instead of splitting it; both sides read it alike.
+- **Left as a limit: a Korean title wrapped inside a word is refused.**
+  Korean typesetting breaks a line between any two syllables, with no hyphen
+  to say so, and a line break always separates two tokens (`비\n교` is not
+  `비교`). None of the 54 PDFs was refused for it, so the rule is not widened
+  for it (a `shortcut:` note at the containment test, both languages).
+- **Rust closes a hyphenated line break as Python does** (found in review,
+  older than #940). Python's `\s*\n\s*` takes the whole run of whitespace;
+  Rust took one line break and spaces, tabs and CRs, so a line number inside
+  the break (`слу-\n12\nчай`, which leaves a blank line once it is cut) or a
+  no-break space kept the word split in Rust alone. Python's reading stands
+  where it costs a title too: a compound broken at its own hyphen around a
+  line number (`anti-\n1\ntumor`) closes to `antitumor`, so the corpus's
+  10.64898/2026.05.07.723520, which Rust alone accepted, is now refused by
+  both, as `anti-\ntumor` always was.
 
 ## library — a shared folder of plain files (step 1a of the shared paper library)
 
