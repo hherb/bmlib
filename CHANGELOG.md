@@ -1082,7 +1082,7 @@ All notable changes to bmlib are documented here. The format is based on
   evidence weight, the appraisal file) in its feature list, module table and
   quick start (with a shared-library example), the Rust `meca` and
   `model-download` features, and a note on what the next release moves
-  (`RENDERER_VERSION` 12, `jats-6`, `publication_record_ids`); it no longer
+  (`RENDERER_VERSION` 12, `jats-7`, `publication_record_ids`); it no longer
   calls crate 0.5.0 released, since crates.io serves 0.4.0.
   `docs/manual/index.md` covers the same, names oMLX under `openai`, states
   the quote-backed rule the agents share and points to the developer
