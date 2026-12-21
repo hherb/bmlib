@@ -27,9 +27,9 @@ hold every code point of the three blocks, identical under Python 3.11 to
 - **Measured**: 54 real PDFs (Crossref, 2026-12-22): the record title is
   found on page 1 in 40 of the 46 with text, none on `main`. Of 97,904
   article titles in `PMC012xxxxxx`, 16 normalise differently (11 Russian).
-- **Not measured**: the title corpus holds no row in these scripts. Only 2
-  of the 54 PDFs carry a `/Title` in their own script, so adding rows needs
-  the sampler pointed at a source where such titles are common.
+- **Not measured, filed as #944**: the title corpus holds no row in these
+  scripts. Only 2 of the 54 PDFs carry a `/Title` in their own script, and
+  the sampler's own labeller keeps `[a-z0-9]+` only.
 - **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts re-derive).
 - **PR #942 is open on its own branch** (`fix/jats-roles-861`: #861 and
   #930, `jats-7`). Both PRs edit this file, both changelogs and ROADMAP at
@@ -382,7 +382,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**127 open** on 2026-12-22 (`gh api repos/hherb/bmlib/issues?state=open`,
+**128 open** on 2026-12-22 (`gh api repos/hherb/bmlib/issues?state=open`,
 pull requests excluded, paged; re-count against `gh`). The newest (#755 to
 #935) are in the sections above; #556–#734 are not yet sorted into the lists
 below, #577 stays open for its point 3, and #651 is #632's residual.

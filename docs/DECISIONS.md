@@ -7765,7 +7765,7 @@ languages, with a `pdf-` bump (`pdf-9`); the method was left open.
   unchecked, as an ASCII file name of three words already is. So the tests
   use real record titles against real pages, and the corpus still holds no
   row in these scripts: the acceptance rate of real `/Title` values there is
-  not measured.
+  not measured (#944: the sampler can neither draw nor label such a row).
 - **Left as a limit**: a Cyrillic letter typed for a Latin one inside an
   English word (`Аmygdala`, 3 of 97,904 titles in `PMC012xxxxxx`) now joins
   its word instead of splitting it; both sides read it alike.
