@@ -121,7 +121,7 @@ summary as well, since it makes stored PDF and Markdown canonical texts stale
 The [unreleased](CHANGELOG.md#unreleased) section covers what is on `main`
 and not yet on PyPI; the next release is planned as 0.15.0 (crate 0.6.0).
 **It moves stored data**: `RENDERER_VERSION` is 12, so every cached full text
-re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 6 (`jats-6`),
+re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 7 (`jats-7`),
 so stored JATS canonical texts, and the chunks, embeddings and citations that
 point into them, re-derive; `PDF_CANONICAL_VERSION` is 8 (`pdf-8`), so stored
 PDF canonical texts re-derive too. The Markdown, plain-text and HTML canonical

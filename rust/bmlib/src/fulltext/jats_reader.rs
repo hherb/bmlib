@@ -3063,6 +3063,17 @@ impl Handler {
         }
     }
 
+    /// Append a figure or table `<xref>`'s link in place of its text, cut from
+    /// any name it lands in: that `<xref>` does not merge, so the cut its
+    /// merge would have made is made here (Python's `_append_link`, #861).
+    fn append_link(&mut self, link: &str) {
+        if let (Some(buffer), Some(cuts)) = (self.text_stack.last(), self.text_cuts.last_mut()) {
+            let offset = buffer.len();
+            cuts.push((offset, offset + link.len()));
+        }
+        self.append_text(link);
+    }
+
     fn push_text_buffer(&mut self) {
         self.text_stack.push(String::new());
         self.text_cuts.push(Vec::new());
@@ -4866,9 +4877,13 @@ impl Handler {
                 }
             }
         } else if name == "role" {
-            if !normalized_text.is_empty() {
+            // Read as a name is (#861): without its cuts, and only where it
+            // is the contributor's own, a <bio> and an <author-comment> being
+            // prose about them.
+            let role = normalize_whitespace(&self.without_cuts(&element_text));
+            if !role.is_empty() && self.contrib_owns_name() {
                 if let Some(author) = self.current_author_mut() {
-                    author.roles.push(normalized_text);
+                    author.roles.push(role);
                 }
             }
         } else if name == "on-behalf-of" {
@@ -5093,14 +5108,14 @@ impl Handler {
                     } else {
                         text.clone()
                     };
-                    self.append_text(&format!("[{link_text}](#{rid})"));
+                    self.append_link(&format!("[{link_text}](#{rid})"));
                 } else if xref_type == "table" || xref_type == "table-wrap" {
                     let link_text = if text.is_empty() {
                         "Table".to_string()
                     } else {
                         text.clone()
                     };
-                    self.append_text(&format!("[{link_text}](#{rid})"));
+                    self.append_link(&format!("[{link_text}](#{rid})"));
                 }
             }
             self.current_xref_type = None;
