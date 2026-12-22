@@ -303,24 +303,24 @@
     "name": "find_passage/first_word_edit",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 137,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9927007299270073,
-      "start": 0,
-      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/last_word_edit",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 1025,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9973474801061007,
-      "start": 836,
-      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -351,12 +351,12 @@
     "name": "find_passage/decoy_votes",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 444,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9660194174757282,
-      "start": 238,
-      "text": "ResultQ: Over a median folloQ-up of 2.1 years, strQke or systemic emboliQm occurred in 1.27% pQr year in the apixabaQ group and 1.60% per Qear in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -375,24 +375,24 @@
     "name": "find_passage/edge_whitespace",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 61,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9904761904761905,
-      "start": 8,
-      "text": "Aspirin reduces the risk of heart attack in patients."
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/threshold_inclusive",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 26,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.95,
-      "start": 6,
-      "text": "abcdefghij klmnopqrs"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -423,12 +423,12 @@
     "name": "find_passage/long_passage",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 2073,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9985358711566618,
-      "start": 1048,
-      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke. Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019. Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria. Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95). Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -699,12 +699,12 @@
     "name": "find_passage/contract/one-typo-accepted",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 85,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9921259842519685,
-      "start": 21,
-      "text": "The treatment reduced mortality by twenty percent in the cohort."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6453,36 +6453,36 @@
     "name": "find_passage/random_edit/00",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 559,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9611111111111111,
-      "start": 381,
-      "text": "to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality. Methods: We conducted a randomised controlled trial in 1,204 patients"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/01",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 233,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9705882352941176,
-      "start": 133,
-      "text": "bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Patients were"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/02",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 485,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9659090909090909,
-      "start": 313,
-      "text": "apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality. Major bleeding occurred in 2.13% per year"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6501,24 +6501,24 @@
     "name": "find_passage/random_edit/04",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 644,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.95,
-      "start": 526,
-      "text": "or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/05",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 485,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.980544747081712,
-      "start": 358,
-      "text": "in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with atrial fibrillation,"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6537,12 +6537,12 @@
     "name": "find_passage/random_edit/07",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 572,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9696969696969697,
-      "start": 456,
-      "text": "95% CI 0.66 to 0.95). Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6573,60 +6573,60 @@
     "name": "find_passage/random_edit/10",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 209,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9768637532133676,
-      "start": 19,
-      "text": "fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke. Patients were assigned to apixaban 5 mg twice daily or to warfarin with"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/11",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 190,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9543859649122807,
-      "start": 52,
-      "text": "in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019. Major bleeding occurred in 2.13% per year with"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/12",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 464,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9671641791044776,
-      "start": 301,
-      "text": "aged 65 years or older across 14 centres in Europe between 2015 and 2019. The primary outcome was stroke or systemic embolism; the primary safety outcome was major"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/13",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 543,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9597701149425287,
-      "start": 375,
-      "text": "in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality. The primary outcome was stroke or systemic embolism; the primary safety"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/14",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 593,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9852941176470589,
-      "start": 456,
-      "text": "stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79;"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6645,12 +6645,12 @@
     "name": "find_passage/random_edit/16",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 364,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9869281045751634,
-      "start": 210,
-      "text": "a target international normalised ratio of 2.0 to 3.0. Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6729,24 +6729,24 @@
     "name": "find_passage/random_edit/23",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 219,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9865771812080537,
-      "start": 69,
-      "text": "per year with warfarin. The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/24",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 399,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.967741935483871,
-      "start": 336,
-      "text": "or systemic embolism occurred in 1.27% per year in the apixaban"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6777,24 +6777,24 @@
     "name": "find_passage/random_edit/27",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 142,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9606299212598425,
-      "start": 80,
-      "text": "was major bleeding according to ISTH criteria. Conclusions: In"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/28",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 152,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9659863945578231,
-      "start": 76,
-      "text": "is associated with a fivefold increase in the risk of stroke. Major bleeding"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6825,24 +6825,24 @@
     "name": "find_passage/random_edit/31",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 250,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9919571045576407,
-      "start": 63,
-      "text": "3.09% per year with warfarin. Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke. The primary outcome"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/32",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 615,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.952,
-      "start": 494,
-      "text": "a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6873,12 +6873,12 @@
     "name": "find_passage/random_edit/35",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 164,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.989010989010989,
-      "start": 27,
-      "text": "2.13% per year with apixaban versus 3.09% per year with warfarin. Background: Atrial fibrillation is the most common sustained arrhythmia"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6897,12 +6897,12 @@
     "name": "find_passage/random_edit/37",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 368,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9900332225913622,
-      "start": 216,
-      "text": "apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0. Methods: We conducted a randomised controlled trial"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6921,12 +6921,12 @@
     "name": "find_passage/random_edit/39",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 183,
+      "contradiction": "number",
+      "end": null,
       "exact": false,
       "similarity": 0.9818181818181818,
-      "start": 127,
-      "text": "of stroke. Patients were assigned to apixaban 5 mg twice"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6945,24 +6945,24 @@
     "name": "find_passage/random_edit/41",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 196,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9647058823529412,
-      "start": 72,
-      "text": "a target international normalised ratio of 2.0 to 3.0. Methods: We conducted a randomised controlled trial in 1,204 patients"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/42",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 531,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.959349593495935,
-      "start": 468,
-      "text": "in preventing stroke or systemic embolism, caused less bleeding"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -6993,24 +6993,24 @@
     "name": "find_passage/random_edit/45",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 397,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9555555555555556,
-      "start": 351,
-      "text": "or systemic embolism, caused less bleeding and"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/46",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 286,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9647887323943662,
-      "start": 148,
-      "text": "primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria. Conclusions: In"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7053,12 +7053,12 @@
     "name": "find_passage/random_edit/50",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 570,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9620253164556962,
-      "start": 456,
-      "text": "outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7101,12 +7101,12 @@
     "name": "find_passage/random_edit/54",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 574,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9921875,
-      "start": 446,
-      "text": "0.66 to 0.95). Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7137,84 +7137,84 @@
     "name": "find_passage/random_edit/57",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 443,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9895833333333334,
-      "start": 250,
-      "text": "ratio of 2.0 to 3.0. Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/58",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 360,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9969418960244648,
-      "start": 197,
-      "text": "to 0.95). Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Background: Atrial fibrillation is the most common sustained"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_edit/59",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 189,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9832775919732442,
-      "start": 38,
-      "text": "atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_0",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 700,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9256756756756757,
-      "start": 559,
-      "text": "follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_1",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 551,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9929577464788732,
-      "start": 409,
-      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria. Results: Over a"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_2",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 894,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9582309582309583,
-      "start": 695,
-      "text": "group (hazard ratio 0.79; 95% CI 0.66 to 0.95). Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with atrial fibrillation,"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_3",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 873,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9809523809523809,
-      "start": 770,
-      "text": "2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7233,72 +7233,72 @@
     "name": "find_passage/random_085_5",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 339,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9629629629629629,
-      "start": 259,
-      "text": "between 2015 and 2019. Patients were assigned to apixaban 5 mg twice daily or to"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_6",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 221,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9539748953974896,
-      "start": 106,
-      "text": "increase in the risk of stroke. Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_7",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 720,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9696969696969697,
-      "start": 654,
-      "text": "group and 1.60% per year in the warfarin group (hazard ratio 0.79;"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_8",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 678,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9769585253456221,
-      "start": 569,
-      "text": "of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_9",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 757,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9878542510121457,
-      "start": 633,
-      "text": "year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95). Major bleeding"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_10",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 318,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9508196721311475,
-      "start": 259,
-      "text": "between 2015 and 2019. Patients were assigned to apixaban 5"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7317,48 +7317,48 @@
     "name": "find_passage/random_085_12",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 644,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9498069498069498,
-      "start": 521,
-      "text": "ISTH criteria. Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_13",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 393,
+      "contradiction": "number",
+      "end": null,
       "exact": false,
       "similarity": 0.9696969696969697,
-      "start": 225,
-      "text": "older across 14 centres in Europe between 2015 and 2019. Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_085_14",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 400,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.946058091286307,
-      "start": 282,
-      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_090_0",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 714,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.943089430894309,
-      "start": 654,
-      "text": "group and 1.60% per year in the warfarin group (hazard ratio"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7389,24 +7389,24 @@
     "name": "find_passage/random_090_3",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 848,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9791666666666666,
-      "start": 701,
-      "text": "(hazard ratio 0.79; 95% CI 0.66 to 0.95). Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions:"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_090_4",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 451,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.967741935483871,
-      "start": 328,
-      "text": "daily or to warfarin with a target international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7437,24 +7437,24 @@
     "name": "find_passage/random_090_7",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 121,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9322033898305084,
-      "start": 61,
-      "text": "arrhythmia and is associated with a fivefold increase in the"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_090_8",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 333,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9856733524355301,
-      "start": 160,
-      "text": "a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019. Patients were assigned to apixaban 5 mg twice daily"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7473,24 +7473,24 @@
     "name": "find_passage/random_090_10",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 535,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9428571428571428,
-      "start": 433,
-      "text": "stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/random_090_11",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 535,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.94,
-      "start": 440,
-      "text": "or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7545,12 +7545,12 @@
     "name": "find_passage/paper_length/few_edits",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 51499,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9966599866399466,
-      "start": 50003,
-      "text": "Description ----------- ------ --------- ------------- conn Any (required) A DB-API connection. sql str (required) The SQL statement to execute repeatedly. params_seq Sequence[Sequence] (required) Sequence of parameter tuples. Example: --- fetch_one Execute a query and return the first row, or None if no rows match. Parameters: Parameter Type Default Description ----------- ------ --------- ------------- conn Any (required) A DB-API connection. sql str (required) The SQL query. params Sequence () Parameter values for placeholders. Returns: The first row (as sqlite3.Row or RealDictRow ), or None . Example: --- fetch_all Execute a query and return all rows. Parameters: Parameter Type Default Description ----------- ------ --------- ------------- conn Any (required) A DB-API connection. sql str (required) The SQL query. params Sequence () Parameter values for placeholders. Returns: List of rows. Empty list if no rows match. Example: --- fetch_scalar Execute a query and return the first column of the first row, or None . Convenient for COUNT( ) , MAX() , and similar single-value queries. \"First column\" means the first value on a dict-like row and row[0] otherwise. psycopg2's RealDictRow is a dict subclass keyed by column name, so row[0] is a KeyError there; sqlite3.Row is not a dict, so it keeps the index path. If neither works, None is returned rather than raising. Fixed in 0.6.0. This function previously read row[0] on every backend, so on PostgreSQL it raised KeyError into"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7654,12 +7654,12 @@
     "name": "find_passage/low_threshold/0.3/05",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 663,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.8223350253807107,
-      "start": 576,
-      "text": "years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7690,12 +7690,12 @@
     "name": "find_passage/low_threshold/0.3/08",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 544,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.8823529411764706,
-      "start": 493,
-      "text": "major bleeding according to ISTH criteria. Results:"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7714,12 +7714,12 @@
     "name": "find_passage/low_threshold/0.5/00",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 465,
+      "contradiction": "number",
+      "end": null,
       "exact": false,
       "similarity": 0.8359550561797753,
-      "start": 272,
-      "text": "and 2019. Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7738,12 +7738,12 @@
     "name": "find_passage/low_threshold/0.5/02",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 266,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9736842105263158,
-      "start": 115,
-      "text": "in the risk of stroke. Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7762,24 +7762,24 @@
     "name": "find_passage/low_threshold/0.5/04",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 894,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9226190476190477,
-      "start": 733,
-      "text": "to 0.95). Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with atrial fibrillation,"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/low_threshold/0.5/05",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 903,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.6494252873563219,
-      "start": 743,
-      "text": "Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with atrial fibrillation, apixaban"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7882,19 +7882,19 @@
     "name": "find_passage/low_threshold/0.7/04",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 393,
+      "contradiction": "number",
+      "end": null,
       "exact": false,
       "similarity": 0.8542713567839196,
-      "start": 296,
-      "text": "assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/low_threshold/0.7/05",
     "ok": true,
     "value": {
-      "contradiction": "direction",
+      "contradiction": "number",
       "end": null,
       "exact": false,
       "similarity": 0.7012987012987013,
@@ -7954,12 +7954,12 @@
     "name": "find_passage/paper_length/few_edits/0.7",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 51499,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9966599866399466,
-      "start": 50003,
-      "text": "Description ----------- ------ --------- ------------- conn Any (required) A DB-API connection. sql str (required) The SQL statement to execute repeatedly. params_seq Sequence[Sequence] (required) Sequence of parameter tuples. Example: --- fetch_one Execute a query and return the first row, or None if no rows match. Parameters: Parameter Type Default Description ----------- ------ --------- ------------- conn Any (required) A DB-API connection. sql str (required) The SQL query. params Sequence () Parameter values for placeholders. Returns: The first row (as sqlite3.Row or RealDictRow ), or None . Example: --- fetch_all Execute a query and return all rows. Parameters: Parameter Type Default Description ----------- ------ --------- ------------- conn Any (required) A DB-API connection. sql str (required) The SQL query. params Sequence () Parameter values for placeholders. Returns: List of rows. Empty list if no rows match. Example: --- fetch_scalar Execute a query and return the first column of the first row, or None . Convenient for COUNT( ) , MAX() , and similar single-value queries. \"First column\" means the first value on a dict-like row and row[0] otherwise. psycopg2's RealDictRow is a dict subclass keyed by column name, so row[0] is a KeyError there; sqlite3.Row is not a dict, so it keeps the index path. If neither works, None is returned rather than raising. Fixed in 0.6.0. This function previously read row[0] on every backend, so on PostgreSQL it raised KeyError into"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -7978,24 +7978,24 @@
     "name": "find_passage/capped/0.2/01",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 206,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9430379746835443,
-      "start": 55,
-      "text": "target international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/capped/0.2/02",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 262,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9047619047619048,
-      "start": 43,
-      "text": "international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria. Results: Over a median follow-up of 2.1 years,"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -8038,24 +8038,24 @@
     "name": "find_passage/capped/0.3/00",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 163,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.865979381443299,
-      "start": 35,
-      "text": "or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria. Results: Over a median follow-up"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/capped/0.3/01",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 150,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.8153310104529616,
-      "start": 27,
-      "text": "primary safety outcome was major bleeding according to ISTH criteria. Results: Over a median follow-up of 2.1 years, stroke"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -8074,24 +8074,24 @@
     "name": "find_passage/capped/0.3/03",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 144,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.7615894039735099,
-      "start": 15,
-      "text": "ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according"
+      "start": null,
+      "text": null
     }
   },
   {
     "name": "find_passage/capped/0.3/04",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 233,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.8888888888888888,
-      "start": 46,
-      "text": "Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -8170,12 +8170,12 @@
     "name": "find_passage/capped/0.4/05",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 238,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9619047619047619,
-      "start": 32,
-      "text": "between 2015 and 2019. Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -8638,6 +8638,11 @@
     "name": "contradiction-rules",
     "ok": true,
     "value": {
+      "articles": [
+        "a",
+        "an",
+        "the"
+      ],
       "direction_words": [
         "<",
         ">",
@@ -8768,7 +8773,67 @@
         "nothing",
         "without"
       ],
-      "version": 1
+      "number_words": [
+        "billion",
+        "double",
+        "doubled",
+        "dozen",
+        "eight",
+        "eighteen",
+        "eighth",
+        "eighty",
+        "eleven",
+        "fifteen",
+        "fifth",
+        "fifty",
+        "first",
+        "five",
+        "fivefold",
+        "forty",
+        "four",
+        "fourfold",
+        "fourteen",
+        "fourth",
+        "half",
+        "halved",
+        "hundred",
+        "million",
+        "nine",
+        "nineteen",
+        "ninety",
+        "ninth",
+        "once",
+        "one",
+        "quarter",
+        "second",
+        "seven",
+        "seventeen",
+        "seventh",
+        "seventy",
+        "six",
+        "sixteen",
+        "sixth",
+        "sixty",
+        "ten",
+        "tenfold",
+        "tenth",
+        "third",
+        "thirteen",
+        "thirty",
+        "thousand",
+        "three",
+        "threefold",
+        "thrice",
+        "triple",
+        "tripled",
+        "twelve",
+        "twenty",
+        "twice",
+        "two",
+        "twofold",
+        "zero"
+      ],
+      "version": 2
     }
   },
   {
@@ -9142,5 +9207,1503 @@
       ",",
       "204"
     ]
+  },
+  {
+    "name": "find_passage/reworded_0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.971830985915493,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_1",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9720930232558139,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_2",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9439252336448598,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 237,
+      "exact": false,
+      "similarity": 0.9906103286384976,
+      "start": 23,
+      "text": "In the intention-to-treat population, the primary outcome occurred in fewer patients in the treatment group than in the control group (hazard ratio, 0.64; 95% confidence interval, 0.44 to 0.92; P=0.02) at one year."
+    }
+  },
+  {
+    "name": "find_passage/reworded_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 237,
+      "exact": false,
+      "similarity": 0.9976689976689976,
+      "start": 23,
+      "text": "In the intention-to-treat population, the primary outcome occurred in fewer patients in the treatment group than in the control group (hazard ratio, 0.64; 95% confidence interval, 0.44 to 0.92; P=0.02) at one year."
+    }
+  },
+  {
+    "name": "find_passage/reworded_5",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9883449883449883,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_6",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9905660377358491,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_7",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 237,
+      "exact": false,
+      "similarity": 0.9861751152073732,
+      "start": 23,
+      "text": "In the intention-to-treat population, the primary outcome occurred in fewer patients in the treatment group than in the control group (hazard ratio, 0.64; 95% confidence interval, 0.44 to 0.92; P=0.02) at one year."
+    }
+  },
+  {
+    "name": "find_passage/reworded_8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9626168224299065,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 237,
+      "exact": false,
+      "similarity": 0.9976689976689976,
+      "start": 23,
+      "text": "In the intention-to-treat population, the primary outcome occurred in fewer patients in the treatment group than in the control group (hazard ratio, 0.64; 95% confidence interval, 0.44 to 0.92; P=0.02) at one year."
+    }
+  },
+  {
+    "name": "find_passage/reworded_10",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9906542056074766,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_11",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9766355140186916,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/reworded_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 237,
+      "exact": false,
+      "similarity": 0.9907407407407407,
+      "start": 23,
+      "text": "In the intention-to-treat population, the primary outcome occurred in fewer patients in the treatment group than in the control group (hazard ratio, 0.64; 95% confidence interval, 0.44 to 0.92; P=0.02) at one year."
+    }
+  },
+  {
+    "name": "find_passage/reworded_13",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 47,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 12,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/reworded_14",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9714285714285714,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "tokens-40",
+    "ok": true,
+    "value": [
+      "第",
+      "12",
+      "周",
+      "的",
+      "疼",
+      "痛",
+      "ace",
+      "2",
+      "受",
+      "体",
+      "ace"
+    ]
+  },
+  {
+    "name": "tokens-41",
+    "ok": true,
+    "value": [
+      "研󠄀",
+      "究",
+      "คํ",
+      "า",
+      "ว",
+      "า",
+      "abc",
+      "ひ",
+      "ら",
+      "か",
+      "な",
+      "カ",
+      "ナ"
+    ]
+  },
+  {
+    "name": "tokens-42",
+    "ok": true,
+    "value": [
+      "한국어",
+      "단어와",
+      "漢",
+      "字"
+    ]
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9737827715355806,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_1",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9750889679715302,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_2",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9851851851851852,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9856115107913669,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9621212121212122,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_5",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9647887323943662,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.988929889298893,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_7",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9891696750902527,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9926470588235294,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9927536231884058,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_10",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.988929889298893,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_11",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9891696750902527,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.988929889298893,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_13",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 137,
+      "exact": false,
+      "similarity": 0.9891696750902527,
+      "start": 0,
+      "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_14",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9893992932862191,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9896193771626297,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_16",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.96,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_17",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9629629629629629,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9893992932862191,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_19",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9896193771626297,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9822064056939501,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9828178694158075,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_22",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9893992932862191,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_23",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9896193771626297,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_24",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9893992932862191,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_25",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9896193771626297,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_26",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.974910394265233,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9761092150170648,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_28",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9858156028368794,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_29",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 281,
+      "exact": false,
+      "similarity": 0.9862068965517241,
+      "start": 138,
+      "text": "Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.979757085020243,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_31",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.980544747081712,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_32",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9629629629629629,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9655172413793104,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_34",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.975609756097561,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_35",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9879518072289156,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_37",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_38",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.992,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_39",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9921259842519685,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_40",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9543568464730291,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_41",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 408,
+      "exact": false,
+      "similarity": 0.9581749049429658,
+      "start": 282,
+      "text": "Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_42",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9838709677419355,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_43",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.984375,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_44",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9827586206896551,
+      "start": 421,
+      "text": "outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_45",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9692307692307692,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_46",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9714285714285714,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_47",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.972972972972973,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_48",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9586776859504132,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_49",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9618320610687023,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_50",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9714285714285714,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_51",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.972972972972973,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_52",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.975609756097561,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_53",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_54",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9879518072289156,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_55",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 535,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 409,
+      "text": "The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_56",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9877149877149877,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_57",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.988009592326139,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_58",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9751243781094527,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_59",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.976303317535545,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_60",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9827160493827161,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_61",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9832935560859188,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_62",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9776674937965261,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_63",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9786223277909739,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_64",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9926650366748166,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_65",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9927710843373494,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_66",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9877149877149877,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_67",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.988009592326139,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_68",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9776674937965261,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_69",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9786223277909739,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_70",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9852216748768473,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_71",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9856459330143541,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_72",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9926650366748166,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_73",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9927710843373494,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_74",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9852216748768473,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_75",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 742,
+      "exact": false,
+      "similarity": 0.9856459330143541,
+      "start": 536,
+      "text": "Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95)."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_76",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9852216748768473,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_77",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9856459330143541,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_78",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9877149877149877,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_79",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.988009592326139,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_80",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 835,
+      "exact": false,
+      "similarity": 0.9625,
+      "start": 758,
+      "text": "occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_81",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 835,
+      "exact": false,
+      "similarity": 0.9533678756476683,
+      "start": 743,
+      "text": "Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_82",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9662921348314607,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_83",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.968421052631579,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_84",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 835,
+      "exact": false,
+      "similarity": 0.9720670391061452,
+      "start": 743,
+      "text": "Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_85",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 835,
+      "exact": false,
+      "similarity": 0.9735449735449735,
+      "start": 743,
+      "text": "Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_86",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9662921348314607,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_87",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.968421052631579,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_88",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 835,
+      "exact": false,
+      "similarity": 0.9720670391061452,
+      "start": 743,
+      "text": "Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_89",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 835,
+      "exact": false,
+      "similarity": 0.9735449735449735,
+      "start": 743,
+      "text": "Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_90",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.992,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_91",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9921259842519685,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_92",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9865951742627346,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_93",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9869451697127938,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_94",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.975609756097561,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_95",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_96",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.992,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_97",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9921259842519685,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_98",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9700272479564033,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_99",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9717223650385605,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_100",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.975609756097561,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_101",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_102",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865951742627346,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_103",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9869451697127938,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_104",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.975609756097561,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/word_left_out_or_doubled_105",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1025,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": 836,
+      "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
   }
 ]

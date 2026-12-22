@@ -366,7 +366,7 @@ fn inserted_word_maps_to_source_sentence() {
 
 #[test]
 fn edit_in_first_word_of_text() {
-    let passage = SENTENCES[0].replace("Background:", "Backgruond:");
+    let passage = SENTENCES[0].replace("Background:", "Back-ground:");
     let m = find(&passage, &abstract_text(), 0.95);
     assert!(m.matched());
     assert_eq!(span(&m).start, 0);
@@ -376,7 +376,7 @@ fn edit_in_first_word_of_text() {
 #[test]
 fn edit_in_last_word_of_text() {
     let abstract_ = abstract_text();
-    let passage = SENTENCES[6].replace("lower mortality.", "lower mortalty.");
+    let passage = SENTENCES[6].replace("lower mortality.", "lower mortal-ity.");
     let m = find(&passage, &abstract_, 0.95);
     assert!(m.matched());
     assert_eq!(span(&m).end, abstract_.chars().count());
@@ -404,7 +404,7 @@ fn fuzzy_match_does_not_start_mid_number() {
 #[test]
 fn better_match_beats_location_with_more_seed_votes() {
     // The decoy repeats the passage's first 70% verbatim (more seed votes)
-    // but ends differently; the source has scattered typos (fewer votes) yet
+    // but ends differently; the source has scattered hyphens (fewer votes) yet
     // is the only span above the threshold.
     let passage = SENTENCES[4];
     let cut = (passage.chars().count() as f64 * 0.7) as usize;
@@ -415,12 +415,9 @@ fn better_match_beats_location_with_more_seed_votes() {
     let source: String = passage
         .chars()
         .enumerate()
-        .map(|(index, c)| {
-            if index % 22 == 6 && index < cut && c != ' ' {
-                'Q'
-            } else {
-                c
-            }
+        .flat_map(|(index, c)| {
+            let hyphen = index % 22 == 6 && index < cut && c != ' ';
+            [Some(c), hyphen.then_some('-')].into_iter().flatten()
         })
         .collect();
     let text = format!("{decoy} Filler sentence about something else entirely. {source}");
@@ -445,7 +442,7 @@ fn unicode_whitespace_in_source() {
 fn no_edge_whitespace_around_fuzzy_span() {
     let text = "Intro.\n\nAspirin reduces the risk of heart attack in patients.\n\nOther.";
     let m = find(
-        "Aspirin reduces the risk of heart attack in patient.",
+        "Aspirin reduces the risk of heart attack in pa-tients.",
         text,
         0.95,
     );
@@ -459,11 +456,11 @@ fn no_edge_whitespace_around_fuzzy_span() {
 #[test]
 fn threshold_is_inclusive() {
     // One substitution in 20 characters: ratio is exactly 38/40 = 0.95.
-    let text = "xxxxx abcdefghij klmnopqrs yyyyy";
-    let m = find("abcdefghij klmnopqrZ", text, 0.95);
+    let text = "xxxxx abcdefghij klmnopqr; yyyyy";
+    let m = find("abcdefghij klmnopqr.", text, 0.95);
     assert!((m.similarity - 0.95).abs() < 1e-9, "{}", m.similarity);
     assert!(m.matched());
-    assert!(!find("abcdefghij klmnopqrZ", text, 0.951).matched());
+    assert!(!find("abcdefghij klmnopqr.", text, 0.951).matched());
 }
 
 #[test]
@@ -649,6 +646,20 @@ fn a_harmful_edit_is_rejected() {
             "outcome hasn't occurred",
             PassageContradiction::Negation,
         ),
+        // A spelled-out number, replaced or left out (#651).
+        ("at one year", "at two year", PassageContradiction::Number),
+        ("at one year", "at year", PassageContradiction::Number),
+        // The wrong arm named once, and a word that only looks alike (#651).
+        (
+            "in the treatment",
+            "in the control",
+            PassageContradiction::Word,
+        ),
+        (
+            "primary outcome",
+            "primary income",
+            PassageContradiction::Word,
+        ),
     ];
     for (old, new, reason) in cases {
         let passage = RESULTS_SENTENCE.replace(old, new);
@@ -668,6 +679,16 @@ fn a_benign_edit_is_accepted() {
         ("intention-to-treat", "intention to treat"),
         ("group (hazard", "group, (hazard"),
         ("0.64", "0\u{b7}64"),
+        // Not a replacement: a word added, an article changed or moved, a
+        // word parted by a hyphen or a space (#651).
+        ("outcome occurred", "outcome event occurred"),
+        ("in the treatment", "in a treatment"),
+        (
+            "the treatment group than in the control",
+            "the the treatment group than in control",
+        ),
+        ("population", "popu-lation"),
+        ("interval", "inter val"),
     ];
     for (old, new) in cases {
         let passage = RESULTS_SENTENCE.replace(old, new);
@@ -676,6 +697,18 @@ fn a_benign_edit_is_accepted() {
         assert_eq!(matched_text(&m), Some(RESULTS_SENTENCE), "{new:?}");
         assert_eq!(m.contradiction, None, "{new:?}");
     }
+}
+
+/// Every number stays in place; only the arms change sides (#651).
+#[test]
+fn swapped_arms_are_rejected() {
+    let text =
+        "Methods. The score was 6.13 in the EI group and 6.90 in the INB group (p = 0.249). Rest.";
+    let passage = "The score was 6.13 in the INB group and 6.90 in the EI group (p = 0.249).";
+    let m = find(passage, text, 0.9);
+    assert!(m.similarity >= 0.9);
+    assert_eq!(m.contradiction, Some(PassageContradiction::Word));
+    assert_eq!(PassageContradiction::Word.as_str(), "word");
 }
 
 #[test]
@@ -1011,15 +1044,15 @@ fn matches_exhaustive_search_on_random_edits() {
         // A window reaching the threshold is rejected when it contradicts.
         let reached = m.matched() || m.contradiction.is_some();
         assert_eq!(reached, best >= PROPERTY_THRESHOLD, "{passage:?}");
+        assert!(
+            !reached || m.similarity >= best - PROPERTY_SCORE_TOLERANCE,
+            "{passage:?}: {} vs {best}",
+            m.similarity
+        );
         if let Some(s) = &m.span {
             accepted += 1;
             assert_eq!(char_slice(&text, s.start, s.end), s.text);
             assert_eq!(s.text, s.text.trim());
-            assert!(
-                m.similarity >= best - PROPERTY_SCORE_TOLERANCE,
-                "{passage:?}: {} vs {best}",
-                m.similarity
-            );
         }
     }
     eprintln!("property test: {accepted} of {PROPERTY_TRIALS} accepted");
@@ -1030,9 +1063,9 @@ fn tiny_threshold_does_not_overflow() {
     // The edit bound is capped at P + T in both languages, so even a
     // subnormal threshold (an infinite quotient) is finite. Python: start 6,
     // end 26, similarity 0.95 for each.
-    let text = "xxxxx abcdefghij klmnopqrs yyyyy";
+    let text = "xxxxx abcdefghij klmnopqr; yyyyy";
     for threshold in [5e-324, 1e-310, 1e-300, 1e-17, 1e-5] {
-        let m = find("abcdefghij klmnopqrZ", text, threshold);
+        let m = find("abcdefghij klmnopqr.", text, threshold);
         let s = span(&m);
         assert_eq!((s.start, s.end), (6, 26), "{threshold}");
         assert_eq!(m.similarity, 0.95, "{threshold}");

@@ -191,12 +191,13 @@ The span is `Option<PassageSpan>` (`start`, `end`, `text`), in `char` indices;
 match itself. An invalid `min_similarity`, NaN included, is an
 `Err(InvalidSimilarity)`. `PassageMatch` and `PassageSpan` are
 `#[non_exhaustive]`, so only `find_passage` builds them. A window reaching
-the threshold that changes a number, a negation or a direction is rejected
-with `contradiction` set (a bracketed citation marker left out whole, such
-as `[12]`, excepted; `PassageContradiction`, `#[non_exhaustive]`;
-`as_str()` is Python's value); `NEGATION_WORDS`, `NEGATING_PREFIXES`,
-`DIRECTION_WORDS` and `CONTRADICTION_RULES_VERSION` are the Python lists and
-version, held equal by the oracle. `fold_char`,
+the threshold that changes a number, a negation or a direction, or replaces
+or moves a word (#651), is rejected with `contradiction` set (a bracketed
+citation marker left out whole, such as `[12]`, excepted;
+`PassageContradiction`, `#[non_exhaustive]`; `as_str()` is Python's value);
+`NUMBER_WORDS`, `NEGATION_WORDS`, `NEGATING_PREFIXES`, `DIRECTION_WORDS`,
+`ARTICLES` and `CONTRADICTION_RULES_VERSION` are the Python lists and version,
+held equal by the oracle. `fold_char`,
 `normalize_with_offsets` and `occurs_once` are the public normalisation, as in
 Python.
 `split_at_ellipses` cuts a quote at its ellipses, as Python's does, for

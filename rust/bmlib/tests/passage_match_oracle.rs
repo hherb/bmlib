@@ -32,8 +32,8 @@
 //! ```
 
 use bmlib::citations::passage_match::{
-    CONTRADICTION_RULES_VERSION, DIRECTION_WORDS, NEGATED_WORD_MIN_LENGTH, NEGATING_PREFIXES,
-    NEGATION_WORDS,
+    ARTICLES, CONTRADICTION_RULES_VERSION, DIRECTION_WORDS, NEGATED_WORD_MIN_LENGTH,
+    NEGATING_PREFIXES, NEGATION_WORDS, NUMBER_WORDS,
 };
 use bmlib::citations::{find_passage, normalize_with_offsets, occurs_once};
 use serde_json::{json, Value};
@@ -82,6 +82,8 @@ fn run(case: &Value) -> Value {
                 "negating_prefixes": NEGATING_PREFIXES,
                 "negated_word_min_length": NEGATED_WORD_MIN_LENGTH,
                 "direction_words": sorted(DIRECTION_WORDS),
+                "number_words": sorted(NUMBER_WORDS),
+                "articles": sorted(ARTICLES),
             })
         }
         "occurs_once" => json!(occurs_once(

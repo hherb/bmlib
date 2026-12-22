@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-22 (**#940, branch `fix/pdf-titles-scripts-940`**;
-before it PRs #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
+_Last updated: 2026-12-23 (**#651, branch `fix/quote-guard-order-651`**;
+before it PRs #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
 2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
 picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
 on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
@@ -9,7 +9,22 @@ serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: a PDF title in Cyrillic, Greek or Korean (#940)
+## This branch: a quote that replaces or moves a word is rejected (#651)
+
+The maintainer's call of 2026-12-23 (DECISIONS, *citations — `find_passage`'s
+contradiction guard*), both languages, `CONTRADICTION_RULES_VERSION` 2. New
+reason `WORD`; `NUMBER` covers `NUMBER_WORDS`; a script without spaces is cut
+into one token per character. The issue asked for the arm swap only; the wrong
+arm named once scored higher (0.993), so any replaced word rejects.
+
+- **Owed downstream**: StudyAnalyzer re-pins, reads the new reason back and
+  drops its threshold from 0.99 to 0.98. bmlibrarian_lite's desktop
+  (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9, on the released bmlib) highlights
+  fewer near matches once it takes 0.15.0.
+- **Filed**: #946, the fuzzy search never cuts a window inside text written
+  without spaces.
+
+## Merged 2026-12-21: a PDF title in Cyrillic, Greek or Korean (PR #943, #940)
 
 The maintainer's call of 2026-12-22 (DECISIONS, *fulltext — a PDF title in
 Cyrillic, Greek or Korean*), both languages, `pdf-9`. A token of the title's
@@ -29,7 +44,7 @@ hold every code point of the three blocks, identical under Python 3.11 to
 - **Not measured, filed as #944**: the title corpus holds no row in these
   scripts. Only 2 of the 54 PDFs carry a `/Title` in their own script, and
   the sampler's own labeller keeps `[a-z0-9]+` only.
-- **Owed downstream**: StudyAnalyzer re-pins (stored PDF texts re-derive).
+- **Owed downstream**: done, StudyAnalyzer PR #221.
 - **The review's round** made Rust close a hyphenated line break as Python
   does (a line number inside it kept the word split in Rust alone), and
   states a limit: a Korean title wrapped inside a word is refused (DECISIONS).
@@ -104,7 +119,7 @@ findings that had no PR; closed ones are marked):
   #921, #929), #910 (PR #923; its CJK limit lifted by PR #933), #913 (PR
   #937), #926 and #927 (PR #938, without the measurement the issues asked
   for: the maintainer's call).
-- **#930**: fixed on this branch (above).
+- **#930**: closed by PR #942.
 
 **Smaller, about twenty, none filed** (the quadratic appraisal read since
 fixed, by #924), among them: a 1-second stop delay in the full-text agents, a
@@ -351,10 +366,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-7`, `pdf-9`).
-- **Tests on branch `fix/pdf-titles-scripts-940`** with PR #942 merged in, the
-  last measured (2026-12-22, PostgreSQL 18 required): Python 12,554 passed + 23
-  skipped (environmental); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust: workspace 2,129 passed, clippy `-D warnings`, `cargo fmt` and
+- **Tests on branch `fix/quote-guard-order-651`**, the last measured
+  (2026-12-23, no PostgreSQL here, so its tests skipped; CI runs them): Python
+  12,384 passed + 229 skipped; the oracle 46 of 46 clean; ruff 0.15.20 and mypy
+  clean. Rust: workspace 2,131 passed, clippy `-D warnings`, `cargo fmt` and
   `cargo doc -D warnings` clean.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
@@ -380,11 +395,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open** once this branch merges, on 2026-12-22 (`gh api
+**125 open** once this branch merges, on 2026-12-23 (`gh api
 repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged; re-count
-against `gh`). The newest (#755 to #944) are in the sections above;
+against `gh`). The newest (#755 to #946) are in the sections above;
 #556–#734 are not yet sorted into the lists
-below, #577 stays open for its point 3, and #651 is #632's residual.
+below, and #577 stays open for its point 3.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

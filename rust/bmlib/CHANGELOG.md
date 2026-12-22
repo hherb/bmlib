@@ -141,6 +141,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **`find_passage` rejects a quote that replaces or moves a word, or changes a
+  spelled-out number** (#651, as in Python; the argument is the root
+  `CHANGELOG.md`'s). `PassageContradiction::Word` (`"word"`) is new
+  (`#[non_exhaustive]`, so no match breaks, but a caller that reads a stored
+  name back must add it), `Number` covers the new `NUMBER_WORDS`, `ARTICLES`
+  is public beside it, and `CONTRADICTION_RULES_VERSION` is 2.
 - **A PDF title in Cyrillic, Greek or Korean is read** (#940, as in Python;
   `"pdf-9"`; the argument and the measurements are the root `CHANGELOG.md`'s).
   `titles::normalise` lets a token hold Cyrillic and Hangul letters beside

@@ -37,10 +37,12 @@ import pytest
 
 from bmlib.citations import passage_match
 from bmlib.citations.passage_match import (
+    ARTICLES,
     CONTRADICTION_RULES_VERSION,
     EDGE_SEARCH_MARGIN,
     MAX_CANDIDATE_REGIONS,
     NEGATION_WORDS,
+    NUMBER_WORDS,
     REFINEMENT_PASSES,
     PassageContradiction,
     PassageMatch,
@@ -270,14 +272,14 @@ class TestFuzzyMatch:
         assert match.text == SENTENCES[3]
 
     def test_edit_in_first_word_of_text(self) -> None:
-        passage = SENTENCES[0].replace("Background:", "Backgruond:")
+        passage = SENTENCES[0].replace("Background:", "Back-ground:")
         match = find_passage(passage, ABSTRACT, min_similarity=0.95)
         assert match.matched
         assert match.start == 0
         assert match.text == SENTENCES[0]
 
     def test_edit_in_last_word_of_text(self) -> None:
-        passage = SENTENCES[6].replace("lower mortality.", "lower mortalty.")
+        passage = SENTENCES[6].replace("lower mortality.", "lower mortal-ity.")
         match = find_passage(passage, ABSTRACT, min_similarity=0.95)
         assert match.matched
         assert match.end == len(ABSTRACT)
@@ -299,13 +301,13 @@ class TestFuzzyMatch:
 
     def test_better_match_beats_location_with_more_seed_votes(self) -> None:
         # The decoy repeats the passage's first 70% verbatim (more seed
-        # votes) but ends differently; the source has scattered typos
+        # votes) but ends differently; the source has scattered hyphens
         # (fewer votes) yet is the only span above the threshold.
         passage = SENTENCES[4]
         cut = int(len(passage) * 0.7)
         decoy = passage[:cut] + " an unrelated ending about placebo recipients."
         source = "".join(
-            "Q" if index % 22 == 6 and index < cut and char != " " else char
+            char + "-" if index % 22 == 6 and index < cut and char != " " else char
             for index, char in enumerate(passage)
         )
         text = decoy + " Filler sentence about something else entirely. " + source
@@ -323,18 +325,18 @@ class TestFuzzyMatch:
     def test_no_edge_whitespace_around_fuzzy_span(self) -> None:
         text = "Intro.\n\nAspirin reduces the risk of heart attack in patients.\n\nOther."
         match = find_passage(
-            "Aspirin reduces the risk of heart attack in patient.", text, min_similarity=0.95
+            "Aspirin reduces the risk of heart attack in pa-tients.", text, min_similarity=0.95
         )
         assert match.matched
         assert match.text == "Aspirin reduces the risk of heart attack in patients."
 
     def test_threshold_is_inclusive(self) -> None:
         # One substitution in 20 characters: ratio is exactly 38/40 = 0.95.
-        text = "xxxxx abcdefghij klmnopqrs yyyyy"
-        match = find_passage("abcdefghij klmnopqrZ", text, min_similarity=0.95)
+        text = "xxxxx abcdefghij klmnopqr; yyyyy"
+        match = find_passage("abcdefghij klmnopqr.", text, min_similarity=0.95)
         assert match.similarity == pytest.approx(0.95)
         assert match.matched
-        assert not find_passage("abcdefghij klmnopqrZ", text, min_similarity=0.951).matched
+        assert not find_passage("abcdefghij klmnopqr.", text, min_similarity=0.951).matched
 
     def test_fuzzy_match_is_not_exact(self) -> None:
         passage = SENTENCES[4].replace("hazard ratio", "hazard-ratio")
@@ -346,7 +348,7 @@ class TestFuzzyMatch:
     ) -> None:
         # The whole ~1 kB abstract, with two edits, against a ~10 kB text.
         text = " ".join(f"Section {i}. " + " ".join(SENTENCES) for i in range(LONG_TEXT_REPEATS))
-        passage = ABSTRACT.replace("twice daily", "twice-daily").replace("Major", "Majr")
+        passage = ABSTRACT.replace("twice daily", "twice-daily").replace("Major", "Ma-jor")
         match = find_passage(passage, text, min_similarity=0.95)
         assert match.matched
         # A search scoring one window per text character would exceed the bound.
@@ -471,7 +473,7 @@ class TestMaxEditPoints:
     def test_vanishing_threshold_does_not_overflow(self) -> None:
         # The quotient is infinite here; uncapped, math.floor raised OverflowError.
         assert _max_edit_points(20, 32, 1e-310) == 52
-        assert find_passage("abcdefgh", "xxxx abcdefgX yyyy", 1e-310).matched
+        assert find_passage("abcdefg.", "xxxx abcdefg; yyyy", 1e-310).matched
 
 
 class TestPassageMatchInvariants:
@@ -579,10 +581,11 @@ def test_matches_exhaustive_search_on_random_edits() -> None:
         # A window reaching the threshold is rejected when it contradicts.
         reached = match.matched or match.contradiction is not None
         assert reached == (best >= PROPERTY_THRESHOLD), passage
+        if reached:
+            assert match.similarity >= best - PROPERTY_SCORE_TOLERANCE, passage
         if match.matched:
             assert text[match.start : match.end] == match.text
             assert match.text == match.text.strip()
-            assert match.similarity >= best - PROPERTY_SCORE_TOLERANCE, passage
 
 
 class TestExactMatchesCutNothing:
@@ -741,6 +744,12 @@ class TestContradictions:
             ("P=0.02", "P<0.02", PassageContradiction.DIRECTION),
             ("outcome occurred", "outcome not occurred", PassageContradiction.NEGATION),
             ("outcome occurred", "outcome hasn't occurred", PassageContradiction.NEGATION),
+            # A spelled-out number, replaced or left out (#651).
+            ("at one year", "at two year", PassageContradiction.NUMBER),
+            ("at one year", "at year", PassageContradiction.NUMBER),
+            # The wrong arm named once, and a word that only looks alike (#651).
+            ("in the treatment", "in the control", PassageContradiction.WORD),
+            ("primary outcome", "primary income", PassageContradiction.WORD),
         ],
     )
     def test_a_harmful_edit_is_rejected(
@@ -761,6 +770,13 @@ class TestContradictions:
             ("intention-to-treat", "intention to treat"),
             ("group (hazard", "group, (hazard"),
             ("0.64", "0·64"),
+            # Not a replacement: a word added, an article changed or moved, a
+            # word parted by a hyphen or a space (#651).
+            ("outcome occurred", "outcome event occurred"),
+            ("in the treatment", "in a treatment"),
+            ("the treatment group than in the control", "the the treatment group than in control"),
+            ("population", "popu-lation"),
+            ("interval", "inter val"),
         ],
     )
     def test_a_benign_edit_is_accepted(self, old: str, new: str) -> None:
@@ -770,6 +786,25 @@ class TestContradictions:
         assert match.matched
         assert match.text == RESULTS_SENTENCE
         assert match.contradiction is None
+
+    def test_swapped_arms_are_rejected(self) -> None:
+        # Every number stays in place; only the arms change sides (#651).
+        source = "The score was 6.13 in the EI group and 6.90 in the INB group (p = 0.249)."
+        passage = "The score was 6.13 in the INB group and 6.90 in the EI group (p = 0.249)."
+        match = find_passage(passage, "Methods. " + source + " Rest.", 0.9)
+        assert match.similarity >= 0.9
+        assert match.contradiction is PassageContradiction.WORD
+
+    def test_a_character_dropped_from_a_script_without_spaces_is_accepted(self) -> None:
+        # Each character is a word there (#935), so this is a dropped word and
+        # not a replaced run.
+        source = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+        text = (
+            "患者被随机分配到两组。 " + source + " 采用意向治疗分析。"
+        )  # a fuzzy window ends at a space
+        assert find_passage(source.replace("并且", "并"), text, 0.95).matched
+        changed = find_passage(source.replace("疼痛", "疼麻"), text, 0.95)
+        assert changed.contradiction is PassageContradiction.WORD
 
     def test_the_lancet_middle_dot_is_a_decimal_point(self) -> None:
         text = "Methods were standard. The hazard ratio was 0·64 in the primary analysis."
@@ -901,14 +936,16 @@ class TestTokens:
             ("x ≠ y", ["x", "≠", "y"]),
             ("p<0.05.", ["p", "<", "0.05", "."]),
             ("version 2.", ["version", "2", "."]),
+            # One token per character in a script without spaces (#651).
+            ("第12周 ace受体", ["第", "12", "周", "ace", "受", "体"]),
             ("", []),
         ],
     )
     def test_cuts(self, text: str, tokens: list[str]) -> None:
         assert _tokens(text) == tokens
 
-    def test_every_negation_word_is_one_token(self) -> None:
-        for word in NEGATION_WORDS:
+    def test_every_listed_word_is_one_token(self) -> None:
+        for word in NEGATION_WORDS | NUMBER_WORDS | ARTICLES:
             assert _tokens(word) == [word]
 
     @pytest.mark.parametrize(
@@ -927,8 +964,8 @@ class TestTokens:
         assert _contradiction([window, "x"], [passage, "x"]) is reason
 
     def test_a_prefix_on_a_short_word_is_not_a_negation(self) -> None:
-        assert _contradiction(["at", "x"], ["t", "x"]) is None
-        assert _contradiction(["inn", "x"], ["inns", "x"]) is None
+        assert _contradiction(["at", "x"], ["t", "x"]) is PassageContradiction.WORD
+        assert _contradiction(["inn", "x"], ["inns", "x"]) is PassageContradiction.WORD
 
     @pytest.mark.parametrize(
         ("extra", "reason"),
@@ -950,12 +987,46 @@ class TestTokens:
         assert reason is PassageContradiction.NEGATION
 
     @pytest.mark.parametrize(
+        ("passage", "window", "reworded"),
+        [
+            ("in the inb group", "in the ei group", True),  # replaced
+            ("group a improved", "group b improved", True),  # "a" is a name here
+            ("inb group and", "the group and", True),  # a name for an article
+            ("sex and age", "age and sex", True),  # moved
+            ("x was seen", "was seen x", True),  # moved
+            ("a group and x", "the group and x", False),  # articles
+            ("the x and y", "x and the y", False),  # an article moved
+            ("x and and y", "x and y", False),  # doubled
+            ("x y", "x also y", False),  # dropped
+            ("x anti body y", "x antibody y", False),  # parted
+            ("x + / - y", "x ± y", False),  # symbols only
+            ("x : y ,", "x , y :", False),  # punctuation moved
+        ],
+    )
+    def test_a_replaced_or_moved_word_is_a_contradiction(
+        self, passage: str, window: str, reworded: bool
+    ) -> None:
+        reason = PassageContradiction.WORD if reworded else None
+        assert _contradiction(passage.split(), window.split()) is reason
+        assert _contradiction(window.split(), passage.split()) is reason
+
+    def test_one_word_left_out_or_doubled_is_never_a_replaced_one(self) -> None:
+        # The greedy alignment must not read a benign edit as a moved word.
+        for sentence in SENTENCES:
+            words = _tokens(normalize_with_offsets(sentence)[0])
+            for at, word in enumerate(words):
+                for edited in (words[:at] + words[at + 1 :], words[:at] + [word] + words[at:]):
+                    assert _contradiction(edited, words) is not PassageContradiction.WORD
+                    assert _contradiction(words, edited) is not PassageContradiction.WORD
+
+    @pytest.mark.parametrize(
         ("passage", "window", "reason"),
         [
             # No stemming, no typo tolerance (docs/DECISIONS.md, #632).
             (["increases"], ["increased"], PassageContradiction.DIRECTION),
             (["did", "not"], ["didn't"], PassageContradiction.NEGATION),
             (["superioer"], ["superior"], PassageContradiction.DIRECTION),
+            (["tumor"], ["tumour"], PassageContradiction.WORD),
         ],
     )
     def test_a_near_spelling_is_not_forgiven(
@@ -971,6 +1042,7 @@ _GUARD_FUNCTIONS = (
     "_tokens",
     "_contradiction",
     "_negates",
+    "_rewords",
     "_without_citation_markers",
     "_citation_marker_end",
     "_is_mark",
@@ -982,11 +1054,13 @@ _GUARD_DATA = (
     "NEGATING_PREFIXES",
     "NEGATED_WORD_MIN_LENGTH",
     "DIRECTION_WORDS",
+    "NUMBER_WORDS",
+    "ARTICLES",
     "_DECIMAL_POINTS",
     "_CITATION_MARKER_SEPARATORS",
     "_NEGATION_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (1, "43a06b0190bace8c6083220baa0494d064256f932986111d01e46d1a17b275d0")
+CONTRADICTION_RULES_PINNED = (2, "d5ad3e1e57edb156efd93e7cefbc408d1c6c4811733b7d10c0e5228baf14fe2e")
 
 
 def _guard_digest() -> str:

@@ -37,11 +37,13 @@ import sys
 import unicodedata
 
 from bmlib.citations.passage_match import (
+    ARTICLES,
     CONTRADICTION_RULES_VERSION,
     DIRECTION_WORDS,
     NEGATED_WORD_MIN_LENGTH,
     NEGATING_PREFIXES,
     NEGATION_WORDS,
+    NUMBER_WORDS,
     _fits_text,
     _max_edit_points,
     _tokens,
@@ -92,6 +94,8 @@ def run(case: dict):
             "negating_prefixes": list(NEGATING_PREFIXES),
             "negated_word_min_length": NEGATED_WORD_MIN_LENGTH,
             "direction_words": sorted(DIRECTION_WORDS),
+            "number_words": sorted(NUMBER_WORDS),
+            "articles": sorted(ARTICLES),
         }
     if fn == "occurs_once":
         return occurs_once(args["fragment"], args["text"])

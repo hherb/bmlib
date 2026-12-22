@@ -58,9 +58,12 @@ Search strategy:
    threshold separates a dropped "the" from a changed hazard ratio. Both are
    cut into words, numbers and symbols, aligned by ``SequenceMatcher``, and a
    token on either side that the alignment leaves unmatched rejects the match
-   if it holds a digit, is a negation or is a direction or comparison word
-   (:class:`PassageContradiction`). A bracketed citation marker ("[12]") left
-   out of the quote whole is not tested.
+   if it holds a digit or is a number word, is a negation, is a direction or
+   comparison word, or is a word replaced by another or moved (#651: the arms
+   of a trial swapped, or one named for the other), an article aside
+   (:class:`PassageContradiction`). A word only left out, added or doubled is
+   accepted, and a bracketed citation marker ("[12]") left out of the quote
+   whole is not tested.
 
 Cost is dominated by step 4: per candidate location, one alignment plus a
 bounded number of window scores (independent of the passage length), each a
@@ -133,7 +136,24 @@ _NEGATION_MARKS = frozenset("\u0338\u20d2\u20e5")
 # Bump with any change to the word lists below or to how _tokens cuts text,
 # since either can turn an accepted quote into a rejected one or back;
 # tests/test_passage_match.py pins it to a digest of the guard's code and data.
-CONTRADICTION_RULES_VERSION = 1
+CONTRADICTION_RULES_VERSION = 2
+# Differing tokens that state a number without a digit (#651).
+NUMBER_WORDS = frozenset(
+    {
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+        "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+        "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+        "thousand", "million", "billion", "dozen",
+        "first", "second", "third", "fourth", "fifth", "sixth", "seventh",
+        "eighth", "ninth", "tenth",
+        "half", "halved", "quarter", "once", "twice", "thrice", "double",
+        "doubled", "triple", "tripled", "twofold", "threefold", "fourfold",
+        "fivefold", "tenfold",
+    }
+)  # fmt: skip
+# Words that may stand in for one another, or move, without changing a claim.
+ARTICLES = frozenset({"a", "an", "the"})
 # Differing tokens that negate a claim; a token ending "n't" is one too.
 NEGATION_WORDS = frozenset(
     {
@@ -186,7 +206,8 @@ class PassageContradiction(StrEnum):
     """
 
     NUMBER = "number"
-    """A differing token holds a digit (a value, a sign, a decimal point)."""
+    """A differing token holds a digit (a value, a sign, a decimal point) or is
+    one of ``NUMBER_WORDS`` ("two" for "twenty")."""
     NEGATION = "negation"
     """A differing token negates: one of ``NEGATION_WORDS``, a word ending
     "n't", a negated relation such as "≠", or the other side's word with one
@@ -194,6 +215,9 @@ class PassageContradiction(StrEnum):
     DIRECTION = "direction"
     """A differing token is one of ``DIRECTION_WORDS`` ("increased",
     "lower", "<", "≥" ...)."""
+    WORD = "word"
+    """A word is replaced by another ("the INB group" for "the EI group") or
+    moved (two arms swapped), an article aside (#651)."""
 
 
 @dataclass(frozen=True)
@@ -426,8 +450,9 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     often (more than ``SEED_MAX_OCCURRENCES`` times) to locate it.
 
     A fuzzy match whose best window reaches the threshold but contradicts the
-    passage (a number, a negation or a direction differs) is rejected with
-    that window's similarity and ``contradiction`` set.
+    passage (a number, a negation or a direction differs, or a word is
+    replaced or moved) is rejected with that window's similarity and
+    ``contradiction`` set.
 
     Args:
         passage: Passage to locate (e.g. an LLM's "verbatim" quote).
@@ -485,7 +510,8 @@ def _tokens(text: str) -> list[str]:
     """Cut normalised text into the words, numbers and symbols compared by the guard.
 
     A word is a run of letters (an apostrophe between two letters joins it,
-    so "didn't" is one token). A number is a run of decimal digits, joined
+    so "didn't" is one token), or one character of a script written without
+    spaces, as in :func:`_cuts`. A number is a run of decimal digits, joined
     across a "." or middle dot between two digits (the middle dot spelled
     "."; a comma parts it, so "1,204" is three tokens), and opened by a "+"
     or "-" directly before a digit when no word character precedes it
@@ -511,7 +537,8 @@ def _tokens(text: str) -> list[str]:
         elif char.isdecimal():
             extends, char_kind = kind == "number", "number"
         elif _is_word_char(char):
-            extends, char_kind = kind == "letters", "letters"
+            joins = not (is_unspaced_script(char) or current and is_unspaced_script(current[0]))
+            extends, char_kind = kind == "letters" and joins, "letters"
         elif kind == "number" and char in _DECIMAL_POINTS and after.isdecimal():
             extends, char_kind, char = True, kind, _DECIMAL_POINTS[char]
         elif kind == "letters" and char == "'" and _is_letter(after):
@@ -556,7 +583,7 @@ def _contradiction(passage: list[str], window: list[str]) -> PassageContradictio
         passage_only += _without_citation_markers(passage[passage_at : block.b])
         window_at, passage_at = block.a + block.size, block.b + block.size
     differing = window_only + passage_only
-    if any(any(char.isdecimal() for char in token) for token in differing):
+    if any(token in NUMBER_WORDS or any(char.isdecimal() for char in token) for token in differing):
         return PassageContradiction.NUMBER
     if any(
         token in NEGATION_WORDS
@@ -571,7 +598,39 @@ def _contradiction(passage: list[str], window: list[str]) -> PassageContradictio
         return PassageContradiction.NEGATION
     if any(token in DIRECTION_WORDS for token in differing):
         return PassageContradiction.DIRECTION
-    return None
+    return PassageContradiction.WORD if _rewords(passage, window) else None
+
+
+def _rewords(passage: list[str], window: list[str]) -> bool:
+    """Whether a word of the window is replaced by another, or moved, in the passage (#651).
+
+    A word only left out, added or doubled is neither. An article may change,
+    and a word may be parted ("treat-ment"). The words are aligned on their
+    own, so changed punctuation cannot shift the alignment.
+
+    Args:
+        passage: Tokens of the normalised passage.
+        window: Tokens of the normalised window.
+
+    Returns:
+        True if a stretch between two matching blocks holds different words on
+        both sides, or a word is left out in one and added in another.
+    """
+    window = [token for token in window if _is_letter(token[0])]
+    passage = [token for token in passage if _is_letter(token[0])]
+    dropped: set[str] = set()
+    added: set[str] = set()
+    window_at = passage_at = 0
+    for block in SequenceMatcher(None, window, passage, autojunk=False).get_matching_blocks():
+        old, new = window[window_at : block.a], passage[passage_at : block.b]
+        window_at, passage_at = block.a + block.size, block.b + block.size
+        if "".join(old) == "".join(new) or ARTICLES.issuperset(old + new):
+            continue
+        if old and new:
+            return True
+        dropped.update(old)
+        added.update(new)
+    return not (dropped - ARTICLES).isdisjoint(added)
 
 
 def _without_citation_markers(tokens: list[str]) -> list[str]:

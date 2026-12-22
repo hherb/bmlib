@@ -6530,15 +6530,14 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   `septic`/`aseptic`. The prefix must sit on a word of at least
   `NEGATED_WORD_MIN_LENGTH` (3) characters, so `t`/`at` is not a negation.
   Test: `TestTokens::test_a_negating_prefix_on_either_side_negates`.
-- **`over` and `under` are not direction words.** `over 12 months` and
-  `during 12 months` are a benign swap, and the lists are a choice to reject
-  where a word reverses a claim. Change a list or a cutting rule only with a
+- **`over` and `under` are not direction words.** Dropping one reverses no
+  claim, and the lists are a choice to reject where a word does. (`during` for
+  `over` was called a benign swap here until #651, which rejects it as a
+  replaced word.) Change a list or a cutting rule only with a
   bump of `CONTRADICTION_RULES_VERSION`, in both languages; the oracle's
   `contradiction-rules` case holds the lists equal, and
   `test_the_contradiction_rules_version_moves_with_the_rules` fails on any
   change to the guard's code or data until the version is re-pinned.
-- **The guard does not see a reordering.** `A was higher than B` copied as
-  `B was higher than A` changes only `A` and `B`, which are not guarded.
 - **A number is a token of its own, signed and with its decimal point.**
   Joining it to a neighbouring letter would make `10mg` against `10 mg` a
   numeric change. A Lancet middle dot between digits reads as `.`, because a
@@ -6564,6 +6563,27 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   `TestContradictions::test_a_dropped_citation_marker_is_accepted`,
   `test_a_citation_marker_added_by_the_quote_is_accepted`,
   `test_a_bracket_that_is_no_marker_is_tested`.
+- **Any word replaced by another, or moved, rejects** (#651, the maintainer's
+  call of 2026-12-23; it reverses #632's "a reordering is not caught"). The
+  issue asked for the arm swap (0.986 in a 210-character sentence) and the
+  spelled-out number. Measured first: naming the wrong arm **once** scored
+  0.993 and `preoperatively` for `postoperatively` 0.989, among harmless
+  edits (0.982 to 0.991), so a rule for swaps alone left the worse case and no
+  usable threshold. With it, StudyAnalyzer's 118 labelled quotes part cleanly
+  (highest unguarded reject 0.976, lowest accept 0.982). The cost, accepted: a
+  misspelling, a spelling variant (`tumor`), `alpha` for `α`, and every
+  paraphrase, whatever the threshold. Do not add typo tolerance: `EI` and
+  `INB`, or `preoperatively`, are near spellings too.
+- **What is not a replacement**: a word only left out, added or doubled; an
+  article for an article (but `INB` for `the`, or `group B` for `group A`, is
+  one, so articles are not simply dropped before aligning); a word parted by a
+  hyphen or a space, as a PDF's line break leaves it. The words are aligned on
+  their own, since changed punctuation shifted the greedy alignment and made
+  an unmoved word look moved. Not covered: an article swapped with its
+  neighbour (`control the group`) can read as a moved word; a replacement the
+  alignment splits around a matching word reads as a drop and an add. Tests:
+  `TestTokens::test_a_replaced_or_moved_word_is_a_contradiction`,
+  `test_one_word_left_out_or_doubled_is_never_a_replaced_one`.
 
 ## quality — what a PICO request failure is, and two reply fields (#573, #578)
 

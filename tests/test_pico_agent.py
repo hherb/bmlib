@@ -930,14 +930,14 @@ def test_offsets_index_the_text_as_passed() -> None:
 
 
 #: Similarity 0.848 against ``TEXT`` (measured): found at 0.8, not at 0.9.
-FUZZY_QUOTE = "adults between 40 and 65 were randomised to metformin"
+FUZZY_QUOTE = "adults aged 40-65 who were subsequently randomised to metformin"
 
 
 class TestTheThresholdIsTheCallers:
     """The fuzzy match is what the verification exists for, so the caller's
     threshold is shown to decide it, and the citation says it was fuzzy."""
 
-    def test_a_paraphrase_is_found_below_the_callers_threshold(self) -> None:
+    def test_a_loose_quote_is_found_below_the_callers_threshold(self) -> None:
         result = read_part(part(quotes=[FUZZY_QUOTE]), TEXT, 0.8)
 
         assert result.state is PicoPartState.VERIFIED
@@ -945,9 +945,9 @@ class TestTheThresholdIsTheCallers:
         assert (citation.start, citation.end) == (0, 46)
         assert citation.text == "Adults aged 40-65 were randomised to metformin"
         assert citation.exact is False
-        assert citation.similarity == pytest.approx(0.8484848484848485)
+        assert citation.similarity == pytest.approx(2 * 46 / (46 + 63))
 
-    def test_the_same_paraphrase_is_lost_above_it(self) -> None:
+    def test_the_same_quote_is_lost_above_it(self) -> None:
         result = read_part(part(quotes=[FUZZY_QUOTE]), TEXT, 0.9)
 
         assert result.state is PicoPartState.UNVERIFIED

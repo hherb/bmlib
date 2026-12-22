@@ -388,8 +388,8 @@ assert_eq!(pico.outcome.state, PicoPartState::NotReported);
 # Ok::<(), bmlib::quality::PicoError>(())
 ```
 
-A quote that `find_passage` rejected as a contradiction (a number, a negation
-or a direction changed) is kept in `quotes_contradicted` with its reason, and a
+A quote that `find_passage` rejected as a contradiction (a number, a
+negation, a direction or another word changed) is kept in `quotes_contradicted` with its reason, and a
 reported part with no citation and at least one such quote is
 `PicoPartState::Contradicted`: the
 model misreported the paper *(0.4.0, #647)*.
