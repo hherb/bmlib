@@ -248,8 +248,8 @@ impl PicoCitation {
 }
 
 /// A quote of the model's that the paper contradicts (#647): its best window
-/// reached the similarity threshold but differs in a number, a negation or a
-/// direction, so [`crate::citations::find_passage`] rejected it.
+/// reached the similarity threshold but differs in a number, a negation, a
+/// direction or another word, so [`crate::citations::find_passage`] rejected it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PicoContradictedQuote {
     /// The model's quote, verbatim.

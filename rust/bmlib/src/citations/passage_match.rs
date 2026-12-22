@@ -35,8 +35,8 @@
 //! full search strategy and cost.
 //!
 //! A best window reaching the threshold is still rejected when it contradicts
-//! the passage (#632): a differing number, negation or direction word, the
-//! reason reported as [`PassageContradiction`].
+//! the passage (#632, #651): a differing number, negation or direction word, or
+//! a word replaced or moved, the reason reported as [`PassageContradiction`].
 //!
 //! Rust's Unicode tables (the standard library's and `unicode-normalization`'s)
 //! are newer than Python's (15.1 in Python 3.13, older in 3.11 and 3.12), so
@@ -108,7 +108,72 @@ const NEGATION_MARKS: [char; 3] = ['\u{338}', '\u{20d2}', '\u{20e5}'];
 /// Bump with any change to the word lists below or to how a passage is cut
 /// into tokens, since either can turn an accepted quote into a rejected one or
 /// back. Python's `CONTRADICTION_RULES_VERSION`, held equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 1;
+pub const CONTRADICTION_RULES_VERSION: u32 = 2;
+
+/// Differing tokens that state a number without a digit (#651).
+pub const NUMBER_WORDS: &[&str] = &[
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+    "hundred",
+    "thousand",
+    "million",
+    "billion",
+    "dozen",
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "half",
+    "halved",
+    "quarter",
+    "once",
+    "twice",
+    "thrice",
+    "double",
+    "doubled",
+    "triple",
+    "tripled",
+    "twofold",
+    "threefold",
+    "fourfold",
+    "fivefold",
+    "tenfold",
+];
+
+/// Words that may stand in for one another, or move, without changing a claim.
+pub const ARTICLES: &[&str] = &["a", "an", "the"];
 
 /// Differing tokens that negate a claim; a token ending "n't" is one too.
 pub const NEGATION_WORDS: &[&str] = &[
@@ -411,7 +476,8 @@ pub struct PassageSpan {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum PassageContradiction {
-    /// A differing token holds a digit (a value, a sign, a decimal point).
+    /// A differing token holds a digit (a value, a sign, a decimal point) or
+    /// is one of [`NUMBER_WORDS`] ("two" for "twenty").
     Number,
     /// A differing token negates: one of [`NEGATION_WORDS`], a word ending
     /// "n't", a negated relation such as "≠", or the other side's word with
@@ -420,6 +486,9 @@ pub enum PassageContradiction {
     /// A differing token is one of [`DIRECTION_WORDS`] ("increased",
     /// "lower", "<", "≥" ...).
     Direction,
+    /// A word is replaced by another ("the INB group" for "the EI group") or
+    /// moved (two arms swapped), an article aside (#651).
+    Word,
 }
 
 impl PassageContradiction {
@@ -429,6 +498,7 @@ impl PassageContradiction {
             Self::Number => "number",
             Self::Negation => "negation",
             Self::Direction => "direction",
+            Self::Word => "word",
         }
     }
 }
@@ -494,8 +564,9 @@ impl std::error::Error for InvalidSimilarity {}
 /// A fuzzy match starts and ends on word boundaries (unless no boundary lies
 /// near an estimated edge). The match is accepted when the best similarity
 /// reaches `min_similarity` and the best window does not contradict the
-/// passage (a number, a negation or a direction differs; then `contradiction`
-/// says which); its span then holds the original source wording.
+/// passage (a number, a negation or a direction differs, or a word is replaced
+/// or moved; then `contradiction` says which); its span then holds the original
+/// source wording.
 /// A similarity of 0.0 means no candidate location was found: no fragment of
 /// the passage occurs in the text, or every one that does occurs more than
 /// `SEED_MAX_OCCURRENCES` times.
@@ -601,13 +672,14 @@ fn is_letter(c: char) -> bool {
 /// Cut normalised text into the words, numbers and symbols the contradiction
 /// guard compares, as Python's `_tokens` does.
 ///
-/// A word is a run of letters (an apostrophe between two letters joins it). A
-/// number is a run of decimal digits, joined across a "." or middle dot
-/// between two digits (the middle dot spelled "."; a comma parts it, so
-/// "1,204" is three tokens), and opened by a "+" or
-/// "-" directly before a digit when no word character precedes it. A letter
-/// and a digit always part. Every other character is a token of its own, and
-/// a combining mark joins whichever token it follows.
+/// A word is a run of letters (an apostrophe between two letters joins it), or
+/// one character of a script written without spaces, as in [`cuts`]. A number
+/// is a run of decimal digits, joined across a "." or middle dot between two
+/// digits (the middle dot spelled "."; a comma parts it, so "1,204" is three
+/// tokens), and opened by a "+" or "-" directly before a digit when no word
+/// character precedes it. A letter and a digit always part. Every other
+/// character is a token of its own, and a combining mark joins whichever token
+/// it follows.
 pub(crate) fn tokens(text: &[char]) -> Vec<String> {
     let mut tokens = Vec::new();
     let mut current = String::new();
@@ -624,7 +696,12 @@ pub(crate) fn tokens(text: &[char]) -> Vec<String> {
         } else if is_decimal(c) {
             (kind == Some(TokenKind::Number), Some(TokenKind::Number))
         } else if is_word_char(c) {
-            (kind == Some(TokenKind::Letters), Some(TokenKind::Letters))
+            let joins =
+                !is_unspaced_script(c) && !current.chars().next().is_some_and(is_unspaced_script);
+            (
+                kind == Some(TokenKind::Letters) && joins,
+                Some(TokenKind::Letters),
+            )
         } else if let (Some(TokenKind::Number), true, Some(point)) =
             (kind, after_decimal, decimal_point(c))
         {
@@ -665,18 +742,11 @@ fn negates(word: &str, other: &str) -> bool {
 
 /// Whether a window's tokens contradict the passage's, as Python's
 /// `_contradiction`: the tokens are aligned (the window as `a`, the passage as
-/// `b`, through `usize` ids, since the matcher needs `Copy` elements and a
-/// `String` is not one) and every token left unmatched, on either side, is
-/// tested, except a bracketed citation marker left unmatched whole (a quote
-/// dropping the source's "[12]" changes no claim).
-fn contradiction<'a>(passage: &'a [String], window: &'a [String]) -> Option<PassageContradiction> {
-    let mut ids: HashMap<&str, usize> = HashMap::new();
-    let mut id_of = |token: &'a str| -> usize {
-        let next = ids.len();
-        *ids.entry(token).or_insert(next)
-    };
-    let passage_ids: Vec<usize> = passage.iter().map(|t| id_of(t)).collect();
-    let window_ids: Vec<usize> = window.iter().map(|t| id_of(t)).collect();
+/// `b`) and every token left unmatched, on either side, is tested, except a
+/// bracketed citation marker left unmatched whole (a quote dropping the
+/// source's "[12]" changes no claim); then [`rewords`].
+fn contradiction(passage: &[String], window: &[String]) -> Option<PassageContradiction> {
+    let (passage_ids, window_ids) = token_ids(passage, window);
     let mut matcher = SequenceMatcher::new(&passage_ids);
     matcher.set_a(&window_ids);
     let (mut window_only, mut passage_only): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
@@ -687,7 +757,7 @@ fn contradiction<'a>(passage: &'a [String], window: &'a [String]) -> Option<Pass
         (window_at, passage_at) = (block.a + block.size, block.b + block.size);
     }
     let differing = || window_only.iter().chain(&passage_only).copied();
-    if differing().any(|token| token.chars().any(is_decimal)) {
+    if differing().any(|token| NUMBER_WORDS.contains(&token) || token.chars().any(is_decimal)) {
         return Some(PassageContradiction::Number);
     }
     let negation_word = |token: &str| {
@@ -706,7 +776,55 @@ fn contradiction<'a>(passage: &'a [String], window: &'a [String]) -> Option<Pass
     if differing().any(|token| DIRECTION_WORDS.contains(&token)) {
         return Some(PassageContradiction::Direction);
     }
-    None
+    rewords(passage, window).then_some(PassageContradiction::Word)
+}
+
+/// Whether a word of the window is replaced by another, or moved, in the
+/// passage (#651), as Python's `_rewords`: a stretch between two matching
+/// blocks holds different words on both sides, or a word is left out in one
+/// and added in another. A word only left out, added or doubled is neither, an
+/// article may change, and a word may be parted ("treat-ment"). The words are
+/// aligned on their own, so changed punctuation cannot shift the alignment.
+fn rewords(passage: &[String], window: &[String]) -> bool {
+    let words = |tokens: &[String]| -> Vec<String> {
+        let is_word = |t: &&String| t.chars().next().is_some_and(is_letter);
+        tokens.iter().filter(is_word).cloned().collect()
+    };
+    let (passage, window) = (words(passage), words(window));
+    let (passage_ids, window_ids) = token_ids(&passage, &window);
+    let mut matcher = SequenceMatcher::new(&passage_ids);
+    matcher.set_a(&window_ids);
+    let is_article = |word: &String| ARTICLES.contains(&word.as_str());
+    let (mut dropped, mut added): (Vec<&String>, Vec<&String>) = (Vec::new(), Vec::new());
+    let (mut window_at, mut passage_at) = (0, 0);
+    for block in matcher.matching_blocks() {
+        let old = &window[window_at..block.a];
+        let new = &passage[passage_at..block.b];
+        (window_at, passage_at) = (block.a + block.size, block.b + block.size);
+        if old.concat() == new.concat() || old.iter().chain(new).all(is_article) {
+            continue;
+        }
+        if !old.is_empty() && !new.is_empty() {
+            return true;
+        }
+        dropped.extend(old);
+        added.extend(new);
+    }
+    dropped
+        .iter()
+        .any(|word| !is_article(word) && added.contains(word))
+}
+
+/// The passage's and the window's tokens as ids, equal tokens sharing one:
+/// the matcher needs `Copy` elements and a `String` is not one.
+fn token_ids(passage: &[String], window: &[String]) -> (Vec<usize>, Vec<usize>) {
+    let mut ids: HashMap<String, usize> = HashMap::new();
+    let mut id_of = |token: &String| -> usize {
+        let next = ids.len();
+        *ids.entry(token.clone()).or_insert(next)
+    };
+    let passage = passage.iter().map(&mut id_of).collect();
+    (passage, window.iter().map(id_of).collect())
 }
 
 /// `tokens` less every bracketed citation marker in them ("[12]", "[3, 4]",
@@ -1151,7 +1269,7 @@ mod tests {
         let text = long_text();
         let passage = abstract_text()
             .replace("twice daily", "twice-daily")
-            .replace("Major", "Majr");
+            .replace("Major", "Ma-jor");
         let (m, windows) = find_counting(&passage, &text);
         assert!(m.matched());
         // A search scoring one window per text character would exceed the bound.
@@ -1221,8 +1339,33 @@ mod tests {
 
     #[test]
     fn a_prefix_on_a_short_word_is_not_a_negation() {
-        assert_eq!(contradiction_of(&["at", "x"], &["t", "x"]), None);
-        assert_eq!(contradiction_of(&["inn", "x"], &["inns", "x"]), None);
+        let word = Some(PassageContradiction::Word);
+        assert_eq!(contradiction_of(&["at", "x"], &["t", "x"]), word);
+        assert_eq!(contradiction_of(&["inn", "x"], &["inns", "x"]), word);
+    }
+
+    #[test]
+    fn a_replaced_or_moved_word_is_a_contradiction() {
+        for (passage, window, reworded) in [
+            ("in the inb group", "in the ei group", true), // replaced
+            ("group a improved", "group b improved", true), // "a" is a name here
+            ("inb group and", "the group and", true),      // a name for an article
+            ("sex and age", "age and sex", true),          // moved
+            ("x was seen", "was seen x", true),            // moved
+            ("a group and x", "the group and x", false),   // articles
+            ("the x and y", "x and the y", false),         // an article moved
+            ("x and and y", "x and y", false),             // doubled
+            ("x y", "x also y", false),                    // dropped
+            ("x anti body y", "x antibody y", false),      // parted
+            ("x + / - y", "x ± y", false),                 // symbols only
+            ("x : y ,", "x , y :", false),                 // punctuation moved
+        ] {
+            let split = |text: &'static str| text.split(' ').collect::<Vec<_>>();
+            let reason = reworded.then_some(PassageContradiction::Word);
+            let (passage, window) = (split(passage), split(window));
+            assert_eq!(contradiction_of(&passage, &window), reason, "{passage:?}");
+            assert_eq!(contradiction_of(&window, &passage), reason, "{window:?}");
+        }
     }
 
     #[test]
@@ -1271,6 +1414,11 @@ mod tests {
                 &["superioer", "x"][..],
                 &["superior", "x"][..],
                 PassageContradiction::Direction,
+            ),
+            (
+                &["tumor", "x"][..],
+                &["tumour", "x"][..],
+                PassageContradiction::Word,
             ),
         ] {
             assert_eq!(contradiction_of(passage, window), Some(reason));

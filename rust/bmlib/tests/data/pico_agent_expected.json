@@ -1576,7 +1576,7 @@
             {
               "end": 46,
               "exact": false,
-              "similarity": 0.8484848484848485,
+              "similarity": 0.8440366972477065,
               "start": 0,
               "text": "Adults aged 40-65 were randomised to metformin"
             }
@@ -1672,7 +1672,7 @@
           "quotes_contradicted": [],
           "quotes_dropped": 0,
           "quotes_not_found": [
-            "adults between 40 and 65 were randomised to metformin"
+            "adults aged 40-65 who were subsequently randomised to metformin"
           ],
           "state": "unverified"
         },

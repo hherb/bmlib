@@ -122,6 +122,20 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **`find_passage` rejects a quote that replaces or moves a word, or changes a
+  spelled-out number** (#651, Python and Rust). A quote naming the wrong trial
+  arm once (`the INB group` for `the EI group`) scored 0.993 in a 210-character
+  results sentence, and one with the two arms swapped 0.986, where a dropped
+  "the" scores 0.991: no threshold told them apart. The new reason is
+  `PassageContradiction.WORD` (`"word"`); `NUMBER` now covers `NUMBER_WORDS`
+  (`two` for `twenty`, `first`, `half`, `double`). A word only left out, added
+  or doubled is still accepted, and so are a changed article (`ARTICLES`), a
+  word parted by a hyphen or a space, and changed punctuation. **A caller sees
+  more quotes rejected**: a misspelling or a spelling variant (`tumor` for
+  `tumour`) and any paraphrase, whatever its threshold. The guard now cuts a
+  script written without spaces into one token per character, so a dropped Han
+  character is a dropped word. `CONTRADICTION_RULES_VERSION` is 2. A reader of
+  stored results must know the new name.
 - **A PDF title in Cyrillic, Greek or Korean is read** (#940, Python and
   Rust, `"pdf-9"`). Their letters separated tokens, so a Russian, Ukrainian,
   Bulgarian, Greek or Korean metadata title normalised to nothing and was

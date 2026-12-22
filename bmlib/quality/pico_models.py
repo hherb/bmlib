@@ -223,7 +223,7 @@ class PicoContradictedQuote:
     """A quote of the model's that the paper contradicts (#647).
 
     Its best window in the paper reached the similarity threshold but differs
-    in a number, a negation or a direction, so
+    in a number, a negation, a direction or another word, so
     :func:`~bmlib.citations.find_passage` rejected it.
 
     Raises:

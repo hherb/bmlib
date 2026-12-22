@@ -36,8 +36,9 @@ copies quotes from the paper; each is located by
 **paper's** span is kept.  A part none of whose quotes is found is
 :attr:`~PicoPartState.UNVERIFIED`, its description kept for a reader to judge,
 or :attr:`~PicoPartState.CONTRADICTED` when a quote is the paper's passage with
-a number, a negation or a direction changed (#647); a part the paper does not
-state is :attr:`~PicoPartState.NOT_REPORTED`, which needs no quote.
+a number, a negation, a direction or another word changed (#647); a part the
+paper does not state is :attr:`~PicoPartState.NOT_REPORTED`, which needs no
+quote.
 
 Nothing is truncated: text too long for one context is condensed first by the
 Cochrane assessor's map-reduce, and the quotes are still verified against the
