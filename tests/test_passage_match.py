@@ -30,6 +30,7 @@ import hashlib
 import math
 import random
 import re
+import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -39,11 +40,13 @@ from bmlib.citations import passage_match
 from bmlib.citations.passage_match import (
     ARTICLES,
     CONTRADICTION_RULES_VERSION,
+    DIRECTION_WORDS,
     EDGE_SEARCH_MARGIN,
     MAX_CANDIDATE_REGIONS,
     NEGATION_WORDS,
     NUMBER_WORDS,
     REFINEMENT_PASSES,
+    UNSPACED_NEGATIONS,
     PassageContradiction,
     PassageMatch,
     _contradiction,
@@ -51,6 +54,7 @@ from bmlib.citations.passage_match import (
     _max_edit_points,
     _tokens,
     find_passage,
+    fold_char,
     normalize_with_offsets,
     occurs_once,
 )
@@ -74,6 +78,9 @@ SENTENCES = [
     "resulted in lower mortality.",
 ]
 ABSTRACT = " ".join(SENTENCES)
+UNSPACED_SENTENCE = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+UNSPACED_TEXT_REPEATS = 25  # enough to exceed MAX_WINDOWS_SCORED characters
+UNSPACED_TEXT = "患者被随机分配到两组。" + UNSPACED_SENTENCE + "。采用意向治疗分析。"
 RUST_SENTENCES = (
     Path(__file__).resolve().parent.parent / "rust/bmlib/tests/data/passage_match_sentences.rs"
 )
@@ -128,6 +135,13 @@ class TestNormalizeWithOffsets:
 
 class TestUnicodeFolding:
     """Typographic and Unicode variants of the same text compare equal (#291)."""
+
+    def test_kana_voicing_is_kept(self) -> None:
+        # Not an accent: "ず" is "not", "す" the ending of every verb (#946).
+        for char, base in (("ず", "す"), ("ぱ", "は"), ("ガ", "カ")):
+            assert fold_char(char) == unicodedata.normalize("NFD", char) != base
+        assert find_passage("ｶﾞﾝ", "対象はガンである。", 0.95).exact
+        assert not find_passage("かん", "対象はがんである。", 0.95).matched
 
     @pytest.mark.parametrize(
         ("passage", "text"),
@@ -369,6 +383,17 @@ class TestFuzzyMatch:
         match = find_passage(passage, text, min_similarity=0.95)
         assert match.matched
         assert match.text == SENTENCES[4]
+        assert len(text) > MAX_WINDOWS_SCORED
+        assert 1 < windows_scored[0] <= MAX_WINDOWS_SCORED
+
+    def test_unspaced_text_scores_a_bounded_number_of_windows(
+        self, windows_scored: list[int]
+    ) -> None:
+        # Every position is a word boundary there (#946).
+        text = "\n\n".join(f"第{i}节。{UNSPACED_TEXT}" for i in range(UNSPACED_TEXT_REPEATS))
+        match = find_passage(UNSPACED_SENTENCE.replace("并且", "并"), text, min_similarity=0.95)
+        assert match.text == UNSPACED_SENTENCE
+        # A search scoring one window per text character would exceed the bound.
         assert len(text) > MAX_WINDOWS_SCORED
         assert 1 < windows_scored[0] <= MAX_WINDOWS_SCORED
 
@@ -797,14 +822,91 @@ class TestContradictions:
 
     def test_a_character_dropped_from_a_script_without_spaces_is_accepted(self) -> None:
         # Each character is a word there (#935), so this is a dropped word and
-        # not a replaced run.
-        source = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
-        text = (
-            "患者被随机分配到两组。 " + source + " 采用意向治疗分析。"
-        )  # a fuzzy window ends at a space
-        assert find_passage(source.replace("并且", "并"), text, 0.95).matched
-        changed = find_passage(source.replace("疼痛", "疼麻"), text, 0.95)
+        # not a replaced run; the window is cut out of the paragraph (#946).
+        match = find_passage(UNSPACED_SENTENCE.replace("并且", "并"), UNSPACED_TEXT, 0.95)
+        assert match.text == UNSPACED_SENTENCE
+        changed = find_passage(UNSPACED_SENTENCE.replace("疼痛", "疼麻"), UNSPACED_TEXT, 0.95)
         assert changed.contradiction is PassageContradiction.WORD
+
+    def test_a_dropped_character_is_cited_whole_or_named(self) -> None:
+        # Every one-character drop: the whole sentence, or the list it is on.
+        reasons = {
+            **dict.fromkeys("十二", PassageContradiction.NUMBER),
+            "后": PassageContradiction.DIRECTION,
+        }
+        for at in range(1, len(UNSPACED_SENTENCE) - 1):
+            passage = UNSPACED_SENTENCE[:at] + UNSPACED_SENTENCE[at + 1 :]
+            match = find_passage(passage, UNSPACED_TEXT, 0.95)
+            reason = reasons.get(UNSPACED_SENTENCE[at])
+            assert match.contradiction is reason, passage
+            assert match.text == (None if reason else UNSPACED_SENTENCE)
+
+    @pytest.mark.parametrize(
+        ("before", "after", "replaced"),
+        [
+            ("Of men, ", ". It ended.", False),
+            ("Results\n\n", "\n\nMethods", False),  # a paragraph break ends the clause
+            ("", "", False),  # so does the end of the text
+            ("Results\n", "\nMethods", True),  # a line break does not
+            ("TAU (", ") it", True),  # a bracket is looked past
+            ("In 40 ", " 40", True),  # a number is a source word too
+        ],
+    )
+    def test_a_word_added_at_an_edge_replaces_the_word_there(
+        self, before: str, after: str, replaced: bool
+    ) -> None:
+        # The best window leaves out a word the quote replaced at its edge.
+        source = "patients left the ward sooner than controls over twelve months of follow-up"
+        text = before + source + after
+        for passage in ("Now " + source, source + " now"):
+            match = find_passage(passage, text, 0.9)
+            assert match.similarity >= 0.9
+            assert match.contradiction is (PassageContradiction.WORD if replaced else None)
+
+    @pytest.mark.parametrize(
+        ("source", "quote", "replaced"),
+        [
+            ("{}, fatigue, nausea. It ended.", "{}, fatigue, vomiting", True),
+            ("{} vs. placebo. It ended.", "{} vs. metformin", True),
+            ("{}. It ended.", "{}. Yes", True),
+            ("{}. It ended.", "{}, yes", False),  # the marks differ
+            ("{}. It ended.", "{} overall.", False),  # added before the mark
+            ("{}.", "{}. Yes", False),  # nothing stands past it
+            ("{}.\n\nMethods", "{}. Yes", False),
+            ("Nausea, fatigue, {}", "Vomiting, fatigue, {}", True),
+            ("It began. Aspirin: {}", "Placebo: {}", True),
+            ("It began. {}", "Overall, {}", False),
+            ("Results.\n\n{}", "Summary. {}", False),
+        ],
+    )
+    def test_a_word_past_a_mark_the_quote_shares_is_replaced(
+        self, source: str, quote: str, replaced: bool
+    ) -> None:
+        kept = "patients left the ward sooner than controls over twelve months of follow-up"
+        match = find_passage(quote.format(kept), source.format(kept), 0.85)
+        assert match.contradiction is (PassageContradiction.WORD if replaced else None)
+        assert match.matched is not replaced
+
+    @pytest.mark.parametrize(
+        ("before", "reason"),
+        [
+            ("No ", PassageContradiction.NEGATION),
+            ("Five ", PassageContradiction.NUMBER),
+            ("Fewer ", PassageContradiction.DIRECTION),
+            ("Didn't ", PassageContradiction.NEGATION),
+            ("Elderly ", None),
+            ("It ended.12 ", None),  # a superscript citation reads as a number
+            ("Of no, ", None),  # another clause
+        ],
+    )
+    def test_an_article_does_not_stand_in_for_a_listed_word(
+        self, before: str, reason: PassageContradiction | None
+    ) -> None:
+        kept = "patients left the ward sooner than controls over twelve months of follow-up"
+        for article in ("The ", "A "):
+            match = find_passage(article + kept, before + kept, 0.9)
+            assert match.contradiction is reason
+            assert match.matched is (reason is None)
 
     def test_the_lancet_middle_dot_is_a_decimal_point(self) -> None:
         text = "Methods were standard. The hazard ratio was 0·64 in the primary analysis."
@@ -938,15 +1040,30 @@ class TestTokens:
             ("version 2.", ["version", "2", "."]),
             # One token per character in a script without spaces (#651).
             ("第12周 ace受体", ["第", "12", "周", "ace", "受", "体"]),
+            # No space parts such a character from a signed number (#946).
+            ("为-0.5分", ["为", "-0.5", "分"]),
+            ("为0-5分", ["为", "0", "-", "5", "分"]),
             ("", []),
         ],
     )
     def test_cuts(self, text: str, tokens: list[str]) -> None:
         assert _tokens(text) == tokens
 
+    def test_unspaced_terms_are_spelled_as_text_is_folded(self) -> None:
+        # Folding drops a dakuten, so an unfolded entry could never match (#946).
+        for term in {*NUMBER_WORDS, *NEGATION_WORDS, *DIRECTION_WORDS, *UNSPACED_NEGATIONS}:
+            assert normalize_with_offsets(term)[0] == term
+
     def test_every_listed_word_is_one_token(self) -> None:
-        for word in NEGATION_WORDS | NUMBER_WORDS | ARTICLES:
+        for word in NEGATION_WORDS | NUMBER_WORDS | DIRECTION_WORDS | ARTICLES:
             assert _tokens(word) == [word]
+
+    def test_every_unspaced_negation_is_seen_when_dropped(self) -> None:
+        for phrase in UNSPACED_NEGATIONS:
+            whole = ["x", *_tokens(phrase), "y"]
+            for at in range(1, len(whole) - 1):
+                dropped = [*whole[:at], *whole[at + 1 :]]
+                assert _contradiction(dropped, whole) is PassageContradiction.NEGATION
 
     @pytest.mark.parametrize(
         ("passage", "window"),
@@ -1040,7 +1157,11 @@ class TestTokens:
 # RENDERER_VERSION is (tests/test_renderer_version.py).
 _GUARD_FUNCTIONS = (
     "_tokens",
+    "_tokens_beside",
+    "_word_past",
     "_contradiction",
+    "_touches_negation",
+    "_is_unlisted_script",
     "_negates",
     "_rewords",
     "_without_citation_markers",
@@ -1051,6 +1172,7 @@ _GUARD_FUNCTIONS = (
 )
 _GUARD_DATA = (
     "NEGATION_WORDS",
+    "UNSPACED_NEGATIONS",
     "NEGATING_PREFIXES",
     "NEGATED_WORD_MIN_LENGTH",
     "DIRECTION_WORDS",
@@ -1058,9 +1180,13 @@ _GUARD_DATA = (
     "ARTICLES",
     "_DECIMAL_POINTS",
     "_CITATION_MARKER_SEPARATORS",
+    "_FIRST_LISTED_UNSPACED",
+    "_CLAUSE_ENDS",
+    "_PARAGRAPH_LINE_BREAKS",
     "_NEGATION_MARKS",
+    "_KANA_VOICING_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (2, "d5ad3e1e57edb156efd93e7cefbc408d1c6c4811733b7d10c0e5228baf14fe2e")
+CONTRADICTION_RULES_PINNED = (3, "4af7014c373b220677672c0ffe1757b6eeb8748b8a9a57cd2c32b74477b37c30")
 
 
 def _guard_digest() -> str:

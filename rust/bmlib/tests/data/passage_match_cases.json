@@ -5109,5 +5109,3732 @@
    "text": "Background: Atrial fibrillation is the most common sustained arrhythmia and is associated with a fivefold increase in the risk of stroke. Methods: We conducted a randomised controlled trial in 1,204 patients aged 65 years or older across 14 centres in Europe between 2015 and 2019. Patients were assigned to apixaban 5 mg twice daily or to warfarin with a target international normalised ratio of 2.0 to 3.0. The primary outcome was stroke or systemic embolism; the primary safety outcome was major bleeding according to ISTH criteria. Results: Over a median follow-up of 2.1 years, stroke or systemic embolism occurred in 1.27% per year in the apixaban group and 1.60% per year in the warfarin group (hazard ratio 0.79; 95% CI 0.66 to 0.95). Major bleeding occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin. Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality.",
    "min_similarity": 0.9
   }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_1",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_2",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_4",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_5",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_7",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_10",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_11",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_13",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_14",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_16",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_17",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_19",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_22",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_23",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_25",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_26",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_28",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_29",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_31",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_32",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_34",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "的主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结的局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治的疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第的十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛的评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并的且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲的法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估的者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每的次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访的时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行的记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_1",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_2",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_4",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_5",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_7",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_10",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_11",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_13",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_14",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_16",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_17",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_19",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_22",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_23",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_25",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_26",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_28",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_29",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_31",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_32",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_34",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_35",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_zh_negated_37",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "的与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰的剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比的该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物的治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并的不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降的低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者的在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访的期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死的亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和的心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管的事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_zh_negated_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发的生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_1",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_2",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_4",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_5",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_7",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_10",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_11",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_13",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_14",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意なは認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_16",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_17",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差はめられなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認られなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_19",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認めれなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認めらなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_22",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_23",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかたが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかっが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_25",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかった入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_26",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_28",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_29",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_31",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_32",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_34",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_35",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_37",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮た",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_38",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮し",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "的両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の的全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡的に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計的学的に有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に的有意な差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な的差は認められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認的められなかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められ的なかったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかっ的たが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入的院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間的は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入的群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短的縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_1",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_2",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_4",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_5",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_7",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_10",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_11",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差はめられず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_13",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認られず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_14",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認めれず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認めらず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_16",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められ安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_17",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_19",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性のでも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_22",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面も新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_23",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面で新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でもたな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_25",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新な懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_26",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新た懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_28",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_29",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_31",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_32",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告れていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告さていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_34",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されいないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_35",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されてないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていいと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_37",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていなと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_38",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていない結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_39",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_40",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_41",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論た",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_ja_zu_42",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論し",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "的治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後的の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存的率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群的間差は認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は的認められず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認めら的れず安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安的全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の的面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも的新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな的懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は的報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告さ的れていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されてい的ないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_39",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと的結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_ja_zu_42",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論し的た",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_1",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผ้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_2",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผูป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_4",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ปวยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_5",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่ยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_7",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยี่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยท่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยทีได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_10",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ด้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_11",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ไ้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ไดรับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_13",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้ับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_14",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รบยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รัยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_16",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_17",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_19",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไ่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไมมีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่ีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_22",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_23",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีวามแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีคามแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_25",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีควมแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_26",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีควาแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_28",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_29",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตก่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_31",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกตางของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_32",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่งของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่าของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_34",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างองอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_35",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างขงอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างขออัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_37",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_38",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_39",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_40",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตาการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_41",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตรการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_42",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราารเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_43",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตรากรเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_44",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตรากาเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_45",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_46",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_47",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสยชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_48",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสีชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_49",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_50",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_51",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_52",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_53",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_54",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_55",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_56",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเม่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_57",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมือเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_58",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่เทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_59",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_60",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_61",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทยบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_62",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทีบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_63",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_64",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_65",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกบกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_66",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกักลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_67",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_68",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_69",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกล่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_70",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุมควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_71",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่ควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_72",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มวบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_73",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มคบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_74",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_75",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_76",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_dropped_th_77",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุ",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "的ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_3",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้的ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่ว的ยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที的่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_12",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได的้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_15",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รั的บยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_18",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยา的ไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_21",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่的มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_24",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีค的วามแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_27",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความ的แตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_30",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตก的ต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_33",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่า的งของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_36",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างขอ的งอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_39",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอั的ตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_42",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตรา的การเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_45",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการ的เสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_48",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสี的ยชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_51",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชี的วิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_54",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิต的เมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_57",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื的่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_60",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเ的ทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_63",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทีย的บกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_66",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกั的บกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_69",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกล的ุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_72",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่ม的ควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/unspaced_added_th_75",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบ的คุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_tau_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_tau_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_tau_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group TAU",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_tau_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. TAU",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_the_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_the_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_the_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group The",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_the_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. The",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_so_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_so_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_so_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group So,",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_so_after_'We enrolled adults.'20",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. So,",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_tau_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_tau_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_tau_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group TAU",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_tau_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. TAU",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_the_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_the_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_the_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group The",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_the_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. The",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_so_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_so_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_so_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group So,",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_so_after_'Of note ('9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. So,",
+   "text": "Of note (The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_tau_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_tau_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_tau_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group TAU",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_tau_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. TAU",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_the_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_the_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_the_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group The",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_the_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. The",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_so_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_so_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_so_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group So,",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_so_after_'Results'9",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. So,",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_tau_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_tau_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_tau_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group TAU",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_tau_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. TAU",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_the_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_the_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_the_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group The",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_the_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. The",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_so_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_so_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_so_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group So,",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_so_after_'Results'8",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. So,",
+   "text": "Results\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_tau_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_tau_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_tau_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group TAU",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_tau_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. TAU",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_the_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_the_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_the_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group The",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_the_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. The",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_so_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_so_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_so_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group So,",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_so_after_'In 40'6",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. So,",
+   "text": "In 40 The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_tau_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_tau_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "TAU The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_tau_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group TAU",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_tau_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. TAU",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_the_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_the_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_the_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group The",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_the_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. The",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_so_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_start_added_so_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "So, The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A.",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_so_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group So,",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/edge_end_added_so_after_''0",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. So,",
+   "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/review_948_minus_sign_dropped_after_han",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异为0.5分并且具有统计学意义",
+   "text": "患者被随机分配到两组。与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异为-0.5分并且具有统计学意义。采用意向治疗分析。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_minus_sign_dropped_after_kana",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要評価項目である十二週時点の疼痛スコアの変化量における両群間の平均の差は2.3点であった",
+   "text": "患者は二群に割り付けられた。主要評価項目である十二週時点の疼痛スコアの変化量における両群間の平均の差は−2.3点であった。以上。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_dropped_zu_after_any_stem",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療群における追跡期間の中央値は二十四か月であり重篤な有害事象は両群のいずれの患者においても生じ、忍容性は良好であった",
+   "text": "患者は二群に割り付けられた。治療群における追跡期間の中央値は二十四か月であり重篤な有害事象は両群のいずれの患者においても生じず、忍容性は良好であった。以上。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_kana_voicing_is_not_an_accent",
+  "fn": "find_passage",
+  "args": {
+   "passage": "がん",
+   "text": "対象はかんである。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_arm_replaced_before_a_comma",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Colchicine, compared with placebo, reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "Methods were standard. Aspirin, compared with placebo, reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_last_list_item_replaced",
+  "fn": "find_passage",
+  "args": {
+   "passage": "the adverse events reported most often by the patients who were randomised to the active treatment group were headache, fatigue, vomiting",
+   "text": "We saw that the adverse events reported most often by the patients who were randomised to the active treatment group were headache, fatigue, nausea. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_first_list_item_replaced",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Vomiting, nausea and fatigue were reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres",
+   "text": "It began. Headache, nausea and fatigue were reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_comparator_replaced_after_vs",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres vs. metformin",
+   "text": "It began. Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres vs. placebo. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_last_item_replaced_after_a_chinese_comma",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异包括头痛、皮疹、腹泻",
+   "text": "患者被随机分配到两组。与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异包括头痛、皮疹、恶心。采用意向治疗分析。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_word_added_before_the_full_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres overall.",
+   "text": "It began. Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_article_for_a_negation_at_the_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. No treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_article_for_a_number_word_at_the_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The patients reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. Five patients reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_article_for_a_direction_at_the_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The doses reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. Lower doses reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "tokens/review_948_0",
+  "fn": "tokens",
+  "args": {
+   "text": "变化为-0.5分"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_0",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "变化为-0.5分"
+  }
+ },
+ {
+  "name": "tokens/review_948_1",
+  "fn": "tokens",
+  "args": {
+   "text": "差は−2.3点"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_1",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "差は−2.3点"
+  }
+ },
+ {
+  "name": "tokens/review_948_2",
+  "fn": "tokens",
+  "args": {
+   "text": "白细胞介素-6"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_2",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "白细胞介素-6"
+  }
+ },
+ {
+  "name": "tokens/review_948_3",
+  "fn": "tokens",
+  "args": {
+   "text": "IL-6为-6"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_3",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "IL-6为-6"
+  }
+ },
+ {
+  "name": "tokens/review_948_4",
+  "fn": "tokens",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_4",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "tokens/review_948_5",
+  "fn": "tokens",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_5",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "tokens/review_948_6",
+  "fn": "tokens",
+  "args": {
+   "text": "ｽﾞ と ズ"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_6",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "ｽﾞ と ズ"
+  }
+ },
+ {
+  "name": "tokens/review_948_7",
+  "fn": "tokens",
+  "args": {
+   "text": "がん"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_7",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "がん"
+  }
+ },
+ {
+  "name": "tokens/review_948_8",
+  "fn": "tokens",
+  "args": {
+   "text": "ぱ"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_8",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "ぱ"
+  }
+ },
+ {
+  "name": "tokens/review_948_9",
+  "fn": "tokens",
+  "args": {
+   "text": "せざるを"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_9",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "せざるを"
+  }
+ },
+ {
+  "name": "tokens/review_948_10",
+  "fn": "tokens",
+  "args": {
+   "text": "เป็น-5"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_10",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "เป็น-5"
+  }
  }
 ]

@@ -6584,6 +6584,54 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   alignment splits around a matching word reads as a drop and an add. Tests:
   `TestTokens::test_a_replaced_or_moved_word_is_a_contradiction`,
   `test_one_word_left_out_or_doubled_is_never_a_replaced_one`.
+- **A word added at the window's edge is a replacement when the source has a
+  word there** (found with #946; it completes #651). The best window leaves out
+  a source word the quote replaced at its very start or end, since that scores
+  higher, so `randomised to group B` was accepted for `group A` (0.991 in a
+  107-character quote) as an added word. The clause decides: a full stop,
+  comma, colon or paragraph break (two line breaks; one is a PDF's line end)
+  beside the window means nothing stood there, **unless the quote has the same
+  mark there** and so goes on past it as the source does (PR #948's review):
+  `fatigue, vomiting` for `fatigue, nausea`, `vs. metformin` for `vs. placebo`,
+  `S. pneumoniae` for `S. aureus`. A full stop is no exception, since nothing
+  tells an abbreviation's from a sentence's; the cost is that a word invented
+  past the sentence's end (`... to EI. Yes`) rejects too. Brackets are looked
+  past (`(TAU)` for `(EI)`). An article added at the start is accepted, one at
+  the end is not, since a quote ending on `a` names something (`group A`). The
+  article is not accepted where the source's word there is on a list
+  (`The treatment` for `No treatment`, PR #948's review); a digit there is let
+  by, since a superscript citation reaches the text as one
+  (`standard.12 Patients`). Not covered: a listed word further off (`The` for
+  `Not all`), and a clause mark the quote changes as well (`TAU, compared` for
+  `EI; compared`). Tests:
+  `TestContradictions::test_a_word_added_at_an_edge_replaces_the_word_there`,
+  `test_a_word_past_a_mark_the_quote_shares_is_replaced`,
+  `test_an_article_does_not_stand_in_for_a_listed_word`.
+- **Chinese and Japanese have word lists; Thai, Lao, Khmer and Myanmar reject
+  any changed letter** (#946, the maintainer's call of 2026-12-23, over
+  rejecting any changed character in all six and over accepting as English
+  does). Once the fuzzy search could cut a window there, a quote dropping `不`
+  or turning `十二` into `二` would have been cited, as it already was where the
+  sentence was a paragraph of its own. The lists are single characters, matched
+  wherever they stand, so `小` in `小时` or `ず` in `必ず` rejects too: 6 of the 73
+  one-character drops in the oracle corpus's two Chinese sentences and 10 of
+  the 82 in its two Japanese ones (the `unspaced_dropped` cases). **They were
+  written from the languages and checked on made-up sentences, not on real
+  papers.** Not covered: a negation written otherwise (`困難`, `ぬ`). Tests:
+  `TestContradictions::test_a_dropped_character_is_cited_whole_or_named`,
+  `TestTokens::test_unspaced_terms_are_spelled_as_text_is_folded`.
+- **The kana voicing marks are not accents** (PR #948's review). Folding
+  dropped them with the accents, so `ず` ("not") read as `す`, every verb's
+  ending, and a list of the kana before it missed most verbs (`生じず`, `含まず`,
+  `用いず`): a quote saying that serious events *did* occur was accepted at
+  0.992. `がん` also matched `かん` exactly. `fold_char` keeps U+3099 and U+309A.
+  Tests: `TestUnicodeFolding::test_kana_voicing_is_kept` and the contract case
+  `dropped-zu-after-any-stem`.
+- **A sign directly after a character written without spaces is its number's**
+  (PR #948's review). Chinese and Japanese put no space before a number, so
+  `为-0.5` was cut as `为`, `-`, `0.5` and a dropped minus was a dropped symbol,
+  accepted at 0.988. The cost: a hyphen dropped from `白细胞介素-6` rejects.
+  Test: `TestTokens::test_cuts`.
 
 ## quality — what a PICO request failure is, and two reply fields (#573, #578)
 
@@ -7327,8 +7375,7 @@ issues asked for a measurement).
   Khmer or Myanmar spans several characters, so a match may start or end
   inside one (case `thai-edge-inside-a-word-shortcut` pins it). A segmenter
   (ICU) would close that once such papers are measured. The fuzzy search's
-  window refinement still finds boundaries by spaces only; the issue's
-  examples did not need it.
+  windows are cut there too since #946.
 - **Tests**: the cases above in `tests/fixtures/registry_ids.json` (and its
   new `dashes` key, asserted in both languages) and six cases in
   `tests/fixtures/passage_match.json`, hand-written.

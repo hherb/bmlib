@@ -44,6 +44,7 @@ from bmlib.citations.passage_match import (
     NEGATING_PREFIXES,
     NEGATION_WORDS,
     NUMBER_WORDS,
+    UNSPACED_NEGATIONS,
     _fits_text,
     _max_edit_points,
     _tokens,
@@ -91,6 +92,7 @@ def run(case: dict):
         return {
             "version": CONTRADICTION_RULES_VERSION,
             "negation_words": sorted(NEGATION_WORDS),
+            "unspaced_negations": list(UNSPACED_NEGATIONS),
             "negating_prefixes": list(NEGATING_PREFIXES),
             "negated_word_min_length": NEGATED_WORD_MIN_LENGTH,
             "direction_words": sorted(DIRECTION_WORDS),
