@@ -141,6 +141,13 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **`find_passage` rejects a quote that starts just past a negation and reads
+  as a whole sentence** (#950, as in Python; the argument is the root
+  `CHANGELOG.md`'s). `Adverse events were observed.` from a source saying `No
+  adverse events were observed.` comes back with
+  `PassageContradiction::Negation`, at similarity 1.0 when it is verbatim. A
+  clause quoted without a closing full stop or a capital of its own is still
+  accepted. `CONTRADICTION_RULES_VERSION` is 4.
 - **`find_passage` locates a near-verbatim quote in a script written without
   spaces, and rejects a word replaced at the quote's very start or end** (#946,
   as in Python; the argument is the root `CHANGELOG.md`'s). `NUMBER_WORDS`,

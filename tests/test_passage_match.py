@@ -1156,10 +1156,13 @@ class TestTokens:
 # they read. A rule someone has to remember to bump is pinned, as
 # RENDERER_VERSION is (tests/test_renderer_version.py).
 _GUARD_FUNCTIONS = (
+    "find_passage",
     "_tokens",
     "_tokens_beside",
     "_word_past",
     "_contradiction",
+    "_is_negation",
+    "_starts_past_negation",
     "_touches_negation",
     "_is_unlisted_script",
     "_negates",
@@ -1182,11 +1185,13 @@ _GUARD_DATA = (
     "_CITATION_MARKER_SEPARATORS",
     "_FIRST_LISTED_UNSPACED",
     "_CLAUSE_ENDS",
+    "_SENTENCE_ENDS",
+    "CELL_SEPARATOR",
     "_PARAGRAPH_LINE_BREAKS",
     "_NEGATION_MARKS",
     "_KANA_VOICING_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (3, "4af7014c373b220677672c0ffe1757b6eeb8748b8a9a57cd2c32b74477b37c30")
+CONTRADICTION_RULES_PINNED = (4, "70625a650158412fdfeb97d86413aeaa22e860bb17f9eaeea2167730c3346c9f")
 
 
 def _guard_digest() -> str:

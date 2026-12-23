@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-23 (**#946, branch `fix/unspaced-windows-946`**;
-before it PRs #947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
+_Last updated: 2026-12-23 (**#950, branch `fix/exact-after-negation-950`**;
+before it PRs #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
 2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
 picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
 on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
@@ -9,23 +9,37 @@ serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: near-verbatim quotes in scripts without spaces (#946)
+## This branch: a verbatim quote that starts just past a negation (#950)
 
-Both languages, `CONTRADICTION_RULES_VERSION` 3 (DECISIONS, *citations —
-`find_passage`'s contradiction guard*, last two items).
+The maintainer's call of 2026-12-23 (option 3 of the issue), both languages,
+`CONTRADICTION_RULES_VERSION` 4 (DECISIONS, *citations — `find_passage`'s
+contradiction guard*, last item).
 
-- The fuzzy search cuts a window beside any character of such a script. The
-  guard has Chinese and Japanese word lists (the maintainer's call of
-  2026-12-23); Thai, Lao, Khmer and Myanmar reject any changed letter.
-- **Found with it, and older than #651**: a word replaced at a quote's very
-  start or end was accepted (`group B` for `group A`, 0.991). Now rejected.
-- **PR #948's review** closed four more: a minus sign dropped after a Han
-  character, `ず` ("not") dropped after most verbs (`fold_char` now keeps the
-  kana voicing marks), a last list item replaced past a comma, and `The` for
-  `No` at the start. A 2,000-character Chinese quote takes 4 to 25 s.
-- **Not measured**: the lists on real Chinese or Japanese papers. A character
-  that rejects too often shows as a refused quote with its reason.
+- A match is rejected (`NEGATION`) when the quote reads as a whole sentence
+  (it ends on `.` or `。`, or opens with a capital the source lacks) and the
+  source's word directly before it is a negation. An exact occurrence is
+  passed over for the next one first; a fuzzy window is tested at its start
+  (the pre-PR review: one dropped comma got the same quote cited).
+- **The cost**: `did not <q>differ between the groups.</q>`, a clause quoted
+  with its closing full stop inside the answer's own negation, is rejected.
+  Without the full stop it is accepted. DECISIONS lists the smaller costs.
+- **Measured**: no verdict changes in StudyAnalyzer's 121 labelled quotes (45
+  exact, 37 of those ending on a full stop). **Not measured**: how often a
+  real answer quotes a clause that way; a refused quote shows with its reason.
+- **Not covered, no case seen**: a negation further off (`No such ...`), a
+  quote that opens on a digit, a number or direction before the quote, and
+  the same at the quote's end (DECISIONS has the list).
 - **Owed downstream**: StudyAnalyzer re-pins.
+
+## Merged 2026-12-23: near-verbatim quotes in scripts without spaces (PR #948, #946)
+
+Both languages, `CONTRADICTION_RULES_VERSION` 3 (DECISIONS, same section; the
+CHANGELOG has the rest). The fuzzy search cuts a window beside any character
+of such a script; Chinese and Japanese have word lists, and Thai, Lao, Khmer
+and Myanmar reject any changed letter. A word replaced at a quote's very start
+or end is rejected. A 2,000-character Chinese quote takes 4 to 25 s. **Not
+measured**: the lists on real Chinese or Japanese papers. **Owed
+downstream**: done, StudyAnalyzer PR #225, which filed #950 (above).
 
 ## Merged 2026-12-22: a quote that replaces or moves a word is rejected (PR #947, #651)
 
@@ -377,11 +391,14 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-7`, `pdf-9`).
-- **Tests on branch `fix/quote-guard-order-651`**, the last measured
+- **Tests on branch `fix/exact-after-negation-950`**, the last measured
   (2026-12-23, no PostgreSQL here, so its tests skipped; CI runs them): Python
-  12,384 passed + 229 skipped; the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust: workspace 2,131 passed, clippy `-D warnings`, `cargo fmt` and
-  `cargo doc -D warnings` clean.
+  12,502 passed + 229 skipped; the oracle 46 of 46 clean; ruff 0.15.20 and mypy
+  clean. Rust: workspace 2,132 passed and 14 ignored, clippy `-D warnings`,
+  `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine
+  `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
+  full runs here took 5.2 to 16 s beside other sessions' builds, and the file
+  alone passes in 3 s. Run it alone before reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

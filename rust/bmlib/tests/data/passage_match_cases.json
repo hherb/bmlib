@@ -8836,5 +8836,320 @@
   "args": {
    "text": "เป็น-5"
   }
+ },
+ {
+  "name": "find_passage/issue_950_exact_capital",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Prespecified adverse events were observed in either group",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_full_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "prespecified adverse events were observed in either group.",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_second_sentence",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients required conversion to open surgery",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_clause",
+  "fn": "find_passage",
+  "args": {
+   "passage": "prespecified adverse events were observed in either group",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_clause_not",
+  "fn": "find_passage",
+  "args": {
+   "passage": "differ significantly between the groups",
+   "text": "Mortality did not differ significantly between the groups at one year.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_contracted",
+  "fn": "find_passage",
+  "args": {
+   "passage": "differ between the two arms.",
+   "text": "The outcomes didn't differ between the two arms. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_hyphenated",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Significant differences were observed between the groups",
+   "text": "Non-significant differences were observed between the groups at one year.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_then_again",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Adverse events were observed in",
+   "text": "No adverse events were observed in the placebo group. In the treated group, adverse events were observed in nine patients.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_capital_the_source_has",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Kaplan-Meier estimates were reported for the subgroup",
+   "text": "No Kaplan-Meier estimates were reported for the subgroup at one year.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_in_another_clause",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients were discharged on day two.",
+   "text": "Complications: none; patients were discharged on day two. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_in_another_paragraph",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients were followed for one year.",
+   "text": "Serious adverse events: no\n\nPatients were followed for one year. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_two_words_back",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Prespecified adverse events were observed in either group.",
+   "text": "No such prespecified adverse events were observed in either group. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_han",
+  "fn": "find_passage",
+  "args": {
+   "passage": "观察到严重不良事件。",
+   "text": "结果。两组均未观察到严重不良事件。结论。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_han_clause",
+  "fn": "find_passage",
+  "args": {
+   "passage": "观察到严重不良事件",
+   "text": "结果。两组均未观察到严重不良事件。结论。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_in_another_cell",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Assessors knew the allocation.",
+   "text": "Blinding of outcome assessment\tNo\tAssessors knew the allocation.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_ending_on_a_comma",
+  "fn": "find_passage",
+  "args": {
+   "passage": "adverse events were observed in either group,",
+   "text": "No adverse events were observed in either group, and no patient withdrew.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_leading_space",
+  "fn": "find_passage",
+  "args": {
+   "passage": "  Prespecified adverse events were observed in either group",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_han_further_off",
+  "fn": "find_passage",
+  "args": {
+   "passage": "到严重不良事件。",
+   "text": "结果。两组均未观察到严重不良事件。结论。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_near_comma_dropped",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Prespecified adverse events, including pneumothorax, hematoma or cardiac arrest, were observed in either group.",
+   "text": "It began. No prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_near_marker_dropped",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients required conversion to open thoracotomy within the first 48 hours postoperatively.",
+   "text": "No patients required conversion to open thoracotomy within the first 48 hours postoperatively [12]. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_near_clause",
+  "fn": "find_passage",
+  "args": {
+   "passage": "prespecified adverse events, including pneumothorax, hematoma or cardiac arrest, were observed in either group",
+   "text": "It began. No prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_capital_roman_numeral",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Ⅷ patients were seen at the clinic",
+   "text": "It began. No ⅷ patients were seen at the clinic here.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_titlecase_is_no_capital",
+  "fn": "find_passage",
+  "args": {
+   "passage": "ǅungla patients were seen at the clinic",
+   "text": "It began. No ǆungla patients were seen at the clinic here.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_cell_none",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Two patients withdrew consent.",
+   "text": "Protocol deviations\tNone\tTwo patients withdrew consent.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_cell_capital",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Fever on admission",
+   "text": "Rash\tAbsent\tfever on admission\t12 (24%)",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_one_line_break",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients were followed for one year.",
+   "text": "Serious adverse events: none\nPatients were followed for one year. It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_without",
+  "fn": "find_passage",
+  "args": {
+   "passage": "General anaesthesia.",
+   "text": "It was performed without general anaesthesia. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_number_abbreviation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "12345 was awarded to the first author.",
+   "text": "Grant no 12345 was awarded to the first author. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_opens_on_a_digit",
+  "fn": "find_passage",
+  "args": {
+   "passage": "30-day deaths occurred in the treated arm",
+   "text": "No 30-day deaths occurred in the treated arm at all.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_closing_quote_after_the_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "prespecified adverse events were observed in either group.\"",
+   "text": "He wrote: \"No prespecified adverse events were observed in either group.\" It ended.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_negated_relation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "B holds.",
+   "text": "We found that a ≠ B holds. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_han_place_name",
+  "fn": "find_passage",
+  "args": {
+   "passage": "进行的研究。",
+   "text": "这是一项在南非进行的研究。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_han_two_token_negation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "观察到两组间的差异。",
+   "text": "本研究难以观察到两组间的差异。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_kana_zu",
+  "fn": "find_passage",
+  "args": {
+   "passage": "安全性が確認された。",
+   "text": "有意差は認められず安全性が確認された。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_marker_and_hyphen_dropped",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients required early re-operation within 48 hours.",
+   "text": "No patients required early reoperation within 48 hours [12]. End.",
+   "min_similarity": 0.98
+  }
  }
 ]

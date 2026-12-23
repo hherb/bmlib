@@ -2001,6 +2001,309 @@
     "min_similarity_at_least": 0.9,
     "contradiction": "negation"
    }
+  },
+  {
+   "name": "exact-past-a-negation-capital",
+   "passage": "Prespecified adverse events were observed in either group",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-full-stop",
+   "passage": "prespecified adverse events were observed in either group.",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-second-sentence",
+   "passage": "Patients required conversion to open surgery",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-clause",
+   "passage": "prespecified adverse events were observed in either group",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 13,
+    "end": 70,
+    "text": "prespecified adverse events were observed in either group",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-clause-not",
+   "passage": "differ significantly between the groups",
+   "text": "Mortality did not differ significantly between the groups at one year.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 18,
+    "end": 57,
+    "text": "differ significantly between the groups",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-contracted",
+   "passage": "differ between the two arms.",
+   "text": "The outcomes didn't differ between the two arms. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-hyphenated",
+   "passage": "Significant differences were observed between the groups",
+   "text": "Non-significant differences were observed between the groups at one year.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-again",
+   "passage": "Adverse events were observed in",
+   "text": "No adverse events were observed in the placebo group. In the treated group, adverse events were observed in nine patients.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 76,
+    "end": 107,
+    "text": "adverse events were observed in",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-capital-the-source-has",
+   "passage": "Kaplan-Meier estimates were reported for the subgroup",
+   "text": "No Kaplan-Meier estimates were reported for the subgroup at one year.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 3,
+    "end": 56,
+    "text": "Kaplan-Meier estimates were reported for the subgroup",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-in-another-clause",
+   "passage": "Patients were discharged on day two.",
+   "text": "Complications: none; patients were discharged on day two. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 21,
+    "end": 57,
+    "text": "patients were discharged on day two.",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-in-another-paragraph",
+   "passage": "Patients were followed for one year.",
+   "text": "Serious adverse events: no\n\nPatients were followed for one year. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 28,
+    "end": 64,
+    "text": "Patients were followed for one year.",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-two-words-back",
+   "passage": "Prespecified adverse events were observed in either group.",
+   "text": "No such prespecified adverse events were observed in either group. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 8,
+    "end": 66,
+    "text": "prespecified adverse events were observed in either group.",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-han",
+   "passage": "观察到严重不良事件。",
+   "text": "结果。两组均未观察到严重不良事件。结论。",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-han-clause",
+   "passage": "观察到严重不良事件",
+   "text": "结果。两组均未观察到严重不良事件。结论。",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 7,
+    "end": 16,
+    "text": "观察到严重不良事件",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-in-another-cell",
+   "passage": "Assessors knew the allocation.",
+   "text": "Blinding of outcome assessment\tNo\tAssessors knew the allocation.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 34,
+    "end": 64,
+    "text": "Assessors knew the allocation.",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-ending-on-a-comma",
+   "passage": "adverse events were observed in either group,",
+   "text": "No adverse events were observed in either group, and no patient withdrew.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 3,
+    "end": 48,
+    "text": "adverse events were observed in either group,",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-leading-space",
+   "passage": "  Prespecified adverse events were observed in either group",
+   "text": "It began. No prespecified adverse events were observed in either group. No patients required conversion to open surgery. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-han-further-off",
+   "passage": "到严重不良事件。",
+   "text": "结果。两组均未观察到严重不良事件。结论。",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 9,
+    "end": 17,
+    "text": "到严重不良事件。",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "near-past-a-negation-comma-dropped",
+   "passage": "Prespecified adverse events, including pneumothorax, hematoma or cardiac arrest, were observed in either group.",
+   "text": "It began. No prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "contradiction": "negation",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "near-past-a-negation-marker-dropped",
+   "passage": "Patients required conversion to open thoracotomy within the first 48 hours postoperatively.",
+   "text": "No patients required conversion to open thoracotomy within the first 48 hours postoperatively [12]. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "contradiction": "negation",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "near-past-a-negation-clause",
+   "passage": "prespecified adverse events, including pneumothorax, hematoma or cardiac arrest, were observed in either group",
+   "text": "It began. No prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group. It ended.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 13,
+    "end": 125,
+    "text": "prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group.",
+    "min_similarity_at_least": 0.98
+   }
   }
  ],
  "invalid_thresholds": [
