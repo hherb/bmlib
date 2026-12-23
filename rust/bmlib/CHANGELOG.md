@@ -141,6 +141,11 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **`find_passage` rejects a quote that runs an exponent into its number**
+  (#528, as in Python; the argument is the root `CHANGELOG.md`'s). `103` for a
+  source's `10³` comes back with `PassageContradiction::Number`, at similarity
+  1.0 when the rest is verbatim. `10³` for a source's `103` is still accepted.
+  `CONTRADICTION_RULES_VERSION` is 5.
 - **`find_passage` rejects a quote that starts just past a negation and reads
   as a whole sentence** (#950, as in Python; the argument is the root
   `CHANGELOG.md`'s). `Adverse events were observed.` from a source saying `No

@@ -122,6 +122,18 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **`find_passage` rejects a quote that runs an exponent into its number**
+  (#528, Python and Rust). Folding makes a superscript digit equal to a plain
+  one, so `103 cells/mL` was an exact match for a source's `10³ cells/mL`: a
+  hundred and three for a thousand, cited as verbatim. Such an occurrence is
+  now passed over for the next, and with none left the match has similarity
+  1.0 and `PassageContradiction.NUMBER`; a fuzzy match is rejected with its
+  own similarity. Only a superscript digit directly after an ordinary digit
+  counts, so `m2` for `m²`, `SO42-` for `SO₄²⁻` and `10-3` for `10⁻³` are
+  accepted as before. A quote saying `10³` where the source says `103` is
+  still accepted: a text read from JATS has usually lost the exponent itself
+  (#952). `CONTRADICTION_RULES_VERSION` is 5.
+
 - **`find_passage` rejects a quote that starts just past a negation and
   reads as a whole sentence** (#950, Python and Rust). `Prespecified adverse
   events were observed in either group.` is word for word in a trial's `No

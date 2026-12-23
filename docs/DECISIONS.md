@@ -6504,9 +6504,9 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   subnormal threshold, whose quotient is infinite, from raising
   `OverflowError` in Python. Rust used to cap at the call site while Python
   raised. Test: `tests/test_passage_match.py::TestMaxEditPoints`.
-- **Kept for now:** a superscript digit folds to a plain one (#528), and a quote
-  whose seeds are all too common is rejected at 0.0 (#529). Both are open
-  issues, not settled choices.
+- **Kept for now:** a quote whose seeds are all too common is rejected at 0.0
+  (#529), an open issue, not a settled choice. That a superscript digit folds
+  to a plain one is kept, less the exponent rule below (#528).
 
 ## citations — `find_passage`'s contradiction guard (#632)
 
@@ -6695,6 +6695,29 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   Tests: the contract cases `exact-past-a-negation-*` and
   `near-past-a-negation-*`; the oracle's `issue_950_*` cases hold each cost and
   each limit above as it is.
+- **A quote that runs the source's exponent into its number is rejected, never
+  the reverse** (#528). `103` was an exact match for `10³`. The maintainer
+  chose on 2026-12-24 to refuse a superscript digit on one side against a plain
+  one on the other; a survey taken after that call halved it. In 4,990 article
+  bodies of `PMC012xxxxxx` a power of ten is a JATS `<sup>` 6,186 times and
+  Unicode 247 times, and the readers print `10<sup>3</sup>` as `103` (#952), so
+  refusing `10³` against a source's `103` would refuse the quote that is right.
+  - **An exponent is a run of superscript digits directly after an ordinary
+    digit.** The fold is kept (over the issue's options 2 and 3, which change
+    every superscript), so `m2`/`m²`, `10-3`/`10⁻³`, `SO42-`/`SO₄²⁻` (a
+    subscript is no ordinary digit) and `mortality.12`/`mortality.¹²` match
+    exactly as before: run into the text they make no other number. A footnote
+    mark after a value (`0.0184` for `0.018⁴`) rejects, which is right.
+  - **It rejects as #950 does**: an exact occurrence is passed over for the
+    next, no fuzzy search follows, and a fuzzy match's best window is tested.
+    `NUMBER` is reported before `NEGATION`, as the enum declares them.
+  - **Not covered**: `10^3` for `10³` rejects although it is right, as it did
+    before (its digits are cut differently); the exponent moved between two
+    numbers spelled alike (`10³ and 103` for `103 and 10³`) passes; a
+    subscript base (`101₂`) or a circled digit (`10③`) still folds.
+
+  Tests: the contract cases `exponent-*`, `signed-exponent-flattened` and
+  `superscript-*`; the oracle's `issue_528_*` cases hold the limits.
 
 ## quality — what a PICO request failure is, and two reply fields (#573, #578)
 

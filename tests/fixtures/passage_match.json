@@ -2435,6 +2435,178 @@
     "min_similarity_at_least": 0.94,
     "contradiction": "negation"
    }
+  },
+  {
+   "name": "exponent-lost",
+   "passage": "fell to 103 cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-kept",
+   "passage": "fell to 10³ cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 10,
+    "end": 30,
+    "text": "fell to 10³ cells/mL",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exponent-lost-near",
+   "passage": "The median platelet count in the treated group fell to 2 × 103 cells per microlitre and it recovered by the second week of follow-up.",
+   "text": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre, and it recovered by the second week of follow-up.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.98,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-kept-near",
+   "passage": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre and it recovered by the second week of follow-up.",
+   "text": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre, and it recovered by the second week of follow-up.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 134,
+    "text": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre, and it recovered by the second week of follow-up.",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exponent-the-text-lacks",
+   "passage": "fell to 10³ cells/mL",
+   "text": "Platelets fell to 103 cells/mL in the treated group.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 10,
+    "end": 30,
+    "text": "fell to 103 cells/mL",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exponent-lost-then-the-plain-number",
+   "passage": "a count of 103 cells",
+   "text": "At first a count of 10³ cells, later a count of 103 cells.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 37,
+    "end": 57,
+    "text": "a count of 103 cells",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exponent-of-two-digits-lost",
+   "passage": "1.2 × 1012 particles",
+   "text": "A dose of 1.2 × 10¹² particles was given.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-lost-past-a-negation",
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 10³ cells were seen.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "signed-exponent-flattened",
+   "passage": "doses of 10-3 M",
+   "text": "Doses of 10⁻³ M were used.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 0,
+    "end": 15,
+    "text": "Doses of 10⁻³ M",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "superscript-after-a-letter",
+   "passage": "per 1.73 m2 of body",
+   "text": "GFR per 1.73 m² of body surface.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 4,
+    "end": 23,
+    "text": "per 1.73 m² of body",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "superscript-charge-after-a-subscript",
+   "passage": "SO42- was high",
+   "text": "Serum SO₄²⁻ was high.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 6,
+    "end": 20,
+    "text": "SO₄²⁻ was high",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "superscript-citation-after-a-full-stop",
+   "passage": "lower mortality.12 Later",
+   "text": "It showed lower mortality.¹² Later trials agreed.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 10,
+    "end": 34,
+    "text": "lower mortality.¹² Later",
+    "similarity": 1.0
+   }
   }
  ],
  "invalid_thresholds": [

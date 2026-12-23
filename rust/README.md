@@ -315,7 +315,7 @@ reading of its tests. The citations half exists now:
 rust/oracle/dump_citations.py     runs cases through bmlib.citations -> JSON
 rust/oracle/cases.json            93 cases
 rust/oracle/dump_passage_match.py runs cases through bmlib.citations.passage_match
-  tests/data/passage_match_cases.json  1,056 cases (its single copy)
+  tests/data/passage_match_cases.json  1,080 cases (its single copy)
 rust/oracle/dump_sequence_matcher.py  difflib.SequenceMatcher, autojunk off
   tests/data/sequence_matcher_cases.json  70 cases (its single copy)
 rust/oracle/dump_context.py       runs cases through bmlib.context_processor

@@ -8944,7 +8944,7 @@
         "难以",
         "難以"
       ],
-      "version": 4
+      "version": 5
     }
   },
   {
@@ -16429,6 +16429,294 @@
     "ok": true,
     "value": {
       "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_lost",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_kept",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 30,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 10,
+      "text": "fell to 10³ cells/mL"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_lost_near",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9962546816479401,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_kept_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 134,
+      "exact": false,
+      "similarity": 0.9962546816479401,
+      "start": 0,
+      "text": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre, and it recovered by the second week of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_the_text_lacks",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 30,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 10,
+      "text": "fell to 103 cells/mL"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_lost_then_the_plain_number",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 57,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 37,
+      "text": "a count of 103 cells"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_of_two_digits_lost",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_lost_past_a_negation",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_signed_exponent_flattened",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 15,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "Doses of 10⁻³ M"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_superscript_after_a_letter",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 23,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 4,
+      "text": "per 1.73 m² of body"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_superscript_charge_after_a_subscript",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 20,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 6,
+      "text": "SO₄²⁻ was high"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_superscript_citation_after_a_full_stop",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 34,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 10,
+      "text": "lower mortality.¹² Later"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_both_exponent_and_plain_swapped",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 20,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "of 103 and 10³ cells"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_caret_spelling",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.975609756097561,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_exponent_dropped_whole",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9743589743589743,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_other_exponent",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.95,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_circled_digit",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 21,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 5,
+      "text": "step 10③ follows"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_fullwidth_base",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_invisible_between",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_decimal_base",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_footnote_after_a_value",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_han",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_quote_is_the_number",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_mixed_run",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
       "end": null,
       "exact": false,
       "similarity": 1.0,

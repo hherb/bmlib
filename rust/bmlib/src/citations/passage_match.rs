@@ -39,7 +39,8 @@
 //! the passage (#632, #651): a differing number, negation or direction word, or
 //! a word replaced or moved, the reason reported as [`PassageContradiction`]. So
 //! is one that starts just past a negation while the passage reads as a whole
-//! sentence (#950).
+//! sentence (#950), and one whose exponent the passage lost ("10³" quoted as
+//! "103", #528); an exact match is passed over for either.
 //!
 //! Rust's Unicode tables (the standard library's and `unicode-normalization`'s)
 //! are newer than Python's (15.1 in Python 3.13, older in 3.11 and 3.12), so
@@ -50,6 +51,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
+use std::ops::Range;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -117,7 +119,7 @@ const KANA_VOICING_MARKS: [char; 2] = ['\u{3099}', '\u{309a}'];
 /// to how a passage is cut into tokens, since each can turn an accepted quote
 /// into a rejected one or back. Python's `CONTRADICTION_RULES_VERSION`, held
 /// equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 4;
+pub const CONTRADICTION_RULES_VERSION: u32 = 5;
 
 /// Differing tokens that state a number without a digit (#651).
 pub const NUMBER_WORDS: &[&str] = &[
@@ -271,6 +273,9 @@ const CLAUSE_ENDS: &[char] = &['.', ',', ';', ':', '!', '?', '。', '、'];
 /// Normalised full stops: a passage ending on one, and not on an ellipsis,
 /// reads as a whole sentence ([`starts_past_negation`]).
 const SENTENCE_ENDS: &[char] = &['.', '。'];
+
+/// Digits that are an exponent directly after an ordinary digit ([`powers`]).
+const SUPERSCRIPT_DIGITS: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
 /// Line breaks in the white space between two paragraphs.
 const PARAGRAPH_LINE_BREAKS: usize = 2;
@@ -636,7 +641,9 @@ pub struct PassageSpan {
 #[non_exhaustive]
 pub enum PassageContradiction {
     /// A differing token holds a digit (a value, a sign, a decimal point) or
-    /// is one of [`NUMBER_WORDS`] ("two" for "twenty").
+    /// is one of [`NUMBER_WORDS`] ("two" for "twenty"). Or the source's number
+    /// has an exponent that the passage runs into the number ("103" for "10³";
+    /// #528).
     Number,
     /// A differing token negates: one of [`NEGATION_WORDS`], part of one of
     /// [`UNSPACED_NEGATIONS`], a word ending "n't", a negated relation such as
@@ -684,12 +691,13 @@ pub struct PassageMatch {
     pub span: Option<PassageSpan>,
     /// The normalised passage occurs verbatim in the normalised text,
     /// starting and ending on whole words and whole source characters, and
-    /// that occurrence was accepted (one passed over under #950 is not). Only
-    /// ever set with a span and a similarity of 1.0.
+    /// that occurrence was accepted (one passed over under #950 or #528 is
+    /// not). Only ever set with a span and a similarity of 1.0.
     pub exact: bool,
     /// Why the best window was rejected although it reached the threshold.
     /// Only ever set without a span; with similarity 1.0 on a verbatim passage
-    /// whose every occurrence starts just past a negation (#950).
+    /// whose every occurrence starts just past a negation (#950) or has an
+    /// exponent the passage lost (#528).
     pub contradiction: Option<PassageContradiction>,
 }
 
@@ -736,6 +744,13 @@ impl std::error::Error for InvalidSimilarity {}
 /// starts so is rejected the same way with its own similarity. A clause quoted
 /// without either sign ("differ significantly" from "did not differ
 /// significantly") is accepted.
+///
+/// An occurrence is passed over, and a fuzzy match rejected, with
+/// [`PassageContradiction::Number`] when the source's number has an exponent
+/// that the passage writes as ordinary digits ("103" for "10³"; #528). The other
+/// way round is accepted: a text read from JATS or a PDF has often lost the
+/// exponent itself, and a passage that has it is right.
+///
 /// A fuzzy match starts and ends on word boundaries (unless no boundary lies
 /// near an estimated edge). The match is accepted when the best similarity
 /// reaches `min_similarity` and the best window does not contradict the
@@ -766,27 +781,40 @@ pub fn find_passage(
     // Collected once: every occurrence passed over reads it again.
     let original: Vec<char> = text.chars().collect();
     let first = passage.chars().nth(passage_offsets[0]);
+    let passage_chars: Vec<char> = passage.chars().collect();
+    let passage_powers = powers(
+        &passage_chars,
+        &norm_passage,
+        &passage_offsets,
+        0..norm_passage.len(),
+    );
+    let loses_exponent = |window: Range<usize>| {
+        powers(&original, &norm_text, &offsets, window)
+            .iter()
+            .any(|(number, count)| *count > passage_powers.get(number).copied().unwrap_or(0))
+    };
     let mut found = exact_at(&norm_passage, &norm_text, &offsets, 0);
-    let mut past_negation = false;
+    let (mut past_negation, mut lost_exponent) = (false, false);
     while let Some(at) = found {
-        if !starts_past_negation(first, &norm_passage, &original, &norm_text, &offsets, at) {
-            return Ok(accepted(
-                &original,
-                &offsets,
-                at,
-                at + norm_passage.len(),
-                1.0,
-                true,
-            ));
+        let end = at + norm_passage.len();
+        if loses_exponent(at..end) {
+            lost_exponent = true;
+        } else if starts_past_negation(first, &norm_passage, &original, &norm_text, &offsets, at) {
+            past_negation = true;
+        } else {
+            return Ok(accepted(&original, &offsets, at, end, 1.0, true));
         }
-        past_negation = true;
         found = exact_at(&norm_passage, &norm_text, &offsets, at + 1);
     }
-    if past_negation {
+    if lost_exponent || past_negation {
         // No fuzzy search: no window scores above these occurrences, and the
         // guard never falls back to a worse one.
         return Ok(PassageMatch {
-            contradiction: Some(PassageContradiction::Negation),
+            contradiction: Some(if lost_exponent {
+                PassageContradiction::Number
+            } else {
+                PassageContradiction::Negation
+            }),
             ..PassageMatch::rejected(1.0)
         });
     }
@@ -815,12 +843,16 @@ pub fn find_passage(
     if best_similarity < min_similarity {
         return Ok(PassageMatch::rejected(best_similarity));
     }
-    let reason = contradiction(
-        &tokens(&norm_passage),
-        &tokens(&norm_text[best_start..best_end]),
-        &tokens_before(&original, &norm_text, &offsets, best_start),
-        &tokens_after(&original, &norm_text, &offsets, best_end),
-    )
+    let reason = if loses_exponent(best_start..best_end) {
+        Some(PassageContradiction::Number)
+    } else {
+        contradiction(
+            &tokens(&norm_passage),
+            &tokens(&norm_text[best_start..best_end]),
+            &tokens_before(&original, &norm_text, &offsets, best_start),
+            &tokens_after(&original, &norm_text, &offsets, best_end),
+        )
+    }
     .or_else(|| {
         // A comma the passage drops must not be what gets it past the rule.
         starts_past_negation(
@@ -1010,6 +1042,43 @@ fn is_negation(token: &str) -> bool {
     NEGATION_WORDS.contains(&token)
         || token.ends_with("n't")
         || token.chars().any(|c| NEGATION_MARKS.contains(&c))
+}
+
+/// The numbers in `text[range]` that have an exponent, spelled "10^3", each with
+/// how often it occurs (#528), as Python's `_powers`.
+///
+/// Folding makes "10³" and "103" equal, a thousand and a hundred and three. An
+/// exponent is a run of superscript digits directly after an ordinary digit, so
+/// the "²" of "m²" is none, nor the "²" of "SO₄²⁻", the "³" of "10⁻³" or the
+/// citation in "mortality.¹²": run into the text they make no other number.
+fn powers(
+    original: &[char],
+    text: &[char],
+    offsets: &[usize],
+    range: Range<usize>,
+) -> HashMap<String, usize> {
+    let mut found = HashMap::new();
+    let mut number = String::new();
+    for at in range.clone() {
+        if is_decimal(text[at]) {
+            // A superscript digit is not decimal, so only the exponent's first
+            // digit opens it.
+            if !number.is_empty()
+                && SUPERSCRIPT_DIGITS.contains(original[offsets[at]])
+                && is_decimal(original[offsets[at - 1]])
+            {
+                number.push('^');
+            }
+            number.push(text[at]);
+        }
+        if !is_decimal(text[at]) || at + 1 == range.end {
+            if number.contains('^') {
+                *found.entry(std::mem::take(&mut number)).or_insert(0) += 1;
+            }
+            number.clear();
+        }
+    }
+    found
 }
 
 /// Whether the passage reads as a sentence that the source, at `at` (where an
