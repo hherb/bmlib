@@ -33,7 +33,7 @@
 
 use bmlib::citations::passage_match::{
     ARTICLES, CONTRADICTION_RULES_VERSION, DIRECTION_WORDS, NEGATED_WORD_MIN_LENGTH,
-    NEGATING_PREFIXES, NEGATION_WORDS, NUMBER_WORDS,
+    NEGATING_PREFIXES, NEGATION_WORDS, NUMBER_WORDS, UNSPACED_NEGATIONS,
 };
 use bmlib::citations::{find_passage, normalize_with_offsets, occurs_once};
 use serde_json::{json, Value};
@@ -79,6 +79,7 @@ fn run(case: &Value) -> Value {
             json!({
                 "version": CONTRADICTION_RULES_VERSION,
                 "negation_words": sorted(NEGATION_WORDS),
+                "unspaced_negations": UNSPACED_NEGATIONS,
                 "negating_prefixes": NEGATING_PREFIXES,
                 "negated_word_min_length": NEGATED_WORD_MIN_LENGTH,
                 "direction_words": sorted(DIRECTION_WORDS),

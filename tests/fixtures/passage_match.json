@@ -1040,6 +1040,285 @@
     "min_similarity_at_least": 0.95,
     "contradiction": "word"
    }
+  },
+  {
+   "name": "unspaced-character-dropped-inside-a-paragraph",
+   "passage": "主要结局是治疗后第十二周的疼痛评分并由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 11,
+    "end": 46,
+    "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "unspaced-punctuation-added-accepted",
+   "passage": "主要结局是治疗后第十二周的疼痛评分，并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 11,
+    "end": 46,
+    "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "contradiction-unspaced-number-dropped",
+   "passage": "主要结局是治疗后第二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "contradiction-unspaced-negation-dropped",
+   "passage": "与安慰剂相比该药物治疗并能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "contradiction-unspaced-negation-added",
+   "passage": "与安慰剂相比该不药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "contradiction-unspaced-direction-replaced",
+   "passage": "与安慰剂相比该药物治疗并不能升高患者在随访期内的全因死亡率和心血管事件发生率",
+   "text": "本研究纳入成年患者。与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率。结果见表。",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "direction"
+   }
+  },
+  {
+   "name": "contradiction-kana-negation-dropped",
+   "passage": "両群の全死亡に統計学的に有意な差は認められたが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "contradiction-kana-negation-cut-short",
+   "passage": "両群の全死亡に統計学的に有意な差は認められなったが入院期間は介入群で短縮した",
+   "text": "成人患者が登録された。両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した。有害事象は少なかった。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "contradiction-kana-negation-folded-dakuten",
+   "passage": "治療後の生存率に群間差は認められ安全性の面でも新たな懸念は報告されていないと結論した",
+   "text": "追跡は完了した。治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "contradiction-unspaced-first-character-replaced",
+   "passage": "次要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "contradiction-unspaced-last-character-replaced",
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记忆",
+   "text": "患者被随机分配到两组。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "contradiction-unlisted-script-character-dropped",
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีวามแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม สรุปผล",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "contradiction-word-replaced-at-the-start",
+   "passage": "TAU patients had a shorter hospital stay than those in the control group over the twelve months of follow-up",
+   "text": "We enrolled adults. EI patients had a shorter hospital stay than those in the control group over the twelve months of follow-up. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "contradiction-word-replaced-at-the-end",
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group B",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "contradiction-word-replaced-in-brackets-at-the-end",
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to them (TAU)",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to them (EI). It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "word-added-at-the-start-of-a-sentence",
+   "passage": "So, the length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI.",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 20,
+    "end": 123,
+    "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "word-added-at-the-end-of-a-sentence",
+   "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI. Yes",
+   "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 20,
+    "end": 123,
+    "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "word-added-at-the-start-of-a-paragraph",
+   "passage": "So, the length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI.",
+   "text": "Results\n\nThe length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 9,
+    "end": 112,
+    "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "article-added-at-the-start-accepted",
+   "passage": "The patients had a shorter hospital stay than those in the control group over the twelve months of follow-up.",
+   "text": "In all 40 patients had a shorter hospital stay than those in the control group over the twelve months of follow-up. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 10,
+    "end": 115,
+    "text": "patients had a shorter hospital stay than those in the control group over the twelve months of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
   }
  ],
  "invalid_thresholds": [

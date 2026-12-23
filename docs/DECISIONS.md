@@ -6584,6 +6584,30 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   alignment splits around a matching word reads as a drop and an add. Tests:
   `TestTokens::test_a_replaced_or_moved_word_is_a_contradiction`,
   `test_one_word_left_out_or_doubled_is_never_a_replaced_one`.
+- **A word added at the window's edge is a replacement when the source has a
+  word there** (found with #946; it completes #651). The best window leaves
+  out a source word the quote replaced at its very start or end, since that
+  scores higher, so `randomised to group B` was accepted for `group A` (0.994)
+  as an added word. The clause decides: a full stop, comma, colon or paragraph
+  break (two line breaks; one is a PDF's line end) beside the window means
+  nothing stood there. Brackets are looked past (`(TAU)` for `(EI)`). An
+  article added at the start is accepted, one at the end is not, since a quote
+  ending on `a` names something (`group A`). Test:
+  `TestContradictions::test_a_word_added_at_an_edge_replaces_the_word_there`.
+- **Chinese and Japanese have word lists; Thai, Lao, Khmer and Myanmar reject
+  any changed letter** (#946, the maintainer's call of 2026-12-23, over
+  rejecting any changed character in all six and over accepting as English
+  does). Once the fuzzy search could cut a window there, a quote dropping `不`
+  or turning `十二` into `二` would have been cited, as it already was where
+  the sentence was a paragraph of its own. The lists are single characters,
+  matched wherever they stand, so `小` in `小时` rejects too: 33 of 253
+  one-character drops in seven Chinese sentences and 18 of 167 in four
+  Japanese ones. **They were written from the languages and checked on made-up
+  sentences, not on real papers.** Folding drops the dakuten, so `ず` reads as
+  `す`, every verb's ending; `UNSPACED_NEGATIONS` lists it by the kana before
+  it. Not covered: a negation written otherwise (`困難`, `ぬ`). Tests:
+  `TestContradictions::test_a_dropped_character_is_cited_whole_or_named`,
+  `TestTokens::test_unspaced_terms_are_spelled_as_text_is_folded`.
 
 ## quality — what a PICO request failure is, and two reply fields (#573, #578)
 

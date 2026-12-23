@@ -39,11 +39,13 @@ from bmlib.citations import passage_match
 from bmlib.citations.passage_match import (
     ARTICLES,
     CONTRADICTION_RULES_VERSION,
+    DIRECTION_WORDS,
     EDGE_SEARCH_MARGIN,
     MAX_CANDIDATE_REGIONS,
     NEGATION_WORDS,
     NUMBER_WORDS,
     REFINEMENT_PASSES,
+    UNSPACED_NEGATIONS,
     PassageContradiction,
     PassageMatch,
     _contradiction,
@@ -74,6 +76,8 @@ SENTENCES = [
     "resulted in lower mortality.",
 ]
 ABSTRACT = " ".join(SENTENCES)
+UNSPACED_SENTENCE = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+UNSPACED_TEXT = "患者被随机分配到两组。" + UNSPACED_SENTENCE + "。采用意向治疗分析。"
 RUST_SENTENCES = (
     Path(__file__).resolve().parent.parent / "rust/bmlib/tests/data/passage_match_sentences.rs"
 )
@@ -370,6 +374,15 @@ class TestFuzzyMatch:
         assert match.matched
         assert match.text == SENTENCES[4]
         assert len(text) > MAX_WINDOWS_SCORED
+        assert 1 < windows_scored[0] <= MAX_WINDOWS_SCORED
+
+    def test_unspaced_text_scores_a_bounded_number_of_windows(
+        self, windows_scored: list[int]
+    ) -> None:
+        # Every position is a word boundary there (#946).
+        text = "\n\n".join(f"第{i}节。{UNSPACED_TEXT}" for i in range(LONG_TEXT_REPEATS))
+        match = find_passage(UNSPACED_SENTENCE.replace("并且", "并"), text, min_similarity=0.95)
+        assert match.text == UNSPACED_SENTENCE
         assert 1 < windows_scored[0] <= MAX_WINDOWS_SCORED
 
 
@@ -797,14 +810,46 @@ class TestContradictions:
 
     def test_a_character_dropped_from_a_script_without_spaces_is_accepted(self) -> None:
         # Each character is a word there (#935), so this is a dropped word and
-        # not a replaced run.
-        source = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
-        text = (
-            "患者被随机分配到两组。 " + source + " 采用意向治疗分析。"
-        )  # a fuzzy window ends at a space
-        assert find_passage(source.replace("并且", "并"), text, 0.95).matched
-        changed = find_passage(source.replace("疼痛", "疼麻"), text, 0.95)
+        # not a replaced run; the window is cut out of the paragraph (#946).
+        match = find_passage(UNSPACED_SENTENCE.replace("并且", "并"), UNSPACED_TEXT, 0.95)
+        assert match.text == UNSPACED_SENTENCE
+        changed = find_passage(UNSPACED_SENTENCE.replace("疼痛", "疼麻"), UNSPACED_TEXT, 0.95)
         assert changed.contradiction is PassageContradiction.WORD
+
+    def test_a_dropped_character_is_cited_whole_or_named(self) -> None:
+        # Every one-character drop: the whole sentence, or the list it is on.
+        reasons = {
+            **dict.fromkeys("十二", PassageContradiction.NUMBER),
+            "后": PassageContradiction.DIRECTION,
+        }
+        for at in range(1, len(UNSPACED_SENTENCE) - 1):
+            passage = UNSPACED_SENTENCE[:at] + UNSPACED_SENTENCE[at + 1 :]
+            match = find_passage(passage, UNSPACED_TEXT, 0.95)
+            reason = reasons.get(UNSPACED_SENTENCE[at])
+            assert match.contradiction is reason, passage
+            assert match.text == (None if reason else UNSPACED_SENTENCE)
+
+    @pytest.mark.parametrize(
+        ("before", "after", "replaced"),
+        [
+            ("Of men, ", ". It ended.", False),
+            ("Results\n\n", "\n\nMethods", False),  # a paragraph break ends the clause
+            ("", "", False),  # so does the end of the text
+            ("Results\n", "\nMethods", True),  # a line break does not
+            ("TAU (", ") it", True),  # a bracket is looked past
+            ("In 40 ", " 40", True),  # a number is a source word too
+        ],
+    )
+    def test_a_word_added_at_an_edge_replaces_the_word_there(
+        self, before: str, after: str, replaced: bool
+    ) -> None:
+        # The best window leaves out a word the quote replaced at its edge.
+        source = "patients left the ward sooner than controls over twelve months of follow-up"
+        text = before + source + after
+        for passage in ("Now " + source, source + " now"):
+            match = find_passage(passage, text, 0.9)
+            assert match.similarity >= 0.9
+            assert match.contradiction is (PassageContradiction.WORD if replaced else None)
 
     def test_the_lancet_middle_dot_is_a_decimal_point(self) -> None:
         text = "Methods were standard. The hazard ratio was 0·64 in the primary analysis."
@@ -944,6 +989,11 @@ class TestTokens:
     def test_cuts(self, text: str, tokens: list[str]) -> None:
         assert _tokens(text) == tokens
 
+    def test_unspaced_terms_are_spelled_as_text_is_folded(self) -> None:
+        # Folding drops a dakuten, so an unfolded entry could never match (#946).
+        for term in {*NUMBER_WORDS, *NEGATION_WORDS, *DIRECTION_WORDS, *UNSPACED_NEGATIONS}:
+            assert normalize_with_offsets(term)[0] == term
+
     def test_every_listed_word_is_one_token(self) -> None:
         for word in NEGATION_WORDS | NUMBER_WORDS | ARTICLES:
             assert _tokens(word) == [word]
@@ -1040,7 +1090,10 @@ class TestTokens:
 # RENDERER_VERSION is (tests/test_renderer_version.py).
 _GUARD_FUNCTIONS = (
     "_tokens",
+    "_word_beside",
     "_contradiction",
+    "_touches_negation",
+    "_is_unlisted_script",
     "_negates",
     "_rewords",
     "_without_citation_markers",
@@ -1051,6 +1104,7 @@ _GUARD_FUNCTIONS = (
 )
 _GUARD_DATA = (
     "NEGATION_WORDS",
+    "UNSPACED_NEGATIONS",
     "NEGATING_PREFIXES",
     "NEGATED_WORD_MIN_LENGTH",
     "DIRECTION_WORDS",
@@ -1058,9 +1112,12 @@ _GUARD_DATA = (
     "ARTICLES",
     "_DECIMAL_POINTS",
     "_CITATION_MARKER_SEPARATORS",
+    "_FIRST_LISTED_UNSPACED",
+    "_CLAUSE_ENDS",
+    "_PARAGRAPH_LINE_BREAKS",
     "_NEGATION_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (2, "d5ad3e1e57edb156efd93e7cefbc408d1c6c4811733b7d10c0e5228baf14fe2e")
+CONTRADICTION_RULES_PINNED = (3, "7c0005a3965889e25af4c76fcf16c3c8eb333c5514ad21084b0a91549ad823f9")
 
 
 def _guard_digest() -> str:

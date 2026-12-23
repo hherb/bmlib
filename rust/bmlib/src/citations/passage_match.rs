@@ -108,7 +108,7 @@ const NEGATION_MARKS: [char; 3] = ['\u{338}', '\u{20d2}', '\u{20e5}'];
 /// Bump with any change to the word lists below or to how a passage is cut
 /// into tokens, since either can turn an accepted quote into a rejected one or
 /// back. Python's `CONTRADICTION_RULES_VERSION`, held equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 2;
+pub const CONTRADICTION_RULES_VERSION: u32 = 3;
 
 /// Differing tokens that state a number without a digit (#651).
 pub const NUMBER_WORDS: &[&str] = &[
@@ -170,6 +170,31 @@ pub const NUMBER_WORDS: &[&str] = &[
     "fourfold",
     "fivefold",
     "tenfold",
+    "〇",
+    "零",
+    "一",
+    "二",
+    "两",
+    "兩",
+    "三",
+    "四",
+    "五",
+    "六",
+    "七",
+    "八",
+    "九",
+    "十",
+    "百",
+    "千",
+    "万",
+    "萬",
+    "亿",
+    "億",
+    "兆",
+    "半",
+    "倍",
+    "双",
+    "雙",
 ];
 
 /// Words that may stand in for one another, or move, without changing a claim.
@@ -178,8 +203,46 @@ pub const ARTICLES: &[&str] = &["a", "an", "the"];
 /// Differing tokens that negate a claim; a token ending "n't" is one too.
 pub const NEGATION_WORDS: &[&str] = &[
     "absence", "absent", "cannot", "fail", "failed", "fails", "lack", "lacked", "lacking", "lacks",
-    "neither", "never", "no", "non", "none", "nor", "not", "nothing", "without",
+    "neither", "never", "no", "non", "none", "nor", "not", "nothing", "without", "不", "无", "無",
+    "未", "非", "没", "沒", "否", "勿", "毋", "缺", "欠",
 ];
+
+/// Negations of more than one token in a script written without spaces (#946),
+/// spelled as folding leaves them: it drops the dakuten, so "せず" is "せす".
+/// "す" alone would be every verb's ending, so "ず" is listed by what precedes
+/// it.
+pub const UNSPACED_NEGATIONS: &[&str] = &[
+    "ない",
+    "なく",
+    "なかっ",
+    "なけれ",
+    "なし",
+    "ません",
+    "さるを",
+    "えす",
+    "けす",
+    "さす",
+    "せす",
+    "てきす",
+    "へす",
+    "めす",
+    "らす",
+    "れす",
+    "わす",
+    "难以",
+    "難以",
+];
+
+/// The scripts written without spaces that have no word lists here (Thai, Lao,
+/// Khmer, Myanmar) lie below this code point; kana and Han lie above it.
+const FIRST_LISTED_UNSPACED: char = '\u{3000}';
+
+/// Normalised punctuation that ends a clause: a word the quote adds beside it
+/// replaces nothing.
+const CLAUSE_ENDS: &[char] = &['.', ',', ';', ':', '!', '?', '。', '、'];
+
+/// Line breaks in the white space between two paragraphs.
+const PARAGRAPH_LINE_BREAKS: usize = 2;
 
 /// A differing token that is a differing token of the other side with one of
 /// these in front negates it ("ineffective", "asymptomatic", "unlikely").
@@ -286,6 +349,68 @@ pub const DIRECTION_WORDS: &[&str] = &[
     "\u{226b}",
     "\u{2a7d}",
     "\u{2a7e}",
+    "高",
+    "低",
+    "增",
+    "増",
+    "加",
+    "减",
+    "減",
+    "升",
+    "昇",
+    "降",
+    "上",
+    "下",
+    "多",
+    "少",
+    "大",
+    "小",
+    "长",
+    "長",
+    "短",
+    "优",
+    "優",
+    "劣",
+    "好",
+    "坏",
+    "壞",
+    "差",
+    "早",
+    "晚",
+    "迟",
+    "遲",
+    "遅",
+    "快",
+    "慢",
+    "速",
+    "强",
+    "強",
+    "弱",
+    "前",
+    "后",
+    "後",
+    "超",
+    "最",
+    "正",
+    "负",
+    "負",
+    "阳",
+    "陽",
+    "阴",
+    "陰",
+    "益",
+    "害",
+    "损",
+    "損",
+    "失",
+    "善",
+    "恶",
+    "惡",
+    "悪",
+    "更",
+    "较",
+    "較",
+    "良",
 ];
 
 /// Separators joined into a number between two digits, as the token spells
@@ -627,6 +752,8 @@ pub fn find_passage(
     if let Some(reason) = contradiction(
         &tokens(&norm_passage),
         &tokens(&norm_text[best_start..best_end]),
+        word_before(text, &norm_text, &offsets, best_start),
+        word_after(text, &norm_text, &offsets, best_end),
     ) {
         return Ok(PassageMatch {
             contradiction: Some(reason),
@@ -740,20 +867,100 @@ fn negates(word: &str, other: &str) -> bool {
             .any(|prefix| word.strip_prefix(prefix) == Some(other))
 }
 
+/// Whether the clause a window is cut from goes on before its `start`, as
+/// Python's `_word_beside`: the best window leaves out a source word the
+/// passage replaced at its very start or end, so the guard must know that a
+/// word stood there.
+fn word_before(original: &str, text: &[char], offsets: &[usize], start: usize) -> bool {
+    word_comes_first(original, text, offsets, (0..start).rev())
+}
+
+/// Whether the clause a window is cut from goes on after its exclusive `end`
+/// (see [`word_before`]): "group B" is located as "group", and the source goes
+/// on "A".
+fn word_after(original: &str, text: &[char], offsets: &[usize], end: usize) -> bool {
+    !CLAUSE_ENDS.contains(&text[end - 1])
+        && word_comes_first(original, text, offsets, end..text.len())
+}
+
+/// Whether, along `indices`, a word or number comes before any clause end,
+/// paragraph break or end of the text. Brackets, quotes and dashes are looked
+/// past.
+fn word_comes_first(
+    original: &str,
+    text: &[char],
+    offsets: &[usize],
+    indices: impl Iterator<Item = usize>,
+) -> bool {
+    for index in indices {
+        let c = text[index];
+        if is_word_char(c) {
+            return true;
+        }
+        if CLAUSE_ENDS.contains(&c) {
+            return false;
+        }
+        if c == SPACE {
+            let (from, to) = (offsets[index], offsets[index + 1]);
+            let gap = original.chars().skip(from).take(to - from);
+            if gap.filter(|&c| c == '\n').count() >= PARAGRAPH_LINE_BREAKS {
+                return false;
+            }
+        }
+    }
+    false
+}
+
+/// Whether `tokens[start..end]` holds any part of one of
+/// [`UNSPACED_NEGATIONS`], as Python's `_touches_negation`: "認められない"
+/// quoted as "認められい" is no less a changed negation than one that loses
+/// the whole "ない".
+fn touches_negation(tokens: &[String], start: usize, end: usize) -> bool {
+    start < end
+        && UNSPACED_NEGATIONS.iter().any(|phrase| {
+            let length = phrase.chars().count();
+            ((start + 1).saturating_sub(length)..end).any(|at| {
+                tokens.get(at..at + length).is_some_and(|run| {
+                    run.iter()
+                        .zip(phrase.chars())
+                        .all(|(token, c)| token.chars().eq([c]))
+                })
+            })
+        })
+}
+
+/// Whether `c` is a letter of an unspaced script without word lists (Thai,
+/// Lao ...). Nothing tells a harmless change from a dropped "not" there, so
+/// any counts.
+fn is_unlisted_script(c: char) -> bool {
+    c < FIRST_LISTED_UNSPACED && is_unspaced_script(c) && is_letter(c)
+}
+
 /// Whether a window's tokens contradict the passage's, as Python's
 /// `_contradiction`: the tokens are aligned (the window as `a`, the passage as
 /// `b`) and every token left unmatched, on either side, is tested, except a
 /// bracketed citation marker left unmatched whole (a quote dropping the
-/// source's "[12]" changes no claim); then [`rewords`].
-fn contradiction(passage: &[String], window: &[String]) -> Option<PassageContradiction> {
+/// source's "[12]" changes no claim); then [`rewords`]. `word_before` and
+/// `word_after` say whether a source word stands beside the window
+/// ([`word_before`]), so a word the passage adds there replaces it.
+fn contradiction(
+    passage: &[String],
+    window: &[String],
+    word_before: bool,
+    word_after: bool,
+) -> Option<PassageContradiction> {
     let (passage_ids, window_ids) = token_ids(passage, window);
     let mut matcher = SequenceMatcher::new(&passage_ids);
     matcher.set_a(&window_ids);
     let (mut window_only, mut passage_only): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
+    let mut negated = false;
     let (mut window_at, mut passage_at) = (0, 0);
     for block in matcher.matching_blocks() {
         window_only.extend(without_citation_markers(&window[window_at..block.a]));
         passage_only.extend(without_citation_markers(&passage[passage_at..block.b]));
+        negated = negated
+            || touches_negation(window, window_at, block.a)
+            || touches_negation(passage, passage_at, block.b);
         (window_at, passage_at) = (block.a + block.size, block.b + block.size);
     }
     let differing = || window_only.iter().chain(&passage_only).copied();
@@ -770,22 +977,26 @@ fn contradiction(passage: &[String], window: &[String]) -> Option<PassageContrad
             .iter()
             .any(|other| negates(one, other) || negates(other, one))
     });
-    if differing().any(negation_word) || prefixed {
+    if negated || differing().any(negation_word) || prefixed {
         return Some(PassageContradiction::Negation);
     }
     if differing().any(|token| DIRECTION_WORDS.contains(&token)) {
         return Some(PassageContradiction::Direction);
     }
-    rewords(passage, window).then_some(PassageContradiction::Word)
+    let unlisted = differing().any(|token| token.chars().next().is_some_and(is_unlisted_script));
+    (unlisted || rewords(passage, window, word_before, word_after))
+        .then_some(PassageContradiction::Word)
 }
 
 /// Whether a word of the window is replaced by another, or moved, in the
 /// passage (#651), as Python's `_rewords`: a stretch between two matching
 /// blocks holds different words on both sides, or a word is left out in one
-/// and added in another. A word only left out, added or doubled is neither, an
-/// article may change, and a word may be parted ("treat-ment"). The words are
-/// aligned on their own, so changed punctuation cannot shift the alignment.
-fn rewords(passage: &[String], window: &[String]) -> bool {
+/// and added in another. A word only left out, added or doubled is neither,
+/// unless it is added where the window ends and the source goes on: it stands
+/// in for the source's next word. An article may change, and a word may be
+/// parted ("treat-ment"). The words are aligned on their own, so changed
+/// punctuation cannot shift the alignment.
+fn rewords(passage: &[String], window: &[String], word_before: bool, word_after: bool) -> bool {
     let words = |tokens: &[String]| -> Vec<String> {
         let is_word = |t: &&String| t.chars().next().is_some_and(is_letter);
         tokens.iter().filter(is_word).cloned().collect()
@@ -800,6 +1011,16 @@ fn rewords(passage: &[String], window: &[String]) -> bool {
     for block in matcher.matching_blocks() {
         let old = &window[window_at..block.a];
         let new = &passage[passage_at..block.b];
+        if old.is_empty() && !new.is_empty() {
+            // An "a" the quote ends on is a name ("group A"), never an article.
+            if word_after && block.a == window.len() && block.b == passage.len() {
+                return true;
+            }
+            let at_start = window_at == 0 && passage_at == 0;
+            if word_before && at_start && !new.iter().all(is_article) {
+                return true;
+            }
+        }
         (window_at, passage_at) = (block.a + block.size, block.b + block.size);
         if old.concat() == new.concat() || old.iter().chain(new).all(is_article) {
             continue;
@@ -1173,12 +1394,23 @@ fn similarity(
     matcher.ratio()
 }
 
+/// Whether a word ends at `before` and the next starts at `after`: at a space,
+/// and beside any character of a script written without spaces (each is a word,
+/// as in [`cuts`]), a mark staying with its letter (#946).
+fn parts_words(before: char, after: char) -> bool {
+    before == SPACE
+        || after == SPACE
+        || ((is_unspaced_script(before) || is_unspaced_script(after)) && !is_combining_mark(after))
+}
+
 /// Indices in `low..=high` where a word starts in normalised `text`.
 fn word_starts(text: &[char], low: isize, high: isize) -> BTreeSet<usize> {
     let (low, high) = (low.max(0), high.min(text.len() as isize - 1));
     (low..=high)
         .map(|index| index as usize)
-        .filter(|&index| text[index] != SPACE && (index == 0 || text[index - 1] == SPACE))
+        .filter(|&index| {
+            text[index] != SPACE && (index == 0 || parts_words(text[index - 1], text[index]))
+        })
         .collect()
 }
 
@@ -1187,7 +1419,10 @@ fn word_ends(text: &[char], low: isize, high: isize) -> BTreeSet<usize> {
     let (low, high) = (low.max(1), high.min(text.len() as isize));
     (low..=high)
         .map(|index| index as usize)
-        .filter(|&index| text[index - 1] != SPACE && (index == text.len() || text[index] == SPACE))
+        .filter(|&index| {
+            text[index - 1] != SPACE
+                && (index == text.len() || parts_words(text[index - 1], text[index]))
+        })
         .collect()
 }
 
@@ -1298,6 +1533,19 @@ mod tests {
     }
 
     #[test]
+    fn unspaced_text_scores_a_bounded_number_of_windows() {
+        // Every position is a word boundary there (#946).
+        let sentence = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录";
+        let text = (0..LONG_TEXT_REPEATS)
+            .map(|i| format!("第{i}节。患者被随机分配到两组。{sentence}。采用意向治疗分析。"))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let (m, windows) = find_counting(&sentence.replace("并且", "并"), &text);
+        assert_eq!(m.span.as_ref().map(|s| s.text.as_str()), Some(sentence));
+        assert!(windows > 0 && windows <= MAX_WINDOWS_SCORED, "{windows}");
+    }
+
+    #[test]
     fn fits_text_bound() {
         // P <= T(2-s)/s: at s=0.5, a 30-char passage fits a 10-char text.
         assert!(fits_text(30, 10, 0.5));
@@ -1317,7 +1565,7 @@ mod tests {
 
     fn contradiction_of(passage: &[&str], window: &[&str]) -> Option<PassageContradiction> {
         let owned = |tokens: &[&str]| tokens.iter().map(|t| t.to_string()).collect::<Vec<_>>();
-        contradiction(&owned(passage), &owned(window))
+        contradiction(&owned(passage), &owned(window), false, false)
     }
 
     // TestTokens' prefix and side tests, from tests/test_passage_match.py.

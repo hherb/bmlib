@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-23 (**#651, branch `fix/quote-guard-order-651`**;
-before it PRs #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
+_Last updated: 2026-12-23 (**#946, branch `fix/unspaced-windows-946`**;
+before it PRs #947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
 2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
 picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
 on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
@@ -9,20 +9,27 @@ serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: a quote that replaces or moves a word is rejected (#651)
+## This branch: near-verbatim quotes in scripts without spaces (#946)
 
-The maintainer's call of 2026-12-23 (DECISIONS, *citations — `find_passage`'s
-contradiction guard*), both languages, `CONTRADICTION_RULES_VERSION` 2. New
-reason `WORD`; `NUMBER` covers `NUMBER_WORDS`; a script without spaces is cut
-into one token per character. The issue asked for the arm swap only; the wrong
-arm named once scored higher (0.993), so any replaced word rejects.
+Both languages, `CONTRADICTION_RULES_VERSION` 3 (DECISIONS, *citations —
+`find_passage`'s contradiction guard*, last two items).
 
-- **Owed downstream**: StudyAnalyzer re-pins, reads the new reason back and
-  drops its threshold from 0.99 to 0.98. bmlibrarian_lite's desktop
-  (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9, on the released bmlib) highlights
-  fewer near matches once it takes 0.15.0.
-- **Filed**: #946, the fuzzy search never cuts a window inside text written
-  without spaces.
+- The fuzzy search cuts a window beside any character of such a script. The
+  guard has Chinese and Japanese word lists (the maintainer's call of
+  2026-12-23); Thai, Lao, Khmer and Myanmar reject any changed letter.
+- **Found with it, and live in 5b8fe912**: a word replaced at a quote's very
+  start or end was accepted (`group B` for `group A`, 0.994). Now rejected.
+- **Not measured**: the lists on real Chinese or Japanese papers. A character
+  that rejects too often shows as a refused quote with its reason.
+- **Owed downstream**: StudyAnalyzer re-pins.
+
+## Merged 2026-12-22: a quote that replaces or moves a word is rejected (PR #947, #651)
+
+DECISIONS, same section: any replaced or moved word rejects (`WORD`), and
+`NUMBER` covers `NUMBER_WORDS`. **Owed downstream**: StudyAnalyzer done (PR
+#222, threshold 0.98). bmlibrarian_lite's desktop
+(`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9, on the released bmlib) highlights
+fewer near matches once it takes 0.15.0.
 
 ## Merged 2026-12-21: a PDF title in Cyrillic, Greek or Korean (PR #943, #940)
 

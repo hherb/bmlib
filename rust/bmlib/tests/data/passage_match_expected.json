@@ -7533,12 +7533,12 @@
     "name": "find_passage/paper_length/exact",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 31497,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9963149078726968,
-      "start": 30008,
-      "text": "before publishing output  a placeholder in a reference list is visible, but it is still a placeholder. Locating quoted passages LLMs asked to quote a passage \"verbatim\" often change whitespace, case or a punctuation mark. find_passage() finds where the quote really is in the source and returns the source's own wording for that span, so you can store the original text instead of the model's copy. - Forgiven: case, whitespace (including line breaks and paragraph breaks), typographic quotes and dashes, accents, compatibility forms (ligatures, superscripts, full-width characters), and invisible characters. - Not forgiven: a paraphrase, or a quote with an elided stretch ( first  last ), falls below the threshold and is rejected. A quote that occurs twice returns the first occurrence. - similarity 0.0 means no candidate location was found at all (the passage or the text is empty, the passage is too long to reach the threshold, or none of its fragments occur there), as opposed to a near miss, which reports its real similarity below min_similarity . - exact is true when the normalised quote occurs verbatim (similarity 1.0). This section applies to the Rust crate too: bmlib::citations::find_passage returns the same span and the same similarity as Python, held to it by the shared fixture tests/fixtures/passage_match.json . In Rust the span is Option<PassageSpan ( start , end , text ) and its offsets are char indices (Unicode code points, as Python's string indices), not byte"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -8254,12 +8254,12 @@
     "name": "find_passage/cut/06",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 3,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.75,
-      "start": 0,
-      "text": "The"
+      "start": null,
+      "text": null
     }
   },
   {
@@ -8738,7 +8738,69 @@
         "≪",
         "≫",
         "⩽",
-        "⩾"
+        "⩾",
+        "上",
+        "下",
+        "优",
+        "低",
+        "優",
+        "减",
+        "前",
+        "加",
+        "劣",
+        "升",
+        "后",
+        "善",
+        "坏",
+        "増",
+        "增",
+        "壞",
+        "多",
+        "大",
+        "失",
+        "好",
+        "害",
+        "小",
+        "少",
+        "差",
+        "弱",
+        "強",
+        "强",
+        "後",
+        "快",
+        "恶",
+        "悪",
+        "惡",
+        "慢",
+        "损",
+        "損",
+        "早",
+        "昇",
+        "晚",
+        "更",
+        "最",
+        "正",
+        "減",
+        "益",
+        "短",
+        "良",
+        "負",
+        "负",
+        "超",
+        "較",
+        "较",
+        "迟",
+        "速",
+        "遅",
+        "遲",
+        "長",
+        "长",
+        "阳",
+        "阴",
+        "降",
+        "陰",
+        "陽",
+        "高"
       ],
       "negated_word_min_length": 3,
       "negating_prefixes": [
@@ -8771,7 +8833,19 @@
         "nor",
         "not",
         "nothing",
-        "without"
+        "without",
+        "不",
+        "勿",
+        "否",
+        "无",
+        "未",
+        "欠",
+        "毋",
+        "沒",
+        "没",
+        "無",
+        "缺",
+        "非"
       ],
       "number_words": [
         "billion",
@@ -8831,9 +8905,55 @@
         "twice",
         "two",
         "twofold",
-        "zero"
+        "zero",
+        "〇",
+        "一",
+        "七",
+        "万",
+        "三",
+        "两",
+        "九",
+        "二",
+        "五",
+        "亿",
+        "倍",
+        "億",
+        "兆",
+        "兩",
+        "八",
+        "六",
+        "十",
+        "千",
+        "半",
+        "双",
+        "四",
+        "百",
+        "萬",
+        "雙",
+        "零"
       ],
-      "version": 2
+      "unspaced_negations": [
+        "ない",
+        "なく",
+        "なかっ",
+        "なけれ",
+        "なし",
+        "ません",
+        "さるを",
+        "えす",
+        "けす",
+        "さす",
+        "せす",
+        "てきす",
+        "へす",
+        "めす",
+        "らす",
+        "れす",
+        "わす",
+        "难以",
+        "難以"
+      ],
+      "version": 3
     }
   },
   {
@@ -10398,12 +10518,12 @@
     "name": "find_passage/word_left_out_or_doubled_80",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 835,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9625,
-      "start": 758,
-      "text": "occurred in 2.13% per year with apixaban versus 3.09% per year with warfarin."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -10704,6 +10824,4614 @@
       "similarity": 0.9767441860465116,
       "start": 836,
       "text": "Conclusions: In elderly patients with atrial fibrillation, apixaban was superior to warfarin in preventing stroke or systemic embolism, caused less bleeding and resulted in lower mortality."
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 12,
+      "text": "要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_1",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_2",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_5",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_7",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_9",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_10",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_11",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_13",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_14",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_16",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_17",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_19",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_22",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_23",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_25",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_26",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_28",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_29",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_31",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_32",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_34",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 45,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 46,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": 11,
+      "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_1",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_2",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_5",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_7",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_10",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_11",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_12",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_13",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_14",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_15",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_16",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_17",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_19",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_22",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_23",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_25",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_26",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_28",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_29",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_31",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_32",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_34",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_35",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.9866666666666667,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_zh_negated_37",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 47,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_zh_negated_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 10,
+      "text": "与安慰剂相比该药物治疗并不能降低患者在随访期内的全因死亡率和心血管事件发生率"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 12,
+      "text": "群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_1",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_2",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_5",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_7",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_10",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_11",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_13",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_14",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_15",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_16",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_17",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_19",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_21",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_22",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_23",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_25",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_26",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_28",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_29",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_31",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_32",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_34",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_35",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_37",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.987012987012987,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_38",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 49,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮し"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 11,
+      "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 9,
+      "text": "療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_1",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_2",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_5",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_7",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_10",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_11",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_13",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_14",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_15",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_16",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_17",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_19",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_22",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_23",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_25",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_26",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_28",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_29",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_31",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_32",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_34",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_35",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_36",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_37",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_38",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_39",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_40",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_41",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_ja_zu_42",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論し"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_39",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_ja_zu_42",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 51,
+      "exact": false,
+      "similarity": 0.9885057471264368,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 14,
+      "text": "ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_1",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_2",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_3",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_4",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_5",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_7",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_10",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_11",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_13",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_14",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_15",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_16",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_17",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_18",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_19",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_21",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_22",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_23",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_24",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_25",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_26",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_27",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_28",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_29",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_30",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_31",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_32",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_33",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_34",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_35",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_36",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_37",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_38",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_39",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_40",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_41",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_42",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_43",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_44",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_45",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_46",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_47",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_48",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_49",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_50",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_51",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_52",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_53",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_54",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_55",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_56",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_57",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_58",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_59",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_60",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_61",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_62",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_63",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_64",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_65",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_66",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_67",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_68",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_69",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_70",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_71",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_72",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_73",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_74",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_75",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9924812030075187,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_76",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_dropped_th_77",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 88,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุ"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_3",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_12",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_15",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_18",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_21",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_24",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_27",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_30",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_33",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_36",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_39",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_42",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_45",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_48",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_51",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_54",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_57",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_60",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_63",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_66",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_69",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_72",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/unspaced_added_th_75",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 89,
+      "exact": false,
+      "similarity": 0.9925925925925926,
+      "start": 11,
+      "text": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุม"
+    }
+  },
+  {
+    "name": "find_passage/edge_start_tau_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_tau_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 128,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 20,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_tau_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9861751152073732,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_tau_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_the_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 128,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 20,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_the_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 128,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 20,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_the_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_the_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_so_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_so_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 128,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 20,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_so_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_so_after_'We enrolled adults.'20",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 128,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 20,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_tau_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_tau_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9773755656108597,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_tau_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.981651376146789,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_tau_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9821428571428571,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_the_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 9,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_the_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9823008849557522,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_the_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_the_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9821428571428571,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_so_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_so_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9773755656108597,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_so_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9767441860465116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_so_after_'Of note ('9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": false,
+      "similarity": 0.9773755656108597,
+      "start": 8,
+      "text": "(The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_tau_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_tau_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 9,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_tau_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9861751152073732,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_tau_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_the_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 9,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_the_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 9,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_the_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_the_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_so_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_so_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 9,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_so_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_so_after_'Results'9",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 117,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 9,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_tau_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_tau_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_tau_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9861751152073732,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_tau_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_the_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 116,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_the_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 116,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 8,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_the_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_the_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_so_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_so_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_so_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_so_after_'Results'8",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 116,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 8,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_tau_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_tau_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_tau_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9861751152073732,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_tau_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_the_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 114,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 6,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_the_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 114,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 6,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_the_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_the_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_so_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_so_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_so_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_so_after_'In 40'6",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 114,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 6,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_tau_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_tau_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 108,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 0,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_tau_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9861751152073732,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_tau_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_the_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 108,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_the_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 108,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 0,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_the_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_the_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9865470852017937,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_so_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9811320754716981,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_start_added_so_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 108,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 0,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+    }
+  },
+  {
+    "name": "find_passage/edge_end_so_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9813084112149533,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/edge_end_added_so_after_''0",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 108,
+      "exact": false,
+      "similarity": 0.9818181818181818,
+      "start": 0,
+      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
     }
   }
 ]
