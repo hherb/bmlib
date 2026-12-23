@@ -233,8 +233,8 @@ _FIRST_LISTED_UNSPACED = "\u3000"
 # Normalised punctuation that ends a clause: a word the quote adds beside it
 # replaces nothing, unless the quote has the mark there too (_word_past).
 _CLAUSE_ENDS = frozenset(".,;:!?。、")
-# Normalised full stops: a passage ending on one reads as a whole sentence
-# (_starts_past_negation).
+# Normalised full stops: a passage ending on one, and not on an ellipsis, reads
+# as a whole sentence (_starts_past_negation).
 _SENTENCE_ENDS = frozenset(".。")
 # Line breaks in the white space between two paragraphs.
 _PARAGRAPH_LINE_BREAKS = 2
@@ -290,7 +290,8 @@ class PassageMatch:
             normalised text, starting and ending on whole words and whole
             source characters (only case, whitespace, accents, typographic
             variants, compatibility forms such as "²" vs "2", and invisible
-            characters differ). Only ever set with similarity 1.0.
+            characters differ), and that occurrence was accepted (one passed
+            over under #950 is not). Only ever set with similarity 1.0.
         contradiction: Why the best window was rejected although it reached
             the threshold, or None. Only ever set on a rejected match; with
             similarity 1.0 on a verbatim passage whose every occurrence starts
@@ -504,12 +505,12 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     boundaries (unless no boundary lies near an estimated edge).
 
     An occurrence that starts just past a negation is passed over too when the
-    passage reads as a whole sentence (it ends on a full stop, or opens with a
-    capital the source does not have there; #950). If every occurrence is such
-    a one the match is rejected with similarity 1.0 and
-    ``PassageContradiction.NEGATION``, and a fuzzy match whose window starts
-    so is rejected the same way with its own similarity. A clause quoted
-    without either sign ("differ significantly" from "did not differ
+    passage reads as a whole sentence (it ends on a full stop that is no
+    ellipsis, or opens with a capital the source does not have there; #950). If
+    every occurrence is such a one the match is rejected with similarity 1.0
+    and ``PassageContradiction.NEGATION``, and a fuzzy match whose window
+    starts so is rejected the same way with its own similarity. A clause
+    quoted without either sign ("differ significantly" from "did not differ
     significantly") is accepted.
 
     Similarity 0.0 means no candidate location was found: either no fragment
@@ -557,7 +558,8 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     if exact_at >= 0:
         return _accepted(text, offsets, exact_at, exact_at + len(norm_passage), 1.0, exact=True)
     if past_negation:
-        # No fuzzy search: its best window would be one of these occurrences.
+        # No fuzzy search: no window scores above these occurrences, and the
+        # guard never falls back to a worse one.
         return PassageMatch(similarity=1.0, contradiction=PassageContradiction.NEGATION)
     if not _fits_text(len(norm_passage), len(norm_text), min_similarity):
         return PassageMatch(similarity=0.0)
@@ -795,8 +797,8 @@ def _starts_past_negation(
     were observed.", and a reader takes it for the opposite claim. A clause
     quoted inside the answer's own negation ("did not <q>differ
     significantly</q>") is right, though, so only a passage that presents
-    itself as a whole sentence is tested: it ends on a full stop, or it opens
-    with a capital where the source has none.
+    itself as a whole sentence is tested: it ends on a full stop (an ellipsis
+    is none), or it opens with a capital where the source has none.
 
     Args:
         first: The passage's first character as written (not normalised).
@@ -809,11 +811,15 @@ def _starts_past_negation(
     Returns:
         True if the passage reads as a sentence and the source's word directly
         before ``at``, in the same clause, table cell and paragraph, is a
-        negation (:func:`_is_negation`). Brackets, quotes and dashes are looked
-        past ("Non-significant"); a negation further off is not seen.
+        negation (:func:`_is_negation`). Any symbol but a clause mark is looked
+        past (the hyphen of "Non-significant", a bracket, a quote mark); a word
+        or number between the two, a citation marker's too, ends the walk, so
+        a negation further off is not seen.
     """
     capitalised = first.isupper() and not original[offsets[at]].isupper()
-    if not capitalised and passage[-1] not in _SENTENCE_ENDS:
+    # An ellipsis folds to full stops, and says the passage goes on.
+    ends_sentence = passage[-1] in _SENTENCE_ENDS and not passage.endswith("." * ELLIPSIS_MIN_DOTS)
+    if not capitalised and not ends_sentence:
         return False
     # A "No" in the table cell before answers that cell's own row heading.
     gap = at - 1

@@ -29,9 +29,8 @@
 //! [`find_passage`] tries an exact match of the normalised passage first (at
 //! an occurrence that cuts no word and no source character, and does not start
 //! just past a negation while the passage reads as a whole sentence, #950),
-//! rejects a
-//! passage too long to reach the threshold, then lets short seeds of the
-//! passage vote for where it starts and refines a window around the
+//! rejects a passage too long to reach the threshold, then lets short seeds of
+//! the passage vote for where it starts and refines a window around the
 //! best-supported locations on word boundaries. The similarity is
 //! `difflib.SequenceMatcher.ratio()`; the Python module's docstring has the
 //! full search strategy and cost.
@@ -269,8 +268,8 @@ const FIRST_LISTED_UNSPACED: char = '\u{3000}';
 /// replaces nothing, unless the quote has the mark there too ([`word_past`]).
 const CLAUSE_ENDS: &[char] = &['.', ',', ';', ':', '!', '?', '。', '、'];
 
-/// Normalised full stops: a passage ending on one reads as a whole sentence
-/// ([`starts_past_negation`]).
+/// Normalised full stops: a passage ending on one, and not on an ellipsis,
+/// reads as a whole sentence ([`starts_past_negation`]).
 const SENTENCE_ENDS: &[char] = &['.', '。'];
 
 /// Line breaks in the white space between two paragraphs.
@@ -684,7 +683,8 @@ pub struct PassageMatch {
     /// The matched span, or `None` when the match was rejected.
     pub span: Option<PassageSpan>,
     /// The normalised passage occurs verbatim in the normalised text,
-    /// starting and ending on whole words and whole source characters. Only
+    /// starting and ending on whole words and whole source characters, and
+    /// that occurrence was accepted (one passed over under #950 is not). Only
     /// ever set with a span and a similarity of 1.0.
     pub exact: bool,
     /// Why the best window was rejected although it reached the threshold.
@@ -729,13 +729,13 @@ impl std::error::Error for InvalidSimilarity {}
 /// "HR 0.95") or inside one source character ("=" in "≠") is not exact, and
 /// the search moves on to the next occurrence and then to the fuzzy search.
 /// An occurrence that starts just past a negation is passed over too when the
-/// passage reads as a whole sentence (it ends on a full stop, or opens with a
-/// capital the source does not have there; #950). If every occurrence is such
-/// a one the match is rejected with similarity 1.0 and
-/// [`PassageContradiction::Negation`], and a fuzzy match whose window starts so
-/// is rejected the same way with its own similarity. A clause quoted without
-/// either sign ("differ significantly" from "did not differ significantly") is
-/// accepted.
+/// passage reads as a whole sentence (it ends on a full stop that is no
+/// ellipsis, or opens with a capital the source does not have there; #950). If
+/// every occurrence is such a one the match is rejected with similarity 1.0
+/// and [`PassageContradiction::Negation`], and a fuzzy match whose window
+/// starts so is rejected the same way with its own similarity. A clause quoted
+/// without either sign ("differ significantly" from "did not differ
+/// significantly") is accepted.
 /// A fuzzy match starts and ends on word boundaries (unless no boundary lies
 /// near an estimated edge). The match is accepted when the best similarity
 /// reaches `min_similarity` and the best window does not contradict the
@@ -763,13 +763,15 @@ pub fn find_passage(
         return Ok(PassageMatch::rejected(0.0));
     }
 
+    // Collected once: every occurrence passed over reads it again.
+    let original: Vec<char> = text.chars().collect();
     let first = passage.chars().nth(passage_offsets[0]);
     let mut found = exact_at(&norm_passage, &norm_text, &offsets, 0);
     let mut past_negation = false;
     while let Some(at) = found {
-        if !starts_past_negation(first, &norm_passage, text, &norm_text, &offsets, at) {
+        if !starts_past_negation(first, &norm_passage, &original, &norm_text, &offsets, at) {
             return Ok(accepted(
-                text,
+                &original,
                 &offsets,
                 at,
                 at + norm_passage.len(),
@@ -781,7 +783,8 @@ pub fn find_passage(
         found = exact_at(&norm_passage, &norm_text, &offsets, at + 1);
     }
     if past_negation {
-        // No fuzzy search: its best window would be one of these occurrences.
+        // No fuzzy search: no window scores above these occurrences, and the
+        // guard never falls back to a worse one.
         return Ok(PassageMatch {
             contradiction: Some(PassageContradiction::Negation),
             ..PassageMatch::rejected(1.0)
@@ -815,13 +818,20 @@ pub fn find_passage(
     let reason = contradiction(
         &tokens(&norm_passage),
         &tokens(&norm_text[best_start..best_end]),
-        &tokens_before(text, &norm_text, &offsets, best_start),
-        &tokens_after(text, &norm_text, &offsets, best_end),
+        &tokens_before(&original, &norm_text, &offsets, best_start),
+        &tokens_after(&original, &norm_text, &offsets, best_end),
     )
     .or_else(|| {
         // A comma the passage drops must not be what gets it past the rule.
-        starts_past_negation(first, &norm_passage, text, &norm_text, &offsets, best_start)
-            .then_some(PassageContradiction::Negation)
+        starts_past_negation(
+            first,
+            &norm_passage,
+            &original,
+            &norm_text,
+            &offsets,
+            best_start,
+        )
+        .then_some(PassageContradiction::Negation)
     });
     if let Some(reason) = reason {
         return Ok(PassageMatch {
@@ -830,7 +840,7 @@ pub fn find_passage(
         });
     }
     Ok(accepted(
-        text,
+        &original,
         &offsets,
         best_start,
         best_end,
@@ -944,7 +954,7 @@ fn negates(word: &str, other: &str) -> bool {
 /// the passage replaced at its very start or end, so the guard must see what
 /// stood there. They stop at the first space past a word or number, a
 /// paragraph break or the end of the text.
-fn tokens_before(original: &str, text: &[char], offsets: &[usize], start: usize) -> Vec<String> {
+fn tokens_before(original: &[char], text: &[char], offsets: &[usize], start: usize) -> Vec<String> {
     let reach = reach_of_word(original, text, offsets, (0..start).rev());
     let mut beside = tokens(&text[start - reach..start]);
     beside.reverse();
@@ -954,7 +964,7 @@ fn tokens_before(original: &str, text: &[char], offsets: &[usize], start: usize)
 /// The source's tokens after a window's exclusive `end` (see
 /// [`tokens_before`]): "group B" is located as "group", and the source goes on
 /// "A".
-fn tokens_after(original: &str, text: &[char], offsets: &[usize], end: usize) -> Vec<String> {
+fn tokens_after(original: &[char], text: &[char], offsets: &[usize], end: usize) -> Vec<String> {
     let reach = reach_of_word(original, text, offsets, end..text.len());
     tokens(&text[end..end + reach])
 }
@@ -962,7 +972,7 @@ fn tokens_after(original: &str, text: &[char], offsets: &[usize], end: usize) ->
 /// How many characters along `indices` come before the first space past a word
 /// or number, a paragraph break or the end of the text.
 fn reach_of_word(
-    original: &str,
+    original: &[char],
     text: &[char],
     offsets: &[usize],
     indices: impl Iterator<Item = usize>,
@@ -971,9 +981,9 @@ fn reach_of_word(
     let mut reach = 0;
     for index in indices {
         if text[index] == SPACE {
-            let (from, to) = (offsets[index], offsets[index + 1]);
-            let gap = original.chars().skip(from).take(to - from);
-            if word_seen || gap.filter(|&c| c == '\n').count() >= PARAGRAPH_LINE_BREAKS {
+            let gap = &original[offsets[index]..offsets[index + 1]];
+            let breaks = gap.iter().filter(|&&c| c == '\n').count();
+            if word_seen || breaks >= PARAGRAPH_LINE_BREAKS {
                 break;
             }
         }
@@ -1008,32 +1018,34 @@ fn is_negation(token: &str) -> bool {
 /// word in "No adverse events were observed.", and a reader takes it for the
 /// opposite claim. A clause quoted inside the answer's own negation ("did not
 /// differ significantly") is right, though, so only a passage that presents
-/// itself as a whole sentence is tested: it ends on a full stop, or it opens
-/// with a capital (`first`, the passage's first character as written) where
-/// the source has none. Then the source's word directly before `at`, in the
-/// same clause, table cell and paragraph, must be a negation
-/// ([`is_negation`]). Brackets, quotes and dashes are looked past
-/// ("Non-significant"); a negation further off is not seen.
+/// itself as a whole sentence is tested: it ends on a full stop (an ellipsis
+/// is none), or it opens with a capital (`first`, the passage's first
+/// character as written) where the source has none. Then the source's word
+/// directly before `at`, in the same clause, table cell and paragraph, must be
+/// a negation ([`is_negation`]). Any symbol but a clause mark is looked past
+/// (the hyphen of "Non-significant", a bracket, a quote mark); a word or number
+/// between the two, a citation marker's too, ends the walk, so a negation
+/// further off is not seen.
 fn starts_past_negation(
     first: Option<char>,
     passage: &[char],
-    original: &str,
+    original: &[char],
     text: &[char],
     offsets: &[usize],
     at: usize,
 ) -> bool {
-    let source = original.chars().nth(offsets[at]);
     let capitalised =
-        first.is_some_and(char::is_uppercase) && !source.is_some_and(char::is_uppercase);
-    let ends_sentence = passage.last().is_some_and(|c| SENTENCE_ENDS.contains(c));
+        first.is_some_and(char::is_uppercase) && !original[offsets[at]].is_uppercase();
+    // An ellipsis folds to full stops, and says the passage goes on.
+    let ends_sentence = passage.last().is_some_and(|c| SENTENCE_ENDS.contains(c))
+        && !passage.ends_with(&['.'; ELLIPSIS_MIN_DOTS]);
     if !capitalised && !ends_sentence {
         return false;
     }
     // A "No" in the table cell before answers that cell's own row heading.
     for gap in (0..at).rev().take_while(|&gap| !is_word_char(text[gap])) {
-        let (from, to) = (offsets[gap], offsets[gap + 1]);
-        let mut between = original.chars().skip(from).take(to - from);
-        if text[gap] == SPACE && between.any(|c| c == CELL_SEPARATOR) {
+        let between = &original[offsets[gap]..offsets[gap + 1]];
+        if text[gap] == SPACE && between.contains(&CELL_SEPARATOR) {
             return false;
         }
     }
@@ -1592,16 +1604,15 @@ fn word_ends(text: &[char], low: isize, high: isize) -> BTreeSet<usize> {
 }
 
 /// Map a normalised window (`start < end`) back onto whole characters of the
-/// original text, trimming whitespace at its edges.
+/// original text (`chars`), trimming whitespace at its edges.
 fn accepted(
-    original: &str,
+    chars: &[char],
     offsets: &[usize],
     start: usize,
     end: usize,
     similarity: f64,
     exact: bool,
 ) -> PassageMatch {
-    let chars: Vec<char> = original.chars().collect();
     let mut original_start = offsets[start];
     // Extend up to the next kept character so marks folded to nothing (an
     // NFD accent after the last letter) stay in the span; a window ending

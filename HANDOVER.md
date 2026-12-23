@@ -26,6 +26,14 @@ contradiction guard*, last item).
 - **Measured**: no verdict changes in StudyAnalyzer's 121 labelled quotes (45
   exact, 37 of those ending on a full stop). **Not measured**: how often a
   real answer quotes a clause that way; a refused quote shows with its reason.
+- **PR 951's review**: a quote ending on an ellipsis (`…` or `...`) is no
+  whole sentence, so `did not <q>differ ... groups…</q>`, accepted before the
+  rule, is accepted again (it had been rejected, and `verify_quotes` stops at
+  a contradiction before it splits a quote at its ellipses). The capital sign
+  still rejects. Rust reads the source text once, not once per occurrence
+  passed over. Nine more contract cases and fourteen more oracle cases hold
+  the retry loop, the cell scan, the order of the two guards and every cost
+  and limit DECISIONS lists.
 - **Not covered, no case seen**: a negation further off (`No such ...`), a
   quote that opens on a digit, a number or direction before the quote, and
   the same at the quote's end (DECISIONS has the list).
@@ -392,8 +400,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-7`, `pdf-9`).
 - **Tests on branch `fix/exact-after-negation-950`**, the last measured
-  (2026-12-23, no PostgreSQL here, so its tests skipped; CI runs them): Python
-  12,502 passed + 229 skipped; the oracle 46 of 46 clean; ruff 0.15.20 and mypy
+  (2026-12-24): Python 12,511 passed + 229 skipped without PostgreSQL, 12,717
+  passed + 23 skipped with it; the oracle 46 of 46 clean; ruff 0.15.20 and mypy
   clean. Rust: workspace 2,132 passed and 14 ignored, clippy `-D warnings`,
   `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine
   `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three

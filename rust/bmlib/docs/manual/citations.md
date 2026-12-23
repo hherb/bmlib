@@ -201,9 +201,9 @@ lists and version, held equal by the oracle; since #946 the number, negation
 and direction lists hold Chinese and Japanese too, any changed letter rejects
 in Thai, Lao, Khmer and Myanmar, and a word added at the quote's start or end
 rejects where the source has another. Since #950 a passage that starts just
-past a negation and reads as a whole sentence (it ends on a full stop, or
-opens with a capital the source does not have there) is rejected as
-`Negation`, with similarity 1.0 when it is verbatim. `fold_char`,
+past a negation and reads as a whole sentence (it ends on a full stop that is
+no ellipsis, or opens with a capital the source does not have there) is
+rejected as `Negation`, with similarity 1.0 when it is verbatim. `fold_char`,
 `normalize_with_offsets` and `occurs_once` are the public normalisation, as in
 Python.
 `split_at_ellipses` cuts a quote at its ellipses, as Python's does, for

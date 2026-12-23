@@ -16267,5 +16267,173 @@
       "start": null,
       "text": null
     }
+  },
+  {
+    "name": "find_passage/issue_950_overlapping_occurrences",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 17,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "pain pain"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_lone_full_stop",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_two_full_stops",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_abbreviation_stop",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_stop_inside_closing_bracket",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 4,
+      "text": "adverse events were observed in either group.)"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_number_before",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 41,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 4,
+      "text": "patients died in the treatment group."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_direction_before",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 43,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 6,
+      "text": "patients died in the treatment group."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_direction_after",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 19,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "Mortality increased"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_japanese_negation_after",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 9,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "有害事象は認められ"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_after_cannot",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_after_failed",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_after_lack",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_fuzzy_best_window_only",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9917355371900827,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_no_fuzzy_fallback",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
   }
 ]

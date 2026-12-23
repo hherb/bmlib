@@ -2304,6 +2304,137 @@
     "text": "prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group.",
     "min_similarity_at_least": 0.98
    }
+  },
+  {
+   "name": "exact-past-a-negation-every-occurrence",
+   "passage": "Adverse events were seen in group",
+   "text": "No adverse events were seen in group A. No adverse events were seen in group B.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-inside-a-word",
+   "passage": "Pain was reported",
+   "text": "No pain was reported. Chest pain was reportedly mild.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-in-another-cell-bracketed",
+   "passage": "assessors knew the allocation.",
+   "text": "Blinding of outcome assessment\tNo\t(assessors knew the allocation.)",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 35,
+    "end": 65,
+    "text": "assessors knew the allocation.",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "exact-past-a-negation-relation",
+   "passage": "B holds.",
+   "text": "We found that a ≠ B holds. End.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-opening-the-text",
+   "passage": "Adverse events were seen.",
+   "text": "\"Adverse events were seen.\" So they wrote.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 1,
+    "end": 26,
+    "text": "Adverse events were seen.",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "near-past-a-negation-number-first",
+   "passage": "Patients had 12 events in the first year of follow-up.",
+   "text": "No patients had 15 events in the first year of follow-up. End.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.98,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "near-past-a-negation-ellipsis",
+   "passage": "differ significantly between the two treatment groups…",
+   "text": "In this trial overall survival did not differ significantly between the two treatment groups at twelve months of follow-up.",
+   "min_similarity": 0.85,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 39,
+    "end": 92,
+    "text": "differ significantly between the two treatment groups",
+    "min_similarity_at_least": 0.97
+   }
+  },
+  {
+   "name": "near-past-a-negation-ellipsis-of-full-stops",
+   "passage": "differ significantly between the two treatment groups...",
+   "text": "In this trial overall survival did not differ significantly between the two treatment groups at twelve months of follow-up.",
+   "min_similarity": 0.85,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 39,
+    "end": 92,
+    "text": "differ significantly between the two treatment groups",
+    "min_similarity_at_least": 0.97
+   }
+  },
+  {
+   "name": "near-past-a-negation-ellipsis-capital",
+   "passage": "Adverse events were observed…",
+   "text": "No adverse events were observed in either group.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.94,
+    "contradiction": "negation"
+   }
   }
  ],
  "invalid_thresholds": [

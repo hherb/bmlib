@@ -127,10 +127,11 @@ All notable changes to bmlib are documented here. The format is based on
   events were observed in either group.` is word for word in a trial's `No
   prespecified adverse events ...`, so it was an exact match, which nothing
   checked, and it was cited with the claim reversed. A match is now rejected
-  when the quote ends on a full stop (`.` or `。`) or opens with a capital the
-  source does not have there, and the source's word directly before it is a
-  negation (`no`, `not`, `without`, a word ending `n't`, `non-`, `未` ...). A
-  comma, a paragraph break or a table cell's end between the two lets it by.
+  when the quote ends on a full stop (`.` or `。`, but not an ellipsis) or
+  opens with a capital the source does not have there, and the source's word
+  directly before it is a negation (`no`, `not`, `without`, a word ending
+  `n't`, `non-`, `未` ...). A comma, a paragraph break or a table cell's end
+  between the two lets it by.
   An exact occurrence that fails is passed over for the next; with none left
   the match has similarity 1.0 and `PassageContradiction.NEGATION`. A fuzzy
   match is tested at its window's start, so dropping a comma does not get the

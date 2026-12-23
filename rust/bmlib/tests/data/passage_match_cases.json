@@ -9151,5 +9151,131 @@
    "text": "No patients required early reoperation within 48 hours [12]. End.",
    "min_similarity": 0.98
   }
+ },
+ {
+  "name": "find_passage/issue_950_overlapping_occurrences",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Pain pain",
+   "text": "No pain pain pain here.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_lone_full_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": ".",
+   "text": ".",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_two_full_stops",
+  "fn": "find_passage",
+  "args": {
+   "passage": "differ significantly between the two treatment groups..",
+   "text": "In this trial overall survival did not differ significantly between the two treatment groups at twelve months of follow-up.",
+   "min_similarity": 0.85
+  }
+ },
+ {
+  "name": "find_passage/issue_950_abbreviation_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "differences between treatment and control vs.",
+   "text": "There were no differences between treatment and control vs. placebo at week 12.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_stop_inside_closing_bracket",
+  "fn": "find_passage",
+  "args": {
+   "passage": "adverse events were observed in either group.)",
+   "text": "(No adverse events were observed in either group.) End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_number_before",
+  "fn": "find_passage",
+  "args": {
+   "passage": "patients died in the treatment group.",
+   "text": "Two patients died in the treatment group. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_direction_before",
+  "fn": "find_passage",
+  "args": {
+   "passage": "patients died in the treatment group.",
+   "text": "Fewer patients died in the treatment group. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_direction_after",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Mortality increased",
+   "text": "Mortality increased less in the treatment group.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_japanese_negation_after",
+  "fn": "find_passage",
+  "args": {
+   "passage": "有害事象は認められ",
+   "text": "有害事象は認められなかった。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_after_cannot",
+  "fn": "find_passage",
+  "args": {
+   "passage": "be excluded.",
+   "text": "A difference cannot be excluded. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_after_failed",
+  "fn": "find_passage",
+  "args": {
+   "passage": "to improve survival.",
+   "text": "The drug failed to improve survival. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_after_lack",
+  "fn": "find_passage",
+  "args": {
+   "passage": "of efficacy was shown.",
+   "text": "A lack of efficacy was shown. End.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_950_fuzzy_best_window_only",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events were observed in the treatment group.",
+   "text": "No serious adverse events, were observed in the treatment group. Later on: Serious adverse events, were observed in the treatment group.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_950_exact_no_fuzzy_fallback",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Significant differences were observed between the groups",
+   "text": "Non-significant differences were observed between the groups at one year. At five years, significant differences were observed, between the groups in mortality.",
+   "min_similarity": 0.9
+  }
  }
 ]

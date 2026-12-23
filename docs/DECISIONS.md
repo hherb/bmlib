@@ -6646,24 +6646,36 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   `NEGATION_WORDS`, a word ending `n't`, or a negated relation. A clause mark,
   a paragraph break or a table cell's end (the canonical text's tab) between
   the two means the word is not the quote's; a hyphen is looked past
-  (`Non-significant`).
+  (`Non-significant`), and so is any other symbol that is no clause mark.
+  - **An ellipsis is no full stop** (PR 951's review). `…` folds to `...`, so
+    `did not <q>differ significantly between the two treatment groups…</q>`,
+    accepted at 0.97 before the rule, was rejected by it, and `verify_quotes`
+    stops at a contradiction before it splits the quote at its ellipses. A
+    quote ending on `ELLIPSIS_MIN_DOTS` full stops or more says that it goes
+    on. The capital still decides: `Adverse events were observed…` rejects.
   - **An exact occurrence** that fails is passed over and the next is tried.
     With none left the match is rejected with similarity 1.0 and `NEGATION`,
-    and the fuzzy search is not run: its best window would be one of those
-    occurrences.
+    and the fuzzy search is not run: no window scores above those occurrences,
+    and the guard never falls back to a worse one. So a near-verbatim place
+    further on that the source does not negate is not found
+    (`issue_950_exact_no_fuzzy_fallback`).
   - **A fuzzy match's window** is tested at its start in the same way (the
     pre-PR review): with the rule on the exact path alone, the same quote with
     one comma dropped, or without the source's `[12]`, was still cited at
-    0.99.
+    0.99. Only the best window is tested, as for every contradiction, so an
+    equally worded place further on is not tried
+    (`issue_950_fuzzy_best_window_only`).
   - **The cost: a clause quoted with its closing full stop inside the answer's
     own negation** (`did not <q>differ between the groups.</q>`) is rejected,
     and so is one after `without`, `cannot`, `failed` or `lack`, which the list
-    holds too. `no` for "number" before a digit rejects (`Grant no 12345 was
-    awarded.`). The Chinese characters are matched wherever they stand, so a
-    sentence quoted from just past `南非` (South Africa) rejects, and a
-    Japanese `ず` before a quote rejects although it negates the clause that
-    ends there. Outside canonical text a single line break is no paragraph
-    break (it is a PDF's line end), so a `none` ending the line before rejects.
+    holds too. An abbreviation's stop counts as a full stop
+    (`... and control vs.`). `no` for "number" before a digit rejects
+    (`Grant no 12345 was awarded.`). The Chinese characters are matched
+    wherever they stand, so a sentence quoted from just past `南非` (South
+    Africa) rejects, and a Japanese `ず` before a quote rejects although it
+    negates the clause that ends there. Outside canonical text a single line
+    break is no paragraph break (it is a PDF's line end), so a `none` ending
+    the line before rejects.
   - **Measured** on StudyAnalyzer's 121 labelled quotes against its two fixture
     papers (2026-12-23, a script outside this repository): no verdict changes.
     45 of the quotes are exact matches; 37 of those end on a full stop and
