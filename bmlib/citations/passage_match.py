@@ -37,6 +37,11 @@ Search strategy:
    first occurrence that neither starts nor ends inside a word or inside one
    source character; "HR 0.9" is not an exact match in "HR 0.95".  In a
    script written without spaces each character counts as a word (#935).
+   An occurrence that starts just past a negation is passed over when the
+   passage reads as a whole sentence (#950): "Adverse events were observed."
+   is the source's own wording in "No adverse events were observed.", and
+   says the opposite. If no other occurrence is left the match is rejected,
+   and so is a fuzzy match whose window starts there (step 5).
 2. Size check: a passage longer than ``len(text) * (2-s)/s`` cannot reach
    threshold ``s`` against any window, so it is rejected without a search.
 3. Seed voting: the passage is cut into short non-overlapping seeds, each
@@ -67,7 +72,8 @@ Search strategy:
    word of its own ("group B" for "group A"), and a bracketed citation marker
    ("[12]") left out of the quote whole is not tested. The lists hold Chinese
    and Japanese too; in Thai, Lao, Khmer and Myanmar, which have none, any
-   changed letter rejects (#946).
+   changed letter rejects (#946). A window that starts just past a negation
+   is rejected as in step 1 (#950).
 
 Cost is dominated by step 4: per candidate location, one alignment plus a
 bounded number of window scores (independent of the passage length), each a
@@ -95,6 +101,7 @@ from functools import lru_cache
 from itertools import accumulate
 
 from bmlib.fulltext.canonical.assess import is_unspaced_script
+from bmlib.fulltext.canonical.model import CELL_SEPARATOR
 
 # Shortest seed used for voting; shorter seeds match almost anywhere.
 SEED_MIN_LENGTH = 4
@@ -147,7 +154,7 @@ _KANA_VOICING_MARKS = frozenset("\u3099\u309a")
 # how _tokens cuts text, since each can turn an accepted quote into a rejected
 # one or back;
 # tests/test_passage_match.py pins it to a digest of the guard's code and data.
-CONTRADICTION_RULES_VERSION = 3
+CONTRADICTION_RULES_VERSION = 4
 # Differing tokens that state a number without a digit (#651).
 NUMBER_WORDS = frozenset(
     {
@@ -226,6 +233,9 @@ _FIRST_LISTED_UNSPACED = "\u3000"
 # Normalised punctuation that ends a clause: a word the quote adds beside it
 # replaces nothing, unless the quote has the mark there too (_word_past).
 _CLAUSE_ENDS = frozenset(".,;:!?。、")
+# Normalised full stops: a passage ending on one, and not on an ellipsis, reads
+# as a whole sentence (_starts_past_negation).
+_SENTENCE_ENDS = frozenset(".。")
 # Line breaks in the white space between two paragraphs.
 _PARAGRAPH_LINE_BREAKS = 2
 # Separators inside a bracketed citation marker ("[3,4]", "[5-7]").
@@ -248,7 +258,9 @@ class PassageContradiction(StrEnum):
     """A differing token negates: one of ``NEGATION_WORDS``, part of one of
     ``UNSPACED_NEGATIONS``, a word ending "n't", a negated relation such as
     "≠", or the other side's word with one of ``NEGATING_PREFIXES``
-    ("ineffective" for "effective")."""
+    ("ineffective" for "effective"). Or the passage reads as a whole sentence
+    and its place in the source starts just past a listed word, a word ending
+    "n't" or a negated relation (#950)."""
     DIRECTION = "direction"
     """A differing token is one of ``DIRECTION_WORDS`` ("increased",
     "lower", "<", "≥" ...)."""
@@ -278,9 +290,12 @@ class PassageMatch:
             normalised text, starting and ending on whole words and whole
             source characters (only case, whitespace, accents, typographic
             variants, compatibility forms such as "²" vs "2", and invisible
-            characters differ). Only ever set with similarity 1.0.
+            characters differ), and that occurrence was accepted (one passed
+            over under #950 is not). Only ever set with similarity 1.0.
         contradiction: Why the best window was rejected although it reached
-            the threshold, or None. Only ever set on a rejected match.
+            the threshold, or None. Only ever set on a rejected match; with
+            similarity 1.0 on a verbatim passage whose every occurrence starts
+            just past a negation (#950).
     """
 
     similarity: float
@@ -489,6 +504,15 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     and then to the fuzzy search. A fuzzy match starts and ends on word
     boundaries (unless no boundary lies near an estimated edge).
 
+    An occurrence that starts just past a negation is passed over too when the
+    passage reads as a whole sentence (it ends on a full stop that is no
+    ellipsis, or opens with a capital the source does not have there; #950). If
+    every occurrence is such a one the match is rejected with similarity 1.0
+    and ``PassageContradiction.NEGATION``, and a fuzzy match whose window
+    starts so is rejected the same way with its own similarity. A clause
+    quoted without either sign ("differ significantly" from "did not differ
+    significantly") is accepted.
+
     Similarity 0.0 means no candidate location was found: either no fragment
     of the passage occurs in the text, or every fragment that does occurs too
     often (more than ``SEED_MAX_OCCURRENCES`` times) to locate it.
@@ -518,14 +542,25 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     if isinstance(min_similarity, bool) or not 0.0 < min_similarity <= 1.0:
         raise ValueError(f"min_similarity must be in (0, 1], got {min_similarity}")
 
-    norm_passage, _ = normalize_with_offsets(passage)
+    norm_passage, passage_offsets = normalize_with_offsets(passage)
     norm_text, offsets = normalize_with_offsets(text)
     if not norm_passage or not norm_text:
         return PassageMatch(similarity=0.0)
 
+    first = passage[passage_offsets[0]]
     exact_at = _exact_at(norm_passage, norm_text, offsets)
+    past_negation = False
+    while exact_at >= 0 and _starts_past_negation(
+        first, norm_passage, text, norm_text, offsets, exact_at
+    ):
+        past_negation = True
+        exact_at = _exact_at(norm_passage, norm_text, offsets, exact_at + 1)
     if exact_at >= 0:
         return _accepted(text, offsets, exact_at, exact_at + len(norm_passage), 1.0, exact=True)
+    if past_negation:
+        # No fuzzy search: no window scores above these occurrences, and the
+        # guard never falls back to a worse one.
+        return PassageMatch(similarity=1.0, contradiction=PassageContradiction.NEGATION)
     if not _fits_text(len(norm_passage), len(norm_text), min_similarity):
         return PassageMatch(similarity=0.0)
 
@@ -549,6 +584,11 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
         before=_tokens_beside(text, norm_text, offsets, best_start, -1),
         after=_tokens_beside(text, norm_text, offsets, best_end, 1),
     )
+    if contradiction is None and _starts_past_negation(
+        first, norm_passage, text, norm_text, offsets, best_start
+    ):
+        # A comma the passage drops must not be what gets it past the rule.
+        contradiction = PassageContradiction.NEGATION
     if contradiction is not None:
         return PassageMatch(similarity=best_similarity, contradiction=contradiction)
     return _accepted(text, offsets, best_start, best_end, best_similarity)
@@ -722,12 +762,7 @@ def _contradiction(
         return PassageContradiction.NUMBER
     if (
         negated
-        or any(
-            token in NEGATION_WORDS
-            or token.endswith("n't")
-            or any(char in _NEGATION_MARKS for char in token)
-            for token in differing
-        )
+        or any(map(_is_negation, differing))
         or any(
             _negates(one, other) or _negates(other, one)
             for one in window_only
@@ -742,6 +777,62 @@ def _contradiction(
     ):
         return PassageContradiction.WORD
     return None
+
+
+def _is_negation(token: str) -> bool:
+    """Whether ``token`` negates on its own: a listed word, "...n't", or a negated relation."""
+    return (
+        token in NEGATION_WORDS
+        or token.endswith("n't")
+        or any(char in _NEGATION_MARKS for char in token)
+    )
+
+
+def _starts_past_negation(
+    first: str, passage: str, original: str, text: str, offsets: list[int], at: int
+) -> bool:
+    """Whether the passage reads as a sentence that the source, at ``at``, negates (#950).
+
+    "Adverse events were observed." occurs word for word in "No adverse events
+    were observed.", and a reader takes it for the opposite claim. A clause
+    quoted inside the answer's own negation ("did not <q>differ
+    significantly</q>") is right, though, so only a passage that presents
+    itself as a whole sentence is tested: it ends on a full stop (an ellipsis
+    is none), or it opens with a capital where the source has none.
+
+    Args:
+        first: The passage's first character as written (not normalised).
+        passage: Normalised passage.
+        original: Original (un-normalised) text.
+        text: Normalised text.
+        offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
+        at: Where the occurrence, or a fuzzy match's window, starts in ``text``.
+
+    Returns:
+        True if the passage reads as a sentence and the source's word directly
+        before ``at``, in the same clause, table cell and paragraph, is a
+        negation (:func:`_is_negation`). Any symbol but a clause mark is looked
+        past (the hyphen of "Non-significant", a bracket, a quote mark); a word
+        or number between the two, a citation marker's too, ends the walk, so
+        a negation further off is not seen.
+    """
+    capitalised = first.isupper() and not original[offsets[at]].isupper()
+    # An ellipsis folds to full stops, and says the passage goes on.
+    ends_sentence = passage[-1] in _SENTENCE_ENDS and not passage.endswith("." * ELLIPSIS_MIN_DOTS)
+    if not capitalised and not ends_sentence:
+        return False
+    # A "No" in the table cell before answers that cell's own row heading.
+    gap = at - 1
+    while gap >= 0 and not _is_word_char(text[gap]):
+        if text[gap] == _SPACE and CELL_SEPARATOR in original[offsets[gap] : offsets[gap + 1]]:
+            return False
+        gap -= 1
+    for token in _tokens_beside(original, text, offsets, at, -1):
+        if _is_word_char(token[-1]):
+            return _is_negation(token)
+        if token in _CLAUSE_ENDS:
+            return False
+    return False
 
 
 def _touches_negation(tokens: list[str], start: int, end: int) -> bool:
@@ -848,8 +939,8 @@ def _citation_marker_end(tokens: list[str], at: int) -> int:
     return 0
 
 
-def _exact_at(passage: str, text: str, offsets: list[int]) -> int:
-    """First occurrence of ``passage`` in ``text`` whose edges cut nothing.
+def _exact_at(passage: str, text: str, offsets: list[int], start: int = 0) -> int:
+    """First occurrence of ``passage`` in ``text``, from ``start``, whose edges cut nothing.
 
     An occurrence that starts or ends inside a word ("HR 0.9" in "HR 0.95",
     "effective" in "ineffective") or inside one source character ("=" in
@@ -859,11 +950,12 @@ def _exact_at(passage: str, text: str, offsets: list[int]) -> int:
         passage: Normalised passage.
         text: Normalised text.
         offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
+        start: Where in ``text`` the search begins.
 
     Returns:
         The start of the first occurrence with clean edges, or -1.
     """
-    at = text.find(passage)
+    at = text.find(passage, start)
     while at >= 0:
         if not _cuts(text, offsets, at) and not _cuts(text, offsets, at + len(passage)):
             return at

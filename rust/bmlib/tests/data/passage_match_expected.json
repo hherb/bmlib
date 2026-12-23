@@ -8944,7 +8944,7 @@
         "难以",
         "難以"
       ],
-      "version": 3
+      "version": 4
     }
   },
   {
@@ -15847,5 +15847,593 @@
         5
       ]
     ]
+  },
+  {
+    "name": "find_passage/issue_950_exact_capital",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_full_stop",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_second_sentence",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_clause",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 70,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 13,
+      "text": "prespecified adverse events were observed in either group"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_clause_not",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 57,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 18,
+      "text": "differ significantly between the groups"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_contracted",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_hyphenated",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_then_again",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 107,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 76,
+      "text": "adverse events were observed in"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_capital_the_source_has",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 56,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 3,
+      "text": "Kaplan-Meier estimates were reported for the subgroup"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_in_another_clause",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 57,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 21,
+      "text": "patients were discharged on day two."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_in_another_paragraph",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 64,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 28,
+      "text": "Patients were followed for one year."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_two_words_back",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 66,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "prespecified adverse events were observed in either group."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_han",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_han_clause",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 16,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 7,
+      "text": "观察到严重不良事件"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_in_another_cell",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 64,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 34,
+      "text": "Assessors knew the allocation."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_ending_on_a_comma",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 48,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 3,
+      "text": "adverse events were observed in either group,"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_leading_space",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_han_further_off",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 17,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 9,
+      "text": "到严重不良事件。"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_near_comma_dropped",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9955156950672646,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_near_marker_dropped",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.994475138121547,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_near_clause",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 125,
+      "exact": false,
+      "similarity": 0.990990990990991,
+      "start": 13,
+      "text": "prespecified adverse events, including pneumothorax, hematoma, or cardiac arrest, were observed in either group."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_capital_roman_numeral",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_titlecase_is_no_capital",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 52,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 13,
+      "text": "ǆungla patients were seen at the clinic"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_cell_none",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 55,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 25,
+      "text": "Two patients withdrew consent."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_cell_capital",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 30,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 12,
+      "text": "fever on admission"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_one_line_break",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_without",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_number_abbreviation",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_opens_on_a_digit",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 44,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 3,
+      "text": "30-day deaths occurred in the treated arm"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_closing_quote_after_the_stop",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 73,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 14,
+      "text": "prespecified adverse events were observed in either group.\""
+    }
+  },
+  {
+    "name": "find_passage/issue_950_negated_relation",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_han_place_name",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_han_two_token_negation",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 15,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 5,
+      "text": "观察到两组间的差异。"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_kana_zu",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_marker_and_hyphen_dropped",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9807692307692307,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_overlapping_occurrences",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 17,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "pain pain"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_lone_full_stop",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 1,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_two_full_stops",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9814814814814815,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_abbreviation_stop",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_stop_inside_closing_bracket",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 50,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 4,
+      "text": "adverse events were observed in either group.)"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_number_before",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 41,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 4,
+      "text": "patients died in the treatment group."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_direction_before",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 43,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 6,
+      "text": "patients died in the treatment group."
+    }
+  },
+  {
+    "name": "find_passage/issue_950_direction_after",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 19,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "Mortality increased"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_japanese_negation_after",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 9,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 0,
+      "text": "有害事象は認められ"
+    }
+  },
+  {
+    "name": "find_passage/issue_950_after_cannot",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_after_failed",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_after_lack",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_fuzzy_best_window_only",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9917355371900827,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_950_exact_no_fuzzy_fallback",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
   }
 ]

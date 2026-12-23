@@ -6632,6 +6632,69 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   `为-0.5` was cut as `为`, `-`, `0.5` and a dropped minus was a dropped symbol,
   accepted at 0.988. The cost: a hyphen dropped from `白细胞介素-6` rejects.
   Test: `TestTokens::test_cuts`.
+- **A quote that starts just past a negation is rejected when it reads as a
+  whole sentence** (#950, the maintainer's call of 2026-12-23, over leaving it
+  and over rejecting every such match). `Prespecified ... adverse events ...
+  were observed in either group.` is word for word in a trial's `No
+  prespecified ...`, so it was an exact match, which nothing checked, and it
+  was cited with the claim reversed (#949's quote, with `The` in front, was
+  already rejected). Rejecting every match past a negation would cost `did not
+  <q>differ significantly between the groups</q>`, a right citation in a
+  common form. So the quote must present itself as a sentence: it ends on a
+  full stop (`.` or `。`), or it opens with a capital where the source has
+  none. Then the source's word directly before it is tested: one of
+  `NEGATION_WORDS`, a word ending `n't`, or a negated relation. A clause mark,
+  a paragraph break or a table cell's end (the canonical text's tab) between
+  the two means the word is not the quote's; a hyphen is looked past
+  (`Non-significant`), and so is any other symbol that is no clause mark.
+  - **An ellipsis is no full stop** (PR 951's review). `…` folds to `...`, so
+    `did not <q>differ significantly between the two treatment groups…</q>`,
+    accepted at 0.97 before the rule, was rejected by it, and `verify_quotes`
+    stops at a contradiction before it splits the quote at its ellipses. A
+    quote ending on `ELLIPSIS_MIN_DOTS` full stops or more says that it goes
+    on. The capital still decides: `Adverse events were observed…` rejects.
+  - **An exact occurrence** that fails is passed over and the next is tried.
+    With none left the match is rejected with similarity 1.0 and `NEGATION`,
+    and the fuzzy search is not run: no window scores above those occurrences,
+    and the guard never falls back to a worse one. So a near-verbatim place
+    further on that the source does not negate is not found
+    (`issue_950_exact_no_fuzzy_fallback`).
+  - **A fuzzy match's window** is tested at its start in the same way (the
+    pre-PR review): with the rule on the exact path alone, the same quote with
+    one comma dropped, or without the source's `[12]`, was still cited at
+    0.99. Only the best window is tested, as for every contradiction, so an
+    equally worded place further on is not tried
+    (`issue_950_fuzzy_best_window_only`).
+  - **The cost: a clause quoted with its closing full stop inside the answer's
+    own negation** (`did not <q>differ between the groups.</q>`) is rejected,
+    and so is one after `without`, `cannot`, `failed` or `lack`, which the list
+    holds too. An abbreviation's stop counts as a full stop
+    (`... and control vs.`). `no` for "number" before a digit rejects
+    (`Grant no 12345 was awarded.`). The Chinese characters are matched
+    wherever they stand, so a sentence quoted from just past `南非` (South
+    Africa) rejects, and a Japanese `ず` before a quote rejects although it
+    negates the clause that ends there. Outside canonical text a single line
+    break is no paragraph break (it is a PDF's line end), so a `none` ending
+    the line before rejects.
+  - **Measured** on StudyAnalyzer's 121 labelled quotes against its two fixture
+    papers (2026-12-23, a script outside this repository): no verdict changes.
+    45 of the quotes are exact matches; 37 of those end on a full stop and
+    none opens with a capital its paper lacks, so the full stop is the sign
+    that decides. In its real trial (`real_rct.xml`) the rule's own walk finds
+    a negation before 54 of 5,607 word starts. No model's answers were
+    measured for how often a clause is quoted that way.
+  - **Not covered**: a quote without a full stop that starts on a word the
+    source capitalises too (`Kaplan-Meier estimates were reported`) or on a
+    digit (`30-day deaths occurred`); a full stop inside a closing quote mark
+    or bracket (`... in either group."`); a negation further off (`No such
+    ...`); one of `UNSPACED_NEGATIONS` (`难以`); a number or a
+    direction before the quote (`Fewer patients ...`); and the same at
+    the quote's end (`... increased` from `... increased less`, or a Japanese
+    negation, which follows its verb).
+
+  Tests: the contract cases `exact-past-a-negation-*` and
+  `near-past-a-negation-*`; the oracle's `issue_950_*` cases hold each cost and
+  each limit above as it is.
 
 ## quality — what a PICO request failure is, and two reply fields (#573, #578)
 
