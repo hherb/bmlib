@@ -8565,5 +8565,276 @@
    "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A. It ended.",
    "min_similarity": 0.9
   }
+ },
+ {
+  "name": "find_passage/review_948_minus_sign_dropped_after_han",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异为0.5分并且具有统计学意义",
+   "text": "患者被随机分配到两组。与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异为-0.5分并且具有统计学意义。采用意向治疗分析。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_minus_sign_dropped_after_kana",
+  "fn": "find_passage",
+  "args": {
+   "passage": "主要評価項目である十二週時点の疼痛スコアの変化量における両群間の平均の差は2.3点であった",
+   "text": "患者は二群に割り付けられた。主要評価項目である十二週時点の疼痛スコアの変化量における両群間の平均の差は−2.3点であった。以上。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_dropped_zu_after_any_stem",
+  "fn": "find_passage",
+  "args": {
+   "passage": "治療群における追跡期間の中央値は二十四か月であり重篤な有害事象は両群のいずれの患者においても生じ、忍容性は良好であった",
+   "text": "患者は二群に割り付けられた。治療群における追跡期間の中央値は二十四か月であり重篤な有害事象は両群のいずれの患者においても生じず、忍容性は良好であった。以上。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_kana_voicing_is_not_an_accent",
+  "fn": "find_passage",
+  "args": {
+   "passage": "がん",
+   "text": "対象はかんである。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_arm_replaced_before_a_comma",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Colchicine, compared with placebo, reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "Methods were standard. Aspirin, compared with placebo, reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_last_list_item_replaced",
+  "fn": "find_passage",
+  "args": {
+   "passage": "the adverse events reported most often by the patients who were randomised to the active treatment group were headache, fatigue, vomiting",
+   "text": "We saw that the adverse events reported most often by the patients who were randomised to the active treatment group were headache, fatigue, nausea. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_first_list_item_replaced",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Vomiting, nausea and fatigue were reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres",
+   "text": "It began. Headache, nausea and fatigue were reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_comparator_replaced_after_vs",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres vs. metformin",
+   "text": "It began. Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres vs. placebo. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_last_item_replaced_after_a_chinese_comma",
+  "fn": "find_passage",
+  "args": {
+   "passage": "与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异包括头痛、皮疹、腹泻",
+   "text": "患者被随机分配到两组。与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异包括头痛、皮疹、恶心。采用意向治疗分析。",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_word_added_before_the_full_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres overall.",
+   "text": "It began. Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_article_for_a_negation_at_the_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. No treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_article_for_a_number_word_at_the_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The patients reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. Five patients reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/review_948_article_for_a_direction_at_the_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The doses reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. Lower doses reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "tokens/review_948_0",
+  "fn": "tokens",
+  "args": {
+   "text": "变化为-0.5分"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_0",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "变化为-0.5分"
+  }
+ },
+ {
+  "name": "tokens/review_948_1",
+  "fn": "tokens",
+  "args": {
+   "text": "差は−2.3点"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_1",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "差は−2.3点"
+  }
+ },
+ {
+  "name": "tokens/review_948_2",
+  "fn": "tokens",
+  "args": {
+   "text": "白细胞介素-6"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_2",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "白细胞介素-6"
+  }
+ },
+ {
+  "name": "tokens/review_948_3",
+  "fn": "tokens",
+  "args": {
+   "text": "IL-6为-6"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_3",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "IL-6为-6"
+  }
+ },
+ {
+  "name": "tokens/review_948_4",
+  "fn": "tokens",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_4",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "tokens/review_948_5",
+  "fn": "tokens",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_5",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "生じず"
+  }
+ },
+ {
+  "name": "tokens/review_948_6",
+  "fn": "tokens",
+  "args": {
+   "text": "ｽﾞ と ズ"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_6",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "ｽﾞ と ズ"
+  }
+ },
+ {
+  "name": "tokens/review_948_7",
+  "fn": "tokens",
+  "args": {
+   "text": "がん"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_7",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "がん"
+  }
+ },
+ {
+  "name": "tokens/review_948_8",
+  "fn": "tokens",
+  "args": {
+   "text": "ぱ"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_8",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "ぱ"
+  }
+ },
+ {
+  "name": "tokens/review_948_9",
+  "fn": "tokens",
+  "args": {
+   "text": "せざるを"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_9",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "せざるを"
+  }
+ },
+ {
+  "name": "tokens/review_948_10",
+  "fn": "tokens",
+  "args": {
+   "text": "เป็น-5"
+  }
+ },
+ {
+  "name": "normalize_with_offsets/review_948_10",
+  "fn": "normalize_with_offsets",
+  "args": {
+   "text": "เป็น-5"
+  }
  }
 ]

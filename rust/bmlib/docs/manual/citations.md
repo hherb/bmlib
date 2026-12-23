@@ -197,10 +197,11 @@ citation marker left out whole, such as `[12]`, excepted;
 `PassageContradiction`, `#[non_exhaustive]`; `as_str()` is Python's value);
 `NUMBER_WORDS`, `NEGATION_WORDS`, `UNSPACED_NEGATIONS`, `NEGATING_PREFIXES`,
 `DIRECTION_WORDS`, `ARTICLES` and `CONTRADICTION_RULES_VERSION` are the Python
-lists and version, held equal by the oracle; since #946 they hold Chinese and
-Japanese too. `fold_char`,
-`normalize_with_offsets` and `occurs_once` are the public normalisation, as in
-Python.
+lists and version, held equal by the oracle; since #946 the number, negation
+and direction lists hold Chinese and Japanese too, any changed letter rejects
+in Thai, Lao, Khmer and Myanmar, and a word added at the quote's start or end
+rejects where the source has another. `fold_char`, `normalize_with_offsets`
+and `occurs_once` are the public normalisation, as in Python.
 `split_at_ellipses` cuts a quote at its ellipses, as Python's does, for
 `quality::verify_quotes` to locate an elided quote piece by piece
 (`ELLIPSIS_PIECE_MIN_WORDS`; contract `tests/fixtures/quote_pieces.json`).

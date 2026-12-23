@@ -105,9 +105,15 @@ const INVISIBLE: &str = "\u{ad}\u{200b}\u{200c}\u{200d}\u{2060}\u{feff}";
 /// kept so a negated relation never folds to its positive form.
 const NEGATION_MARKS: [char; 3] = ['\u{338}', '\u{20d2}', '\u{20e5}'];
 
-/// Bump with any change to the word lists below or to how a passage is cut
-/// into tokens, since either can turn an accepted quote into a rejected one or
-/// back. Python's `CONTRADICTION_RULES_VERSION`, held equal by the oracle.
+/// The kana voicing marks, kept too: they are no accents, "ず" (not) and "す"
+/// (the ending of every verb) or "がん" (cancer) and "かん" being different words
+/// (#946).
+const KANA_VOICING_MARKS: [char; 2] = ['\u{3099}', '\u{309a}'];
+
+/// Bump with any change to the word lists or the rules of the guard below, or
+/// to how a passage is cut into tokens, since each can turn an accepted quote
+/// into a rejected one or back. Python's `CONTRADICTION_RULES_VERSION`, held
+/// equal by the oracle.
 pub const CONTRADICTION_RULES_VERSION: u32 = 3;
 
 /// Differing tokens that state a number without a digit (#651).
@@ -202,15 +208,43 @@ pub const ARTICLES: &[&str] = &["a", "an", "the"];
 
 /// Differing tokens that negate a claim; a token ending "n't" is one too.
 pub const NEGATION_WORDS: &[&str] = &[
-    "absence", "absent", "cannot", "fail", "failed", "fails", "lack", "lacked", "lacking", "lacks",
-    "neither", "never", "no", "non", "none", "nor", "not", "nothing", "without", "不", "无", "無",
-    "未", "非", "没", "沒", "否", "勿", "毋", "缺", "欠",
+    "absence",
+    "absent",
+    "cannot",
+    "fail",
+    "failed",
+    "fails",
+    "lack",
+    "lacked",
+    "lacking",
+    "lacks",
+    "neither",
+    "never",
+    "no",
+    "non",
+    "none",
+    "nor",
+    "not",
+    "nothing",
+    "without",
+    "不",
+    "无",
+    "無",
+    "未",
+    "非",
+    "没",
+    "沒",
+    "否",
+    "勿",
+    "毋",
+    "缺",
+    "欠",
+    // "ず", as folding leaves it.
+    "す\u{3099}",
 ];
 
 /// Negations of more than one token in a script written without spaces (#946),
-/// spelled as folding leaves them: it drops the dakuten, so "せず" is "せす".
-/// "す" alone would be every verb's ending, so "ず" is listed by what precedes
-/// it.
+/// spelled as folding leaves them ("ざる" with its voicing mark apart).
 pub const UNSPACED_NEGATIONS: &[&str] = &[
     "ない",
     "なく",
@@ -218,17 +252,7 @@ pub const UNSPACED_NEGATIONS: &[&str] = &[
     "なけれ",
     "なし",
     "ません",
-    "さるを",
-    "えす",
-    "けす",
-    "さす",
-    "せす",
-    "てきす",
-    "へす",
-    "めす",
-    "らす",
-    "れす",
-    "わす",
+    "さ\u{3099}る",
     "难以",
     "難以",
 ];
@@ -238,7 +262,7 @@ pub const UNSPACED_NEGATIONS: &[&str] = &[
 const FIRST_LISTED_UNSPACED: char = '\u{3000}';
 
 /// Normalised punctuation that ends a clause: a word the quote adds beside it
-/// replaces nothing.
+/// replaces nothing, unless the quote has the mark there too ([`word_past`]).
 const CLAUSE_ENDS: &[char] = &['.', ',', ';', ':', '!', '?', '。', '、'];
 
 /// Line breaks in the white space between two paragraphs.
@@ -449,9 +473,9 @@ fn typographic(c: char) -> Option<char> {
 ///
 /// Typographic quotes and dashes become ASCII, compatibility characters are
 /// decomposed (NFKD: "ﬁ" -> "fi", "²" -> "2"), accents and other combining
-/// marks are dropped except negation overlays, whitespace is dropped, and the
-/// result is lowercased. Returns an empty string for a character dropped
-/// entirely.
+/// marks are dropped except negation overlays and the kana voicing marks ("ず"
+/// stays distinct from "す"), whitespace is dropped, and the result is
+/// lowercased. Returns an empty string for a character dropped entirely.
 pub fn fold_char(c: char) -> String {
     // Fold before NFKD ("´" would decompose to a bare accent) and after it
     // (NFKD turns "⁻" into U+2212 and "‴" into primes).
@@ -462,7 +486,10 @@ pub fn fold_char(c: char) -> String {
         .nfkd()
         .filter_map(typographic)
         .filter(|&cp| {
-            (NEGATION_MARKS.contains(&cp) || canonical_combining_class(cp) == 0) && !is_py_space(cp)
+            (NEGATION_MARKS.contains(&cp)
+                || KANA_VOICING_MARKS.contains(&cp)
+                || canonical_combining_class(cp) == 0)
+                && !is_py_space(cp)
         })
         .flat_map(char::to_lowercase)
         .collect()
@@ -604,15 +631,19 @@ pub enum PassageContradiction {
     /// A differing token holds a digit (a value, a sign, a decimal point) or
     /// is one of [`NUMBER_WORDS`] ("two" for "twenty").
     Number,
-    /// A differing token negates: one of [`NEGATION_WORDS`], a word ending
-    /// "n't", a negated relation such as "≠", or the other side's word with
-    /// one of [`NEGATING_PREFIXES`] ("ineffective" for "effective").
+    /// A differing token negates: one of [`NEGATION_WORDS`], part of one of
+    /// [`UNSPACED_NEGATIONS`], a word ending "n't", a negated relation such as
+    /// "≠", or the other side's word with one of [`NEGATING_PREFIXES`]
+    /// ("ineffective" for "effective").
     Negation,
     /// A differing token is one of [`DIRECTION_WORDS`] ("increased",
     /// "lower", "<", "≥" ...).
     Direction,
     /// A word is replaced by another ("the INB group" for "the EI group") or
-    /// moved (two arms swapped), an article aside (#651).
+    /// moved (two arms swapped), an article aside (#651); a word is added at
+    /// the quote's start or end where the source has another; or any letter
+    /// differs in a script without word lists (Thai, Lao, Khmer, Myanmar;
+    /// #946).
     Word,
 }
 
@@ -689,9 +720,8 @@ impl std::error::Error for InvalidSimilarity {}
 /// A fuzzy match starts and ends on word boundaries (unless no boundary lies
 /// near an estimated edge). The match is accepted when the best similarity
 /// reaches `min_similarity` and the best window does not contradict the
-/// passage (a number, a negation or a direction differs, or a word is replaced
-/// or moved; then `contradiction` says which); its span then holds the original
-/// source wording.
+/// passage (then `contradiction` says how, see [`PassageContradiction`]); its
+/// span then holds the original source wording.
 /// A similarity of 0.0 means no candidate location was found: no fragment of
 /// the passage occurs in the text, or every one that does occurs more than
 /// `SEED_MAX_OCCURRENCES` times.
@@ -752,8 +782,8 @@ pub fn find_passage(
     if let Some(reason) = contradiction(
         &tokens(&norm_passage),
         &tokens(&norm_text[best_start..best_end]),
-        word_before(text, &norm_text, &offsets, best_start),
-        word_after(text, &norm_text, &offsets, best_end),
+        &tokens_before(text, &norm_text, &offsets, best_start),
+        &tokens_after(text, &norm_text, &offsets, best_end),
     ) {
         return Ok(PassageMatch {
             contradiction: Some(reason),
@@ -804,7 +834,7 @@ fn is_letter(c: char) -> bool {
 /// is a run of decimal digits, joined across a "." or middle dot between two
 /// digits (the middle dot spelled "."; a comma parts it, so "1,204" is three
 /// tokens), and opened by a "+" or "-" directly before a digit when no word
-/// character precedes it. A letter and a digit always part. Every other
+/// character precedes it but one of a script written without spaces ("为-0.5"). A letter and a digit always part. Every other
 /// character is a token of its own, and a combining mark joins whichever token
 /// it follows.
 pub(crate) fn tokens(text: &[char]) -> Vec<String> {
@@ -836,7 +866,10 @@ pub(crate) fn tokens(text: &[char]) -> Vec<String> {
             (true, kind)
         } else if kind == Some(TokenKind::Letters) && c == '\'' && after.is_some_and(is_letter) {
             (true, kind)
-        } else if (c == '+' || c == '-') && after_decimal && !before.is_some_and(is_word_char) {
+        } else if (c == '+' || c == '-')
+            && after_decimal
+            && !before.is_some_and(|b| is_word_char(b) && !is_unspaced_script(b))
+        {
             (false, Some(TokenKind::Number))
         } else {
             (false, Some(TokenKind::Symbol))
@@ -867,48 +900,75 @@ fn negates(word: &str, other: &str) -> bool {
             .any(|prefix| word.strip_prefix(prefix) == Some(other))
 }
 
-/// Whether the clause a window is cut from goes on before its `start`, as
-/// Python's `_word_beside`: the best window leaves out a source word the
-/// passage replaced at its very start or end, so the guard must know that a
-/// word stood there.
-fn word_before(original: &str, text: &[char], offsets: &[usize], start: usize) -> bool {
-    word_comes_first(original, text, offsets, (0..start).rev())
+/// The source's tokens before a window's `start`, nearest first, up to its next
+/// word, as Python's `_tokens_beside`: the best window leaves out a source word
+/// the passage replaced at its very start or end, so the guard must see what
+/// stood there. They stop at the first space past a word or number, a
+/// paragraph break or the end of the text.
+fn tokens_before(original: &str, text: &[char], offsets: &[usize], start: usize) -> Vec<String> {
+    let reach = reach_of_word(original, text, offsets, (0..start).rev());
+    let mut beside = tokens(&text[start - reach..start]);
+    beside.reverse();
+    beside
 }
 
-/// Whether the clause a window is cut from goes on after its exclusive `end`
-/// (see [`word_before`]): "group B" is located as "group", and the source goes
-/// on "A".
-fn word_after(original: &str, text: &[char], offsets: &[usize], end: usize) -> bool {
-    !CLAUSE_ENDS.contains(&text[end - 1])
-        && word_comes_first(original, text, offsets, end..text.len())
+/// The source's tokens after a window's exclusive `end` (see
+/// [`tokens_before`]): "group B" is located as "group", and the source goes on
+/// "A".
+fn tokens_after(original: &str, text: &[char], offsets: &[usize], end: usize) -> Vec<String> {
+    let reach = reach_of_word(original, text, offsets, end..text.len());
+    tokens(&text[end..end + reach])
 }
 
-/// Whether, along `indices`, a word or number comes before any clause end,
-/// paragraph break or end of the text. Brackets, quotes and dashes are looked
-/// past.
-fn word_comes_first(
+/// How many characters along `indices` come before the first space past a word
+/// or number, a paragraph break or the end of the text.
+fn reach_of_word(
     original: &str,
     text: &[char],
     offsets: &[usize],
     indices: impl Iterator<Item = usize>,
-) -> bool {
+) -> usize {
+    let mut word_seen = false;
+    let mut reach = 0;
     for index in indices {
-        let c = text[index];
-        if is_word_char(c) {
-            return true;
-        }
-        if CLAUSE_ENDS.contains(&c) {
-            return false;
-        }
-        if c == SPACE {
+        if text[index] == SPACE {
             let (from, to) = (offsets[index], offsets[index + 1]);
             let gap = original.chars().skip(from).take(to - from);
-            if gap.filter(|&c| c == '\n').count() >= PARAGRAPH_LINE_BREAKS {
-                return false;
+            if word_seen || gap.filter(|&c| c == '\n').count() >= PARAGRAPH_LINE_BREAKS {
+                break;
             }
         }
+        word_seen = word_seen || is_word_char(text[index]);
+        reach += 1;
     }
-    false
+    reach
+}
+
+/// The source word that a word the passage adds at a window's edge stands in
+/// for, as Python's `_word_past`. `beside` holds the source's tokens past that
+/// edge, `added` the passage's past the last one matched there and `unmatched`
+/// the window's own. None if the passage adds no word there or the clause ends
+/// before the source's next one. A clause mark ends it unless the passage has
+/// the mark there too: "fatigue, nausea" quoted as "fatigue, vomiting" goes on
+/// past the comma as the source does. Brackets, quotes and dashes are looked
+/// past.
+fn word_past<'a>(
+    beside: &'a [String],
+    added: &[String],
+    unmatched: &[String],
+) -> Option<&'a String> {
+    let is_word = |token: &String| token.chars().next_back().is_some_and(is_word_char);
+    let ends_clause = |token: &String| {
+        let mut chars = token.chars();
+        chars.next().is_some_and(|c| CLAUSE_ENDS.contains(&c)) && chars.next().is_none()
+    };
+    if !added.iter().any(is_word) || unmatched.iter().any(ends_clause) {
+        return None;
+    }
+    beside
+        .iter()
+        .find(|&token| is_word(token) || (ends_clause(token) && !added.contains(token)))
+        .filter(|&token| is_word(token))
 }
 
 /// Whether `tokens[start..end]` holds any part of one of
@@ -918,14 +978,9 @@ fn word_comes_first(
 fn touches_negation(tokens: &[String], start: usize, end: usize) -> bool {
     start < end
         && UNSPACED_NEGATIONS.iter().any(|phrase| {
-            let length = phrase.chars().count();
-            ((start + 1).saturating_sub(length)..end).any(|at| {
-                tokens.get(at..at + length).is_some_and(|run| {
-                    run.iter()
-                        .zip(phrase.chars())
-                        .all(|(token, c)| token.chars().eq([c]))
-                })
-            })
+            let phrase = self::tokens(&phrase.chars().collect::<Vec<_>>());
+            ((start + 1).saturating_sub(phrase.len())..end)
+                .any(|at| tokens.get(at..at + phrase.len()) == Some(&phrase[..]))
         })
 }
 
@@ -940,14 +995,14 @@ fn is_unlisted_script(c: char) -> bool {
 /// `_contradiction`: the tokens are aligned (the window as `a`, the passage as
 /// `b`) and every token left unmatched, on either side, is tested, except a
 /// bracketed citation marker left unmatched whole (a quote dropping the
-/// source's "[12]" changes no claim); then [`rewords`]. `word_before` and
-/// `word_after` say whether a source word stands beside the window
-/// ([`word_before`]), so a word the passage adds there replaces it.
+/// source's "[12]" changes no claim); then [`rewords`]. `before` and `after`
+/// are the source's tokens beside the window ([`tokens_before`]): a word the
+/// passage adds there replaces the source's.
 fn contradiction(
     passage: &[String],
     window: &[String],
-    word_before: bool,
-    word_after: bool,
+    before: &[String],
+    after: &[String],
 ) -> Option<PassageContradiction> {
     let (passage_ids, window_ids) = token_ids(passage, window);
     let mut matcher = SequenceMatcher::new(&passage_ids);
@@ -955,7 +1010,8 @@ fn contradiction(
     let (mut window_only, mut passage_only): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
     let mut negated = false;
     let (mut window_at, mut passage_at) = (0, 0);
-    for block in matcher.matching_blocks() {
+    let blocks = matcher.matching_blocks();
+    for block in &blocks {
         window_only.extend(without_citation_markers(&window[window_at..block.a]));
         passage_only.extend(without_citation_markers(&passage[passage_at..block.b]));
         negated = negated
@@ -963,6 +1019,25 @@ fn contradiction(
             || touches_negation(passage, passage_at, block.b);
         (window_at, passage_at) = (block.a + block.size, block.b + block.size);
     }
+    let first = &blocks[0];
+    let head = &passage[..first.b];
+    let word_before = word_past(before, head, &window[..first.a]);
+    // The last block is a sentinel; before it stands the last that matched, if any.
+    let last = &blocks[blocks.len().saturating_sub(2)];
+    let word_after = word_past(
+        after,
+        &passage[last.b + last.size..],
+        &window[last.a + last.size..],
+    );
+    // `rewords` lets an article added at the start by, so a listed word it stands
+    // in for is tested here ("The treatment" for "No treatment"). A digit there
+    // may be a superscript citation, so it is not.
+    let is_number = |word: &&String| word.chars().next_back().is_some_and(is_decimal);
+    window_only.extend(
+        word_before
+            .filter(|word| !is_number(word))
+            .map(String::as_str),
+    );
     let differing = || window_only.iter().chain(&passage_only).copied();
     if differing().any(|token| NUMBER_WORDS.contains(&token) || token.chars().any(is_decimal)) {
         return Some(PassageContradiction::Number);
@@ -984,7 +1059,7 @@ fn contradiction(
         return Some(PassageContradiction::Direction);
     }
     let unlisted = differing().any(|token| token.chars().next().is_some_and(is_unlisted_script));
-    (unlisted || rewords(passage, window, word_before, word_after))
+    (unlisted || rewords(passage, window, word_before.is_some(), word_after.is_some()))
         .then_some(PassageContradiction::Word)
 }
 
@@ -1536,12 +1611,13 @@ mod tests {
     fn unspaced_text_scores_a_bounded_number_of_windows() {
         // Every position is a word boundary there (#946).
         let sentence = "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录";
-        let text = (0..LONG_TEXT_REPEATS)
+        let text = (0..25)
             .map(|i| format!("第{i}节。患者被随机分配到两组。{sentence}。采用意向治疗分析。"))
             .collect::<Vec<_>>()
             .join("\n\n");
         let (m, windows) = find_counting(&sentence.replace("并且", "并"), &text);
         assert_eq!(m.span.as_ref().map(|s| s.text.as_str()), Some(sentence));
+        assert!(text.chars().count() > MAX_WINDOWS_SCORED);
         assert!(windows > 0 && windows <= MAX_WINDOWS_SCORED, "{windows}");
     }
 
@@ -1565,7 +1641,7 @@ mod tests {
 
     fn contradiction_of(passage: &[&str], window: &[&str]) -> Option<PassageContradiction> {
         let owned = |tokens: &[&str]| tokens.iter().map(|t| t.to_string()).collect::<Vec<_>>();
-        contradiction(&owned(passage), &owned(window), false, false)
+        contradiction(&owned(passage), &owned(window), &[], &[])
     }
 
     // TestTokens' prefix and side tests, from tests/test_passage_match.py.

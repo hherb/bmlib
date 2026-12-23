@@ -75,7 +75,10 @@ bounded number of window scores (independent of the passage length), each a
 length ``P``. The seed lookups are linear in the text length. Measured on
 prose in bmlibrarian, before the module moved here (no bmlib script re-derives
 it): a sentence takes a few milliseconds, a 1 kB passage about 0.1 s, a 2 kB
-passage up to about 2 s.
+passage up to about 2 s. In a script written without spaces every position is
+a word boundary, so more windows are scored: on made-up Chinese text (PR #948)
+a 300-character passage took 0.03 s, 1,000 characters up to 1 s and 2,000
+characters 4 to 25 s.
 """
 
 from __future__ import annotations
@@ -84,7 +87,7 @@ import bisect
 import math
 import unicodedata
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from enum import StrEnum
@@ -137,8 +140,12 @@ _TYPOGRAPHIC_FOLDS = str.maketrans(
 # Combining overlays that negate their base character ("≠" is "=" + U+0338);
 # kept so a negated relation never folds to its positive form.
 _NEGATION_MARKS = frozenset("\u0338\u20d2\u20e5")
-# Bump with any change to the word lists below or to how _tokens cuts text,
-# since either can turn an accepted quote into a rejected one or back;
+# The kana voicing marks, kept too: they are no accents, "ず" (not) and "す" (the
+# ending of every verb) or "がん" (cancer) and "かん" being different words (#946).
+_KANA_VOICING_MARKS = frozenset("\u3099\u309a")
+# Bump with any change to the word lists or the rules of the guard below, or to
+# how _tokens cuts text, since each can turn an accepted quote into a rejected
+# one or back;
 # tests/test_passage_match.py pins it to a digest of the guard's code and data.
 CONTRADICTION_RULES_VERSION = 3
 # Differing tokens that state a number without a digit (#651).
@@ -169,15 +176,13 @@ NEGATION_WORDS = frozenset(
         "lacked", "lacking", "lacks", "neither", "never", "no", "non", "none",
         "nor", "not", "nothing", "without",
         "不", "无", "無", "未", "非", "没", "沒", "否", "勿", "毋", "缺", "欠",
+        "す\u3099",  # "ず", as fold_char() leaves it
     }
 )  # fmt: skip
 # Negations of more than one token in a script written without spaces (#946),
-# spelled as fold_char() leaves them: it drops the dakuten, so "せず" is "せす".
-# "す" alone would be every verb's ending, so "ず" is listed by what precedes it.
+# spelled as fold_char() leaves them ("ざる" with its voicing mark apart).
 UNSPACED_NEGATIONS = (
-    "ない", "なく", "なかっ", "なけれ", "なし", "ません", "さるを",
-    "えす", "けす", "さす", "せす", "てきす", "へす", "めす", "らす", "れす", "わす",
-    "难以", "難以",
+    "ない", "なく", "なかっ", "なけれ", "なし", "ません", "さ\u3099る", "难以", "難以",
 )  # fmt: skip
 # A differing token that is a differing token of the other side with one of
 # these in front negates it ("ineffective", "asymptomatic", "unlikely").
@@ -219,7 +224,7 @@ _DECIMAL_POINTS = {".": ".", "\u00b7": "."}
 # Khmer, Myanmar) lie below this code point; kana and Han lie above it.
 _FIRST_LISTED_UNSPACED = "\u3000"
 # Normalised punctuation that ends a clause: a word the quote adds beside it
-# replaces nothing.
+# replaces nothing, unless the quote has the mark there too (_word_past).
 _CLAUSE_ENDS = frozenset(".,;:!?。、")
 # Line breaks in the white space between two paragraphs.
 _PARAGRAPH_LINE_BREAKS = 2
@@ -240,15 +245,18 @@ class PassageContradiction(StrEnum):
     """A differing token holds a digit (a value, a sign, a decimal point) or is
     one of ``NUMBER_WORDS`` ("two" for "twenty")."""
     NEGATION = "negation"
-    """A differing token negates: one of ``NEGATION_WORDS``, a word ending
-    "n't", a negated relation such as "≠", or the other side's word with one
-    of ``NEGATING_PREFIXES`` ("ineffective" for "effective")."""
+    """A differing token negates: one of ``NEGATION_WORDS``, part of one of
+    ``UNSPACED_NEGATIONS``, a word ending "n't", a negated relation such as
+    "≠", or the other side's word with one of ``NEGATING_PREFIXES``
+    ("ineffective" for "effective")."""
     DIRECTION = "direction"
     """A differing token is one of ``DIRECTION_WORDS`` ("increased",
     "lower", "<", "≥" ...)."""
     WORD = "word"
     """A word is replaced by another ("the INB group" for "the EI group") or
-    moved (two arms swapped), an article aside (#651)."""
+    moved (two arms swapped), an article aside (#651); a word is added at the
+    quote's start or end where the source has another; or any letter differs in
+    a script without word lists (Thai, Lao, Khmer, Myanmar; #946)."""
 
 
 @dataclass(frozen=True)
@@ -331,8 +339,9 @@ def fold_char(char: str) -> str:
     Typographic quotes and dashes become ASCII, compatibility characters
     are decomposed (NFKD: "ﬁ" -> "fi", "²" -> "2"), accents and other
     combining marks are dropped (so NFC and NFD spellings compare equal)
-    except negation overlays ("≠" stays distinct from "="), whitespace NFKD
-    produces is dropped, and the result is lowercased.
+    except negation overlays ("≠" stays distinct from "=") and the kana
+    voicing marks ("ず" stays distinct from "す"), whitespace NFKD produces is
+    dropped, and the result is lowercased.
 
     Args:
         char: A single character.
@@ -349,7 +358,11 @@ def fold_char(char: str) -> str:
     return "".join(
         code_point
         for code_point in decomposed
-        if (code_point in _NEGATION_MARKS or not unicodedata.combining(code_point))
+        if (
+            code_point in _NEGATION_MARKS
+            or code_point in _KANA_VOICING_MARKS
+            or not unicodedata.combining(code_point)
+        )
         and not code_point.isspace()
     ).lower()
 
@@ -481,9 +494,8 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     often (more than ``SEED_MAX_OCCURRENCES`` times) to locate it.
 
     A fuzzy match whose best window reaches the threshold but contradicts the
-    passage (a number, a negation or a direction differs, or a word is
-    replaced or moved) is rejected with that window's similarity and
-    ``contradiction`` set.
+    passage is rejected with that window's similarity and ``contradiction``
+    set (:class:`PassageContradiction` says what counts).
 
     Args:
         passage: Passage to locate (e.g. an LLM's "verbatim" quote).
@@ -534,8 +546,8 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     contradiction = _contradiction(
         _tokens(norm_passage),
         _tokens(norm_text[best_start:best_end]),
-        word_before=_word_beside(text, norm_text, offsets, best_start, -1),
-        word_after=_word_beside(text, norm_text, offsets, best_end, 1),
+        before=_tokens_beside(text, norm_text, offsets, best_start, -1),
+        after=_tokens_beside(text, norm_text, offsets, best_end, 1),
     )
     if contradiction is not None:
         return PassageMatch(similarity=best_similarity, contradiction=contradiction)
@@ -579,7 +591,11 @@ def _tokens(text: str) -> list[str]:
             extends, char_kind, char = True, kind, _DECIMAL_POINTS[char]
         elif kind == "letters" and char == "'" and _is_letter(after):
             extends, char_kind = True, kind
-        elif char in "+-" and after.isdecimal() and not (before and _is_word_char(before)):
+        elif (
+            char in "+-"
+            and after.isdecimal()
+            and not (before and _is_word_char(before) and not is_unspaced_script(before))
+        ):
             extends, char_kind = False, "number"
         else:
             extends, char_kind = False, "symbol"
@@ -594,12 +610,12 @@ def _tokens(text: str) -> list[str]:
     return tokens
 
 
-def _word_beside(original: str, text: str, offsets: list[int], edge: int, step: int) -> bool:
-    """Whether the clause a window is cut from goes on past the window's edge.
+def _tokens_beside(original: str, text: str, offsets: list[int], edge: int, step: int) -> list[str]:
+    """The source's tokens beside a window's edge, nearest first, up to its next word.
 
     The best window leaves out a source word the passage replaced at its very
-    start or end, so the guard must know that a word stood there: "group B" is
-    located as "group", and the source goes on "A".
+    start or end ("group B" is located as "group", and the source goes on "A"),
+    so the guard must see what stood there.
 
     Args:
         original: Original (un-normalised) text, for its paragraph breaks.
@@ -609,32 +625,54 @@ def _word_beside(original: str, text: str, offsets: list[int], edge: int, step: 
         step: -1 to look before a start, 1 to look after an end.
 
     Returns:
-        True if a word or number comes before any clause end, paragraph break
-        or end of the text. Brackets, quotes and dashes are looked past.
+        The tokens up to the first space past a word or number, a paragraph
+        break or the end of the text, whichever comes first.
     """
-    if step > 0 and text[edge - 1] in _CLAUSE_ENDS:
-        return False
-    index = edge if step > 0 else edge - 1
-    while 0 <= index < len(text):
-        char = text[index]
-        if _is_word_char(char):
-            return True
-        if char in _CLAUSE_ENDS:
-            return False
-        if char == _SPACE:
-            gap = original[offsets[index] : offsets[index + 1]]
-            if gap.count("\n") >= _PARAGRAPH_LINE_BREAKS:
-                return False
-        index += step
-    return False
+    at = edge if step > 0 else edge - 1
+    word_seen = False
+    while 0 <= at < len(text):
+        if text[at] == _SPACE and (
+            word_seen
+            or original[offsets[at] : offsets[at + 1]].count("\n") >= _PARAGRAPH_LINE_BREAKS
+        ):
+            break
+        word_seen = word_seen or _is_word_char(text[at])
+        at += step
+    return _tokens(text[edge:at]) if step > 0 else _tokens(text[at + 1 : edge])[::-1]
+
+
+def _word_past(beside: Sequence[str], added: list[str], unmatched: list[str]) -> str:
+    """The source word that a word the passage adds at a window's edge stands in for.
+
+    Args:
+        beside: The source's tokens past that edge (:func:`_tokens_beside`).
+        added: The passage's tokens past the last one matched at that edge.
+        unmatched: The window's own tokens past the last one matched there.
+
+    Returns:
+        The next source word or number, or "" if the passage adds none there or
+        the clause ends before it. A clause mark ends it unless the passage has
+        the mark there too: "fatigue, nausea" quoted as "fatigue, vomiting" goes
+        on past the comma as the source does. Brackets, quotes and dashes are
+        looked past.
+    """
+    adds_word = any(_is_word_char(token[-1]) for token in added)
+    if not adds_word or not _CLAUSE_ENDS.isdisjoint(unmatched):
+        return ""
+    for token in beside:
+        if _is_word_char(token[-1]):
+            return token
+        if token in _CLAUSE_ENDS and token not in added:
+            return ""
+    return ""
 
 
 def _contradiction(
     passage: list[str],
     window: list[str],
     *,
-    word_before: bool = False,
-    word_after: bool = False,
+    before: Sequence[str] = (),
+    after: Sequence[str] = (),
 ) -> PassageContradiction | None:
     """Whether a window's tokens contradict the passage's (see :func:`_tokens`).
 
@@ -646,20 +684,21 @@ def _contradiction(
     Args:
         passage: Tokens of the normalised passage.
         window: Tokens of the normalised window.
-        word_before: Whether a source word stands before the window
-            (:func:`_word_beside`), so a word the passage adds there replaces it.
-        word_after: The same after the window.
+        before: The source's tokens before the window, nearest first
+            (:func:`_tokens_beside`): a word the passage adds there replaces the
+            source's.
+        after: The same after the window.
 
     Returns:
         The first :class:`PassageContradiction` (in declaration order) any
         unmatched token shows, or None.
     """
-    matcher = SequenceMatcher(None, window, passage, autojunk=False)
+    blocks = SequenceMatcher(None, window, passage, autojunk=False).get_matching_blocks()
     window_only: list[str] = []
     passage_only: list[str] = []
     negated = False
     window_at = passage_at = 0
-    for block in matcher.get_matching_blocks():
+    for block in blocks:
         window_only += _without_citation_markers(window[window_at : block.a])
         passage_only += _without_citation_markers(passage[passage_at : block.b])
         negated = (
@@ -668,6 +707,16 @@ def _contradiction(
             or _touches_negation(passage, passage_at, block.b)
         )
         window_at, passage_at = block.a + block.size, block.b + block.size
+    head = passage[: blocks[0].b]
+    word_before = _word_past(before, head, window[: blocks[0].a])
+    # The last block is a sentinel; before it stands the last that matched, if any.
+    last = blocks[-2] if len(blocks) > 1 else blocks[-1]
+    word_after = _word_past(after, passage[last.b + last.size :], window[last.a + last.size :])
+    # _rewords lets an article added at the start by, so a listed word it stands
+    # in for is tested here ("The treatment" for "No treatment"). A digit there
+    # may be a superscript citation, so it is not.
+    if word_before and not word_before[-1].isdecimal():
+        window_only.append(word_before)
     differing = window_only + passage_only
     if any(token in NUMBER_WORDS or any(char.isdecimal() for char in token) for token in differing):
         return PassageContradiction.NUMBER
@@ -689,7 +738,7 @@ def _contradiction(
     if any(token in DIRECTION_WORDS for token in differing):
         return PassageContradiction.DIRECTION
     if any(_is_unlisted_script(token[0]) for token in differing) or _rewords(
-        passage, window, word_before, word_after
+        passage, window, bool(word_before), bool(word_after)
     ):
         return PassageContradiction.WORD
     return None
@@ -702,8 +751,8 @@ def _touches_negation(tokens: list[str], start: int, end: int) -> bool:
     negation than one that loses the whole "ない".
     """
     return start < end and any(
-        tokens[at : at + len(phrase)] == list(phrase)
-        for phrase in UNSPACED_NEGATIONS
+        tokens[at : at + len(phrase)] == phrase
+        for phrase in map(_tokens, UNSPACED_NEGATIONS)
         for at in range(max(start - len(phrase) + 1, 0), end)
     )
 

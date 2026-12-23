@@ -146,6 +146,7 @@ The Python library is documented separately, in the repository's
   as in Python; the argument is the root `CHANGELOG.md`'s). `NUMBER_WORDS`,
   `NEGATION_WORDS` and `DIRECTION_WORDS` hold Chinese and Japanese characters,
   `UNSPACED_NEGATIONS` is new, and `CONTRADICTION_RULES_VERSION` is 3.
+  `fold_char` keeps the kana voicing marks, so `がん` no longer matches `かん`.
 - **`find_passage` rejects a quote that replaces or moves a word, or changes a
   spelled-out number** (#651, as in Python; the argument is the root
   `CHANGELOG.md`'s). `PassageContradiction::Word` (`"word"`) is new

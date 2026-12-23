@@ -133,13 +133,23 @@ All notable changes to bmlib are documented here. The format is based on
   `低`), and the new `UNSPACED_NEGATIONS` the negations of several (`ない`,
   `难以`). Until now a quote that dropped `不` or `十` from a sentence standing
   in a paragraph of its own was accepted at 0.99. Thai, Lao, Khmer and Myanmar
-  have no lists, so any changed letter there rejects.
+  have no lists, so any changed letter there rejects. A sign directly after
+  such a character belongs to its number (`为-0.5`), so a dropped minus rejects.
+- **`fold_char` keeps the kana voicing marks** (#946, Python and Rust). It
+  dropped them as accents, so `がん` (cancer) matched `かん` exactly and `ず`
+  (not) read as `す`. `normalize_with_offsets`, `occurs_once`, `find_passage`
+  and the title comparison of `store_publication` now tell them apart; the
+  half-width, composed and decomposed spellings still compare equal.
 - **`find_passage` rejects a word replaced at the quote's very start or end**
   (Python and Rust; the case #651 missed). The best window left the source's
   word out, so `randomised to group B` was accepted for a source saying
-  `group A` (0.994, cited as `randomised to group`). A word added at an edge now
-  counts as a replacement when the source has a word there in the same clause;
-  an article added at the start does not. `CONTRADICTION_RULES_VERSION` is 3.
+  `group A` (0.991 in a 107-character quote, cited as `randomised to group`). A
+  word added at an edge now counts as a replacement when the source has a word
+  there in the same clause, or past a clause mark the quote has too
+  (`fatigue, vomiting` for `fatigue, nausea`, `vs. metformin` for
+  `vs. placebo`). An article added at the start does not, unless the source has
+  a listed word there (`The treatment` for `No treatment`).
+  `CONTRADICTION_RULES_VERSION` is 3.
 - **`find_passage` rejects a quote that replaces or moves a word, or changes a
   spelled-out number** (#651, Python and Rust). A quote naming the wrong trial
   arm once (`the INB group` for `the EI group`) scored 0.993 in a 210-character

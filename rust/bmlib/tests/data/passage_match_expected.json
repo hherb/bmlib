@@ -7269,7 +7269,7 @@
     "name": "find_passage/random_085_8",
     "ok": true,
     "value": {
-      "contradiction": "word",
+      "contradiction": "direction",
       "end": null,
       "exact": false,
       "similarity": 0.9769585253456221,
@@ -7401,7 +7401,7 @@
     "name": "find_passage/random_090_4",
     "ok": true,
     "value": {
-      "contradiction": "word",
+      "contradiction": "number",
       "end": null,
       "exact": false,
       "similarity": 0.967741935483871,
@@ -7738,7 +7738,7 @@
     "name": "find_passage/low_threshold/0.5/02",
     "ok": true,
     "value": {
-      "contradiction": "word",
+      "contradiction": "direction",
       "end": null,
       "exact": false,
       "similarity": 0.9736842105263158,
@@ -8834,6 +8834,7 @@
         "not",
         "nothing",
         "without",
+        "ず",
         "不",
         "勿",
         "否",
@@ -8939,17 +8940,7 @@
         "なけれ",
         "なし",
         "ません",
-        "さるを",
-        "えす",
-        "けす",
-        "さす",
-        "せす",
-        "てきす",
-        "へす",
-        "めす",
-        "らす",
-        "れす",
-        "わす",
+        "ざる",
         "难以",
         "難以"
       ],
@@ -9538,7 +9529,7 @@
       "abc",
       "ひ",
       "ら",
-      "か",
+      "が",
       "な",
       "カ",
       "ナ"
@@ -12021,7 +12012,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12033,7 +12024,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12045,7 +12036,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12057,7 +12048,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12069,7 +12060,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12081,7 +12072,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12093,7 +12084,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12105,7 +12096,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12117,7 +12108,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12129,7 +12120,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12141,7 +12132,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12153,7 +12144,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12165,7 +12156,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12177,7 +12168,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12189,7 +12180,7 @@
       "contradiction": "direction",
       "end": null,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": null,
       "text": null
     }
@@ -12201,7 +12192,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12213,7 +12204,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12225,7 +12216,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12237,7 +12228,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12249,7 +12240,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12261,7 +12252,7 @@
       "contradiction": "negation",
       "end": null,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": null,
       "text": null
     }
@@ -12273,7 +12264,7 @@
       "contradiction": "negation",
       "end": null,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": null,
       "text": null
     }
@@ -12285,7 +12276,7 @@
       "contradiction": "negation",
       "end": null,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": null,
       "text": null
     }
@@ -12297,7 +12288,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12309,7 +12300,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.975,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12321,7 +12312,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12333,7 +12324,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12345,7 +12336,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12357,7 +12348,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12369,7 +12360,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12381,7 +12372,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12393,7 +12384,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12405,7 +12396,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12417,7 +12408,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.975,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12429,7 +12420,7 @@
       "contradiction": "direction",
       "end": null,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": null,
       "text": null
     }
@@ -12441,7 +12432,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12453,7 +12444,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.987012987012987,
+      "similarity": 0.9876543209876543,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12477,7 +12468,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12489,7 +12480,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12501,7 +12492,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12513,7 +12504,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12525,7 +12516,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12537,7 +12528,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12549,7 +12540,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12561,7 +12552,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12573,7 +12564,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12585,7 +12576,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12597,7 +12588,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12609,7 +12600,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12621,7 +12612,7 @@
       "contradiction": null,
       "end": 50,
       "exact": false,
-      "similarity": 0.9873417721518988,
+      "similarity": 0.9879518072289156,
       "start": 11,
       "text": "両群の全死亡に統計学的に有意な差は認められなかったが入院期間は介入群で短縮した"
     }
@@ -12645,7 +12636,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12657,7 +12648,7 @@
       "contradiction": "direction",
       "end": null,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": null,
       "text": null
     }
@@ -12669,7 +12660,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12681,7 +12672,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12693,7 +12684,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12705,7 +12696,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12717,7 +12708,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12729,7 +12720,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12741,7 +12732,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12753,7 +12744,7 @@
       "contradiction": "direction",
       "end": null,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": null,
       "text": null
     }
@@ -12765,7 +12756,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12777,7 +12768,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12789,7 +12780,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12801,7 +12792,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12810,12 +12801,12 @@
     "name": "find_passage/unspaced_dropped_ja_zu_15",
     "ok": true,
     "value": {
-      "contradiction": "negation",
-      "end": null,
+      "contradiction": null,
+      "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
-      "start": null,
-      "text": null
+      "similarity": 0.9887640449438202,
+      "start": 8,
+      "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
   },
   {
@@ -12825,7 +12816,7 @@
       "contradiction": "negation",
       "end": null,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9772727272727273,
       "start": null,
       "text": null
     }
@@ -12837,7 +12828,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12849,7 +12840,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12861,7 +12852,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12873,7 +12864,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12885,7 +12876,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12897,7 +12888,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9772727272727273,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12909,7 +12900,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12921,7 +12912,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12933,7 +12924,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12945,7 +12936,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12957,7 +12948,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12969,7 +12960,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12981,7 +12972,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -12993,7 +12984,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13005,7 +12996,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13017,7 +13008,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13029,7 +13020,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13041,7 +13032,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13053,7 +13044,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13065,7 +13056,7 @@
       "contradiction": "negation",
       "end": null,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": null,
       "text": null
     }
@@ -13077,7 +13068,7 @@
       "contradiction": "negation",
       "end": null,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": null,
       "text": null
     }
@@ -13089,7 +13080,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13101,7 +13092,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13113,7 +13104,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13125,7 +13116,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9882352941176471,
+      "similarity": 0.9887640449438202,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13149,7 +13140,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13161,7 +13152,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13173,7 +13164,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13185,7 +13176,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13197,7 +13188,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13209,7 +13200,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13221,7 +13212,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13233,7 +13224,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13245,7 +13236,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13257,7 +13248,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13269,7 +13260,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13281,7 +13272,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13293,7 +13284,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13305,7 +13296,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -13317,7 +13308,7 @@
       "contradiction": null,
       "end": 51,
       "exact": false,
-      "similarity": 0.9885057471264368,
+      "similarity": 0.989010989010989,
       "start": 8,
       "text": "治療後の生存率に群間差は認められず安全性の面でも新たな懸念は報告されていないと結論した"
     }
@@ -14706,12 +14697,12 @@
     "name": "find_passage/edge_end_added_so_after_'We enrolled adults.'20",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 128,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9818181818181818,
-      "start": 20,
-      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -14850,12 +14841,12 @@
     "name": "find_passage/edge_end_added_so_after_'Of note ('9",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 117,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9773755656108597,
-      "start": 8,
-      "text": "(The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -14994,12 +14985,12 @@
     "name": "find_passage/edge_end_added_so_after_'Results'9",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 117,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9818181818181818,
-      "start": 9,
-      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -15138,12 +15129,12 @@
     "name": "find_passage/edge_end_added_so_after_'Results'8",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 116,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9818181818181818,
-      "start": 8,
-      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -15282,12 +15273,12 @@
     "name": "find_passage/edge_end_added_so_after_'In 40'6",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 114,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9818181818181818,
-      "start": 6,
-      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+      "start": null,
+      "text": null
     }
   },
   {
@@ -15426,12 +15417,435 @@
     "name": "find_passage/edge_end_added_so_after_''0",
     "ok": true,
     "value": {
-      "contradiction": null,
-      "end": 108,
+      "contradiction": "word",
+      "end": null,
       "exact": false,
       "similarity": 0.9818181818181818,
-      "start": 0,
-      "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to group A."
+      "start": null,
+      "text": null
     }
+  },
+  {
+    "name": "find_passage/review_948_minus_sign_dropped_after_han",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9879518072289156,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_minus_sign_dropped_after_kana",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9894736842105263,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_dropped_zu_after_any_stem",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.984375,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_kana_voicing_is_not_an_accent",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": null,
+      "exact": false,
+      "similarity": 0.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_arm_replaced_before_a_comma",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9663608562691132,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_last_list_item_replaced",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9660377358490566,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_first_list_item_replaced",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9652996845425867,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_comparator_replaced_after_vs",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9675324675324676,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_last_item_replaced_after_a_chinese_comma",
+    "ok": true,
+    "value": {
+      "contradiction": "word",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9722222222222222,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_word_added_before_the_full_stop",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 156,
+      "exact": false,
+      "similarity": 0.9733333333333334,
+      "start": 10,
+      "text": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres."
+    }
+  },
+  {
+    "name": "find_passage/review_948_article_for_a_negation_at_the_start",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9859154929577465,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_article_for_a_number_word_at_the_start",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9858156028368794,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/review_948_article_for_a_direction_at_the_start",
+    "ok": true,
+    "value": {
+      "contradiction": "direction",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9855072463768116,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "tokens/review_948_0",
+    "ok": true,
+    "value": [
+      "变",
+      "化",
+      "为",
+      "-0.5",
+      "分"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_0",
+    "ok": true,
+    "value": [
+      "变化为-0.5分",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_1",
+    "ok": true,
+    "value": [
+      "差",
+      "は",
+      "-2.3",
+      "点"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_1",
+    "ok": true,
+    "value": [
+      "差は-2.3点",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_2",
+    "ok": true,
+    "value": [
+      "白",
+      "细",
+      "胞",
+      "介",
+      "素",
+      "-6"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_2",
+    "ok": true,
+    "value": [
+      "白细胞介素-6",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_3",
+    "ok": true,
+    "value": [
+      "il",
+      "-",
+      "6",
+      "为",
+      "-6"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_3",
+    "ok": true,
+    "value": [
+      "il-6为-6",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_4",
+    "ok": true,
+    "value": [
+      "生",
+      "じ",
+      "ず"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_4",
+    "ok": true,
+    "value": [
+      "生じず",
+      [
+        0,
+        1,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_5",
+    "ok": true,
+    "value": [
+      "生",
+      "じ",
+      "ず"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_5",
+    "ok": true,
+    "value": [
+      "生じず",
+      [
+        0,
+        1,
+        1,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_6",
+    "ok": true,
+    "value": [
+      "ズ",
+      "と",
+      "ズ"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_6",
+    "ok": true,
+    "value": [
+      "ズ と ズ",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_7",
+    "ok": true,
+    "value": [
+      "が",
+      "ん"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_7",
+    "ok": true,
+    "value": [
+      "がん",
+      [
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_8",
+    "ok": true,
+    "value": [
+      "ぱ"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_8",
+    "ok": true,
+    "value": [
+      "ぱ",
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_9",
+    "ok": true,
+    "value": [
+      "せ",
+      "ざ",
+      "る",
+      "を"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_9",
+    "ok": true,
+    "value": [
+      "せざるを",
+      [
+        0,
+        1,
+        1,
+        2,
+        3
+      ]
+    ]
+  },
+  {
+    "name": "tokens/review_948_10",
+    "ok": true,
+    "value": [
+      "เ",
+      "ป็",
+      "น",
+      "-5"
+    ]
+  },
+  {
+    "name": "normalize_with_offsets/review_948_10",
+    "ok": true,
+    "value": [
+      "เป็น-5",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ]
   }
 ]

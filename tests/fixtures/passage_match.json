@@ -1279,17 +1279,18 @@
    }
   },
   {
-   "name": "word-added-at-the-end-of-a-sentence",
+   "name": "word-replaced-past-the-full-stop",
    "passage": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI. Yes",
    "text": "We enrolled adults. The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI. It ended.",
    "min_similarity": 0.95,
    "expected": {
-    "matched": true,
+    "matched": false,
     "exact": false,
-    "start": 20,
-    "end": 123,
-    "text": "The length of hospital stay over the twelve months of follow-up was lower in patients randomised to EI.",
-    "min_similarity_at_least": 0.95
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
    }
   },
   {
@@ -1318,6 +1319,687 @@
     "end": 115,
     "text": "patients had a shorter hospital stay than those in the control group over the twelve months of follow-up.",
     "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "minus-sign-dropped-after-han",
+   "passage": "与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异为0.5分并且具有统计学意义",
+   "text": "患者被随机分配到两组。与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异为-0.5分并且具有统计学意义。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "minus-sign-dropped-after-kana",
+   "passage": "主要評価項目である十二週時点の疼痛スコアの変化量における両群間の平均の差は2.3点であった",
+   "text": "患者は二群に割り付けられた。主要評価項目である十二週時点の疼痛スコアの変化量における両群間の平均の差は−2.3点であった。以上。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "dropped-zu-after-any-stem",
+   "passage": "治療群における追跡期間の中央値は二十四か月であり重篤な有害事象は両群のいずれの患者においても生じ、忍容性は良好であった",
+   "text": "患者は二群に割り付けられた。治療群における追跡期間の中央値は二十四か月であり重篤な有害事象は両群のいずれの患者においても生じず、忍容性は良好であった。以上。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "kana-voicing-is-not-an-accent",
+   "passage": "がん",
+   "text": "対象はかんである。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null
+   }
+  },
+  {
+   "name": "arm-replaced-before-a-comma",
+   "passage": "Colchicine, compared with placebo, reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "Methods were standard. Aspirin, compared with placebo, reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "last-list-item-replaced",
+   "passage": "the adverse events reported most often by the patients who were randomised to the active treatment group were headache, fatigue, vomiting",
+   "text": "We saw that the adverse events reported most often by the patients who were randomised to the active treatment group were headache, fatigue, nausea. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "first-list-item-replaced",
+   "passage": "Vomiting, nausea and fatigue were reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres",
+   "text": "It began. Headache, nausea and fatigue were reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "comparator-replaced-after-vs",
+   "passage": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres vs. metformin",
+   "text": "It began. Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres vs. placebo. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "last-item-replaced-after-a-chinese-comma",
+   "passage": "与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异包括头痛、皮疹、腹泻",
+   "text": "患者被随机分配到两组。与安慰剂组相比治疗组在第十二周时疼痛评分的平均变化差异包括头痛、皮疹、恶心。采用意向治疗分析。",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "word-added-before-the-full-stop",
+   "passage": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres overall.",
+   "text": "It began. Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 10,
+    "end": 156,
+    "text": "Early treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "article-for-a-negation-at-the-start",
+   "passage": "The treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. No treatment reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "article-for-a-number-word-at-the-start",
+   "passage": "The patients reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. Five patients reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "article-for-a-direction-at-the-start",
+   "passage": "The doses reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres.",
+   "text": "It began. Lower doses reduced the incidence of postoperative atrial fibrillation in adults who had undergone elective cardiac surgery at twelve centres. It ended.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "direction"
+   }
+  },
+  {
+   "name": "word-added-after-a-full-stop",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "Of men. patients left the ward sooner than controls over twelve months of follow-up. It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up.",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-before-a-full-stop",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Of men. patients left the ward sooner than controls over twelve months of follow-up. It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up.",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-after-a-comma",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "Of men, patients left the ward sooner than controls over twelve months of follow-up, It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up,",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-before-a-comma",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Of men, patients left the ward sooner than controls over twelve months of follow-up, It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up,",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-after-a-semicolon",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "Of men; patients left the ward sooner than controls over twelve months of follow-up; It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up;",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-before-a-semicolon",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Of men; patients left the ward sooner than controls over twelve months of follow-up; It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up;",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-after-a-colon",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "Of men: patients left the ward sooner than controls over twelve months of follow-up: It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up:",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-before-a-colon",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Of men: patients left the ward sooner than controls over twelve months of follow-up: It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up:",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-after-a-exclamation",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "Of men! patients left the ward sooner than controls over twelve months of follow-up! It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up!",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-before-a-exclamation",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Of men! patients left the ward sooner than controls over twelve months of follow-up! It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up!",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-after-a-question",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "Of men? patients left the ward sooner than controls over twelve months of follow-up? It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up?",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-added-before-a-question",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Of men? patients left the ward sooner than controls over twelve months of follow-up? It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 8,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up?",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "character-added-after-an-ideographic-full-stop",
+   "passage": "了主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 3,
+    "end": 38,
+    "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "character-added-before-an-ideographic-full-stop",
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录了",
+   "text": "患者。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用意向治疗分析",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 3,
+    "end": 38,
+    "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "character-added-after-an-ideographic-comma",
+   "passage": "了主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者、主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录、采用意向治疗分析",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 3,
+    "end": 38,
+    "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "character-added-before-an-ideographic-comma",
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录了",
+   "text": "患者、主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录、采用意向治疗分析",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 3,
+    "end": 38,
+    "text": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "character-replaced-inside-a-bracket-at-the-end",
+   "passage": "主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录甲",
+   "text": "患者。主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录（乙）采用。",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "character-replaced-before-a-bracket-at-the-start",
+   "passage": "甲主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录",
+   "text": "患者。对照（主要结局是治疗后第十二周的疼痛评分并且由盲法评估者在每次随访时进行记录。采用。",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "word-replaced-before-a-closing-bracket",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "It began. patients left the ward sooner than controls over twelve months of follow-up ) - it ended",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "number-beside-the-start-is-a-source-word",
+   "passage": "Now patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "In 40 patients left the ward sooner than controls over twelve months of follow-up",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "number-beside-the-end-is-a-source-word",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "patients left the ward sooner than controls over twelve months of follow-up 40",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "word-added-at-the-end-of-a-paragraph",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Results\n\npatients left the ward sooner than controls over twelve months of follow-up\n\nMethods",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 9,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "word-replaced-across-a-line-break",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up now",
+   "text": "Results\npatients left the ward sooner than controls over twelve months of follow-up\nMethods",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "words-past-an-article-at-the-start",
+   "passage": "The TAU patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "In 40 patients left the ward sooner than controls over twelve months of follow-up. It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "article-before-a-superscript-citation",
+   "passage": "The patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "It ended.12 patients left the ward sooner than controls over twelve months of follow-up",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 12,
+    "end": 87,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "article-for-a-digit-at-the-start",
+   "passage": "The patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "In 40 patients left the ward sooner than controls over twelve months of follow-up",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 6,
+    "end": 81,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "last-word-parted-is-no-replacement",
+   "passage": "patients left the ward sooner than controls over twelve months of fol-lowup",
+   "text": "It began. patients left the ward sooner than controls over twelve months of followup and it ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 10,
+    "end": 84,
+    "text": "patients left the ward sooner than controls over twelve months of followup",
+    "min_similarity_at_least": 0.9
+   }
+  },
+  {
+   "name": "marks-differ-past-the-sentence",
+   "passage": "patients left the ward sooner than controls over twelve months of follow-up, yes",
+   "text": "patients left the ward sooner than controls over twelve months of follow-up. It ended.",
+   "min_similarity": 0.85,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 76,
+    "text": "patients left the ward sooner than controls over twelve months of follow-up.",
+    "min_similarity_at_least": 0.85
+   }
+  },
+  {
+   "name": "lao-letter-dropped",
+   "passage": "ຜູ້ປ່ວຍທີ່ໄດ້ຮັບຢາບໍ່ມີຄາມແຕກຕ່າງຂອງອັດຕາການເສຍຊີວິດເມື່ອທຽບກັບກຸ່ມຄວບຄຸມ",
+   "text": "abc ຜູ້ປ່ວຍທີ່ໄດ້ຮັບຢາບໍ່ມີຄວາມແຕກຕ່າງຂອງອັດຕາການເສຍຊີວິດເມື່ອທຽບກັບກຸ່ມຄວບຄຸມ xyz",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "khmer-letter-dropped",
+   "passage": "អ្នកជំងឺដែលទទួលបាថ្នាំមិនមានភាពខុសគ្នានៃអត្រាមរណភាពបើធៀបនឹងក្រុមត្រួតពិនិត្យ",
+   "text": "abc អ្នកជំងឺដែលទទួលបានថ្នាំមិនមានភាពខុសគ្នានៃអត្រាមរណភាពបើធៀបនឹងក្រុមត្រួតពិនិត្យ xyz",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "myanmar-letter-dropped",
+   "passage": "ဆေးရရှိသောလူနာများတွ်သေဆုံးမှုနှုန်းကွာခြားမှုမရှိကြောင်းတွေ့ရှိခဲ့ပါသည်",
+   "text": "abc ဆေးရရှိသောလူနာများတွင်သေဆုံးမှုနှုန်းကွာခြားမှုမရှိကြောင်းတွေ့ရှိခဲ့ပါသည် xyz",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "thai-vowel-stays-with-its-letter",
+   "passage": "ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุมด",
+   "text": "ผลการศึกษา ผู้ป่วยที่ได้รับยาไม่มีความแตกต่างของอัตราการเสียชีวิตเมื่อเทียบกับกลุ่มควบคุมดี สรุปผล",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "contradiction-kana-negation-added",
+   "passage": "治療後の生存率に群間差は認められなかったが安全性の面でも新たな懸念は報告されたと結論した",
+   "text": "背景。治療後の生存率に群間差は認められたが安全性の面でも新たな懸念は報告されたと結論した。以上。",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "word-for-a-negation-at-the-start",
+   "passage": "All patients left the ward sooner than controls over twelve months of follow-up",
+   "text": "It began. No patients left the ward sooner than controls over twelve months of follow-up. It ended.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "negation"
    }
   }
  ],

@@ -17,8 +17,12 @@ Both languages, `CONTRADICTION_RULES_VERSION` 3 (DECISIONS, *citations —
 - The fuzzy search cuts a window beside any character of such a script. The
   guard has Chinese and Japanese word lists (the maintainer's call of
   2026-12-23); Thai, Lao, Khmer and Myanmar reject any changed letter.
-- **Found with it, and live in 5b8fe912**: a word replaced at a quote's very
-  start or end was accepted (`group B` for `group A`, 0.994). Now rejected.
+- **Found with it, and older than #651**: a word replaced at a quote's very
+  start or end was accepted (`group B` for `group A`, 0.991). Now rejected.
+- **PR #948's review** closed four more: a minus sign dropped after a Han
+  character, `ず` ("not") dropped after most verbs (`fold_char` now keeps the
+  kana voicing marks), a last list item replaced past a comma, and `The` for
+  `No` at the start. A 2,000-character Chinese quote takes 4 to 25 s.
 - **Not measured**: the lists on real Chinese or Japanese papers. A character
   that rejects too often shows as a refused quote with its reason.
 - **Owed downstream**: StudyAnalyzer re-pins.
