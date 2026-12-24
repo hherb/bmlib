@@ -1163,6 +1163,7 @@ _GUARD_FUNCTIONS = (
     "_contradiction",
     "_is_negation",
     "_starts_past_negation",
+    "_powers",
     "_touches_negation",
     "_is_unlisted_script",
     "_negates",
@@ -1186,13 +1187,14 @@ _GUARD_DATA = (
     "_FIRST_LISTED_UNSPACED",
     "_CLAUSE_ENDS",
     "_SENTENCE_ENDS",
+    "_SUPERSCRIPT_DIGITS",
     "ELLIPSIS_MIN_DOTS",
     "CELL_SEPARATOR",
     "_PARAGRAPH_LINE_BREAKS",
     "_NEGATION_MARKS",
     "_KANA_VOICING_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (4, "52d3dd556451b6b26683ea19fc8e8f3c5ef091e91383c24844ecb70d7b002874")
+CONTRADICTION_RULES_PINNED = (5, "86b826d5b7a1a2dc57f6e6f7b42754717999f21b8e43d591ab95ceaee27e3ceb")
 
 
 def _guard_digest() -> str:

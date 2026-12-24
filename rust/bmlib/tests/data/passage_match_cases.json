@@ -9277,5 +9277,266 @@
    "text": "Non-significant differences were observed between the groups at one year. At five years, significant differences were observed, between the groups in mortality.",
    "min_similarity": 0.9
   }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_lost",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 103 cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_kept",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 10³ cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_lost_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The median platelet count in the treated group fell to 2 × 103 cells per microlitre and it recovered by the second week of follow-up.",
+   "text": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre, and it recovered by the second week of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_kept_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre and it recovered by the second week of follow-up.",
+   "text": "The median platelet count in the treated group fell to 2 × 10³ cells per microlitre, and it recovered by the second week of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_the_text_lacks",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 10³ cells/mL",
+   "text": "Platelets fell to 103 cells/mL in the treated group.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_lost_then_the_plain_number",
+  "fn": "find_passage",
+  "args": {
+   "passage": "a count of 103 cells",
+   "text": "At first a count of 10³ cells, later a count of 103 cells.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_of_two_digits_lost",
+  "fn": "find_passage",
+  "args": {
+   "passage": "1.2 × 1012 particles",
+   "text": "A dose of 1.2 × 10¹² particles was given.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_lost_past_a_negation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 10³ cells were seen.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_signed_exponent_flattened",
+  "fn": "find_passage",
+  "args": {
+   "passage": "doses of 10-3 M",
+   "text": "Doses of 10⁻³ M were used.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_superscript_after_a_letter",
+  "fn": "find_passage",
+  "args": {
+   "passage": "per 1.73 m2 of body",
+   "text": "GFR per 1.73 m² of body surface.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_superscript_charge_after_a_subscript",
+  "fn": "find_passage",
+  "args": {
+   "passage": "SO42- was high",
+   "text": "Serum SO₄²⁻ was high.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_superscript_citation_after_a_full_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "lower mortality.12 Later",
+   "text": "It showed lower mortality.¹² Later trials agreed.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_both_exponent_and_plain_swapped",
+  "fn": "find_passage",
+  "args": {
+   "passage": "of 10³ and 103 cells",
+   "text": "of 103 and 10³ cells",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_caret_spelling",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 10^3 cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_528_exponent_dropped_whole",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 10 cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_528_other_exponent",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 10⁴ cells/mL",
+   "text": "Platelets fell to 10³ cells/mL in the treated group.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_528_circled_digit",
+  "fn": "find_passage",
+  "args": {
+   "passage": "step 103 follows",
+   "text": "Then step 10③ follows here.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_fullwidth_base",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 103 cells",
+   "text": "It fell to １０³ cells there.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_invisible_between",
+  "fn": "find_passage",
+  "args": {
+   "passage": "fell to 103 cells",
+   "text": "It fell to 10⁠³ cells there.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_decimal_base",
+  "fn": "find_passage",
+  "args": {
+   "passage": "an area of 1.52 units",
+   "text": "It had an area of 1.5² units there.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_footnote_after_a_value",
+  "fn": "find_passage",
+  "args": {
+   "passage": "p = 0.0184 overall",
+   "text": "It gave p = 0.018⁴ overall.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_han",
+  "fn": "find_passage",
+  "args": {
+   "passage": "计数为103个细胞",
+   "text": "治疗组计数为10³个细胞。",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_quote_is_the_number",
+  "fn": "find_passage",
+  "args": {
+   "passage": "103",
+   "text": "A count of 10³ cells.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_mixed_run",
+  "fn": "find_passage",
+  "args": {
+   "passage": "of 1034 cells",
+   "text": "A count of 10³4 cells.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_subscript_base",
+  "fn": "find_passage",
+  "args": {
+   "passage": "1012 in binary",
+   "text": "It is 101₂ in binary.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_flattened_formula",
+  "fn": "find_passage",
+  "args": {
+   "passage": "SO42- was high",
+   "text": "Serum SO4²⁻ was high.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_quote_subscript_base",
+  "fn": "find_passage",
+  "args": {
+   "passage": "SO₄²⁻ was high",
+   "text": "Serum SO4²⁻ was high.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_quote_subscript_base_two_digits",
+  "fn": "find_passage",
+  "args": {
+   "passage": "a dose of 10₁₂¹³ units",
+   "text": "It took a dose of 1012¹³ units.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_swapped_decimals",
+  "fn": "find_passage",
+  "args": {
+   "passage": "areas of 1.52 and 2.5² units",
+   "text": "It gave areas of 1.5² and 2.52 units.",
+   "min_similarity": 0.98
+  }
  }
 ]
