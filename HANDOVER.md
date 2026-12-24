@@ -17,13 +17,19 @@ is rejected as `NUMBER`, exact or fuzzy; `m2` for `m²`, `10-3` for `10⁻³` an
 `SO42-` for `SO₄²⁻` are accepted as before.
 
 - **The reverse is accepted, against the first wording of the maintainer's
-  call** (refuse both ways): of the powers of ten in 4,990 article bodies,
-  6,186 are a JATS `<sup>`, which our readers print as `103`, and 247 are
-  Unicode. Refusing `10³` there would refuse the right quote.
+  call** (refuse both ways): of the unsigned powers of ten in 4,990 article
+  bodies, 4,093 are a JATS `<sup>`, which our readers print as `103`, and 239
+  are Unicode. Refusing `10³` there would refuse the right quote. PR 953 asks
+  the maintainer to confirm this.
 - **Filed as #952, the maintainer's decision**: the JATS and HTML readers run
   `10<sup>3</sup>` into `103`, in the canonical text and in `to_html()`, in 780
   of 4,990 articles. Until it is taken, this rule sees only the Unicode ones.
 - **Measured**: no verdict moves in StudyAnalyzer's 126 labelled quotes.
+- **PR 953's review**: `SO₄²⁻` for a source's `SO4²⁻` was refused although
+  the quote keeps the superscript; in the quote any digit but a superscript
+  one is now a base. DECISIONS lists two rare spellings left as they are. A
+  mutation run found two exponents in one quote, the fuzzy path and the quote's
+  edges unpinned: 15 more contract cases, 5 more oracle cases.
 - **Owed downstream**: StudyAnalyzer re-pins.
 
 ## Merged 2026-12-23: a verbatim quote that starts just past a negation (PR #951, #950)
@@ -54,7 +60,7 @@ contradiction guard*, the item before last).
 - **Not covered, no case seen**: a negation further off (`No such ...`), a
   quote that opens on a digit, a number or direction before the quote, and
   the same at the quote's end (DECISIONS has the list).
-- **Owed downstream**: done, StudyAnalyzer PR #227.
+- **Owed downstream**: StudyAnalyzer PR #227 (open on 2026-12-24).
 
 ## Merged 2026-12-23: near-verbatim quotes in scripts without spaces (PR #948, #946)
 
@@ -417,13 +423,13 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 12,
   `jats-7`, `pdf-9`).
 - **Tests on branch `fix/exponent-digits-528`**, the last measured
-  (2026-12-24): Python 12,523 passed + 229 skipped without PostgreSQL (CI runs
-  those); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust: workspace 2,132 passed and 14 ignored, clippy `-D warnings`,
-  `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine
-  `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
-  full runs here took 5.2 to 16 s beside other sessions' builds, and the file
-  alone passes in 3 s. Run it alone before reading a failure as a regression.
+  (2026-12-24): Python 12,744 passed + 23 skipped with PostgreSQL; the oracle
+  46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace
+  2,132 passed and 14 ignored, clippy `-D warnings`, `cargo fmt` and
+  `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s two
+  wall-clock tests (#879, a 5 s bound) fail**: three full runs here took 5.2
+  to 16 s beside other sessions' builds, and the file alone passes in 3 s. Run
+  it alone before reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

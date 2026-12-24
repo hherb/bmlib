@@ -16723,5 +16723,65 @@
       "start": null,
       "text": null
     }
+  },
+  {
+    "name": "find_passage/issue_528_subscript_base",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 20,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 6,
+      "text": "101₂ in binary"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_flattened_formula",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_528_quote_subscript_base",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 20,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 6,
+      "text": "SO4²⁻ was high"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_quote_subscript_base_two_digits",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 30,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "a dose of 1012¹³ units"
+    }
+  },
+  {
+    "name": "find_passage/issue_528_swapped_decimals",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 36,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 8,
+      "text": "areas of 1.5² and 2.52 units"
+    }
   }
 ]

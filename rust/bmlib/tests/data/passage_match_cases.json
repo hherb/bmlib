@@ -9493,5 +9493,50 @@
    "text": "A count of 10³4 cells.",
    "min_similarity": 0.98
   }
+ },
+ {
+  "name": "find_passage/issue_528_subscript_base",
+  "fn": "find_passage",
+  "args": {
+   "passage": "1012 in binary",
+   "text": "It is 101₂ in binary.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_flattened_formula",
+  "fn": "find_passage",
+  "args": {
+   "passage": "SO42- was high",
+   "text": "Serum SO4²⁻ was high.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_quote_subscript_base",
+  "fn": "find_passage",
+  "args": {
+   "passage": "SO₄²⁻ was high",
+   "text": "Serum SO4²⁻ was high.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_quote_subscript_base_two_digits",
+  "fn": "find_passage",
+  "args": {
+   "passage": "a dose of 10₁₂¹³ units",
+   "text": "It took a dose of 1012¹³ units.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_528_swapped_decimals",
+  "fn": "find_passage",
+  "args": {
+   "passage": "areas of 1.52 and 2.5² units",
+   "text": "It gave areas of 1.5² and 2.52 units.",
+   "min_similarity": 0.98
+  }
  }
 ]

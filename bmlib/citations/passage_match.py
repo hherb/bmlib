@@ -560,7 +560,7 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
         return PassageMatch(similarity=0.0)
 
     first = passage[passage_offsets[0]]
-    powers = _powers(passage, norm_passage, passage_offsets, 0, len(norm_passage))
+    powers = _powers(passage, norm_passage, passage_offsets, 0, len(norm_passage), quoted=True)
     exact_at = _exact_at(norm_passage, norm_text, offsets)
     past_negation = lost_exponent = False
     while exact_at >= 0:
@@ -613,13 +613,17 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     return _accepted(text, offsets, best_start, best_end, best_similarity)
 
 
-def _powers(original: str, text: str, offsets: list[int], start: int, end: int) -> Counter[str]:
+def _powers(
+    original: str, text: str, offsets: list[int], start: int, end: int, *, quoted: bool = False
+) -> Counter[str]:
     """The numbers in ``text[start:end]`` that have an exponent, spelled "10^3" (#528).
 
     Folding makes "10³" and "103" equal, a thousand and a hundred and three. An
     exponent is a run of superscript digits directly after an ordinary digit, so
     the "²" of "m²" is none, nor the "²" of "SO₄²⁻", the "³" of "10⁻³" or the
     citation in "mortality.¹²": run into the text they make no other number.
+    In the passage any digit but a superscript one is a base: "SO₄²⁻" for the
+    source's "SO4²⁻" has not lost the "²".
 
     Args:
         original: Original (un-normalised) text.
@@ -627,6 +631,7 @@ def _powers(original: str, text: str, offsets: list[int], start: int, end: int) 
         offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
         start: Where to begin in ``text``.
         end: Where to stop (exclusive).
+        quoted: Whether the text is the passage, not the source.
 
     Returns:
         How often each such number occurs.
@@ -640,7 +645,9 @@ def _powers(original: str, text: str, offsets: list[int], start: int, end: int) 
             continue
         # A superscript digit is not decimal, so only the exponent's first digit opens it.
         if number and original[offsets[at]] in _SUPERSCRIPT_DIGITS:
-            number += "^" if original[offsets[at - 1]].isdecimal() else ""
+            base = original[offsets[at - 1]]
+            opens = base.isdecimal() or (quoted and base not in _SUPERSCRIPT_DIGITS)
+            number += "^" if opens else ""
         number += text[at]
     powers[number] += "^" in number
     return +powers

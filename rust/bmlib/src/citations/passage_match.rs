@@ -787,9 +787,10 @@ pub fn find_passage(
         &norm_passage,
         &passage_offsets,
         0..norm_passage.len(),
+        true,
     );
     let loses_exponent = |window: Range<usize>| {
-        powers(&original, &norm_text, &offsets, window)
+        powers(&original, &norm_text, &offsets, window, false)
             .iter()
             .any(|(number, count)| *count > passage_powers.get(number).copied().unwrap_or(0))
     };
@@ -1051,11 +1052,14 @@ fn is_negation(token: &str) -> bool {
 /// exponent is a run of superscript digits directly after an ordinary digit, so
 /// the "²" of "m²" is none, nor the "²" of "SO₄²⁻", the "³" of "10⁻³" or the
 /// citation in "mortality.¹²": run into the text they make no other number.
+/// In the passage (`quoted`) any digit but a superscript one is a base: "SO₄²⁻"
+/// for the source's "SO4²⁻" has not lost the "²".
 fn powers(
     original: &[char],
     text: &[char],
     offsets: &[usize],
     range: Range<usize>,
+    quoted: bool,
 ) -> HashMap<String, usize> {
     let mut found = HashMap::new();
     let mut number = String::new();
@@ -1065,7 +1069,8 @@ fn powers(
             // digit opens it.
             if !number.is_empty()
                 && SUPERSCRIPT_DIGITS.contains(original[offsets[at]])
-                && is_decimal(original[offsets[at - 1]])
+                && (is_decimal(original[offsets[at - 1]])
+                    || (quoted && !SUPERSCRIPT_DIGITS.contains(original[offsets[at - 1]])))
             {
                 number.push('^');
             }

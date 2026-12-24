@@ -6699,22 +6699,31 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   the reverse** (#528). `103` was an exact match for `10³`. The maintainer
   chose on 2026-12-24 to refuse a superscript digit on one side against a plain
   one on the other; a survey taken after that call halved it. In 4,990 article
-  bodies of `PMC012xxxxxx` a power of ten is a JATS `<sup>` 6,186 times and
-  Unicode 247 times, and the readers print `10<sup>3</sup>` as `103` (#952), so
-  refusing `10³` against a source's `103` would refuse the quote that is right.
+  bodies of `PMC012xxxxxx` an unsigned power of ten is a JATS `<sup>` 4,093
+  times and Unicode 239 times, and the readers print `10<sup>3</sup>` as `103`
+  (#952), so refusing `10³` against a source's `103` would refuse the quote that
+  is right. (A signed one, 2,093 and 8 times, reads `10-3`: not affected.)
   - **An exponent is a run of superscript digits directly after an ordinary
     digit.** The fold is kept (over the issue's options 2 and 3, which change
     every superscript), so `m2`/`m²`, `10-3`/`10⁻³`, `SO42-`/`SO₄²⁻` (a
     subscript is no ordinary digit) and `mortality.12`/`mortality.¹²` match
     exactly as before: run into the text they make no other number. A footnote
     mark after a value (`0.0184` for `0.018⁴`) rejects, which is right.
+  - **In the quote, any digit but a superscript one is a base** (PR 953's
+    review): `SO₄²⁻` for a source's `SO4²⁻` keeps the superscript, and the
+    ordinary-digit test read on both sides called it lost.
   - **It rejects as #950 does**: an exact occurrence is passed over for the
     next, no fuzzy search follows, and a fuzzy match's best window is tested.
     `NUMBER` is reported before `NEGATION`, as the enum declares them.
   - **Not covered**: `10^3` for `10³` rejects although it is right, as it did
     before (its digits are cut differently); the exponent moved between two
-    numbers spelled alike (`10³ and 103` for `103 and 10³`) passes; a
-    subscript base (`101₂`) or a circled digit (`10③`) still folds.
+    numbers whose last digits are alike (`10³ and 103` for `103 and 10³`,
+    `1.52 and 2.5²` for `1.5² and 2.52`) passes; a subscript base (`101₂`) or a
+    circled digit (`10③`) still folds. A formula whose source has an ordinary
+    digit before the charge is held to the rule: `SO42-` is refused for
+    `SO4²⁻`, though not for `SO₄²⁻` (the review's draw of about 29,000 PMC
+    article bodies held no `SO4²⁻`-like formula). So is `5½` for a source's
+    `5¹⁄₂`, wrongly; how often it occurs is not measured.
 
   Tests: the contract cases `exponent-*`, `signed-exponent-flattened` and
   `superscript-*`; the oracle's `issue_528_*` cases hold the limits.
