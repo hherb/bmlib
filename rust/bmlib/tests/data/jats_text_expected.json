@@ -547,5 +547,10 @@
     "name": "script_digits/other-space",
     "ok": true,
     "value": "3　"
+  },
+  {
+    "name": "script_digits/mixed-digits",
+    "ok": true,
+    "value": "3٣"
   }
 ]

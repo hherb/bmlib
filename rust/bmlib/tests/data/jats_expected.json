@@ -10094,7 +10094,7 @@
               "10⁻⁵ (3)"
             ],
             [
-              "x³",
+              "x³ ya4",
               "7 8"
             ],
             [
@@ -10113,7 +10113,7 @@
               "n"
             ]
           ],
-          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>10⁹/L</th>\n      <th>n</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>10³</td>\n      <td>0.05¹</td>\n    </tr>\n    <tr>\n      <td>a ¹b</td>\n      <td>x ²</td>\n    </tr>\n    <tr>\n      <td>11 2</td>\n      <td>10⁻⁵ (3)</td>\n    </tr>\n    <tr>\n      <td>x³</td>\n      <td>7 8</td>\n    </tr>\n    <tr>\n      <td>¹</td>\n      <td>5⁵</td>\n    </tr>\n  </tbody>\n</table>",
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>10⁹/L</th>\n      <th>n</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>10³</td>\n      <td>0.05¹</td>\n    </tr>\n    <tr>\n      <td>a ¹b</td>\n      <td>x ²</td>\n    </tr>\n    <tr>\n      <td>11 2</td>\n      <td>10⁻⁵ (3)</td>\n    </tr>\n    <tr>\n      <td>x³ ya4</td>\n      <td>7 8</td>\n    </tr>\n    <tr>\n      <td>¹</td>\n      <td>5⁵</td>\n    </tr>\n  </tbody>\n</table>",
           "id": "t1",
           "label": "Table 1"
         }

@@ -431,7 +431,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 - **Tests on branch `fix/exponents-952`**, the last measured
   (2026-12-24): Python 12,562 passed + 229 skipped without PostgreSQL; the oracle
   46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace
-  2,132 passed and 14 ignored, clippy `-D warnings`, `cargo fmt` and
+  2,132 passed and 14 ignored, and 2,217 and 15 with `html,pdf,meca` (**the
+  default features skip every HTML contract case**), clippy `-D warnings`, `cargo fmt` and
   `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s two
   wall-clock tests (#879, a 5 s bound) fail**: three full runs here took 5.2
   to 16 s beside other sessions' builds, and the file alone passes in 3 s. Run

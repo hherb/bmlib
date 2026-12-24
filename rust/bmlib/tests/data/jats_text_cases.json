@@ -857,5 +857,13 @@
       "name": "sup",
       "text": "3　"
     }
+  },
+  {
+    "name": "script_digits/mixed-digits",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3٣"
+    }
   }
 ]
