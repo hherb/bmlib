@@ -402,5 +402,150 @@
       "",
       ""
     ]
+  },
+  {
+    "name": "script_digits/exponent",
+    "ok": true,
+    "value": "³"
+  },
+  {
+    "name": "script_digits/every-digit",
+    "ok": true,
+    "value": "⁰¹²³⁴⁵⁶⁷⁸⁹"
+  },
+  {
+    "name": "script_digits/subscript",
+    "ok": true,
+    "value": "₀₁₂₃₄₅₆₇₈₉"
+  },
+  {
+    "name": "script_digits/minus",
+    "ok": true,
+    "value": "⁻⁵"
+  },
+  {
+    "name": "script_digits/hyphen",
+    "ok": true,
+    "value": "⁻⁵"
+  },
+  {
+    "name": "script_digits/en-dash",
+    "ok": true,
+    "value": "⁻⁵"
+  },
+  {
+    "name": "script_digits/figure-dash",
+    "ok": true,
+    "value": "⁻⁵"
+  },
+  {
+    "name": "script_digits/unicode-hyphen",
+    "ok": true,
+    "value": "⁻⁵"
+  },
+  {
+    "name": "script_digits/no-break-hyphen",
+    "ok": true,
+    "value": "⁻⁵"
+  },
+  {
+    "name": "script_digits/plus-first",
+    "ok": true,
+    "value": "⁺³"
+  },
+  {
+    "name": "script_digits/charge",
+    "ok": true,
+    "value": "²⁺"
+  },
+  {
+    "name": "script_digits/charge-minus",
+    "ok": true,
+    "value": "²⁻"
+  },
+  {
+    "name": "script_digits/sub-signs",
+    "ok": true,
+    "value": "₊₁"
+  },
+  {
+    "name": "script_digits/sub-minus",
+    "ok": true,
+    "value": "₁₋"
+  },
+  {
+    "name": "script_digits/inner-space",
+    "ok": true,
+    "value": "⁻ ³"
+  },
+  {
+    "name": "script_digits/outer-space",
+    "ok": true,
+    "value": "\n ³ "
+  },
+  {
+    "name": "script_digits/two-numbers",
+    "ok": true,
+    "value": "¹ ²"
+  },
+  {
+    "name": "script_digits/letter",
+    "ok": true,
+    "value": "a"
+  },
+  {
+    "name": "script_digits/ordinal",
+    "ok": true,
+    "value": "1st"
+  },
+  {
+    "name": "script_digits/list",
+    "ok": true,
+    "value": "1,2"
+  },
+  {
+    "name": "script_digits/range",
+    "ok": true,
+    "value": "3–5"
+  },
+  {
+    "name": "script_digits/decimal",
+    "ok": true,
+    "value": "0.5"
+  },
+  {
+    "name": "script_digits/two-signs",
+    "ok": true,
+    "value": "+3+"
+  },
+  {
+    "name": "script_digits/sign-alone",
+    "ok": true,
+    "value": "−"
+  },
+  {
+    "name": "script_digits/blank",
+    "ok": true,
+    "value": " "
+  },
+  {
+    "name": "script_digits/empty",
+    "ok": true,
+    "value": ""
+  },
+  {
+    "name": "script_digits/arabic-digit",
+    "ok": true,
+    "value": "٣"
+  },
+  {
+    "name": "script_digits/raised-already",
+    "ok": true,
+    "value": "³"
+  },
+  {
+    "name": "script_digits/other-space",
+    "ok": true,
+    "value": "3　"
   }
 ]

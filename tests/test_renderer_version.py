@@ -61,7 +61,8 @@ FULLTEXT = Path(__file__).resolve().parents[1] / "bmlib" / "fulltext"
 # Every bmlib module whose code can move what ``to_html()`` returns. (The
 # standard library can too — ``html.escape``, expat behind ``xml.sax`` — and is
 # outside this net.) ``jats_parser`` parses and renders; ``models`` holds the
-# dataclasses it fills, and ``_build_html`` renders through their members
+# dataclasses it fills, ``_sup_sub`` prints a script's digits (#952), and
+# ``_build_html`` renders through their members
 # (``JATSAuthorInfo.full_name``, and a reference's ``_author_text``,
 # ``_volume_info`` and ``_defers_to_the_deposit``, with what those call, such
 # as ``_names_a_work``). ``models`` also holds types the renderer never
@@ -69,7 +70,7 @@ FULLTEXT = Path(__file__).resolve().parents[1] / "bmlib" / "fulltext"
 # ``TextBlock``/``Section``/``SegmentedDocument`` — so an edit to those trips
 # the pin too, and is re-pinned without a bump. Kept covering what the renderer
 # imports by ``test_the_digest_covers_every_module_the_renderer_imports``.
-RENDERER_SOURCES = ("jats_parser.py", "models.py")
+RENDERER_SOURCES = ("jats_parser.py", "models.py", "_sup_sub.py")
 
 #: What the JATS canonical text is computed by: the reader and its models, and
 #: the converter and the layout it hands its drafts to.
@@ -98,7 +99,7 @@ PDF_SOURCES = (
 #: layout. The parser is outside this net: a markupever release (it has no upper
 #: bound) or Rust's next html5ever (#558) can move the output with no pin
 #: firing, so the shared fixture's malformed-markup cases are what catch that.
-HTML_SOURCES = ("canonical/model.py", "canonical/html.py")
+HTML_SOURCES = ("canonical/model.py", "canonical/html.py", "_sup_sub.py")
 
 #: What the chunks of a canonical text are computed by (the chunker reads the
 #: model's spans and ``is_white_space``).
@@ -129,14 +130,14 @@ NOT_RENDERING = {
 
 # (RENDERER_VERSION, digest of RENDERER_SOURCES). Re-pin together; see
 # ``test_the_version_moves_with_the_renderer`` for what to decide first.
-CANONICAL_PINNED = (7, "48c7f92abc3d1a68b7c497ec6fca5067b33402d10855fa1699d10976bee6dc34")
+CANONICAL_PINNED = (8, "16d65d2028a0abd4ea3a8b6b905979afcf51ca63bd0ecbc29fc696a6f83dd361")
 PLAIN_TEXT_PINNED = (1, "0bcaf643207714fffded4b3b666145131f2988cf43fc1a21bf57089997c6a34d")
 MARKDOWN_PINNED = (2, "fc16d56ea6df7b4e33e6d1bc72f3f78e17e1265213dc20160ab88a6cfb6e5dcd")
 PDF_PINNED = (9, "9e010763ca2a3ba273a78337851c3fe8b849d367674c706bf00f7bad48b79317")
-HTML_PINNED = (1, "81817347913d5816c06bfcf362fb0e9cea221576683f2c6cec2ad4ae50c3ac1a")
+HTML_PINNED = (2, "3461dcd13fb36cb49c2b60c353fdc484bda30d439d09a6d4366c5c06c54a6280")
 CHUNKER_PINNED = (1, "ef8ad47f8c4ee52e960c7349272ff39813c62b0f5ac34b2ba09fc5e41771f845")
 
-PINNED = (12, "6785d86c83cf339e2230cced96e354b95a6f4f9ebaa6b0649ac1973729235b0c")
+PINNED = (13, "c75773c1df1dde98e99fe697259b2e7ea03c27f367a14ebee8096f1d4abae18f")
 
 _SKIPPED_TOKENS = {"COMMENT", "NL", "ENCODING", "ENDMARKER"}
 

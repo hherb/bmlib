@@ -428,7 +428,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -476,7 +476,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -491,7 +491,7 @@
         },
         "sections": [],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -527,7 +527,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1094,7 +1094,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1269,7 +1269,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1363,7 +1363,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1425,7 +1425,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1538,7 +1538,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1600,7 +1600,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1675,7 +1675,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1745,7 +1745,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1807,7 +1807,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1883,7 +1883,7 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
       }
     },
     {
@@ -1952,7 +1952,149 @@
           }
         ],
         "source_format": "jats",
-        "converter_version": "jats-7"
+        "converter_version": "jats-8"
+      }
+    },
+    {
+      "name": "jats/script-digits",
+      "format": "jats",
+      "input": "<article><front><article-meta><title-group><article-title>H<sub>2</sub>O and CO<sub>2</sub></article-title></title-group>\n<contrib-group><contrib contrib-type=\"author\"><collab>Group 10<sup>3</sup> <sup><xref ref-type=\"aff\" rid=\"a1\">1</xref></sup>X</collab></contrib>\n<contrib contrib-type=\"author\"><name><surname>Roe<sup>2</sup></surname><given-names>A</given-names></name><xref ref-type=\"aff\" rid=\"a1\"><sup>1</sup></xref></contrib>\n<aff id=\"a1\"><sup>1</sup>Unit 5<sup>2</sup>, Y</aff></contrib-group>\n<abstract><p>Fell to 10<sup>3</sup> cells.</p></abstract></article-meta></front>\n<body><sec><title>PM<sub>2.5</sub> and NO<sub>2</sub></title><p>From 10<sup>5</sup> to 10<sup>−3</sup> and 10<sup>− 4</sup>, 512<sup>2</sup> pixels, Ca<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup>, the 5<sup>th</sup>.<sup><xref ref-type=\"bibr\" rid=\"r1\">12</xref></sup> Lists<sup><xref ref-type=\"bibr\" rid=\"r1\">1</xref>,<xref ref-type=\"bibr\" rid=\"r1\">2</xref></sup> stay, P<sup>a</sup>, 10<sup><italic>6</italic></sup>, see <xref ref-type=\"fig\" rid=\"g1\">Fig <sup>1</sup></xref>, <sup><xref ref-type=\"fig\" rid=\"g1\">1</xref></sup>, <inline-formula>10<sup>7</sup></inline-formula>.</p>\n<table-wrap id=\"t1\"><label>Table 1</label><caption><p>In m<sup>2</sup></p></caption><table><thead><tr><th>10<sup>9</sup>/L</th><th>n</th></tr></thead><tbody>\n<tr><td>10<sup>3</sup></td><td>0.05<sup>1</sup></td></tr><tr><td><p>a</p><p><sup>1</sup>b</p></td><td>x<break/><sup>2</sup></td></tr>\n<tr><td>1<sup>1<break/>2</sup></td><td>10<sup>−5</sup> (3)</td></tr><tr><td>x<sup><sup>3</sup></sup></td><td><p>7</p><sup/>8</td></tr>\n<tr><td><sup>1</sup></td><td>5<inline-graphic><alt-text>i<sup>4</sup></alt-text></inline-graphic><sup>5</sup></td></tr></tbody></table>\n<table-wrap-foot><fn><label><sup>1</sup></label><p>Per 10<sup>3</sup>.</p></fn></table-wrap-foot></table-wrap></sec></body>\n<back><ref-list><ref id=\"r1\"><label><sup>1</sup></label><mixed-citation><article-title>CO<sub>2</sub> at 10<sup>3</sup></article-title>. <source>J</source> <volume>5</volume></mixed-citation></ref></ref-list></back>\n<sub-article><body><p>10<sup>3</sup></p></body></sub-article></article>",
+      "expected": {
+        "text": "H₂O and CO₂\n\nAbstract\n\nFell to 10³ cells.\n\nPM2.5 and NO₂\n\nFrom 10⁵ to 10⁻³ and 10⁻ ⁴, 512² pixels, Ca²⁺, SO₄²⁻, the 5th.¹² Lists1,2 stay, Pa, 10⁶, see Fig ¹, 1, 10⁷.\n\nTables\n\nTable 1\n\nIn m²\n\n10⁹/L\tn\n\n10³\t0.05¹\n\na ¹b\tx ²\n\n11 2\t10⁻⁵ (3)\n\nx³\t7 8\n\n¹\t5⁵\n\n¹ — Per 10³.\n\nReferences\n\n¹ CO₂ at 10³. J. 5",
+        "title_span": {
+          "start": 0,
+          "end": 11
+        },
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 13,
+              "end": 21
+            },
+            "blocks": []
+          },
+          {
+            "level": 2,
+            "heading_span": null,
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 23,
+                  "end": 41
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 43,
+              "end": 56
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 58,
+                  "end": 165
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 167,
+              "end": 173
+            },
+            "blocks": []
+          },
+          {
+            "level": 2,
+            "heading_span": {
+              "start": 175,
+              "end": 182
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 184,
+                  "end": 189
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 191,
+                  "end": 198
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 200,
+                  "end": 209
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 211,
+                  "end": 219
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 221,
+                  "end": 234
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 236,
+                  "end": 242
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 244,
+                  "end": 248
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 250,
+                  "end": 262
+                }
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "heading_span": {
+              "start": 264,
+              "end": 274
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 276,
+                  "end": 294
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "jats",
+        "converter_version": "jats-8"
       }
     },
     {
@@ -3241,7 +3383,7 @@
       "format": "html",
       "input": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Effect of X on Y | Journal</title>\n<meta name=\"citation_title\" content=\"Effect of X on Y\"><script>var a = \"<p>no</p>\";</script>\n<style>p { color: red }</style></head>\n<body><header><a href=\"/\">Journal</a><nav><ul><li>Home</li><li>Issues</li></ul></nav></header>\n<main><article><header><h1>Effect of X on Y</h1><p class=\"authors\">A. Author, B. Author</p></header>\n<section><h2>Abstract</h2><p>We tested X.</p></section>\n<section><h2>1. Methods</h2><p>Patients were <em>randomised</em> 1:1.<sup><a href=\"#r1\">1</a></sup></p>\n<table><caption>Table 1. Baseline</caption><thead><tr><th>Arm</th><th>n</th></tr></thead>\n<tbody><tr><td>X</td><td>60</td></tr><tr><td>Placebo</td><td>60</td></tr></tbody></table></section>\n<section><h2>2. Results</h2><p>Y fell.</p><figure><img src=\"f1.png\" alt=\"Figure\"><figcaption>Figure 1. Y over time.</figcaption></figure></section>\n<aside><h3>Related</h3><p>Other paper</p></aside>\n<form><button>Download PDF ($30)</button></form></article></main>\n<footer><p>&copy; 2026 Publisher</p></footer></body></html>\n",
       "expected": {
-        "text": "Effect of X on Y\n\nA. Author, B. Author\n\nAbstract\n\nWe tested X.\n\n1. Methods\n\nPatients were randomised 1:1.1\n\nTable 1. Baseline\n\nArm\tn\n\nX\t60\n\nPlacebo\t60\n\n2. Results\n\nY fell.\n\nFigure 1. Y over time.",
+        "text": "Effect of X on Y\n\nA. Author, B. Author\n\nAbstract\n\nWe tested X.\n\n1. Methods\n\nPatients were randomised 1:1.¹\n\nTable 1. Baseline\n\nArm\tn\n\nX\t60\n\nPlacebo\t60\n\n2. Results\n\nY fell.\n\nFigure 1. Y over time.",
         "title_span": {
           "start": 0,
           "end": 16
@@ -3345,7 +3487,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3397,7 +3539,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3426,7 +3568,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3455,7 +3597,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3484,7 +3626,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3545,7 +3687,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3585,7 +3727,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3618,7 +3760,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3644,7 +3786,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3677,7 +3819,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3710,7 +3852,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3784,7 +3926,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3810,7 +3952,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3843,7 +3985,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3872,7 +4014,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3901,7 +4043,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3941,7 +4083,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -3970,7 +4112,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4017,7 +4159,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4053,7 +4195,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4082,7 +4224,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4094,7 +4236,7 @@
         "title_span": null,
         "sections": [],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4136,7 +4278,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4162,7 +4304,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4191,7 +4333,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4217,7 +4359,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4243,7 +4385,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4269,7 +4411,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4295,7 +4437,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4328,7 +4470,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4343,7 +4485,7 @@
         },
         "sections": [],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4358,7 +4500,7 @@
         },
         "sections": [],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4384,7 +4526,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4417,7 +4559,7 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
       }
     },
     {
@@ -4457,7 +4599,74 @@
           }
         ],
         "source_format": "html",
-        "converter_version": "html-1"
+        "converter_version": "html-2"
+      }
+    },
+    {
+      "name": "html/script-digits",
+      "format": "html",
+      "input": "<article><h1>CO<sub>2</sub> in H<sub>2</sub>O</h1><h2>Fell to 10<sup>3</sup></h2><p>From 10<sup>5</sup> to 10<sup>−3</sup>, Ca<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup>, the 5<sup>th</sup>.<sup><a href=\"#r12\">12</a></sup> Lists<sup><a>1</a>,<a>2</a></sup> stay, P<sup>a</sup>, x<sup><sup>3</sup></sup>.</p><sup>1<div>2</div></sup><div>7<sup><div>8</div></sup></div><table><tr><th>10<sup>9</sup>/L</th><td>0.05<sup>1</sup></td><td>1<sup>1<br>2</sup></td></tr></table></article>",
+      "expected": {
+        "text": "CO₂ in H₂O\n\nFell to 10³\n\nFrom 10⁵ to 10⁻³, Ca²⁺, SO₄²⁻, the 5th.¹² Lists1,2 stay, Pa, x³.\n\n1\n\n2\n\n7\n\n8\n\n10⁹/L\t0.05¹\t1¹ ²",
+        "title_span": {
+          "start": 0,
+          "end": 10
+        },
+        "sections": [
+          {
+            "level": 2,
+            "heading_span": {
+              "start": 12,
+              "end": 23
+            },
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 25,
+                  "end": 89
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 91,
+                  "end": 92
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 94,
+                  "end": 95
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 97,
+                  "end": 98
+                }
+              },
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 100,
+                  "end": 101
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 103,
+                  "end": 119
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "html",
+        "converter_version": "html-2"
       }
     }
   ],

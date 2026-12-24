@@ -50,6 +50,54 @@ fn in_whitespace(out: &mut String, in_run: &mut bool) {
     }
 }
 
+/// The elements [`script_digits`] reads.
+pub const SCRIPTS: &[&str] = &["sup", "sub"];
+
+/// The digits of a `<sup>` or `<sub>` as Unicode prints them (#952): the `text`
+/// of a closed one (`name`), where it is digits with at most one sign before or
+/// after them. `10<sup>3</sup>` reads `10³` and not `103`, `Ca<sup>2+</sup>`
+/// `Ca²⁺`.
+///
+/// `None` for any other text (`a`, `th`, `1,2`), Unicode having no comma and
+/// few letters to print it with. Each character becomes one character, though
+/// not one of as many bytes.
+#[must_use]
+pub fn script_digits(name: &str, text: &str) -> Option<String> {
+    let is_sign = |c: char| {
+        matches!(
+            c,
+            '+' | '-' | '\u{2010}' | '\u{2011}' | '\u{2012}' | '\u{2013}' | '\u{2212}'
+        )
+    };
+    // Listed, and not a Unicode property, so that both languages agree.
+    let is_space = |c: char| {
+        matches!(
+            c,
+            ' ' | '\t' | '\n' | '\r' | '\u{a0}' | '\u{2002}'..='\u{200a}' | '\u{202f}'
+        )
+    };
+    let bare: String = text.chars().filter(|&c| !is_space(c)).collect();
+    let digits = bare
+        .strip_prefix(is_sign)
+        .or_else(|| bare.strip_suffix(is_sign))
+        .unwrap_or(&bare);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let (raised, plus, minus) = if name == "sup" {
+        (['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'], '⁺', '⁻')
+    } else {
+        (['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'], '₊', '₋')
+    };
+    let print = |c: char| match c {
+        '0'..='9' => raised[usize::from(c as u8 - b'0')],
+        '+' => plus,
+        c if is_sign(c) => minus,
+        c => c,
+    };
+    Some(text.chars().map(print).collect())
+}
+
 /// The citation spellings whose descendants are the citation's text.
 ///
 /// **Restated rather than imported** from [`crate::fulltext::jats_reader`]'s

@@ -6700,9 +6700,10 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   chose on 2026-12-24 to refuse a superscript digit on one side against a plain
   one on the other; a survey taken after that call halved it. In 4,990 article
   bodies of `PMC012xxxxxx` an unsigned power of ten is a JATS `<sup>` 4,093
-  times and Unicode 239 times, and the readers print `10<sup>3</sup>` as `103`
-  (#952), so refusing `10³` against a source's `103` would refuse the quote that
-  is right. (A signed one, 2,093 and 8 times, reads `10-3`: not affected.)
+  times and Unicode 239 times, and the readers printed `10<sup>3</sup>` as `103`
+  (until #952), so refusing `10³` against a source's `103` would refuse the quote
+  that is right. The maintainer confirmed the one way the same day, with #952
+  decided: a text stored before that fix, or read from a PDF, still reads `103`. (A signed one, 2,093 and 8 times, reads `10-3`: not affected.)
   - **An exponent is a run of superscript digits directly after an ordinary
     digit.** The fold is kept (over the issue's options 2 and 3, which change
     every superscript), so `m2`/`m²`, `10-3`/`10⁻³`, `SO42-`/`SO₄²⁻` (a
@@ -8353,3 +8354,43 @@ undo.
 - **Not exported**: `parse_record`, `render_record`, `folder_name` and
   `sha256_hex`. `save` names folders and hashes the bytes, and records are
   the library's business.
+
+## fulltext — a script's digits are printed as its own (#952)
+
+The JATS reader and the HTML converter ran `10<sup>3</sup>` into `103`, in what
+a reader sees and what a model is given. The maintainer chose on 2026-12-24 to
+print **every** digits-only `<sup>` and `<sub>` in Unicode's characters (`m²`,
+`H₂O`, a citation's `mortality.¹²`), over the exponents alone and over keeping
+it, knowing that it moves far more text.
+
+- **Digits with at most one sign, before or after them.** Of 4,000 article files
+  of `PMC012xxxxxx` (seed 952), 69,994 `<sup>` in 2,783 hold digits alone, 11,952
+  in 668 a signed exponent (`−5`) and 2,879 in 261 a charge (`2+`). The charge is
+  in the rule because the subscript beside it is: `SO₄2−` reads worse than
+  `SO₄²⁻`. The signs are the spellings met there: `+`, `-`, U+2010 to U+2013 and
+  U+2212. Every minus becomes `⁻`, and white space inside is kept (`10⁻ ³`).
+- **Any other script is left run into the text**, since Unicode has no comma and
+  few letters to print it with: `1,2` (5,791 `<sup>` that are lists or ranges;
+  97 of all lists follow a digit, `J5` + `71,72`), `a`, `th`, `2.5`. A `<sup>` of
+  a figure's or table's `<xref>` is left too: it holds a link.
+- **The element's whole text decides, whatever inline markup holds it**, so a
+  citation reads the same as `<sup><xref>12</xref></sup>` (15,043) and
+  `<xref><sup>12</sup></xref>`.
+- **Applied where the element closes, on two routes**: its text buffer, and a
+  table cell, which collects its text past every buffer. The translation is one
+  character for one, so Python's marked spans hold; Rust's are bytes and are
+  moved with the text.
+- **No field is exempt.** An identifier would be damaged by it (a DOI with a
+  `⁴`), but JATS gives those elements text alone, and no digits-only script stood
+  in a `<pub-id>`, `<article-id>`, `<volume>`, `<issue>`, `<fpage>`, `<lpage>`,
+  `<elocation-id>` or `<year>` in the 4,000 files.
+- **The blast radius is the digits and nothing else**: 1,324 of 2,000 articles
+  (seed 953) move, and with the scripts folded back every field of every article
+  is what it was. Rust prints as many script characters as Python in each.
+- **Not covered**: MathML's `<msup>` (#174: a number raised to a number without
+  TeX beside it, 143 in 37 of the 4,000 files), and a PDF, whose raised glyph
+  reaches the text as a plain digit.
+
+Tests: `TestAScriptsDigitsArePrintedAsItsOwn`; the `script_digits/*` cases of
+`rust/oracle/jats_text_cases.json` hold the rule in both languages, and the
+contract cases `jats/script-digits` and `html/script-digits` where it applies.

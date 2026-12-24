@@ -75,6 +75,7 @@ from pathlib import Path
 from time import monotonic
 from typing import TYPE_CHECKING, Any
 
+from bmlib.fulltext._sup_sub import SCRIPTS, script_digits
 from bmlib.fulltext.canonical.model import (
     TOP_LEVEL,
     BlockDraft,
@@ -91,7 +92,7 @@ if TYPE_CHECKING:
 
 #: Bumped whenever this converter (or :func:`assemble`) can lay a page out
 #: differently.
-HTML_CANONICAL_VERSION = 1
+HTML_CANONICAL_VERSION = 2
 
 #: The longest a page may take to parse, in seconds, before it is refused
 #: (#563). html5ever is quadratic in nesting depth (measured with markupever:
@@ -594,12 +595,35 @@ def _spaces_out(name: str) -> bool:
     return name in BLOCKS or name in HEADINGS
 
 
+class _Scripts:
+    """Prints the digits of each ``<sup>`` and ``<sub>`` as its own (#952).
+
+    Only the innermost open one is held, so one that holds another is left as
+    it stands and nesting costs nothing.
+    """
+
+    def __init__(self) -> None:
+        """Start outside any script."""
+        self.start: int | None = None
+
+    def edge(self, kind: str, name: str, parts: list[str]) -> None:
+        """Take the edge of a script element *name*, whose text is appended to *parts*."""
+        if kind == _OPEN:
+            self.start = len(parts)
+        elif self.start is not None:
+            parts[self.start :] = [script_digits(name, "".join(parts[self.start :]))]
+            self.start = None
+
+
 def _raw_text(element: Element) -> str:
     """The text *element* holds, a space at each inner block's start and end and at ``<br>``."""
     parts: list[str] = []
+    scripts = _Scripts()
     for kind, node in _edges(element):
         if kind == _TEXT:
             parts.append(node)
+        elif _name(node) in SCRIPTS:
+            scripts.edge(kind, _name(node), parts)
         elif (kind == _OPEN and _name(node) == "br") or _spaces_out(_name(node)):
             parts.append(" ")
     return "".join(parts)
@@ -670,9 +694,11 @@ class _Walk:
         self.title: str | None = None
         self.sections = [SectionDraft("", TOP_LEVEL)]
         self.buffer: list[str] = []
+        self.scripts = _Scripts()
 
     def flush(self) -> None:
         """End the running paragraph (``assemble`` drops it if it is blank)."""
+        self.scripts.start = None  # a script a block divides is no number
         if self.buffer:
             self.sections[-1].blocks.append(BlockDraft.paragraph("".join(self.buffer)))
             self.buffer = []
@@ -695,7 +721,9 @@ class _Walk:
                 self.buffer.append(node)
                 continue
             name = _name(node)
-            if kind == _OPEN and name == "head":
+            if name in SCRIPTS:
+                self.scripts.edge(kind, name, self.buffer)
+            elif kind == _OPEN and name == "head":
                 inside = 1
             elif kind == _OPEN and name == "br":
                 self.buffer.append(" ")

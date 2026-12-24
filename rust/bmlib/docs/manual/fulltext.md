@@ -412,8 +412,10 @@ A `CanonicalText` is one string, `text`, and every piece of it as a
 `sections` a `level` (1 is top), an optional `heading_span` and its `blocks`
 (each a `BlockKind::Paragraph` or `TableRow`, cells joined by a tab). Pieces
 are joined by `BLOCK_SEPARATOR` (`"\n\n"`) and nothing else.
-`source_format` and `converter_version` (`"jats-7"`, `"markdown-1"`,
-`"plain_text-1"`) say what made it.
+`source_format` and `converter_version` (`"jats-8"`, `"markdown-1"`,
+`"plain_text-1"`) say what made it. A `<sup>` or `<sub>` of digits, with at most
+one sign, is printed in Unicode's own characters in a JATS or HTML text
+(`10³`, `H₂O`, `Ca²⁺`; *unreleased*, #952).
 
 **Spans count Unicode code points** (`char`s), half-open, never bytes, as
 Python's string indices do. Converting to UTF-16 or bytes is the caller's job,

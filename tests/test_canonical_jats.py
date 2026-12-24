@@ -76,7 +76,7 @@ def test_a_graphic_only_table_is_a_heading_only_section() -> None:
 
 
 def test_the_converter_version_is_jats_7() -> None:
-    assert case_text("jats/front-only").converter_version == "jats-7"
+    assert case_text("jats/front-only").converter_version == "jats-8"
 
 
 def test_a_quote_across_a_line_break_is_found_exactly() -> None:

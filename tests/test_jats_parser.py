@@ -2117,14 +2117,14 @@ class TestAnElocationIdIsTheLocatorWhereThereIsNoPageRange:
 
         Every other element's close parts two locators, and a ``<sup>`` closing
         *inside* the second part would have parted it from the first — storing
-        ``e8`` where the citation prints ``e81721`` (PR #269's review). 0 such
+        ``e8`` where the citation prints ``e8¹721`` (PR #269's review). 0 such
         children in the served and archive artifacts, so a direction.
         """
         locator = "<elocation-id>e8</elocation-id><elocation-id><sup>1</sup>721</elocation-id>"
 
         reference = JATSParser(_article_citing(template.format(locator))).parse().references[0]
 
-        assert reference.elocation_id == "e81721"
+        assert reference.elocation_id == "e8¹721"
 
     def test_an_empty_part_does_not_rejoin_two_locators_an_element_parted(self):
         """An empty ``<elocation-id/>`` reads nothing, so it re-arms nothing.
@@ -2290,7 +2290,7 @@ class TestAFundingStatementReachesTheArticle:
 
         article = JATSParser(_article_with_meta(meta)).parse()
 
-        assert article.funding_statements == ["Supported by the NIH (grant R01) & H2O."]
+        assert article.funding_statements == ["Supported by the NIH (grant R01) & H₂O."]
 
     def test_the_statement_does_not_also_reach_the_prose(self):
         """One place, so the statement is not rendered twice.
@@ -6224,7 +6224,7 @@ class TestADefinitionCarriesTheTermItDefines:
         """A term is prose, so its inline markup is flattened as prose is.
 
         ``<sub>``/``<italic>`` inside a ``<term>`` merge into the term's own
-        buffer, which is what makes ``H2O`` arrive whole rather than as its
+        buffer, which is what makes ``H₂O`` arrive whole rather than as its
         first text node — the ``_text()`` truncation one package over.
         """
         data = b"""<?xml version="1.0"?>
@@ -6238,7 +6238,7 @@ class TestADefinitionCarriesTheTermItDefines:
 
         article = JATSParser(data).parse()
 
-        assert [p for s in article.body_sections for p in s.paragraphs] == ["H2O — water"]
+        assert [p for s in article.body_sections for p in s.paragraphs] == ["H₂O — water"]
 
     def test_a_definition_of_several_paragraphs_takes_the_term_once(self):
         """The term prefixes the first paragraph, not every one of them.
@@ -20996,7 +20996,7 @@ class TestANoteIsNotPartOfATitle:
             # A bibliography cross-reference is not a note (2 archive own titles).
             ('Reply to Smith<xref ref-type="bibr" rid="b1">1</xref>', "Reply to Smith1"),
             # A superscript is a superscript, and no rule here reads its glyph.
-            ("Ca<sup>2+</sup> channels", "Ca2+ channels"),
+            ("Ca<sup>2+</sup> channels", "Ca²⁺ channels"),
             ("Title<sup>☆</sup>", "Title☆"),
             # An untyped <xref> declares nothing to be a note.
             ('Title<xref rid="n1">a</xref>', "Titlea"),
@@ -21847,7 +21847,7 @@ class TestAContributorCarriesTheAffiliationsItsDepositLinks:
             '<xref ref-type="aff" rid="aff1"><sup>1</sup></xref></contrib></contrib-group>'
             '<aff id="aff1">\n<sup>1</sup>\n<institution>Lab of Ca<sup>2+</sup> Signalling'
             "</institution>, <country>China</country>\n</aff>"
-        ) == {"A": ["Lab of Ca2+ Signalling, China"]}
+        ) == {"A": ["Lab of Ca²⁺ Signalling, China"]}
 
     def test_a_leading_sup_inside_an_institution_is_a_marker_too(self):
         """``<institution>`` takes no buffer, so it does not hide one (PR #482's review).
@@ -22937,15 +22937,15 @@ class TestTheMarkersOfAnAffiliationAreReadOnce:
             (
                 "<target id='a'/>X Ca<sup>2+</sup>; <target id='b'/><sup>2</sup>Y Ca<sup>2+</sup>",
                 "b",
-                "Y Ca2+",
+                "Y Ca²⁺",
             ),
             # Nor do the markers it opened with, however many were read blank.
-            ("<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>", "a1", "X Ca2+"),
+            ("<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>", "a1", "X Ca²⁺"),
             # Three, as the third is the first to follow a cut already read.
             ("<target id='b'/><sup>1</sup><sup>,</sup><sup>2</sup>X", "b", "X"),
             # Once the segment holds text it does, whatever was read last.
-            ("X<sup/><sup>2</sup>", "a1", "X2"),
-            ("X<sup><xref rid='x'>a</xref></sup><sup>2</sup>", "a1", "X2"),
+            ("X<sup/><sup>2</sup>", "a1", "X²"),
+            ("X<sup><xref rid='x'>a</xref></sup><sup>2</sup>", "a1", "X²"),
             # A marked span is no text, before the first <sup> or between two.
             ("<xref rid='x'>a</xref><sup>1</sup>X", "a1", "X"),
             ("<sup>1</sup><xref rid='x'>a</xref><sup>2</sup>X", "a1", "X"),
@@ -22989,10 +22989,10 @@ class TestTheBlocksOfACellAreParted:
             # at the cell's edges or between a word's formatted parts.
             ("a<p/>b", "a b"),
             ("<p>a </p>\n<p> b</p>", "a b"),
-            ("in<p>H<sub>2</sub>O</p>", "in H2O"),
+            ("in<p>H<sub>2</sub>O</p>", "in H₂O"),
             ("<p></p>", ""),
             # Neither a raised run nor code stands on a line of its own.
-            ("<p>10<sup>6</sup></p>", "106"),
+            ("<p>10<sup>6</sup></p>", "10⁶"),
             ("x<code>y</code>z", "xyz"),
         ],
     )
@@ -23655,3 +23655,56 @@ class TestARowspanIsRead:
         assert table.html_content.count("<td>a</td>") == n
         # A row past the table's width is cut to it all the same.
         assert table.html_content.count("<td></td>") == n - 1
+
+
+class TestAScriptsDigitsArePrintedAsItsOwn:
+    """``10<sup>3</sup>`` read ``103``, in 16% of the articles surveyed (issue #952).
+
+    What counts as digits is the ``script_digits`` cases both languages run
+    (``rust/oracle/jats_text_cases.json``); these pin where the rule is applied.
+    """
+
+    @staticmethod
+    def _prose(markup: str) -> str:
+        xml = f"<article><body><sec><p>{markup}</p></sec></body></article>"
+        ((paragraph,),) = (s.paragraphs for s in JATSParser(xml.encode()).parse().body_sections)
+        return paragraph
+
+    @pytest.mark.parametrize(
+        ("markup", "read"),
+        [
+            ("10<sup>3</sup> cells", "10³ cells"),
+            ("10<sup>\u22125</sup>", "10⁻⁵"),
+            ("SO<sub>4</sub><sup>2\u2212</sup>", "SO₄²⁻"),
+            ("fell.<sup><xref ref-type='bibr' rid='r1'>12</xref></sup>", "fell.¹²"),
+            ("fell.<xref ref-type='bibr' rid='r1'><sup>12</sup></xref>", "fell.¹²"),
+            ("10<sup><italic>4</italic></sup>", "10⁴"),
+            ("the 5<sup>th</sup>", "the 5th"),
+            ("fell.<sup>1,2</sup>", "fell.1,2"),
+        ],
+    )
+    def test_in_prose(self, markup: str, read: str) -> None:
+        assert self._prose(markup) == read
+
+    @pytest.mark.parametrize(
+        ("cell", "read"),
+        [
+            ("10<sup>3</sup> (2)", "10³ (2)"),
+            ("0.05<sup><xref ref-type='table-fn' rid='n1'>1</xref></sup>", "0.05¹"),
+            ("<p>a</p><p><sup>1</sup>b</p>", "a ¹b"),
+            ("x<sup><sup>3</sup></sup>4", "x³4"),
+            ("5<inline-graphic><alt-text>i<sup>4</sup></alt-text></inline-graphic>6", "56"),
+            ("7<sup/>8", "78"),
+        ],
+    )
+    def test_in_a_table_cell(self, cell: str, read: str) -> None:
+        """A cell collects its text on a route of its own, past every buffer."""
+        data = _table_containing(f"<table><tr><td>{cell}</td><td>9</td></tr></table>")
+        (table,) = JATSParser(data).parse().tables
+
+        assert table.body_rows == [[read, "9"]]
+
+    def test_a_marker_is_still_cut_from_a_name(self) -> None:
+        assert _own_collab(
+            'Group 10<sup>3</sup><sup><xref ref-type="aff" rid="a1">12</xref></sup> X'
+        ) == ("Group 10³ X")

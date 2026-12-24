@@ -256,6 +256,21 @@ class TestTables:
         assert blocks(doc) == ["\tc"]
 
 
+class TestScriptDigits:
+    """``10<sup>3</sup>`` read ``103`` (#952); the shared contract has the full page."""
+
+    def test_in_a_paragraph_a_heading_and_a_cell(self) -> None:
+        doc = canonical_from_html(
+            "<h2>CO<sub>2</sub></h2><p>10<sup>3</sup>.<sup><a href='#r'>12</a></sup></p>"
+            "<table><tr><td>10<sup>\u22125</sup></td></tr></table>"
+        )
+        assert pieces(doc) == ["CO₂", "10³.¹²", "10⁻⁵"]
+
+    def test_a_script_a_block_divides_is_left_as_it_stands(self) -> None:
+        doc = canonical_from_html("<div>7<sup><div>8</div>9</sup></div>")
+        assert blocks(doc) == ["7", "8", "9"]
+
+
 def test_deep_nesting_is_walked_without_recursion() -> None:
     # Five times the default recursion limit: every walk is iterative.
     depth = 5 * sys.getrecursionlimit()
@@ -403,7 +418,7 @@ class TestParseDeadline:
 
 def test_the_version_and_format_are_stamped() -> None:
     doc = canonical_from_html("<p>x</p>")
-    assert (doc.source_format, doc.converter_version) == (SourceFormat.HTML, "html-1")
+    assert (doc.source_format, doc.converter_version) == (SourceFormat.HTML, "html-2")
 
 
 def test_bytes_are_refused_not_decoded() -> None:

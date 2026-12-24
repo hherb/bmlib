@@ -180,6 +180,13 @@ The Python library is documented separately, in the repository's
   takes the whole run of whitespace around the break, as Python does, where a
   line number inside a hyphenated break or a no-break space beside it kept the
   word split in Rust alone.
+- **An exponent is no longer run into its number** (#952, as in Python; the
+  argument is the root `CHANGELOG.md`'s). The JATS reader and
+  `canonical_from_html` print the digits of a `<sup>` or `<sub>`, with at most
+  one sign, as Unicode's superscript or subscript characters: `10³` for
+  `10<sup>3</sup>`, which read `103`. `jats_text::script_digits` is the rule.
+  `JATS_CANONICAL_VERSION` is 8 and `HTML_CANONICAL_VERSION` 2, so stored
+  canonical texts of either format are stale.
 - **A `<role>` is read as a name is** (#861, as in Python; `"jats-7"`; the
   argument is the root `CHANGELOG.md`'s). A marker inside a `<role>` is cut
   from it, and a `<role>` inside the contributor's `<bio>` or

@@ -122,6 +122,24 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **An exponent is no longer run into its number** (#952, Python and Rust).
+  The JATS reader and `canonical_from_html` read `10<sup>3</sup>` as `103`,
+  for a reader and for a model: an unsigned power of ten in 780 of 4,990
+  article bodies. A `<sup>` or `<sub>` that holds digits, with at most one
+  sign before or after them, is now printed with Unicode's superscript or
+  subscript characters: `10³`, `10⁻⁵`, `m²`, `H₂O`, `Ca²⁺`, a citation's
+  `mortality.¹²`. Any other script (`1,2`, `a`, `th`, `2.5`) reads as before.
+  Applied in prose, titles, names, labels and table cells alike.
+  - **What moves**: 1,324 of 2,000 `PMC012xxxxxx` articles, in no field by
+    anything but those characters. Code that matches `CO2`, `m2` or `I2` in a
+    text read from JATS or HTML must fold it first (NFKC does);
+    `find_passage` already does.
+  - **Stored values**: `RENDERER_VERSION` is 13, so every cached full text
+    re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 8 and
+    `HTML_CANONICAL_VERSION` 2, so stored `jats-1` to `jats-7` and `html-1`
+    canonical texts, and what points into them, are stale.
+  - Not covered: MathML's `<msup>` (#174) and a PDF's raised glyphs.
+
 - **`find_passage` rejects a quote that runs an exponent into its number**
   (#528, Python and Rust). Folding makes a superscript digit equal to a plain
   one, so `103 cells/mL` was an exact match for a source's `10³ cells/mL`: a
@@ -131,8 +149,8 @@ All notable changes to bmlib are documented here. The format is based on
   own similarity. Only a superscript digit directly after an ordinary digit
   counts, so `m2` for `m²`, `SO42-` for `SO₄²⁻` and `10-3` for `10⁻³` are
   accepted as before. A quote saying `10³` where the source says `103` is
-  still accepted: a text read from JATS has usually lost the exponent itself
-  (#952). `CONTRADICTION_RULES_VERSION` is 5.
+  still accepted: a text stored before #952's fix, or read from a PDF, has
+  often lost the exponent itself. `CONTRADICTION_RULES_VERSION` is 5.
 
 - **`find_passage` rejects a quote that starts just past a negation and
   reads as a whole sentence** (#950, Python and Rust). `Prespecified adverse
@@ -1177,7 +1195,7 @@ All notable changes to bmlib are documented here. The format is based on
   evidence weight, the appraisal file) in its feature list, module table and
   quick start (with a shared-library example), the Rust `meca` and
   `model-download` features, and a note on what the next release moves
-  (`RENDERER_VERSION` 12, `jats-7`, `publication_record_ids`); it no longer
+  (`RENDERER_VERSION` 13, `jats-8`, `publication_record_ids`); it no longer
   calls crate 0.5.0 released, since crates.io serves 0.4.0.
   `docs/manual/index.md` covers the same, names oMLX under `openai`, states
   the quote-backed rule the agents share and points to the developer

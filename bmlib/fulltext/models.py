@@ -330,8 +330,8 @@ class JATSTableInfo:
     handler drops exhibit internals so that a cell is not printed twice, which
     is right for a cell and wrong for a note. **The marker is folded rather
     than modelled** because ``<sup>`` is an inline element flattened into the
-    surrounding cell, so the rendered body still reads ``12.3a`` and a
-    reference to nothing is worse than a blank — the rule issue #116
+    surrounding cell, so the rendered body still reads ``12.3a`` (or ``12.3¹``,
+    #952) and a reference to nothing is worse than a blank — the rule issue #116
     established for a swallowed label, and the shape issue #228 settled one
     container over for a definition's ``<term>``. The separator was chosen by
     measuring the deposit: **2 of 16,947** footnote paragraphs in the served
