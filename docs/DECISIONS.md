@@ -6557,9 +6557,10 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   or `-`, and `]`, unmatched whole on either side, is skipped. A changed
   marker (`[15]` for `[16]`) is still a number, as is any bracket holding
   anything else (`[0.5]`, `[2 to 5]`, `[95% CI ...]`). Not covered: a
-  parenthesised marker (`(12)` is as often a count) and a superscript one,
-  which reaches the text as plain digits (`20%12`) or, as Unicode
-  superscripts, folds to them, and cannot be told from a number. Tests:
+  parenthesised marker (`(12)` is as often a count) and a superscript one. A
+  PDF's reaches the text as plain digits (`20%12`); since #952 a JATS or HTML
+  text prints `20%¹²`, but the fold still makes it a number here (#954, open).
+  Tests:
   `TestContradictions::test_a_dropped_citation_marker_is_accepted`,
   `test_a_citation_marker_added_by_the_quote_is_accepted`,
   `test_a_bracket_that_is_no_marker_is_tested`.
@@ -6600,7 +6601,7 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   the end is not, since a quote ending on `a` names something (`group A`). The
   article is not accepted where the source's word there is on a list
   (`The treatment` for `No treatment`, PR #948's review); a digit there is let
-  by, since a superscript citation reaches the text as one
+  by, since a superscript citation folds to one
   (`standard.12 Patients`). Not covered: a listed word further off (`The` for
   `Not all`), and a clause mark the quote changes as well (`TAU, compared` for
   `EI; compared`). Tests:
@@ -6703,7 +6704,8 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   times and Unicode 239 times, and the readers printed `10<sup>3</sup>` as `103`
   (until #952), so refusing `10³` against a source's `103` would refuse the quote
   that is right. The maintainer confirmed the one way the same day, with #952
-  decided: a text stored before that fix, or read from a PDF, still reads `103`. (A signed one, 2,093 and 8 times, reads `10-3`: not affected.)
+  decided: a text stored before that fix, or read from a PDF, still reads `103`.
+  (A signed one, 2,093 and 8 times, read `10-3`: not affected.)
   - **An exponent is a run of superscript digits directly after an ordinary
     digit.** The fold is kept (over the issue's options 2 and 3, which change
     every superscript), so `m2`/`m²`, `10-3`/`10⁻³`, `SO42-`/`SO₄²⁻` (a
@@ -6723,7 +6725,8 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     circled digit (`10③`) still folds. A formula whose source has an ordinary
     digit before the charge is held to the rule: `SO42-` is refused for
     `SO4²⁻`, though not for `SO₄²⁻` (the review's draw of about 29,000 PMC
-    article bodies held no `SO4²⁻`-like formula). So is `5½` for a source's
+    article bodies held no `SO4²⁻`-like formula in Unicode, and `SO4<sup>2−</sup>`,
+    which #952 prints so, has 1 like it in 4,000). So is `5½` for a source's
     `5¹⁄₂`, wrongly; how often it occurs is not measured.
 
   Tests: the contract cases `exponent-*`, `signed-exponent-flattened` and
@@ -8371,13 +8374,16 @@ it, knowing that it moves far more text.
   U+2212. Every minus becomes `⁻`, and white space inside is kept (`10⁻ ³`).
 - **Any other script is left run into the text**, since Unicode has no comma and
   few letters to print it with: `1,2` (5,791 `<sup>` that are lists or ranges;
-  97 of all lists follow a digit, `J5` + `71,72`), `a`, `th`, `2.5`. A `<sup>` of
-  a figure's or table's `<xref>` is left too: it holds a link.
+  97 of all lists follow a digit, `J5` + `71,72`), `a`, `th`, `2.5`. In JATS prose
+  a `<sup>` holding a figure's or table's `<xref>` is left too, since by then it
+  holds a link (`5[3](#f1)`), so the canonical text would read `53`; none stood
+  in 20,000 archive articles.
 - **The element's whole text decides, whatever inline markup holds it**, so a
   citation reads the same as `<sup><xref>12</xref></sup>` (15,043) and
   `<xref><sup>12</sup></xref>`.
 - **Applied where the element closes, on two routes**: its text buffer, and a
-  table cell, which collects its text past every buffer. The translation is one
+  table cell, which collects its text past every buffer and must read a nested
+  script or a `<break/>` inside one as prose does. The translation is one
   character for one, so Python's marked spans hold; Rust's are bytes and are
   moved with the text.
 - **No field is exempt.** An identifier would be damaged by it (a DOI with a
@@ -8387,6 +8393,21 @@ it, knowing that it moves far more text.
 - **The blast radius is the digits and nothing else**: 1,324 of 2,000 articles
   (seed 953) move, and with the scripts folded back every field of every article
   is what it was. Rust prints as many script characters as Python in each.
+- **The HTML converter reads only the innermost of nested scripts**, so
+  `10<sup>2<sup>+</sup></sup>` is `102+` there and `10²⁺` in JATS: a page's
+  nesting depth is whatever its author makes it, and re-reading the text at every
+  level would cost its square. A block inside a script ends a paragraph, so the
+  script is left (`ab3`); in a heading or a cell it is a space, and is not
+  (`10 ³`).
+- **A printed digit is a word character to the line-break rule**
+  (`_is_word_char`, PR #955's review), as the plain digit was:
+  `PD-L<sub>1</sub>-<break/>(n = 20)` keeps its space and
+  `anti-<break/><sup>18</sup>F` gains none. A literal `²` is read so too.
+- **Rust's extractor and D5 patterns read a word as Python's do** (PR #955's
+  review). `\w` holds `¹` in Python and not in Rust's engines, so
+  `randomized controlled trial¹²` was an RCT in Rust alone. Python's reading
+  stands, as #932 settled for headings: the mark hides the keyword, as `trial12`
+  did. Whether it should is #957.
 - **Not covered**: MathML's `<msup>` (#174: a number raised to a number without
   TeX beside it, 143 in 37 of the 4,000 files), and a PDF, whose raised glyph
   reaches the text as a plain digit.

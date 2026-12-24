@@ -125,7 +125,8 @@ re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 8 (`jats-8`),
 so stored JATS canonical texts, and the chunks, embeddings and citations that
 point into them, re-derive; `HTML_CANONICAL_VERSION` is 2 (`html-2`) and
 `PDF_CANONICAL_VERSION` 9 (`pdf-9`), so stored HTML and PDF canonical texts
-re-derive too. The Markdown and plain-text canonical texts, the chunker and the embedding recipe are unchanged. `ensure_schema()` adds the
+re-derive too. The Markdown and plain-text canonical texts, the chunker and the
+embedding recipe are unchanged. `ensure_schema()` adds the
 `publication_record_ids` table, so a record with neither DOI nor PMID is
 stored once. The new material is mostly in `quality`: the PRISMA 2020 agent,
 the transparency agent and registry-ID finder, RoB 2 a step at a time and the

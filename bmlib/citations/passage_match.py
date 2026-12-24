@@ -522,8 +522,9 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     An occurrence is passed over, and a fuzzy match rejected, with
     ``PassageContradiction.NUMBER`` when the source's number has an exponent
     that the passage writes as ordinary digits ("103" for "10³"; #528). The
-    other way round is accepted: a text read from JATS or a PDF has often lost
-    the exponent itself, and a passage that has it is right.
+    other way round is accepted: a text read from a PDF, or from JATS before
+    #952's fix, has often lost the exponent itself, and a passage that has it
+    is right.
 
     Similarity 0.0 means no candidate location was found: either no fragment
     of the passage occurs in the text, or every fragment that does occurs too

@@ -1960,7 +1960,7 @@
       "format": "jats",
       "input": "<article><front><article-meta><title-group><article-title>H<sub>2</sub>O and CO<sub>2</sub></article-title></title-group>\n<contrib-group><contrib contrib-type=\"author\"><collab>Group 10<sup>3</sup> <sup><xref ref-type=\"aff\" rid=\"a1\">1</xref></sup>X</collab></contrib>\n<contrib contrib-type=\"author\"><name><surname>Roe<sup>2</sup></surname><given-names>A</given-names></name><xref ref-type=\"aff\" rid=\"a1\"><sup>1</sup></xref></contrib>\n<aff id=\"a1\"><sup>1</sup>Unit 5<sup>2</sup>, Y</aff></contrib-group>\n<abstract><p>Fell to 10<sup>3</sup> cells.</p></abstract></article-meta></front>\n<body><sec><title>PM<sub>2.5</sub> and NO<sub>2</sub></title><p>From 10<sup>5</sup> to 10<sup>−3</sup> and 10<sup>− 4</sup>, 512<sup>2</sup> pixels, Ca<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup>, the 5<sup>th</sup>.<sup><xref ref-type=\"bibr\" rid=\"r1\">12</xref></sup> Lists<sup><xref ref-type=\"bibr\" rid=\"r1\">1</xref>,<xref ref-type=\"bibr\" rid=\"r1\">2</xref></sup> stay, P<sup>a</sup>, 10<sup><italic>6</italic></sup>, see <xref ref-type=\"fig\" rid=\"g1\">Fig <sup>1</sup></xref>, <sup><xref ref-type=\"fig\" rid=\"g1\">1</xref></sup>, <inline-formula>10<sup>7</sup></inline-formula>.</p>\n<table-wrap id=\"t1\"><label>Table 1</label><caption><p>In m<sup>2</sup></p></caption><table><thead><tr><th>10<sup>9</sup>/L</th><th>n</th></tr></thead><tbody>\n<tr><td>10<sup>3</sup></td><td>0.05<sup>1</sup></td></tr><tr><td><p>a</p><p><sup>1</sup>b</p></td><td>x<break/><sup>2</sup></td></tr>\n<tr><td>1<sup>1<break/>2</sup></td><td>10<sup>−5</sup> (3)</td></tr><tr><td>x<sup><sup>3</sup></sup> y<sup>a<sup/>4</sup></td><td><p>7</p><sup/>8</td></tr>\n<tr><td><sup>1</sup></td><td>5<inline-graphic><alt-text>i<sup>4</sup></alt-text></inline-graphic><sup>5</sup></td></tr></tbody></table>\n<table-wrap-foot><fn><label><sup>1</sup></label><p>Per 10<sup>3</sup>.</p></fn></table-wrap-foot></table-wrap></sec></body>\n<back><ref-list><ref id=\"r1\"><label><sup>1</sup></label><mixed-citation><article-title>CO<sub>2</sub> at 10<sup>3</sup></article-title>. <source>J</source> <volume>5</volume></mixed-citation></ref></ref-list></back>\n<sub-article><body><p>10<sup>3</sup></p></body></sub-article></article>",
       "expected": {
-        "text": "H₂O and CO₂\n\nAbstract\n\nFell to 10³ cells.\n\nPM2.5 and NO₂\n\nFrom 10⁵ to 10⁻³ and 10⁻ ⁴, 512² pixels, Ca²⁺, SO₄²⁻, the 5th.¹² Lists1,2 stay, Pa, 10⁶, see Fig ¹, 1, 10⁷.\n\nTables\n\nTable 1\n\nIn m²\n\n10⁹/L\tn\n\n10³\t0.05¹\n\na ¹b\tx ²\n\n11 2\t10⁻⁵ (3)\n\nx³ ya4\t7 8\n\n¹\t5⁵\n\n¹ — Per 10³.\n\nReferences\n\n¹ CO₂ at 10³. J. 5",
+        "text": "H₂O and CO₂\n\nAbstract\n\nFell to 10³ cells.\n\nPM2.5 and NO₂\n\nFrom 10⁵ to 10⁻³ and 10⁻ ⁴, 512² pixels, Ca²⁺, SO₄²⁻, the 5th.¹² Lists1,2 stay, Pa, 10⁶, see Fig ¹, 1, 10⁷.\n\nTables\n\nTable 1\n\nIn m²\n\n10⁹/L\tn\n\n10³\t0.05¹\n\na ¹b\tx ²\n\n1¹ ²\t10⁻⁵ (3)\n\nx³ ya4\t7 8\n\n¹\t5⁵\n\n¹ — Per 10³.\n\nReferences\n\n¹ CO₂ at 10³. J. 5",
         "title_span": {
           "start": 0,
           "end": 11
@@ -4700,6 +4700,39 @@
                 "span": {
                   "start": 6,
                   "end": 9
+                }
+              }
+            ]
+          }
+        ],
+        "source_format": "html",
+        "converter_version": "html-2"
+      }
+    },
+    {
+      "name": "html/scripts-nested-and-broken",
+      "format": "html",
+      "input": "<body><p>1<sup>1<br>2</sup>, x<sup>2<sub>3</sub></sup>, 10<sup>2<sup>+</sup></sup></p><table><tr><td>10<sup><div>3</div></sup></td><td>x<sup>2<sub>3</sub></sup></td></tr></table></body>",
+      "expected": {
+        "text": "1¹ ², x2₃, 102+\n\n10 ³\tx2₃",
+        "title_span": null,
+        "sections": [
+          {
+            "level": 1,
+            "heading_span": null,
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "span": {
+                  "start": 0,
+                  "end": 15
+                }
+              },
+              {
+                "kind": "table_row",
+                "span": {
+                  "start": 17,
+                  "end": 25
                 }
               }
             ]

@@ -598,11 +598,11 @@ stands in every row it covers *(unreleased, #885)*. The digits of a `<sup>` or
 `<sub>`, with at most one sign, are printed as Unicode's own characters:
 `10<sup>3</sup>` reads `10³`, where it read `103`, and `Ca<sup>2+</sup>` reads
 `Ca²⁺`; any other script (`1,2`, `a`) is run into the text beside it
-*(unreleased, #952)*. `RENDERER_VERSION` is **13** at this
-writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7 for
-#518, 8 for a `<role>` that is no part of the name it sits in, 9 for #868 and
-#874, 10 for #877, 11 for #873, 12 for #885 and 13 for #952 (8 to 13
-unreleased), so a cache written by an earlier release is re-fetched once after an upgrade.
+*(unreleased, #952)*. `RENDERER_VERSION` is **13** at this writing: 4 for
+#497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8 for a
+`<role>` that is no part of the name it sits in, 9 for #868 and #874, 10 for
+#877, 11 for #873, 12 for #885 and 13 for #952 (8 to 13 unreleased), so a cache
+written by an earlier release is re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
 0.11.0 — #162)*. `to_html()` used to fill a missing `<label>` with
@@ -647,7 +647,7 @@ pass.
 | `ref-list/ref/nlm-citation` (NLM 3.0) | Structured references, as `element-citation` *(0.11.0, #390)* |
 | `p/mixed-citation`, `p/citation` outside a `<ref>` | A `<mixed-citation>`, or a typeset `<citation>`, is printed in the sentence; an element-only one is counted — see below *(0.11.0, #391, #255)* |
 | `inline-formula` / `disp-formula` | Formulas, as one chosen encoding — see below *(0.11.0, #147)* |
-| `bold/italic/sub/sup/monospace` | Inline formatting |
+| `bold/italic/sub/sup/monospace` | Inline formatting; a `sub` or `sup` of digits as Unicode's characters *(unreleased, #952)* |
 | `break` | White space between the words beside it, wherever they land; nothing directly after a word's hyphen or slash, unless the hyphen is the minus sign on a marker *(unreleased, #868, #874)* |
 | `xref` | Cross-reference anchor links |
 | `sub-article`, `response` | **Ignored** — a whole article of its own, see below |
@@ -1201,11 +1201,11 @@ pass.
 >
 > **The marker comes with the note**, folded in as `"a — Adjusted for age."`.
 > A `<sup>` holding a letter is flattened into the cell it sits in, so the
-> rendered body still reads `12.3a` (a digit reads `12.3¹`, *unreleased*, #952); with two footnotes, dropping the marker makes the mapping
-> back unrecoverable, which is a reference to nothing rather than a blank. The
-> em dash was chosen by measuring the deposit: 2 of 16,947 served notes
-> already contain `" — "`, against 47 with a spaced hyphen and 4,133 with a
-> colon.
+> rendered body still reads `12.3a` (a digit reads `12.3¹`, *unreleased*,
+> #952); with two footnotes, dropping the marker makes the mapping back
+> unrecoverable, which is a reference to nothing rather than a blank. The em
+> dash was chosen by measuring the deposit: 2 of 16,947 served notes already
+> contain `" — "`, against 47 with a spaced hyphen and 4,133 with a colon.
 >
 > **Do not split on the separator to recover the marker.** The same string
 > separates a definition's term from its definition (#228), and that fold runs
@@ -2987,8 +2987,9 @@ doc.converter_version                     # "jats-8"
   `<head>`, so it has a title and no text. `<h1>`–`<h6>` start a section at
   their level, content before the first one is an untitled level-1 section, a
   block element (`p`, `div`, `li`, `section`, `figcaption`, …) ends the
-  running paragraph, inline markup runs on, and `<br>` is a space. A `<tr>` is
-  a table row of its `<td>`/`<th>` cells. Both languages parse with html5ever
+  running paragraph, inline markup runs on (a `<sup>` or `<sub>` of digits in
+  Unicode's characters, `10³`, *unreleased*, #952), and `<br>` is a space. A
+  `<tr>` is a table row of its `<td>`/`<th>` cells. Both languages parse with html5ever
   (through markupever in Python, scraper in Rust), so a malformed page builds
   the same tree in both; the versions differ (0.40 and 0.39), and the shared
   fixture holds them together from the HTML source. Pass text: bytes raise

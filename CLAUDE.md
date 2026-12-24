@@ -102,6 +102,7 @@ bmlib/
 │   ├── models.py            # FullTextResult, FullTextSourceEntry, JATSArticle, etc.
 │   ├── pdf_converter.py     # Pluggable PDF → text (PDFConverter ABC, PyMuPDF backend)
 │   ├── segmenter.py         # Heading-driven section segmentation of PDF text lines, page furniture set aside first; match_section_type()
+│   ├── _sup_sub.py          # script_digits — a <sup>/<sub> of digits in Unicode's characters (#952; private, a leaf)
 │   ├── _scripts.py          # The scripts written without spaces (UNSPACED_SCRIPT_RANGES; private, a leaf)
 │   ├── _titles.py           # Is the PDF's metadata title the article's title? (private)
 │   └── service.py           # Tiered FullTextService (known sources → EuropePMC → Unpaywall → DOI)

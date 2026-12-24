@@ -60,13 +60,13 @@ FULLTEXT = Path(__file__).resolve().parents[1] / "bmlib" / "fulltext"
 
 # Every bmlib module whose code can move what ``to_html()`` returns. (The
 # standard library can too — ``html.escape``, expat behind ``xml.sax`` — and is
-# outside this net.) ``jats_parser`` parses and renders; ``models`` holds the
-# dataclasses it fills, ``_sup_sub`` prints a script's digits (#952), and
-# ``_build_html`` renders through their members
+# outside this net.) ``jats_parser`` parses and renders; ``_sup_sub`` prints a
+# script's digits (#952); ``models`` holds the dataclasses ``jats_parser``
+# fills, and ``_build_html`` renders through their members
 # (``JATSAuthorInfo.full_name``, and a reference's ``_author_text``,
 # ``_volume_info`` and ``_defers_to_the_deposit``, with what those call, such
-# as ``_names_a_work``). ``models`` also holds types the renderer never
-# touches — ``FullTextResult``, ``FullTextSourceEntry`` and the segmenter's
+# as ``_names_a_work``). ``models`` also holds types the renderer never touches
+# — ``FullTextResult``, ``FullTextSourceEntry`` and the segmenter's
 # ``TextBlock``/``Section``/``SegmentedDocument`` — so an edit to those trips
 # the pin too, and is re-pinned without a bump. Kept covering what the renderer
 # imports by ``test_the_digest_covers_every_module_the_renderer_imports``.
@@ -130,14 +130,14 @@ NOT_RENDERING = {
 
 # (RENDERER_VERSION, digest of RENDERER_SOURCES). Re-pin together; see
 # ``test_the_version_moves_with_the_renderer`` for what to decide first.
-CANONICAL_PINNED = (8, "16d65d2028a0abd4ea3a8b6b905979afcf51ca63bd0ecbc29fc696a6f83dd361")
+CANONICAL_PINNED = (8, "b7a0e9b7cf6d8e8a604a0ff5426d1228009e951bcc8e63b34503f88e6926be87")
 PLAIN_TEXT_PINNED = (1, "0bcaf643207714fffded4b3b666145131f2988cf43fc1a21bf57089997c6a34d")
 MARKDOWN_PINNED = (2, "fc16d56ea6df7b4e33e6d1bc72f3f78e17e1265213dc20160ab88a6cfb6e5dcd")
 PDF_PINNED = (9, "9e010763ca2a3ba273a78337851c3fe8b849d367674c706bf00f7bad48b79317")
-HTML_PINNED = (2, "3461dcd13fb36cb49c2b60c353fdc484bda30d439d09a6d4366c5c06c54a6280")
+HTML_PINNED = (2, "80d09c4b886b621ab66bb4da93bb4b1d0a15a83e1bb04b185e1cd2e3af48ae0b")
 CHUNKER_PINNED = (1, "ef8ad47f8c4ee52e960c7349272ff39813c62b0f5ac34b2ba09fc5e41771f845")
 
-PINNED = (13, "c75773c1df1dde98e99fe697259b2e7ea03c27f367a14ebee8096f1d4abae18f")
+PINNED = (13, "c2f91ee9979641f02a322a5a10fa8347b19a7b7a1a23d7dfe8fc54988586ac48")
 
 _SKIPPED_TOKENS = {"COMMENT", "NL", "ENCODING", "ENDMARKER"}
 

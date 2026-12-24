@@ -865,5 +865,37 @@
       "name": "sup",
       "text": "3٣"
     }
+  },
+  {
+    "name": "script_digits/cell-break",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "\u00003\u0000"
+    }
+  },
+  {
+    "name": "script_digits/every-space",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3 \t\n\r           4"
+    }
+  },
+  {
+    "name": "script_digits/two-signs-before",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "--5"
+    }
+  },
+  {
+    "name": "script_digits/two-signs-after",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "5--"
+    }
   }
 ]

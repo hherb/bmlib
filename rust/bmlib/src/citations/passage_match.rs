@@ -748,8 +748,8 @@ impl std::error::Error for InvalidSimilarity {}
 /// An occurrence is passed over, and a fuzzy match rejected, with
 /// [`PassageContradiction::Number`] when the source's number has an exponent
 /// that the passage writes as ordinary digits ("103" for "10³"; #528). The other
-/// way round is accepted: a text read from JATS or a PDF has often lost the
-/// exponent itself, and a passage that has it is right.
+/// way round is accepted: a text read from a PDF, or from JATS before #952's
+/// fix, has often lost the exponent itself, and a passage that has it is right.
 ///
 /// A fuzzy match starts and ends on word boundaries (unless no boundary lies
 /// near an estimated edge). The match is accepted when the best similarity

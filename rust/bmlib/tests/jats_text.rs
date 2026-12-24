@@ -16,7 +16,7 @@
 
 //! The JATS text primitives — the oracle and the named tests.
 //!
-//! The corpus (74 cases) diffs each primitive against Python's. The named tests
+//! The corpus (108 cases) diffs each primitive against Python's. The named tests
 //! state the measured rules the oracle cannot: why the two document markers are
 //! read independently, and why the re-delimiting rule runs one way only.
 

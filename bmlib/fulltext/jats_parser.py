@@ -37,7 +37,7 @@ from io import BytesIO
 from typing import ClassVar, Generic, Literal, TypeVar
 
 from bmlib.fulltext._parse_audit import ParseUnwindState, unwind_diagnostics
-from bmlib.fulltext._sup_sub import SCRIPTS, script_digits
+from bmlib.fulltext._sup_sub import PRINTED_DIGITS, SCRIPTS, script_digits
 from bmlib.fulltext.models import (
     JATSAbstractSection,
     JATSArticle,
@@ -730,8 +730,8 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     current_cell_text: str = ""
     # What parts the open cell's next text from what it holds (issue #877).
     cell_gap: str = ""
-    # Where the open cell's innermost open ``<sup>`` or ``<sub>`` starts (#952).
-    script_start: int | None = None
+    # Where each open ``<sup>`` or ``<sub>`` of the open cell starts (#952).
+    script_starts: list[int] = field(default_factory=list)
     in_header: bool = False
     in_body: bool = False
     in_row: bool = False
@@ -800,7 +800,7 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
         self.in_cell = True
         self.current_cell_text = ""
         self.cell_gap = ""
-        self.script_start = None
+        self.script_starts = []
         self.current_colspan = max(1, colspan)
         self.current_rowspan = rowspan
         self.current_row_cell_count += 1
@@ -835,24 +835,15 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
 
     def start_script(self) -> None:
         """Note where a ``<sup>`` or ``<sub>`` in the open cell starts."""
-        self.script_start = len(self.current_cell_text) if self.in_cell else None
+        if self.in_cell:
+            self.script_starts.append(len(self.current_cell_text))
 
     def end_script(self, name: str) -> None:
-        """Print the digits of the ``<sup>`` or ``<sub>`` now closing as its own (#952).
-
-        One that held another is left as it stands, the inner one's close
-        having spent the mark.
-        """
-        if self.script_start is not None:
-            start = self.script_start
-            # A paragraph's edge before the script is written with its first text.
-            if self.current_cell_text.startswith(_CELL_BREAK, start):
-                start += len(_CELL_BREAK)
+        """Raise or lower the digits of the ``<sup>`` or ``<sub>`` now closing (#952)."""
+        if self.script_starts:
+            start = self.script_starts.pop()
             script = self.current_cell_text[start:]
-            raised = script_digits(name, script)
-            if raised != script:
-                self.current_cell_text = self.current_cell_text[:start] + raised
-            self.script_start = None
+            self.current_cell_text = self.current_cell_text[:start] + script_digits(name, script)
 
     def build(self, tally: _SpanTally) -> JATSTableInfo:
         for panel in self.panels:
@@ -2084,14 +2075,14 @@ def _is_word_char(char: str) -> bool:
 
     An ASCII letter or digit, or any other character outside the blocks of
     punctuation, symbols and spaces listed here (``ERα`` is a word, ``≥`` is
-    not; the few letters and digits in those blocks, ``µ`` and ``²`` among
-    them, count as non-word characters too). Ranges and not the Unicode
-    tables, so that Rust agrees on every code point whatever version either
-    was built with.
+    not). Of the few letters and digits in those blocks, a superscript or
+    subscript digit counts (``PD-L₁``, #952) and the rest (``µ``) do not.
+    Ranges and not the Unicode tables, so that Rust agrees on every code point
+    whatever version either was built with.
     """
     if char.isascii():
         return char.isalnum()
-    return not (
+    return char in PRINTED_DIGITS or not (
         "\u0080" <= char <= "\u00bf"
         or char in "\u00d7\u00f7\u1680"
         or "\u2000" <= char <= "\u2bff"

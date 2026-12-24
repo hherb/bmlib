@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 156, "the committed corpus is 156 documents");
+    assert_eq!(cases.len(), 157, "the committed corpus is 157 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -1843,6 +1843,8 @@ fn a_word_broken_at_a_line_break_goes_on() {
         ("dose\u{2010}<break/>(response)", "dose\u{2010}(response)"),
         // The word-character ranges' edges.
         ("R-<break/>\u{c0}b", "R-\u{c0}b"),
+        // A superscript digit is a word character (#952).
+        ("R-<break/>\u{b2}", "R-\u{b2}"),
         ("R-<break/>\u{ff08}n = 5\u{ff09}", "R-\u{ff08}n = 5\u{ff09}"),
         // It ends no word.
         ("yes -<break/>no", "yes - no"),
@@ -1868,8 +1870,7 @@ fn a_word_broken_at_a_line_break_goes_on() {
             "CD4- \u{201c}low\u{201d}",
         ),
         ("ER\u{3b1}-<break/>(n = 30)", "ER\u{3b1}- (n = 30)"),
-        // Inside the ranges, though `char::is_alphanumeric` says ² and µ are one.
-        ("R-<break/>\u{b2}", "R- \u{b2}"),
+        // Inside the ranges, though `char::is_alphanumeric` says µ is one.
         ("R-<break/>\u{b5}g", "R- \u{b5}g"),
         ("R-<break/>\u{f7}2", "R- \u{f7}2"),
         ("anti-<break/> inflammatory", "anti- inflammatory"),

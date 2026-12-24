@@ -10090,7 +10090,7 @@
               "x ²"
             ],
             [
-              "11 2",
+              "1¹ ²",
               "10⁻⁵ (3)"
             ],
             [
@@ -10113,12 +10113,92 @@
               "n"
             ]
           ],
-          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>10⁹/L</th>\n      <th>n</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>10³</td>\n      <td>0.05¹</td>\n    </tr>\n    <tr>\n      <td>a ¹b</td>\n      <td>x ²</td>\n    </tr>\n    <tr>\n      <td>11 2</td>\n      <td>10⁻⁵ (3)</td>\n    </tr>\n    <tr>\n      <td>x³ ya4</td>\n      <td>7 8</td>\n    </tr>\n    <tr>\n      <td>¹</td>\n      <td>5⁵</td>\n    </tr>\n  </tbody>\n</table>",
+          "html_content": "<table>\n  <thead>\n    <tr>\n      <th>10⁹/L</th>\n      <th>n</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>10³</td>\n      <td>0.05¹</td>\n    </tr>\n    <tr>\n      <td>a ¹b</td>\n      <td>x ²</td>\n    </tr>\n    <tr>\n      <td>1¹ ²</td>\n      <td>10⁻⁵ (3)</td>\n    </tr>\n    <tr>\n      <td>x³ ya4</td>\n      <td>7 8</td>\n    </tr>\n    <tr>\n      <td>¹</td>\n      <td>5⁵</td>\n    </tr>\n  </tbody>\n</table>",
           "id": "t1",
           "label": "Table 1"
         }
       ],
       "title": "H₂O and CO₂",
+      "volume": "",
+      "year": ""
+    }
+  },
+  {
+    "name": "scripts/beside-a-break-and-nested",
+    "ok": true,
+    "value": {
+      "abstract_sections": [],
+      "authors": [
+        {
+          "affiliations": [],
+          "collab": "Group 10³⁴ X",
+          "full_name": "Group 10³⁴ X",
+          "given_names": "",
+          "is_named": true,
+          "string_name": "",
+          "surname": ""
+        }
+      ],
+      "body_sections": [
+        {
+          "paragraphs": [
+            "x2₃, a ³ b, A₁+ A₁- B, anti-¹⁸F, x³ y, 10²⁺."
+          ],
+          "subsections": [],
+          "title": "R"
+        }
+      ],
+      "doi": "",
+      "elocation_id": "",
+      "figures": [],
+      "funding_awards": [],
+      "funding_statements": [],
+      "has_body": true,
+      "issue": "",
+      "journal": "",
+      "pages": "",
+      "pmc_id": "",
+      "pmid": "",
+      "references": [],
+      "suppressed_nested_articles": 0,
+      "tables": [
+        {
+          "body_rows": [
+            [
+              "10²⁺",
+              "10³"
+            ],
+            [
+              "x³",
+              "x ³"
+            ],
+            [
+              "x¹ ²",
+              "anti-¹⁸F"
+            ],
+            [
+              "PD-L₁- (n = 20)",
+              "A₁+ A₁- B"
+            ],
+            [
+              "m²-year",
+              "5₉/x"
+            ],
+            [
+              "10⁷",
+              "x2₃"
+            ]
+          ],
+          "caption": "",
+          "footnotes": [],
+          "graphic_url": null,
+          "header_rows": [],
+          "html_content": "<table>\n  <tbody>\n    <tr>\n      <td>10²⁺</td>\n      <td>10³</td>\n    </tr>\n    <tr>\n      <td>x³</td>\n      <td>x ³</td>\n    </tr>\n    <tr>\n      <td>x¹ ²</td>\n      <td>anti-¹⁸F</td>\n    </tr>\n    <tr>\n      <td>PD-L₁- (n = 20)</td>\n      <td>A₁+ A₁- B</td>\n    </tr>\n    <tr>\n      <td>m²-year</td>\n      <td>5₉/x</td>\n    </tr>\n    <tr>\n      <td>10⁷</td>\n      <td>x2₃</td>\n    </tr>\n  </tbody>\n</table>",
+          "id": "t1",
+          "label": ""
+        }
+      ],
+      "title": "",
       "volume": "",
       "year": ""
     }

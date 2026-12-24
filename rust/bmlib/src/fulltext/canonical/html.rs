@@ -361,7 +361,7 @@ fn spaces_out(name: &str) -> bool {
     BLOCKS.contains(&name) || heading_level(name).is_some()
 }
 
-/// Prints the digits of each `<sup>` and `<sub>` as its own (#952).
+/// Prints a `<sup>`'s or `<sub>`'s digits in Unicode's characters (#952).
 ///
 /// Holds where the innermost open one starts, so one that holds another is left
 /// as it stands and nesting costs nothing.

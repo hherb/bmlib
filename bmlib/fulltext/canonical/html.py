@@ -55,9 +55,10 @@ than a score:
 * **Sections**: ``<h1>`` to ``<h6>`` start a section at their level; content
   before the first heading is an untitled level-1 section.
 * **Blocks**: a :data:`BLOCKS` element ends the running paragraph, inline
-  elements and text run on, and ``<br>`` is a space. A ``<tr>`` is a table row
-  of its ``<td>`` and ``<th>`` cells. The text of a heading or a cell puts a
-  space where a block or a heading inside it begins and ends.
+  elements and text run on (a ``<sup>`` or ``<sub>`` of digits in Unicode's
+  characters, ``10³``, #952), and ``<br>`` is a space. A ``<tr>`` is a table
+  row of its ``<td>`` and ``<th>`` cells. The text of a heading or a cell puts
+  a space where a block or a heading inside it begins and ends.
 
 Whitespace is collapsed by :func:`assemble`, ``<pre>`` included. Decoding the
 page's bytes is the caller's: this takes text, and refuses bytes.
@@ -596,7 +597,7 @@ def _spaces_out(name: str) -> bool:
 
 
 class _Scripts:
-    """Prints the digits of each ``<sup>`` and ``<sub>`` as its own (#952).
+    """Prints a ``<sup>``'s or ``<sub>``'s digits in Unicode's characters (#952).
 
     Only the innermost open one is held, so one that holds another is left as
     it stands and nesting costs nothing.

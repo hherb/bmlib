@@ -1342,8 +1342,8 @@ struct TableBuilder {
     current_cell_text: String,
     /// What parts the open cell's next text from what it holds (#877).
     cell_gap: &'static str,
-    /// Where the open cell's innermost open `<sup>` or `<sub>` starts (#952).
-    script_start: Option<usize>,
+    /// Where each open `<sup>` or `<sub>` of the open cell starts (#952).
+    script_starts: Vec<usize>,
     in_header: bool,
     in_body: bool,
     in_row: bool,
@@ -1369,7 +1369,7 @@ impl Default for TableBuilder {
             row_count: 0,
             current_cell_text: String::new(),
             cell_gap: "",
-            script_start: None,
+            script_starts: Vec::new(),
             in_header: false,
             in_body: false,
             in_row: false,
@@ -1460,7 +1460,7 @@ impl TableBuilder {
         self.in_cell = true;
         self.current_cell_text = String::new();
         self.cell_gap = "";
-        self.script_start = None;
+        self.script_starts.clear();
         self.current_colspan = colspan.max(1);
         self.current_rowspan = rowspan;
         self.current_row_cell_count += 1;
@@ -1523,20 +1523,16 @@ impl TableBuilder {
 
     /// Note where a `<sup>` or `<sub>` in the open cell starts.
     fn start_script(&mut self) {
-        self.script_start = self.in_cell.then_some(self.current_cell_text.len());
+        if self.in_cell {
+            self.script_starts.push(self.current_cell_text.len());
+        }
     }
 
-    /// Print the digits of the `<sup>` or `<sub>` now closing as its own
-    /// (#952). One that held another is left as it stands, the inner one's
-    /// close having spent the mark.
+    /// Raise or lower the digits of the `<sup>` or `<sub>` now closing (#952).
     fn end_script(&mut self, name: &str) {
-        let Some(mut start) = self.script_start.take() else {
+        let Some(start) = self.script_starts.pop() else {
             return;
         };
-        // A paragraph's edge before the script is written with its first text.
-        if self.current_cell_text[start..].starts_with(CELL_BREAK) {
-            start += CELL_BREAK.len();
-        }
         if let Some(raised) = script_digits(name, &self.current_cell_text[start..]) {
             self.current_cell_text.replace_range(start.., &raised);
         }
@@ -2148,18 +2144,23 @@ const CELL_BREAK: &str = "\0";
 
 /// Is `c` a letter or a digit, as the line-break rule reads one? Python's
 /// `_is_word_char`: an ASCII letter or digit, or any other character outside
-/// the listed blocks of punctuation, symbols and spaces (the few letters and
-/// digits in those blocks, `µ` and `²` among them, count as non-word
-/// characters too). Ranges and not the Unicode tables, so the two languages
-/// agree on every code point.
+/// the listed blocks of punctuation, symbols and spaces. Of the few letters and
+/// digits in those blocks, a superscript or subscript digit counts (`PD-L₁`,
+/// #952) and the rest (`µ`) do not. Ranges and not the Unicode tables, so the
+/// two languages agree on every code point.
 fn is_word_char(c: char) -> bool {
     if c.is_ascii() {
         return c.is_ascii_alphanumeric();
     }
-    !(('\u{80}'..='\u{bf}').contains(&c)
-        || matches!(c, '\u{d7}' | '\u{f7}' | '\u{1680}')
-        || ('\u{2000}'..='\u{2bff}').contains(&c)
-        || ('\u{3000}'..='\u{303f}').contains(&c))
+    let printed_digit = matches!(
+        c,
+        '\u{b2}' | '\u{b3}' | '\u{b9}' | '\u{2070}' | '\u{2074}'..='\u{2079}' | '\u{2080}'..='\u{2089}'
+    );
+    printed_digit
+        || !(('\u{80}'..='\u{bf}').contains(&c)
+            || matches!(c, '\u{d7}' | '\u{f7}' | '\u{1680}')
+            || ('\u{2000}'..='\u{2bff}').contains(&c)
+            || ('\u{3000}'..='\u{303f}').contains(&c))
 }
 
 /// The run of word characters `text` ends with.
@@ -3104,9 +3105,9 @@ impl Handler {
         self.text_cuts.push(Vec::new());
     }
 
-    /// Print the digits of the `<sup>` or `<sub>` whose buffer is on top as its
-    /// own (#952), its cuts moved with them: a raised digit is two or three
-    /// bytes where a digit is one.
+    /// Print the digits of the `<sup>` or `<sub>` whose buffer is on top in
+    /// Unicode's characters (#952), its cuts moved with them: a raised digit is
+    /// two or three bytes where a digit is one.
     fn raise_script(&mut self, name: &str) {
         let (Some(buffer), Some(cuts)) = (self.text_stack.last_mut(), self.text_cuts.last_mut())
         else {
@@ -3115,14 +3116,12 @@ impl Handler {
         let Some(raised) = script_digits(name, buffer) else {
             return;
         };
-        if !cuts.is_empty() {
-            let mut moved = vec![raised.len(); buffer.len() + 1];
-            for ((at, _), (to, _)) in buffer.char_indices().zip(raised.char_indices()) {
-                moved[at] = to;
-            }
-            for (start, end) in cuts {
-                (*start, *end) = (moved[*start], moved[*end]);
-            }
+        let moved = |at: usize| -> usize {
+            let before = buffer[..at].chars().count();
+            raised.chars().take(before).map(char::len_utf8).sum()
+        };
+        for (start, end) in cuts {
+            (*start, *end) = (moved(*start), moved(*end));
         }
         *buffer = raised;
     }

@@ -346,8 +346,8 @@ with an unexcluded match wins (`"non-randomised controlled trial"` is not an
 RCT); no match is `"unknown"` at a neutral 5.0. The sample-size score is
 `log10(n) × 2`, plus 2.0 for a power calculation and 0.5 for confidence
 intervals, capped at 10. The patterns are Python's, transcribed for
-`fancy-regex`; Rust's `\w` and `\s` differ from Python's on combining marks
-and U+001C–U+001F, which no abstract carries.
+`fancy-regex`, with `\w` and `\b` read as Python reads them; `\s` differs on
+U+001C–U+001F, which no abstract carries.
 
 ## PICO
 

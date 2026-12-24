@@ -20,6 +20,7 @@
 //! |---|---|---|
 //! | `fulltext/jats_parser.py`'s text primitives | [`jats_text`] | ported |
 //! | `fulltext/jats_parser.py`'s reader | [`jats_reader`] | ported |
+//! | `fulltext/_sup_sub.py` | [`jats_text::script_digits`] | ported |
 //! | `fulltext/_parse_audit.py` | [`parse_audit`] | ported |
 //! | `fulltext/models.py` | [`models`] | ported |
 //! | `fulltext/cache.py` | [`cache`] | ported |

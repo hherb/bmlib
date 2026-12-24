@@ -180,7 +180,7 @@ registry, and `.gitignore` covers it.
 | `db/` | 787 lines, 5 files | 11 files | **ported** — SQLite always, PostgreSQL behind the optional `postgres` feature. 10 live tests against a real server, and a differential corpus (`tests/db_oracle.rs`, 37 cases) over splitting, dialect, values, tables, transactions and migrations |
 | `citations/` | 2,580 lines, 6 files | 7 files | **ported**, 94 named tests + 1,248 oracle cases (`find_passage` and its `difflib` port included) |
 | `context_processor/` | 1,710 lines, 4 files | 3 files | **ported**, 20 named tests + 62 oracle cases. The rendering hooks (`format_item` / `format_consolidated_item`) are reached through `ItemRouting`; until round 46 nothing called them |
-| `fulltext/jats_text` | 1,816 (reader) | 1 file | **ported** — whitespace, locator joining, LaTeX deposits, formula spacing. 12 named tests + 74 oracle cases |
+| `fulltext/jats_text` | 1,816 (reader) | 1 file | **ported** — whitespace, locator joining, LaTeX deposits, formula spacing, a script's digits. 12 named tests + 108 oracle cases |
 | `fulltext/_parse_audit` | 345 lines | 1 file | **ported** — the unwind audit. 7 named tests + 42 oracle cases |
 | `fulltext/_titles` | 390 lines | 1 file | **ported** — the PDF-title corroboration. 16 named tests + 154 oracle cases |
 | `fulltext/models` | 915 lines | 1 file | **ported** — 14 structs, 2 enums; every field list diffed against Python's. 4 unit tests |
@@ -206,7 +206,7 @@ registry, and `.gitignore` covers it.
 | `quality/` (LLM tiers) | 1,120 lines | 2 files | **ported** — the answer-reading rules (fixes #295), 15 named tests + 56 oracle cases (all strict since round 43) |
 | `quality/pico_agent`, `pico_models` | 903 lines | 2 files | **ported**, follows Python's StudyAnalyzer item 7 — `PicoAgent` (suitability check and extraction, quotes verified by `find_passage`), `PicoAgent::pico_condenser` over `LlmCondenser::with_prompts`. 5 named tests + 5 unit tests + 61 oracle cases of whole agent runs (results, messages sent, model-call count, every prompt constant) |
 | `quality/metadata_filter`, `manager` | 461 lines | 2 files | **ported** — Tier 1's mapping, the tiering rule, the Cochrane enrichment. 12 named tests + 27 oracle cases |
-| `quality/extractors` | 896 lines | 1 file | **ported** — a transcription of Python's own rule tables through `fancy-regex`, whose `is_denied` / `_find_power_mention` / `_find_ci_mention` are Python's. The port's three corrections (#294, #297, #298) are retired: Python's extractor audit adopted two and **refused the third**, and the window defect #366 found is fixed. 22 named tests + 4 unit tests + 636 oracle cases (three corrected); follows Python's #367 (RCT patterns, singular `rct` keywords) |
+| `quality/extractors` | 896 lines | 1 file | **ported** — a transcription of Python's own rule tables through `fancy-regex`, whose `is_denied` / `_find_power_mention` / `_find_ci_mention` are Python's. The port's three corrections (#294, #297, #298) are retired: Python's extractor audit adopted two and **refused the third**, and the window defect #366 found is fixed. 22 named tests + 4 unit tests + 649 oracle cases (one corrected); follows Python's #367 (RCT patterns, singular `rct` keywords) |
 | `quality/scoring_models` | 140 lines | 1 file | **ported** |
 | `quality/data_models` | 393 lines | 1 file | **ported**, 15 named tests + 53 oracle cases |
 | `quality/cochrane_models` | 704 lines | 1 file | **ported** (fixes #310), 15 named tests + 65 oracle cases (all strict since round 43) |
@@ -332,10 +332,10 @@ rust/oracle/json_cases.json       64 cases, all diffed strictly — #299's four
                                   corrections were retired when Python adopted
                                   the fix (see below)
 rust/oracle/dump_quality.py       runs cases through bmlib.quality.extractors
-rust/oracle/quality_cases.json    636 cases — #294's, #297's and #298's
+rust/oracle/quality_cases.json    649 cases — #294's, #297's and #298's
                                   thirteen corrections were retired when
-                                  Python's extractor audit landed, and three
-                                  character-class divergences take their place
+                                  Python's extractor audit landed, and one
+                                  character-class divergence takes their place
                                   (see below)
 rust/oracle/dump_pico_agent.py    runs whole PicoAgent runs over scripted model
                                   replies (the first agent-level dumper)
@@ -399,7 +399,7 @@ rust/oracle/quality_llm_cases.json 56 cases, all diffed strictly — #295's
 rust/oracle/dump_tiering.py       Tier 1's tables, as data, plus 27 cases
 rust/oracle/tiering_cases.json    the priority walk and the unmapped types
 rust/oracle/dump_jats_text.py     the JATS text primitives
-rust/oracle/jats_text_cases.json  74 cases, all diffed strictly
+rust/oracle/jats_text_cases.json  108 cases, all diffed strictly
 rust/oracle/dump_parse_audit.py   the unwind audit, every field alone
 rust/oracle/parse_audit_cases.json 42 cases, all diffed strictly
 rust/oracle/dump_titles.py        PDF-title corroboration + normalisation
@@ -458,23 +458,22 @@ The quality corpus used to exercise the mechanism hardest: **13** of its 76
 cases were corrections, across three separate issues (#294 the digit-grouped
 sample size, #297 the negation-blind bonuses, #298 priority over evidence).
 **Python's extractor audit measured all three on a 5,976-abstract Europe PMC
-draw and decided each one**, so all thirteen are retired and the corpus — 636
-cases now, sixty-one of them #367's — diffs strictly except for three measured character-class divergences:
-#294 was adopted outright, #297 was
-replaced by a narrower denial model that refuses 16 fewer genuine CI reports,
+draw and decided each one**, so all thirteen are retired and the corpus — 649
+cases now, sixty-one of them #367's — diffs strictly except for one measured
+character-class divergence: #294 was adopted outright, #297 was replaced by a
+narrower denial model that refuses 16 fewer genuine CI reports,
 and **#298's veto was refused**, because it moved 55 study-type answers over the
 draw and none for the better. The companion test names the fourteen cases Python
-decided and requires the only `corrected` blocks left to be the three
-character-class ones.
+decided and requires the only `corrected` block left to be the
+character-class one.
 
 **A transcription inherits the engine's character classes.** The tables are
-Python's text compiled by `fancy-regex`, so Rust's `\w` (`[\p{Alphabetic}\p{M}
-\p{Nd}\p{Pc}\p{Join_Control}]`) stands where Python's (`[\p{Alphabetic}\p{Nd}
-\p{Nl}\p{No}_]`) does, and Rust's `\s` (`\p{White_Space}`) where Python's
-`str.isspace()` also holds `U+001C`-`U+001F`. The difference needs a combining
-mark abutting a keyword, or a file separator inside a denial, so three cases pin
-it and the port plan's §9 carries the row and the reason the rewrite was
-declined.
+Python's text compiled by `fancy-regex`. `\w` and `\b` are written as Python's
+class when a pattern is compiled, since #952 prints a citation mark as `¹²`,
+which Python's `\w` holds and Rust's does not. Rust's `\s` (`\p{White_Space}`)
+stands where Python's `str.isspace()` also holds `U+001C`-`U+001F`; that needs a
+file separator inside a denial, so one case pins it and the port plan's §9
+carries the row.
 
 The JSON corpus used to need a mechanism the other two did not. Because the port
 targets a **corrected** bmlib, on the defects it fixes the oracle *must* disagree

@@ -19,7 +19,8 @@
 //! Extracted from `jats_parser.py` as **functions of their arguments**, which is
 //! what makes them testable without an 800-line SAX handler around them. They are
 //! also where the parser's subtlest rules live, and each rule below is one that a
-//! plausible implementation gets wrong.
+//! plausible implementation gets wrong. [`script_digits`] is `_sup_sub.py`'s,
+//! and the HTML converter uses it too.
 
 /// Every whitespace character removed.
 #[must_use]
@@ -69,11 +70,12 @@ pub fn script_digits(name: &str, text: &str) -> Option<String> {
             '+' | '-' | '\u{2010}' | '\u{2011}' | '\u{2012}' | '\u{2013}' | '\u{2212}'
         )
     };
-    // Listed, and not a Unicode property, so that both languages agree.
+    // Listed, and not a Unicode property, so that both languages agree. U+0000
+    // is the reader's mark for a line break in a table cell.
     let is_space = |c: char| {
         matches!(
             c,
-            ' ' | '\t' | '\n' | '\r' | '\u{a0}' | '\u{2002}'..='\u{200a}' | '\u{202f}'
+            '\0' | ' ' | '\t' | '\n' | '\r' | '\u{a0}' | '\u{2002}'..='\u{200a}' | '\u{202f}'
         )
     };
     let bare: String = text.chars().filter(|&c| !is_space(c)).collect();

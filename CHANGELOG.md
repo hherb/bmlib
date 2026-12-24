@@ -130,14 +130,17 @@ All notable changes to bmlib are documented here. The format is based on
   subscript characters: `10³`, `10⁻⁵`, `m²`, `H₂O`, `Ca²⁺`, a citation's
   `mortality.¹²`. Any other script (`1,2`, `a`, `th`, `2.5`) reads as before.
   Applied in prose, titles, names, labels and table cells alike.
-  - **What moves**: 1,324 of 2,000 `PMC012xxxxxx` articles, in no field by
-    anything but those characters. Code that matches `CO2`, `m2` or `I2` in a
+  - **What moves**: 1,324 of 2,000 `PMC012xxxxxx` articles, by those
+    characters alone. Code that matches `CO2`, `m2` or `I2` in a
     text read from JATS or HTML must fold it first (NFKC does);
     `find_passage` already does.
   - **Stored values**: `RENDERER_VERSION` is 13, so every cached full text
     re-renders once, on its next read. `JATS_CANONICAL_VERSION` is 8 and
     `HTML_CANONICAL_VERSION` 2, so stored `jats-1` to `jats-7` and `html-1`
     canonical texts, and what points into them, are stale.
+  - **Rust**: `quality::extractors` and `rob2_d5_checks` read `\w` and `\b` as
+    Python does, so a citation mark (`controlled trial¹²`) or a combining mark
+    beside a keyword no longer gives the two languages different answers.
   - Not covered: MathML's `<msup>` (#174) and a PDF's raised glyphs.
 
 - **`find_passage` rejects a quote that runs an exponent into its number**

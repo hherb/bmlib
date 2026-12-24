@@ -325,13 +325,9 @@ fn the_cases_python_adopted_are_still_here_and_strict() {
         .collect();
     assert_eq!(
         marked,
-        vec![
-            "cw/combining-mark-before-keyword",
-            "cw/combining-mark-before-ci",
-            "cw/file-separator-in-a-denial",
-        ],
-        "the three `corrected` cases left are the character-class divergences, \
-         each measured — see the port plan's §9. Python decided #294, #297 and \
+        vec!["cw/file-separator-in-a-denial"],
+        "the one `corrected` case left is the `\\s` divergence, measured — see \
+         the port plan's §9. Python decided #294, #297 and \
          #298, so a `corrected` block named for one of them would be a stale \
          note describing a library that has moved"
     );

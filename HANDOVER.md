@@ -23,8 +23,16 @@ is printed in Unicode's characters, `10³`, `m²`, `H₂O`, `mortality.¹²`.
   Rust and Python print as many of them in each article.
 - **Left as they were**: lists (`1,2`), letters, decimals (`PM2.5`), MathML's
   `<msup>` (#174, counted there), a PDF's raised glyphs.
+- **PR 955's review** found three things the new characters broke, all fixed: a
+  line break beside a printed digit (`PD-L₁-<break/>(n = 20)` was welded), a
+  nested or broken script in a table cell read otherwise than in prose, and
+  Rust's extractors and D5 checks answering otherwise than Python's on
+  `controlled trial¹²` (Rust now reads `\w` and `\b` as Python does).
 - **Filed**: #954, a superscript citation mark that a quote leaves out is
-  rejected as a number; the text can now tell it from one. A decision.
+  rejected as a number; the text can now tell it from one. A decision. And #957,
+  such a mark directly after a phrase hides it from the extractors and the D5
+  checks in both languages, as it did before; its fix needs the live sampler
+  `sample_extractor_signals.py` before and after.
 - **Owed downstream**: StudyAnalyzer re-pins. A stored paper there re-derives on
   its next open, unless a conversation, citation or mark points into it. Any app
   matching `CO2` or `m2` in a JATS or HTML text must fold it first.
@@ -429,11 +437,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
 - **Tests on branch `fix/exponents-952`**, the last measured
-  (2026-12-24): Python 12,562 passed + 229 skipped without PostgreSQL; the oracle
+  (2026-12-24): Python 12,785 passed + 23 skipped with PostgreSQL; the oracle
   46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace
-  2,132 passed and 14 ignored, and 2,217 and 15 with `html,pdf,meca` (**the
-  default features skip every HTML contract case**), clippy `-D warnings`, `cargo fmt` and
-  `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s two
+  2,132 passed and 14 ignored, and 2,219 and 15 with `pdf,html,keyring,meca`
+  (**the default features skip every HTML contract case**), clippy
+  `-D warnings`, `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s two
   wall-clock tests (#879, a 5 s bound) fail**: three full runs here took 5.2
   to 16 s beside other sessions' builds, and the file alone passes in 3 s. Run
   it alone before reading a failure as a regression.

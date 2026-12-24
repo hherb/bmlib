@@ -29,8 +29,9 @@ _MINUSES = "-\u2010\u2011\u2012\u2013\u2212"
 _SIGNS = frozenset(_PLUS + _MINUSES)
 
 #: The white space a deposit sets inside a script (``<sup>\u2212\u20093</sup>``).
-#: Listed, and not a Unicode property, so that both languages agree.
-_SPACES = " \t\n\r\u00a0\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f"
+#: Listed, and not a Unicode property, so that both languages agree. U+0000 is
+#: the reader's mark for a line break in a table cell.
+_SPACES = "\x00 \t\n\r\u00a0\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f"
 _WITHOUT_SPACES = str.maketrans("", "", _SPACES)
 
 
@@ -48,6 +49,9 @@ _SCRIPT_DIGITS = {
 
 #: The elements :func:`script_digits` reads.
 SCRIPTS = frozenset(_SCRIPT_DIGITS)
+
+#: Every digit :func:`script_digits` prints.
+PRINTED_DIGITS = frozenset("⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉")
 
 
 def script_digits(name: str, text: str) -> str:

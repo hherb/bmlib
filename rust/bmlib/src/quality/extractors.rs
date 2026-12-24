@@ -90,18 +90,14 @@
 //! ERROR rather than read as no match (Python #367's review).
 //!
 //! A transcription also inherits the engine's character classes, and **Rust's
-//! are not Python's**: Rust's `\w` is
-//! `[\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Join_Control}]` where Python's is
-//! `[\p{Alphabetic}\p{Nd}\p{Nl}\p{No}_]`, and Rust's `\s` is `\p{White_Space}`
-//! where Python's `str.isspace()` also holds `U+001C`–`U+001F`. So a combining
-//! mark (`Mn`) abuts a keyword for Python and not here, and a denial whose gap
-//! is a file separator is read here and not there. Three corpus cases pin it —
-//! `cw/combining-mark-before-keyword`, `cw/combining-mark-before-ci` and
-//! `cw/file-separator-in-a-denial` — and the port plan's §9 carries the row,
-//! with the reason the rewrite was declined: every `\b` would become a
-//! four-branch lookaround alternation and every `[^\S\n]` a class difference,
-//! over fifteen patterns, to reach characters no biomedical abstract carries,
-//! and diffability against Python's source is what the transcription is for.
+//! are not Python's**. `\w` and `\b` are put right where a pattern is compiled
+//! (`build`), so the tables stay Python's text: Rust's `\w` holds every
+//! combining mark and no `¹`, and since #952 a JATS or HTML text prints a
+//! citation mark so, beside a keyword as anywhere (`controlled trial¹²`). `\s`
+//! is left: Python's `str.isspace()` also holds `U+001C`–`U+001F`, so a denial
+//! whose gap is a file separator is read here and not there. The case
+//! `cw/file-separator-in-a-denial` pins it, and the port plan's §9 carries the
+//! row: no biomedical abstract holds one.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -778,9 +774,16 @@ macro_rules! denied_after {
 /// and reports.
 const BACKTRACK_LIMIT: usize = 1_000_000_000;
 
-/// Compile a fixed pattern with [`BACKTRACK_LIMIT`].
+/// Python's `\w` as a class: Rust's holds every combining mark and no `¹`. Case
+/// is off, since folding so large a class is most of a pattern's compile time.
+const WORD: &str = r"(?-i:[\p{L}\p{N}_])";
+
+/// Compile a fixed pattern with [`BACKTRACK_LIMIT`], its `\w` and `\b` read as
+/// Python reads them. No table here writes either inside a class, or a `\\`.
 fn build(body: &str) -> Regex {
-    RegexBuilder::new(body)
+    let edge = format!("(?:(?<={WORD})(?!{WORD})|(?<!{WORD})(?={WORD}))");
+    let body = body.replace(r"\b", &edge).replace(r"\w", WORD);
+    RegexBuilder::new(&body)
         .backtrack_limit(BACKTRACK_LIMIT)
         .build()
         .expect("a fixed pattern")

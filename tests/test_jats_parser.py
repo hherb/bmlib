@@ -22635,6 +22635,8 @@ class TestAWordBrokenAtALineBreakGoesOn:
             # The word-character ranges' edges: À is the first letter past ¿, and a
             # full-width parenthesis is no punctuation the ranges hold.
             ("R-<break/>Àb", "R-Àb"),
+            # A superscript digit is one, as the reader prints a <sup>'s (#952).
+            ("R-<break/>²", "R-²"),
             ("R-<break/>（n = 5）", "R-（n = 5）"),
         ],
     )
@@ -22668,8 +22670,7 @@ class TestAWordBrokenAtALineBreakGoesOn:
             ("R-<break/>、x", "R- 、x"),
             ("CD4-<break/>“low”", "CD4- “low”"),
             # Inside the ranges, so no word character, though str.isalnum() says
-            # ² and µ are one.
-            ("R-<break/>²", "R- ²"),
+            # µ is one.
             ("R-<break/>µg", "R- µg"),
             ("R-<break/>÷2", "R- ÷2"),
             ("ERα-<break/>(n = 30)", "ERα- (n = 30)"),
@@ -23681,6 +23682,8 @@ class TestAScriptsDigitsArePrintedAsItsOwn:
             ("10<sup><italic>4</italic></sup>", "10⁴"),
             ("the 5<sup>th</sup>", "the 5th"),
             ("fell.<sup>1,2</sup>", "fell.1,2"),
+            ("a<sup> 3 </sup>b", "a ³ b"),
+            ("x<sup>2<sub>3</sub></sup>", "x2₃"),
         ],
     )
     def test_in_prose(self, markup: str, read: str) -> None:
@@ -23695,6 +23698,19 @@ class TestAScriptsDigitsArePrintedAsItsOwn:
             ("x<sup><sup>3</sup></sup>4", "x³4"),
             ("5<inline-graphic><alt-text>i<sup>4</sup></alt-text></inline-graphic>6", "56"),
             ("7<sup/>8", "78"),
+            ("x<sup>2<sub>3</sub></sup>", "x2₃"),
+            # A formula in a cell is read from the buffer.
+            ("<inline-formula>10<sup>7</sup></inline-formula>", "10⁷"),
+            # What an inner script or a line break leaves is read as prose reads it.
+            ("10<sup>2<sup>+</sup></sup>", "10²⁺"),
+            ("10<sup>3<sub/></sup>", "10³"),
+            ("x<sup>3<break/></sup>", "x³"),
+            ("x<sup><break/>3</sup>", "x ³"),
+            ("x<sup>1<break/>2</sup>", "x¹ ²"),
+            # A raised or lowered digit is a word's, as the digit was.
+            ("anti-<break/><sup>18</sup>F", "anti-¹⁸F"),
+            ("PD-L<sub>1</sub>-<break/>(n = 20)", "PD-L₁- (n = 20)"),
+            ("A<sub>1</sub>+ A<sub>1</sub>-<break/>B", "A₁+ A₁- B"),
         ],
     )
     def test_in_a_table_cell(self, cell: str, read: str) -> None:
@@ -23708,3 +23724,8 @@ class TestAScriptsDigitsArePrintedAsItsOwn:
         assert _own_collab(
             'Group 10<sup>3</sup><sup><xref ref-type="aff" rid="a1">12</xref></sup> X'
         ) == ("Group 10³ X")
+
+    def test_a_marker_inside_a_script_is_cut_from_a_name(self) -> None:
+        assert _own_collab('Group 10<sup>3<xref ref-type="aff" rid="a1">1</xref>4</sup> X') == (
+            "Group 10³⁴ X"
+        )
