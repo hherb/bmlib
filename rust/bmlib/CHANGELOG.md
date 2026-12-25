@@ -148,19 +148,24 @@ The Python library is documented separately, in the repository's
   after 1 attempt(s): stopped before the next request was sent`); given to the
   condenser's model alone, the refused condensation came back as
   `CondensationFailed`. A RoB 2 run then went on to its next domain, and since
-  #958's log lines logged each one at WARNING. Both retry loops
-  (`full_text_agent::ask_until_readable`, `pico_agent`'s) now read a transport
-  failure whose whole message is `STOPPED_MESSAGE` as the stop, and both
-  condense steps ask the condenser: `QueryCondenser` gains `stop_requested()`
-  (default `false`, so no implementation breaks), which `LlmQueryCondenser`
-  and `PrismaCondenser` answer from their model. Each of the six full-text
-  agents ends in its own stopped error (`PicoError::Stopped`,
+  #958's log lines logged each one at WARNING. `JsonChat` and
+  `QueryCondenser` gain `stop_requested()` (default `false`, so no
+  implementation breaks), which `LlmChat`, `LlmQueryCondenser` and
+  `PrismaCondenser` answer from their flag. Both retry loops
+  (`full_text_agent::ask_until_readable`, `pico_agent`'s) read any failure
+  while the chat's is set as the stop, and both condense steps ask the
+  condenser; RoB 2 asks both before each domain. A chat that wraps another and
+  forwards no `stop_requested()` still stops on a refusal, a
+  `ChatJsonError::Transport` whose whole message is `STOPPED_MESSAGE`. Each of
+  the six full-text agents ends in its own stopped error (`PicoError::Stopped`,
   `PrismaError::Stopped`, `ProposalError::Stopped`, `Rob2RunError::Stopped`)
-  and logs nothing. Python's agent is its own chat, so it has one flag and
-  needed no change. A caller's own `JsonChat` gets the same reading by
-  returning `ChatJsonError::Transport` with `STOPPED_MESSAGE` as its message.
-  Not changed: `CochraneAssessor`, `QualityAgent` and `StudyClassifier`, which
-  hold no stop and count a refused request as a failed assessment.
+  and logs nothing. **For a host that gave the flag to the chat alone**,
+  `Rob2Agent::assess` and `assess_unattended` now return that error where they
+  returned `Ok` with the remaining domains failed. Python's agent is its own
+  chat, so it has one flag and needed no change. Not changed:
+  `CochraneAssessor`, `QualityAgent` and `StudyClassifier` hold no stop, and
+  a refused request is a failed assessment to the first and an unclassified
+  one to the other two.
 - **A citation mark hides no phrase from the extractors or the RoB 2 D5
   checks** (#957, as in Python; the argument is the root `CHANGELOG.md`'s).
   A run of raised digits that no letter, digit or underscore follows

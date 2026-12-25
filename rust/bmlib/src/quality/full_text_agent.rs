@@ -79,9 +79,10 @@ pub trait QueryCondenser {
     ) -> ProcessingResult;
 
     /// Whether the caller has asked the run to end, as
-    /// [`Condenser::stop_requested`]: an agent whose condenser says so ends
-    /// in its stop even when it holds none itself (#963). The default never
-    /// stops.
+    /// [`Condenser::stop_requested`]. Read after each condensation, failed or
+    /// finished, and by RoB 2 before each domain: while it is true the agent
+    /// ends in its stop, even when it holds none itself (#963). The default
+    /// never stops.
     fn stop_requested(&self) -> bool {
         false
     }
@@ -282,10 +283,10 @@ pub fn check_similarity(min_similarity: f64) -> Result<(), String> {
 /// Refused rather than sent whole or cut: no condenser, a failed run, an empty
 /// or oversized digest (`condense_checked`'s rules), a stop set while it ran
 /// (its digest may be partial; the agent's stop or the condenser's own,
-/// #963), and a digest that lost part of the text
-/// (#906): the results of the agents that call this cannot say their digest
-/// was incomplete. The run is asked to end at its first failed batch, so a
-/// lost batch is a failed request, with `retryable` and `status`.
+/// #963), and a digest that lost part of the text (#906): the results of the
+/// agents that call this cannot say their digest was incomplete. The run is
+/// asked to end at its first failed batch, so a lost batch is a failed
+/// request, with `retryable` and `status`.
 ///
 /// # Errors
 ///
@@ -381,10 +382,9 @@ pub(crate) fn condense_once_or_empty(
 /// Send the question and read the reply, asking again once if `read` refuses it.
 ///
 /// `read` returns a message for a reply it cannot use. The stop is read before
-/// each request, and wins over whatever a request failed with; a request the
-/// chat's own stop refused is a stop too (#963). Each refused
-/// reply is logged at WARNING under Python's logger name, as Python logs it
-/// (#958).
+/// each request, and it or the chat's own (#963) wins over whatever a request
+/// failed with. Each refused reply is logged at WARNING under Python's logger
+/// name, as Python logs it (#958).
 ///
 /// # Errors
 ///
@@ -413,7 +413,9 @@ pub fn ask_until_readable<T>(
         ) {
             Ok(outcome) => outcome.value,
             // The chat's own stop too, where the agent holds none (#963).
-            Err(error) if stopped(stop) || refused_by_stop(&error) => return Err(Failure::Stopped),
+            Err(error) if stopped(stop) || chat.stop_requested() || refused_by_stop(&error) => {
+                return Err(Failure::Stopped)
+            }
             Err(
                 error @ ChatJsonError::Transport {
                     retryable, status, ..

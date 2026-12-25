@@ -371,7 +371,9 @@ pub trait Condenser {
 
     /// Whether the caller has asked the run to end (#642). A refusal while
     /// this is true is the host's stop, not a failure, so
-    /// [`CochraneAssessor`] does not log it (#930). The default never stops.
+    /// [`CochraneAssessor`] does not log it (#930), and
+    /// [`PicoAgent`](crate::quality::pico_agent::PicoAgent) ends in its stopped
+    /// error, a digest that finished discarded (#963). The default never stops.
     fn stop_requested(&self) -> bool {
         false
     }

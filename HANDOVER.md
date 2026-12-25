@@ -18,23 +18,31 @@ and to the agent. Given to the first or the second alone, the refusal came back
 as a failed request or a failed condensation, so a RoB 2 run went on and logged
 every remaining call. Python's agent is its own chat and has one flag.
 
-- **The chat**: both retry loops (`full_text_agent::ask_until_readable`,
-  `pico_agent::ask_json`) read a `ChatJsonError::Transport` whose whole message
-  is `STOPPED_MESSAGE` as the stop (`agent_chat::refused_by_stop`).
+- **The chat**: `JsonChat` gains `stop_requested()` (default `false`),
+  answered by `LlmChat`; both retry loops (`full_text_agent::ask_until_readable`,
+  `pico_agent::ask_json`) read any failure while it is set as the stop, as
+  Python does. A `ChatJsonError::Transport` whose whole message is
+  `STOPPED_MESSAGE` is the stop too (`agent_chat::refused_by_stop`), for a
+  chat that wraps another and does not forward the method.
 - **The condenser**: `QueryCondenser` gains `stop_requested()` (default
   `false`), answered by `LlmQueryCondenser` and `PrismaCondenser` from their
   model; `condense_once_or_empty` and `pico_agent::prepare_text` ask it.
-- **For the maintainer to confirm: this is the issue's option 1**, which
-  matches on the message. Option 2 (a variant of its own on `ChatJsonError`)
-  would grow a public enum and need a new `ChatSource` method to carry it; the
-  message was already the documented signal (`agent_chat`'s module doc,
-  `pico_agent::stopped_over`).
-- **Tests**: three in `tests/pico_stop_contract.rs`, over a real `LlmChat`,
-  for all six agents; eight mutants of the changed lines, all killed.
+- **RoB 2** asks both before each domain, since a kept digest or a short
+  paper asks the condenser nothing.
+- **For the maintainer to confirm: neither of the issue's options alone.** The
+  message match is its option 1. PR 964's review found it missed a request
+  that failed for a reason of its own while the chat's flag was set (a RoB 2
+  run whose last request it was ended `Ok`), so the trait method was added.
+  Option 2 (a variant of its own on `ChatJsonError`) would grow a public enum
+  and need a new `ChatSource` method.
+- **Tests**: seven in `tests/pico_stop_contract.rs`, over a real `LlmChat`,
+  and one in `rob2_agent`.
 - **Not changed**: `CochraneAssessor`, `QualityAgent` and `StudyClassifier`
-  hold no stop and count a refused request as a failed assessment. An agent
-  that holds no flag still reads a request that failed for another reason
-  while the chat's flag was set as a failed request.
+  hold no stop. The condenser's flag alone is not read once a condensation is
+  over (RoB 2: until the next domain), nor the chat's alone during one: the
+  manual says to give the flag to all three. The design, outcome, transparency
+  and RoB 2 stopped errors carry no message, so a real failure under a set
+  stop is not named there (PICO and PRISMA 2020 name it).
 - **After merging `main` into a branch, diff HANDOVER.md against `main`'s**:
   PR 962's merge kept its own copy, and PR 961's section and pruning were
   lost until this branch rebuilt the file from PR 961's.
@@ -413,9 +421,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 open --limit 500`; re-count against `gh`). The newest (#755 to #963) are in
 the sections above; #556–#734 are not yet sorted into the lists below, and
 #577 stays open for its point 3. **Newest that need no decision**: #944 (the
-title corpus in Cyrillic, Hangul and Greek) and the Rust log lines #958 still
-lacks (above, under PR #962); #960, #954 and #958's options 2 and 3 are the
-maintainer's.
+title corpus in Cyrillic, Hangul and Greek) and the refused-condensation and
+`_json_fields` log lines #958 still lacks (above, under PR #962); #960, #954
+and #958's options 2 and 3 are the maintainer's, as are its `chat_json` lines.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

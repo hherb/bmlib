@@ -832,8 +832,9 @@ pub(crate) fn wrapped_prompt(task: &str, response_format: &str, title: &str, tex
 /// `config.max_context_chars` through `condenser`; never cut.
 ///
 /// `stage` names the calls the digest is for in a degraded run's note. The
-/// stop is read before the condensation and after it, and wins over whatever
-/// the condensation failed with. Shared with the PRISMA 2020 agent.
+/// stop is read before the condensation and after it (the condenser's own too,
+/// #963), and wins over whatever the condensation failed with. Shared with the
+/// PRISMA 2020 agent.
 ///
 /// # Errors
 ///
@@ -927,7 +928,8 @@ pub(crate) fn sent_within(prepared: &PicoPrepared, budget: usize) -> Result<&str
 /// Send one question and read the reply, asking again once if `read` refuses it.
 ///
 /// The stop is read before each request, and a stop set during a request that
-/// failed wins over the failure. Shared with the PRISMA 2020 agent.
+/// failed, the chat's own included (#963), wins over the failure. Shared with
+/// the PRISMA 2020 agent.
 ///
 /// # Errors
 ///
@@ -969,7 +971,7 @@ pub(crate) fn ask_json<T>(
             Ok(outcome) => outcome.value,
             // A stop set during the call wins over whatever it failed with,
             // as does the chat's own where the agent holds none (#963).
-            Err(error) if stopped(stop) || refused_by_stop(&error) => {
+            Err(error) if stopped(stop) || chat.stop_requested() || refused_by_stop(&error) => {
                 return Err(stopped_over(Some(error.to_string())))
             }
             Err(error @ ChatJsonError::Truncated { .. }) => {
