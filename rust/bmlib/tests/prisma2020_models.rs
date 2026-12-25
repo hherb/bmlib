@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading a PRISMA 2020 part's reply under the strict-evidence rule: the
-//! logging check lives here because `common::log_capture` is reachable only
-//! from integration tests. Python's `tests/test_prisma2020_models.py` is the
+//! Reading a PRISMA 2020 part's reply under the strict-evidence rule, the
+//! logging check included. Python's `tests/test_prisma2020_models.py` is the
 //! twin.
 
 mod common;

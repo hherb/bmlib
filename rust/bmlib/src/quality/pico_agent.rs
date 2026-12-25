@@ -33,7 +33,7 @@ use crate::context_processor::llm_processor::{ContextModel, PromptTemplates};
 use crate::context_processor::ProcessingConfig;
 use crate::fulltext::canonical::{count_words, UNSPACED_SCRIPT_RANGES};
 use crate::llm::LLMMessage;
-use crate::pyvalue::python_strip;
+use crate::pyvalue::{json_type_name, python_strip};
 use crate::quality::agent_chat::{JsonChat, STOPPED_MESSAGE};
 use crate::quality::cochrane_assessor::{
     clamped_confidence, condense_checked, Condenser, LlmCondenser,
@@ -48,6 +48,9 @@ use crate::quality::pico_models::{
 /// How many times a question is asked when its reply parses but cannot be read
 /// (so it is asked once more) — the Cochrane assessor's `ASSESSMENT_ATTEMPTS`.
 pub(crate) const READ_ATTEMPTS: usize = 2;
+
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.quality.pico_agent";
 
 /// The four parts, in the order they are read, reported and averaged.
 pub const PICO_PARTS: [&str; 4] = ["population", "intervention", "comparison", "outcome"];
@@ -296,6 +299,11 @@ pub fn verify_quotes(
     } else if let Some(quotes) = quotes.as_array() {
         quotes
     } else {
+        log::debug!(
+            target: LOG_TARGET,
+            "Reading quotes as none: the answer was a {}",
+            json_type_name(quotes)
+        );
         return Ok((Vec::new(), Vec::new(), Vec::new(), 1));
     };
 
@@ -310,7 +318,7 @@ pub fn verify_quotes(
         };
         if quote_is_too_short(quote) {
             log::info!(
-                target: "bmlib.quality.pico_agent",
+                target: LOG_TARGET,
                 "Quote {quote:?} is listed as not found: it holds fewer than {QUOTE_MIN_WORDS} words (#910)"
             );
             not_found.push(quote.to_string());
@@ -806,6 +814,7 @@ impl<'a> PicoAgent<'a> {
             sampling,
             self.stop,
             label,
+            LOG_TARGET,
             read,
         )
     }
@@ -924,7 +933,14 @@ pub(crate) fn sent_within(prepared: &PicoPrepared, budget: usize) -> Result<&str
 /// [`PicoError::Stopped`], [`PicoError::Truncated`],
 /// [`PicoError::RequestFailed`], or [`PicoError::UnusableReply`] (an
 /// unparseable reply, or `read` refused every reply; the last message is
-/// carried, after `label`).
+/// carried, after `label`, and each refusal is logged at WARNING, #958).
+///
+/// `log_target` is the Python logger the calling agent's refusals are logged
+/// under: PICO's own, and `_full_text_agent`'s for PRISMA 2020, whose Python
+/// agent asks through the shared base.
+// One more than clippy's seven: the target cannot be folded into another
+// argument, and each caller passes a constant.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn ask_json<T>(
     chat: &mut dyn JsonChat,
     system_prompt: &str,
@@ -932,12 +948,13 @@ pub(crate) fn ask_json<T>(
     sampling: Sampling,
     stop: Option<&AtomicBool>,
     label: &str,
+    log_target: &str,
     read: impl Fn(&Value) -> Result<T, String>,
 ) -> Result<T, PicoError> {
     let messages = vec![LLMMessage::system(system_prompt), LLMMessage::user(prompt)];
 
     let mut problem = String::new();
-    for _attempt in 0..READ_ATTEMPTS {
+    for attempt in 0..READ_ATTEMPTS {
         if stopped(stop) {
             return Err(PicoError::Stopped(None));
         }
@@ -969,7 +986,14 @@ pub(crate) fn ask_json<T>(
         };
         match read(&data) {
             Ok(result) => return Ok(result),
-            Err(message) => problem = message,
+            Err(message) => {
+                log::warn!(
+                    target: log_target,
+                    "Unusable reply for {label} (attempt {}/{READ_ATTEMPTS}): {message}",
+                    attempt + 1
+                );
+                problem = message;
+            }
         }
     }
     Err(PicoError::UnusableReply(format!(
@@ -1222,5 +1246,93 @@ mod tests {
     #[test]
     fn suitability_requires_a_bool_is_suitable() {
         assert!(read_suitability(&json!({"is_suitable": "yes"})).is_err());
+    }
+
+    /// What this thread logged under the agent's target since the capture
+    /// started, or since the last call.
+    fn logged() -> Vec<(log::Level, String)> {
+        crate::log_capture::take(LOG_TARGET)
+            .into_iter()
+            .map(|r| (r.level, r.message))
+            .collect()
+    }
+
+    #[test]
+    fn quotes_that_are_not_a_list_are_logged_at_debug() {
+        // #958: Python logs it; the reply still counts one unusable quote.
+        crate::log_capture::start();
+        for (quotes, python_type) in [(json!({"a": 1}), "dict"), (json!(7), "int")] {
+            let (citations, not_found, contradicted, dropped) =
+                verify_quotes(Some(&quotes), TEXT, SIM).expect("a check");
+            assert!(citations.is_empty() && not_found.is_empty() && contradicted.is_empty());
+            assert_eq!(dropped, 1);
+            assert_eq!(
+                logged(),
+                [(
+                    log::Level::Debug,
+                    format!("Reading quotes as none: the answer was a {python_type}")
+                )]
+            );
+        }
+    }
+
+    /// A chat that answers `{}` to every request.
+    struct Empty;
+
+    impl JsonChat for Empty {
+        fn chat_json(
+            &mut self,
+            _messages: &[LLMMessage],
+            _temperature: f64,
+            _max_tokens: i64,
+            _max_retries: usize,
+            _require_dict: bool,
+        ) -> Result<crate::agents::ChatJsonOutcome, ChatJsonError> {
+            Ok(crate::agents::ChatJsonOutcome {
+                value: json!({}),
+                attempts: 1,
+                repaired: false,
+            })
+        }
+    }
+
+    #[test]
+    fn each_refused_reply_is_logged() {
+        // #958: the result carries only the last refusal, and none when the
+        // second reply is read; the log is the first one's only trace.
+        crate::log_capture::start();
+        let sampling = Sampling {
+            temperature: 0.0,
+            max_tokens: 100,
+            max_retries: 1,
+        };
+        let refusal = |attempt: usize| {
+            let message = format!("Unusable reply for label (attempt {attempt}/2): no parts");
+            (log::Level::Warn, message)
+        };
+        let ask = |read: &dyn Fn(&Value) -> Result<(), String>| {
+            ask_json(
+                &mut Empty, "sys", "q", sampling, None, "label", LOG_TARGET, read,
+            )
+        };
+        assert_eq!(
+            ask(&|_| Err("no parts".to_string())),
+            Err(PicoError::UnusableReply(
+                "label: 2 replies could not be read: no parts".into()
+            ))
+        );
+        assert_eq!(logged(), [refusal(1), refusal(2)]);
+
+        let asked = std::cell::Cell::new(0);
+        let second_reply_only = |_: &Value| {
+            asked.set(asked.get() + 1);
+            if asked.get() == 1 {
+                Err("no parts".to_string())
+            } else {
+                Ok(())
+            }
+        };
+        assert_eq!(ask(&second_reply_only), Ok(()));
+        assert_eq!(logged(), [refusal(1)]);
     }
 }

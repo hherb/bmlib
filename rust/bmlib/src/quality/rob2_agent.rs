@@ -1267,18 +1267,34 @@ pub fn plan_rob2(outcome_count: usize) -> Vec<Rob2Step> {
 }
 
 /// A call's failure: a stop ends the run, anything else is the reason its
-/// domain (or escalation) failed.
-fn split(failure: Failure) -> Result<(String, bool, Option<u16>), Rob2RunError> {
-    match failure {
-        Failure::Stopped => Err(Rob2RunError::Stopped),
-        Failure::CondensationFailed(m) | Failure::Unreadable(m) => Ok((m, false, None)),
+/// domain (or second look, or escalation) failed.
+///
+/// The reason is logged at WARNING as Python logs it (#958): `label`, then
+/// `what` ([`NOT_ASSESSED`] or [`NOT_HAD`]), then the reason. A stop is not
+/// logged.
+fn split(
+    failure: Failure,
+    label: &str,
+    what: &str,
+) -> Result<(String, bool, Option<u16>), Rob2RunError> {
+    let failed = match failure {
+        Failure::Stopped => return Err(Rob2RunError::Stopped),
+        Failure::CondensationFailed(m) | Failure::Unreadable(m) => (m, false, None),
         Failure::RequestFailed {
             message,
             retryable,
             status,
-        } => Ok((message, retryable, status)),
-    }
+        } => (message, retryable, status),
+    };
+    log::warn!(target: "bmlib.quality.rob2_agent", "{label} {what}: {}", failed.0);
+    Ok(failed)
 }
+
+/// What the log says of a domain that failed, its condensation or its call.
+const NOT_ASSESSED: &str = "not assessed";
+
+/// What the log says of a second look or an escalation that failed.
+const NOT_HAD: &str = "not had";
 
 /// The condensations of one paper, kept by the caller across
 /// [`Rob2Agent::assess_domain`] calls so each domain's digest is made once and
@@ -1573,15 +1589,15 @@ impl<'a> Rob2Agent<'a> {
             retryable,
             status,
         };
-        let (sent, condensed) = match self.paper_for(domain, paper, digests) {
-            Ok(sent) => sent,
-            Err(failure) => return split(failure).map(failed),
-        };
         let label = format!(
             "RoB 2 {} of {}",
             wire_name(domain),
             repr_str(&paper.title.chars().take(LABEL_CHARS).collect::<String>())
         );
+        let (sent, condensed) = match self.paper_for(domain, paper, digests) {
+            Ok(sent) => sent,
+            Err(failure) => return split(failure, &label, NOT_ASSESSED).map(failed),
+        };
         let sampling = self.sampling();
         let asked = ask_until_readable(
             &mut *self.chat,
@@ -1597,7 +1613,7 @@ impl<'a> Rob2Agent<'a> {
                 assessment.condensed = condensed;
                 Ok(DomainResult::Assessed(assessment))
             }
-            Err(failure) => split(failure).map(failed),
+            Err(failure) => split(failure, &label, NOT_ASSESSED).map(failed),
         }
     }
 
@@ -1620,14 +1636,14 @@ impl<'a> Rob2Agent<'a> {
             retryable,
             status,
         };
-        let (sent, condensed) = match self.paper_for(Domain::D5, paper, digests) {
-            Ok(sent) => sent,
-            Err(failure) => return split(failure).map(failed),
-        };
         let label = format!(
             "RoB 2 D5 of {}",
             repr_str(&paper.title.chars().take(LABEL_CHARS).collect::<String>())
         );
+        let (sent, condensed) = match self.paper_for(Domain::D5, paper, digests) {
+            Ok(sent) => sent,
+            Err(failure) => return split(failure, &label, NOT_ASSESSED).map(failed),
+        };
         let sampling = self.sampling();
         let asked = ask_until_readable(
             &mut *self.chat,
@@ -1640,7 +1656,7 @@ impl<'a> Rob2Agent<'a> {
         );
         let mut facts = match asked {
             Ok(facts) => facts,
-            Err(failure) => return split(failure).map(failed),
+            Err(failure) => return split(failure, &label, NOT_ASSESSED).map(failed),
         };
         for item in &mut facts.measurements {
             if !item.needs_second_look() {
@@ -1669,7 +1685,7 @@ impl<'a> Rob2Agent<'a> {
                     item.quotes_dropped += unusable;
                 }
                 Err(failure) => {
-                    let (reason, retryable, status) = split(failure)?;
+                    let (reason, retryable, status) = split(failure, &look, NOT_HAD)?;
                     item.second_look_error = Some(reason);
                     item.second_look_retryable = retryable;
                     item.second_look_status = status;
@@ -1738,7 +1754,7 @@ impl<'a> Rob2Agent<'a> {
         ) {
             Ok(answer) => Ok(Rob2Escalation::Asked(answer)),
             Err(failure) => {
-                let (reason, retryable, status) = split(failure)?;
+                let (reason, retryable, status) = split(failure, &label, NOT_HAD)?;
                 Ok(Rob2Escalation::Failed {
                     reason,
                     retryable,
@@ -2020,6 +2036,21 @@ pub(crate) mod tests {
         }
     }
 
+    /// What this thread logged under the agent's target since the capture
+    /// started, or since the last call (#958).
+    fn logged() -> Vec<(log::Level, String)> {
+        crate::log_capture::take("bmlib.quality.rob2_agent")
+            .into_iter()
+            .map(|r| (r.level, r.message))
+            .collect()
+    }
+
+    /// The one WARNING a failed call leaves under the agent's own target:
+    /// `label`, `what`, then its reason.
+    fn warning(label: &str, what: &str, reason: &str) -> Vec<(log::Level, String)> {
+        vec![(log::Level::Warn, format!("{label} {what}: {reason}"))]
+    }
+
     /// Answers each request with the next reply; sets `stop` at request `stop_at`.
     struct Scripted<'s> {
         replies: Vec<Result<Value, ChatJsonError>>,
@@ -2163,6 +2194,7 @@ pub(crate) mod tests {
 
     #[test]
     fn an_unreadable_escalation_leaves_the_outcome_not_assessed() {
+        crate::log_capture::start();
         let mut replies = concerns_run();
         replies.extend([json!({"escalate": "yes"}), json!({"escalate": "yes"})]);
         let mut chat = Scripted::new(replies);
@@ -2176,6 +2208,11 @@ pub(crate) mod tests {
             .escalation_error
             .as_deref()
             .is_some_and(|e| e.contains("escalate is not true or false")));
+        let reason = only.escalation_error.as_deref().expect("an error");
+        assert_eq!(
+            logged(),
+            warning("RoB 2 escalation of 'A trial'", "not had", reason)
+        );
         assert_eq!(
             (only.escalation_retryable, only.escalation_status),
             (false, None)
@@ -2209,6 +2246,7 @@ pub(crate) mod tests {
 
     #[test]
     fn an_unreadable_domain_fails_alone() {
+        crate::log_capture::start();
         let bad = json!({"answers": {"3.1": entry("Unclear")}});
         let mut replies = low_run(1);
         replies.splice(2..3, [bad.clone(), bad]);
@@ -2232,6 +2270,10 @@ pub(crate) mod tests {
         assert!(
             reason.contains("answers.3.1.answer \"Unclear\""),
             "{reason}"
+        );
+        assert_eq!(
+            logged(),
+            warning("RoB 2 D3 of 'A trial'", "not assessed", reason)
         );
         for index in [0, 2, 3] {
             assessed(&only.domains[index]);
@@ -2461,6 +2503,7 @@ pub(crate) mod tests {
     fn a_failed_second_look_leaves_its_measurement_undecided() {
         // #816: the caller backs off on a transient failure and stops on a refused key.
         for (retryable, status) in [(false, Some(401)), (true, Some(503)), (true, None)] {
+            crate::log_capture::start();
             let mut chat = Scripted::new(d5_run(d5_with_measurements(), vec![found(), found()]));
             chat.replies[5] = Err(ChatJsonError::Transport {
                 message: "down".into(),
@@ -2474,6 +2517,14 @@ pub(crate) mod tests {
             let d5 = d5_of(&run);
             let first = &d5.facts.as_ref().expect("facts").measurements[0];
             assert!(first.second_look.is_none());
+            assert_eq!(
+                logged(),
+                warning(
+                    "RoB 2 D5 of 'A trial', second look at 'SBP at 24 weeks'",
+                    "not had",
+                    first.second_look_error.as_deref().expect("an error")
+                )
+            );
             assert!(first
                 .second_look_error
                 .as_deref()
@@ -2536,6 +2587,7 @@ pub(crate) mod tests {
 
     #[test]
     fn an_unreadable_facts_reply_fails_d5_naming_the_field() {
+        crate::log_capture::start();
         let mut bad = d5_low();
         bad["main_analysis"]["differs"] = json!("no");
         let mut replies = d5_run(bad.clone(), vec![bad]);
@@ -2549,6 +2601,13 @@ pub(crate) mod tests {
             &only.domains[3],
             DomainResult::Failed { domain: Domain::D5, reason, .. } if reason.contains("main_analysis.differs")
         ));
+        let DomainResult::Failed { reason, .. } = &only.domains[3] else {
+            unreachable!("matched above")
+        };
+        assert_eq!(
+            logged(),
+            warning("RoB 2 D5 of 'A trial'", "not assessed", reason)
+        );
         assert_eq!(assessed(&only.domains[0]).judgement, Judgement::Low);
         assert_eq!(only.overall, None);
     }
@@ -2890,6 +2949,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_stop_during_condensation_is_not_kept() {
+        crate::log_capture::start();
         let text = long_text();
         let stop = AtomicBool::new(false);
         let (mut condenser, mut digests) = (Flaky(0, 1, Some(&stop)), Rob2Digests::default());
@@ -2903,6 +2963,7 @@ pub(crate) mod tests {
             &mut digests,
         );
         assert_eq!(first, Err(Rob2RunError::Stopped));
+        assert_eq!(logged(), [], "a stopped condensation is not logged (#930)");
         stop.store(false, Ordering::SeqCst);
         let second = d2_step(
             &mut chat,
@@ -2954,6 +3015,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_stop_during_a_second_look_stops_the_step() {
+        crate::log_capture::start();
         let stop = AtomicBool::new(false);
         let mut chat = Scripted::new(vec![d5_with_measurements()]);
         chat.stop = Some((&stop, 1));
@@ -2967,6 +3029,7 @@ pub(crate) mod tests {
         );
         assert_eq!(result, Err(Rob2RunError::Stopped));
         assert_eq!(chat.sent.len(), 1);
+        assert_eq!(logged(), [], "a stop is not a failure to log");
     }
 
     #[test]
@@ -3307,6 +3370,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_paper_over_the_window_without_a_condenser_fails_every_domain_visibly() {
+        crate::log_capture::start();
         let mut chat = Scripted::new(low_run(1));
         let run = Rob2Agent::new(&mut chat)
             .with_condense_config(ProcessingConfig::default().with_max_context_chars(20))
@@ -3317,6 +3381,18 @@ pub(crate) mod tests {
             matches!(&run.study, DomainResult::Failed { reason, .. } if reason.contains("condenser"))
         );
         assert_eq!(run.outcomes[0].overall, None);
+        // #958: one WARNING for each of D1 to D5, named by its own label.
+        let labels: Vec<String> = logged()
+            .into_iter()
+            .map(|(level, message)| {
+                assert_eq!(level, log::Level::Warn);
+                let (label, reason) = message.split_once(" not assessed: ").expect("a failure");
+                assert!(reason.contains("condenser"), "{reason}");
+                label.to_string()
+            })
+            .collect();
+        let expected = ["D1", "D2", "D3", "D4", "D5"].map(|d| format!("RoB 2 {d} of 'A trial'"));
+        assert_eq!(labels, expected);
     }
 
     #[test]

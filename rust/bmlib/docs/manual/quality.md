@@ -411,6 +411,13 @@ unknown provider or a missing API key included, is `RequestFailed` (during
 the condensation of a long text it is `CondensationFailed`), where Python lets those
 propagate as exceptions (#573; see `docs/DECISIONS.md`).
 
+*(unreleased, #958)* A reply the reader refuses is asked for once more, and
+each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
+as Python logs it: under `bmlib.quality.pico_agent` for PICO, and under
+`bmlib.quality._full_text_agent` for every other full-text agent (PRISMA
+2020, transparency, design, outcome, RoB 2). A `quotes` that is not a list is
+logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it.
+
 **Long papers.** Text over the threshold (48,000 characters, like the
 Cochrane assessor) needs a condenser over the PICO prompts, built by
 `PicoAgent::pico_condenser(model, temperature, max_tokens)` from your
@@ -905,6 +912,11 @@ way, `second_look_error` names each of its quotes and why. The quotes of an
 earlier reply are not kept (#958). A `found: false` reply leaves the
 measurement missing whatever it quotes: a quote of it that is found in the
 paper is not counted and not kept (#960).
+
+*(unreleased, #958)* Each refused reply of any RoB 2 call is logged at
+WARNING under `bmlib.quality._full_text_agent`, and a failed domain, second
+look or escalation at WARNING under `bmlib.quality.rob2_agent`, as Python
+logs them. A stop is not logged.
 
 To size the paper to the window, `design_prompt_chars()`,
 `outcome_prompt_chars()` and `domain_prompt_chars(domain, outcome)` (an

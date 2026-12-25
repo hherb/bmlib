@@ -1,100 +1,215 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-25 (**#957, branch `fix/superscript-marks-957`**;
-before it PRs #959 (#956), #955 (#952), #953 (#528), #951 (#950), #948 (#946),
-#947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day
-samplers' 2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913)). **0.14.0
-is on PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed,
-the maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
+_Last updated: 2026-12-25 (**#958's first option, branch
+`fix/rust-logs-refusals-958`**; before it PRs #959 (#956), #955 (#952), #953
+(#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930),
+#941 (#931, #932), #939 (the day samplers' 2026-12-20 runs), #938 (#926, #927,
+#935) and #937 (#913, every exception picklable)). **0.14.0 is on PyPI**
+(checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
+maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
 2026-12-18), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
 *Publishing to crates.io*: remake the token link first, remove it after), or
 decide to go straight to 0.6.0._
 
-## This branch: a citation mark hides no phrase (#957)
+## This branch: Rust logs a refused reply as Python does (#958's first option)
 
-Both languages. Since #952 a citation mark is printed in raised digits
-(`trial¹²`), which are word characters, so it hid the phrase it is set against
-from `quality.extractors` and `rob2_d5_checks`.
+Branch `fix/rust-logs-refusals-958`, PR 962, Rust only. #958's options 2 and 3
+still need a decision, so the issue stays open.
 
-- **The rule** (`bmlib.quality._words.without_marks`, Rust
-  `quality::extractors::without_marks`; DECISIONS, last section): a run of
-  raised digits that no letter, digit or underscore follows reads as spaces,
-  one for each digit, so offsets hold and the evidence is the text's own. No
-  pattern changed in either language.
-- **Not the issue's remedy** ("no word character"): that would have ended
-  three matches a `\w` run carried past a mark by accident
-  (`discriminative¹ power of 80%` would have become a study's power).
-- **Narrowed by a diff against `main`** over the canonical text of 6,120
-  `PMC012xxxxxx` articles: with every raised or lowered digit a space,
-  `N ₅₀ = 363 Mb` and `AT% ¹⁵N = 99%` read as sample sizes. A lowered digit
-  and a raised one before a letter are therefore left. As merged, 2 of the
-  6,120 move, each by a design named beside a mark.
-- **Sample size**: a marked count is a count (`N = 1,457¹`, 65 of 65 in the
-  package), and a `10` with a raised digit or sign on it is none (`n = 10³`,
-  a power of ten in 12 of 13).
-- **The cost**: a cited paper's design beside its mark is read too, which
-  #454's first-match rule may take for the paper's own.
-- **Left as it was**: a mark inside a study-type keyword (`randomized¹
-  controlled trial`), a PDF's raised digit (a plain one in the text), and
-  `registry_ids` (#860's cost).
-- **The extractor sampler, before on `main` and after here**: no sample
-  size, power, CI or study type moved in 5,954 abstracts, 900 review
-  abstracts or 7,410 full texts, and the three corpora are re-pinned. **It
-  could hardly show this change**: its texts are stripped of their tags, so
-  they hold a raised digit only where the source types one. The measurement
-  is the diff of canonical texts above (a scratch script, not committed).
-- **Fixed on the way, Rust only**: `iter_keyword_positions` panicked on a
-  keyword holding a backslash before a `b` or a `w` (Python answers `[4]`).
-- **Owed downstream**: StudyAnalyzer re-pins; its D5 verdicts may gain facts
-  whose only quote ends a date or a planning word on a mark.
+- Logged now, under Python's logger names and at its levels: each reply a
+  reader refuses (`full_text_agent::ask_until_readable`, and `pico_agent`'s
+  retry), a failed RoB 2 domain, D5 facts call, second look or escalation, and
+  a `quotes` that is not a list (DEBUG). A stop is not logged. No result
+  changes.
+- **PR 962's review**: PRISMA 2020 shares `pico_agent::ask_json`, so its
+  refusals were logged under PICO's name. `ask_json` now takes the target, and
+  PRISMA's is `bmlib.quality._full_text_agent`, the logger Python's agent asks
+  through.
+- The crate's unit tests can now read the log: `crate::log_capture` is
+  `tests/common/log_capture.rs`, included under `cfg(test)`.
+- **Not done, noted on #958**: `full_text_agent::condense_once` and
+  `pico_agent::prepare_text` (PICO, PRISMA 2020) log no refused condensation
+  (Python's `_condense` logs `Could not condense the text of …` at WARNING);
+  a stop must stay unlogged there (#930), so it is not a one-line change. A
+  failed RoB 2 condensation is still logged once, by its domain's
+  `not assessed`. Python's DEBUG lines in `_json_fields` have no Rust
+  counterpart either. Nor does a retry inside `chat_json` that the next reply
+  makes good: Python logs it (`agents/base.py`), Rust's agents drop
+  `ChatJsonOutcome`'s `attempts` and `repaired`.
+- Python has no test of the four lines ported here (`Unusable reply for …`,
+  `… not assessed`, `… not had`, `Reading quotes as none`), so nothing holds
+  the two wordings together. It does test `_condense`'s line and
+  `_json_fields`'s.
+- **Filed, #963**: a stop given to the chat (`LlmChat::with_stop`) but not to
+  the agent comes back as a failed request, not a stop, so a RoB 2 run goes on
+  and now logs each remaining call's failure. Python reads the chat's stop
+  whatever the agent holds. It predates this branch for every full-text agent.
 
+## Merged 2026-12-25: a quote the second look lost is kept (PR #959, #956)
 
-## Merged 2026-12-17 to 12-25: what is still owed
+Both languages. RoB 2 D5's `read_second_look` kept only the passages found.
 
-Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations —
-`find_passage`'s contradiction guard*, and the sections for #952 and #957).
+- It now returns `verify_quotes`'s four (found, not found, contradicted,
+  dropped). **Breaking** for a caller of the function; none is known outside
+  the two agents (StudyAnalyzer, bmlibrarian_lite, BioMedicalNews and
+  biasbuster were searched).
+- The agent adds the last three to the measurement's `quotes_not_found`,
+  `contradicted` and `quotes_dropped`. The first look's and the second look's
+  share those lists, the first look's first: nothing says which look a quote
+  came from, and a quote lost at both looks is listed twice.
+- When a reply says `found: true` and no quote of it is found, its error names
+  each quote and why (`contradicted (number): "…"`, `not found: "…"`,
+  `1 not usable text`, in that order). Nothing bounds its length: it holds the
+  model's quotes whole, in `second_look_error` and in Python's WARNING.
+- **PR 959's review**: a `found: false` reply's quotes were not read at all.
+  They are checked now, and those lost are kept as above. **Filed, #960, a
+  decision**: a quote of such a reply that *is* in the paper is still not
+  counted or kept, so the measurement reads missing (5.2 PY, High) where
+  `found: true` with the same quote reads reported. PICO counts such a quote
+  (#577), D5's facts reply does not, and a refusal is the third option.
+  `read_second_look` returns no passage there, pinned by the shared fixture and
+  the agent tests so that a change is seen.
+- **Filed, #958**: the reply is still asked for twice and only the last
+  refusal is carried. A first reply's refused quotes are in neither the lists
+  nor the error, whatever the second reply is. It holds for every agent's
+  reader. Its options 2 and 3 need a decision (option 1, Rust's log lines, is
+  the section above).
+- Stored facts and the appraisal file keep their shape.
+- **Owed downstream**: StudyAnalyzer re-pins; its Evidence weight tab then
+  shows these quotes where it shows a measurement's others.
 
-- **PR #959** (#956, both languages): RoB 2 D5's `read_second_look` returns
-  `verify_quotes`'s four (found, not found, contradicted, dropped), and the
-  agent keeps the last three on the measurement, a `found: false` reply's too.
-  **Breaking** for a caller of the function; none is known. **Filed, #960, a
-  decision**: a quote of a `found: false` reply that *is* in the paper is not
-  counted, so the measurement reads missing (5.2 PY, High). **Filed, #958**:
-  a reply asked for twice carries only its last refusal; option 1 (Rust logs
-  what Python logs: a refused reply, a failed facts call or second look) needs
-  no decision, options 2 and 3 do. **Owed downstream**: StudyAnalyzer re-pins.
-- **PR #955** (#952, `RENDERER_VERSION` 13, `jats-8`, `html-2`): every `<sup>`
-  and `<sub>` of digits is printed in Unicode's characters (`10³`, `H₂O`,
-  `mortality.¹²`). **For the maintainer to confirm: one sign counts as part
-  of the digits**, before them (`10⁻⁵`) or after them (`Ca²⁺`, my addition).
-  Left as they were: lists (`1,2`), letters, decimals, MathML's `<msup>`
-  (#174), a PDF's raised glyphs. **Filed, #954, a decision**: a superscript
-  citation mark a quote leaves out is rejected as a number. Any app matching
-  `CO2` or `m2` in a JATS or HTML text must fold it first.
-- **`find_passage`'s guard, PRs #953, #951, #948 and #947**
-  (`CONTRADICTION_RULES_VERSION` 5; StudyAnalyzer has taken all four). `103`
-  for a source's `10³` is `NUMBER`, and the reverse is accepted. A quote that
-  reads as a whole sentence directly after a negation is `NEGATION`: **the
-  cost** is that `did not <q>differ between the groups.</q>` is rejected (not
-  without the full stop, nor ending on an ellipsis). Any replaced or moved
-  word is `WORD`. Chinese and Japanese have word lists; Thai, Lao, Khmer and
-  Myanmar reject any changed letter; a 2,000-character Chinese quote takes 4
-  to 25 s. **Not measured**: how often a real answer quotes a clause after a
-  negation, and the lists on real Chinese or Japanese papers.
-  bmlibrarian_lite's desktop (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9)
-  highlights fewer near matches once it takes 0.15.0.
-- **PR #943** (#940, `pdf-9`): a PDF title's token may hold Cyrillic and
-  Hangul letters, and Greek letters three or more together. **Not measured,
-  filed as #944**: the title corpus holds no row in these scripts, and the
-  sampler's labeller keeps `[a-z0-9]+` only.
-- **PR #942** (#861, `jats-7`; #930, Rust only): a marker inside a `<role>` is
-  cut as from a name, and a `<role>` in the contributor's `<bio>` or
-  `<author-comment>` is not theirs (nothing moved in 106,027 articles).
-  **Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive).
-- **PR #941** (#931, #932; `pdf-8`): `SECTION_PATTERNS` holds 112 headings in
-  ten languages, each counted by `scripts/measure_heading_languages.py` over
-  the 13 local `oa_comm` packages (`~/pmc_archive/packages`, ~6 minutes). A
-  `/Title` cut inside a run of Han is accepted (a `shortcut:` note).
+## Merged 2026-12-25: an exponent is not run into its number (PR #955, #952)
+
+Both languages, `RENDERER_VERSION` 13, `jats-8`, `html-2` (DECISIONS, last
+section). `10<sup>3</sup>` read `103` for a reader and a model. The maintainer's
+call of 2026-12-24 (option 2 of the issue): every `<sup>` and `<sub>` of digits
+is printed in Unicode's characters, `10³`, `m²`, `H₂O`, `mortality.¹²`.
+
+- **For the maintainer to confirm: one sign counts as part of the digits**,
+  before them (`10⁻⁵`, in the issue) or after them (`Ca²⁺`, my addition: left
+  out, `SO₄²⁻` would read `SO₄2−`).
+- **Measured**: 1,324 of 2,000 archive articles move, by those characters alone.
+  Rust and Python print as many of them in each article.
+- **Left as they were**: lists (`1,2`), letters, decimals (`PM2.5`), MathML's
+  `<msup>` (#174, counted there), a PDF's raised glyphs.
+- **PR 955's review** found three things the new characters broke, all fixed: a
+  line break beside a printed digit (`PD-L₁-<break/>(n = 20)` was welded), a
+  nested or broken script in a table cell read otherwise than in prose, and
+  Rust's extractors and D5 checks answering otherwise than Python's on
+  `controlled trial¹²` (Rust now reads `\w` and `\b` as Python does).
+- **Filed**: #954, a superscript citation mark that a quote leaves out is
+  rejected as a number; the text can now tell it from one. A decision. And #957,
+  such a mark directly after a phrase hides it from the extractors and the D5
+  checks in both languages, as it did before; its fix needs the live sampler
+  `sample_extractor_signals.py` before and after.
+- **Downstream**: done, StudyAnalyzer PR #229. A stored paper there re-derives
+  on its next open, unless a conversation, citation or mark points into it. Any
+  app matching `CO2` or `m2` in a JATS or HTML text must fold it first.
+
+## Merged 2026-12-24: a quote that runs an exponent into its number (PR #953, #528)
+
+Both languages, `CONTRADICTION_RULES_VERSION` 5 (DECISIONS, *citations —
+`find_passage`'s contradiction guard*, last item). `103` for a source's `10³` is
+rejected as `NUMBER`, exact or fuzzy; `m2` for `m²`, `10-3` for `10⁻³` and
+`SO42-` for `SO₄²⁻` are accepted. The reverse, `10³` for a text that reads
+`103`, is accepted (confirmed by the maintainer, 2026-12-24). No verdict moves
+in StudyAnalyzer's 126 labelled quotes. Downstream: StudyAnalyzer PR #228.
+
+## Merged 2026-12-23: a verbatim quote that starts just past a negation (PR #951, #950)
+
+The maintainer's call of 2026-12-23 (option 3 of the issue), both languages,
+`CONTRADICTION_RULES_VERSION` 4 (DECISIONS, *citations — `find_passage`'s
+contradiction guard*, the item before last).
+
+- A match is rejected (`NEGATION`) when the quote reads as a whole sentence
+  (it ends on `.` or `。`, or opens with a capital the source lacks) and the
+  source's word directly before it is a negation. An exact occurrence is
+  passed over for the next one first; a fuzzy window is tested at its start
+  (the pre-PR review: one dropped comma got the same quote cited).
+- **The cost**: `did not <q>differ between the groups.</q>`, a clause quoted
+  with its closing full stop inside the answer's own negation, is rejected.
+  Without the full stop it is accepted. DECISIONS lists the smaller costs.
+- **Measured**: no verdict changes in StudyAnalyzer's 121 labelled quotes (45
+  exact, 37 of those ending on a full stop). **Not measured**: how often a
+  real answer quotes a clause that way; a refused quote shows with its reason.
+- **PR 951's review**: a quote ending on an ellipsis (`…` or `...`) is no
+  whole sentence, so `did not <q>differ ... groups…</q>`, accepted before the
+  rule, is accepted again (it had been rejected, and `verify_quotes` stops at
+  a contradiction before it splits a quote at its ellipses). The capital sign
+  still rejects. Rust reads the source text once, not once per occurrence
+  passed over. Nine more contract cases and fourteen more oracle cases hold
+  the retry loop, the cell scan, the order of the two guards and every cost
+  and limit DECISIONS lists.
+- **Not covered, no case seen**: a negation further off (`No such ...`), a
+  quote that opens on a digit, a number or direction before the quote, and
+  the same at the quote's end (DECISIONS has the list).
+- **Downstream**: done, StudyAnalyzer PR #227.
+
+## Merged 2026-12-23: near-verbatim quotes in scripts without spaces (PR #948, #946)
+
+Both languages, `CONTRADICTION_RULES_VERSION` 3 (DECISIONS, same section; the
+CHANGELOG has the rest). The fuzzy search cuts a window beside any character
+of such a script; Chinese and Japanese have word lists, and Thai, Lao, Khmer
+and Myanmar reject any changed letter. A word replaced at a quote's very start
+or end is rejected. A 2,000-character Chinese quote takes 4 to 25 s. **Not
+measured**: the lists on real Chinese or Japanese papers. **Owed
+downstream**: done, StudyAnalyzer PR #225, which filed #950 (above).
+
+## Merged 2026-12-22: a quote that replaces or moves a word is rejected (PR #947, #651)
+
+DECISIONS, same section: any replaced or moved word rejects (`WORD`), and
+`NUMBER` covers `NUMBER_WORDS`. **Owed downstream**: StudyAnalyzer done (PR
+#222, threshold 0.98). bmlibrarian_lite's desktop
+(`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9, on the released bmlib) highlights
+fewer near matches once it takes 0.15.0.
+
+## Merged 2026-12-21: a PDF title in Cyrillic, Greek or Korean (PR #943, #940)
+
+The maintainer's call of 2026-12-22 (DECISIONS, *fulltext — a PDF title in
+Cyrillic, Greek or Korean*), both languages, `pdf-9`. A token of the title's
+`normalise` may hold Cyrillic and Hangul letters, and Greek letters three or
+more together (`_GREEK_WORD_MIN_LETTERS`); a final `ς` reads as `σ`, U+2206
+as `Δ`, U+318D as a separator. **Not every Greek letter**: that refused 5 of
+the title corpus's 325 rows (English titles whose `/Title` dropped the
+letter, or whose page prints it from a symbol font), and with the rule no
+row moves. Rust's `is_combining_mark` now asks for a combining class, as
+Python does. Fixture: `titles_cases.json` (154 cases; `normalise/table-*`
+hold every code point of the three blocks, identical under Python 3.11 to
+3.13 and in Rust).
+
+- **Measured**: 54 real PDFs (Crossref, 2026-12-22): the record title is
+  found on page 1 in 40 of the 46 with text, none on `main`. Of 97,904
+  article titles in `PMC012xxxxxx`, 16 normalise differently (11 Russian).
+- **Not measured, filed as #944**: the title corpus holds no row in these
+  scripts. Only 2 of the 54 PDFs carry a `/Title` in their own script, and
+  the sampler's own labeller keeps `[a-z0-9]+` only.
+- **Owed downstream**: done, StudyAnalyzer PR #221.
+- **The review's round** made Rust close a hyphenated line break as Python
+  does (a line number inside it kept the word split in Rust alone), and
+  states a limit: a Korean title wrapped inside a word is refused (DECISIONS).
+
+**Decisions the maintainer owes before 0.15.0**: #911 (rename PRISMA's
+`Judgement` to `PrismaJudgement` and export it; the FFI's `Export*` names
+under #496), #865 (three, on the library's display text), and closing #905
+(answered by PR #916).
+
+## Merged 2026-12-20 to 12-22: PRs #942, #941 and #939
+
+- **PR #942** (#861, both languages, `jats-7`; #930, Rust only): a marker
+  inside a `<role>` is cut as from a name, and a `<role>` in the
+  contributor's `<bio>` or `<author-comment>` is not theirs. Nothing moved in
+  106,027 articles, so this pins a direction. `Condenser::stop_requested()`
+  keeps a host's stop out of the Cochrane assessor's log. **Owed
+  downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive).
+- **PR #941** (#931, #932; `pdf-8`): each letter of a script written without
+  spaces is a token of the PDF title's `normalise`
+  (`UNSPACED_SCRIPT_RANGES`, in the leaf `bmlib.fulltext._scripts`; a
+  `/Title` cut inside a run of Han is accepted, a `shortcut:` note), and
+  `SECTION_PATTERNS` holds 112 headings in ten languages, each counted by
+  `scripts/measure_heading_languages.py` over the 13 local `oa_comm`
+  packages (`~/pmc_archive/packages`, ~6 minutes). Rust's
+  `every_pattern_compiles_and_matches_something` checks pattern by pattern
+  (the size pin is 174). **Owed downstream**: done, StudyAnalyzer PR #220.
 - **PR #939**, data and docs only. **#759, `/details` run 7**: in seven runs
   no total has moved after age 0.5. **The maintainer's call of 2026-12-20:
   `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (the recipe is
@@ -363,16 +478,17 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
-- **Tests on branch `fix/superscript-marks-957`**, the last measured
-  (2026-12-25): Python 12,816 passed + 23 skipped with PostgreSQL 18 (`main`
-  at `0b384a3a`: 12,786 + 23); the oracle 46 of 46 clean; ruff 0.15.20 and
-  mypy clean. Rust: workspace 2,134 passed and 14 ignored, and 2,221 and 15
-  with `pdf,html,keyring,meca` (**the default features skip every HTML
-  contract case**), clippy `-D warnings`, `cargo fmt` and `cargo doc -D
-  warnings` clean. **On a loaded machine `jats_reader.rs`'s
-  two wall-clock tests (#879, a 5 s bound) fail**: three full runs here took
-  5.2 to 16 s beside other sessions' builds, and the file alone passes in 3 s.
-  Run it alone before reading a failure as a regression.
+- **Tests on branch `fix/rust-logs-refusals-958`**, the last measured
+  (2026-12-25): Python 12,786 passed + 23 skipped with PostgreSQL 18 (as
+  `fix/second-look-refusals-956`, no Python file changed); the oracle 46 of 46
+  clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,136 passed and 14
+  ignored (three tests more than that branch's 2,133), and 2,223 and 15 with
+  `pdf,html,keyring,meca` (**the default features skip every HTML contract
+  case**), clippy `-D warnings`, `cargo fmt` and `cargo doc -D warnings`
+  clean. **On a loaded machine `jats_reader.rs`'s two wall-clock tests (#879,
+  a 5 s bound) fail**: three full runs here took 5.2 to 16 s beside other
+  sessions' builds, and the file alone passes in 3 s. Run it alone before
+  reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
