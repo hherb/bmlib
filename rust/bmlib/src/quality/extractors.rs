@@ -92,8 +92,11 @@
 //! A transcription also inherits the engine's character classes, and **Rust's
 //! are not Python's**. `\w` and `\b` are put right where a pattern is compiled
 //! (`build`), so the tables stay Python's text: Rust's `\w` holds every
-//! combining mark and no `¹`, and since #952 a JATS or HTML text prints a
-//! citation mark so, beside a keyword as anywhere (`controlled trial¹²`). `\s`
+//! combining mark and no number outside `Nd` (`①`, `½`). A citation mark never
+//! reaches a pattern: a JATS or HTML text prints one in raised digits (#952),
+//! and every signal reads it as spaces (`without_marks`, #957), since as a word
+//! character it hid the phrase it is set against (`controlled trial¹²`). The
+//! evidence a signal records is the text's own. `\s`
 //! is left: Python's `str.isspace()` also holds `U+001C`–`U+001F`, so a denial
 //! whose gap is a file separator is read here and not there. The case
 //! `cw/file-separator-in-a-denial` pins it, and the port plan's §9 carries the
@@ -782,8 +785,12 @@ const WORD: &str = r"(?-i:[\p{L}\p{N}_])";
 /// Python reads them. No table here writes either inside a class, or a `\\`.
 fn build(body: &str) -> Regex {
     let edge = format!("(?:(?<={WORD})(?!{WORD})|(?<!{WORD})(?={WORD}))");
-    let body = body.replace(r"\b", &edge).replace(r"\w", WORD);
-    RegexBuilder::new(&body)
+    compile(&body.replace(r"\b", &edge).replace(r"\w", WORD))
+}
+
+/// Compile a pattern as written, with [`BACKTRACK_LIMIT`].
+fn compile(body: &str) -> Regex {
+    RegexBuilder::new(body)
         .backtrack_limit(BACKTRACK_LIMIT)
         .build()
         .expect("a fixed pattern")
@@ -958,6 +965,67 @@ fn digit_re() -> &'static Regex {
     compiled(&R, r"\d", false)
 }
 
+/// The digits a `<sup>` of digits is printed in (#952): Python's
+/// `RAISED_DIGITS`.
+const RAISED_DIGITS: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/// What makes a `10` a power of ten and no count: Python's `_EXPONENT`, where
+/// the measurement is.
+const EXPONENT: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻";
+
+/// `text` with each citation mark as spaces, one for each of its digits:
+/// Python's `without_marks`.
+///
+/// A JATS or HTML text prints a citation mark in raised digits, and `\w` holds
+/// them, so a mark set against a phrase hid the phrase from every pattern that
+/// ends it on `\b` (#957). A mark is a run of [`RAISED_DIGITS`] that no word
+/// character follows directly: `trial¹² in` and `10³ cells`, not the mass
+/// number of `¹⁵N`. A lowered digit is part of its symbol (`N₅₀`, `H₂O`) and
+/// is left. The result is as many characters long as `text`, so an offset in
+/// characters into one is an offset into the other: a pattern is run on the
+/// result, and the evidence is cut from `text`.
+pub(crate) fn without_marks(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut run = String::new();
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c.is_ascii() || !RAISED_DIGITS.contains(c) {
+            out.push(c);
+            continue;
+        }
+        run.clear();
+        run.push(c);
+        while let Some(next) = chars.next_if(|n| RAISED_DIGITS.contains(*n)) {
+            run.push(next);
+        }
+        if chars.peek().is_some_and(|n| is_python_word_char(*n)) {
+            out.push_str(&run);
+        } else {
+            out.extend(run.chars().map(|_| ' '));
+        }
+    }
+    out
+}
+
+/// Whether Python's `\w` holds `c`: [`WORD`], which [`is_word_char`] only
+/// comes near (it holds a combining mark that is alphabetic).
+fn is_python_word_char(c: char) -> bool {
+    static R: OnceLock<regex::Regex> = OnceLock::new();
+    c.is_ascii_alphanumeric()
+        || c == '_'
+        || (!c.is_ascii()
+            && R.get_or_init(|| regex::Regex::new(r"^[\p{L}\p{N}]$").expect("a fixed pattern"))
+                .is_match(c.encode_utf8(&mut [0; 4])))
+}
+
+/// The byte offset `chars` characters past the byte offset `from` in `text`.
+fn advance(text: &str, from: usize, chars: usize) -> usize {
+    text[from..]
+        .char_indices()
+        .nth(chars)
+        .map_or(text.len(), |(i, _)| from + i)
+}
+
 /// Whether `c` is a word character, Python's `\w` for this module's use.
 fn is_word_char(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
@@ -1023,13 +1091,14 @@ pub fn iter_keyword_positions(text: &str, keyword: &str) -> Vec<usize> {
 
 /// [`iter_keyword_positions`], with the plural `s` tolerated only if `plural`.
 ///
-/// Compiled through [`build`], which panics on a pattern that does not compile
-/// as Python's `re.compile` raises, where this used to answer "no matches".
-/// `regex::escape` makes every keyword compile, so neither can happen.
+/// Compiled by [`compile`] and not [`build`]: `build` rewrites every `\b` and
+/// `\w` it finds, and an escaped keyword that holds a backslash before a `b`
+/// or a `w` (`a\b` escapes to `a\\b`) would be rewritten into a pattern that
+/// does not compile. `regex::escape` makes every keyword compile as written.
 fn keyword_positions(text: &str, keyword: &str, plural: bool) -> Vec<usize> {
     let suffix = if plural { "s?" } else { "" };
-    let re = build(&format!(
-        r"(?i)(?<!\w){}{suffix}(?!\w)",
+    let re = compile(&format!(
+        "(?i)(?<!{WORD}){}{suffix}(?!{WORD})",
         regex::escape(keyword)
     ));
     let mut out = Vec::new();
@@ -1068,8 +1137,12 @@ fn study_type_pattern_res(study_type: &str) -> &'static [Regex] {
 /// is accepted runs none of its patterns. A keyword's own occurrences are
 /// found together: its search is a literal between two lookarounds, which
 /// cannot backtrack.
+///
+/// `read` is `text` as [`without_marks`] reads it: the search runs on it, and
+/// a pattern's matched text is `text`'s own.
 fn study_type_matches<'t>(
     text: &'t str,
+    read: &'t str,
     study_type: &'static str,
 ) -> impl Iterator<Item = (String, usize, String)> + 't {
     let plural = !SINGULAR_ONLY_STUDY_TYPES.contains(&study_type);
@@ -1077,7 +1150,7 @@ fn study_type_matches<'t>(
         .iter()
         .flat_map(move |keyword| {
             let keyword_lower = keyword.to_lowercase();
-            keyword_positions(text, &keyword_lower, plural)
+            keyword_positions(read, &keyword_lower, plural)
                 .into_iter()
                 .map(move |pos| (keyword_lower.clone(), pos, format!("keyword '{keyword}'")))
         });
@@ -1086,10 +1159,14 @@ fn study_type_matches<'t>(
         .flat_map(move |re| {
             let mut byte_cursor = 0usize;
             let mut char_cursor = 0usize;
-            matches(re, text, "extract_study_type").map(move |hit| {
-                char_cursor += text[byte_cursor..hit.start()].chars().count();
+            let mut text_cursor = 0usize;
+            matches(re, read, "extract_study_type").map(move |hit| {
+                let skipped = read[byte_cursor..hit.start()].chars().count();
+                char_cursor += skipped;
                 byte_cursor = hit.start();
-                let matched = hit.as_str().to_string();
+                text_cursor = advance(text, text_cursor, skipped);
+                let end = advance(text, text_cursor, hit.as_str().chars().count());
+                let matched = text[text_cursor..end].to_string();
                 let label = format!("pattern '{matched}'");
                 (matched, char_cursor, label)
             })
@@ -1152,12 +1229,23 @@ pub fn prepare_extractor_search_text(document: &BTreeMap<String, String>) -> Str
 }
 
 /// Find the sample size in `text`, returning the largest plausible match.
+///
+/// A count with a footnote or citation mark on it is a count (`"N = 1,457¹"`),
+/// and a `10` with a raised digit or sign on it is a power of ten and none
+/// (`"n = 10³ cells"`, #957).
 #[must_use]
 pub fn find_sample_size(text: &str, min_n: i64, max_n: i64) -> Option<i64> {
     let mut found: Vec<i64> = Vec::new();
+    let read = without_marks(text);
     for re in sample_size_res() {
-        for caps in captures_all(re, text, "find_sample_size") {
+        for caps in captures_all(re, &read, "find_sample_size") {
             let Some(group) = caps.get(1) else { continue };
+            if group.as_str() == "10" {
+                let next = text.chars().nth(read[..group.end()].chars().count());
+                if next.is_some_and(|c| EXPONENT.contains(c)) {
+                    continue;
+                }
+            }
             if let Some(size) = parse_number(group.as_str()) {
                 if size >= min_n && size <= max_n {
                     found.push(size);
@@ -1181,9 +1269,16 @@ pub fn calculate_sample_size_score(n: i64, log_multiplier: f64) -> f64 {
 /// Whether the mention at `text[start..end]` is denied.
 ///
 /// See the `denied_before` and `denied_after` macros, which hold the two shapes
-/// and the measurement that narrowed them.
+/// and the measurement that narrowed them. A citation mark on the mention or
+/// on a word beside it reads as spaces, so `"power calculation¹² was not
+/// performed"` is denied (#957).
 #[must_use]
 pub fn is_denied(text: &str, start: usize, end: usize) -> bool {
+    denied(&without_marks(text), start, end)
+}
+
+/// [`is_denied`] for a `text` already read by [`without_marks`].
+fn denied(text: &str, start: usize, end: usize) -> bool {
     let chars: Vec<char> = text.chars().collect();
     let len = chars.len();
     let start = start.min(len);
@@ -1240,11 +1335,14 @@ fn is_a_study_power(text: &str, caps: &fancy_regex::Captures<'_>) -> bool {
     }
 }
 
-/// A mention of a signal: its offset in characters and the text it matched.
+/// A mention of a signal: its offset in characters and the text it matched,
+/// as [`without_marks`] reads it. Only its length is used.
 type Mention = (usize, String);
 
 /// The first power-calculation mention that is not denied, if any.
 fn find_power_mention(text: &str) -> Option<Mention> {
+    let read = without_marks(text);
+    let text = read.as_str();
     let mut candidates: Vec<(usize, usize)> = Vec::new();
     for re in power_keyword_res() {
         for hit in find_all(re, text, "has_power_calculation") {
@@ -1264,7 +1362,7 @@ fn find_power_mention(text: &str) -> Option<Mention> {
     }
     candidates.sort_by_key(|&(start, _)| start);
     for (start, end) in candidates {
-        if !is_denied(
+        if !denied(
             text,
             text[..start].chars().count(),
             text[..end].chars().count(),
@@ -1305,6 +1403,8 @@ fn states_its_interval(text: &str, start: usize, end: usize) -> bool {
 
 /// The first confidence-interval report that is not denied, if any.
 fn find_ci_mention(text: &str) -> Option<Mention> {
+    let read = without_marks(text);
+    let text = read.as_str();
     let chars: Vec<char> = text.chars().collect();
     let mut candidates: Vec<(usize, usize)> = Vec::new();
     for re in ci_res() {
@@ -1317,7 +1417,7 @@ fn find_ci_mention(text: &str) -> Option<Mention> {
     }
     candidates.sort_by_key(|&(start, _)| start);
     for (start, end) in candidates {
-        if states_its_interval(text, start, end) || !is_denied(text, start, end) {
+        if states_its_interval(text, start, end) || !denied(text, start, end) {
             let matched: String = chars[start..end].iter().collect();
             return Some((start, matched));
         }
@@ -1456,11 +1556,12 @@ fn hierarchy_score(table: &[(&str, f64)], study_type: &str) -> Option<f64> {
 #[must_use]
 pub fn extract_study_type(document: &BTreeMap<String, String>) -> DimensionScore {
     let search_text = prepare_extractor_search_text(document).to_lowercase();
+    let read = without_marks(&search_text);
 
     for study_type in STUDY_TYPE_PRIORITY {
         let exclusions = exclusions_for(&STUDY_TYPE_EXCLUSIONS, study_type);
 
-        for (matched, pos, label) in study_type_matches(&search_text, study_type) {
+        for (matched, pos, label) in study_type_matches(&search_text, &read, study_type) {
             if !exclusions.is_empty()
                 && has_exclusion_pattern(
                     &search_text,
@@ -1592,6 +1693,16 @@ pub fn get_extracted_study_type(dimension_score: &DimensionScore) -> Option<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A keyword is searched for as written. `build` used to rewrite the `\b`
+    /// inside the escaped `a\\b` and panic on what was left; Python's
+    /// `_iter_keyword_positions` answers `[4]`.
+    #[test]
+    fn a_keyword_holding_a_backslash_is_searched_for_as_written() {
+        assert_eq!(iter_keyword_positions(r"see a\b here", r"a\b"), [4]);
+        assert_eq!(iter_keyword_positions(r"see a\w here", r"a\w"), [4]);
+        assert!(iter_keyword_positions("see ab here", r"a\w").is_empty());
+    }
 
     /// A pattern the engine gives up on: the lookahead keeps the repeat in
     /// `fancy-regex`'s own backtracking VM, and the repeat's two identical

@@ -141,6 +141,24 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A citation mark hides no phrase from the extractors or the RoB 2 D5
+  checks** (#957, as in Python; the argument is the root `CHANGELOG.md`'s).
+  A run of raised digits that no letter, digit or underscore follows
+  (`trial¹²`, `2019³`) reads as spaces in `quality::extractors` and
+  `quality::rob2_d5_checks`, so `randomized controlled trial¹²` is an RCT and
+  `power calculation¹² was not performed` is denied. A raised digit before a
+  letter (`¹⁵N`) and a lowered one (`N₅₀`) are left. `find_sample_size` reads
+  a marked count (`N = 1,457¹`) and refuses a `10` with a raised digit or
+  sign on it (`n = 10³`). No signature changes, and the evidence a signal
+  records is the text's own.
+
+- **`iter_keyword_positions` no longer panics on a keyword that holds a
+  backslash before a `b` or a `w`** (found beside #957; Rust only). The
+  escaped keyword went through the rewriting of `\b` and `\w` that the
+  module's own patterns need, which cut `a\\b` into a pattern that does not
+  compile. A keyword is now compiled as escaped: `a\b` is found at 4 in
+  `see a\b here`, as Python finds it.
+
 - **RoB 2 D5: a quote the second look lost is kept, with its reason** (#956,
   as in Python; the argument is the root `CHANGELOG.md`'s). **Breaking**:
   `rob2_d5_facts::read_second_look` returns
