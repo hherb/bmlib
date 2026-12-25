@@ -15,7 +15,9 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! The PICO agent's `num_ctx` and stop, against the shared fixture
-//! `tests/fixtures/pico_stop_num_ctx.json` (#640, #641, #642).
+//! `tests/fixtures/pico_stop_num_ctx.json` (#640, #641, #642), and, at the
+//! end, every full-text agent under a stop only its chat or its condenser
+//! holds (#963).
 //!
 //! Python's `TestTheStopAndNumCtxContract` runs the same cases. Each runs the
 //! real agent, the real map-reduce and a real [`LlmClient`] over a fake Ollama
@@ -736,5 +738,159 @@ fn the_agents_stop_holds_over_any_chat() {
         agent.prepare("A trial", &long),
         Err(PicoError::Stopped(None))
     );
+    assert_eq!(transport.requests(), 0);
+}
+
+// --- #963: a stop the chat or the condenser holds, and the agent does not ---
+
+use bmlib::quality::transparency_agent::TransparencyAgent;
+use bmlib::quality::{
+    DesignAgent, LlmQueryCondenser, OutcomeAgent, Prisma2020Agent, PrismaCondenser, PrismaError,
+    ProposalError, ProposedOutcome, Rob2Agent, Rob2RunError, CHECKLIST,
+};
+
+const SHORT: &str = "Adults were enrolled.";
+
+fn an_outcome() -> ProposedOutcome {
+    ProposedOutcome {
+        name: "SBP".to_string(),
+        timepoint: None,
+        result: None,
+        result_error: None,
+        citations: Vec::new(),
+        quotes_not_found: Vec::new(),
+        contradicted: Vec::new(),
+        quotes_dropped: 0,
+    }
+}
+
+/// Python's agent is its own chat, so its stop is one flag. In Rust a host
+/// may give the flag to the chat alone: every agent still ends in its stop,
+/// not in a failed request, and sends nothing.
+#[test]
+fn the_chats_stop_stops_an_agent_that_holds_none() {
+    let stop = AtomicBool::new(true);
+    let transport = Scripted::new(vec![Ok((200, "{}", "stop"))]);
+    let client = scripted_client(transport.clone());
+    let chat = || LlmChat::new(&client, "ollama:qwen3").with_stop(&stop);
+
+    let mut pico_chat = chat();
+    let mut pico = PicoAgent::new(&mut pico_chat);
+    assert_eq!(
+        pico.extract("A trial", SHORT, 0.9),
+        Err(PicoError::Stopped(None))
+    );
+    assert_eq!(
+        pico.check_suitability("A trial", SHORT),
+        Err(PicoError::Stopped(None))
+    );
+
+    let mut prisma_chat = chat();
+    let suitability = Prisma2020Agent::new(&mut prisma_chat).check_suitability("A review", SHORT);
+    assert!(
+        matches!(suitability, Err(PrismaError::Stopped(None))),
+        "{suitability:?}"
+    );
+
+    let mut transparency_chat = chat();
+    let reply = TransparencyAgent::new(&mut transparency_chat).assess("A trial", SHORT, 0.9);
+    assert!(matches!(reply, Err(ProposalError::Stopped)), "{reply:?}");
+
+    let mut design_chat = chat();
+    let design = DesignAgent::new(&mut design_chat).propose("A trial", SHORT, 0.9);
+    assert!(matches!(design, Err(ProposalError::Stopped)), "{design:?}");
+
+    let mut outcome_chat = chat();
+    let outcomes = OutcomeAgent::new(&mut outcome_chat).propose("A trial", SHORT, 0.9);
+    assert!(
+        matches!(outcomes, Err(ProposalError::Stopped)),
+        "{outcomes:?}"
+    );
+
+    let mut rob2_chat = chat();
+    let run = Rob2Agent::new(&mut rob2_chat).assess("A trial", SHORT, &[an_outcome()], 0.9);
+    assert!(matches!(run, Err(Rob2RunError::Stopped)), "{run:?}");
+
+    assert_eq!(transport.requests(), 0);
+}
+
+/// The stop set while the first request is under way: `chat_json`'s re-ask of
+/// the unparseable reply is refused, and that ends the RoB 2 run. It went on
+/// to the next domain before, each one recorded as failed.
+#[test]
+fn the_chats_stop_set_during_a_request_ends_a_rob2_run() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let mut transport = Scripted::new(vec![Ok((200, "not json", "stop"))]);
+    Arc::get_mut(&mut transport)
+        .expect("unshared")
+        .stop_on_request = Some(stop.clone());
+    let client = scripted_client(transport.clone());
+    let mut chat = LlmChat::new(&client, "ollama:qwen3").with_stop(&stop);
+    let run = Rob2Agent::new(&mut chat).assess("A trial", SHORT, &[an_outcome()], 0.9);
+    assert!(matches!(run, Err(Rob2RunError::Stopped)), "{run:?}");
+    assert_eq!(transport.requests(), 1);
+}
+
+/// The same for a stop only the condenser's model holds: a long paper's
+/// condensation is refused, and the agent ends in its stop, as Python's does
+/// on a `ProcessingStoppedError` whatever the agent holds.
+#[test]
+fn the_condensers_stop_stops_an_agent_that_holds_none() {
+    let stop = AtomicBool::new(true);
+    let transport = Scripted::new(vec![Ok((200, "{}", "stop"))]);
+    let client = scripted_client(transport.clone());
+    let model = LlmContextModel::new(&client, "ollama:qwen3").with_stop(&stop);
+    let config = || ProcessingConfig::default().with_max_context_chars(1000);
+    let long = "Adults were enrolled. ".repeat(200);
+
+    let mut pico_condenser = PicoAgent::pico_condenser(&model, 0.1, 4096).expect("the prompts");
+    let mut chat = LlmChat::new(&client, "ollama:qwen3");
+    let prepared = PicoAgent::new(&mut chat)
+        .with_condenser(&mut pico_condenser)
+        .with_condense_config(config())
+        .prepare("A trial", &long);
+    assert_eq!(prepared, Err(PicoError::Stopped(None)));
+
+    let mut prisma_condenser = PrismaCondenser::new(&model, 0.1, 4096);
+    let mut chat = LlmChat::new(&client, "ollama:qwen3");
+    let part = Prisma2020Agent::new(&mut chat)
+        .with_condenser(&mut prisma_condenser)
+        .with_condense_config(config())
+        .prepare_part("A review", &long, &[CHECKLIST[0].id]);
+    assert!(matches!(part, Err(PrismaError::Stopped(None))), "{part:?}");
+
+    let mut condenser = LlmQueryCondenser::new(&model, 0.1, 4096);
+
+    let mut chat = LlmChat::new(&client, "ollama:qwen3");
+    let reply = TransparencyAgent::new(&mut chat)
+        .with_condenser(&mut condenser)
+        .with_condense_config(config())
+        .assess("A trial", &long, 0.9);
+    assert!(matches!(reply, Err(ProposalError::Stopped)), "{reply:?}");
+
+    let mut chat = LlmChat::new(&client, "ollama:qwen3");
+    let design = DesignAgent::new(&mut chat)
+        .with_condenser(&mut condenser)
+        .with_condense_config(config())
+        .propose("A trial", &long, 0.9);
+    assert!(matches!(design, Err(ProposalError::Stopped)), "{design:?}");
+
+    let mut chat = LlmChat::new(&client, "ollama:qwen3");
+    let outcomes = OutcomeAgent::new(&mut chat)
+        .with_condenser(&mut condenser)
+        .with_condense_config(config())
+        .propose("A trial", &long, 0.9);
+    assert!(
+        matches!(outcomes, Err(ProposalError::Stopped)),
+        "{outcomes:?}"
+    );
+
+    let mut chat = LlmChat::new(&client, "ollama:qwen3");
+    let run = Rob2Agent::new(&mut chat)
+        .with_condenser(&mut condenser)
+        .with_condense_config(config())
+        .assess("A trial", &long, &[an_outcome()], 0.9);
+    assert!(matches!(run, Err(Rob2RunError::Stopped)), "{run:?}");
+
     assert_eq!(transport.requests(), 0);
 }

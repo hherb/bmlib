@@ -141,6 +141,26 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A stop that only the chat or the condenser holds ends the run** (#963).
+  A host can give its stop flag to the chat (`LlmChat::with_stop`), to the
+  condenser's model (`LlmContextModel::with_stop`) and to the agent. Given to
+  the chat alone, the refused request came back as `RequestFailed` (`failed
+  after 1 attempt(s): stopped before the next request was sent`); given to the
+  condenser's model alone, the refused condensation came back as
+  `CondensationFailed`. A RoB 2 run then went on to its next domain, and since
+  #958's log lines logged each one at WARNING. Both retry loops
+  (`full_text_agent::ask_until_readable`, `pico_agent`'s) now read a transport
+  failure whose whole message is `STOPPED_MESSAGE` as the stop, and both
+  condense steps ask the condenser: `QueryCondenser` gains `stop_requested()`
+  (default `false`, so no implementation breaks), which `LlmQueryCondenser`
+  and `PrismaCondenser` answer from their model. Each of the six full-text
+  agents ends in its own stopped error (`PicoError::Stopped`,
+  `PrismaError::Stopped`, `ProposalError::Stopped`, `Rob2RunError::Stopped`)
+  and logs nothing. Python's agent is its own chat, so it has one flag and
+  needed no change. A caller's own `JsonChat` gets the same reading by
+  returning `ChatJsonError::Transport` with `STOPPED_MESSAGE` as its message.
+  Not changed: `CochraneAssessor`, `QualityAgent` and `StudyClassifier`, which
+  hold no stop and count a refused request as a failed assessment.
 - **A citation mark hides no phrase from the extractors or the RoB 2 D5
   checks** (#957, as in Python; the argument is the root `CHANGELOG.md`'s).
   A run of raised digits that no letter, digit or underscore follows

@@ -418,6 +418,18 @@ as Python logs it: under `bmlib.quality.pico_agent` for PICO, and under
 2020, transparency, design, outcome, RoB 2). A `quotes` that is not a list is
 logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it.
 
+*(unreleased, #963)* The stop flag may be given to the chat
+(`LlmChat::with_stop`), to the condenser's model
+(`LlmContextModel::with_stop`) and to the agent (`with_stop`). Any one of
+them ends the call in the agent's stopped error: a request the chat's stop
+refused and a condensation its model's stop ended are read as the stop, not
+as a failed request, whether or not the agent holds the flag. Give it to all
+three all the same: only an agent that holds the flag reads a request that
+failed for another reason while the flag was set as the stop, and sends
+nothing when the chat has none. A `JsonChat` of your own reports its stop as
+`ChatJsonError::Transport` with `STOPPED_MESSAGE` as the whole message, and a
+`QueryCondenser` of your own through `stop_requested()`.
+
 **Long papers.** Text over the threshold (48,000 characters, like the
 Cochrane assessor) needs a condenser over the PICO prompts, built by
 `PicoAgent::pico_condenser(model, temperature, max_tokens)` from your

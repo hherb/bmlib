@@ -536,6 +536,10 @@ impl QueryCondenser for PrismaCondenser<'_> {
         };
         condenser.condense(text, label, config)
     }
+
+    fn stop_requested(&self) -> bool {
+        self.model.stop_requested()
+    }
 }
 
 /// The checklist rows of `item_ids`, refusing none, a repeat, or an unknown id.

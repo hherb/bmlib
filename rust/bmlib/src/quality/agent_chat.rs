@@ -44,7 +44,8 @@
 //! `num_ctx` (#640) and a stop read before every request (#642). A set stop
 //! refuses the request with [`STOPPED_MESSAGE`]; the agent turns that, and
 //! any other error while the stop is set, into its own "stopped" error, since
-//! [`ChatJsonError`] and a [`ContextModel`]'s `String` carry no stop.
+//! [`ChatJsonError`] and a [`ContextModel`]'s `String` carry no stop. It does
+//! so for a stop only the chat or the condenser's model holds too (#963).
 
 use std::num::NonZeroU32;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -61,6 +62,16 @@ use crate::llm::{ChatError, ChatRequest, LLMMessage, LLMResponse, LlmClient};
 
 /// What a request refused by a set stop reports.
 pub const STOPPED_MESSAGE: &str = "stopped before the next request was sent";
+
+/// Whether `error` is a set stop's refusal of the request: a transport
+/// failure whose whole message is [`STOPPED_MESSAGE`].
+///
+/// An agent reads it as its stop even when it holds no stop itself (#963): a
+/// host may give the flag to the chat alone, and Python's agent, which is its
+/// own chat, stops on its `ChatStoppedError` whatever else it holds.
+pub(crate) fn refused_by_stop(error: &ChatJsonError) -> bool {
+    matches!(error, ChatJsonError::Transport { message, .. } if message == STOPPED_MESSAGE)
+}
 
 /// Tries per [`LlmContextModel`] call: one and two retries, as many as
 /// Python's Anthropic and OpenAI SDKs make by default and as Python's

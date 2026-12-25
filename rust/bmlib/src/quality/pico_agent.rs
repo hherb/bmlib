@@ -34,7 +34,7 @@ use crate::context_processor::ProcessingConfig;
 use crate::fulltext::canonical::{count_words, UNSPACED_SCRIPT_RANGES};
 use crate::llm::LLMMessage;
 use crate::pyvalue::{json_type_name, python_strip};
-use crate::quality::agent_chat::{JsonChat, STOPPED_MESSAGE};
+use crate::quality::agent_chat::{refused_by_stop, JsonChat, STOPPED_MESSAGE};
 use crate::quality::cochrane_assessor::{
     clamped_confidence, condense_checked, Condenser, LlmCondenser,
     DEFAULT_CONDENSE_THRESHOLD_CHARS, DEFAULT_MAX_RETRIES, DEFAULT_MAX_TOKENS, DEFAULT_TEMPERATURE,
@@ -873,8 +873,9 @@ pub(crate) fn prepare_text(
     };
     let condensed = condense_checked(condenser, text, &label, config, stage);
     // A run stopped part-way can end in a partial digest, which is no
-    // digest of the paper, as well as in a failure.
-    if stopped(stop) {
+    // digest of the paper, as well as in a failure. The condenser's own stop
+    // counts where the agent holds none (#963).
+    if stopped(stop) || condenser.stop_requested() {
         return Err(stopped_over(condensed.err().map(|refusal| refusal.reason)));
     }
     let (digest, notes, status) = condensed.map_err(|refusal| {
@@ -966,8 +967,11 @@ pub(crate) fn ask_json<T>(
             true,
         ) {
             Ok(outcome) => outcome.value,
-            // A stop set during the call wins over whatever it failed with.
-            Err(error) if stopped(stop) => return Err(stopped_over(Some(error.to_string()))),
+            // A stop set during the call wins over whatever it failed with,
+            // as does the chat's own where the agent holds none (#963).
+            Err(error) if stopped(stop) || refused_by_stop(&error) => {
+                return Err(stopped_over(Some(error.to_string())))
+            }
             Err(error @ ChatJsonError::Truncated { .. }) => {
                 return Err(PicoError::Truncated(error.to_string()))
             }
