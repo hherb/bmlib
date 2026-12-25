@@ -59,11 +59,11 @@ use scraper::{ElementRef, Html, HtmlTreeSink, Node};
 use crate::fulltext::canonical::model::{
     assemble, BlockDraft, CanonicalText, SectionDraft, SourceFormat, TOP_LEVEL,
 };
-use crate::fulltext::jats_text::normalize_whitespace;
+use crate::fulltext::jats_text::{normalize_whitespace, script_digits, SCRIPTS};
 
 /// Bumped whenever this converter (or [`assemble`]) can lay a page out
 /// differently.
-pub const HTML_CANONICAL_VERSION: u32 = 1;
+pub const HTML_CANONICAL_VERSION: u32 = 2;
 
 /// The longest a page may take to parse, in seconds, before it is refused
 /// (#563). html5ever is quadratic in nesting depth. Measured in Python only
@@ -361,13 +361,40 @@ fn spaces_out(name: &str) -> bool {
     BLOCKS.contains(&name) || heading_level(name).is_some()
 }
 
+/// Prints a `<sup>`'s or `<sub>`'s digits in Unicode's characters (#952).
+///
+/// Holds where the innermost open one starts, so one that holds another is left
+/// as it stands and nesting costs nothing.
+#[derive(Default)]
+struct Scripts(Option<usize>);
+
+impl Scripts {
+    /// Take the edge of a script element `name`, whose text is pushed to `out`.
+    fn edge(&mut self, open: bool, name: &str, out: &mut String) {
+        if open {
+            self.0 = Some(out.len());
+        } else if let Some(start) = self.0.take() {
+            if let Some(raised) = script_digits(name, &out[start..]) {
+                out.replace_range(start.., &raised);
+            }
+        }
+    }
+}
+
 /// The text `element` holds, a space at each inner block's start and end and
 /// at `<br>`.
 fn raw_text(element: ElementRef<'_>) -> String {
     let mut out = String::new();
+    let mut scripts = Scripts::default();
     for step in edges(element) {
         match step {
             Step::Text(text) => out.push_str(text),
+            Step::Open(e) if SCRIPTS.contains(&e.value().name()) => {
+                scripts.edge(true, e.value().name(), &mut out);
+            }
+            Step::Close(e) if SCRIPTS.contains(&e.value().name()) => {
+                scripts.edge(false, e.value().name(), &mut out);
+            }
             Step::Open(e) if e.value().name() == "br" || spaces_out(e.value().name()) => {
                 out.push(' ');
             }
@@ -467,6 +494,7 @@ struct Walk {
     title: Option<String>,
     sections: Vec<SectionDraft>,
     buffer: String,
+    scripts: Scripts,
 }
 
 impl Walk {
@@ -476,6 +504,7 @@ impl Walk {
             title: None,
             sections: vec![SectionDraft::new("", TOP_LEVEL, Vec::new())],
             buffer: String::new(),
+            scripts: Scripts::default(),
         }
     }
 
@@ -488,6 +517,7 @@ impl Walk {
 
     /// End the running paragraph ([`assemble`] drops it if it is blank).
     fn flush(&mut self) {
+        self.scripts.0 = None; // a script a block divides is no number
         if !self.buffer.is_empty() {
             let text = std::mem::take(&mut self.buffer);
             self.current().blocks.push(BlockDraft::paragraph(text));
@@ -520,7 +550,9 @@ impl Walk {
                 Step::Close(element) => (element, false),
             };
             let name = element.value().name();
-            if open && name == "head" {
+            if SCRIPTS.contains(&name) {
+                self.scripts.edge(open, name, &mut self.buffer);
+            } else if open && name == "head" {
                 inside = 1;
             } else if open && name == "br" {
                 self.buffer.push(' ');
@@ -1177,7 +1209,7 @@ mod tests {
         let doc = convert("");
         assert_eq!(
             (doc.source_format, doc.converter_version.as_str()),
-            (SourceFormat::Html, "html-1")
+            (SourceFormat::Html, "html-2")
         );
         assert!(doc.text.is_empty() && doc.sections.is_empty());
     }

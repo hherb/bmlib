@@ -81,7 +81,7 @@ use roxmltree::{Document, Node, NodeType, ParsingOptions};
 
 use crate::fulltext::jats_text::{
     elocation_part_continues, latex_expression, normalize_whitespace, pad_as_deposited,
-    render_formula,
+    render_formula, script_digits, SCRIPTS,
 };
 use crate::fulltext::models::{
     JATSAbstractSection, JATSArticle, JATSAuthorInfo, JATSBodySection, JATSFigureInfo,
@@ -1342,6 +1342,8 @@ struct TableBuilder {
     current_cell_text: String,
     /// What parts the open cell's next text from what it holds (#877).
     cell_gap: &'static str,
+    /// Where each open `<sup>` or `<sub>` of the open cell starts (#952).
+    script_starts: Vec<usize>,
     in_header: bool,
     in_body: bool,
     in_row: bool,
@@ -1367,6 +1369,7 @@ impl Default for TableBuilder {
             row_count: 0,
             current_cell_text: String::new(),
             cell_gap: "",
+            script_starts: Vec::new(),
             in_header: false,
             in_body: false,
             in_row: false,
@@ -1457,6 +1460,7 @@ impl TableBuilder {
         self.in_cell = true;
         self.current_cell_text = String::new();
         self.cell_gap = "";
+        self.script_starts.clear();
         self.current_colspan = colspan.max(1);
         self.current_rowspan = rowspan;
         self.current_row_cell_count += 1;
@@ -1514,6 +1518,23 @@ impl TableBuilder {
             // "\r", " ")`, reproduced rather than tidied into one pass.
             self.current_cell_text
                 .push_str(&text.replace('\n', " ").replace('\r', " "));
+        }
+    }
+
+    /// Note where a `<sup>` or `<sub>` in the open cell starts.
+    fn start_script(&mut self) {
+        if self.in_cell {
+            self.script_starts.push(self.current_cell_text.len());
+        }
+    }
+
+    /// Raise or lower the digits of the `<sup>` or `<sub>` now closing (#952).
+    fn end_script(&mut self, name: &str) {
+        let Some(start) = self.script_starts.pop() else {
+            return;
+        };
+        if let Some(raised) = script_digits(name, &self.current_cell_text[start..]) {
+            self.current_cell_text.replace_range(start.., &raised);
         }
     }
 
@@ -2123,18 +2144,23 @@ const CELL_BREAK: &str = "\0";
 
 /// Is `c` a letter or a digit, as the line-break rule reads one? Python's
 /// `_is_word_char`: an ASCII letter or digit, or any other character outside
-/// the listed blocks of punctuation, symbols and spaces (the few letters and
-/// digits in those blocks, `µ` and `²` among them, count as non-word
-/// characters too). Ranges and not the Unicode tables, so the two languages
-/// agree on every code point.
+/// the listed blocks of punctuation, symbols and spaces. Of the few letters and
+/// digits in those blocks, a superscript or subscript digit counts (`PD-L₁`,
+/// #952) and the rest (`µ`) do not. Ranges and not the Unicode tables, so the
+/// two languages agree on every code point.
 fn is_word_char(c: char) -> bool {
     if c.is_ascii() {
         return c.is_ascii_alphanumeric();
     }
-    !(('\u{80}'..='\u{bf}').contains(&c)
-        || matches!(c, '\u{d7}' | '\u{f7}' | '\u{1680}')
-        || ('\u{2000}'..='\u{2bff}').contains(&c)
-        || ('\u{3000}'..='\u{303f}').contains(&c))
+    let printed_digit = matches!(
+        c,
+        '\u{b2}' | '\u{b3}' | '\u{b9}' | '\u{2070}' | '\u{2074}'..='\u{2079}' | '\u{2080}'..='\u{2089}'
+    );
+    printed_digit
+        || !(('\u{80}'..='\u{bf}').contains(&c)
+            || matches!(c, '\u{d7}' | '\u{f7}' | '\u{1680}')
+            || ('\u{2000}'..='\u{2bff}').contains(&c)
+            || ('\u{3000}'..='\u{303f}').contains(&c))
 }
 
 /// The run of word characters `text` ends with.
@@ -3079,6 +3105,27 @@ impl Handler {
         self.text_cuts.push(Vec::new());
     }
 
+    /// Print the digits of the `<sup>` or `<sub>` whose buffer is on top in
+    /// Unicode's characters (#952), its cuts moved with them: a raised digit is
+    /// two or three bytes where a digit is one.
+    fn raise_script(&mut self, name: &str) {
+        let (Some(buffer), Some(cuts)) = (self.text_stack.last_mut(), self.text_cuts.last_mut())
+        else {
+            return;
+        };
+        let Some(raised) = script_digits(name, buffer) else {
+            return;
+        };
+        let moved = |at: usize| -> usize {
+            let before = buffer[..at].chars().count();
+            raised.chars().take(before).map(char::len_utf8).sum()
+        };
+        for (start, end) in cuts {
+            (*start, *end) = (moved(*start), moved(*end));
+        }
+        *buffer = raised;
+    }
+
     /// Pop the top buffer, merging it into the one below if asked. `cut_whole`
     /// marks all the merged text as a name's cut ([`Self::merges_as_cut`]);
     /// otherwise its own cuts move down with it.
@@ -3882,6 +3929,11 @@ impl Handler {
         }
 
         self.part_cell_text(name);
+        if SCRIPTS.contains(&name) {
+            if let Some(table) = self.table_stack.last_mut() {
+                table.builder.start_script();
+            }
+        }
 
         if !self.affiliation_stack.is_empty() && (name == "sup" || name == "target") {
             self.open_affiliation_marker(name, attrs);
@@ -4239,6 +4291,9 @@ impl Handler {
                 && !is_cell
                 && !is_funder_identifier;
             let cut_whole = self.merges_as_cut(name);
+            if SCRIPTS.contains(&name) {
+                self.raise_script(name);
+            }
             (self.pop_text_buffer(merge, cut_whole), merge)
         } else {
             // Not the parent's buffer: no arm reads it for this element, and
@@ -4278,6 +4333,12 @@ impl Handler {
 
         if self.nested_article_depth == 0 {
             self.part_cell_text(name);
+            if SCRIPTS.contains(&name) {
+                // A cell collects its text here and not from the buffer above.
+                if let Some(table) = self.table_stack.last_mut() {
+                    table.builder.end_script(name);
+                }
+            }
         }
 
         if !self.affiliation_stack.is_empty()

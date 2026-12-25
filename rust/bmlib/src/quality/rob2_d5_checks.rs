@@ -270,6 +270,21 @@ fn stem(word: &str) -> String {
     word.to_lowercase().chars().take(STEM_LETTERS).collect()
 }
 
+/// `text` with each number outside ASCII as `ª`, a letter to `regex`: Python's
+/// `\b` counts `¹` as a word character and `regex`'s does not, and no pattern
+/// here names such a number.
+fn as_python_reads_words(text: &str) -> String {
+    text.chars()
+        .map(|c| {
+            if !c.is_ascii() && c.is_numeric() {
+                'ª'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 /// Whether `quote` shares a distinctive word with the outcome's name.
 ///
 /// Words are compared by their first [`STEM_LETTERS`] letters, lower-cased.
@@ -296,6 +311,7 @@ pub fn names_outcome(quote: &str, outcome: &str) -> bool {
 /// point needs a time. Every other fact passes.
 #[must_use]
 pub fn supports(fact: D5Fact, quote: &str, outcome: &str) -> bool {
+    let quote = &as_python_reads_words(quote);
     match fact {
         D5Fact::PlanDatedEarly => DATE.is_match(quote) || BEFORE.is_match(quote),
         D5Fact::Switched => CHANGE.is_match(quote),
@@ -310,7 +326,9 @@ pub fn supports(fact: D5Fact, quote: &str, outcome: &str) -> bool {
 /// Whether any of `quotes` says something was set in advance.
 #[must_use]
 pub fn states_a_plan(quotes: &[&str]) -> bool {
-    quotes.iter().any(|q| PLANNING.is_match(q))
+    quotes
+        .iter()
+        .any(|q| PLANNING.is_match(&as_python_reads_words(q)))
 }
 
 /// Whether `fact` counts, given the model's claim and its quotes found in the
@@ -339,7 +357,7 @@ pub fn fact_verdict(fact: D5Fact, claimed: bool, found: &[&str], outcome: &str) 
 /// figure, table, supplement or appendix, whose content the text cannot show.
 #[must_use]
 pub fn shows_result(passages: &[&str]) -> bool {
-    passages
-        .iter()
-        .any(|p| p.bytes().any(|b| b.is_ascii_digit()) || POINTER.is_match(p))
+    passages.iter().any(|p| {
+        p.bytes().any(|b| b.is_ascii_digit()) || POINTER.is_match(&as_python_reads_words(p))
+    })
 }

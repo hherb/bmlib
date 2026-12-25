@@ -16,7 +16,7 @@
 
 //! Rule-based quality extractors — the named tests.
 //!
-//! `quality_oracle` is the broad instrument (636 cases diffed against live
+//! `quality_oracle` is the broad instrument (649 cases diffed against live
 //! Python, all strict). This file is the reasoned half: the regression suites
 //! for #294, #297 and #298 and for the window defect #366 found, plus the
 //! properties a reader needs stated.

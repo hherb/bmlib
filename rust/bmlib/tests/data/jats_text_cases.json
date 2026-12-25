@@ -625,5 +625,277 @@
       "row": [],
       "count": 2
     }
+  },
+  {
+    "name": "script_digits/exponent",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3"
+    }
+  },
+  {
+    "name": "script_digits/every-digit",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "0123456789"
+    }
+  },
+  {
+    "name": "script_digits/subscript",
+    "fn": "script_digits",
+    "args": {
+      "name": "sub",
+      "text": "0123456789"
+    }
+  },
+  {
+    "name": "script_digits/minus",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "−5"
+    }
+  },
+  {
+    "name": "script_digits/hyphen",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "-5"
+    }
+  },
+  {
+    "name": "script_digits/en-dash",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "–5"
+    }
+  },
+  {
+    "name": "script_digits/figure-dash",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "‒5"
+    }
+  },
+  {
+    "name": "script_digits/unicode-hyphen",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "‐5"
+    }
+  },
+  {
+    "name": "script_digits/no-break-hyphen",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "‑5"
+    }
+  },
+  {
+    "name": "script_digits/plus-first",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "+3"
+    }
+  },
+  {
+    "name": "script_digits/charge",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "2+"
+    }
+  },
+  {
+    "name": "script_digits/charge-minus",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "2−"
+    }
+  },
+  {
+    "name": "script_digits/sub-signs",
+    "fn": "script_digits",
+    "args": {
+      "name": "sub",
+      "text": "+1"
+    }
+  },
+  {
+    "name": "script_digits/sub-minus",
+    "fn": "script_digits",
+    "args": {
+      "name": "sub",
+      "text": "1−"
+    }
+  },
+  {
+    "name": "script_digits/inner-space",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "− 3"
+    }
+  },
+  {
+    "name": "script_digits/outer-space",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "\n 3 "
+    }
+  },
+  {
+    "name": "script_digits/two-numbers",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "1 2"
+    }
+  },
+  {
+    "name": "script_digits/letter",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "a"
+    }
+  },
+  {
+    "name": "script_digits/ordinal",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "1st"
+    }
+  },
+  {
+    "name": "script_digits/list",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "1,2"
+    }
+  },
+  {
+    "name": "script_digits/range",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3–5"
+    }
+  },
+  {
+    "name": "script_digits/decimal",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "0.5"
+    }
+  },
+  {
+    "name": "script_digits/two-signs",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "+3+"
+    }
+  },
+  {
+    "name": "script_digits/sign-alone",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "−"
+    }
+  },
+  {
+    "name": "script_digits/blank",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": " "
+    }
+  },
+  {
+    "name": "script_digits/empty",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": ""
+    }
+  },
+  {
+    "name": "script_digits/arabic-digit",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "٣"
+    }
+  },
+  {
+    "name": "script_digits/raised-already",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "³"
+    }
+  },
+  {
+    "name": "script_digits/other-space",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3　"
+    }
+  },
+  {
+    "name": "script_digits/mixed-digits",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3٣"
+    }
+  },
+  {
+    "name": "script_digits/cell-break",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "\u00003\u0000"
+    }
+  },
+  {
+    "name": "script_digits/every-space",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "3 \t\n\r           4"
+    }
+  },
+  {
+    "name": "script_digits/two-signs-before",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "--5"
+    }
+  },
+  {
+    "name": "script_digits/two-signs-after",
+    "fn": "script_digits",
+    "args": {
+      "name": "sup",
+      "text": "5--"
+    }
   }
 ]

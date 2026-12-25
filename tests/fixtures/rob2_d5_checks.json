@@ -145,6 +145,24 @@
    "expected": false
   },
   {
+   "fact": "plan_dated_early",
+   "quote": "The plan was fixed in 2019¹² by us.",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "plan_dated_early",
+   "quote": "registered on 12/03/2019³",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "switched",
+   "quote": "They add² a new endpoint.",
+   "outcome": "x",
+   "expected": false
+  },
+  {
    "fact": "plan_cited",
    "quote": "anything",
    "outcome": "x",
@@ -221,6 +239,12 @@
     "Efficacy outcomes included the following self-report scales"
    ],
    "expected": false
+  },
+  {
+   "quotes": [
+    "The analysis was done as planned¹² by us."
+   ],
+   "expected": false
   }
  ],
  "shows_result": [
@@ -269,6 +293,12 @@
     "p ≤ 0·05"
    ],
    "expected": true
+  },
+  {
+   "passages": [
+    "See Figure² here."
+   ],
+   "expected": false
   }
  ],
  "fact_verdict": [

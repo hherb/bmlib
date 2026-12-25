@@ -224,7 +224,7 @@ fn the_port_agrees_with_python_on_every_article() {
     assert_eq!(cases.len(), expected.len(), "regenerate the expectations");
     // Anti-vacuity: the loop below would pass on an empty corpus, and a
     // regenerated corpus that silently shrank is the failure this pins.
-    assert_eq!(cases.len(), 155, "the committed corpus is 155 documents");
+    assert_eq!(cases.len(), 157, "the committed corpus is 157 documents");
 
     let mut matches = 0usize;
     let mut failures: Vec<String> = Vec::new();
@@ -1843,6 +1843,8 @@ fn a_word_broken_at_a_line_break_goes_on() {
         ("dose\u{2010}<break/>(response)", "dose\u{2010}(response)"),
         // The word-character ranges' edges.
         ("R-<break/>\u{c0}b", "R-\u{c0}b"),
+        // A superscript digit is a word character (#952).
+        ("R-<break/>\u{b2}", "R-\u{b2}"),
         ("R-<break/>\u{ff08}n = 5\u{ff09}", "R-\u{ff08}n = 5\u{ff09}"),
         // It ends no word.
         ("yes -<break/>no", "yes - no"),
@@ -1868,8 +1870,7 @@ fn a_word_broken_at_a_line_break_goes_on() {
             "CD4- \u{201c}low\u{201d}",
         ),
         ("ER\u{3b1}-<break/>(n = 30)", "ER\u{3b1}- (n = 30)"),
-        // Inside the ranges, though `char::is_alphanumeric` says ² and µ are one.
-        ("R-<break/>\u{b2}", "R- \u{b2}"),
+        // Inside the ranges, though `char::is_alphanumeric` says µ is one.
         ("R-<break/>\u{b5}g", "R- \u{b5}g"),
         ("R-<break/>\u{f7}2", "R- \u{f7}2"),
         ("anti-<break/> inflammatory", "anti- inflammatory"),
@@ -2059,12 +2060,12 @@ fn an_affiliation_marker_is_told_from_text() {
         (
             "<target id='a'/>X Ca<sup>2+</sup>; <target id='b'/><sup>2</sup>Y Ca<sup>2+</sup>",
             "b",
-            "Y Ca2+",
+            "Y Ca²⁺",
         ),
         (
             "<sup>1</sup> <sup>*</sup> X Ca<sup>2+</sup>",
             "a1",
-            "X Ca2+",
+            "X Ca²⁺",
         ),
         // Three, as the third is the first to follow a cut already read.
         (
@@ -2072,7 +2073,7 @@ fn an_affiliation_marker_is_told_from_text() {
             "b",
             "X",
         ),
-        ("X<sup/><sup>2</sup>", "a1", "X2"),
+        ("X<sup/><sup>2</sup>", "a1", "X²"),
     ] {
         let xml = format!(
             "<article><front><article-meta><contrib-group><contrib contrib-type=\"author\">\
@@ -2098,7 +2099,7 @@ fn the_blocks_of_a_cell_are_parted() {
         ("<bold>Study</bold><p><italic>n</italic></p>", "Study n"),
         ("a<p/>b", "a b"),
         ("<p>a </p>\n<p> b</p>", "a b"),
-        ("in<p>H<sub>2</sub>O</p>", "in H2O"),
+        ("in<p>H<sub>2</sub>O</p>", "in H₂O"),
         ("<p></p>", ""),
         ("<p>lymphocytic leuke-</p><p>mia (CLL)</p>", "lymphocytic leuke-mia (CLL)"),
         ("<p>Trimethoprim/</p><p>sulfamethoxazole</p>", "Trimethoprim/sulfamethoxazole"),
@@ -2109,7 +2110,7 @@ fn the_blocks_of_a_cell_are_parted() {
         ("<p>R-</p><p>(n = 151)</p>", "R- (n = 151)"),
         ("<p>ER+</p><p>25 ER-</p><p>42 PR+</p>", "ER+ 25 ER- 42 PR+"),
         ("<p>10-<break/></p><p>20</p>", "10-20"),
-        ("<p>10<sup>6</sup></p>", "106"),
+        ("<p>10<sup>6</sup></p>", "10⁶"),
         ("x<code>y</code>z", "xyz"),
         ("<p>leuke-<break/></p><p>mia</p>", "leuke-mia"),
         ("<p>leuke-</p><break/><p>mia</p>", "leuke-mia"),

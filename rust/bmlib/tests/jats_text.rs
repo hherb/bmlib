@@ -16,13 +16,13 @@
 
 //! The JATS text primitives — the oracle and the named tests.
 //!
-//! The corpus (74 cases) diffs each primitive against Python's. The named tests
+//! The corpus (108 cases) diffs each primitive against Python's. The named tests
 //! state the measured rules the oracle cannot: why the two document markers are
 //! read independently, and why the re-delimiting rule runs one way only.
 
 use bmlib::fulltext::jats_text::{
     delimiter_pair, elocation_part_continues, latex_expression, normalize_whitespace,
-    pad_as_deposited, pad_row, render_formula, without_whitespace,
+    pad_as_deposited, pad_row, render_formula, script_digits, without_whitespace,
 };
 use serde_json::{json, Value};
 
@@ -80,6 +80,11 @@ fn run(case: &Value) -> Value {
             strings(&a["row"]),
             a["count"].as_u64().unwrap_or(0) as usize
         )),
+        "script_digits" => {
+            let text = a["text"].as_str().unwrap_or_default();
+            let raised = script_digits(a["name"].as_str().unwrap_or_default(), text);
+            json!(raised.unwrap_or_else(|| text.to_string()))
+        }
         other => panic!("unknown fn {other:?}"),
     }
 }

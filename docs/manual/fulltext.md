@@ -594,11 +594,15 @@ read `64 (8.5)67 (9.6)`. A word broken over two paragraphs goes on, as at a
 `<break/>` *(unreleased, #877)*. Table cells with text past the first rows'
 width are no longer cut, and several `<table>`s in one `<table-wrap>` render as
 one `<table>` each *(unreleased, #873)*. A `rowspan` is read: its cell's text
-stands in every row it covers *(unreleased, #885)*. `RENDERER_VERSION` is **12** at this
-writing: 4 for #497's `associated-data` section, 5 for #514, 6 for #516, 7 for
-#518, 8 for a `<role>` that is no part of the name it sits in, 9 for #868 and
-#874, 10 for #877, 11 for #873 and 12 for #885 (8 to 12 unreleased), so a cache written by
-an earlier release is re-fetched once after an upgrade.
+stands in every row it covers *(unreleased, #885)*. The digits of a `<sup>` or
+`<sub>`, with at most one sign, are printed as Unicode's own characters:
+`10<sup>3</sup>` reads `10³`, where it read `103`, and `Ca<sup>2+</sup>` reads
+`Ca²⁺`; any other script (`1,2`, `a`) is run into the text beside it
+*(unreleased, #952)*. `RENDERER_VERSION` is **13** at this writing: 4 for
+#497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8 for a
+`<role>` that is no part of the name it sits in, 9 for #868 and #874, 10 for
+#877, 11 for #873, 12 for #885 and 13 for #952 (8 to 13 unreleased), so a cache
+written by an earlier release is re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
 0.11.0 — #162)*. `to_html()` used to fill a missing `<label>` with
@@ -643,7 +647,7 @@ pass.
 | `ref-list/ref/nlm-citation` (NLM 3.0) | Structured references, as `element-citation` *(0.11.0, #390)* |
 | `p/mixed-citation`, `p/citation` outside a `<ref>` | A `<mixed-citation>`, or a typeset `<citation>`, is printed in the sentence; an element-only one is counted — see below *(0.11.0, #391, #255)* |
 | `inline-formula` / `disp-formula` | Formulas, as one chosen encoding — see below *(0.11.0, #147)* |
-| `bold/italic/sub/sup/monospace` | Inline formatting |
+| `bold/italic/sub/sup/monospace` | Inline formatting; a `sub` or `sup` of digits as Unicode's characters *(unreleased, #952)* |
 | `break` | White space between the words beside it, wherever they land; nothing directly after a word's hyphen or slash, unless the hyphen is the minus sign on a marker *(unreleased, #868, #874)* |
 | `xref` | Cross-reference anchor links |
 | `sub-article`, `response` | **Ignored** — a whole article of its own, see below |
@@ -1196,12 +1200,12 @@ pass.
 > `<div class="fn-group">` after the exhibit.
 >
 > **The marker comes with the note**, folded in as `"a — Adjusted for age."`.
-> A `<sup>` is flattened into the cell it sits in, so the rendered body still
-> reads `12.3a`; with two footnotes, dropping the marker makes the mapping
-> back unrecoverable, which is a reference to nothing rather than a blank. The
-> em dash was chosen by measuring the deposit: 2 of 16,947 served notes
-> already contain `" — "`, against 47 with a spaced hyphen and 4,133 with a
-> colon.
+> A `<sup>` holding a letter is flattened into the cell it sits in, so the
+> rendered body still reads `12.3a` (a digit reads `12.3¹`, *unreleased*,
+> #952); with two footnotes, dropping the marker makes the mapping back
+> unrecoverable, which is a reference to nothing rather than a blank. The em
+> dash was chosen by measuring the deposit: 2 of 16,947 served notes already
+> contain `" — "`, against 47 with a spaced hyphen and 4,133 with a colon.
 >
 > **Do not split on the separator to recover the marker.** The same string
 > separates a definition's term from its definition (#228), and that fold runs
@@ -2882,7 +2886,7 @@ for section in doc.sections:              # flat, in order; level 1 is top
     heading = section.heading_span and doc.span_text(section.heading_span)
     for block in section.blocks:          # kind: "paragraph" or "table_row"
         print(section.level, heading, block.kind.value, doc.span_text(block.span))
-doc.converter_version                     # "jats-7"
+doc.converter_version                     # "jats-8"
 ```
 
 - **Spans count Unicode code points**, half-open `[start, end)`: Python's
@@ -2983,8 +2987,9 @@ doc.converter_version                     # "jats-7"
   `<head>`, so it has a title and no text. `<h1>`–`<h6>` start a section at
   their level, content before the first one is an untitled level-1 section, a
   block element (`p`, `div`, `li`, `section`, `figcaption`, …) ends the
-  running paragraph, inline markup runs on, and `<br>` is a space. A `<tr>` is
-  a table row of its `<td>`/`<th>` cells. Both languages parse with html5ever
+  running paragraph, inline markup runs on (a `<sup>` or `<sub>` of digits in
+  Unicode's characters, `10³`, *unreleased*, #952), and `<br>` is a space. A
+  `<tr>` is a table row of its `<td>`/`<th>` cells. Both languages parse with html5ever
   (through markupever in Python, scraper in Rust), so a malformed page builds
   the same tree in both; the versions differ (0.40 and 0.39), and the shared
   fixture holds them together from the HTML source. Pass text: bytes raise
@@ -3049,8 +3054,8 @@ doc.converter_version                     # "jats-7"
   and "Experimental" headings, *0.13.0*; `"pdf-8"` names headings in ten
   other languages and reads a title in a script without spaces, #931 and
   #932, *unreleased*; `"pdf-9"` reads a title in Cyrillic, Greek or Korean,
-  #940, *unreleased*) and
-  `HTML_CANONICAL_VERSION`. A
+  #940, *unreleased*) and `HTML_CANONICAL_VERSION`. `"jats-8"` and `"html-2"`
+  print a script's digits as Unicode does (`10³`, #952, *unreleased*). A
   stored canonical text whose version is older than the current one may be
   laid out differently now; what to do about that is the caller's call.
 - **Storing it**: `to_dict()` / `from_dict()` (Rust: serde, and

@@ -5674,5 +5674,107 @@
       "score": 5.0,
       "type": "unknown"
     }
+  },
+  {
+    "name": "952/study-type-rct",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "952/study-type-systematic-review",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "952/study-type-rct-pattern",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": "patients were randomized to₁ two arms. ",
+          "extracted_value": "rct",
+          "reasoning": "Matched pattern 'patients were randomized' indicating rct",
+          "score_contribution": 8.0
+        }
+      ],
+      "score": 8.0,
+      "type": "rct"
+    }
+  },
+  {
+    "name": "952/study-type-circled",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "952/power-power",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "952/power-sample-size",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "952/power-before-it",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "952/size-n-equals",
+    "ok": true,
+    "value": 45
+  },
+  {
+    "name": "952/size-exponent",
+    "ok": true,
+    "value": 10
+  },
+  {
+    "name": "952/ci-superscript-before",
+    "ok": true,
+    "value": false
   }
 ]

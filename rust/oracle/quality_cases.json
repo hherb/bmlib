@@ -4323,24 +4323,6 @@
       "document": {
         "full_text": "éRCT was included."
       }
-    },
-    "corrected": {
-      "ok": true,
-      "value": {
-        "score": 5.0,
-        "type": "unknown",
-        "details": [
-          {
-            "dimension": "study_design",
-            "component": "study_type",
-            "extracted_value": "unknown",
-            "score_contribution": 5.0,
-            "evidence_text": null,
-            "reasoning": "No study type keywords matched - assigned neutral score"
-          }
-        ]
-      },
-      "why": "Rust's \\w, \\b and \\s are not Python's: Rust's \\w is [\\p{Alphabetic}\\p{M}\\p{Nd}\\p{Pc}\\p{Join_Control}] where Python's is [\\p{Alphabetic}\\p{Nd}\\p{Nl}\\p{No}_], and Rust's \\s is \\p{White_Space} where Python's also holds U+001C-U+001F. The port transcribes Python's tables verbatim, so it inherits Rust's classes. See the port plan's section 9."
     }
   },
   {
@@ -4357,11 +4339,6 @@
     "fn": "has_ci_reporting",
     "args": {
       "text": "95% ́CI 1.0-2.0"
-    },
-    "corrected": {
-      "ok": true,
-      "value": false,
-      "why": "Rust's \\w, \\b and \\s are not Python's: Rust's \\w is [\\p{Alphabetic}\\p{M}\\p{Nd}\\p{Pc}\\p{Join_Control}] where Python's is [\\p{Alphabetic}\\p{Nd}\\p{Nl}\\p{No}_], and Rust's \\s is \\p{White_Space} where Python's also holds U+001C-U+001F. The port transcribes Python's tables verbatim, so it inherits Rust's classes. See the port plan's section 9."
     }
   },
   {
@@ -4373,7 +4350,7 @@
     "corrected": {
       "ok": true,
       "value": true,
-      "why": "Rust's \\w, \\b and \\s are not Python's: Rust's \\w is [\\p{Alphabetic}\\p{M}\\p{Nd}\\p{Pc}\\p{Join_Control}] where Python's is [\\p{Alphabetic}\\p{Nd}\\p{Nl}\\p{No}_], and Rust's \\s is \\p{White_Space} where Python's also holds U+001C-U+001F. The port transcribes Python's tables verbatim, so it inherits Rust's classes. See the port plan's section 9."
+      "why": "Rust's \\s is not Python's: \\p{White_Space}, where Python's str.isspace() also holds U+001C-U+001F. The port transcribes Python's tables, so it inherits Rust's class. See the port plan's section 9."
     }
   },
   {
@@ -4950,6 +4927,84 @@
       "document": {
         "abstract": "Participants randomly selected to complete the survey were interviewed."
       }
+    }
+  },
+  {
+    "name": "952/study-type-rct",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trial¹² in adults."
+      }
+    }
+  },
+  {
+    "name": "952/study-type-systematic-review",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "We did a systematic review³ of trials."
+      }
+    }
+  },
+  {
+    "name": "952/study-type-rct-pattern",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "Patients were randomized to₁ two arms."
+      }
+    }
+  },
+  {
+    "name": "952/study-type-circled",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "A case-control①, study."
+      }
+    }
+  },
+  {
+    "name": "952/power-power",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "The study had 80% power¹² to detect it."
+    }
+  },
+  {
+    "name": "952/power-sample-size",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "A sample size was calculated¹² first."
+    }
+  },
+  {
+    "name": "952/power-before-it",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "See ¹²power calculation."
+    }
+  },
+  {
+    "name": "952/size-n-equals",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n = 45¹² patients"
+    }
+  },
+  {
+    "name": "952/size-exponent",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n = 10³ cells"
+    }
+  },
+  {
+    "name": "952/ci-superscript-before",
+    "fn": "has_ci_reporting",
+    "args": {
+      "text": "95%¹CI 1.0-2.0; ²CI 1.0-2.0"
     }
   }
 ]

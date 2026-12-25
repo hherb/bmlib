@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import sys
 
+from bmlib.fulltext._sup_sub import script_digits
 from bmlib.fulltext.jats_parser import (
     _delimiter_pair,
     _elocation_part_continues,
@@ -52,6 +53,8 @@ def run(case):
         )
     if fn == "pad_row":
         return _pad_row(a["row"], a["count"])
+    if fn == "script_digits":
+        return script_digits(a["name"], a["text"])
     raise ValueError(f"unknown fn {fn!r}")
 
 

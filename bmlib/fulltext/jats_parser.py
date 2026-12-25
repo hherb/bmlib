@@ -37,6 +37,7 @@ from io import BytesIO
 from typing import ClassVar, Generic, Literal, TypeVar
 
 from bmlib.fulltext._parse_audit import ParseUnwindState, unwind_diagnostics
+from bmlib.fulltext._sup_sub import PRINTED_DIGITS, SCRIPTS, script_digits
 from bmlib.fulltext.models import (
     JATSAbstractSection,
     JATSArticle,
@@ -66,7 +67,7 @@ logger = logging.getLogger(__name__)
 # version. Kept as a bare ``= <number>`` on its own line: that test finds the
 # assignment by its tokens and fails closed unless exactly one such
 # assignment exists.
-RENDERER_VERSION = 12
+RENDERER_VERSION = 13
 
 MAX_HEADING_LEVEL = 6
 
@@ -729,6 +730,8 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
     current_cell_text: str = ""
     # What parts the open cell's next text from what it holds (issue #877).
     cell_gap: str = ""
+    # Where each open ``<sup>`` or ``<sub>`` of the open cell starts (#952).
+    script_starts: list[int] = field(default_factory=list)
     in_header: bool = False
     in_body: bool = False
     in_row: bool = False
@@ -797,6 +800,7 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
         self.in_cell = True
         self.current_cell_text = ""
         self.cell_gap = ""
+        self.script_starts = []
         self.current_colspan = max(1, colspan)
         self.current_rowspan = rowspan
         self.current_row_cell_count += 1
@@ -828,6 +832,18 @@ class _TableBuilder(_GraphicHolder, _FootnoteHolder):
                 self.cell_gap = ""
             self.current_cell_text += self.cell_gap + text.replace("\n", " ").replace("\r", " ")
             self.cell_gap = ""
+
+    def start_script(self) -> None:
+        """Note where a ``<sup>`` or ``<sub>`` in the open cell starts."""
+        if self.in_cell:
+            self.script_starts.append(len(self.current_cell_text))
+
+    def end_script(self, name: str) -> None:
+        """Raise or lower the digits of the ``<sup>`` or ``<sub>`` now closing (#952)."""
+        if self.script_starts:
+            start = self.script_starts.pop()
+            script = self.current_cell_text[start:]
+            self.current_cell_text = self.current_cell_text[:start] + script_digits(name, script)
 
     def build(self, tally: _SpanTally) -> JATSTableInfo:
         for panel in self.panels:
@@ -2059,14 +2075,14 @@ def _is_word_char(char: str) -> bool:
 
     An ASCII letter or digit, or any other character outside the blocks of
     punctuation, symbols and spaces listed here (``ERα`` is a word, ``≥`` is
-    not; the few letters and digits in those blocks, ``µ`` and ``²`` among
-    them, count as non-word characters too). Ranges and not the Unicode
-    tables, so that Rust agrees on every code point whatever version either
-    was built with.
+    not). Of the few letters and digits in those blocks, a superscript or
+    subscript digit counts (``PD-L₁``, #952) and the rest (``µ``) do not.
+    Ranges and not the Unicode tables, so that Rust agrees on every code point
+    whatever version either was built with.
     """
     if char.isascii():
         return char.isalnum()
-    return not (
+    return char in PRINTED_DIGITS or not (
         "\u0080" <= char <= "\u00bf"
         or char in "\u00d7\u00f7\u1680"
         or "\u2000" <= char <= "\u2bff"
@@ -7019,6 +7035,8 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
             return
 
         self._part_cell_text(name)
+        if name in SCRIPTS and self.current_table is not None:
+            self.current_table.start_script()
 
         if self.affiliation_stack and name in ("sup", "target"):
             self._open_affiliation_marker(name, attrs)
@@ -7523,6 +7541,10 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
                 and not is_cell
                 and not is_funder_identifier
             )
+            if name in SCRIPTS:
+                # `10<sup>3</sup>` is a thousand, not 103 (issue #952). As many
+                # characters as before, so the buffer's marked spans hold.
+                self.text_stack[-1] = script_digits(name, self.current_text)
             element_text = self._pop_text_buffer(
                 merge_with_parent=merges,
                 as_note=self._merges_as_note(name),
@@ -7578,6 +7600,9 @@ class _JATSHandler(xml.sax.handler.ContentHandler):
 
         if not self.nested_article_depth:
             self._part_cell_text(name)
+            if name in SCRIPTS and self.current_table is not None:
+                # A cell collects its text here and not from the buffer above.
+                self.current_table.end_script(name)
 
         if self.affiliation_stack and not (self.nested_article_depth or closes_injected_block):
             self._close_affiliation_marker(name)
