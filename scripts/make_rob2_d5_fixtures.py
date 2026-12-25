@@ -19,8 +19,8 @@
 - ``rob2_d5_checks.json``: every quote-check case and its verdict.
 - ``rob2_d5_facts.json``: the facts and second-look prompts rendered for one
   paper, each facts reply's reading (the facts, the answers and the
-  judgement) or refusal, each second-look reply's passages or refusal, and
-  stored facts with the answers they give.
+  judgement) or refusal, each second-look reply's passages and the quotes it
+  lost, or its refusal, and stored facts with the answers they give.
 
 Built from the Python implementation; ``tests/test_rob2_d5_contract.py`` and
 ``rust/bmlib/tests/rob2_d5_contract.rs`` assert every case, and the Python
@@ -263,6 +263,11 @@ OUTCOME = ProposedOutcome(
     result=ReportedResult("mean difference", EffectScale.DIFFERENCE, -1.1, -2.0, -0.2),
 )
 SIM = 0.99
+#: A passage of PAPER with one number changed (4.2 to 4.5): contradicted, not merely not found.
+WRONG_NUMBER = (
+    "Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. "
+    "Pain at twelve weeks is shown in Figure 2."
+)
 
 CITED = ["registered at ClinicalTrials.gov (NCT01234567)"]
 DATED = ["It was registered on 3 March 2015, before recruitment began."]
@@ -369,11 +374,18 @@ def _looked() -> dict[str, Any]:
 
 
 def _second_look_case(reply: Any) -> dict[str, Any]:
-    """A second-look reply with the passages it gives, or the error."""
+    """A second-look reply with the passages it gives and the quotes it lost, or the error."""
     try:
-        return {"reply": reply, "found": [c.to_dict() for c in read_second_look(reply, PAPER, SIM)]}
+        found, not_found, contradicted, dropped = read_second_look(reply, PAPER, SIM)
     except ValueError as exc:
         return {"reply": reply, "error": str(exc)}
+    return {
+        "reply": reply,
+        "found": [c.to_dict() for c in found],
+        "quotes_not_found": not_found,
+        "contradicted": [q.to_dict() for q in contradicted],
+        "quotes_dropped": dropped,
+    }
 
 
 def build_facts() -> dict[str, Any]:
@@ -398,6 +410,18 @@ def build_facts() -> dict[str, Any]:
                     "found": True,
                     "quotes": ["Function improved in both groups.", "not in the paper"],
                 },
+                # #956: beside a found quote, a refused one comes back with its reason; with
+                # none found, the error names each quote as it came (quotation marks, 10³).
+                {"found": True, "quotes": ["Function improved in both groups.", WRONG_NUMBER, 5]},
+                {"found": True, "quotes": [WRONG_NUMBER]},
+                {"found": True, "quotes": ["not in the paper", 5]},
+                {"found": True, "quotes": ['It "fell" to 10³ copies – naïve']},
+                # Review of PR 959: the error lists contradicted, then not found, then the count,
+                # whatever the reply's order; and a found: false reply's lost quotes come back,
+                # where one found in the paper is not counted (#960).
+                {"found": True, "quotes": ["not in the paper", 5, WRONG_NUMBER]},
+                {"found": False, "quotes": ["not in the paper", 5, WRONG_NUMBER]},
+                {"found": False, "quotes": ["Function improved in both groups."]},
                 {"found": True, "quotes": ["not in the paper"]},
                 {"found": True},
                 {"found": "yes"},

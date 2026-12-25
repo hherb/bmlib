@@ -141,6 +141,15 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **RoB 2 D5: a quote the second look lost is kept, with its reason** (#956,
+  as in Python; the argument is the root `CHANGELOG.md`'s). **Breaking**:
+  `rob2_d5_facts::read_second_look` returns
+  `Result<pico_agent::QuoteCheck, String>` (found, not found, contradicted,
+  dropped), not the found passages alone. The agent adds the last three to the
+  `OtherMeasurement`'s own lists, and the error for a `found: true` reply with
+  no quote found names each quote and why. A `found: false` reply's quotes are
+  checked too and those lost are kept; one found in the paper is still not
+  counted (#960).
 - **`find_passage` rejects a quote that runs an exponent into its number**
   (#528, as in Python; the argument is the root `CHANGELOG.md`'s). `103` for a
   source's `10³` comes back with `PassageContradiction::Number`, at similarity

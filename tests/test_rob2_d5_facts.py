@@ -187,11 +187,18 @@ def test_an_unreadable_reply_names_the_field(change: Any, field: str):
 
 
 def test_the_second_look():
-    assert read_second_look({"found": False, "quotes": []}, PAPER, SIM) == []
-    found = read_second_look(
-        {"found": True, "quotes": ["Function improved in both groups."]}, PAPER, SIM
+    assert read_second_look({"found": False, "quotes": []}, PAPER, SIM) == ([], [], [], 0)
+    found, not_found, contradicted, dropped = read_second_look(
+        {"found": True, "quotes": ["Function improved in both groups.", "Not in it.", 5]},
+        PAPER,
+        SIM,
     )
     assert [c.text for c in found] == ["Function improved in both groups."]
+    # #956: the quotes it lost come back too.
+    assert (not_found, contradicted, dropped) == (["Not in it."], [], 1)
+    # Review of PR 959: so do a found: false reply's; one found in the paper is not counted (#960).
+    denied = {"found": False, "quotes": ["Function improved in both groups.", "Not in it.", 5]}
+    assert read_second_look(denied, PAPER, SIM) == ([], ["Not in it."], [], 1)
     with pytest.raises(UnreadableReplyError, match="found"):
         read_second_look({"found": "yes"}, PAPER, SIM)
 

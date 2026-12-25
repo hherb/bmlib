@@ -102,12 +102,13 @@ fn every_second_look_reads_as_the_contract_says() {
         match case["error"].as_str() {
             Some(error) => assert_eq!(read.err().as_deref(), Some(error), "{case}"),
             None => {
-                let found: Vec<Value> = read
-                    .expect("passages")
-                    .iter()
-                    .map(|c| c.to_json())
-                    .collect();
+                let (found, not_found, contradicted, dropped) = read.expect("passages");
+                let found: Vec<Value> = found.iter().map(|c| c.to_json()).collect();
                 assert_eq!(Value::Array(found), case["found"], "{case}");
+                assert_eq!(json!(not_found), case["quotes_not_found"], "{case}");
+                let contradicted: Vec<Value> = contradicted.iter().map(|q| q.to_json()).collect();
+                assert_eq!(Value::Array(contradicted), case["contradicted"], "{case}");
+                assert_eq!(json!(dropped), case["quotes_dropped"], "{case}");
             }
         }
     }

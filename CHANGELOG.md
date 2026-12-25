@@ -122,6 +122,21 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **RoB 2 D5: a quote the second look lost is kept, with its reason** (#956,
+  Python and Rust). `read_second_look` returned only the passages found, so a
+  quote not found, contradicted or unusable left no trace, and a reply whose
+  only quote was refused as a changed number read *no quote was found*.
+  **Breaking**: it now returns `(found, not_found, contradicted, dropped)`, as
+  `verify_quotes` does. The agent adds the last three to the measurement's
+  `quotes_not_found`, `contradicted` and `quotes_dropped`, after the first
+  look's. When a reply says `found: true` and no quote of it is found, its
+  error names each one and why, the contradicted first:
+  `found is true but no quote was found in the paper: contradicted (number): "…"`.
+  Such a reply is asked for again, and only the last reply's error is kept
+  (#958). A `found: false` reply's quotes are checked too, where they were not
+  read at all, and those lost are kept; one found in the paper is still not
+  counted, so the measurement reads missing (#960). Stored facts keep their
+  shape. Shared fixture: `second_looks` in `rob2_d5_facts.json`.
 - **An exponent is no longer run into its number** (#952, Python and Rust).
   The JATS reader and `canonical_from_html` read `10<sup>3</sup>` as `103`,
   for a reader and for a model: an unsigned power of ten in 780 of 4,990
@@ -1184,6 +1199,8 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Changed — breaking
 
+- `read_second_look` (RoB 2 D5) returns `(found, not_found, contradicted,
+  dropped)`, not the found passages alone (#956, under *Fixed* above).
 - `SourceDescriptor` gains `ledger_param` (#793) and `recheck_age_percent`
   (#858), declared last, so a positional construction is unaffected.
 - `FetchedRecord` gains `source_record_id`, declared last, so `to_dict()`

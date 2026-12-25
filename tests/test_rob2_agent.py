@@ -1012,6 +1012,36 @@ class TestD5FromFacts:
         assert d5.answers["5.2"].answer is Answer.PY
         assert d5.judgement is Judgement.HIGH
 
+    def test_a_quote_the_second_look_lost_is_kept_on_its_measurement(self) -> None:
+        # #956: it vanished, so the reader never saw that a quote was refused.  Review of PR 959:
+        # it is added after the first look's, and a found: false reply's lost quote is kept too,
+        # where its quote found in the paper is not counted (#960).
+        early, lost = "First look lost this.", "A passage the paper does not hold."
+        wrong = "Outcome data were available for {}% of participants."
+        named = [*_MEASUREMENTS[0]["named"], early, 7, wrong.format(91)]
+        facts = {
+            **D5_LOW,
+            "other_measurements": [{**_MEASUREMENTS[0], "named": named}, _MEASUREMENTS[1]],
+        }
+        mixed = {"found": True, "quotes": [*_FOUND["quotes"], lost, wrong.format(90), 5]}
+        denied = {"found": False, "quotes": [lost, *_FOUND["quotes"]]}
+        replies = low_run()[:-1] + [facts, mixed, denied]
+        run = make_agent(*replies).assess("A trial", TEXT, [OUTCOME], min_similarity=SIM)
+        d5 = assessed(run.outcomes[0].domains[3])
+        assert d5.facts is not None
+        first, second = d5.facts.measurements
+        assert first.reported()
+        assert (first.quotes_not_found, first.quotes_dropped) == ([early, lost], 2)
+        assert first.contradicted == [
+            PicoContradictedQuote(wrong.format(n), PassageContradiction.NUMBER) for n in (91, 90)
+        ]
+        assert second.missing() and second.second_look == []
+        assert (second.quotes_not_found, second.contradicted, second.quotes_dropped) == (
+            [lost],
+            [],
+            0,
+        )
+
     @pytest.mark.parametrize(
         ("code", "retryable", "status"), [(401, False, 401), (503, True, 503), (None, True, None)]
     )
@@ -1044,7 +1074,12 @@ class TestD5FromFacts:
         assert d5.facts is not None
         first = d5.facts.measurements[0]
         assert first.undecided() and not first.missing()
-        assert first.second_look_error is not None and "no quote" in first.second_look_error
+        # #956: the error names the quote refused.
+        assert first.second_look_error == (
+            "RoB 2 D5 of 'A trial', second look at 'SBP at 24 weeks': 2 replies could not be read: "
+            "found is true but no quote was found in the paper: "
+            'not found: "A passage the paper does not hold."'
+        )
         assert (first.second_look_retryable, first.second_look_status) == (False, None)
         assert d5.answers["5.2"].answer is Answer.PN
 

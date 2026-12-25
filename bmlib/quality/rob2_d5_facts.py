@@ -265,7 +265,9 @@ class OtherMeasurement:
         result: The paper's spans giving its result that were found.
         second_look: What a second look found; ``None`` when none was made.
         second_look_error: Why the second look failed, when it did.
-        quotes_not_found: Its naming and result quotes not located in the paper.
+        quotes_not_found: Its quotes not located in the paper: the naming and
+            result quotes, and those of a second look that was read (#956), as
+            for the two below.
         contradicted: Its quotes the paper contradicts, each with the reason.
         quotes_dropped: How many of its quote members were not usable text.
         second_look_retryable: Whether sending the failed second-look request
@@ -627,25 +629,49 @@ def second_look_prompt(
     )
 
 
-def read_second_look(data: dict[str, Any], text: str, min_similarity: float) -> list[PicoCitation]:
-    """The second look's passages found in *text*; ``found: false`` is none.
+def _refusals(not_found: list[str], contradicted: list[PicoContradictedQuote], dropped: int) -> str:
+    """What became of a reply's quotes, to end a message with; empty when it had none."""
+    parts = [f'contradicted ({q.contradiction.value}): "{q.quote}"' for q in contradicted]
+    parts += [f'not found: "{q}"' for q in not_found]
+    if dropped:
+        parts.append(f"{dropped} not usable text")
+    return ": " + "; ".join(parts) if parts else ""
+
+
+def read_second_look(
+    data: dict[str, Any], text: str, min_similarity: float
+) -> tuple[list[PicoCitation], list[str], list[PicoContradictedQuote], int]:
+    """The second look's passages found in *text*, and the quotes it lost (#956).
+
+    Returns:
+        ``(found, not_found, contradicted, dropped)``, as
+        :func:`~bmlib.quality.pico_agent.verify_quotes` gives them: the caller
+        adds the last three to the measurement's own, so a refused quote and
+        its reason reach the reader.  ``found: false`` gives no passage: its
+        quotes are checked and the last three come back all the same, and one
+        found in *text* is not counted (#960).
 
     Raises:
         ValueError: *min_similarity* is not a number in (0, 1].
         UnreadableReplyError: The reply is not an object with ``found`` true or
             false, or says ``found`` with no quote found in *text*: "found" on
             the model's word alone would leave the measurement looking missing
-            (asked again, then the measurement is undecided).
+            (asked again, then the measurement is undecided).  The message
+            names each quote refused and why.
     """
     similarity = check_min_similarity(min_similarity)
     if not isinstance(data, dict) or not isinstance(data.get("found"), bool):
         raise UnreadableReplyError("found is not true or false")
+    found, not_found, contradicted, dropped = verify_quotes(data.get("quotes"), text, similarity)
     if not data["found"]:
-        return []
-    found = verify_quotes(data.get("quotes"), text, similarity)[0]
+        # The flag stands, so a quote found beside it is not counted (#960).
+        return [], not_found, contradicted, dropped
     if not found:
-        raise UnreadableReplyError("found is true but no quote was found in the paper")
-    return found
+        raise UnreadableReplyError(
+            "found is true but no quote was found in the paper"
+            + _refusals(not_found, contradicted, dropped)
+        )
+    return found, not_found, contradicted, dropped
 
 
 #: The reason a 5.2 PY names: an other measurement missing at both looks.

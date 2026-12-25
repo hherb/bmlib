@@ -890,7 +890,16 @@ starts a cluster or crossover trial at `High` (#896). The paper's weight is
 (written as `second_look_status_code`) on its `OtherMeasurement`, as
 `DomainResult::Failed` does, so the caller can back off on a passing failure
 and stop on a refused key (401, 403). Facts stored before those two fields
-read as not retryable and with no status.
+read as not retryable and with no status. When a second look's reply is
+read, its quotes not found, contradicted or unusable are added to its
+`OtherMeasurement`'s `quotes_not_found`, `contradicted` and `quotes_dropped`,
+after the first look's (#956). A reply is read when it says `found: true` and
+at least one of its quotes is found, or says `found: false`. A `found: true`
+reply with no quote found is asked for again; when the last reply fails that
+way, `second_look_error` names each of its quotes and why. The quotes of an
+earlier reply are not kept (#958). A `found: false` reply leaves the
+measurement missing whatever it quotes: a quote of it that is found in the
+paper is not counted and not kept (#960).
 
 To size the paper to the window, `design_prompt_chars()`,
 `outcome_prompt_chars()` and `domain_prompt_chars(domain, outcome)` (an

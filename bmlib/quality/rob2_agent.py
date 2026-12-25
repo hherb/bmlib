@@ -1326,12 +1326,16 @@ class Rob2Agent(_FullTextAgent):
                 continue
             look = f"{label}, second look at {item.label[:LABEL_CHARS]!r}"
             try:
-                item.second_look = self._ask_until_readable(
+                item.second_look, missed, refused, unusable = self._ask_until_readable(
                     D5_SECOND_LOOK_SYSTEM_PROMPT,
                     second_look_prompt(title, paper, outcome, item),
                     lambda data: read_second_look(data, original, similarity),
                     look,
                 )
+                # #956: a quote the second look lost is kept beside the first look's.
+                item.quotes_not_found += missed
+                item.contradicted += refused
+                item.quotes_dropped += unusable
             except _CallFailedError as exc:
                 logger.warning("%s not had: %s", look, exc)
                 item.second_look_error = str(exc)
