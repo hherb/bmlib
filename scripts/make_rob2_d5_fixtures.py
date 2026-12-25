@@ -19,8 +19,8 @@
 - ``rob2_d5_checks.json``: every quote-check case and its verdict.
 - ``rob2_d5_facts.json``: the facts and second-look prompts rendered for one
   paper, each facts reply's reading (the facts, the answers and the
-  judgement) or refusal, each second-look reply's passages or refusal, and
-  stored facts with the answers they give.
+  judgement) or refusal, each second-look reply's passages and the quotes it
+  lost, or its refusal, and stored facts with the answers they give.
 
 Built from the Python implementation; ``tests/test_rob2_d5_contract.py`` and
 ``rust/bmlib/tests/rob2_d5_contract.rs`` assert every case, and the Python
@@ -416,6 +416,12 @@ def build_facts() -> dict[str, Any]:
                 {"found": True, "quotes": [WRONG_NUMBER]},
                 {"found": True, "quotes": ["not in the paper", 5]},
                 {"found": True, "quotes": ['It "fell" to 10³ copies – naïve']},
+                # Review of PR 959: the error lists contradicted, then not found, then the count,
+                # whatever the reply's order; and a found: false reply's lost quotes come back,
+                # where one found in the paper is not counted (#960).
+                {"found": True, "quotes": ["not in the paper", 5, WRONG_NUMBER]},
+                {"found": False, "quotes": ["not in the paper", 5, WRONG_NUMBER]},
+                {"found": False, "quotes": ["Function improved in both groups."]},
                 {"found": True, "quotes": ["not in the paper"]},
                 {"found": True},
                 {"found": "yes"},

@@ -1,7 +1,8 @@
 # HANDOVER — bmlib development
 
 _Last updated: 2026-12-25 (**#956, branch `fix/second-look-refusals-956`**;
-before it PRs #955 (#952), #953 (#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
+before it PRs #955 (#952), #953 (#528), #951 (#950), #948 (#946), #947 (#651),
+#943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
 2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
 picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
 on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
@@ -19,14 +20,26 @@ Both languages. RoB 2 D5's `read_second_look` kept only the passages found.
   biasbuster were searched).
 - The agent adds the last three to the measurement's `quotes_not_found`,
   `contradicted` and `quotes_dropped`. The first look's and the second look's
-  share those lists: nothing says which look a quote came from.
-- When no quote of a reply is found, its error names each quote and why
-  (`contradicted (number): "…"`, `not found: "…"`, `1 not usable text`).
+  share those lists, the first look's first: nothing says which look a quote
+  came from, and a quote lost at both looks is listed twice.
+- When a reply says `found: true` and no quote of it is found, its error names
+  each quote and why (`contradicted (number): "…"`, `not found: "…"`,
+  `1 not usable text`, in that order). Nothing bounds its length: it holds the
+  model's quotes whole, in `second_look_error` and in Python's WARNING.
+- **PR 959's review**: a `found: false` reply's quotes were not read at all.
+  They are checked now, and those lost are kept as above. **Filed, #960, a
+  decision**: a quote of such a reply that *is* in the paper is still not
+  counted or kept, so the measurement reads missing (5.2 PY, High) where
+  `found: true` with the same quote reads reported. PICO counts such a quote
+  (#577), D5's facts reply does not, and a refusal is the third option.
+  `read_second_look` returns no passage there, pinned by the shared fixture and
+  the agent tests so that a change is seen.
 - **Filed, #958**: the reply is still asked for twice and only the last
   refusal is carried. A first reply's refused quotes are in neither the lists
   nor the error, whatever the second reply is; Rust does not log that first
-  refusal, Python does. It holds for every agent's reader. Its options 2 and 3
-  need a decision.
+  refusal, Python does (nor a failed facts call or second look, which Python
+  logs at WARNING: noted on the issue). It holds for every agent's reader. Its
+  options 2 and 3 need a decision.
 - Stored facts and the appraisal file keep their shape.
 - **Owed downstream**: StudyAnalyzer re-pins; its Evidence weight tab then
   shows these quotes where it shows a measurement's others.
@@ -459,15 +472,15 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
 - **Tests on branch `fix/second-look-refusals-956`**, the last measured
-  (2026-12-25): Python 12,580 passed + 229 skipped **without PostgreSQL** (one
-  test more than `fix/exponents-952`'s 12,785 + 23 with it); the oracle 46 of
-  46 clean; ruff 0.15.20 and mypy clean. Rust: workspace
-  2,133 passed and 14 ignored, and 2,220 and 15 with `pdf,html,keyring,meca`
-  (**the default features skip every HTML contract case**), clippy
-  `-D warnings`, `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s two
-  wall-clock tests (#879, a 5 s bound) fail**: three full runs here took 5.2
-  to 16 s beside other sessions' builds, and the file alone passes in 3 s. Run
-  it alone before reading a failure as a regression.
+  (2026-12-25): Python 12,786 passed + 23 skipped with PostgreSQL 18 (one
+  test more than `fix/exponents-952`'s 12,785 + 23); the oracle 46 of 46
+  clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,133 passed and 14
+  ignored, and 2,220 and 15 with `pdf,html,keyring,meca` (**the default
+  features skip every HTML contract case**), clippy `-D warnings`, `cargo fmt`
+  and `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s
+  two wall-clock tests (#879, a 5 s bound) fail**: three full runs here took
+  5.2 to 16 s beside other sessions' builds, and the file alone passes in 3 s.
+  Run it alone before reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

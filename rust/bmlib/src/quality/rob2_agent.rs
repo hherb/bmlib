@@ -2410,31 +2410,51 @@ pub(crate) mod tests {
     #[test]
     fn a_quote_the_second_look_lost_is_kept_on_its_measurement() {
         // #956: it vanished, so the reader never saw that a quote was refused.
-        let lost = "A passage the paper does not hold.";
-        let wrong = "Outcome data were available for 90% of participants.";
+        // Review of PR 959: it is added after the first look's, and a
+        // `found: false` reply's lost quote is kept too, where its quote found
+        // in the paper is not counted (#960).
+        let (early, lost) = (
+            "First look lost this.",
+            "A passage the paper does not hold.",
+        );
+        let wrong = |n: u8| format!("Outcome data were available for {n}% of participants.");
+        let mut facts = d5_with_measurements();
+        facts["other_measurements"][0]["named"]
+            .as_array_mut()
+            .expect("named")
+            .extend([json!(early), json!(7), json!(wrong(91))]);
         let mut mixed = found();
         mixed["quotes"].as_array_mut().expect("quotes").extend([
             json!(lost),
-            json!(wrong),
+            json!(wrong(90)),
             json!(5),
         ]);
-        let mut chat = Scripted::new(d5_run(d5_with_measurements(), vec![mixed, not_found()]));
+        let mut denied = found();
+        denied["found"] = json!(false);
+        denied["quotes"]
+            .as_array_mut()
+            .expect("quotes")
+            .insert(0, json!(lost));
+        let mut chat = Scripted::new(d5_run(facts, vec![mixed, denied]));
         let run = Rob2Agent::new(&mut chat)
             .assess("A trial", TEXT, &[outcome("SBP")], SIM)
             .expect("run");
         let facts = d5_of(&run).facts.as_ref().expect("facts");
         let (first, second) = (&facts.measurements[0], &facts.measurements[1]);
         assert!(first.reported());
-        assert_eq!(first.quotes_not_found, [lost]);
-        assert_eq!(first.quotes_dropped, 1);
-        assert_eq!(first.contradicted.len(), 1);
-        assert_eq!(first.contradicted[0].quote, wrong);
-        assert_eq!(
-            first.contradicted[0].contradiction,
-            crate::citations::PassageContradiction::Number
-        );
-        assert!(second.quotes_not_found.is_empty() && second.contradicted.is_empty());
-        assert_eq!(second.quotes_dropped, 0);
+        assert_eq!(first.quotes_not_found, [early, lost]);
+        assert_eq!(first.quotes_dropped, 2);
+        let number = crate::citations::PassageContradiction::Number;
+        let refused: Vec<_> = first
+            .contradicted
+            .iter()
+            .map(|q| (q.quote.clone(), q.contradiction))
+            .collect();
+        assert_eq!(refused, [(wrong(91), number), (wrong(90), number)]);
+        assert!(second.missing());
+        assert_eq!(second.second_look, Some(Vec::new()));
+        assert_eq!(second.quotes_not_found, [lost]);
+        assert_eq!((second.contradicted.len(), second.quotes_dropped), (0, 0));
     }
 
     #[test]
@@ -2481,9 +2501,12 @@ pub(crate) mod tests {
         let d5 = d5_of(&run);
         let first = &d5.facts.as_ref().expect("facts").measurements[0];
         assert!(first.undecided() && !first.missing());
-        assert!(
-            first.second_look_error.as_deref().is_some_and(
-                |e| e.contains("no quote was found in the paper: not found: \"A passage")
+        assert_eq!(
+            first.second_look_error.as_deref(),
+            Some(
+                "RoB 2 D5 of 'A trial', second look at 'SBP at 24 weeks': 2 replies could not be \
+                 read: found is true but no quote was found in the paper: \
+                 not found: \"A passage the paper does not hold.\""
             )
         );
         assert_eq!(

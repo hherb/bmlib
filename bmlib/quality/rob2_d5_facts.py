@@ -647,7 +647,9 @@ def read_second_look(
         ``(found, not_found, contradicted, dropped)``, as
         :func:`~bmlib.quality.pico_agent.verify_quotes` gives them: the caller
         adds the last three to the measurement's own, so a refused quote and
-        its reason reach the reader.  ``found: false`` is none of any.
+        its reason reach the reader.  ``found: false`` gives no passage: its
+        quotes are checked and the last three come back all the same, and one
+        found in *text* is not counted (#960).
 
     Raises:
         ValueError: *min_similarity* is not a number in (0, 1].
@@ -660,9 +662,10 @@ def read_second_look(
     similarity = check_min_similarity(min_similarity)
     if not isinstance(data, dict) or not isinstance(data.get("found"), bool):
         raise UnreadableReplyError("found is not true or false")
-    if not data["found"]:
-        return [], [], [], 0
     found, not_found, contradicted, dropped = verify_quotes(data.get("quotes"), text, similarity)
+    if not data["found"]:
+        # The flag stands, so a quote found beside it is not counted (#960).
+        return [], not_found, contradicted, dropped
     if not found:
         raise UnreadableReplyError(
             "found is true but no quote was found in the paper"

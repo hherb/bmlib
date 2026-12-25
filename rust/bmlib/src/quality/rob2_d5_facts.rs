@@ -815,8 +815,9 @@ pub fn second_look_prompt(
 /// The second look's passages found in `text`, and the quotes it lost (#956):
 /// found, not found, contradicted and dropped, as [`verify_quotes`] gives
 /// them. The caller adds the last three to the measurement's own, so a
-/// refused quote and its reason reach the reader. `found: false` is none of
-/// any.
+/// refused quote and its reason reach the reader. `found: false` gives no
+/// passage: its quotes are checked and the last three come back all the same,
+/// and one found in `text` is not counted (#960).
 ///
 /// # Errors
 ///
@@ -836,11 +837,13 @@ pub fn read_second_look(
         .and_then(|d| d.get("found"))
         .and_then(Value::as_bool)
         .ok_or("found is not true or false")?;
-    if !found_flag {
-        return Ok((Vec::new(), Vec::new(), Vec::new(), 0));
-    }
+    // `min_similarity` is checked above, so `verify_quotes` has nothing to refuse.
     let (found, not_found, contradicted, dropped) =
         verify_quotes(data.get("quotes"), text, min_similarity).map_err(|e| e.to_string())?;
+    if !found_flag {
+        // The flag stands, so a quote found beside it is not counted (#960).
+        return Ok((Vec::new(), not_found, contradicted, dropped));
+    }
     if found.is_empty() {
         return Err(format!(
             "found is true but no quote was found in the paper{}",
