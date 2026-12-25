@@ -165,6 +165,7 @@ bmlib/
 │   ├── cochrane_assessor.py   # Cochrane-aligned assessment agent (Tier 4)
 │   ├── _json_fields.py      # Read a model's JSON value as its annotated type or as unstated (private)
 │   ├── _condense.py         # condense_text — the Cochrane map-reduce over any prompts (private)
+│   ├── _words.py            # without_marks — a citation mark (raised digits) read as spaces by the extractors and D5 checks (#957; private, a leaf)
 │   ├── pico_models.py       # PicoExtraction, PicoPart, PicoSuitability, PicoPrepared, PicoError, part states
 │   ├── pico_agent.py        # PicoAgent — suitability check and PICO extraction, quotes verified by find_passage
 │   ├── prisma2020_checklist.py # The PRISMA 2020 checklist as data (42 rows: wording, guidance, key, not-applicable, reply estimate); Rust prisma2020_checklist.rs, contract fixtures/prisma2020_checklist.json

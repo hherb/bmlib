@@ -5006,5 +5006,260 @@
     "args": {
       "text": "95%¹CI 1.0-2.0; ²CI 1.0-2.0"
     }
+  },
+  {
+    "name": "957/study-type-mark-at-the-end",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "A meta-analysis⁴."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-subscript",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "A meta-analysis₁ of trials."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-letter",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "See ref.¹²case-control study of smokers."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-digit",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trial¹²3 in adults."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-an-underscore",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trial¹_ in adults."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-combining-mark",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trial¹́ in adults."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-subscript",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trial¹₂ in adults."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-letter",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trialª in adults."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-fraction",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "This was a randomized controlled trial½ in adults."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-pattern-label",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "Patients¹ were randomized to two arms."
+      }
+    }
+  },
+  {
+    "name": "957/study-type-pattern-after-wide-characters",
+    "fn": "extract_study_type",
+    "args": {
+      "document": {
+        "abstract": "Étude 日本語 ₂ — patients¹ were randomized³ to two arms; naïve."
+      }
+    }
+  },
+  {
+    "name": "957/power-subscript",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "We ran a power analysis₃ beforehand."
+    }
+  },
+  {
+    "name": "957/power-denied-past-the-mark",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "A power calculation¹² was not performed."
+    }
+  },
+  {
+    "name": "957/power-denied-before-a-marked-word",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "We did not perform a formal¹ power calculation."
+    }
+  },
+  {
+    "name": "957/power-denial-window-cut-after-a-mark",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx¹ no                                                                             power calculation"
+    }
+  },
+  {
+    "name": "957/power-model-word-before",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "a discriminative¹ power of 80%"
+    }
+  },
+  {
+    "name": "957/power-mark-inside-the-phrase",
+    "fn": "has_power_calculation",
+    "args": {
+      "text": "The sample¹ size was calculated first."
+    }
+  },
+  {
+    "name": "957/ci-denied-past-the-mark",
+    "fn": "has_ci_reporting",
+    "args": {
+      "text": "Confidence intervals¹ were not reported."
+    }
+  },
+  {
+    "name": "957/ci-bound-word",
+    "fn": "has_ci_reporting",
+    "args": {
+      "text": "the upper¹ CI² limit"
+    }
+  },
+  {
+    "name": "957/ci-subscript-level",
+    "fn": "has_ci_reporting",
+    "args": {
+      "text": "OR 1.4, CI₉₅ 1.1-2.0"
+    }
+  },
+  {
+    "name": "957/size-footnote-mark",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "Training Cohort, N = 1,457¹"
+    }
+  },
+  {
+    "name": "957/size-marked-count-before-its-noun",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "We enrolled 120¹ patients"
+    }
+  },
+  {
+    "name": "957/size-hundred-with-mark",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n = 100¹"
+    }
+  },
+  {
+    "name": "957/size-power-of-ten",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "N = 10⁶ cycles"
+    }
+  },
+  {
+    "name": "957/size-power-of-ten-two-digits",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n = 10¹⁹ cm⁻³"
+    }
+  },
+  {
+    "name": "957/size-power-of-ten-negative",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n = 10⁻³"
+    }
+  },
+  {
+    "name": "957/size-power-of-ten-patients",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "10⁶ patients"
+    }
+  },
+  {
+    "name": "957/size-power-of-ten-after-wide-characters",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "Étude 日本語: 10⁶ patients, n = 10³"
+    }
+  },
+  {
+    "name": "957/size-ten-with-subscript",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n = 10₁"
+    }
+  },
+  {
+    "name": "957/size-n50",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "90% of the genome; N ₅₀ = 363 Mb; Table S1"
+    }
+  },
+  {
+    "name": "957/size-isotope",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "ammonium chloride (NH₄Cl, AT% ¹⁵N = 99%)"
+    }
+  },
+  {
+    "name": "957/size-subscripted-n",
+    "fn": "find_sample_size",
+    "args": {
+      "text": "n₁ = 30, n₂ = 34"
+    }
+  },
+  {
+    "name": "957/dimension-evidence-is-the-papers-text",
+    "fn": "extract_sample_size_dimension",
+    "args": {
+      "document": {
+        "abstract": "We enrolled 120 patients¹. The study had 80% power¹² to detect it; 95% CI³ 1.1-2.0."
+      }
+    }
   }
 ]

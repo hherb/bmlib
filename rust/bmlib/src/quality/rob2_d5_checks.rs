@@ -34,9 +34,12 @@
 //!
 //! Every check is case-insensitive and uses no look-around, so this module
 //! and Python's `bmlib.quality.rob2_d5_checks` (on `re`) agree; a digit is
-//! ASCII `0-9` in both languages. `tests/fixtures/rob2_d5_checks.json` pins
-//! every verdict across the two.
+//! ASCII `0-9` in both languages. A citation mark, which a JATS or HTML text
+//! prints in raised digits (`2019¹²`), reads as spaces, so it hides no word it
+//! is set against (#957). `tests/fixtures/rob2_d5_checks.json` pins every
+//! verdict across the two.
 
+use crate::quality::extractors::without_marks;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::sync::LazyLock;
@@ -270,11 +273,13 @@ fn stem(word: &str) -> String {
     word.to_lowercase().chars().take(STEM_LETTERS).collect()
 }
 
-/// `text` with each number outside ASCII as `ª`, a letter to `regex`: Python's
-/// `\b` counts `¹` as a word character and `regex`'s does not, and no pattern
-/// here names such a number.
+/// `text` as Python's checks read it: a citation mark as spaces
+/// ([`without_marks`], #957), and each other number outside ASCII as `ª`, a
+/// letter to `regex`. Python's `\b` counts `①` as a word character and
+/// `regex`'s does not, and no pattern here names such a number.
 fn as_python_reads_words(text: &str) -> String {
-    text.chars()
+    without_marks(text)
+        .chars()
         .map(|c| {
             if !c.is_ascii() && c.is_numeric() {
                 'ª'

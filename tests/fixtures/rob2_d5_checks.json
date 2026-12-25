@@ -148,19 +148,61 @@
    "fact": "plan_dated_early",
    "quote": "The plan was fixed in 2019¹² by us.",
    "outcome": "x",
-   "expected": false
+   "expected": true
   },
   {
    "fact": "plan_dated_early",
    "quote": "registered on 12/03/2019³",
    "outcome": "x",
-   "expected": false
+   "expected": true
   },
   {
    "fact": "switched",
    "quote": "They add² a new endpoint.",
    "outcome": "x",
+   "expected": true
+  },
+  {
+   "fact": "switched",
+   "quote": "They add₂ a new endpoint.",
+   "outcome": "x",
    "expected": false
+  },
+  {
+   "fact": "switched",
+   "quote": "They add²x a new endpoint.",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "plan_dated_early",
+   "quote": "labelled with ¹⁵N in 2019²⁰20",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "switched",
+   "quote": "They add① a new endpoint.",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "switched",
+   "quote": "They add½ a new endpoint.",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "timepoint_fixed",
+   "quote": "function¹²",
+   "outcome": "x",
+   "expected": false
+  },
+  {
+   "fact": "timepoint_fixed",
+   "quote": "at the visit¹²",
+   "outcome": "x",
+   "expected": true
   },
   {
    "fact": "plan_cited",
@@ -244,6 +286,18 @@
    "quotes": [
     "The analysis was done as planned¹² by us."
    ],
+   "expected": true
+  },
+  {
+   "quotes": [
+    "The analysis was done as planned₀ by us."
+   ],
+   "expected": false
+  },
+  {
+   "quotes": [
+    "The analysis was done as planned① by us."
+   ],
    "expected": false
   }
  ],
@@ -297,6 +351,12 @@
   {
    "passages": [
     "See Figure² here."
+   ],
+   "expected": true
+  },
+  {
+   "passages": [
+    "See Figure② here."
    ],
    "expected": false
   }

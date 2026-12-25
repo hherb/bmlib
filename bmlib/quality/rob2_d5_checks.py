@@ -34,6 +34,9 @@ maintainer's call, from the RoB 2 wording smoke test (StudyAnalyzer
 
 Every check is case-insensitive and uses no look-around, so Python's ``re``
 and Rust's ``regex`` crate agree; a digit is ASCII ``0-9`` in both languages.
+A citation mark, which a JATS or HTML text prints in raised digits
+(``2019¹²``), reads as spaces, so it hides no word it is set against (issue
+#957, :func:`bmlib.quality._words.without_marks`).
 ``tests/fixtures/rob2_d5_checks.json`` pins every verdict across the two.
 """
 
@@ -42,6 +45,8 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from enum import Enum
+
+from bmlib.quality._words import without_marks
 
 __all__ = [
     "D5_FACTS",
@@ -189,6 +194,7 @@ def supports(fact: D5Fact, quote: str, outcome: str) -> bool:
     needs the language of a change; a measure must name the outcome; a time
     point needs a time.  Every other fact passes.
     """
+    quote = without_marks(quote)
     if fact is D5Fact.PLAN_DATED_EARLY:
         return bool(DATE.search(quote) or BEFORE.search(quote))
     if fact is D5Fact.SWITCHED:
@@ -202,7 +208,7 @@ def supports(fact: D5Fact, quote: str, outcome: str) -> bool:
 
 def states_a_plan(quotes: Sequence[str]) -> bool:
     """Whether any of *quotes* says something was set in advance."""
-    return any(PLANNING.search(q) for q in quotes)
+    return any(PLANNING.search(without_marks(q)) for q in quotes)
 
 
 def fact_verdict(fact: D5Fact, claimed: bool, found: Sequence[str], outcome: str) -> FactVerdict:
@@ -235,4 +241,4 @@ def fact_verdict(fact: D5Fact, claimed: bool, found: Sequence[str], outcome: str
 def shows_result(passages: Sequence[str]) -> bool:
     """Whether any passage gives a result: an ASCII digit, or a pointer to a
     figure, table, supplement or appendix, whose content the text cannot show."""
-    return any(re.search(r"[0-9]", p) or POINTER.search(p) for p in passages)
+    return any(re.search(r"[0-9]", p) or POINTER.search(without_marks(p)) for p in passages)

@@ -469,11 +469,12 @@ character-class one.
 
 **A transcription inherits the engine's character classes.** The tables are
 Python's text compiled by `fancy-regex`. `\w` and `\b` are written as Python's
-class when a pattern is compiled, since #952 prints a citation mark as `¹²`,
-which Python's `\w` holds and Rust's does not. Rust's `\s` (`\p{White_Space}`)
-stands where Python's `str.isspace()` also holds `U+001C`-`U+001F`; that needs a
-file separator inside a denial, so one case pins it and the port plan's §9
-carries the row.
+class when a pattern is compiled, so that a number outside `Nd` (`①`, `½`) is
+a word character in both. A citation mark, which #952 prints in raised digits
+(`¹²`), reaches no pattern in either language: every signal reads it as spaces
+(#957). Rust's `\s` (`\p{White_Space}`) stands where Python's
+`str.isspace()` also holds `U+001C`-`U+001F`; that needs a file separator
+inside a denial, so one case pins it and the port plan's §9 carries the row.
 
 The JSON corpus used to need a mechanism the other two did not. Because the port
 targets a **corrected** bmlib, on the defects it fixes the oracle *must* disagree

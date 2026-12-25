@@ -122,6 +122,37 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A citation mark hides no phrase from the extractors or the RoB 2 D5
+  checks** (#957, Python and Rust). Since #952 a JATS or HTML text prints a
+  citation mark in raised digits, which are word characters, so a mark set
+  against a phrase hid it: `randomized controlled trial¹² in adults` was no
+  RCT, `80% power¹² to detect` no power calculation, and `fixed in 2019¹²`
+  dated no plan. `bmlib.quality.extractors` (study type, sample size, power,
+  CI, `is_denied`) and `rob2_d5_checks` (`supports`, `states_a_plan`,
+  `shows_result`) now read a mark as spaces. The evidence a signal records is
+  the text's own, marks included.
+  - **A mark** is a run of raised digits that no letter, digit or underscore
+    follows. A raised digit before a letter (the mass number of `¹⁵N`), a
+    lowered digit (`N₅₀`, `H₂O`, `n₁`) and any other number outside ASCII
+    (`①`, `½`) are word characters as before.
+  - **Sample size**: a count with a footnote or citation mark on it is a
+    count (`N = 1,457¹`, `120¹ patients`), and a `10` with a raised digit or
+    sign on it is a power of ten and none: `n = 10³ cells` read 10.
+  - **A denial reads past a mark**: `power calculation¹² was not performed`
+    is denied, and so is `Confidence intervals¹ were not reported`, which was
+    credited.
+  - **What moves**: 2 of 6,120 `PMC012xxxxxx` articles (every sixteenth
+    file, canonical text, against `main`), each by a design named beside a
+    mark. Nothing in the extractor sampler's three corpora (5,954 abstracts,
+    900 review abstracts, 7,410 full texts; re-measured and re-pinned), whose
+    texts are stripped of their tags and so hold a raised digit only where the
+    source types one.
+  - **The cost**: a cited paper's design beside its mark is read too, and the
+    first type in priority order wins wherever it is named (#454).
+  - A mark inside a study-type keyword still hides it (`randomized¹
+    controlled trial`). The reasoning is in `docs/DECISIONS.md` (*quality — a
+    citation mark hides no phrase*).
+
 - **RoB 2 D5: a quote the second look lost is kept, with its reason** (#956,
   Python and Rust). `read_second_look` returned only the passages found, so a
   quote not found, contradicted or unusable left no trace, and a reply whose

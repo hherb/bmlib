@@ -8407,7 +8407,8 @@ it, knowing that it moves far more text.
   review). `\w` holds `¹` in Python and not in Rust's engines, so
   `randomized controlled trial¹²` was an RCT in Rust alone. Python's reading
   stands, as #932 settled for headings: the mark hides the keyword, as `trial12`
-  did. Whether it should is #957.
+  did. #957 then changed what both read (the next section); the word classes
+  are still Python's.
 - **Not covered**: MathML's `<msup>` (#174: a number raised to a number without
   TeX beside it, 143 in 37 of the 4,000 files), and a PDF, whose raised glyph
   reaches the text as a plain digit.
@@ -8415,3 +8416,57 @@ it, knowing that it moves far more text.
 Tests: `TestAScriptsDigitsArePrintedAsItsOwn`; the `script_digits/*` cases of
 `rust/oracle/jats_text_cases.json` hold the rule in both languages, and the
 contract cases `jats/script-digits` and `html/script-digits` where it applies.
+
+## quality — a citation mark hides no phrase (#957)
+
+Since #952 a JATS or HTML text prints a citation mark in raised digits
+(`trial¹²`), and they are word characters, so the mark hid the phrase it is set
+against from every pattern that ends on `\b`: `randomized controlled trial¹²`
+was no RCT, `80% power¹²` no power calculation, `fixed in 2019¹²` no date. The
+extractors and the RoB 2 D5 checks now read a mark as spaces
+(`bmlib.quality._words.without_marks`, Rust `quality::extractors::without_marks`).
+What reads like an omission is each a choice:
+
+- **A mark is a run of raised digits that no letter, digit or underscore
+  follows.** The first cut read every raised or lowered digit as a space, and a
+  diff against `main` over the canonical text of 6,120 `PMC012xxxxxx` articles
+  (every sixteenth file) found it wrong twice in the four articles that moved:
+  `N ₅₀ = 363 Mb` (a genome's N50) and `AT% ¹⁵N = 99%` (an isotope) each read as
+  a sample size. So a lowered digit is left, being part of its symbol (`N₅₀`,
+  `H₂O`, `n₁`, `CI₉₅`), and so is a raised digit before a letter, a mass number.
+  With the rule as it stands two of the 6,120 move, each by a design named
+  beside a mark (`a systematic review³ located …`), and no sample size, power
+  or CI answer does.
+- **Spaces, and not "no word character"**, which the issue suggested. The
+  tables hold three places where a `\w` run took the mark by accident and the
+  match went on past it (`discriminat\w*` before a power, the word between
+  `and` and `controlled`, the words between a count and its participants).
+  Read as no word character the mark would have ended those matches:
+  `discriminative¹ power of 80%` would have become a study's power. As spaces
+  nothing found before is lost, a denial reads past the mark (`power
+  calculation¹² was not performed`), and no pattern changes in either language.
+- **As many characters as the text**, one space for each digit, so an offset
+  found in what is read is an offset into the text, and the evidence a signal
+  records is the text's own, marks included.
+- **A `10` with a raised digit or sign on it is no count**, and every other
+  marked count is one. Of the counts in the package's 97,909 articles that an
+  `n =` introduces and a digits-only `<sup>` follows, the 13 that read `10` are
+  a power of ten in 12 (`N = 10⁶ cycles`, `n = 10¹⁵ cm⁻³`), and the 65 that
+  read anything else are every one a table's footnote mark on a real count
+  (`N = 1,457¹`). The one `10` that is a count (`Cluster 4 n=10¹`) stands
+  beside larger ones, and the largest is what is returned.
+- **A mark inside a study-type keyword still hides it** (`randomized¹
+  controlled trial`): a keyword's words are one space apart, and the mark's
+  space makes two. A pattern, whose gaps are `\s+`, reads past it.
+- **The cost**: a cited paper's design beside its mark is now read, and the
+  first type in priority order wins wherever it is named (#454), so a paper
+  citing `a systematic review³` may be typed by it. Both articles that moved
+  are that case.
+- **Not covered**: a mark in square brackets was never hidden; a PDF's raised
+  digit reaches the text as a plain one and cannot be told from the number
+  (`trial12`); registry IDs (`registry_ids`, #860's cost) and the section
+  headings are other modules.
+
+Tests: `TestACitationMarkHidesNoPhrase` and `test_a_citation_mark_hides_no_word`;
+the `957/*` and `952/*` cases of `rust/oracle/quality_cases.json` and the marked
+quotes of `tests/fixtures/rob2_d5_checks.json` hold both languages to it.

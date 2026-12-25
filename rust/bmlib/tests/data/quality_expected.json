@@ -5683,14 +5683,14 @@
         {
           "component": "study_type",
           "dimension": "study_design",
-          "evidence_text": null,
-          "extracted_value": "unknown",
-          "reasoning": "No study type keywords matched - assigned neutral score",
-          "score_contribution": 5.0
+          "evidence_text": "this was a randomized controlled trial¹² in adults. ",
+          "extracted_value": "rct",
+          "reasoning": "Matched keyword 'randomized controlled trial' indicating rct",
+          "score_contribution": 8.0
         }
       ],
-      "score": 5.0,
-      "type": "unknown"
+      "score": 8.0,
+      "type": "rct"
     }
   },
   {
@@ -5701,14 +5701,14 @@
         {
           "component": "study_type",
           "dimension": "study_design",
-          "evidence_text": null,
-          "extracted_value": "unknown",
-          "reasoning": "No study type keywords matched - assigned neutral score",
-          "score_contribution": 5.0
+          "evidence_text": "we did a systematic review³ of trials. ",
+          "extracted_value": "systematic_review",
+          "reasoning": "Matched keyword 'systematic review' indicating systematic review",
+          "score_contribution": 10.0
         }
       ],
-      "score": 5.0,
-      "type": "unknown"
+      "score": 10.0,
+      "type": "systematic_review"
     }
   },
   {
@@ -5750,12 +5750,12 @@
   {
     "name": "952/power-power",
     "ok": true,
-    "value": false
+    "value": true
   },
   {
     "name": "952/power-sample-size",
     "ok": true,
-    "value": false
+    "value": true
   },
   {
     "name": "952/power-before-it",
@@ -5770,11 +5770,348 @@
   {
     "name": "952/size-exponent",
     "ok": true,
-    "value": 10
+    "value": null
   },
   {
     "name": "952/ci-superscript-before",
     "ok": true,
     "value": false
+  },
+  {
+    "name": "957/study-type-mark-at-the-end",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": "a meta-analysis⁴. ",
+          "extracted_value": "meta_analysis",
+          "reasoning": "Matched keyword 'meta-analysis' indicating meta analysis",
+          "score_contribution": 10.0
+        }
+      ],
+      "score": 10.0,
+      "type": "meta_analysis"
+    }
+  },
+  {
+    "name": "957/study-type-subscript",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-letter",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-digit",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-an-underscore",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-combining-mark",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": "this was a randomized controlled trial¹́ in adults. ",
+          "extracted_value": "rct",
+          "reasoning": "Matched keyword 'randomized controlled trial' indicating rct",
+          "score_contribution": 8.0
+        }
+      ],
+      "score": 8.0,
+      "type": "rct"
+    }
+  },
+  {
+    "name": "957/study-type-mark-before-a-subscript",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-letter",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-fraction",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": null,
+          "extracted_value": "unknown",
+          "reasoning": "No study type keywords matched - assigned neutral score",
+          "score_contribution": 5.0
+        }
+      ],
+      "score": 5.0,
+      "type": "unknown"
+    }
+  },
+  {
+    "name": "957/study-type-pattern-label",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": "patients¹ were randomized to two arms. ",
+          "extracted_value": "rct",
+          "reasoning": "Matched pattern 'patients¹ were randomized' indicating rct",
+          "score_contribution": 8.0
+        }
+      ],
+      "score": 8.0,
+      "type": "rct"
+    }
+  },
+  {
+    "name": "957/study-type-pattern-after-wide-characters",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "study_type",
+          "dimension": "study_design",
+          "evidence_text": "étude 日本語 ₂ — patients¹ were randomized³ to two arms; naïve. ",
+          "extracted_value": "rct",
+          "reasoning": "Matched pattern 'patients¹ were randomized' indicating rct",
+          "score_contribution": 8.0
+        }
+      ],
+      "score": 8.0,
+      "type": "rct"
+    }
+  },
+  {
+    "name": "957/power-subscript",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/power-denied-past-the-mark",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/power-denied-before-a-marked-word",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/power-denial-window-cut-after-a-mark",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/power-model-word-before",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/power-mark-inside-the-phrase",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "957/ci-denied-past-the-mark",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/ci-bound-word",
+    "ok": true,
+    "value": true
+  },
+  {
+    "name": "957/ci-subscript-level",
+    "ok": true,
+    "value": false
+  },
+  {
+    "name": "957/size-footnote-mark",
+    "ok": true,
+    "value": 1457
+  },
+  {
+    "name": "957/size-marked-count-before-its-noun",
+    "ok": true,
+    "value": 120
+  },
+  {
+    "name": "957/size-hundred-with-mark",
+    "ok": true,
+    "value": 100
+  },
+  {
+    "name": "957/size-power-of-ten",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-power-of-ten-two-digits",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-power-of-ten-negative",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-power-of-ten-patients",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-power-of-ten-after-wide-characters",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-ten-with-subscript",
+    "ok": true,
+    "value": 10
+  },
+  {
+    "name": "957/size-n50",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-isotope",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/size-subscripted-n",
+    "ok": true,
+    "value": null
+  },
+  {
+    "name": "957/dimension-evidence-is-the-papers-text",
+    "ok": true,
+    "value": {
+      "details": [
+        {
+          "component": "extracted_n",
+          "dimension": "sample_size",
+          "evidence_text": null,
+          "extracted_value": "120",
+          "reasoning": "Log10(120) * 2.0 = 4.16",
+          "score_contribution": 4.158362492095249
+        },
+        {
+          "component": "power_calculation",
+          "dimension": "sample_size",
+          "evidence_text": "We enrolled 120 patients¹. The study had 80% power¹² to detect it; 95% CI³ 1.1-2.0. ",
+          "extracted_value": "yes",
+          "reasoning": "Power calculation mentioned, bonus +2.0",
+          "score_contribution": 2.0
+        },
+        {
+          "component": "ci_reporting",
+          "dimension": "sample_size",
+          "evidence_text": "...atients¹. The study had 80% power¹² to detect it; 95% CI³ 1.1-2.0. ",
+          "extracted_value": "yes",
+          "reasoning": "Confidence intervals reported, bonus +0.5",
+          "score_contribution": 0.5
+        }
+      ],
+      "n": 120,
+      "score": 6.658362492095249
+    }
   }
 ]

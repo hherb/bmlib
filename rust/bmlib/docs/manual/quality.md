@@ -347,7 +347,12 @@ RCT); no match is `"unknown"` at a neutral 5.0. The sample-size score is
 `log10(n) × 2`, plus 2.0 for a power calculation and 0.5 for confidence
 intervals, capped at 10. The patterns are Python's, transcribed for
 `fancy-regex`, with `\w` and `\b` read as Python reads them; `\s` differs on
-U+001C–U+001F, which no abstract carries.
+U+001C–U+001F, which no abstract carries. A citation mark, which a JATS or
+HTML text prints in raised digits (`trial¹²`), reads as spaces in every signal
+and in the RoB 2 D5 checks, so it hides no phrase it is set against. A raised
+digit before a letter (`¹⁵N`) and a lowered one (`N₅₀`) are left. A count with
+a mark on it is a count (`N = 1,457¹`), and a `10` with a raised digit or sign
+on it is a power of ten and none (`n = 10³`).
 
 ## PICO
 
