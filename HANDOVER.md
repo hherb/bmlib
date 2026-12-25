@@ -386,8 +386,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 - **Tests on branch `fix/rust-chat-stop-963`**, the last measured
   (2026-12-26): Python 12,816 passed + 23 skipped with PostgreSQL 18 (no
   Python file changed); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust: workspace 2,140 passed and 14 ignored (three tests more than
-  `main`), and 2,227 and 15 with `pdf,html,keyring,meca` (**the default
+  clean. Rust: workspace 2,145 passed and 14 ignored (eight tests more than
+  `main`), and 2,232 and 15 with `pdf,html,keyring,meca` (**the default
   features skip every HTML contract case**), clippy `-D warnings`, `cargo
   fmt` and `cargo doc -D warnings` clean. **On a loaded machine
   `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
