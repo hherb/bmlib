@@ -76,6 +76,13 @@ pub mod transparency;
 /// copies had already drifted (#350). Nothing outside the crate reads these.
 mod pyvalue;
 
+/// The integration tests' log capture, for a unit test that checks what was
+/// logged and at which level.
+#[cfg(test)]
+#[allow(dead_code)]
+#[path = "../tests/common/log_capture.rs"]
+pub(crate) mod log_capture;
+
 pub use db::{Db, DbError, Row, Value};
 
 /// The manual's `rust` blocks (`docs/manual/`), compiled and run as doc-tests

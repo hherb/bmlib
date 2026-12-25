@@ -897,7 +897,10 @@ after the first look's (#956). A reply is read when it says `found: true` and
 at least one of its quotes is found, or says `found: false`. A `found: true`
 reply with no quote found is asked for again; when the last reply fails that
 way, `second_look_error` names each of its quotes and why. The quotes of an
-earlier reply are not kept (#958). A `found: false` reply leaves the
+earlier reply are not kept (#958); each refused reply is logged at WARNING
+under `bmlib.quality._full_text_agent`, and a failed domain, second look or
+escalation under `bmlib.quality.rob2_agent`, as Python logs them; a stop is
+not logged *(unreleased, #958)*. A `found: false` reply leaves the
 measurement missing whatever it quotes: a quote of it that is found in the
 paper is not counted and not kept (#960).
 

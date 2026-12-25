@@ -357,7 +357,9 @@ pub(crate) fn condense_once_or_empty(
 /// Send the question and read the reply, asking again once if `read` refuses it.
 ///
 /// `read` returns a message for a reply it cannot use. The stop is read before
-/// each request, and wins over whatever a request failed with.
+/// each request, and wins over whatever a request failed with. Each refused
+/// reply is logged at WARNING under Python's logger name, as Python logs it
+/// (#958).
 ///
 /// # Errors
 ///
@@ -375,7 +377,7 @@ pub fn ask_until_readable<T>(
 ) -> Result<T, Failure> {
     let messages = vec![LLMMessage::system(system_prompt), LLMMessage::user(prompt)];
     let mut problem = String::new();
-    for _attempt in 0..READ_ATTEMPTS {
+    for attempt in 0..READ_ATTEMPTS {
         check_stop(stop)?;
         let data = match chat.chat_json(
             &messages,
@@ -401,7 +403,14 @@ pub fn ask_until_readable<T>(
         };
         match read(&data) {
             Ok(result) => return Ok(result),
-            Err(message) => problem = message,
+            Err(message) => {
+                log::warn!(
+                    target: "bmlib.quality._full_text_agent",
+                    "Unusable reply for {label} (attempt {}/{READ_ATTEMPTS}): {message}",
+                    attempt + 1
+                );
+                problem = message;
+            }
         }
     }
     Err(Failure::Unreadable(format!(
@@ -453,15 +462,30 @@ mod tests {
 
     #[test]
     fn a_readable_reply_is_returned_and_an_unreadable_one_is_asked_again() {
+        // #958: each refused reply is logged as Python logs it.
+        let logged = || -> Vec<(log::Level, String)> {
+            crate::log_capture::take("bmlib.quality._full_text_agent")
+                .into_iter()
+                .map(|r| (r.level, r.message))
+                .collect()
+        };
+        let refusal = |attempt: usize| {
+            let message =
+                format!("Unusable reply for label (attempt {attempt}/2): n is not a number");
+            (log::Level::Warn, message)
+        };
+        crate::log_capture::start();
         let mut chat = Canned(vec![Ok(json!({})), Ok(json!({"n": 4}))], 0);
         assert_eq!(ask(&mut chat, None), Ok(4));
         assert_eq!(chat.1, 2);
+        assert_eq!(logged(), [refusal(1)]);
         let mut chat = Canned(vec![Ok(json!({}))], 0);
         let Err(Failure::Unreadable(message)) = ask(&mut chat, None) else {
             panic!("refused")
         };
         assert!(message.contains("n is not a number") && message.starts_with("label:"));
         assert_eq!(chat.1, READ_ATTEMPTS);
+        assert_eq!(logged(), [refusal(1), refusal(2)]);
     }
 
     #[test]

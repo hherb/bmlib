@@ -10,6 +10,26 @@ serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
+## Also open: Rust logs a refused reply as Python does (#958's first option)
+
+Branch `fix/rust-logs-refusals-958`, Rust only. #958's options 2 and 3 still
+need a decision, so the issue stays open. Based on `main` beside the branch
+for #957: whichever merges second rebases its `HANDOVER.md` and `ROADMAP.md`.
+
+- Logged now, under Python's logger names and at its levels: each reply a
+  reader refuses (`full_text_agent::ask_until_readable`, and PICO's own
+  retry), a failed RoB 2 domain, D5 facts call, second look or escalation, and
+  a `quotes` that is not a list (DEBUG). A stop is not logged. No result
+  changes.
+- The crate's unit tests can now read the log: `crate::log_capture` is
+  `tests/common/log_capture.rs`, included under `cfg(test)`.
+- **Not done, noted on #958**: `condense_once` logs no refused condensation
+  (Python's `_condense` logs `Could not condense the text of …` at WARNING);
+  a stop must stay unlogged there (#930), so it is not a one-line change. A
+  failed RoB 2 condensation is still logged once, by its domain's
+  `not assessed`. Python's DEBUG lines in `_json_fields` have no Rust
+  counterpart either. Python has no test of any of these log lines.
+
 ## This branch: a quote the second look lost is kept (#956)
 
 Both languages. RoB 2 D5's `read_second_look` kept only the passages found.

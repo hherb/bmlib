@@ -33,7 +33,7 @@ use crate::context_processor::llm_processor::{ContextModel, PromptTemplates};
 use crate::context_processor::ProcessingConfig;
 use crate::fulltext::canonical::{count_words, UNSPACED_SCRIPT_RANGES};
 use crate::llm::LLMMessage;
-use crate::pyvalue::python_strip;
+use crate::pyvalue::{json_type_name, python_strip};
 use crate::quality::agent_chat::{JsonChat, STOPPED_MESSAGE};
 use crate::quality::cochrane_assessor::{
     clamped_confidence, condense_checked, Condenser, LlmCondenser,
@@ -296,6 +296,11 @@ pub fn verify_quotes(
     } else if let Some(quotes) = quotes.as_array() {
         quotes
     } else {
+        log::debug!(
+            target: "bmlib.quality.pico_agent",
+            "Reading quotes as none: the answer was a {}",
+            json_type_name(quotes)
+        );
         return Ok((Vec::new(), Vec::new(), Vec::new(), 1));
     };
 
@@ -924,7 +929,7 @@ pub(crate) fn sent_within(prepared: &PicoPrepared, budget: usize) -> Result<&str
 /// [`PicoError::Stopped`], [`PicoError::Truncated`],
 /// [`PicoError::RequestFailed`], or [`PicoError::UnusableReply`] (an
 /// unparseable reply, or `read` refused every reply; the last message is
-/// carried, after `label`).
+/// carried, after `label`, and each refusal is logged at WARNING, #958).
 pub(crate) fn ask_json<T>(
     chat: &mut dyn JsonChat,
     system_prompt: &str,
@@ -937,7 +942,7 @@ pub(crate) fn ask_json<T>(
     let messages = vec![LLMMessage::system(system_prompt), LLMMessage::user(prompt)];
 
     let mut problem = String::new();
-    for _attempt in 0..READ_ATTEMPTS {
+    for attempt in 0..READ_ATTEMPTS {
         if stopped(stop) {
             return Err(PicoError::Stopped(None));
         }
@@ -969,7 +974,14 @@ pub(crate) fn ask_json<T>(
         };
         match read(&data) {
             Ok(result) => return Ok(result),
-            Err(message) => problem = message,
+            Err(message) => {
+                log::warn!(
+                    target: "bmlib.quality.pico_agent",
+                    "Unusable reply for {label} (attempt {}/{READ_ATTEMPTS}): {message}",
+                    attempt + 1
+                );
+                problem = message;
+            }
         }
     }
     Err(PicoError::UnusableReply(format!(
@@ -1222,5 +1234,75 @@ mod tests {
     #[test]
     fn suitability_requires_a_bool_is_suitable() {
         assert!(read_suitability(&json!({"is_suitable": "yes"})).is_err());
+    }
+
+    /// What this thread logged under the agent's target, since the capture started.
+    fn logged() -> Vec<(log::Level, String)> {
+        crate::log_capture::take("bmlib.quality.pico_agent")
+            .into_iter()
+            .map(|r| (r.level, r.message))
+            .collect()
+    }
+
+    #[test]
+    fn quotes_that_are_not_a_list_are_logged_at_debug() {
+        // #958: Python logs it; the reply still counts one unusable quote.
+        crate::log_capture::start();
+        let (citations, not_found, contradicted, dropped) =
+            verify_quotes(Some(&json!({"a": 1})), TEXT, SIM).expect("a check");
+        assert!(citations.is_empty() && not_found.is_empty() && contradicted.is_empty());
+        assert_eq!(dropped, 1);
+        assert_eq!(
+            logged(),
+            [(
+                log::Level::Debug,
+                "Reading quotes as none: the answer was a dict".to_string()
+            )]
+        );
+    }
+
+    /// A chat that answers `{}` to every request.
+    struct Empty;
+
+    impl JsonChat for Empty {
+        fn chat_json(
+            &mut self,
+            _messages: &[LLMMessage],
+            _temperature: f64,
+            _max_tokens: i64,
+            _max_retries: usize,
+            _require_dict: bool,
+        ) -> Result<crate::agents::ChatJsonOutcome, ChatJsonError> {
+            Ok(crate::agents::ChatJsonOutcome {
+                value: json!({}),
+                attempts: 1,
+                repaired: false,
+            })
+        }
+    }
+
+    #[test]
+    fn each_refused_reply_is_logged_before_it_is_asked_again() {
+        // #958: Rust logged nothing here, so a first refusal left no trace.
+        crate::log_capture::start();
+        let sampling = Sampling {
+            temperature: 0.0,
+            max_tokens: 100,
+            max_retries: 1,
+        };
+        let result = ask_json(&mut Empty, "sys", "q", sampling, None, "label", |_| {
+            Err::<(), _>("no parts".to_string())
+        });
+        assert_eq!(
+            result,
+            Err(PicoError::UnusableReply(
+                "label: 2 replies could not be read: no parts".into()
+            ))
+        );
+        let refusal = |attempt: usize| {
+            let message = format!("Unusable reply for label (attempt {attempt}/2): no parts");
+            (log::Level::Warn, message)
+        };
+        assert_eq!(logged(), [refusal(1), refusal(2)]);
     }
 }

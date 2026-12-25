@@ -150,6 +150,17 @@ The Python library is documented separately, in the repository's
   no quote found names each quote and why. A `found: false` reply's quotes are
   checked too and those lost are kept; one found in the paper is still not
   counted (#960).
+- **A refused reply and a failed RoB 2 call are logged, as Python logs them**
+  (#958's first option). `full_text_agent::ask_until_readable` and PICO's own
+  retry log each reply the reader refuses at WARNING
+  (`Unusable reply for … (attempt 1/2): …`, targets
+  `bmlib.quality._full_text_agent` and `bmlib.quality.pico_agent`); they logged
+  nothing, so a refusal that the next reply made good left no trace. `Rob2Agent`
+  logs a failed domain or D5 facts call (`… not assessed: …`) and a failed
+  second look or escalation (`… not had: …`) at WARNING under
+  `bmlib.quality.rob2_agent`; a stop is not logged. `verify_quotes` logs a
+  `quotes` that is not a list at DEBUG. No result changes. The unit tests read
+  the records with `tests/common/log_capture.rs`.
 - **`find_passage` rejects a quote that runs an exponent into its number**
   (#528, as in Python; the argument is the root `CHANGELOG.md`'s). `103` for a
   source's `10³` comes back with `PassageContradiction::Number`, at similarity
