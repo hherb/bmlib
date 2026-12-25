@@ -12,11 +12,11 @@ link first, remove it after), or decide to go straight to 0.6.0._
 
 ## This branch: a stop only the chat or the condenser holds ends the run (#963)
 
-Rust only. A host can give its stop flag to the chat (`LlmChat::with_stop`), to
-the condenser's model (`LlmContextModel::with_stop`) and to the agent. Given to
-the first or the second alone, the refusal came back as a failed request or a
-failed condensation, so a RoB 2 run went on and logged every remaining call.
-Python's agent is its own chat and has one flag.
+PR 964, Rust only. A host can give its stop flag to the chat
+(`LlmChat::with_stop`), to the condenser's model (`LlmContextModel::with_stop`)
+and to the agent. Given to the first or the second alone, the refusal came back
+as a failed request or a failed condensation, so a RoB 2 run went on and logged
+every remaining call. Python's agent is its own chat and has one flag.
 
 - **The chat**: both retry loops (`full_text_agent::ask_until_readable`,
   `pico_agent::ask_json`) read a `ChatJsonError::Transport` whose whole message
