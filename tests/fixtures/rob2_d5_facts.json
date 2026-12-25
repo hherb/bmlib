@@ -1757,7 +1757,10 @@
     "found": false,
     "quotes": []
    },
-   "found": []
+   "found": [],
+   "quotes_not_found": [],
+   "contradicted": [],
+   "quotes_dropped": 0
   },
   {
    "reply": {
@@ -1775,7 +1778,67 @@
      "similarity": 1.0,
      "exact": true
     }
-   ]
+   ],
+   "quotes_not_found": [
+    "not in the paper"
+   ],
+   "contradicted": [],
+   "quotes_dropped": 0
+  },
+  {
+   "reply": {
+    "found": true,
+    "quotes": [
+     "Function improved in both groups.",
+     "Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. Pain at twelve weeks is shown in Figure 2.",
+     5
+    ]
+   },
+   "found": [
+    {
+     "start": 525,
+     "end": 558,
+     "text": "Function improved in both groups.",
+     "similarity": 1.0,
+     "exact": true
+    }
+   ],
+   "quotes_not_found": [],
+   "contradicted": [
+    {
+     "quote": "Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. Pain at twelve weeks is shown in Figure 2.",
+     "contradiction": "number"
+    }
+   ],
+   "quotes_dropped": 1
+  },
+  {
+   "reply": {
+    "found": true,
+    "quotes": [
+     "Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. Pain at twelve weeks is shown in Figure 2."
+    ]
+   },
+   "error": "found is true but no quote was found in the paper: contradicted (number): \"Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. Pain at twelve weeks is shown in Figure 2.\""
+  },
+  {
+   "reply": {
+    "found": true,
+    "quotes": [
+     "not in the paper",
+     5
+    ]
+   },
+   "error": "found is true but no quote was found in the paper: not found: \"not in the paper\"; 1 not usable text"
+  },
+  {
+   "reply": {
+    "found": true,
+    "quotes": [
+     "It \"fell\" to 10³ copies – naïve"
+    ]
+   },
+   "error": "found is true but no quote was found in the paper: not found: \"It \"fell\" to 10³ copies – naïve\""
   },
   {
    "reply": {
@@ -1784,7 +1847,7 @@
      "not in the paper"
     ]
    },
-   "error": "found is true but no quote was found in the paper"
+   "error": "found is true but no quote was found in the paper: not found: \"not in the paper\""
   },
   {
    "reply": {

@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-24 (**#952, branch `fix/exponents-952`**;
-before it PRs #953 (#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
+_Last updated: 2026-12-25 (**#956, branch `fix/second-look-refusals-956`**;
+before it PRs #955 (#952), #953 (#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
 2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
 picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
 on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
@@ -9,7 +9,29 @@ serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
 (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
 remove it after), or decide to go straight to 0.6.0._
 
-## This branch: an exponent is not run into its number (#952)
+## This branch: a quote the second look lost is kept (#956)
+
+Both languages. RoB 2 D5's `read_second_look` kept only the passages found.
+
+- It now returns `verify_quotes`'s four (found, not found, contradicted,
+  dropped). **Breaking** for a caller of the function; none is known outside
+  the two agents (StudyAnalyzer, bmlibrarian_lite, BioMedicalNews and
+  biasbuster were searched).
+- The agent adds the last three to the measurement's `quotes_not_found`,
+  `contradicted` and `quotes_dropped`. The first look's and the second look's
+  share those lists: nothing says which look a quote came from.
+- When no quote of a reply is found, its error names each quote and why
+  (`contradicted (number): "…"`, `not found: "…"`, `1 not usable text`).
+- **Filed, #958**: the reply is still asked for twice and only the last
+  refusal is carried. A first reply's refused quotes are in neither the lists
+  nor the error, whatever the second reply is; Rust does not log that first
+  refusal, Python does. It holds for every agent's reader. Its options 2 and 3
+  need a decision.
+- Stored facts and the appraisal file keep their shape.
+- **Owed downstream**: StudyAnalyzer re-pins; its Evidence weight tab then
+  shows these quotes where it shows a measurement's others.
+
+## Merged 2026-12-25: an exponent is not run into its number (PR #955, #952)
 
 Both languages, `RENDERER_VERSION` 13, `jats-8`, `html-2` (DECISIONS, last
 section). `10<sup>3</sup>` read `103` for a reader and a model. The maintainer's
@@ -33,9 +55,9 @@ is printed in Unicode's characters, `10³`, `m²`, `H₂O`, `mortality.¹²`.
   such a mark directly after a phrase hides it from the extractors and the D5
   checks in both languages, as it did before; its fix needs the live sampler
   `sample_extractor_signals.py` before and after.
-- **Owed downstream**: StudyAnalyzer re-pins. A stored paper there re-derives on
-  its next open, unless a conversation, citation or mark points into it. Any app
-  matching `CO2` or `m2` in a JATS or HTML text must fold it first.
+- **Downstream**: done, StudyAnalyzer PR #229. A stored paper there re-derives
+  on its next open, unless a conversation, citation or mark points into it. Any
+  app matching `CO2` or `m2` in a JATS or HTML text must fold it first.
 
 ## Merged 2026-12-24: a quote that runs an exponent into its number (PR #953, #528)
 
@@ -436,10 +458,11 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
-- **Tests on branch `fix/exponents-952`**, the last measured
-  (2026-12-24): Python 12,785 passed + 23 skipped with PostgreSQL; the oracle
-  46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace
-  2,132 passed and 14 ignored, and 2,219 and 15 with `pdf,html,keyring,meca`
+- **Tests on branch `fix/second-look-refusals-956`**, the last measured
+  (2026-12-25): Python 12,580 passed + 229 skipped **without PostgreSQL** (one
+  test more than `fix/exponents-952`'s 12,785 + 23 with it); the oracle 46 of
+  46 clean; ruff 0.15.20 and mypy clean. Rust: workspace
+  2,133 passed and 14 ignored, and 2,220 and 15 with `pdf,html,keyring,meca`
   (**the default features skip every HTML contract case**), clippy
   `-D warnings`, `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s two
   wall-clock tests (#879, a 5 s bound) fail**: three full runs here took 5.2

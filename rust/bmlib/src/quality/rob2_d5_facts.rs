@@ -47,7 +47,7 @@ use serde_json::{json, Map, Value};
 
 use crate::quality::full_text_agent::check_similarity;
 use crate::quality::outcome_agent::ProposedOutcome;
-use crate::quality::pico_agent::verify_quotes;
+use crate::quality::pico_agent::{verify_quotes, QuoteCheck};
 use crate::quality::pico_models::{PicoCitation, PicoContradictedQuote};
 use crate::quality::rob2_agent::{outcome_block, status_code};
 use crate::quality::rob2_algorithm::Answer;
@@ -263,7 +263,8 @@ pub struct OtherMeasurement {
     /// refused key); `None` where no HTTP answer came or `second_look_error`
     /// is not from a request. Written as `second_look_status_code`.
     pub second_look_status: Option<u16>,
-    /// Its naming and result quotes not located in the paper.
+    /// Its quotes not located in the paper: the naming and result quotes, and
+    /// those of a second look that was read (#956), as for the two below.
     pub quotes_not_found: Vec<String>,
     /// Its quotes the paper contradicts, each with the reason.
     pub contradicted: Vec<PicoContradictedQuote>,
@@ -640,15 +641,32 @@ fn citations_field(
         .collect()
 }
 
-/// The quotes of `value` found in `text`, `min_similarity` already checked.
-fn found(
-    value: Option<&Value>,
-    text: &str,
-    min_similarity: f64,
-) -> Result<Vec<PicoCitation>, String> {
-    verify_quotes(value, text, min_similarity)
-        .map(|(citations, ..)| citations)
-        .map_err(|e| e.to_string())
+/// What became of a reply's quotes, to end a message with; empty when it had
+/// none.
+fn refusals(
+    not_found: &[String],
+    contradicted: &[PicoContradictedQuote],
+    dropped: usize,
+) -> String {
+    let mut parts: Vec<String> = contradicted
+        .iter()
+        .map(|q| {
+            format!(
+                "contradicted ({}): \"{}\"",
+                q.contradiction.as_str(),
+                q.quote
+            )
+        })
+        .collect();
+    parts.extend(not_found.iter().map(|q| format!("not found: \"{q}\"")));
+    if dropped > 0 {
+        parts.push(format!("{dropped} not usable text"));
+    }
+    if parts.is_empty() {
+        String::new()
+    } else {
+        format!(": {}", parts.join("; "))
+    }
 }
 
 /// Read the facts reply, verifying every quote against `text` (the paper as
@@ -794,19 +812,24 @@ pub fn second_look_prompt(
     .join("\n\n")
 }
 
-/// The second look's passages found in `text`; `found: false` is none.
+/// The second look's passages found in `text`, and the quotes it lost (#956):
+/// found, not found, contradicted and dropped, as [`verify_quotes`] gives
+/// them. The caller adds the last three to the measurement's own, so a
+/// refused quote and its reason reach the reader. `found: false` is none of
+/// any.
 ///
 /// # Errors
 ///
 /// `min_similarity` is not a number in (0, 1]; or the reply is not an object
 /// with `found` true or false, or says `found` with no quote found in `text`:
 /// "found" on the model's word alone would leave the measurement looking
-/// missing (asked again, then the measurement is undecided).
+/// missing (asked again, then the measurement is undecided). The message
+/// names each quote refused and why.
 pub fn read_second_look(
     data: &Value,
     text: &str,
     min_similarity: f64,
-) -> Result<Vec<PicoCitation>, String> {
+) -> Result<QuoteCheck, String> {
     check_similarity(min_similarity)?;
     let found_flag = data
         .as_object()
@@ -814,13 +837,17 @@ pub fn read_second_look(
         .and_then(Value::as_bool)
         .ok_or("found is not true or false")?;
     if !found_flag {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), Vec::new(), Vec::new(), 0));
     }
-    let passages = found(data.get("quotes"), text, min_similarity)?;
-    if passages.is_empty() {
-        return Err("found is true but no quote was found in the paper".to_string());
+    let (found, not_found, contradicted, dropped) =
+        verify_quotes(data.get("quotes"), text, min_similarity).map_err(|e| e.to_string())?;
+    if found.is_empty() {
+        return Err(format!(
+            "found is true but no quote was found in the paper{}",
+            refusals(&not_found, &contradicted, dropped)
+        ));
     }
-    Ok(passages)
+    Ok((found, not_found, contradicted, dropped))
 }
 
 /// 5.1, 5.2 and 5.3 from `facts`, each with what decided it: the wire names

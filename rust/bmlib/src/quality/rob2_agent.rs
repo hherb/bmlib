@@ -1660,7 +1660,14 @@ impl<'a> Rob2Agent<'a> {
                 &look,
                 |data| read_second_look(data, paper.original, paper.min_similarity),
             ) {
-                Ok(found) => item.second_look = Some(found),
+                Ok((found, missed, refused, unusable)) => {
+                    item.second_look = Some(found);
+                    // #956: a quote the second look lost is kept beside the
+                    // first look's.
+                    item.quotes_not_found.extend(missed);
+                    item.contradicted.extend(refused);
+                    item.quotes_dropped += unusable;
+                }
                 Err(failure) => {
                     let (reason, retryable, status) = split(failure)?;
                     item.second_look_error = Some(reason);
@@ -2401,6 +2408,36 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_quote_the_second_look_lost_is_kept_on_its_measurement() {
+        // #956: it vanished, so the reader never saw that a quote was refused.
+        let lost = "A passage the paper does not hold.";
+        let wrong = "Outcome data were available for 90% of participants.";
+        let mut mixed = found();
+        mixed["quotes"].as_array_mut().expect("quotes").extend([
+            json!(lost),
+            json!(wrong),
+            json!(5),
+        ]);
+        let mut chat = Scripted::new(d5_run(d5_with_measurements(), vec![mixed, not_found()]));
+        let run = Rob2Agent::new(&mut chat)
+            .assess("A trial", TEXT, &[outcome("SBP")], SIM)
+            .expect("run");
+        let facts = d5_of(&run).facts.as_ref().expect("facts");
+        let (first, second) = (&facts.measurements[0], &facts.measurements[1]);
+        assert!(first.reported());
+        assert_eq!(first.quotes_not_found, [lost]);
+        assert_eq!(first.quotes_dropped, 1);
+        assert_eq!(first.contradicted.len(), 1);
+        assert_eq!(first.contradicted[0].quote, wrong);
+        assert_eq!(
+            first.contradicted[0].contradiction,
+            crate::citations::PassageContradiction::Number
+        );
+        assert!(second.quotes_not_found.is_empty() && second.contradicted.is_empty());
+        assert_eq!(second.quotes_dropped, 0);
+    }
+
+    #[test]
     fn a_failed_second_look_leaves_its_measurement_undecided() {
         // #816: the caller backs off on a transient failure and stops on a refused key.
         for (retryable, status) in [(false, Some(401)), (true, Some(503)), (true, None)] {
@@ -2444,10 +2481,11 @@ pub(crate) mod tests {
         let d5 = d5_of(&run);
         let first = &d5.facts.as_ref().expect("facts").measurements[0];
         assert!(first.undecided() && !first.missing());
-        assert!(first
-            .second_look_error
-            .as_deref()
-            .is_some_and(|e| e.contains("no quote")));
+        assert!(
+            first.second_look_error.as_deref().is_some_and(
+                |e| e.contains("no quote was found in the paper: not found: \"A passage")
+            )
+        );
         assert_eq!(
             (first.second_look_retryable, first.second_look_status),
             (false, None)

@@ -141,8 +141,13 @@ def test_every_second_look_reads_as_the_contract_says() -> None:
             else:
                 raise AssertionError(f"{case} was read")
         else:
-            found = read_second_look(case["reply"], FACTS["paper"], FACTS["min_similarity"])
+            found, not_found, contradicted, dropped = read_second_look(
+                case["reply"], FACTS["paper"], FACTS["min_similarity"]
+            )
             assert [c.to_dict() for c in found] == case["found"]
+            assert not_found == case["quotes_not_found"]
+            assert [q.to_dict() for q in contradicted] == case["contradicted"]
+            assert dropped == case["quotes_dropped"]
 
 
 def test_stored_facts_give_the_contracts_answers_and_round_trip() -> None:

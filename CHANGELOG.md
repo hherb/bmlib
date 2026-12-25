@@ -122,6 +122,18 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **RoB 2 D5: a quote the second look lost is kept, with its reason** (#956,
+  Python and Rust). `read_second_look` returned only the passages found, so a
+  quote not found, contradicted or unusable left no trace, and a reply whose
+  only quote was refused as a changed number read *no quote was found*.
+  **Breaking**: it now returns `(found, not_found, contradicted, dropped)`, as
+  `verify_quotes` does. The agent adds the last three to the measurement's
+  `quotes_not_found`, `contradicted` and `quotes_dropped`, beside the first
+  look's. When no quote of a reply is found, its error names each one and why:
+  `found is true but no quote was found in the paper: contradicted (number):
+  "…"`. Such a reply is asked for again, and only the last reply's error is
+  kept (#958). Stored facts keep their shape. Shared fixture: `second_looks` in
+  `rob2_d5_facts.json`.
 - **An exponent is no longer run into its number** (#952, Python and Rust).
   The JATS reader and `canonical_from_html` read `10<sup>3</sup>` as `103`,
   for a reader and for a model: an unsigned power of ten in 780 of 4,990
