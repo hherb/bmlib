@@ -1,36 +1,51 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-25 (**#956, branch `fix/second-look-refusals-956`**;
-before it PRs #955 (#952), #953 (#528), #951 (#950), #948 (#946), #947 (#651),
-#943 (#940), #942 (#861, #930), #941 (#931, #932), #939 (the day samplers'
-2026-12-20 runs), #938 (#926, #927, #935) and #937 (#913, every exception
-picklable)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged `v0.14.0`
-on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0** (crates.io
-serves 0.4.0, checked 2026-12-18), from a clean worktree of `e7b7c98a`
-(`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token link first,
-remove it after), or decide to go straight to 0.6.0._
+_Last updated: 2026-12-25 (**#958's first option, branch
+`fix/rust-logs-refusals-958`**; before it PRs #959 (#956), #955 (#952), #953
+(#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930),
+#941 (#931, #932), #939 (the day samplers' 2026-12-20 runs), #938 (#926, #927,
+#935) and #937 (#913, every exception picklable)). **0.14.0 is on PyPI**
+(checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
+maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
+2026-12-18), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after), or
+decide to go straight to 0.6.0._
 
-## Also open: Rust logs a refused reply as Python does (#958's first option)
+## This branch: Rust logs a refused reply as Python does (#958's first option)
 
-Branch `fix/rust-logs-refusals-958`, Rust only. #958's options 2 and 3 still
-need a decision, so the issue stays open. Based on `main` beside the branch
-for #957: whichever merges second rebases its `HANDOVER.md` and `ROADMAP.md`.
+Branch `fix/rust-logs-refusals-958`, PR 962, Rust only. #958's options 2 and 3
+still need a decision, so the issue stays open.
 
 - Logged now, under Python's logger names and at its levels: each reply a
-  reader refuses (`full_text_agent::ask_until_readable`, and PICO's own
+  reader refuses (`full_text_agent::ask_until_readable`, and `pico_agent`'s
   retry), a failed RoB 2 domain, D5 facts call, second look or escalation, and
   a `quotes` that is not a list (DEBUG). A stop is not logged. No result
   changes.
+- **PR 962's review**: PRISMA 2020 shares `pico_agent::ask_json`, so its
+  refusals were logged under PICO's name. `ask_json` now takes the target, and
+  PRISMA's is `bmlib.quality._full_text_agent`, the logger Python's agent asks
+  through.
 - The crate's unit tests can now read the log: `crate::log_capture` is
   `tests/common/log_capture.rs`, included under `cfg(test)`.
-- **Not done, noted on #958**: `condense_once` logs no refused condensation
+- **Not done, noted on #958**: `full_text_agent::condense_once` and
+  `pico_agent::prepare_text` (PICO, PRISMA 2020) log no refused condensation
   (Python's `_condense` logs `Could not condense the text of …` at WARNING);
   a stop must stay unlogged there (#930), so it is not a one-line change. A
   failed RoB 2 condensation is still logged once, by its domain's
   `not assessed`. Python's DEBUG lines in `_json_fields` have no Rust
-  counterpart either. Python has no test of any of these log lines.
+  counterpart either. Nor does a retry inside `chat_json` that the next reply
+  makes good: Python logs it (`agents/base.py`), Rust's agents drop
+  `ChatJsonOutcome`'s `attempts` and `repaired`.
+- Python has no test of the four lines ported here (`Unusable reply for …`,
+  `… not assessed`, `… not had`, `Reading quotes as none`), so nothing holds
+  the two wordings together. It does test `_condense`'s line and
+  `_json_fields`'s.
+- **Filed, #963**: a stop given to the chat (`LlmChat::with_stop`) but not to
+  the agent comes back as a failed request, not a stop, so a RoB 2 run goes on
+  and now logs each remaining call's failure. Python reads the chat's stop
+  whatever the agent holds. It predates this branch for every full-text agent.
 
-## This branch: a quote the second look lost is kept (#956)
+## Merged 2026-12-25: a quote the second look lost is kept (PR #959, #956)
 
 Both languages. RoB 2 D5's `read_second_look` kept only the passages found.
 
@@ -56,10 +71,9 @@ Both languages. RoB 2 D5's `read_second_look` kept only the passages found.
   the agent tests so that a change is seen.
 - **Filed, #958**: the reply is still asked for twice and only the last
   refusal is carried. A first reply's refused quotes are in neither the lists
-  nor the error, whatever the second reply is; Rust does not log that first
-  refusal, Python does (nor a failed facts call or second look, which Python
-  logs at WARNING: noted on the issue). It holds for every agent's reader. Its
-  options 2 and 3 need a decision.
+  nor the error, whatever the second reply is. It holds for every agent's
+  reader. Its options 2 and 3 need a decision (option 1, Rust's log lines, is
+  the section above).
 - Stored facts and the appraisal file keep their shape.
 - **Owed downstream**: StudyAnalyzer re-pins; its Evidence weight tab then
   shows these quotes where it shows a measurement's others.
@@ -491,16 +505,17 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
-- **Tests on branch `fix/second-look-refusals-956`**, the last measured
-  (2026-12-25): Python 12,786 passed + 23 skipped with PostgreSQL 18 (one
-  test more than `fix/exponents-952`'s 12,785 + 23); the oracle 46 of 46
-  clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,133 passed and 14
-  ignored, and 2,220 and 15 with `pdf,html,keyring,meca` (**the default
-  features skip every HTML contract case**), clippy `-D warnings`, `cargo fmt`
-  and `cargo doc -D warnings` clean. **On a loaded machine `jats_reader.rs`'s
-  two wall-clock tests (#879, a 5 s bound) fail**: three full runs here took
-  5.2 to 16 s beside other sessions' builds, and the file alone passes in 3 s.
-  Run it alone before reading a failure as a regression.
+- **Tests on branch `fix/rust-logs-refusals-958`**, the last measured
+  (2026-12-25): Python 12,786 passed + 23 skipped with PostgreSQL 18 (as
+  `fix/second-look-refusals-956`, no Python file changed); the oracle 46 of 46
+  clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,136 passed and 14
+  ignored (three tests more than that branch's 2,133), and 2,223 and 15 with
+  `pdf,html,keyring,meca` (**the default features skip every HTML contract
+  case**), clippy `-D warnings`, `cargo fmt` and `cargo doc -D warnings`
+  clean. **On a loaded machine `jats_reader.rs`'s two wall-clock tests (#879,
+  a 5 s bound) fail**: three full runs here took 5.2 to 16 s beside other
+  sessions' builds, and the file alone passes in 3 s. Run it alone before
+  reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
   `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`

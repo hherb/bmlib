@@ -47,6 +47,9 @@ use crate::quality::pico_agent::{
 /// How much of the title names the paper in a log line or a condensation label.
 pub const LABEL_CHARS: usize = 60;
 
+/// The `log` target: Python's logger name for this module.
+pub(crate) const LOG_TARGET: &str = "bmlib.quality._full_text_agent";
+
 /// The reply's output ceiling for every full-text agent (design, outcome, RoB 2
 /// and the unattended pipeline). Python's `_full_text_agent.DEFAULT_MAX_TOKENS`.
 ///
@@ -405,7 +408,7 @@ pub fn ask_until_readable<T>(
             Ok(result) => return Ok(result),
             Err(message) => {
                 log::warn!(
-                    target: "bmlib.quality._full_text_agent",
+                    target: LOG_TARGET,
                     "Unusable reply for {label} (attempt {}/{READ_ATTEMPTS}): {message}",
                     attempt + 1
                 );
@@ -464,7 +467,7 @@ mod tests {
     fn a_readable_reply_is_returned_and_an_unreadable_one_is_asked_again() {
         // #958: each refused reply is logged as Python logs it.
         let logged = || -> Vec<(log::Level, String)> {
-            crate::log_capture::take("bmlib.quality._full_text_agent")
+            crate::log_capture::take(LOG_TARGET)
                 .into_iter()
                 .map(|r| (r.level, r.message))
                 .collect()

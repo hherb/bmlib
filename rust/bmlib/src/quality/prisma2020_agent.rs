@@ -56,7 +56,7 @@ use crate::quality::cochrane_assessor::{
     Condenser, LlmCondenser, DEFAULT_CONDENSE_THRESHOLD_CHARS, DEFAULT_MAX_RETRIES,
     DEFAULT_TEMPERATURE,
 };
-use crate::quality::full_text_agent::{Bound, QueryCondenser, Sampling, DEFAULT_MAX_TOKENS};
+use crate::quality::full_text_agent::{self, Bound, QueryCondenser, Sampling, DEFAULT_MAX_TOKENS};
 use crate::quality::pico_agent::{
     ask_json, check_similarity, prepare_text, repr_prefix, sent_within, wrapped_prompt,
 };
@@ -822,6 +822,9 @@ impl<'a> Prisma2020Agent<'a> {
             sampling,
             self.stop,
             label,
+            // Python's agent asks through `_FullTextAgent`, so that logger
+            // names its refused replies (#958).
+            full_text_agent::LOG_TARGET,
             read,
         )?)
     }
@@ -872,6 +875,34 @@ mod tests {
                 repaired: false,
             })
         }
+    }
+
+    #[test]
+    fn a_refused_reply_is_logged_under_the_shared_agents_name() {
+        // #958: Python's PRISMA agent asks through `_FullTextAgent`, so that
+        // logger carries the refusal, never PICO's, whose retry Rust shares.
+        crate::log_capture::start();
+        let mut chat = Measuring(Vec::new());
+        let error = Prisma2020Agent::new(&mut chat)
+            .check_suitability("", "x")
+            .expect_err("no reply is read");
+        let PrismaError::UnusableReply(message) = error else {
+            panic!("{error:?}")
+        };
+        let (label, problem) = message
+            .split_once(": 2 replies could not be read: ")
+            .expect("the label, then the last refusal");
+        let logged: Vec<(log::Level, String)> =
+            crate::log_capture::take(full_text_agent::LOG_TARGET)
+                .into_iter()
+                .map(|r| (r.level, r.message))
+                .collect();
+        let refusal = |attempt: usize| {
+            let message = format!("Unusable reply for {label} (attempt {attempt}/2): {problem}");
+            (log::Level::Warn, message)
+        };
+        assert_eq!(logged, [refusal(1), refusal(2)]);
+        assert_eq!(crate::log_capture::take("bmlib.quality.pico_agent"), []);
     }
 
     #[test]

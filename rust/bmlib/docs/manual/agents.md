@@ -125,8 +125,8 @@ Differences from Python's `BaseAgent.chat_json`:
 - A transport failure is its own variant and is not retried; Python lets the
   provider's exception propagate.
 - `ChatJsonOutcome` reports `attempts` and `repaired` in the return value,
-  where Python only logged them. There is no `retry_context` label: the crate
-  has no logger.
+  where Python only logged them. There is no `retry_context` label:
+  `chat_json` logs nothing.
 
 `JsonAttempt::parse(content, max_attempts)` is public on its own:
 `Clean(value)`, `Repaired(value)` or `Unparseable`.

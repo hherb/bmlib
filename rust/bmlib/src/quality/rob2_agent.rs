@@ -1290,7 +1290,7 @@ fn split(
     Ok(failed)
 }
 
-/// What the log says of a domain whose call failed.
+/// What the log says of a domain that failed, its condensation or its call.
 const NOT_ASSESSED: &str = "not assessed";
 
 /// What the log says of a second look or an escalation that failed.
@@ -2036,8 +2036,8 @@ pub(crate) mod tests {
         }
     }
 
-    /// What this thread logged under the agent's target, since the capture
-    /// started (#958).
+    /// What this thread logged under the agent's target since the capture
+    /// started, or since the last call (#958).
     fn logged() -> Vec<(log::Level, String)> {
         crate::log_capture::take("bmlib.quality.rob2_agent")
             .into_iter()
@@ -2045,7 +2045,8 @@ pub(crate) mod tests {
             .collect()
     }
 
-    /// The one WARNING a failed call leaves: `label`, `what`, then its reason.
+    /// The one WARNING a failed call leaves under the agent's own target:
+    /// `label`, `what`, then its reason.
     fn warning(label: &str, what: &str, reason: &str) -> Vec<(log::Level, String)> {
         vec![(log::Level::Warn, format!("{label} {what}: {reason}"))]
     }
@@ -2948,6 +2949,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_stop_during_condensation_is_not_kept() {
+        crate::log_capture::start();
         let text = long_text();
         let stop = AtomicBool::new(false);
         let (mut condenser, mut digests) = (Flaky(0, 1, Some(&stop)), Rob2Digests::default());
@@ -2961,6 +2963,7 @@ pub(crate) mod tests {
             &mut digests,
         );
         assert_eq!(first, Err(Rob2RunError::Stopped));
+        assert_eq!(logged(), [], "a stopped condensation is not logged (#930)");
         stop.store(false, Ordering::SeqCst);
         let second = d2_step(
             &mut chat,

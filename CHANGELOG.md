@@ -141,13 +141,14 @@ All notable changes to bmlib are documented here. The format is based on
   first option, Rust only; nothing in Python changes). A reply the reader
   refuses is asked for again, and Rust logged nothing, so the first refusal left
   no trace there. Rust now logs each one at WARNING
-  (`Unusable reply for … (attempt 1/2): …`, under `bmlib.quality._full_text_agent`,
-  and PICO's under `bmlib.quality.pico_agent`), a failed RoB 2 domain, second
+  (`Unusable reply for … (attempt 1/2): …`): PICO's under
+  `bmlib.quality.pico_agent`, and every other agent's, PRISMA 2020's included,
+  under `bmlib.quality._full_text_agent`. It logs a failed RoB 2 domain, second
   look or escalation at WARNING (`… not assessed: …`, `… not had: …`, under
   `bmlib.quality.rob2_agent`; a stop is not logged), and a `quotes` that is not
-  a list at DEBUG. What a result holds is unchanged: only the last refusal is
-  carried, and an earlier reply's quotes are not kept (#958 stays open for
-  both).
+  a list at DEBUG under `bmlib.quality.pico_agent`. What a result holds is
+  unchanged: only the last refusal is carried, and an earlier reply's quotes
+  are not kept (#958 stays open for both).
 - **An exponent is no longer run into its number** (#952, Python and Rust).
   The JATS reader and `canonical_from_html` read `10<sup>3</sup>` as `103`,
   for a reader and for a model: an unsigned power of ten in 780 of 4,990
