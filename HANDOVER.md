@@ -212,71 +212,47 @@ under #496), #865 (three, on the library's display text), and closing #905
   (the size pin is 174). **Owed downstream**: done, StudyAnalyzer PR #220.
 - **PR #939**, data and docs only. **#759, `/details` run 7**: in seven runs
   no total has moved after age 0.5. **The maintainer's call of 2026-12-20:
-  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05**, then set it
-  (the plateau's age less 0.5, plus a margin, in both languages). **#833,
-  Europe PMC run 6**: the fetcher's own search grew on 34 of 43 settled days
-  (+1,317), which is #858's case, late open access; `--summary` prints the
-  tally itself (`settled_growth`).
-
-## Merged 2026-12-17 to 12-19: what is still owed
-
-The argument is in each PR body, `CHANGELOG.md` and DECISIONS.
-
-- **PR #938** (#926, #927, #935; the maintainer's calls of 2026-12-19, no
-  corpus measured first): EU CT numbers under their own word, typographic
-  dashes read as `-` (`DASHES`), and an exact quote's edge in a script without
-  spaces. **Owed downstream**: StudyAnalyzer re-pins.
-- **PR #937** (#913): every exception bmlib defines pickles
-  (`_pickling.reduce_by_state`); `tests/test_exception_pickling.py` fails for a
-  new exception class until it has a sample.
+  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (the recipe is
+  under *Left open by #759*). **#833, Europe PMC run 6**: the fetcher's own
+  search grew on 34 of 43 settled days (+1,317), which is #858's case.
+- **PR #938** (#926, #927, #935; no corpus measured first, the maintainer's
+  call): EU CT numbers under their own word, typographic dashes read as `-`,
+  an exact quote's edge in a script without spaces. **Owed downstream**:
+  StudyAnalyzer re-pins.
+- **PR #937** (#913): `tests/test_exception_pickling.py` fails for a new
+  exception class until it has a sample.
 - **PR #916** (#885, `rowspan` read; `RENDERER_VERSION` 12, `jats-6`): **owed
-  downstream**, StudyAnalyzer re-pins (stored JATS texts re-derive), and
-  bmlibrarian_lite's Swift parser lacks the rule (bmlibrarian_lite#162).
+  downstream**, StudyAnalyzer re-pins, and bmlibrarian_lite's Swift parser
+  lacks the rule (bmlibrarian_lite#162).
 
-## The pre-release review of 2026-12-17: what merged, and what it left open
+**Decisions the maintainer owes before 0.15.0**: #911 (rename PRISMA's
+`Judgement` to `PrismaJudgement` and export it; the FFI's `Export*` names
+under #496), #865 (three, on the library's display text), and shutting #905
+(answered by PR #916's padding budget of 100,000 empty cells).
 
-A full review of everything since 0.14.0 (both languages, the FFI, the docs).
-The gates were green and no reviewer found a crash on ordinary input.
+## The pre-release review of 2026-12-17: what it left open
 
-**Its thirteen PRs merged on 2026-12-17** (#889, #891, #893, #895, #897,
-#899, #900, #903, #904, #914, #915, #917, #918; each is a CHANGELOG entry and
-a PR body). Two a session should know: #917 (#906), the agents that condense
-once refuse a `PARTIAL` digest, PICO keeps one with its status and PRISMA
-refuses any status but `COMPLETED`; and #918 (#908), IRCT and jRCT IDs, and an
-ID with one white space between its registry's letters and its number.
+A full review of everything since 0.14.0 (both languages, the FFI, the docs);
+its thirteen PRs merged the same day. Two rules a session should know: the
+agents that condense once refuse a `PARTIAL` digest (#906; PICO keeps one with
+its status, PRISMA refuses any status but `COMPLETED`), and a registry ID may
+have one white space between its registry's letters and its number (#908).
 
-**Filed, each a decision or blocked when open** (the review's should-fix
-findings that had no PR; closed ones are marked):
-
-- **#905** A small table rendering to tens of megabytes: **answered by PR
-  #916** (a padding budget of 100,000 empty cells; the issue's three documents
-  render to under 80,000 characters). **The issue is still open and can be
-  closed** (the maintainer's to close).
-- **#911** Names that freeze with the release: PRISMA's `Judgement` shares its
-  name with RoB 2's; the FFI's `Export*` types are unprefixed (#496).
-- **Closed**: #907 and #912 (PR #924), #909 with #922, #925 and #928 (PRs
-  #921, #929), #910 (PR #923; its CJK limit lifted by PR #933), #913 (PR
-  #937), #926 and #927 (PR #938, without the measurement the issues asked
-  for: the maintainer's call).
-- **#930**: closed by PR #942.
-
-**Smaller, about twenty, none filed** (the quadratic appraisal read since
-fixed, by #924), among them: a 1-second stop delay in the full-text agents, a
-Rust panic on a hand-edited ledger date, 0.14.0's `europepmc` ledger rows
-orphaned without a report note, wording differences between Python's and
-Rust's errors, two manual examples that do not run.
-
-**For the release PR**: both languages break, so 0.15.0 and crate 0.6.0. Six
-version places (Rust's `BMLIB_VERSION` and its oracle corpus among them), about
-93 "unreleased" markers outside the changelogs, and Unreleased's two Added and
-two Fixed headings to merge. The day samplers for #833 and #759 ran on
-2026-12-20 and are due again on 2027-01-05; until then the settle constants
-are bounds, and the
-notes must not call them measured. #865 is open on unreleased surface.
-
-**Not checked by the review**: Windows and Linux branches of `library/`, a live
-model, an iCloud folder, the crate's publish rehearsal, and code unchanged
-since 0.14.0 beyond where the new code calls it.
+- **Still open of what it filed**: #905 and #911 (above).
+- **Smaller, about twenty, none filed**, among them: a 1-second stop delay in
+  the full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's
+  `europepmc` ledger rows orphaned without a report note, wording differences
+  between Python's and Rust's errors, two manual examples that do not run.
+- **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0.
+  Six version places (Rust's `BMLIB_VERSION` and its oracle corpus among
+  them), about 93 "unreleased" markers outside the changelogs, and
+  Unreleased's two Added and two Fixed headings to merge. The day samplers
+  for #833 and #759 are due again on 2027-01-05; until then the settle
+  constants are bounds, and the notes must not call them measured. #865 is
+  open on unreleased surface.
+- **Not checked by the review**: Windows and Linux branches of `library/`, a
+  live model, an iCloud folder, the crate's publish rehearsal, and code
+  unchanged since 0.14.0 beyond where the new code calls it.
 
 ## Merged 2026-12-07 to 12-16: what is still owed or open
 
@@ -329,13 +305,10 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 
 ## Left open by #792 (PR #834, merged)
 
-- **What #858 is for (run 5, 2026-12-15)**: on days already settled at an
-  earlier count, the fetcher's own open-access search gained 2,611 records on 29
-  of 34 days, 1,321 of them on 2025-12-03 (1,372 full texts stamped with a day a
-  year old). No settle period covers a gain at age 376, so do not raise the
-  constant for it; #858 (PR #887) re-fetches the days. The bulk gains of 2026-12-05
-  and 12-06 (20 → 2,459 open access) came on days not yet settled when last
-  counted, so they prove no loss.
+- **What #858 is for**: settled days gain open-access records as late as age
+  376 (run 5, 2026-12-15: 2,611 on 29 of 34 days). No settle period covers
+  that, so do not raise the constant for it; #858 (PR #887) re-fetches the
+  days.
 - **Owed, #833: run `scripts/sample_europepmc_days.py` on 2027-01-05** (20 to
   90 minutes; run 6 was 2026-12-20, above) and read `--summary`'s growth once
   settled: it says how late records come, so whether 50 in
@@ -540,11 +513,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open** once this branch merges, on 2026-12-23 (`gh api
-repos/hherb/bmlib/issues?state=open`, pull requests excluded, paged; re-count
-against `gh`). The newest (#755 to #946) are in the sections above;
-#556–#734 are not yet sorted into the lists
-below, and #577 stays open for its point 3.
+**126 open** once this branch merges, on 2026-12-25 (`gh issue list --state
+open --limit 500`; re-count against `gh`). The newest (#755 to #960) are in
+the sections above; #556–#734 are not yet sorted into the lists below, and
+#577 stays open for its point 3. **Newest that need no decision**: #958's
+option 1 (Rust logs what Python logs) and #944 (the title corpus in Cyrillic,
+Hangul and Greek); #960 and #954 are the maintainer's.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

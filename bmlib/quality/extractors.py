@@ -23,6 +23,12 @@ signals. They produce :class:`bmlib.quality.scoring_models.DimensionScore`
 objects with a full audit trail, and make a cheap pre-filter or fallback for
 the LLM-based tiers in :mod:`bmlib.quality`.
 
+Every signal reads a citation mark (``trial¹²``) as spaces (issue #957): a
+JATS or HTML text prints one in raised digits (#952), which are word
+characters, so it hid the phrase it is set against
+(:func:`bmlib.quality._words.without_marks`). The evidence a signal records is
+the text's own, marks included.
+
 All functions are stateless and can be tested in isolation.
 """
 
@@ -33,6 +39,7 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
+from bmlib.quality._words import RAISED_DIGITS, without_marks
 from bmlib.quality.scoring_models import (
     DIMENSION_SAMPLE_SIZE,
     DIMENSION_STUDY_DESIGN,
@@ -354,6 +361,15 @@ _COUNT = (
     r"(?!\.\d|,\d{3}|\d)"
 )
 
+# What makes a "10" a power of ten and no count (issue #957): a raised digit or
+# sign directly after it, which ``without_marks`` would else read as a space.
+# Of the counts in the 97,909 articles of PMC's ``PMC012xxxxxx`` package that
+# an "n =" introduces and a digits-only ``<sup>`` follows, the 13 that read
+# "10" are a power in 12 ("N = 10⁶ cycles", "n = 10¹⁵ cm⁻³"), and the 65 that
+# read anything else are every one a table's footnote mark on a real count
+# ("N = 1,457¹"), so no other count is refused.
+_EXPONENT = frozenset(RAISED_DIGITS + "⁺⁻")
+
 # Sample-size regex patterns (matched case-insensitively, so "n =" covers "N =").
 # Each captures one ``_COUNT``; ``find_sample_size`` strips the separators.
 # ``n`` is a whole word: without the boundary, "mean = 118.45" and
@@ -569,7 +585,10 @@ def find_sample_size(text: str, min_n: int = 5, max_n: int = 1_000_000) -> int |
 
     A count grouped with commas or spaces is read whole ("12,345", "20 882"),
     and a digit run inside a larger number — the digits after a decimal point,
-    or one group of a count — is never captured on its own (issue #294).
+    or one group of a count — is never captured on its own (issue #294). A
+    count with a footnote or citation mark on it is a count ("N = 1,457¹"),
+    and a "10" with a raised digit or sign on it is a power of ten and none
+    ("n = 10³ cells", issue #957).
 
     Args:
         text: Text to search.
@@ -580,8 +599,11 @@ def find_sample_size(text: str, min_n: int = 5, max_n: int = 1_000_000) -> int |
         The largest matched size within ``[min_n, max_n]``, or ``None``.
     """
     found_sizes = []
+    read = without_marks(text)
     for pattern in SAMPLE_SIZE_PATTERNS:
-        for match in re.finditer(pattern, text, re.IGNORECASE):
+        for match in re.finditer(pattern, read, re.IGNORECASE):
+            if match.group(1) == "10" and text[match.end(1) : match.end(1) + 1] in _EXPONENT:
+                continue
             size = int(re.sub(r"\D", "", match.group(1)))
             if min_n <= size <= max_n:
                 found_sizes.append(size)
@@ -612,13 +634,20 @@ def is_denied(text: str, start: int, end: int) -> bool:
     "between" or "as" ends the reach ("no overlap between the 95% CI" is not a
     denial), and so does punctuation, so a CI reported after "no significant
     difference (OR 1.2," is still a CI. ``has_ci_reporting`` also never refuses a
-    CI stated with its interval, whatever stands before it (issue #297).
+    CI stated with its interval, whatever stands before it (issue #297). A
+    citation mark on the mention or on a word beside it reads as spaces, so
+    "power calculation¹² was not performed" is denied (issue #957).
 
     Args:
         text: Text containing the mention.
         start: Offset of the mention's first character.
         end: Offset just past the mention's last character.
     """
+    return _is_denied(without_marks(text), start, end)
+
+
+def _is_denied(text: str, start: int, end: int) -> bool:
+    """:func:`is_denied` for a *text* already read by ``without_marks``."""
     window_start = max(0, start - _DENIAL_LOOKAROUND)
     before = text[window_start:start]
     if window_start > 0 and re.match(r"\w", text[window_start - 1]):
@@ -641,6 +670,7 @@ def _is_a_study_power(match: re.Match[str]) -> bool:
 def _find_power_mention(text: str) -> re.Match[str] | None:
     """Return the first power-calculation mention that is not denied, if any."""
     candidates: list[re.Match[str]] = []
+    text = without_marks(text)
     for keyword in POWER_CALCULATION_KEYWORDS:
         pattern = r"\b" + r"\s+".join(re.escape(word) for word in keyword.split()) + r"s?\b"
         candidates.extend(re.finditer(pattern, text, re.IGNORECASE))
@@ -652,7 +682,7 @@ def _find_power_mention(text: str) -> re.Match[str] | None:
         if _is_a_study_power(match)
     )
     candidates.sort(key=lambda match: match.start())
-    return next((m for m in candidates if not is_denied(text, m.start(), m.end())), None)
+    return next((m for m in candidates if not _is_denied(text, m.start(), m.end())), None)
 
 
 def _states_its_interval(text: str, match: re.Match[str]) -> bool:
@@ -668,6 +698,7 @@ def _states_its_interval(text: str, match: re.Match[str]) -> bool:
 
 def _find_ci_mention(text: str) -> re.Match[str] | None:
     """Return the first confidence-interval report that is not denied, if any."""
+    text = without_marks(text)
     candidates = sorted(
         (m for pattern in CI_PATTERNS for m in re.finditer(pattern, text, re.IGNORECASE)),
         key=lambda match: match.start(),
@@ -676,7 +707,7 @@ def _find_ci_mention(text: str) -> re.Match[str] | None:
         (
             m
             for m in candidates
-            if _states_its_interval(text, m) or not is_denied(text, m.start(), m.end())
+            if _states_its_interval(text, m) or not _is_denied(text, m.start(), m.end())
         ),
         None,
     )
@@ -761,16 +792,21 @@ def has_exclusion_pattern(
 
 
 def _study_type_matches(
-    text: str, keywords: list[str], patterns: list[str], plural: bool = True
+    text: str, read: str, keywords: list[str], patterns: list[str], plural: bool = True
 ) -> Iterator[tuple[str, int, str]]:
-    """Yield ``(matched text, offset, label)`` for one study type's keywords, then its patterns."""
+    """Yield ``(matched text, offset, label)`` for one study type's keywords, then its patterns.
+
+    *read* is *text* as ``without_marks`` reads it: the search runs on it, and
+    a pattern's matched text is *text*'s own.
+    """
     for keyword in keywords:
         keyword_lower = keyword.lower()
-        for pos in _iter_keyword_positions(text, keyword_lower, plural):
+        for pos in _iter_keyword_positions(read, keyword_lower, plural):
             yield keyword_lower, pos, f"keyword '{keyword}'"
     for pattern in patterns:
-        for match in re.finditer(pattern, text):
-            yield match.group(0), match.start(), f"pattern '{match.group(0)}'"
+        for match in re.finditer(pattern, read):
+            matched = text[match.start() : match.end()]
+            yield matched, match.start(), f"pattern '{matched}'"
 
 
 def extract_study_type(
@@ -817,11 +853,13 @@ def extract_study_type(
         patterns_config = STUDY_TYPE_PATTERNS
 
     search_text = prepare_extractor_search_text(document).lower()
+    read = without_marks(search_text)
 
     for study_type in priority_order:
         exclusions = exclusions_config.get(study_type, [])
         for matched, pos, label in _study_type_matches(
             search_text,
+            read,
             keywords_config.get(study_type, []),
             patterns_config.get(study_type, []),
             plural=study_type not in SINGULAR_ONLY_STUDY_TYPES,

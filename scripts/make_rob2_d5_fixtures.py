@@ -147,10 +147,20 @@ SUPPORTS: list[tuple[D5Fact, str, str]] = [
     ),
     (D5Fact.TIMEPOINT_FIXED, "The primary outcome was quality of life.", "x"),
     (D5Fact.TIMEPOINT_FIXED, "à l’inclusion et à six mois", "x"),
-    # A superscript citation mark ends no word, in either language (#952).
+    # A citation mark, a run of raised digits as #952 prints it, reads as
+    # spaces in both languages (#957). A lowered digit, a raised one before a
+    # letter and any other number outside ASCII are a word's still, and the
+    # mark is no digit.
     (D5Fact.PLAN_DATED_EARLY, "The plan was fixed in 2019¹² by us.", "x"),
     (D5Fact.PLAN_DATED_EARLY, "registered on 12/03/2019³", "x"),
     (D5Fact.SWITCHED, "They add² a new endpoint.", "x"),
+    (D5Fact.SWITCHED, "They add₂ a new endpoint.", "x"),
+    (D5Fact.SWITCHED, "They add²x a new endpoint.", "x"),
+    (D5Fact.PLAN_DATED_EARLY, "labelled with ¹⁵N in 2019²⁰20", "x"),
+    (D5Fact.SWITCHED, "They add① a new endpoint.", "x"),
+    (D5Fact.SWITCHED, "They add½ a new endpoint.", "x"),
+    (D5Fact.TIMEPOINT_FIXED, "function¹²", "x"),
+    (D5Fact.TIMEPOINT_FIXED, "at the visit¹²", "x"),
     (D5Fact.PLAN_CITED, "anything", "x"),
     (D5Fact.ANALYSIS_FIXED, "anything", "x"),
 ]
@@ -182,6 +192,8 @@ STATES_A_PLAN: list[list[str]] = [
     ["Le critère principal était pré-spécifié."],
     ["Efficacy outcomes included the following self-report scales"],
     ["The analysis was done as planned¹² by us."],
+    ["The analysis was done as planned₀ by us."],
+    ["The analysis was done as planned① by us."],
 ]
 
 #: Passage lists for `shows_result`.
@@ -195,6 +207,7 @@ SHOWS_RESULT: list[list[str]] = [
     ["fell by ٣ points"],
     ["p ≤ 0·05"],
     ["See Figure² here."],
+    ["See Figure② here."],
 ]
 
 #: An outcome, and its measure named apart from the sentence that says it was prespecified.

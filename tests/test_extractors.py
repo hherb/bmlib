@@ -24,8 +24,11 @@ from pathlib import Path
 
 import pytest
 
+from bmlib.fulltext._sup_sub import PRINTED_DIGITS
+from bmlib.quality._words import RAISED_DIGITS, without_marks
 from bmlib.quality.extractors import (
     _DENIAL_LOOKAROUND,
+    _EXPONENT,
     DEFAULT_STUDY_TYPE_KEYWORDS,
     SINGULAR_ONLY_STUDY_TYPES,
     STUDY_TYPE_EXCLUSIONS,
@@ -1332,3 +1335,128 @@ class TestTheRustPortTranscribesThePatterns:
         )
         assert singular, "SINGULAR_ONLY_STUDY_TYPES is missing from the port"
         assert set(re.findall(r'"([^"]*)"', singular.group(1))) == SINGULAR_ONLY_STUDY_TYPES
+
+
+class TestACitationMarkHidesNoPhrase:
+    """Issue #957: a JATS or HTML text prints a ``<sup>`` of digits in Unicode's
+    characters (#952), and Python's ``\\w`` holds them, so a citation mark set
+    against a phrase hid the phrase. Each signal reads a mark as spaces."""
+
+    @pytest.mark.parametrize(
+        ("abstract", "study_type"),
+        [
+            ("This was a randomized controlled trial¹² in adults.", "rct"),
+            ("We did a systematic review³ of trials.", "systematic_review"),
+            ("A meta-analysis⁴.", "meta_analysis"),
+        ],
+    )
+    def test_a_design_named_beside_a_citation_mark_is_read(self, abstract, study_type):
+        score = extract_study_type({"abstract": abstract})
+        assert get_extracted_study_type(score) == study_type
+
+    @pytest.mark.parametrize(
+        "abstract",
+        [
+            # Any other number outside ASCII is a word's character still.
+            "A randomized controlled trial① in adults.",
+            "A randomized controlled trial½ in adults.",
+            "A randomized controlled trialª in adults.",
+            # A lowered digit is part of a symbol, and no citation mark.
+            "A randomized controlled trial₁ in adults.",
+            # A raised digit before a letter or a digit is part of that word.
+            "See ref.¹²case-control study of smokers.",
+            "A randomized controlled trial¹²3 in adults.",
+        ],
+    )
+    def test_what_is_no_citation_mark_is_a_words_character_still(self, abstract):
+        assert get_extracted_study_type(extract_study_type({"abstract": abstract})) == "unknown"
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "The study had 80% power¹² to detect it.",
+            "A sample size was calculated¹² first.",
+            "The sample¹ size was calculated first.",
+        ],
+    )
+    def test_a_power_calculation_beside_a_citation_mark_is_read(self, text):
+        assert has_power_calculation(text) is True
+
+    def test_the_evidence_is_the_papers_own_text(self):
+        text = "The study had 80% power¹² to detect it."
+        assert find_power_calc_context(text) == text
+        assert find_ci_context("OR 1.4 (95% CI³ 1.1-2.0)") == "OR 1.4 (95% CI³ 1.1-2.0)"
+
+    def test_a_patterns_label_is_the_papers_own_text(self):
+        score = extract_study_type({"abstract": "Patients¹ were randomized to two arms."})
+        assert get_extracted_study_type(score) == "rct"
+        assert score.details[0].reasoning == (
+            "Matched pattern 'patients¹ were randomized' indicating rct"
+        )
+        assert score.details[0].evidence_text == "patients¹ were randomized to two arms. "
+
+    def test_a_denial_reads_past_the_mark(self):
+        # A mention the mark used to hide is found, and must still be denied
+        # by the verb after it or the negation before it.
+        assert has_power_calculation("A power calculation¹² was not performed.") is False
+        assert has_power_calculation("We did not perform a formal¹ power calculation.") is False
+        assert has_ci_reporting("Confidence intervals¹ were not reported.") is False
+        text = "A power calculation¹² was not performed."
+        assert is_denied(text, text.index("power"), text.index("¹")) is True
+
+    def test_a_word_a_refusal_reads_is_found_with_its_mark_on_it(self):
+        assert has_power_calculation("a discriminative¹ power of 80%") is False
+
+    def test_a_count_with_a_footnote_mark_is_a_count(self):
+        # 65 of 65 in PMC012xxxxxx: a table header's "N = 1,457¹".
+        assert find_sample_size("n = 45¹² patients") == 45
+        assert find_sample_size("Training Cohort, N = 1,457¹") == 1457
+        assert find_sample_size("We enrolled 120¹ patients") == 120
+        assert find_sample_size("n = 100¹") == 100
+
+    @pytest.mark.parametrize(
+        "text", ["n = 10³ cells", "N = 10⁶ cycles", "n = 10¹⁹ cm⁻³", "n = 10⁻³", "10⁶ patients"]
+    )
+    def test_a_power_of_ten_is_not_a_count(self, text):
+        # 12 of 13 in PMC012xxxxxx: "N = 10⁶ cycles", "n = 10¹⁵ cm⁻³".
+        assert find_sample_size(text) is None
+
+    def test_a_plain_ten_is_a_count(self):
+        assert find_sample_size("n = 10 patients") == 10
+        assert find_sample_size("n = 10₁") == 10
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # Each read as a sample size while every raised or lowered digit
+            # was a space: a genome's N50, an isotope, a group's own n.
+            "90% of the genome; N ₅₀ = 363 Mb; Table S1",
+            "ammonium chloride (NH₄Cl, AT% ¹⁵N = 99%)",
+            "n₁ = 30, n₂ = 34",
+        ],
+    )
+    def test_a_symbol_is_not_the_letter_n(self, text):
+        assert find_sample_size(text) is None
+
+    def test_a_mark_is_a_run_of_raised_digits_no_word_character_follows(self):
+        assert without_marks("trial¹² in 2019³.") == "trial   in 2019 ."
+        assert without_marks("10³ cells, 10⁻³") == "10  cells, 10⁻ "
+        for kept in ("¹⁵N", "ref.¹²case", "x²y", "2¹⁰3", "a¹_", "H₂O", "N ₅₀", "①½ª⁺⁻", "a¹₂"):
+            assert without_marks(kept) == kept
+        assert RAISED_DIGITS == "⁰¹²³⁴⁵⁶⁷⁸⁹"
+        assert set(RAISED_DIGITS) < PRINTED_DIGITS
+
+    def test_a_long_run_before_a_letter_is_read_once(self):
+        # Unanchored, each digit of the run was a start that read to its end.
+        text = "¹" * 200_000 + "N"
+        assert without_marks(text) == text
+
+    def test_the_rust_port_reads_the_same_marks(self):
+        source = Path(__file__).resolve().parent.parent / "rust/bmlib/src/quality/extractors.rs"
+        if not source.exists():
+            pytest.skip("no Rust port in this checkout")
+        src = source.read_text(encoding="utf-8")
+        assert f'const RAISED_DIGITS: &str = "{RAISED_DIGITS}";' in src
+        exponent = re.search(r'const EXPONENT: &str = "(.*)";', src)
+        assert exponent and set(exponent.group(1)) == _EXPONENT
+        assert len(exponent.group(1)) == len(_EXPONENT) == 12

@@ -2,9 +2,9 @@
   "header": {
     "articles": 8118,
     "artifact": "PMC10030002_PMC10040000.xml.gz",
-    "extractors_sha256": "1e17d754a181ac15d077e25bba249c93f4d7291e7da6f91c7d366a415f4ce2ba",
+    "extractors_sha256": "e441c46306bf64c97678de8fdf41279cba27844c52e59d86ec91b67205a9bc78",
     "instrument": "scripts/sample_extractor_signals.py",
-    "measured_on": "2026-10-24",
+    "measured_on": "2026-12-25",
     "min_chars": 500,
     "no_text_elements": 634,
     "population": "fulltext"

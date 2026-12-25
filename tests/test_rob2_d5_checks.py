@@ -167,3 +167,21 @@ def test_a_result_shows_a_number_or_points_to_where_it_is_shown():
     assert not shows_result([])
     # A digit is ASCII 0-9 only, in both languages.
     assert not shows_result(["fell by ٣ points"])
+
+
+def test_a_citation_mark_hides_no_word():
+    # Issue #957: a run of raised digits, as bmlib's readers print a <sup> of
+    # digits, reads as spaces unless a letter or digit follows it.
+    assert supports(D5Fact.PLAN_DATED_EARLY, "The plan was fixed in 2019¹² by us.", "x")
+    assert supports(D5Fact.PLAN_DATED_EARLY, "registered on 12/03/2019³", "x")
+    assert supports(D5Fact.SWITCHED, "They add² a new endpoint.", "x")
+    assert states_a_plan(["The analysis was done as planned¹² by us."])
+    assert shows_result(["See Figure² here."])
+    # A lowered digit, a raised one before a letter, and any other number
+    # outside ASCII are a word's characters still.
+    assert not supports(D5Fact.SWITCHED, "They add₂ a new endpoint.", "x")
+    assert not supports(D5Fact.SWITCHED, "They add²x a new endpoint.", "x")
+    assert not supports(D5Fact.SWITCHED, "They add① a new endpoint.", "x")
+    assert not states_a_plan(["done as planned½ by us"])
+    # And the mark is no digit: a time point needs more than it.
+    assert not supports(D5Fact.TIMEPOINT_FIXED, "function¹²", "x")
