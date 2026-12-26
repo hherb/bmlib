@@ -11,7 +11,7 @@ decide to go straight to 0.6.0._
 
 ## This branch: Rust logs what a reply or a condensation lost (#958)
 
-Rust only; no result changes, and nothing in Python's library does.
+PR 965, Rust only; no result changes, and nothing in Python's library does.
 
 - **Ported**: `_json_fields`' DEBUG lines (a field read as unstated, dropped
   members, a design outside the vocabulary), a refused condensation's WARNING
