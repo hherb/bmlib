@@ -72,7 +72,8 @@ Search strategy:
    (:class:`PassageContradiction`). A word only left out, added or doubled is
    accepted, unless it is added at the window's edge where the source has a
    word of its own ("group B" for "group A"), and a bracketed citation marker
-   ("[12]") left out of the quote whole is not tested. The lists hold Chinese
+   ("[12]"), or a superscript one ("mortality.¹²", #954), left out of the
+   quote whole is not tested. The lists hold Chinese
    and Japanese too; in Thai, Lao, Khmer and Myanmar, which have none, any
    changed letter rejects (#946). A window that starts just past a negation
    is rejected as in step 1 (#950).
@@ -95,7 +96,7 @@ import bisect
 import math
 import unicodedata
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from enum import StrEnum
@@ -156,7 +157,7 @@ _KANA_VOICING_MARKS = frozenset("\u3099\u309a")
 # how _tokens cuts text, since each can turn an accepted quote into a rejected
 # one or back;
 # tests/test_passage_match.py pins it to a digest of the guard's code and data.
-CONTRADICTION_RULES_VERSION = 5
+CONTRADICTION_RULES_VERSION = 6
 # Differing tokens that state a number without a digit (#651).
 NUMBER_WORDS = frozenset(
     {
@@ -240,6 +241,14 @@ _CLAUSE_ENDS = frozenset(".,;:!?。、")
 _SENTENCE_ENDS = frozenset(".。")
 # Digits that are an exponent directly after an ordinary digit (_powers).
 _SUPERSCRIPT_DIGITS = frozenset("⁰¹²³⁴⁵⁶⁷⁸⁹")
+# What a superscript citation mark may follow (_mark_end, #954), beside a word:
+# normalised, so "'" and '"' are every closing quote.
+_MARKED_PUNCTUATION = _CLAUSE_ENDS | frozenset("'\"%)")
+# Fewest letters of a word that raised digits are a citation mark after: "m²",
+# "χ²" and "Ser¹⁵³" are shorter.
+MARKED_WORD_MIN_LETTERS = 4
+# Alone these may be a power ("height²", "(T/°C)²", "lbs/in.²").
+_POWER_DIGITS = frozenset("²³")
 # Line breaks in the white space between two paragraphs.
 _PARAGRAPH_LINE_BREAKS = 2
 # Separators inside a bracketed citation marker ("[3,4]", "[5-7]").
@@ -562,7 +571,7 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
 
     first = passage[passage_offsets[0]]
     powers = _powers(passage, norm_passage, passage_offsets, 0, len(norm_passage), quoted=True)
-    exact_at = _exact_at(norm_passage, norm_text, offsets)
+    exact_at = _exact_at(norm_passage, text, norm_text, offsets)
     past_negation = lost_exponent = False
     while exact_at >= 0:
         exact_end = exact_at + len(norm_passage)
@@ -572,7 +581,7 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
             past_negation = True
         else:
             return _accepted(text, offsets, exact_at, exact_end, 1.0, exact=True)
-        exact_at = _exact_at(norm_passage, norm_text, offsets, exact_at + 1)
+        exact_at = _exact_at(norm_passage, text, norm_text, offsets, exact_at + 1)
     # No fuzzy search past either: no window scores above these occurrences, and
     # the guard never falls back to a worse one.
     if lost_exponent:
@@ -596,12 +605,17 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
 
     if best_similarity < min_similarity:
         return PassageMatch(similarity=best_similarity)
+    before = _tokens_beside(text, norm_text, offsets, best_start, -1)
+    after = _tokens_beside(text, norm_text, offsets, best_end, 1)
     contradiction = _contradiction(
-        _tokens(norm_passage),
-        _tokens(norm_text[best_start:best_end]),
-        before=_tokens_beside(text, norm_text, offsets, best_start, -1),
-        after=_tokens_beside(text, norm_text, offsets, best_end, 1),
+        _tokens(norm_passage), _tokens(norm_text[best_start:best_end]), before=before, after=after
     )
+    window, marks = _marked_tokens(text, norm_text, offsets, best_start, best_end)
+    if contradiction is not None and marks:
+        # Read again with its citation marks known, so that nothing accepted
+        # without this reading is rejected by it (#954).
+        quoted, _ = _marked_tokens(passage, norm_passage, passage_offsets, 0, len(norm_passage))
+        contradiction = _contradiction(quoted, window, before=before, after=after, marks=marks)
     if _powers(text, norm_text, offsets, best_start, best_end) - powers:
         contradiction = PassageContradiction.NUMBER
     elif contradiction is None and _starts_past_negation(
@@ -710,6 +724,84 @@ def _tokens(text: str) -> list[str]:
     return tokens
 
 
+def _mark_end(original: str, text: str, offsets: list[int], at: int) -> int:
+    """End of the superscript citation mark starting at ``text[at]``, or 0 if none does (#954).
+
+    A mark is a whole run of superscript digits after punctuation
+    ("mortality.¹²") or a word ("mortality¹²"), a space between them or not.
+    What the text cannot tell from a value is none: digits after a digit
+    ("10³", "2010¹²") or a word too short to be told from a unit or a symbol
+    ("m²", "Ser¹⁵³"), a lone "²" or "³" after any word, a closing bracket or a
+    short word's full stop ("height²", "lbs/in.²", but "et al.²" too), and
+    digits that a letter, a digit or a sign follows ("¹³C").
+
+    Args:
+        original: Original (un-normalised) text.
+        text: Normalised text.
+        offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
+        at: Where in ``text`` the mark would start.
+
+    Returns:
+        The mark's exclusive end in ``text``, or 0.
+    """
+    end = at
+    while end < len(text) and original[offsets[end]] in _SUPERSCRIPT_DIGITS:
+        end += 1
+    if end == at or (end < len(text) and (_is_word_char(text[end]) or text[end] in "+-")):
+        return 0
+    edge = at - 1 if text[at - 1 : at] == _SPACE else at
+    letters = _letters_before(text, edge)
+    before = text[edge - 1 : edge]
+    if letters < MARKED_WORD_MIN_LETTERS and before not in _MARKED_PUNCTUATION:
+        return 0
+    if end - at == 1 and original[offsets[at]] in _POWER_DIGITS:
+        abbreviated = 0 < _letters_before(text, edge - 1) < MARKED_WORD_MIN_LETTERS
+        if letters or before == ")" or (before == "." and abbreviated):
+            return 0
+    return end
+
+
+def _letters_before(text: str, edge: int) -> int:
+    """How many letters end at ``edge`` of ``text``, counted to ``MARKED_WORD_MIN_LETTERS``."""
+    letters = 0
+    while letters < min(edge, MARKED_WORD_MIN_LETTERS) and _is_letter(text[edge - letters - 1]):
+        letters += 1
+    return letters
+
+
+def _marked_tokens(
+    original: str, text: str, offsets: list[int], start: int, end: int
+) -> tuple[list[str], set[int]]:
+    """The tokens of ``text[start:end]``, each superscript citation mark one of its own (#954).
+
+    :func:`_tokens` alone joins a mark to the number before its full stop
+    ("in 2010.¹²" is "2010.12").
+
+    Args:
+        original: Original (un-normalised) text.
+        text: Normalised text.
+        offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
+        start: Where to begin in ``text``.
+        end: Where to stop (exclusive).
+
+    Returns:
+        The tokens in order, and the indices of those that are marks.
+    """
+    tokens: list[str] = []
+    marks: set[int] = set()
+    at = cut = start
+    while at < end:
+        mark_end = min(_mark_end(original, text, offsets, at), end)
+        if mark_end:
+            tokens += _tokens(text[cut:at])
+            marks.add(len(tokens))
+            tokens.append(text[at:mark_end])
+            at = cut = mark_end
+        else:
+            at += 1
+    return tokens + _tokens(text[cut:end]), marks
+
+
 def _tokens_beside(original: str, text: str, offsets: list[int], edge: int, step: int) -> list[str]:
     """The source's tokens beside a window's edge, nearest first, up to its next word.
 
@@ -773,13 +865,14 @@ def _contradiction(
     *,
     before: Sequence[str] = (),
     after: Sequence[str] = (),
+    marks: Collection[int] = (),
 ) -> PassageContradiction | None:
     """Whether a window's tokens contradict the passage's (see :func:`_tokens`).
 
     The tokens are aligned as the characters are (the window as ``a``, the
     passage as ``b``), and every token the alignment leaves unmatched, on
-    either side, is tested, except a bracketed citation marker left unmatched
-    whole (a quote dropping the source's "[12]" changes no claim).
+    either side, is tested, except a citation marker left unmatched whole,
+    bracketed or one of ``marks`` (a quote dropping the source's "[12]" changes no claim).
 
     Args:
         passage: Tokens of the normalised passage.
@@ -788,6 +881,8 @@ def _contradiction(
             (:func:`_tokens_beside`): a word the passage adds there replaces the
             source's.
         after: The same after the window.
+        marks: Indices of the window's tokens that are superscript citation
+            marks (:func:`_marked_tokens`).
 
     Returns:
         The first :class:`PassageContradiction` (in declaration order) any
@@ -799,7 +894,9 @@ def _contradiction(
     negated = False
     window_at = passage_at = 0
     for block in blocks:
-        window_only += _without_citation_markers(window[window_at : block.a])
+        window_only += _without_citation_markers(
+            [window[at] for at in range(window_at, block.a) if at not in marks]
+        )
         passage_only += _without_citation_markers(passage[passage_at : block.b])
         negated = (
             negated
@@ -999,15 +1096,17 @@ def _citation_marker_end(tokens: list[str], at: int) -> int:
     return 0
 
 
-def _exact_at(passage: str, text: str, offsets: list[int], start: int = 0) -> int:
+def _exact_at(passage: str, original: str, text: str, offsets: list[int], start: int = 0) -> int:
     """First occurrence of ``passage`` in ``text``, from ``start``, whose edges cut nothing.
 
     An occurrence that starts or ends inside a word ("HR 0.9" in "HR 0.95",
     "effective" in "ineffective") or inside one source character ("=" in
-    "≠", "f" in "ﬁ") does not say what the source says, so it is skipped.
+    "≠", "f" in "ﬁ") does not say what the source says, so it is skipped. One
+    that ends where a superscript citation mark starts cuts nothing (#954).
 
     Args:
         passage: Normalised passage.
+        original: Original (un-normalised) text.
         text: Normalised text.
         offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
         start: Where in ``text`` the search begins.
@@ -1017,7 +1116,10 @@ def _exact_at(passage: str, text: str, offsets: list[int], start: int = 0) -> in
     """
     at = text.find(passage, start)
     while at >= 0:
-        if not _cuts(text, offsets, at) and not _cuts(text, offsets, at + len(passage)):
+        end = at + len(passage)
+        if not _cuts(text, offsets, at) and (
+            not _cuts(text, offsets, end) or _mark_end(original, text, offsets, end)
+        ):
             return at
         at = text.find(passage, at + 1)
     return -1

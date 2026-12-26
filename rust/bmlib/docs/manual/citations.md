@@ -192,8 +192,9 @@ match itself. An invalid `min_similarity`, NaN included, is an
 `Err(InvalidSimilarity)`. `PassageMatch` and `PassageSpan` are
 `#[non_exhaustive]`, so only `find_passage` builds them. A window reaching
 the threshold that changes a number, a negation or a direction, or replaces
-or moves a word (#651), is rejected with `contradiction` set (a bracketed
-citation marker left out whole, such as `[12]`, excepted;
+or moves a word (#651), is rejected with `contradiction` set (a citation
+marker left out whole excepted: a bracketed one, such as `[12]`, and since
+#954 a superscript one that can be no value, such as `mortality.¹²`'s;
 `PassageContradiction`, `#[non_exhaustive]`; `as_str()` is Python's value);
 `NUMBER_WORDS`, `NEGATION_WORDS`, `UNSPACED_NEGATIONS`, `NEGATING_PREFIXES`,
 `DIRECTION_WORDS`, `ARTICLES` and `CONTRADICTION_RULES_VERSION` are the Python

@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-26 (**#963, branch `fix/rust-chat-stop-963`**; before it
-PRs #962 (#958's first option), #961 (#957), #959 (#956), #955 (#952), #953
+_Last updated: 2026-12-26 (**#954, branch `fix/superscript-quote-954`**; before it
+PRs #964 (#963), #962 (#958's first option), #961 (#957), #959 (#956), #955 (#952), #953
 (#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930),
 #941 (#931, #932), #939 (the day samplers' 2026-12-20 runs), #938 (#926, #927,
 #935) and #937 (#913)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
@@ -10,48 +10,40 @@ PRs #962 (#958's first option), #961 (#957), #959 (#956), #955 (#952), #953
 `e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
 link first, remove it after), or decide to go straight to 0.6.0._
 
-## This branch: a stop only the chat or the condenser holds ends the run (#963)
+## This branch: a quote may leave out a superscript citation mark (#954)
 
-PR 964, Rust only. A host can give its stop flag to the chat
-(`LlmChat::with_stop`), to the condenser's model (`LlmContextModel::with_stop`)
-and to the agent. Given to the first or the second alone, the refusal came back
-as a failed request or a failed condensation, so a RoB 2 run went on and logged
-every remaining call. Python's agent is its own chat and has one flag.
+Python and Rust, the maintainer's call of 2026-12-26 (after a word or
+punctuation, never directly after a digit, never a unit). The rule, its table
+of counts and its limits: DECISIONS, *citations — `find_passage`'s
+contradiction guard*, last item. `CONTRADICTION_RULES_VERSION` 6.
 
-- **The chat**: `JsonChat` gains `stop_requested()` (default `false`),
-  answered by `LlmChat`; both retry loops (`full_text_agent::ask_until_readable`,
-  `pico_agent::ask_json`) read any failure while it is set as the stop, as
-  Python does. A `ChatJsonError::Transport` whose whole message is
-  `STOPPED_MESSAGE` is the stop too (`agent_chat::refused_by_stop`), for a
-  chat that wraps another and does not forward the method.
-- **The condenser**: `QueryCondenser` gains `stop_requested()` (default
-  `false`), answered by `LlmQueryCondenser` and `PrismaCondenser` from their
-  model; `condense_once_or_empty` and `pico_agent::prepare_text` ask it.
-- **RoB 2** asks both before each domain, since a kept digest or a short
-  paper asks the condenser nothing.
-- **For the maintainer to confirm: neither of the issue's options alone.** The
-  message match is its option 1. PR 964's review found it missed a request
-  that failed for a reason of its own while the chat's flag was set (a RoB 2
-  run whose last request it was ended `Ok`), so the trait method was added.
-  Option 2 (a variant of its own on `ChatJsonError`) would grow a public enum
-  and need a new `ChatSource` method.
-- **Tests**: seven in `tests/pico_stop_contract.rs`, over a real `LlmChat`,
-  and one in `rob2_agent`.
-- **Not changed**: `CochraneAssessor`, `QualityAgent` and `StudyClassifier`
-  hold no stop. The condenser's flag alone is not read once a condensation is
-  over (RoB 2: until the next domain), nor the chat's alone during one: the
-  manual says to give the flag to all three. The design, outcome, transparency
-  and RoB 2 stopped errors carry no message, so a real failure under a set
-  stop is not named there (PICO and PRISMA 2020 name it).
-- **After merging `main` into a branch, diff HANDOVER.md against `main`'s**:
-  PR 962's merge kept its own copy, and PR 961's section and pruning were
-  lost until this branch rebuilt the file from PR 961's.
+- **For the maintainer to confirm, two costs of telling a mark from a value**:
+  a lone `²` or `³` after any word is still refused (`mortality²`; it cannot be
+  told from `height²`), and so is one after a short word's full stop
+  (`et al.²`; `lbs/in.²`).
+- **Not committed**: the two measuring scripts (the `<sup>` survey of 25,000
+  articles, and the old matcher against the new over 4,420).
+- **Owed downstream**: StudyAnalyzer re-pins.
+- **Next, decided the same day and not started**: #960 (a D5 second look that
+  says `found: false` beside a quote that is in the paper is refused and asked
+  for again) and #958's option 2 (the final error names every refusal). Both
+  touch what PR #965 (open, another session's) changes, so they follow it.
 
 ## Merged 2026-12-17 to 12-25: what is still owed
 
 Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations —
 `find_passage`'s contradiction guard*, and the sections for #952 and #957).
 
+- **PR #964** (#963, Rust only): a stop that only the chat or the condenser
+  holds ends the run (`JsonChat` and `QueryCondenser` gain
+  `stop_requested()`). **For the maintainer to confirm: neither of the issue's
+  options alone** (the message match misses a request that failed for a reason
+  of its own under a set flag; a variant on `ChatJsonError` would grow a public
+  enum). **Not changed**: `CochraneAssessor`, `QualityAgent` and
+  `StudyClassifier` hold no stop, and the condenser's flag alone is not read
+  once a condensation is over; the manual says to give the flag to all three.
+- **After merging `main` into a branch, diff HANDOVER.md against `main`'s**:
+  PR #962's merge kept its own copy, and PR #961's section was lost.
 - **PR #962** (#958's first option, Rust only): each reply a reader refuses, a
   failed RoB 2 domain, D5 facts call, second look or escalation (WARNING) and
   a `quotes` that is not a list (DEBUG) are logged under Python's logger
@@ -90,8 +82,8 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   `mortality.¹²`). **For the maintainer to confirm: one sign counts as part
   of the digits**, before them (`10⁻⁵`) or after them (`Ca²⁺`, my addition).
   Left as they were: lists (`1,2`), letters, decimals, MathML's `<msup>`
-  (#174), a PDF's raised glyphs. **Filed, #954, a decision**: a superscript
-  citation mark a quote leaves out is rejected as a number. Any app matching
+  (#174), a PDF's raised glyphs. **Filed, #954**: a superscript
+  citation mark a quote leaves out (this branch). Any app matching
   `CO2` or `m2` in a JATS or HTML text must fold it first.
 - **`find_passage`'s guard, PRs #953, #951, #948 and #947**
   (`CONTRADICTION_RULES_VERSION` 5; StudyAnalyzer has taken all four). `103`
@@ -383,12 +375,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
-- **Tests on branch `fix/rust-chat-stop-963`**, the last measured
-  (2026-12-26): Python 12,816 passed + 23 skipped with PostgreSQL 18 (no
-  Python file changed); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust: workspace 2,145 passed and 14 ignored (eight tests more than
-  `main`), and 2,232 and 15 with `pdf,html,keyring,meca` (**the default
-  features skip every HTML contract case**), clippy `-D warnings`, `cargo
+- **Tests on branch `fix/superscript-quote-954`**, the last measured
+  (2026-12-26): Python 12,630 passed + 229 skipped without a PostgreSQL
+  server; the oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust:
+  workspace 2,145 passed and 14 ignored; not run here with
+  `pdf,html,keyring,meca` (**the default features skip every HTML contract
+  case**), clippy `-D warnings`, `cargo
   fmt` and `cargo doc -D warnings` clean. **On a loaded machine
   `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
   full runs took 5.2 to 16 s beside other sessions' builds, and the file

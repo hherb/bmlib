@@ -119,7 +119,7 @@ const KANA_VOICING_MARKS: [char; 2] = ['\u{3099}', '\u{309a}'];
 /// to how a passage is cut into tokens, since each can turn an accepted quote
 /// into a rejected one or back. Python's `CONTRADICTION_RULES_VERSION`, held
 /// equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 5;
+pub const CONTRADICTION_RULES_VERSION: u32 = 6;
 
 /// Differing tokens that state a number without a digit (#651).
 pub const NUMBER_WORDS: &[&str] = &[
@@ -276,6 +276,18 @@ const SENTENCE_ENDS: &[char] = &['.', '。'];
 
 /// Digits that are an exponent directly after an ordinary digit ([`powers`]).
 const SUPERSCRIPT_DIGITS: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/// What a superscript citation mark may follow ([`mark_end`], #954), beside a
+/// word and one of [`CLAUSE_ENDS`]: normalised, so `'` and `"` are every
+/// closing quote.
+const MARKED_PUNCTUATION: &str = "'\"%)";
+
+/// Fewest letters of a word that raised digits are a citation mark after: `m²`,
+/// `χ²` and `Ser¹⁵³` are shorter.
+pub const MARKED_WORD_MIN_LETTERS: usize = 4;
+
+/// Alone these may be a power (`height²`, `(T/°C)²`, `lbs/in.²`).
+const POWER_DIGITS: [char; 2] = ['²', '³'];
 
 /// Line breaks in the white space between two paragraphs.
 const PARAGRAPH_LINE_BREAKS: usize = 2;
@@ -794,7 +806,7 @@ pub fn find_passage(
             .iter()
             .any(|(number, count)| *count > passage_powers.get(number).copied().unwrap_or(0))
     };
-    let mut found = exact_at(&norm_passage, &norm_text, &offsets, 0);
+    let mut found = exact_at(&norm_passage, &original, &norm_text, &offsets, 0);
     let (mut past_negation, mut lost_exponent) = (false, false);
     while let Some(at) = found {
         let end = at + norm_passage.len();
@@ -805,7 +817,7 @@ pub fn find_passage(
         } else {
             return Ok(accepted(&original, &offsets, at, end, 1.0, true));
         }
-        found = exact_at(&norm_passage, &norm_text, &offsets, at + 1);
+        found = exact_at(&norm_passage, &original, &norm_text, &offsets, at + 1);
     }
     if lost_exponent || past_negation {
         // No fuzzy search: no window scores above these occurrences, and the
@@ -847,12 +859,27 @@ pub fn find_passage(
     let reason = if loses_exponent(best_start..best_end) {
         Some(PassageContradiction::Number)
     } else {
+        let before = tokens_before(&original, &norm_text, &offsets, best_start);
+        let after = tokens_after(&original, &norm_text, &offsets, best_end);
         contradiction(
             &tokens(&norm_passage),
             &tokens(&norm_text[best_start..best_end]),
-            &tokens_before(&original, &norm_text, &offsets, best_start),
-            &tokens_after(&original, &norm_text, &offsets, best_end),
+            &before,
+            &after,
+            &BTreeSet::new(),
         )
+        .and_then(|reason| {
+            // Read again with its citation marks known, so that nothing accepted
+            // without this reading is rejected by it (#954).
+            let (window, marks) =
+                marked_tokens(&original, &norm_text, &offsets, best_start..best_end);
+            if marks.is_empty() {
+                return Some(reason);
+            }
+            let whole = 0..norm_passage.len();
+            let (quoted, _) = marked_tokens(&passage_chars, &norm_passage, &passage_offsets, whole);
+            contradiction(&quoted, &window, &before, &after, &marks)
+        })
     }
     .or_else(|| {
         // A comma the passage drops must not be what gets it past the rule.
@@ -980,6 +1007,87 @@ fn negates(word: &str, other: &str) -> bool {
         && NEGATING_PREFIXES
             .iter()
             .any(|prefix| word.strip_prefix(prefix) == Some(other))
+}
+
+/// The exclusive end of the superscript citation mark starting at `text[at]`,
+/// or `None` if none does (#954).
+///
+/// A mark is a whole run of superscript digits after punctuation
+/// (`mortality.¹²`) or a word (`mortality¹²`), a space between them or not. What
+/// the text cannot tell from a value is none: digits after a digit (`10³`,
+/// `2010¹²`) or a word too short to be told from a unit or a symbol (`m²`,
+/// `Ser¹⁵³`), a lone `²` or `³` after any word, a closing bracket or a short
+/// word's full stop (`height²`, `lbs/in.²`, but `et al.²` too), and digits that a
+/// letter, a digit or a sign follows (`¹³C`).
+fn mark_end(original: &[char], text: &[char], offsets: &[usize], at: usize) -> Option<usize> {
+    let raised = (at..text.len())
+        .take_while(|&index| SUPERSCRIPT_DIGITS.contains(original[offsets[index]]))
+        .count();
+    let end = at + raised;
+    if raised == 0
+        || text
+            .get(end)
+            .is_some_and(|&next| is_word_char(next) || "+-".contains(next))
+    {
+        return None;
+    }
+    let edge = if at > 0 && text[at - 1] == SPACE {
+        at - 1
+    } else {
+        at
+    };
+    let letters = letters_before(&text[..edge]);
+    let before = *text[..edge].last()?;
+    if letters < MARKED_WORD_MIN_LETTERS
+        && !CLAUSE_ENDS.contains(&before)
+        && !MARKED_PUNCTUATION.contains(before)
+    {
+        return None;
+    }
+    if raised == 1 && POWER_DIGITS.contains(&original[offsets[at]]) {
+        let abbreviated = (1..MARKED_WORD_MIN_LETTERS).contains(&letters_before(&text[..edge - 1]));
+        if letters > 0 || before == ')' || (before == '.' && abbreviated) {
+            return None;
+        }
+    }
+    Some(end)
+}
+
+/// How many letters `text` ends on, counted to [`MARKED_WORD_MIN_LETTERS`].
+fn letters_before(text: &[char]) -> usize {
+    text.iter()
+        .rev()
+        .take(MARKED_WORD_MIN_LETTERS)
+        .take_while(|&&letter| is_letter(letter))
+        .count()
+}
+
+/// The tokens of `text[range]`, each superscript citation mark one of its own,
+/// and the indices of those that are marks (#954).
+///
+/// [`tokens`] alone joins a mark to the number before its full stop
+/// (`in 2010.¹²` is `2010.12`).
+fn marked_tokens(
+    original: &[char],
+    text: &[char],
+    offsets: &[usize],
+    range: Range<usize>,
+) -> (Vec<String>, BTreeSet<usize>) {
+    let (mut found, mut marks) = (Vec::new(), BTreeSet::new());
+    let (mut at, mut cut) = (range.start, range.start);
+    while at < range.end {
+        if let Some(end) = mark_end(original, text, offsets, at) {
+            let end = end.min(range.end);
+            found.extend(tokens(&text[cut..at]));
+            marks.insert(found.len());
+            found.push(text[at..end].iter().collect());
+            (at, cut) = (end, end);
+        } else {
+            at += 1;
+        }
+    }
+    found.extend(tokens(&text[cut..range.end]));
+    (found, marks)
 }
 
 /// The source's tokens before a window's `start`, nearest first, up to its next
@@ -1175,15 +1283,17 @@ fn is_unlisted_script(c: char) -> bool {
 /// Whether a window's tokens contradict the passage's, as Python's
 /// `_contradiction`: the tokens are aligned (the window as `a`, the passage as
 /// `b`) and every token left unmatched, on either side, is tested, except a
-/// bracketed citation marker left unmatched whole (a quote dropping the
-/// source's "[12]" changes no claim); then [`rewords`]. `before` and `after`
-/// are the source's tokens beside the window ([`tokens_before`]): a word the
-/// passage adds there replaces the source's.
+/// citation marker left unmatched whole, bracketed or one of `marks` (a quote
+/// dropping the source's "[12]" changes no claim); then [`rewords`]. `before`
+/// and `after` are the source's tokens beside the window ([`tokens_before`]): a
+/// word the passage adds there replaces the source's. `marks` are the indices
+/// of the window's tokens that are superscript marks ([`marked_tokens`]).
 fn contradiction(
     passage: &[String],
     window: &[String],
     before: &[String],
     after: &[String],
+    marks: &BTreeSet<usize>,
 ) -> Option<PassageContradiction> {
     let (passage_ids, window_ids) = token_ids(passage, window);
     let mut matcher = SequenceMatcher::new(&passage_ids);
@@ -1193,8 +1303,16 @@ fn contradiction(
     let (mut window_at, mut passage_at) = (0, 0);
     let blocks = matcher.matching_blocks();
     for block in &blocks {
-        window_only.extend(without_citation_markers(&window[window_at..block.a]));
-        passage_only.extend(without_citation_markers(&passage[passage_at..block.b]));
+        let unmarked: Vec<&str> = (window_at..block.a)
+            .filter(|at| !marks.contains(at))
+            .map(|at| window[at].as_str())
+            .collect();
+        window_only.extend(without_citation_markers(&unmarked));
+        let added: Vec<&str> = passage[passage_at..block.b]
+            .iter()
+            .map(String::as_str)
+            .collect();
+        passage_only.extend(without_citation_markers(&added));
         negated = negated
             || touches_negation(window, window_at, block.a)
             || touches_negation(passage, passage_at, block.b);
@@ -1303,14 +1421,14 @@ fn token_ids(passage: &[String], window: &[String]) -> (Vec<usize>, Vec<usize>) 
 /// "[5-7]"), as Python's `_without_citation_markers`: "[", whole numbers
 /// parted by "," or "-", then "]". "[0.5]", "[-5]" and "[95% ci ...]" are not
 /// markers.
-fn without_citation_markers(tokens: &[String]) -> Vec<&str> {
+fn without_citation_markers<'a>(tokens: &[&'a str]) -> Vec<&'a str> {
     let mut kept = Vec::new();
     let mut at = 0;
     while at < tokens.len() {
         match citation_marker_end(tokens, at) {
             Some(end) => at = end,
             None => {
-                kept.push(tokens[at].as_str());
+                kept.push(tokens[at]);
                 at += 1;
             }
         }
@@ -1319,7 +1437,7 @@ fn without_citation_markers(tokens: &[String]) -> Vec<&str> {
 }
 
 /// End of the bracketed citation marker starting at `tokens[at]`, if one does.
-fn citation_marker_end(tokens: &[String], mut at: usize) -> Option<usize> {
+fn citation_marker_end(tokens: &[&str], mut at: usize) -> Option<usize> {
     if tokens[at] != "[" {
         return None;
     }
@@ -1328,7 +1446,7 @@ fn citation_marker_end(tokens: &[String], mut at: usize) -> Option<usize> {
         if tokens[at + 1] == "]" {
             return Some(at + 2);
         }
-        if !CITATION_MARKER_SEPARATORS.contains(&tokens[at + 1].as_str()) {
+        if !CITATION_MARKER_SEPARATORS.contains(&tokens[at + 1]) {
             return None;
         }
         at += 2;
@@ -1338,11 +1456,21 @@ fn citation_marker_end(tokens: &[String], mut at: usize) -> Option<usize> {
 
 /// First occurrence of `passage` in `text`, from `from`, whose edges cut nothing (see
 /// [`cuts`]): an occurrence inside a word or one source character does not
-/// say what the source says.
-fn exact_at(passage: &[char], text: &[char], offsets: &[usize], from: usize) -> Option<usize> {
+/// say what the source says. One that ends where a superscript citation mark
+/// starts ([`mark_end`]) cuts nothing.
+fn exact_at(
+    passage: &[char],
+    original: &[char],
+    text: &[char],
+    offsets: &[usize],
+    from: usize,
+) -> Option<usize> {
     let mut found = find_from(text, passage, from);
     while let Some(at) = found {
-        if !cuts(text, offsets, at) && !cuts(text, offsets, at + passage.len()) {
+        let end = at + passage.len();
+        if !cuts(text, offsets, at)
+            && (!cuts(text, offsets, end) || mark_end(original, text, offsets, end).is_some())
+        {
             return Some(at);
         }
         found = find_from(text, passage, at + 1);
@@ -1816,7 +1944,7 @@ mod tests {
 
     fn contradiction_of(passage: &[&str], window: &[&str]) -> Option<PassageContradiction> {
         let owned = |tokens: &[&str]| tokens.iter().map(|t| t.to_string()).collect::<Vec<_>>();
-        contradiction(&owned(passage), &owned(window), &[], &[])
+        contradiction(&owned(passage), &owned(window), &[], &[], &BTreeSet::new())
     }
 
     // TestTokens' prefix and side tests, from tests/test_passage_match.py.
@@ -1926,8 +2054,7 @@ mod tests {
 
     #[test]
     fn a_citation_marker_is_dropped_only_whole() {
-        let owned = |tokens: &[&str]| tokens.iter().map(|t| t.to_string()).collect::<Vec<_>>();
-        let kept = |tokens: &[&str]| without_citation_markers(&owned(tokens)).join(" ");
+        let kept = |tokens: &[&str]| without_citation_markers(tokens).join(" ");
         assert_eq!(kept(&["a", "[", "12", "]", "b"]), "a b");
         assert_eq!(kept(&["[", "3", ",", "4", "-", "7", "]"]), "");
         assert_eq!(kept(&["[", "0.5", "]"]), "[ 0.5 ]");
