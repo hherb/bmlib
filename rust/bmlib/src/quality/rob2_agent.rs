@@ -1526,13 +1526,19 @@ impl<'a> Rob2Agent<'a> {
     }
 
     /// The text `domain`'s call sends and whether it is a digest; condensed
-    /// once per [`Rob2Digests`].
+    /// once per [`Rob2Digests`]. A stop only the chat or the condenser holds
+    /// is read first: a kept digest or a short paper asks the condenser
+    /// nothing, and the run would go on (#963).
     fn paper_for(
         &mut self,
         domain: Domain,
         paper: &Paper<'_>,
         digests: &mut Rob2Digests,
     ) -> Result<(String, bool), Failure> {
+        let condenser_stopped = self.condenser.as_ref().is_some_and(|c| c.stop_requested());
+        if self.chat.stop_requested() || condenser_stopped {
+            return Err(Failure::Stopped);
+        }
         let budget = self.condense_config.max_context_chars;
         if paper.stripped.chars().count() <= budget {
             return Ok((paper.stripped.to_string(), false));
@@ -2836,6 +2842,49 @@ pub(crate) mod tests {
             SIM,
             digests,
         )
+    }
+
+    /// A condenser whose stop is set, and that is never to be run.
+    struct StoppedCondenser;
+
+    impl QueryCondenser for StoppedCondenser {
+        fn condense(
+            &mut self,
+            _query: &str,
+            _text: &str,
+            _label: &str,
+            _config: &ProcessingConfig,
+        ) -> ProcessingResult {
+            panic!("condensed after the stop")
+        }
+
+        fn stop_requested(&self) -> bool {
+            true
+        }
+    }
+
+    /// #963: a stop only the condenser holds ends the run at the next domain,
+    /// though its digest is made already or its paper needs none.
+    #[test]
+    fn the_condensers_stop_is_read_before_each_domain() {
+        let text = long_text();
+        let mut digests = Rob2Digests::default();
+        let mut chat = Scripted::new(vec![reply(Domain::D2, &[])]);
+        let mut condenser = Condenser(Vec::new());
+        let first = d2_step(&mut chat, &mut condenser, &text, 200, None, &mut digests);
+        assert!(assessed(&first.expect("step")).condensed);
+        for window in [200, 1_000_000] {
+            let next = d2_step(
+                &mut chat,
+                &mut StoppedCondenser,
+                &text,
+                window,
+                None,
+                &mut digests,
+            );
+            assert!(matches!(next, Err(Rob2RunError::Stopped)), "{next:?}");
+        }
+        assert_eq!(chat.sent.len(), 1);
     }
 
     #[test]

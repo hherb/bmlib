@@ -121,8 +121,9 @@ pub enum PicoError {
         /// This agent's `max_context_chars`.
         budget: usize,
     },
-    /// The stop given to [`PicoAgent::with_stop`](crate::quality::pico_agent::PicoAgent::with_stop)
-    /// was set: the call ended before its next request (#642). A request
+    /// The stop was set, the agent's
+    /// ([`PicoAgent::with_stop`](crate::quality::pico_agent::PicoAgent::with_stop)) or one only its
+    /// chat or condenser holds (#963): the call ended before its next request (#642). A request
     /// under way that failed, or a condensation that finished (its digest may
     /// be partial), is reported as this instead, carrying that failure's
     /// message where there was one; a request that succeeded returns its

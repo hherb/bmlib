@@ -122,6 +122,14 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Rust: a stop that only the chat or the condenser holds ends the run**
+  (#963, Rust only; Python's agent is its own chat, so the case cannot arise
+  there). A host that gave its stop flag to `LlmChat` or `LlmContextModel` and
+  not to the agent got a failed request, or a failed condensation, in place of
+  a stop, and a RoB 2 run went on to its next domain, recording each as failed
+  and logging each at WARNING. Every full-text agent (PICO, PRISMA 2020,
+  transparency, design, outcome, RoB 2) now ends in its own stopped error, and
+  logs nothing for it.
 - **A citation mark hides no phrase from the extractors or the RoB 2 D5
   checks** (#957, Python and Rust). Since #952 a JATS or HTML text prints a
   citation mark in raised digits, which are word characters, so a mark set

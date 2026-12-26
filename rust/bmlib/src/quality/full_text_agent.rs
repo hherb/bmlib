@@ -36,7 +36,7 @@ use crate::context_processor::{
     ProcessingConfig, ProcessingResult, ProcessingStatus, ProgressCallback, ProgressInfo,
 };
 use crate::llm::LLMMessage;
-use crate::quality::agent_chat::JsonChat;
+use crate::quality::agent_chat::{refused_by_stop, JsonChat};
 use crate::quality::cochrane_assessor::{
     condense_checked, CondenseRefusal, Condenser, LlmCondenser,
 };
@@ -77,6 +77,15 @@ pub trait QueryCondenser {
         label: &str,
         config: &ProcessingConfig,
     ) -> ProcessingResult;
+
+    /// Whether the caller has asked the run to end, as
+    /// [`Condenser::stop_requested`]. Read after each condensation, failed or
+    /// finished, and by RoB 2 before each domain: while it is true the agent
+    /// ends in its stop, even when it holds none itself (#963). The default
+    /// never stops.
+    fn stop_requested(&self) -> bool {
+        false
+    }
 }
 
 /// The characters of the longest prompt one step sends, without the paper.
@@ -176,6 +185,10 @@ impl QueryCondenser for LlmQueryCondenser<'_> {
         };
         condenser.condense(text, label, config)
     }
+
+    fn stop_requested(&self) -> bool {
+        self.model.stop_requested()
+    }
 }
 
 /// A [`QueryCondenser`] pinned to one query, as the plain [`Condenser`]
@@ -188,6 +201,10 @@ pub(crate) struct Bound<'c> {
 impl Condenser for Bound<'_> {
     fn condense(&mut self, text: &str, label: &str, config: &ProcessingConfig) -> ProcessingResult {
         self.inner.condense(self.query, text, label, config)
+    }
+
+    fn stop_requested(&self) -> bool {
+        self.inner.stop_requested()
     }
 }
 
@@ -265,10 +282,11 @@ pub fn check_similarity(min_similarity: f64) -> Result<(), String> {
 ///
 /// Refused rather than sent whole or cut: no condenser, a failed run, an empty
 /// or oversized digest (`condense_checked`'s rules), a stop set while it ran
-/// (its digest may be partial), and a digest that lost part of the text
-/// (#906): the results of the agents that call this cannot say their digest
-/// was incomplete. The run is asked to end at its first failed batch, so a
-/// lost batch is a failed request, with `retryable` and `status`.
+/// (its digest may be partial; the agent's stop or the condenser's own,
+/// #963), and a digest that lost part of the text (#906): the results of the
+/// agents that call this cannot say their digest was incomplete. The run is
+/// asked to end at its first failed batch, so a lost batch is a failed
+/// request, with `retryable` and `status`.
 ///
 /// # Errors
 ///
@@ -320,6 +338,10 @@ pub(crate) fn condense_once_or_empty(
     let config = &config.clone().with_continue_on_error(false);
     let condensed = condense_checked(&mut bound, text, &label, config, stage);
     check_stop(stop)?;
+    // The condenser's own stop, where the agent holds none (#963).
+    if bound.stop_requested() {
+        return Err(Failure::Stopped);
+    }
     let refused = |reason: &str| {
         format!(
             "a {}-character text could not be condensed to fit {} characters: {reason}",
@@ -360,9 +382,9 @@ pub(crate) fn condense_once_or_empty(
 /// Send the question and read the reply, asking again once if `read` refuses it.
 ///
 /// `read` returns a message for a reply it cannot use. The stop is read before
-/// each request, and wins over whatever a request failed with. Each refused
-/// reply is logged at WARNING under Python's logger name, as Python logs it
-/// (#958).
+/// each request, and it or the chat's own (#963) wins over whatever a request
+/// failed with. Each refused reply is logged at WARNING under Python's logger
+/// name, as Python logs it (#958).
 ///
 /// # Errors
 ///
@@ -390,7 +412,10 @@ pub fn ask_until_readable<T>(
             true,
         ) {
             Ok(outcome) => outcome.value,
-            Err(_) if stopped(stop) => return Err(Failure::Stopped),
+            // The chat's own stop too, where the agent holds none (#963).
+            Err(error) if stopped(stop) || chat.stop_requested() || refused_by_stop(&error) => {
+                return Err(Failure::Stopped)
+            }
             Err(
                 error @ ChatJsonError::Transport {
                     retryable, status, ..

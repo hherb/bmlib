@@ -407,9 +407,9 @@ value, and the enum is `#[non_exhaustive]`. A part whose `description` is
 blank is refused and re-asked as a non-text one is, and an integer
 `sample_size` is kept as its digits (`150` → `"150"`, a float refused)
 *(0.4.0, #578)*. Every `ChatError` the client returns to the request, an
-unknown provider or a missing API key included, is `RequestFailed` (during
-the condensation of a long text it is `CondensationFailed`), where Python lets those
-propagate as exceptions (#573; see `docs/DECISIONS.md`).
+unknown provider or a missing API key included, is `RequestFailed`, during the
+condensation of a long text too (#616), where Python lets those propagate as
+exceptions (#573; see `docs/DECISIONS.md`).
 
 *(unreleased, #958)* A reply the reader refuses is asked for once more, and
 each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
@@ -417,6 +417,25 @@ as Python logs it: under `bmlib.quality.pico_agent` for PICO, and under
 `bmlib.quality._full_text_agent` for every other full-text agent (PRISMA
 2020, transparency, design, outcome, RoB 2). A `quotes` that is not a list is
 logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it.
+
+*(unreleased, #963)* Give the stop flag to all three: the chat
+(`LlmChat::with_stop`), the condenser's model (`LlmContextModel::with_stop`)
+and the agent (`with_stop`). Each covers its own part, and what it ends is
+the agent's stopped error, never a failed request, whether or not the agent
+holds the flag:
+
+- the chat's refuses the chat's next request, `chat_json`'s re-asks included,
+  and a request that fails while it is set is the stop. It does not cut a
+  condensation short;
+- the condenser's model's refuses the next condensation request, and a
+  condensation that failed or finished while it is set is the stop. It does
+  nothing for a paper short enough not to be condensed;
+- the agent's is read before each question and around a condensation. On its
+  own it stops neither a re-ask nor a map-reduce under way.
+
+RoB 2 reads all three before each domain. A `JsonChat`, `Condenser` or
+`QueryCondenser` of your own says its stop is set through `stop_requested()`;
+one that wraps another should forward it.
 
 **Long papers.** Text over the threshold (48,000 characters, like the
 Cochrane assessor) needs a condenser over the PICO prompts, built by

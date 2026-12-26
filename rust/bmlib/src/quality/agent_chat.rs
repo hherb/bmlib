@@ -44,7 +44,9 @@
 //! `num_ctx` (#640) and a stop read before every request (#642). A set stop
 //! refuses the request with [`STOPPED_MESSAGE`]; the agent turns that, and
 //! any other error while the stop is set, into its own "stopped" error, since
-//! [`ChatJsonError`] and a [`ContextModel`]'s `String` carry no stop.
+//! [`ChatJsonError`] and a [`ContextModel`]'s `String` carry no stop. A stop
+//! only the chat or the condenser's model holds is read through
+//! [`JsonChat::stop_requested`] and [`ContextModel::stop_requested`] (#963).
 
 use std::num::NonZeroU32;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -59,8 +61,21 @@ use crate::agents::{
 use crate::context_processor::llm_processor::{ContextModel, RequestFailure};
 use crate::llm::{ChatError, ChatRequest, LLMMessage, LLMResponse, LlmClient};
 
-/// What a request refused by a set stop reports.
+/// What a request refused by a set stop reports. The agents read a
+/// [`ChatJsonError::Transport`] with this as its whole message as the stop, so
+/// a [`JsonChat`] that wraps another and does not forward
+/// [`JsonChat::stop_requested`] still ends a run (#963).
 pub const STOPPED_MESSAGE: &str = "stopped before the next request was sent";
+
+/// Whether `error` is a set stop's refusal of the request: a transport
+/// failure whose whole message is [`STOPPED_MESSAGE`].
+///
+/// An agent reads it as its stop even when neither it nor
+/// [`JsonChat::stop_requested`] says so (#963): Python's agent stops on its
+/// `ChatStoppedError` whatever else it holds.
+pub(crate) fn refused_by_stop(error: &ChatJsonError) -> bool {
+    matches!(error, ChatJsonError::Transport { message, .. } if message == STOPPED_MESSAGE)
+}
 
 /// Tries per [`LlmContextModel`] call: one and two retries, as many as
 /// Python's Anthropic and OpenAI SDKs make by default and as Python's
@@ -95,6 +110,14 @@ pub trait JsonChat {
         max_retries: usize,
         require_dict: bool,
     ) -> Result<ChatJsonOutcome, ChatJsonError>;
+
+    /// Whether the caller has asked the run to end. A failure while this is
+    /// true is an agent's stop, not a failed request, even when the agent
+    /// holds no stop itself (#963). The default never stops; a chat that wraps
+    /// another should forward it.
+    fn stop_requested(&self) -> bool {
+        false
+    }
 }
 
 /// A [`JsonChat`] over a real [`LlmClient`].
@@ -182,6 +205,10 @@ impl JsonChat for LlmChat<'_> {
             max_tokens,
             require_dict,
         )
+    }
+
+    fn stop_requested(&self) -> bool {
+        is_set(self.stop)
     }
 }
 
