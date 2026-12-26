@@ -1,5 +1,6 @@
 [
   {
+    "logged": [],
     "name": "parse_assessment/full",
     "ok": true,
     "value": {
@@ -36,6 +37,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/minimal",
     "ok": true,
     "value": {
@@ -67,6 +69,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/design-only",
     "ok": true,
     "value": {
@@ -98,6 +101,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/design-upper",
     "ok": true,
     "value": {
@@ -129,6 +133,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/design-padded",
     "ok": true,
     "value": {
@@ -160,6 +165,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unknown: 'not-a-design' is not a design label"
+    ],
     "name": "parse_assessment/design-unknown-value",
     "ok": true,
     "value": {
@@ -191,6 +199,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unknown: '' is not a design label"
+    ],
     "name": "parse_assessment/design-empty",
     "ok": true,
     "value": {
@@ -222,6 +233,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/design-cohort",
     "ok": true,
     "value": {
@@ -253,6 +265,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/design-case-control",
     "ok": true,
     "value": {
@@ -284,6 +297,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/score-above",
     "ok": true,
     "value": {
@@ -315,6 +329,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/score-below",
     "ok": true,
     "value": {
@@ -346,6 +361,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/score-string",
     "ok": true,
     "value": {
@@ -377,6 +393,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/score-null",
     "ok": true,
     "value": {
@@ -408,6 +425,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/confidence-above",
     "ok": true,
     "value": {
@@ -439,6 +457,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/confidence-below",
     "ok": true,
     "value": {
@@ -470,6 +489,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/confidence-string",
     "ok": true,
     "value": {
@@ -501,6 +521,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/confidence-null",
     "ok": true,
     "value": {
@@ -532,6 +553,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/sample-int",
     "ok": true,
     "value": {
@@ -563,6 +585,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/sample-string",
     "ok": true,
     "value": {
@@ -594,6 +617,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/sample-float",
     "ok": true,
     "value": {
@@ -625,6 +649,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading sample_size as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/sample-garbage",
     "ok": true,
     "value": {
@@ -656,6 +683,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/sample-null",
     "ok": true,
     "value": {
@@ -687,6 +715,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/sample-negative",
     "ok": true,
     "value": {
@@ -718,6 +747,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/blinding-double",
     "ok": true,
     "value": {
@@ -749,6 +779,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/blinding-None",
     "ok": true,
     "value": {
@@ -780,6 +811,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/blinding-Triple",
     "ok": true,
     "value": {
@@ -811,6 +843,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/blinding-bogus",
     "ok": true,
     "value": {
@@ -842,6 +875,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/blinding-null",
     "ok": true,
     "value": {
@@ -873,6 +907,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/flag-true",
     "ok": true,
     "value": {
@@ -904,6 +939,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/flag-false",
     "ok": true,
     "value": {
@@ -935,6 +971,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading randomized as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/flag-string",
     "ok": true,
     "value": {
@@ -966,6 +1005,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/flag-null",
     "ok": true,
     "value": {
@@ -997,6 +1037,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/null-design-characteristics",
     "ok": true,
     "value": {
@@ -1028,6 +1069,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/null-bias-risk",
     "ok": true,
     "value": {
@@ -1059,6 +1101,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/null-study-design",
     "ok": true,
     "value": {
@@ -1090,6 +1133,10 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading design_characteristics as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Reading bias_risk as unstated: the answer was a list"
+    ],
     "name": "parse_assessment/string-design-characteristics",
     "ok": true,
     "value": {
@@ -1121,6 +1168,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_classification/classifier-full",
     "ok": true,
     "value": {
@@ -1144,6 +1192,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_classification/classifier-minimal",
     "ok": true,
     "value": {
@@ -1167,6 +1216,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_classification/classifier-upper-design",
     "ok": true,
     "value": {
@@ -1190,6 +1240,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_classification/classifier-null-design",
     "ok": true,
     "value": {
@@ -1213,6 +1264,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_classification/classifier-bogus-blinding",
     "ok": true,
     "value": {
@@ -1236,6 +1288,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_classification/classifier-string-sample",
     "ok": true,
     "value": {
@@ -1259,6 +1312,7 @@
     }
   },
   {
+    "logged": [],
     "name": "bias_risk_from_dict/bias-full",
     "ok": true,
     "value": {
@@ -1270,6 +1324,7 @@
     }
   },
   {
+    "logged": [],
     "name": "bias_risk_from_dict/bias-empty",
     "ok": true,
     "value": {
@@ -1281,6 +1336,7 @@
     }
   },
   {
+    "logged": [],
     "name": "bias_risk_from_dict/bias-invalid-values",
     "ok": true,
     "value": {
@@ -1292,6 +1348,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading sample_size as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/sample-decimal-string",
     "ok": true,
     "value": {
@@ -1323,6 +1382,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading sample_size as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/sample-nan-string",
     "ok": true,
     "value": {
@@ -1354,6 +1416,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading sample_size as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/sample-inf-string",
     "ok": true,
     "value": {
@@ -1385,6 +1450,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/sample-underscored-string",
     "ok": true,
     "value": {
@@ -1416,6 +1482,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading confidence as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/confidence-nan-string",
     "ok": true,
     "value": {
@@ -1447,6 +1516,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading confidence as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/confidence-inf-string",
     "ok": true,
     "value": {
@@ -1478,6 +1550,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading confidence as unstated: the answer was a bool"
+    ],
     "name": "parse_assessment/confidence-bool",
     "ok": true,
     "value": {
@@ -1509,6 +1584,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading quality_score as unstated: the answer was a str"
+    ],
     "name": "parse_assessment/score-inf-string",
     "ok": true,
     "value": {
@@ -1540,6 +1618,7 @@
     }
   },
   {
+    "logged": [],
     "name": "parse_assessment/score-negative-zero",
     "ok": true,
     "value": {
@@ -1571,6 +1650,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading confidence as unstated: the answer was a str"
+    ],
     "name": "parse_classification/classifier-nan-confidence",
     "ok": true,
     "value": {
@@ -1594,6 +1676,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading sample_size as unstated: the answer was a str"
+    ],
     "name": "parse_classification/classifier-decimal-sample",
     "ok": true,
     "value": {
@@ -1614,6 +1699,170 @@
       "sample_size": null,
       "strengths": [],
       "study_design": "COHORT_PROSPECTIVE"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unknown: \"Crohn's\\ntrial\" is not a design label"
+    ],
+    "name": "parse_classification/design-with-a-quote-and-a-line-break",
+    "ok": true,
+    "value": {
+      "assessment_tier": 2,
+      "bias_risk": null,
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [],
+      "extraction_method": "llm_classifier",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unstated: the answer was a int"
+    ],
+    "name": "parse_assessment/log-design-number",
+    "ok": true,
+    "value": {
+      "assessment_tier": 3,
+      "bias_risk": {
+        "attrition": "unclear",
+        "detection": "unclear",
+        "performance": "unclear",
+        "reporting": "unclear",
+        "selection": "unclear"
+      },
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [
+        "Detailed assessment via LLM"
+      ],
+      "extraction_method": "llm_deep_assessment",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unstated: the answer was a list"
+    ],
+    "name": "parse_classification/log-design-list",
+    "ok": true,
+    "value": {
+      "assessment_tier": 2,
+      "bias_risk": null,
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [],
+      "extraction_method": "llm_classifier",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading evidence_level as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading controlled as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading prospective as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Reading multicenter as unstated: the answer was a list",
+      "DEBUG bmlib.quality._json_fields Reading strengths as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Dropped 1 non-string member(s) of limitations"
+    ],
+    "name": "parse_assessment/log-every-other-field",
+    "ok": true,
+    "value": {
+      "assessment_tier": 3,
+      "bias_risk": {
+        "attrition": "unclear",
+        "detection": "unclear",
+        "performance": "unclear",
+        "reporting": "unclear",
+        "selection": "unclear"
+      },
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [
+        "Detailed assessment via LLM"
+      ],
+      "extraction_method": "llm_deep_assessment",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [
+        "a"
+      ],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Dropped 1 non-string member(s) of strengths",
+      "DEBUG bmlib.quality._json_fields Reading limitations as unstated: the answer was a int"
+    ],
+    "name": "parse_assessment/log-lists-the-other-way-round",
+    "ok": true,
+    "value": {
+      "assessment_tier": 3,
+      "bias_risk": {
+        "attrition": "unclear",
+        "detection": "unclear",
+        "performance": "unclear",
+        "reporting": "unclear",
+        "selection": "unclear"
+      },
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [
+        "Detailed assessment via LLM"
+      ],
+      "extraction_method": "llm_deep_assessment",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [
+        "a"
+      ],
+      "study_design": "UNKNOWN"
     }
   }
 ]

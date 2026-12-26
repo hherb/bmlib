@@ -1,70 +1,58 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-26 (**#963, branch `fix/rust-chat-stop-963`**; before it
-PRs #962 (#958's first option), #961 (#957), #959 (#956), #955 (#952), #953
-(#528), #951 (#950), #948 (#946), #947 (#651), #943 (#940), #942 (#861, #930),
-#941 (#931, #932), #939 (the day samplers' 2026-12-20 runs), #938 (#926, #927,
-#935) and #937 (#913)). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
-`v0.14.0` on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0**
-(crates.io serves 0.4.0, checked 2026-12-18), from a clean worktree of
-`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
-link first, remove it after), or decide to go straight to 0.6.0._
+_Last updated: 2026-12-26 (**#958's log lines, branch
+`fix/rust-logs-fields-958`**; before it PRs #964 (#963), #962, #961, #959, #955,
+#953, #951, #948, #947, #943, #942, #941, #939, #938 and #937). **0.14.0 is on
+PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Owed, the
+maintainer's: publish crate 0.5.0** (crates.io serves 0.4.0, checked
+2026-12-18), from a clean worktree of `e7b7c98a` (`HANDOVER_RUST.md`,
+*Publishing to crates.io*: remake the token link first, remove it after), or
+decide to go straight to 0.6.0._
 
-## This branch: a stop only the chat or the condenser holds ends the run (#963)
+## This branch: Rust logs what a reply or a condensation lost (#958)
 
-PR 964, Rust only. A host can give its stop flag to the chat
-(`LlmChat::with_stop`), to the condenser's model (`LlmContextModel::with_stop`)
-and to the agent. Given to the first or the second alone, the refusal came back
-as a failed request or a failed condensation, so a RoB 2 run went on and logged
-every remaining call. Python's agent is its own chat and has one flag.
+PR 965, Rust only; no result changes, and nothing in Python's library does.
 
-- **The chat**: `JsonChat` gains `stop_requested()` (default `false`),
-  answered by `LlmChat`; both retry loops (`full_text_agent::ask_until_readable`,
-  `pico_agent::ask_json`) read any failure while it is set as the stop, as
-  Python does. A `ChatJsonError::Transport` whose whole message is
-  `STOPPED_MESSAGE` is the stop too (`agent_chat::refused_by_stop`), for a
-  chat that wraps another and does not forward the method.
-- **The condenser**: `QueryCondenser` gains `stop_requested()` (default
-  `false`), answered by `LlmQueryCondenser` and `PrismaCondenser` from their
-  model; `condense_once_or_empty` and `pico_agent::prepare_text` ask it.
-- **RoB 2** asks both before each domain, since a kept digest or a short
-  paper asks the condenser nothing.
-- **For the maintainer to confirm: neither of the issue's options alone.** The
-  message match is its option 1. PR 964's review found it missed a request
-  that failed for a reason of its own while the chat's flag was set (a RoB 2
-  run whose last request it was ended `Ok`), so the trait method was added.
-  Option 2 (a variant of its own on `ChatJsonError`) would grow a public enum
-  and need a new `ChatSource` method.
-- **Tests**: seven in `tests/pico_stop_contract.rs`, over a real `LlmChat`,
-  and one in `rob2_agent`.
-- **Not changed**: `CochraneAssessor`, `QualityAgent` and `StudyClassifier`
-  hold no stop. The condenser's flag alone is not read once a condensation is
-  over (RoB 2: until the next domain), nor the chat's alone during one: the
-  manual says to give the flag to all three. The design, outcome, transparency
-  and RoB 2 stopped errors carry no message, so a real failure under a set
-  stop is not named there (PICO and PRISMA 2020 name it).
-- **After merging `main` into a branch, diff HANDOVER.md against `main`'s**:
-  PR 962's merge kept its own copy, and PR 961's section and pruning were
-  lost until this branch rebuilt the file from PR 961's.
+- **Ported**: `_json_fields`' DEBUG lines (a field read as unstated, dropped
+  members, a design outside the vocabulary), a refused condensation's WARNING
+  under `bmlib.quality._condense` (not an empty digest, #925, nor a stop,
+  #930), and what Tier 2 and Tier 4 say when they return nothing, found
+  missing on the way.
+- **The two wordings are held together where a case reaches the line**: the
+  `quality_llm`, `cochrane_assessor` and `pico_agent` oracles record every
+  `bmlib.quality` log line beside each case's result (`_oracle.logged`,
+  `log_capture::take_lines`). They found two lines that had drifted. **A
+  Python change to such a line now needs `rerun_rust_oracle.py --write`** and
+  the same change in Rust. The other full-text agents' oracles do not record
+  them yet, and no case reaches Tiers 2 to 4's failure lines, which
+  `quality_agents.rs` and `tiering.rs` pin in Rust alone.
+- **Found by the review**: `pyvalue::repr_str` never escaped, so a line break
+  in a model's reply broke a log line in two. It is CPython's `repr` now, in
+  every log line and error message that uses it.
+- **For the maintainer to confirm**: Tiers 2 to 4 do not log a request the
+  host's stop refused, nor one that failed for its own reason while the stop
+  was set (#930's and #963's rules, extended; Python's tiers have no stop).
+  They return what they return for a failure, so only the host's flag tells.
+- **#958 stays open** for its options 2 and 3 and for `chat_json`'s own retry
+  lines (Python's carry the whole reply), all decisions. Also still unported:
+  the `RiskOfBiasItem` constructor's WARNING, an unreadable `created_at`'s
+  DEBUG line, `assess_batch`'s closing INFO line, `manager.py`'s DEBUG lines,
+  `metadata_filter.py`'s one, and the lines of `context_processor/base.py` for
+  a failed batch (ERROR) and a skipped or truncated item (WARNING).
 
-## Merged 2026-12-17 to 12-25: what is still owed
+## Merged 2026-12-17 to 12-26: what is still owed
 
 Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations —
 `find_passage`'s contradiction guard*, and the sections for #952 and #957).
 
-- **PR #962** (#958's first option, Rust only): each reply a reader refuses, a
-  failed RoB 2 domain, D5 facts call, second look or escalation (WARNING) and
-  a `quotes` that is not a list (DEBUG) are logged under Python's logger
-  names; PRISMA 2020's refusals under `bmlib.quality._full_text_agent`. The
-  crate's unit tests read the log through `crate::log_capture`
-  (`tests/common/log_capture.rs`, under `cfg(test)`). **Not done, noted on
-  #958**: a refused condensation is unlogged in `condense_once` and
-  `prepare_text` (a stop must stay unlogged there, #930), Python's DEBUG lines
-  in `_json_fields` have no Rust counterpart, nor has a retry inside
-  `chat_json` that the next reply makes good (Python's ERROR lines carry the
-  whole reply, so porting them is a decision). Python tests none of the four
-  lines ported, so nothing holds the two wordings together. #958 stays open
-  for its options 2 and 3, a decision.
+- **PR #964** (#963, Rust only): a stop only the chat or the condenser holds
+  ends the run. **For the maintainer to confirm: neither of the issue's options
+  alone**; `JsonChat` and `QueryCondenser` gained `stop_requested()` beside the
+  match on `STOPPED_MESSAGE`. A host gives the flag to all three (the manual
+  says so). The design, outcome, transparency and RoB 2 stopped errors do not
+  name a real failure that came under a set stop.
+- **After merging `main` into a branch, diff HANDOVER.md and the CHANGELOGs
+  against `main`'s**: such merges twice lost the other side's entries.
 - **PR #961** (#957, both languages; DECISIONS, *quality — a citation mark
   hides no phrase*): a run of raised digits that no letter, digit or
   underscore follows reads as spaces in `quality.extractors` and
@@ -72,19 +60,15 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   (`N₅₀`) and a raised one before a letter (`¹⁵N`) are left, a marked count is
   a count, and `n = 10³` is none. **The cost**: a cited paper's design beside
   its mark is read too, which #454's first-match rule may take for the
-  paper's own. **The extractor sampler could hardly show the change** (its
-  texts are stripped of their tags); the measurement was a diff of canonical
-  texts over 6,120 `PMC012xxxxxx` articles (2 move), a scratch script, not
-  committed. **Owed downstream**: StudyAnalyzer re-pins; its D5 verdicts may
+  paper's own. **Owed downstream**: StudyAnalyzer re-pins; its D5 verdicts may
   gain facts whose only quote ends a date or a planning word on a mark.
 - **PR #959** (#956, both languages): RoB 2 D5's `read_second_look` returns
   `verify_quotes`'s four (found, not found, contradicted, dropped), and the
   agent keeps the last three on the measurement, a `found: false` reply's too.
   **Breaking** for a caller of the function; none is known. **Filed, #960, a
   decision**: a quote of a `found: false` reply that *is* in the paper is not
-  counted, so the measurement reads missing (5.2 PY, High). **Filed, #958**:
-  a reply asked for twice carries only its last refusal (PR #962, above, is
-  its option 1). **Owed downstream**: StudyAnalyzer re-pins.
+  counted, so the measurement reads missing (5.2 PY, High). **Owed
+  downstream**: StudyAnalyzer re-pins.
 - **PR #955** (#952, `RENDERER_VERSION` 13, `jats-8`, `html-2`): every `<sup>`
   and `<sub>` of digits is printed in Unicode's characters (`10³`, `H₂O`,
   `mortality.¹²`). **For the maintainer to confirm: one sign counts as part
@@ -105,23 +89,19 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   negation, and the lists on real Chinese or Japanese papers.
   bmlibrarian_lite's desktop (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9)
   highlights fewer near matches once it takes 0.15.0.
-- **PR #943** (#940, `pdf-9`): a PDF title's token may hold Cyrillic and
-  Hangul letters, and Greek letters three or more together. **Not measured,
-  filed as #944**: the title corpus holds no row in these scripts, and the
-  sampler's labeller keeps `[a-z0-9]+` only.
+- **PR #943** (#940, `pdf-9`; Cyrillic, Hangul and Greek PDF titles): **not
+  measured, filed as #944** (the title corpus holds no such row, and the
+  sampler's labeller keeps `[a-z0-9]+` only).
 - **PR #942** (#861, `jats-7`; #930, Rust only): a marker inside a `<role>` is
   cut as from a name, and a `<role>` in the contributor's `<bio>` or
   `<author-comment>` is not theirs (nothing moved in 106,027 articles).
   **Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive).
-- **PR #941** (#931, #932; `pdf-8`): `SECTION_PATTERNS` holds 112 headings in
-  ten languages, each counted by `scripts/measure_heading_languages.py` over
-  the 13 local `oa_comm` packages (`~/pmc_archive/packages`, ~6 minutes). A
-  `/Title` cut inside a run of Han is accepted (a `shortcut:` note).
-- **PR #939**, data and docs only. **#759, `/details` run 7**: in seven runs
-  no total has moved after age 0.5. **The maintainer's call of 2026-12-20:
-  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (the recipe is
-  under *Left open by #759*). **#833, Europe PMC run 6**: the fetcher's own
-  search grew on 34 of 43 settled days (+1,317), which is #858's case.
+- **PR #941** (#931, #932; `pdf-8`): `SECTION_PATTERNS`' 112 headings are
+  counted by `scripts/measure_heading_languages.py` over the 13 local
+  `oa_comm` packages (`~/pmc_archive/packages`, ~6 minutes).
+- **PR #939** (day samplers' data): **the maintainer's call of 2026-12-20:
+  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (*Left open by
+  #759*); no `/details` total has moved after age 0.5 in seven runs.
 - **PR #938** (#926, #927, #935; no corpus measured first, the maintainer's
   call): EU CT numbers under their own word, typographic dashes read as `-`,
   an exact quote's edge in a script without spaces. **Owed downstream**:
@@ -170,8 +150,6 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 - **#873** (PR #886, `RENDERER_VERSION` 11): a table's panels are `<table>`s
   of their own. **The maintainer may weigh**: a later panel without a header
   (53 in 31 archive articles) no longer stands under the first one's.
-  **After resolving a CHANGELOG conflict, check that both sides' entries are
-  still there**: merging `main` into #858's branch once dropped #873's notes.
 - **#876** (PR #882): **owed downstream**, StudyAnalyzer marks an ID not in
   its quote in the Transparency tab. **#879** (PR #881): the marker check is
   still one scan per break (`shortcut:` in `_prints_signed`).
@@ -242,8 +220,7 @@ What is still owed from them (the release notes must say the rest):
   window). Owed by BMLibrarian's topic libraries once they re-pin.
 - **Two-paper merges** (#803, #806, #824, #888): BioMedicalNews's lookup by
   `pub.doi` is right again once it re-pins.
-- **Not pinned**: Rust has no test of #794's concurrent-writer insert
-  (Python's `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
+- **Not pinned**: #794's concurrent-writer insert in Rust.
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
@@ -333,23 +310,23 @@ part's confidence lifts `overall_confidence` is the maintainer's to revisit
 session has a ROADMAP row and a `CHANGELOG.md` entry**; **a PR body is the
 record**. **Read PR #285 before the next front-matter change.**
 
-**Earlier sessions** are each a `CHANGELOG.md` entry, a ROADMAP row and a PR
-body; read those, not a list here. Rules from them that are not yet in
-`docs/SESSION-RULES.md`: only a `ValueError` or a declared non-text codec is
-the remote's bytes (#466); record/replay a sampler refactor (#458); **every
-JATS PR trips `tests/test_renderer_version.py`** (#437): bump
-`RENDERER_VERSION` if `to_html()` can move, then re-pin. **Worktree recipe**:
+Rules from earlier sessions that are not yet in `docs/SESSION-RULES.md`: only a
+`ValueError` or a declared non-text codec is the remote's bytes (#466);
+record/replay a sampler refactor (#458); **every JATS PR trips
+`tests/test_renderer_version.py`** (#437): bump `RENDERER_VERSION` if
+`to_html()` can move, then re-pin. **Worktree recipe**:
 `git worktree add ../bmlib-x origin/main -b <branch>`, then `uv venv .venv`,
 `uv pip install --python .venv/bin/python -e ".[all,dev]"`, and run
 `env -u VIRTUAL_ENV uv run …`.
 
 ## Older StudyAnalyzer items: guidance still owed downstream
 
-Items 8 (PR #586, `bmlib.embed.store`, imported as that and not re-exported),
-5 (PRs #580/#584, `lookup_record`), 7 (PR #575, `PicoAgent`), 11 and 6
-(PRs #568/#562, context windows, streamed chat); the CHANGELOG entries are
-the argument. **Bump `EMBEDDING_RECIPE_VERSION` with any change that can move
-a vector.** Filed from their reviews and open: #581, #582, #585, #577 (its point 3 left open by PR #696; #583, #572 and #618 since fixed), **#566** (Python's `get_model_metadata()` guesses), **#561** (Rust's
+Items 8 (PR #586, `bmlib.embed.store`, imported as that and not re-exported), 5
+(PRs #580/#584, `lookup_record`), 7 (PR #575, `PicoAgent`), 11 and 6 (PRs
+#568/#562, context windows, streamed chat); the CHANGELOG entries are the
+argument. **Bump `EMBEDDING_RECIPE_VERSION` with any change that can move a
+vector.** Filed from their reviews and open: #581, #582, #585, #577 (its point
+3), **#566** (Python's `get_model_metadata()` guesses), **#561** (Rust's
 `chat()` retries nothing).
 
 **Earlier StudyAnalyzer sessions** (PRs #524-#559; argument in
@@ -383,20 +360,19 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
-- **Tests on branch `fix/rust-chat-stop-963`**, the last measured
-  (2026-12-26): Python 12,816 passed + 23 skipped with PostgreSQL 18 (no
-  Python file changed); the oracle 46 of 46 clean; ruff 0.15.20 and mypy
-  clean. Rust: workspace 2,145 passed and 14 ignored (eight tests more than
-  `main`), and 2,232 and 15 with `pdf,html,keyring,meca` (**the default
-  features skip every HTML contract case**), clippy `-D warnings`, `cargo
-  fmt` and `cargo doc -D warnings` clean. **On a loaded machine
-  `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
-  full runs took 5.2 to 16 s beside other sessions' builds, and the file
+- **Tests on branch `fix/rust-logs-fields-958`**, the last measured
+  (2026-12-26): Python 12,818 passed + 23 skipped with PostgreSQL 18; the oracle
+  46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,150 passed and
+  14 ignored, and the crate alone 2,198 and 15 with `pdf,html,keyring,meca`
+  (**the default features skip every HTML contract case**), clippy
+  `-D warnings`, `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded
+  machine `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**:
+  three full runs took 5.2 to 16 s beside other sessions' builds, and the file
   alone passes in 3 s. Run it alone before reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
-  `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
-  (the GGUFs are in `~/.cache/bmlib/models/`; the Python live tests need
+  `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL` (the
+  GGUFs are in `~/.cache/bmlib/models/`; the Python live tests need
   `.[all,dev,embed]`). Measure `main` with `pytest --collect-only` and never
   subtract from a previous handover's number. The default skips are the
   PostgreSQL parameterisations, a PostgreSQL-only schema test, three non-UTF-8
@@ -417,13 +393,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**126 open** once this branch merges, on 2026-12-26 (`gh issue list --state
-open --limit 500`; re-count against `gh`). The newest (#755 to #963) are in
-the sections above; #556–#734 are not yet sorted into the lists below, and
-#577 stays open for its point 3. **Newest that need no decision**: #944 (the
-title corpus in Cyrillic, Hangul and Greek) and the refused-condensation and
-`_json_fields` log lines #958 still lacks (above, under PR #962); #960, #954
-and #958's options 2 and 3 are the maintainer's, as are its `chat_json` lines.
+**126 open** on 2026-12-26 (`gh issue list --state open --limit 500`;
+re-count against `gh`). The newest (#755 to #960) are in the sections above;
+#556–#734 are not yet sorted into the lists below, and #577 stays open for its
+point 3. **Newest that need no decision**: #944 (the title corpus in
+Cyrillic, Hangul and Greek) and #958's unported log lines (above); #960, #954
+and the rest of #958 are the maintainer's.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker
@@ -468,7 +443,6 @@ measurements (served / archive counts); read them there before choosing.
   session extending a funder list (or the ROADMAP's brand-layer row) owes #154
   first. **#94 and #92** may not be tightened without their samplers.
 
-
 **The instrument debt is real**: most sessions measure from scratch scripts
 (the two-checkout comparator, the instrumented `_JATSHandler`,
 #458's record/replay harness). The extractor draw has a committed one since #368;
@@ -492,7 +466,6 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   rules a session gets wrong again live in
   [`docs/SESSION-RULES.md`](docs/SESSION-RULES.md), and a rule a review
   teaches is added there rather than here.
-- `uv` only (never pip). Tests: `uv run pytest tests/ -v`.
 - **Lint with the CI-pinned ruff, not the one in `.venv`** — CI pins
   **0.15.20**: `uvx ruff@0.15.20 check . && uvx ruff@0.15.20 format --check .`
 - **`uv run mypy` is a gate too** (#81), pinned to **2.4.1** in the `dev`
@@ -500,9 +473,6 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   in the dev venv; anything deliberately unchecked is an inline
   `# type: ignore[code]` with its reason, never a per-module
   `ignore_missing_imports`.
-- Tests use in-memory SQLite and mocked HTTP; no external services.
-  `BMLIB_TEST_POSTGRESQL_DSN` must point at a database the tests may drop
-  every table in (recipe under *Current state*).
 - Session workflow: the `nextsession` skill; post-review fix-up: `fixall`.
 - **Cutting a release** (0.4.0 through 0.11.0 were all cut this way): bump the
   version in the **five** places, promote the CHANGELOG's `[Unreleased]` body

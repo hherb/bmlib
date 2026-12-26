@@ -57,6 +57,9 @@
 //! rather than after it, so the spelling is now pinned by the oracle instead of
 //! by a doc comment.
 
+use std::sync::LazyLock;
+
+use regex::Regex;
 use serde_json::Value;
 
 /// Whether a JSON number is truthy, from what `as_f64()` answered.
@@ -100,7 +103,7 @@ pub(crate) fn truthy(value: &Value) -> bool {
 /// A string is its own text, and the scalars take Python's spellings — `None`,
 /// `True`, `False` — where JSON writes `null`, `true`, `false`. A list or object
 /// takes Python's `repr`, which is what `str()` shows for a container: `[1, 2]`
-/// and `{'b': 'deep'}`, comma-space separated, a string inside it single-quoted.
+/// and `{'b': 'deep'}`, comma-space separated, a string inside it quoted.
 ///
 /// **Where this is not Python's answer**, each pinned by a test below so a
 /// `serde_json` upgrade that moves one is seen rather than inherited:
@@ -114,14 +117,13 @@ pub(crate) fn truthy(value: &Value) -> bool {
 ///   (`18446744073709551616` renders `1.8446744073709552e+19`); Python keeps the
 ///   exact integer. The literal `-0` is the same shape: `-0.0` against Python's
 ///   `0`.
-/// * **A string inside a container** is always single-quoted and never escaped;
-///   Python's `repr` switches to double quotes for a string holding `'` and not
-///   `"`, and escapes control characters (`["it's"]` against `['it's']`).
 /// * **An object's keys** come out sorted, `serde_json` being built without
 ///   `preserve_order`; Python keeps the document's order.
 ///
 /// **Where the string goes, and why none of these decides anything today:**
 ///
+/// * an unusable confidence, a design outside the vocabulary and a quote too
+///   short to search (`quality`) reach log lines alone (#958);
 /// * a risk-of-bias judgement (`quality::cochrane_assessor`) is matched
 ///   *exactly* against a fixed vocabulary (`low`, `high risk`, …), which no
 ///   number or container spelling in either language belongs to — so every such
@@ -154,7 +156,7 @@ pub(crate) fn python_str(value: &Value) -> String {
         Value::Object(map) => {
             let parts: Vec<String> = map
                 .iter()
-                .map(|(key, item)| format!("'{key}': {}", python_repr(item)))
+                .map(|(key, item)| format!("{}: {}", repr_str(key), python_repr(item)))
                 .collect();
             format!("{{{}}}", parts.join(", "))
         }
@@ -175,14 +177,49 @@ pub(crate) fn python_repr(value: &Value) -> String {
     }
 }
 
-/// Python's `repr` of a **string**: single-quoted, never escaped.
+/// Python's `repr` of a **string**: single-quoted, or double-quoted when it holds
+/// `'` and no `"`, with the backslash, that quote and every character Python calls
+/// unprintable escaped. So text a model wrote cannot break a log line in two
+/// (#958).
 ///
 /// The primitive [`python_repr`] is built from, and what a caller with a bare
 /// `&str` needs — `publications::sync` interpolates one into an error line. Three
 /// copies of `format!("'{value}'")` existed before #365.
 #[must_use]
 pub(crate) fn repr_str(value: &str) -> String {
-    format!("'{value}'")
+    let quote = if value.contains('\'') && !value.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::with_capacity(value.len() + 2);
+    out.push(quote);
+    for c in value.chars() {
+        match c {
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            _ if c == quote || c == '\\' => out.extend(['\\', c]),
+            _ if is_printable(c) => out.push(c),
+            _ => out.push_str(&match u32::from(c) {
+                code @ ..=0xff => format!("\\x{code:02x}"),
+                code @ ..=0xffff => format!("\\u{code:04x}"),
+                code => format!("\\U{code:08x}"),
+            }),
+        }
+    }
+    out.push(quote);
+    out
+}
+
+/// Python's `str.isprintable` for one character: the space, or anything outside
+/// the Unicode categories "Other" and "Separator". The two can differ on a
+/// character that only one side's Unicode version assigns. Not the standard
+/// library's `escape_debug`, which also escapes combining marks.
+fn is_printable(c: char) -> bool {
+    static UNPRINTABLE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"[\p{C}\p{Z}]").expect("a valid pattern"));
+    matches!(c, ' '..='~') || !UNPRINTABLE.is_match(c.encode_utf8(&mut [0; 4]))
 }
 
 /// Python's `type(value).__name__` for a decoded JSON value.
@@ -403,11 +440,26 @@ mod tests {
     /// with a bare `&str` needs; three copies of it existed before #365.
     #[test]
     fn repr_str_quotes_a_bare_string() {
-        assert_eq!(repr_str("garbage"), "'garbage'");
-        assert_eq!(repr_str(""), "''");
-        // The documented approximation: never escaped, where Python switches to
-        // double quotes for a string holding one.
-        assert_eq!(repr_str("it's"), "'it's'");
+        // Written by CPython's own `repr`.
+        for (text, python) in [
+            ("garbage", "'garbage'"),
+            ("", "''"),
+            ("it's", "\"it's\""),
+            ("a \"b\"", "'a \"b\"'"),
+            ("it's \"b\"", "'it\\'s \"b\"'"),
+            ("a\\b", "'a\\\\b'"),
+            ("a\u{a}b\u{d}\u{9}c", "'a\\nb\\r\\tc'"),
+            ("\u{0}\u{1b}\u{7f}\u{85}", "'\\x00\\x1b\\x7f\\x85'"),
+            ("\u{a0}\u{ad}", "'\\xa0\\xad'"),
+            ("\u{200b}\u{2028}\u{feff}", "'\\u200b\\u2028\\ufeff'"),
+            ("é — 试验 e\u{301}", "'é — 试验 e\u{301}'"),
+            ("\u{e0001}", "'\\U000e0001'"),
+            ("😀", "'😀'"),
+        ] {
+            assert_eq!(repr_str(text), python, "{text:?}");
+        }
+        // An object's key is quoted by the same rule as its value.
+        assert_eq!(python_str(&json!({"it's": "a\nb"})), r#"{"it's": 'a\nb'}"#);
     }
 
     /// Every arm of `type(value).__name__`.
@@ -465,14 +517,10 @@ mod tests {
         }
     }
 
-    /// The two container approximations, pinned so the day either stops being
-    /// true is seen: a string holding `'` keeps single quotes (Python switches
-    /// to double), and an object's keys are sorted (Python keeps the
-    /// document's order).
+    /// The container approximation, pinned so the day it stops being true is
+    /// seen: an object's keys are sorted (Python keeps the document's order).
     #[test]
-    fn the_container_approximations_are_what_the_doc_says() {
-        // Python: `["it's"]`.
-        assert_eq!(python_str(&json!(["it's"])), "['it's']");
+    fn the_container_approximation_is_what_the_doc_says() {
         // Python: `{'b': 1, 'a': 2}`.
         assert_eq!(
             python_str(&parsed(r#"{"b": 1, "a": 2}"#)),

@@ -59,15 +59,14 @@ use crate::context_processor::{
     summarise_batch_errors, ProcessingConfig, ProcessingResult, ProcessingStatus, ProgressInfo,
 };
 use crate::llm::LLMMessage;
-use crate::pyvalue::{python_str, python_strip, truthy};
-use crate::quality::agent_chat::{format_template, JsonChat};
+use crate::pyvalue::{python_repr, python_str, python_strip, truthy};
+use crate::quality::agent_chat::{format_template, stopped_by_host, JsonChat};
 use crate::quality::cochrane_models::{
     CochraneInterventions, CochraneNotes, CochraneOutcomes, CochraneParticipants,
     CochraneRiskOfBias, CochraneStudyAssessment, CochraneStudyCharacteristics, RiskOfBiasItem,
     RiskOfBiasJudgement, ROB_JUDGEMENT_UNCLEAR,
 };
 use crate::quality::json_fields;
-use crate::quality::llm_parsers::as_mapping;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -701,6 +700,7 @@ impl<'a> CochraneAssessor<'a> {
         self.total_assessments += 1;
 
         if title.is_empty() && text.is_empty() {
+            warn("Cannot assess: both title and text are empty");
             self.failed_assessments += 1;
             return None;
         }
@@ -731,6 +731,7 @@ impl<'a> CochraneAssessor<'a> {
         let mut assessment = self.attempt_assessment(
             title,
             text_to_send,
+            &label,
             &notes,
             condensed_from,
             condensation_status.as_deref(),
@@ -749,6 +750,12 @@ impl<'a> CochraneAssessor<'a> {
 
         if let Some(confidence) = assessment.overall_confidence {
             if confidence < options.min_confidence {
+                log::info!(
+                    target: LOG_TARGET,
+                    "Discarding the assessment of {label}: confidence {confidence:.2} is below \
+                     the {:.2} minimum",
+                    options.min_confidence
+                );
                 self.failed_assessments += 1;
                 return None;
             }
@@ -824,12 +831,14 @@ impl<'a> CochraneAssessor<'a> {
     /// exactly one outcome — the invariant `successful + failed == total`
     /// depends on it.
     ///
-    /// The Python also takes the study's `label`, which it uses in log lines
-    /// only; the port logs nothing here, so it is not carried.
+    /// `label` names the study in log lines: why a `None` was returned is
+    /// logged at WARNING, as in Python, unless the host's stop ended the
+    /// request.
     fn attempt_assessment(
         &mut self,
         title: &str,
         text: &str,
+        label: &str,
         notes: &[String],
         condensed_from: Option<i64>,
         condensation_status: Option<&str>,
@@ -843,7 +852,7 @@ impl<'a> CochraneAssessor<'a> {
             LLMMessage::user(prompt),
         ];
 
-        for _attempt in 0..ASSESSMENT_ATTEMPTS {
+        for attempt in 1..=ASSESSMENT_ATTEMPTS {
             let data = match self.chat.chat_json(
                 &messages,
                 self.temperature,
@@ -852,10 +861,13 @@ impl<'a> CochraneAssessor<'a> {
                 true,
             ) {
                 Ok(outcome) => outcome.value,
-                Err(_) => {
-                    // The Python logs and counts a failure; there is no second
-                    // whole-assessment attempt, because `chat_json` has already
-                    // spent its own retries on the transport.
+                Err(error) => {
+                    // There is no second whole-assessment attempt, because
+                    // `chat_json` has already spent its own retries on the
+                    // transport.
+                    if !stopped_by_host(&*self.chat, &error) {
+                        warn(&format!("Cochrane assessment of {label} failed: {error}"));
+                    }
                     self.failed_assessments += 1;
                     return None;
                 }
@@ -875,7 +887,10 @@ impl<'a> CochraneAssessor<'a> {
             // escape, is unreachable from JSON.
             match parse_cochrane_assessment(&data, notes, condensed_from, condensation_status) {
                 Ok(assessment) => return Some(assessment),
-                Err(_) => continue,
+                Err(reason) => warn(&format!(
+                    "Unusable Cochrane response for {label} \
+                     (attempt {attempt}/{ASSESSMENT_ATTEMPTS}): {reason}"
+                )),
             }
         }
 
@@ -894,7 +909,8 @@ impl<'a> CochraneAssessor<'a> {
         text: &str,
         label: &str,
     ) -> Option<(String, Vec<String>, ProcessingStatus)> {
-        // Python's line, logged there by `condense_text` or the assessor (#928).
+        // Under this module's name: an empty digest, as Python's assessor logs it,
+        // and a missing condenser. The rest is `CondenseRefusal::log`.
         let refused =
             |reason: &str| warn(&format!("Could not condense the text of {label}: {reason}"));
         let Some(condenser) = self.condenser.as_mut() else {
@@ -913,7 +929,10 @@ impl<'a> CochraneAssessor<'a> {
             .map_err(|refusal| {
                 // A refusal under the host's stop ends the run unlogged (#642, #930).
                 if !condenser.stop_requested() {
-                    refused(&refusal.reason);
+                    refusal.log(label);
+                    if refusal.empty.is_some() {
+                        refused(&refusal.reason);
+                    }
                 }
             })
             .ok()
@@ -1041,6 +1060,22 @@ pub(crate) struct CondenseRefusal {
     pub(crate) empty: Option<ProcessingStatus>,
 }
 
+impl CondenseRefusal {
+    /// Log the refusal at WARNING, under the name of the Python module that
+    /// does (`_condense`). Not an empty digest, whose level is the caller's:
+    /// one that asked for one thing reads it as an answer (#925). The caller
+    /// asks first whether the host stopped the run, which is not logged (#930).
+    pub(crate) fn log(&self, label: &str) {
+        if self.empty.is_none() {
+            log::warn!(
+                target: "bmlib.quality._condense",
+                "Could not condense the text of {label}: {}",
+                self.reason
+            );
+        }
+    }
+}
+
 impl From<String> for CondenseRefusal {
     fn from(reason: String) -> Self {
         CondenseRefusal {
@@ -1104,8 +1139,8 @@ pub fn parse_cochrane_assessment(
     // `_as_dict`'s rule, which is the one #295 generalises: a model that answers
     // `null` or a bare string for a whole section must not take the assessment
     // down with it. The section's own reader then supplies its `"Not reported"`
-    // defaults. This is `llm_parsers::as_mapping`, not a second spelling of it.
-    let sc_data = as_mapping(data.get("study_characteristics"));
+    // defaults. This is `json_fields::mapping`, not a second spelling of it.
+    let sc_data = json_fields::mapping(data, "study_characteristics");
 
     let characteristics = CochraneStudyCharacteristics::new(
         "", // replaced by the caller
@@ -1113,24 +1148,17 @@ pub fn parse_cochrane_assessment(
         // number reads as unstated (#332). Why the judgement alone still
         // stringifies is on `or_default_text`.
         nonempty_text_or(&sc_data, "methods", "Not reported"),
-        CochraneParticipants::from_json(&as_mapping(sc_data.get("participants"))),
-        CochraneInterventions::from_json(&as_mapping(sc_data.get("interventions"))),
-        CochraneOutcomes::from_json(&as_mapping(sc_data.get("outcomes"))),
-        CochraneNotes::from_json(&as_mapping(sc_data.get("notes"))),
+        CochraneParticipants::from_json(&json_fields::mapping(&sc_data, "participants")),
+        CochraneInterventions::from_json(&json_fields::mapping(&sc_data, "interventions")),
+        CochraneOutcomes::from_json(&json_fields::mapping(&sc_data, "outcomes")),
+        CochraneNotes::from_json(&json_fields::mapping(&sc_data, "notes")),
     );
 
     // Python includes the model's list **as it stands** when it is a list and
     // ignores anything else; this keeps the strings and drops a non-string
     // member, the same narrowing `llm_parsers::as_string_list` makes and for the
     // same reason — a number in a list of notes is not a note.
-    let model_notes: Vec<String> = match data.get("assessment_notes") {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(Value::as_str)
-            .map(str::to_string)
-            .collect(),
-        _ => Vec::new(),
-    };
+    let model_notes = json_fields::str_list(data, "assessment_notes").unwrap_or_default();
     let all_notes: Vec<String> = notes.iter().cloned().chain(model_notes).collect();
 
     let mut assessment =
@@ -1139,10 +1167,7 @@ pub fn parse_cochrane_assessment(
     // The field is annotated `str | None` in the Python and the prompt asks for
     // one of seven strings, so a number here is out of contract and reads as
     // unstated rather than being stringified into a level nobody named.
-    assessment.evidence_level = data
-        .get("evidence_level")
-        .and_then(Value::as_str)
-        .map(str::to_string);
+    assessment.evidence_level = json_fields::text(data, "evidence_level");
     assessment.assessment_notes = if all_notes.is_empty() {
         None
     } else {
@@ -1168,7 +1193,7 @@ pub fn parse_cochrane_assessment(
 fn parse_risk_of_bias(rob_data: &Value) -> CochraneRiskOfBias {
     let mut items: Vec<RiskOfBiasItem> = Vec::with_capacity(ROB_DOMAINS.len());
     for (key, domain, bias_type, outcome_type) in ROB_DOMAINS {
-        let raw = as_mapping(rob_data.get(key));
+        let raw = json_fields::mapping(rob_data, key);
         let judgement = RiskOfBiasJudgement::from_string(&or_default_text(
             &raw,
             "judgement",
@@ -1221,16 +1246,20 @@ pub(crate) fn clamped_confidence(value: Option<&Value>) -> Option<f64> {
     let value = value.filter(|value| !value.is_null())?;
     let Some(confidence) = json_fields::as_float(Some(value)) else {
         warn(&format!(
-            "Model reported an unusable confidence {value}; recording none"
+            "Model reported an unusable confidence {}; recording none",
+            python_repr(value)
         ));
         return None;
     };
     Some(json_fields::py_clamp(confidence, 0.0, 1.0))
 }
 
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.quality.cochrane_assessor";
+
 /// Log one WARNING, under the Python module's logger name.
 fn warn(message: &str) {
-    log::warn!(target: "bmlib.quality.cochrane_assessor", "{message}");
+    log::warn!(target: LOG_TARGET, "{message}");
 }
 
 /// Python's `x or default` for a **judgement** field: truthiness, then `str()`.
@@ -1263,8 +1292,7 @@ fn or_default_text(section: &Value, key: &str, default: &str) -> String {
 /// default, because `or` is truthiness — which is why this is not named after
 /// Python's `text_or`, which keeps an empty string.
 fn nonempty_text_or(section: &Value, key: &str, default: &str) -> String {
-    match section.get(key) {
-        Some(Value::String(text)) if !text.is_empty() => text.clone(),
-        _ => default.to_string(),
-    }
+    json_fields::text(section, key)
+        .filter(|text| !text.is_empty())
+        .unwrap_or_else(|| default.to_string())
 }

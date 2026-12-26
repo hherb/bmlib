@@ -1026,6 +1026,28 @@ fn a_whole_digest_under_the_condensers_stop_is_a_stop() {
     assert_eq!(transport.requests(), 0);
 }
 
+/// A condensation the host's stop refused is no failure, so nothing is logged
+/// (#930); with no stop set the same path logs one line (#958).
+#[test]
+fn a_condensation_the_host_stopped_is_not_logged_by_prepare_text() {
+    let long = "Adults were enrolled. ".repeat(200);
+    for (stopped, lines) in [(true, 0), (false, 1)] {
+        let stop = AtomicBool::new(stopped);
+        let client = scripted_client(Scripted::new(vec![Err("boom")]));
+        let model = LlmContextModel::new(&client, "ollama:qwen3").with_stop(&stop);
+        let mut chat = LlmChat::new(&client, "ollama:qwen3");
+        let mut condenser = PrismaCondenser::new(&model, 0.1, 4096);
+        common::log_capture::start();
+        let part = Prisma2020Agent::new(&mut chat)
+            .with_condenser(&mut condenser)
+            .with_condense_config(ProcessingConfig::default().with_max_context_chars(1000))
+            .prepare_part("A review", &long, &[CHECKLIST[0].id]);
+        assert_eq!(matches!(part, Err(PrismaError::Stopped(_))), stopped);
+        let logged = common::log_capture::take("bmlib.quality._condense");
+        assert_eq!(logged.len(), lines, "{logged:?}");
+    }
+}
+
 /// The other side: with every flag held and none set, a failure is a failure,
 /// a server's words that quote [`STOPPED_MESSAGE`](bmlib::quality::STOPPED_MESSAGE)
 /// included.

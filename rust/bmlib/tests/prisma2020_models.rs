@@ -193,7 +193,7 @@ fn unasked_ids_keep_the_reply_s_order_and_spelling() {
     let expected: Vec<String> = ["99", "5", "13a"]
         .iter()
         .map(|id| {
-            format!("PRISMA reply has item {id:?}, which was not asked; its answer is not read")
+            format!("PRISMA reply has item '{id}', which was not asked; its answer is not read")
         })
         .collect();
     assert_eq!(warnings, expected);
@@ -225,7 +225,7 @@ fn an_unasked_id_given_twice_is_unreadable() {
         0.85,
     )
     .unwrap_err();
-    assert!(error.contains("duplicate item id \"99\""), "{error}");
+    assert!(error.contains("duplicate item id '99'"), "{error}");
 }
 
 #[test]
@@ -269,13 +269,13 @@ fn a_reply_of_only_asked_items_lists_none_unasked() {
 #[test]
 fn an_unknown_judgement_costs_its_item_only() {
     // #910: one bad word used to discard the whole part.
-    for bad in [
-        json!("maybe"),
-        json!("Reported"),
-        json!("partially_reported"),
-        Value::Null,
-        json!(3),
-        json!(["reported"]),
+    for (bad, python) in [
+        (json!("maybe"), "'maybe'"),
+        (json!("Reported"), "'Reported'"),
+        (json!("partially_reported"), "'partially_reported'"),
+        (Value::Null, "None"),
+        (json!(3), "3"),
+        (json!(["reported"]), "['reported']"),
     ] {
         let mut seven = entry("7", "reported", &[]);
         seven["judgement"] = bad.clone();
@@ -298,7 +298,7 @@ fn an_unknown_judgement_costs_its_item_only() {
         assert_eq!(
             warnings,
             [format!(
-                "PRISMA reply has item \"7\" with unknown judgement {bad}; the item is read as missing"
+                "PRISMA reply has item '7' with unknown judgement {python}; the item is read as missing"
             )],
             "{bad}"
         );
