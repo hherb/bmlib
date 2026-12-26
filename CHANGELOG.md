@@ -209,6 +209,26 @@ All notable changes to bmlib are documented here. The format is based on
     beside a keyword no longer gives the two languages different answers.
   - Not covered: MathML's `<msup>` (#174) and a PDF's raised glyphs.
 
+- **`find_passage` lets a quote leave out a superscript citation mark** (#954,
+  Python and Rust). A sentence quoted without the `¹²` of its `mortality.¹²`
+  was rejected as a changed number, where one quoted without a `[12]` was
+  accepted. A whole run of raised digits is now a citation mark, not tested
+  when the quote leaves it out, after punctuation, a closing quote mark or
+  bracket, a percent sign, or a word of `MARKED_WORD_MIN_LETTERS` (4) letters
+  or more. A quote that ends just before one is an exact match.
+  - **Still rejected**, since the text cannot tell a mark from a value there:
+    raised digits after a digit (`2010¹²` as `2010`, `10³` as `10`), after a
+    shorter word (`m²`, `Ser¹⁵³`, and so `RCT¹²`), before a letter or a sign
+    (`¹³C`), and a lone `²` or `³` after any word, a closing bracket or a short
+    word's full stop (`height²`, `lbs/in.²`, and so `mortality²`, `et al.²`).
+    So are a mark the quote changes and one that reached the text as plain
+    digits (a PDF's).
+  - **A mark still costs similarity**, as a bracketed one does: a short quote
+    without it can fall under the threshold.
+  - No quote accepted before is rejected. `CONTRADICTION_RULES_VERSION` is 6.
+    The reasoning and the counts are in `docs/DECISIONS.md` (*citations —
+    `find_passage`'s contradiction guard*).
+
 - **`find_passage` rejects a quote that runs an exponent into its number**
   (#528, Python and Rust). Folding makes a superscript digit equal to a plain
   one, so `103 cells/mL` was an exact match for a source's `10³ cells/mL`: a

@@ -206,6 +206,11 @@ The Python library is documented separately, in the repository's
   logged. `verify_quotes` logs a `quotes` that is not a list at DEBUG under
   `bmlib.quality.pico_agent`. No result changes. The unit tests read the
   records with `tests/common/log_capture.rs`.
+- **`find_passage` lets a quote leave out a superscript citation mark** (#954,
+  as in Python; the argument is the root `CHANGELOG.md`'s): `mortality.` for a
+  source's `mortality.¹²`, but not `2010` for `2010¹²`, `m` for `m²` or `height`
+  for `height²`. `MARKED_WORD_MIN_LETTERS` is new, and
+  `CONTRADICTION_RULES_VERSION` is 6.
 - **`find_passage` rejects a quote that runs an exponent into its number**
   (#528, as in Python; the argument is the root `CHANGELOG.md`'s). `103` for a
   source's `10³` comes back with `PassageContradiction::Number`, at similarity

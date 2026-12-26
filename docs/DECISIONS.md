@@ -6557,9 +6557,9 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
   or `-`, and `]`, unmatched whole on either side, is skipped. A changed
   marker (`[15]` for `[16]`) is still a number, as is any bracket holding
   anything else (`[0.5]`, `[2 to 5]`, `[95% CI ...]`). Not covered: a
-  parenthesised marker (`(12)` is as often a count) and a superscript one. A
-  PDF's reaches the text as plain digits (`20%12`); since #952 a JATS or HTML
-  text prints `20%¹²`, but the fold still makes it a number here (#954, open).
+  parenthesised marker (`(12)` is as often a count) and a superscript one that
+  reaches the text as plain digits (a PDF's `20%12`). One printed raised is
+  this section's last item (#954).
   Tests:
   `TestContradictions::test_a_dropped_citation_marker_is_accepted`,
   `test_a_citation_marker_added_by_the_quote_is_accepted`,
@@ -6731,6 +6731,57 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
 
   Tests: the contract cases `exponent-*`, `signed-exponent-flattened` and
   `superscript-*`; the oracle's `issue_528_*` cases hold the limits.
+- **A superscript citation mark left out whole is not tested, where the text
+  can tell it from a value** (#954, the maintainer's call of 2026-12-26: after
+  a word or punctuation, never directly after a digit, never a unit). Since
+  #952 a JATS or HTML text prints a mark raised, but `m²` and `mortality¹²` are
+  both digits after a word. **Measured** on the digits-only `<sup>` in the body
+  paragraphs of 25,000 articles (the first 5,000 of five `oa_comm` packages:
+  `PMC002`, `005`, `008`, `011`, `012`; a script outside this repository). One
+  that wraps an `<xref>` is a mark (109,803); any other (72,351) is a value, or
+  a mark its deposit does not link.
+
+  | Raised digits that no letter or sign follows, after | Marks | Others |
+  |---|---|---|
+  | a digit | 2,111 | 13,694 |
+  | a word of 1 to 3 letters | 3,581 | 32,457 |
+  | a word of 4 or more letters, a lone `²` or `³` | 1,236 | 481 |
+  | a word of 4 or more letters, any other run | 30,298 | 720 |
+  | `)`, a lone `²` or `³` | 121 | 253 |
+  | `)`, any other run | 3,263 | 72 |
+  | `.` `,` `;` `:` `%` or a closing quote mark | 55,524 | 396 |
+
+  So the fourth, sixth and seventh rows are marks and the others are not.
+  Of the 1,188 others in those rows, the ones looked at are note numbers and
+  unlinked marks, and values set against a protein's or gene's name
+  (`mCherry¹²⁹`, `LPEL³⁸⁷`).
+  - **A full stop does not always end a sentence**: the second measurement
+    found `lbs/in.²`, the unit in a BMI's definition, forgiven. A lone `²` or
+    `³` after the full stop of a word of 1 to 3 letters is a power too. The
+    cost is `et al.²` and a sentence that ends on a short word.
+  - **The gain, measured** on 4,420 `PMC012xxxxxx` articles, by dropping every
+    linked mark from sentences of 40 to 400 characters without a `[`, at 0.98:
+    of 1,268 rejected as `NUMBER` before, 946 are accepted; 27 more fall under
+    the threshold. No sentence accepted before was rejected or moved. Of 4,381
+    sentences rejected for another raised number dropped, 26 are now accepted,
+    most of those looked at unlinked marks or note numbers. Not measured: how often a real answer
+    drops a mark.
+  - **The guard reads the window a second time, with its marks known, only if
+    the first reading contradicts**, so this can accept a quote and never
+    reject one. The second reading cuts a mark as a token of its own:
+    `in 2010.¹²` is otherwise the number `2010.12`. Each mark is judged alone,
+    so a quote may keep one and leave out the next.
+  - **An exact match may end where a mark begins** (`lowered mortality` from
+    `lowered mortality¹²`), as it may before a full stop.
+  - **Not covered**: a list or range in one `<sup>` (`1,2`, `12-14`), which the
+    readers print plain; a range of two marks (`¹²–¹⁴`), since a dash follows
+    the first; a mark after a short word (`RCT¹²`, `follow-up¹²`). A mark costs
+    similarity, as a bracketed one does, so a short quote without it can fall
+    under the threshold (29 characters at 0.98 do).
+
+  Tests: `TestContradictions::test_raised_digits_are_a_mark_only_where_they_can_be_no_value`,
+  the contract cases `mark-*`, `marks-*` and `*-dropped`; the oracle's
+  `issue_954_*` cases hold the limits.
 
 ## quality — what a PICO request failure is, and two reply fields (#573, #578)
 
