@@ -1,5 +1,6 @@
 [
   {
+    "logged": [],
     "name": "all_verified",
     "ok": true,
     "value": {
@@ -94,6 +95,7 @@
     }
   },
   {
+    "logged": [],
     "name": "one_part_unverified",
     "ok": true,
     "value": {
@@ -182,6 +184,7 @@
     }
   },
   {
+    "logged": [],
     "name": "found_and_lost_in_one_part",
     "ok": true,
     "value": {
@@ -278,6 +281,7 @@
     }
   },
   {
+    "logged": [],
     "name": "not_reported_with_quotes",
     "ok": true,
     "value": {
@@ -372,6 +376,9 @@
     }
   },
   {
+    "logged": [
+      "INFO bmlib.quality.pico_agent Quote 'insulin' is listed as not found: it holds fewer than 2 words (#910)"
+    ],
     "name": "not_reported_quotes_lost_and_no_description",
     "ok": true,
     "value": {
@@ -452,6 +459,7 @@
     }
   },
   {
+    "logged": [],
     "name": "quotes_bare_string",
     "ok": true,
     "value": {
@@ -546,6 +554,9 @@
     }
   },
   {
+    "logged": [
+      "INFO bmlib.quality.pico_agent Quote 'placebo' is listed as not found: it holds fewer than 2 words (#910)"
+    ],
     "name": "astral_before_quote",
     "ok": true,
     "value": {
@@ -628,6 +639,7 @@
     }
   },
   {
+    "logged": [],
     "name": "single_arm_comparison_reported",
     "ok": true,
     "value": {
@@ -716,6 +728,9 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO extraction of 'A trial' (attempt 1/2): outcome: expected an object, got NoneType"
+    ],
     "name": "missing_part_then_whole",
     "ok": true,
     "value": {
@@ -820,6 +835,10 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO extraction of 'A trial' (attempt 1/2): outcome: expected an object, got NoneType",
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO extraction of 'A trial' (attempt 2/2): outcome: expected an object, got NoneType"
+    ],
     "name": "missing_part_twice",
     "ok": true,
     "value": {
@@ -849,6 +868,7 @@
     }
   },
   {
+    "logged": [],
     "name": "unparseable_three_times",
     "ok": true,
     "value": {
@@ -888,6 +908,7 @@
     }
   },
   {
+    "logged": [],
     "name": "truncated_at_zero",
     "ok": true,
     "value": {
@@ -907,6 +928,7 @@
     }
   },
   {
+    "logged": [],
     "name": "empty_input",
     "ok": true,
     "value": {
@@ -915,6 +937,7 @@
     }
   },
   {
+    "logged": [],
     "name": "condensed_quote_found_in_original",
     "ok": true,
     "value": {
@@ -1009,6 +1032,7 @@
     }
   },
   {
+    "logged": [],
     "name": "overall_confidence_mean",
     "ok": true,
     "value": {
@@ -1095,6 +1119,11 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading reported as unstated: the answer was a str",
+      "WARNING bmlib.quality.cochrane_assessor Model reported an unusable confidence True; recording none",
+      "DEBUG bmlib.quality._json_fields Reading study_type as unstated: the answer was a int"
+    ],
     "name": "odd_values_inside_a_reply",
     "ok": true,
     "value": {
@@ -1189,6 +1218,7 @@
     }
   },
   {
+    "logged": [],
     "name": "suitable_rct",
     "ok": true,
     "value": {
@@ -1218,6 +1248,7 @@
     }
   },
   {
+    "logged": [],
     "name": "unsuitable_review",
     "ok": true,
     "value": {
@@ -1247,6 +1278,12 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading is_intervention_study as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Reading has_comparison as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading study_type as unstated: the answer was a int",
+      "WARNING bmlib.quality.cochrane_assessor Model reported an unusable confidence 'high'; recording none"
+    ],
     "name": "suitability_wrong_types",
     "ok": true,
     "value": {
@@ -1276,6 +1313,10 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO suitability check of 'A trial' (attempt 1/2): is_suitable is a str, not a boolean",
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO suitability check of 'A trial' (attempt 2/2): is_suitable is a str, not a boolean"
+    ],
     "name": "suitability_is_suitable_not_bool",
     "ok": true,
     "value": {
@@ -1305,6 +1346,7 @@
     }
   },
   {
+    "logged": [],
     "name": "suitability_condensed_partial",
     "ok": true,
     "value": {
@@ -1336,6 +1378,7 @@
     }
   },
   {
+    "logged": [],
     "name": "leading_whitespace_offsets",
     "ok": true,
     "value": {
@@ -1430,6 +1473,10 @@
     }
   },
   {
+    "logged": [
+      "INFO bmlib.quality.pico_agent Quote 'metformin' is listed as not found: it holds fewer than 2 words (#910)",
+      "INFO bmlib.quality.pico_agent Quote 'placebo' is listed as not found: it holds fewer than 2 words (#910)"
+    ],
     "name": "blank_text_with_title",
     "ok": true,
     "value": {
@@ -1500,6 +1547,7 @@
     }
   },
   {
+    "logged": [],
     "name": "fuzzy_quote_found_below_threshold",
     "ok": true,
     "value": {
@@ -1594,6 +1642,7 @@
     }
   },
   {
+    "logged": [],
     "name": "fuzzy_quote_lost_above_threshold",
     "ok": true,
     "value": {
@@ -1682,6 +1731,7 @@
     }
   },
   {
+    "logged": [],
     "name": "array_reply",
     "ok": true,
     "value": {
@@ -1721,6 +1771,7 @@
     }
   },
   {
+    "logged": [],
     "name": "null_absent_quotes_and_absent_reported",
     "ok": true,
     "value": {
@@ -1799,6 +1850,10 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO extraction of 'A trial' (attempt 1/2): outcome: description is a int, not text",
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO extraction of 'A trial' (attempt 2/2): outcome: description is a int, not text"
+    ],
     "name": "description_not_text_twice",
     "ok": true,
     "value": {
@@ -1828,6 +1883,9 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality._condense Could not condense the text of A trial: the map-reduce failed: None"
+    ],
     "name": "condensation_run_failed",
     "ok": true,
     "value": {
@@ -1836,6 +1894,7 @@
     }
   },
   {
+    "logged": [],
     "name": "condensation_digest_blank",
     "ok": true,
     "value": {
@@ -1844,6 +1903,9 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality._condense Could not condense the text of A trial: the digest is 41 characters, over the 40-character budget (status: truncated)"
+    ],
     "name": "condensation_digest_oversized",
     "ok": true,
     "value": {
@@ -1852,6 +1914,7 @@
     }
   },
   {
+    "logged": [],
     "name": "condensed_extraction_partial_note",
     "ok": true,
     "value": {
@@ -1948,6 +2011,7 @@
     }
   },
   {
+    "logged": [],
     "name": "non_ascii_at_the_budget_sent_whole",
     "ok": true,
     "value": {
@@ -2042,6 +2106,7 @@
     }
   },
   {
+    "logged": [],
     "name": "non_ascii_condensed",
     "ok": true,
     "value": {
@@ -2130,6 +2195,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prompts",
     "ok": true,
     "value": {
@@ -2144,6 +2210,7 @@
     }
   },
   {
+    "logged": [],
     "name": "sample_size_integer",
     "ok": true,
     "value": {
@@ -2238,6 +2305,9 @@
     }
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading sample_size as unstated: the answer was a float"
+    ],
     "name": "sample_size_float",
     "ok": true,
     "value": {
@@ -2332,6 +2402,9 @@
     }
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.pico_agent Unusable reply for PICO extraction of 'A trial' (attempt 1/2): comparison: description is blank"
+    ],
     "name": "blank_description_then_whole",
     "ok": true,
     "value": {
@@ -2436,6 +2509,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_condensed_once_for_both_calls_and_a_retry",
     "ok": true,
     "value": {
@@ -2657,6 +2731,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_whole_text_keeps_its_offsets",
     "ok": true,
     "value": {
@@ -2784,6 +2859,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_empty_input",
     "ok": true,
     "value": {
@@ -2792,6 +2868,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_round_trip",
     "ok": true,
     "value": {
@@ -2807,6 +2884,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_empty",
     "ok": true,
     "value": {
@@ -2814,6 +2892,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_status_without_digest",
     "ok": true,
     "value": {
@@ -2821,6 +2900,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_notes_without_digest",
     "ok": true,
     "value": {
@@ -2828,6 +2908,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_blank_digest",
     "ok": true,
     "value": {
@@ -2835,6 +2916,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_digest_without_status",
     "ok": true,
     "value": {
@@ -2842,6 +2924,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_failed_status",
     "ok": true,
     "value": {
@@ -2849,6 +2932,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_text_null",
     "ok": true,
     "value": {
@@ -2856,6 +2940,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_title_absent",
     "ok": true,
     "value": {
@@ -2863,6 +2948,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_digest_int",
     "ok": true,
     "value": {
@@ -2870,6 +2956,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_notes_member_not_text",
     "ok": true,
     "value": {
@@ -2877,6 +2964,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_notes_not_list",
     "ok": true,
     "value": {
@@ -2884,6 +2972,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_a_list",
     "ok": true,
     "value": {
@@ -2891,6 +2980,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_blank_title",
     "ok": true,
     "value": {
@@ -2898,6 +2988,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_unstripped_title",
     "ok": true,
     "value": {
@@ -2905,6 +2996,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_refuses_digest_of_empty_text",
     "ok": true,
     "value": {
@@ -2912,6 +3004,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_keeps_status_pending",
     "ok": true,
     "value": {
@@ -2927,6 +3020,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_keeps_status_in_progress",
     "ok": true,
     "value": {
@@ -2942,6 +3036,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_keeps_status_completed",
     "ok": true,
     "value": {
@@ -2957,6 +3052,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prepared_from_dict_keeps_status_partial",
     "ok": true,
     "value": {
@@ -2972,6 +3068,7 @@
     }
   },
   {
+    "logged": [],
     "name": "confidence_nan",
     "ok": true,
     "value": {
@@ -3011,6 +3108,7 @@
     }
   },
   {
+    "logged": [],
     "name": "confidence_infinity",
     "ok": true,
     "value": {
@@ -3050,6 +3148,7 @@
     }
   },
   {
+    "logged": [],
     "name": "confidence_out_of_range",
     "ok": true,
     "value": {
@@ -3089,6 +3188,7 @@
     }
   },
   {
+    "logged": [],
     "name": "sample_size_past_binary64",
     "ok": true,
     "value": {
@@ -3128,6 +3228,7 @@
     }
   },
   {
+    "logged": [],
     "name": "array_tail_nan",
     "ok": true,
     "value": {
@@ -3167,6 +3268,7 @@
     }
   },
   {
+    "logged": [],
     "name": "nan_object_then_clean_object",
     "ok": true,
     "value": {
@@ -3206,6 +3308,7 @@
     }
   },
   {
+    "logged": [],
     "name": "prose_then_nan",
     "ok": true,
     "value": {
@@ -3245,6 +3348,7 @@
     }
   },
   {
+    "logged": [],
     "name": "corrected_retry_succeeds",
     "ok": true,
     "value": {
@@ -3349,6 +3453,7 @@
     }
   },
   {
+    "logged": [],
     "name": "contradicted_quotes",
     "ok": true,
     "value": {

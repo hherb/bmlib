@@ -4589,5 +4589,46 @@
     "args": {},
     "fn": "prompts",
     "name": "system_prompts"
+  },
+  {
+    "name": "log/the-drops-no-other-case-reaches",
+    "fn": "cochrane_parse",
+    "args": {
+      "data": {
+        "study_characteristics": {
+          "methods": 3,
+          "participants": {
+            "setting": 1,
+            "group_sizes": {
+              "a": 10,
+              "b": "many",
+              "c": null
+            },
+            "inclusion_criteria": [
+              "adults",
+              5,
+              null
+            ],
+            "baseline_characteristics_reported": "yes"
+          },
+          "interventions": "drug",
+          "outcomes": [
+            "x"
+          ],
+          "notes": {
+            "funding_source": 7
+          }
+        },
+        "risk_of_bias": {
+          "random_sequence_generation": {
+            "judgement": "fine",
+            "support_for_judgement": 2
+          },
+          "allocation_concealment": "Low risk"
+        },
+        "overall_confidence": "high",
+        "evidence_level": 2
+      }
+    }
   }
 ]

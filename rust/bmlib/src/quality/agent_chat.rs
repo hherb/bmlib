@@ -267,6 +267,12 @@ impl ChatSource for ClientSource<'_> {
     }
 }
 
+/// Whether `error` came of the host's own stop: what the tiers that hold no
+/// stop ask before logging a failed request, since a stop is none (#930).
+pub(crate) fn stopped_by_host(chat: &dyn JsonChat, error: &ChatJsonError) -> bool {
+    chat.stop_requested() || refused_by_stop(error)
+}
+
 /// Whether an optional stop is set.
 fn is_set(stop: Option<&AtomicBool>) -> bool {
     stop.is_some_and(|stop| stop.load(Ordering::SeqCst))

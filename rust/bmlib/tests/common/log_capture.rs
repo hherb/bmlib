@@ -76,11 +76,28 @@ pub fn start() {
 
 /// This thread's records since [`start`], under `target`, removed from the list.
 pub fn take(target: &str) -> Vec<Record> {
+    take_where(|record| record.target == target)
+}
+
+/// What `rust/oracle/_oracle.py`'s `logged` records for `package`: one
+/// `LEVEL logger message` line per record under it, with Python's level names.
+pub fn take_lines(package: &str) -> Vec<String> {
+    let under = format!("{package}.");
+    take_where(|record| record.target.starts_with(&under))
+        .into_iter()
+        .map(|record| {
+            let level = match record.level {
+                log::Level::Warn => "WARNING",
+                level => level.as_str(),
+            };
+            format!("{level} {} {}", record.target, record.message)
+        })
+        .collect()
+}
+
+fn take_where(wanted: impl Fn(&Record) -> bool) -> Vec<Record> {
     RECORDS.with(|records| {
-        let (taken, kept) = records
-            .borrow_mut()
-            .drain(..)
-            .partition(|record| record.target == target);
+        let (taken, kept) = records.borrow_mut().drain(..).partition(|r| wanted(r));
         *records.borrow_mut() = kept;
         taken
     })

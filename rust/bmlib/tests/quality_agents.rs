@@ -25,14 +25,15 @@
 
 use std::collections::BTreeMap;
 
+use bmlib::agents::{ChatJsonError, ChatJsonOutcome};
 use bmlib::context_processor::llm_processor::{ContextModel, PromptTemplates};
 use bmlib::context_processor::{
     ExtractionResult, ProcessingConfig, ProcessingResult, ProcessingStatus,
     DEFAULT_MAX_CONTEXT_CHARS,
 };
-use bmlib::llm::LlmClient;
+use bmlib::llm::{LLMMessage, LlmClient};
 use bmlib::publications::fetchers::registry::{FetchError, HttpClient, HttpResponse};
-use bmlib::quality::agent_chat::format_template;
+use bmlib::quality::agent_chat::{format_template, JsonChat};
 use bmlib::quality::cochrane_assessor::{
     parse_cochrane_assessment, render_condense_consolidation, render_condense_extraction,
     AssessOptions, CochraneAssessor, Condenser, LlmCondenser, StudyInput,
@@ -1106,25 +1107,103 @@ fn tier4_refuses_a_condensation_it_cannot_judge() {
 
     // Each refusal says why, as Python's line does (#928), the missing
     // condenser's included (#930).
-    let logged: Vec<(log::Level, String)> =
-        common::log_capture::take("bmlib.quality.cochrane_assessor")
-            .into_iter()
-            .map(|r| (r.level, r.message))
-            .collect();
-    let why = |reason: &str| {
-        (
-            log::Level::Warn,
-            format!("Could not condense the text of A trial: {reason}"),
-        )
+    let logged = common::log_capture::take_lines("bmlib.quality");
+    let why = |module: &str, reason: &str| {
+        format!("WARNING bmlib.quality.{module} Could not condense the text of A trial: {reason}")
     };
     assert_eq!(
         logged,
         [
-            why("the map-reduce failed: None"),
-            why("the map-reduce produced an empty digest"),
-            why("the digest is 48001 characters, over the 48000-character budget (status: completed)"),
-            why("no condenser configured"),
+            why("_condense", "the map-reduce failed: None"),
+            why("cochrane_assessor", "the map-reduce produced an empty digest"),
+            why("_condense", "the digest is 48001 characters, over the 48000-character budget (status: completed)"),
+            why("cochrane_assessor", "no condenser configured"),
         ]
+    );
+}
+
+/// A chat whose every request fails, for a host that has or has not set its stop.
+struct FailingChat {
+    stopped: bool,
+}
+
+impl JsonChat for FailingChat {
+    fn chat_json(
+        &mut self,
+        _messages: &[LLMMessage],
+        _temperature: f64,
+        _max_tokens: i64,
+        _max_retries: usize,
+        _require_dict: bool,
+    ) -> Result<ChatJsonOutcome, ChatJsonError> {
+        Err(ChatJsonError::Transport {
+            message: "boom".to_string(),
+            attempts: 1,
+            retryable: true,
+            status: None,
+        })
+    }
+
+    fn stop_requested(&self) -> bool {
+        self.stopped
+    }
+}
+
+/// Each tier says why it has no answer, in Python's words (#958), and a
+/// host's stop is not a failure (#930).
+#[test]
+fn a_tier_that_failed_says_why() {
+    let options = AssessOptions::default;
+    for stopped in [false, true] {
+        common::log_capture::start();
+        let mut chat = FailingChat { stopped };
+        StudyClassifier::new(&mut chat).classify(Some("A trial"), None);
+        QualityAgent::new(&mut chat).assess(Some("A trial"), None);
+        CochraneAssessor::new(&mut chat).assess(Some("A trial"), Some("Text."), options());
+        let error = "failed after 1 attempt(s): boom";
+        let expected = [
+            format!("WARNING bmlib.quality.study_classifier Study classification failed after retries: {error}"),
+            format!("WARNING bmlib.quality.quality_agent Quality assessment failed after retries: {error}"),
+            format!("WARNING bmlib.quality.cochrane_assessor Cochrane assessment of A trial failed: {error}"),
+        ];
+        let logged = common::log_capture::take_lines("bmlib.quality");
+        assert_eq!(logged, if stopped { &[][..] } else { &expected[..] });
+    }
+
+    // Nothing to ask about.
+    let mut chat = FailingChat { stopped: false };
+    StudyClassifier::new(&mut chat).classify(None, Some(" "));
+    CochraneAssessor::new(&mut chat).assess(None, Some(" "), options());
+    assert_eq!(
+        common::log_capture::take_lines("bmlib.quality"),
+        [
+            "WARNING bmlib.quality.study_classifier Cannot classify: both title and abstract are empty",
+            "WARNING bmlib.quality.cochrane_assessor Cannot assess: both title and text are empty",
+        ]
+    );
+
+    // A reply without the section, asked for twice, and an answer below the bar.
+    let mut chat = ScriptedChat::answering("{}", Some("stop"));
+    CochraneAssessor::new(&mut chat).assess(Some("A trial"), Some("Text."), options());
+    let mut reply: Value = serde_json::from_str(&cochrane_json()).expect("a reply");
+    reply["overall_confidence"] = json!(0.25);
+    let mut chat = ScriptedChat::answering(&reply.to_string(), Some("stop"));
+    let bar = AssessOptions {
+        min_confidence: 0.5,
+        ..options()
+    };
+    CochraneAssessor::new(&mut chat).assess(Some("A trial"), Some("Text."), bar);
+    let unusable = |attempt: usize| {
+        format!(
+            "WARNING bmlib.quality.cochrane_assessor Unusable Cochrane response for A trial \
+             (attempt {attempt}/2): the response carries no risk_of_bias section"
+        )
+    };
+    let discarded = "INFO bmlib.quality.cochrane_assessor Discarding the assessment of A trial: \
+                     confidence 0.25 is below the 0.50 minimum";
+    assert_eq!(
+        common::log_capture::take_lines("bmlib.quality"),
+        [unusable(1), unusable(2), discarded.to_string()]
     );
 }
 
@@ -1176,7 +1255,7 @@ fn tier4_does_not_log_a_hosts_stop_as_a_condensation_failure() {
             );
         }
         assert_eq!(chat.source.calls, 0, "nothing was judged");
-        let logged = common::log_capture::take("bmlib.quality.cochrane_assessor");
+        let logged = common::log_capture::take("bmlib.quality._condense");
         assert_eq!(logged.len(), lines, "stopped: {stopped}, {logged:?}");
         for record in &logged {
             assert_eq!(record.level, log::Level::Warn);
@@ -1573,7 +1652,15 @@ fn the_port_agrees_with_python_on_every_oracle_case() {
         let name = case["name"].as_str().unwrap_or_default();
         assert_eq!(name, want["name"].as_str().unwrap_or_default());
 
+        common::log_capture::start();
         let got = run_oracle_case(case);
+        let logged = json!(common::log_capture::take_lines("bmlib.quality"));
+        if logged != want["logged"] {
+            failures.push(format!(
+                "  {name}\n    python logged: {}\n    rust logged:   {logged}",
+                want["logged"]
+            ));
+        }
         if !want["ok"].as_bool().unwrap_or(false) {
             // Python refused: the port must refuse with the same message.
             let python = want["error"].as_str().unwrap_or_default();

@@ -32,6 +32,7 @@ release (#349).
 from __future__ import annotations
 
 import importlib.util
+import logging
 import sys
 from pathlib import Path
 
@@ -121,3 +122,24 @@ class TestTheResponseVocabulary:
     def test_every_marker_fails_closed(self, payload: object, message: str) -> None:
         with pytest.raises(ValueError, match=message):
             oracle.response_marker(payload)
+
+
+class TestTheLogCapture:
+    """What ``logged`` records is what the Rust harness is compared with (#958)."""
+
+    def test_a_line_names_the_level_the_logger_and_the_message(self) -> None:
+        with oracle.logged("bmlib.quality") as lines:
+            logging.getLogger("bmlib.quality.pico_agent").warning("lost %r", "a quote")
+            logging.getLogger("bmlib.quality._json_fields").debug("read %s", "x")
+            logging.getLogger("bmlib.agents.base").warning("another package's")
+        assert lines == [
+            "WARNING bmlib.quality.pico_agent lost 'a quote'",
+            "DEBUG bmlib.quality._json_fields read x",
+        ]
+
+    def test_the_logger_is_left_as_it_was(self) -> None:
+        logger = logging.getLogger("bmlib.quality")
+        before = (logger.level, list(logger.handlers))
+        with pytest.raises(ValueError, match="boom"), oracle.logged("bmlib.quality"):
+            raise ValueError("boom")
+        assert (logger.level, logger.handlers) == before

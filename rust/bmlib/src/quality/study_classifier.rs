@@ -31,9 +31,12 @@
 //! JSON `null` used to raise out of `_parse_data` and degrade the paper.
 
 use crate::llm::LLMMessage;
-use crate::quality::agent_chat::{format_template, JsonChat};
+use crate::quality::agent_chat::{format_template, stopped_by_host, JsonChat};
 use crate::quality::data_models::QualityAssessment;
 use crate::quality::llm_parsers::parse_classification;
+
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.quality.study_classifier";
 
 /// Maximum abstract length sent to the classifier (characters).
 pub const MAX_ABSTRACT_CHARS: usize = 3000;
@@ -159,6 +162,10 @@ impl<'a> StudyClassifier<'a> {
             // An empty prompt does not yield an empty answer — the model invents
             // a plausible design, and nothing downstream can tell that apart from
             // a real classification. Refusing is the honest result.
+            log::warn!(
+                target: LOG_TARGET,
+                "Cannot classify: both title and abstract are empty"
+            );
             return QualityAssessment::unclassified();
         }
 
@@ -192,7 +199,15 @@ impl<'a> StudyClassifier<'a> {
             // remains here is transport and truncation. `QualityManager` lets
             // Tier 2 replace Tier 1, so this is a real loss of a conclusive
             // metadata classification, and it is the Python's.
-            Err(_) => QualityAssessment::unclassified(),
+            Err(error) => {
+                if !stopped_by_host(&*self.chat, &error) {
+                    log::warn!(
+                        target: LOG_TARGET,
+                        "Study classification failed after retries: {error}"
+                    );
+                }
+                QualityAssessment::unclassified()
+            }
         }
     }
 }

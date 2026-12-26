@@ -109,7 +109,7 @@ impl RiskOfBiasJudgement {
     /// Convert a string, tolerating case and the common variations.
     ///
     /// Anything unrecognised falls back to [`Self::Unclear`] rather than
-    /// failing — Python warns and does the same. A judgement is a *reading of
+    /// failing, and is logged at WARNING, as in Python. A judgement is a *reading of
     /// evidence*, and refusing to produce one because a model spelled it oddly
     /// would lose the domain entirely.
     #[must_use]
@@ -117,7 +117,14 @@ impl RiskOfBiasJudgement {
         match value.to_lowercase().trim() {
             "low" | "low risk" | "low_risk" => RiskOfBiasJudgement::Low,
             "high" | "high risk" | "high_risk" => RiskOfBiasJudgement::High,
-            _ => RiskOfBiasJudgement::Unclear,
+            "unclear" | "unclear risk" | "unclear_risk" | "unknown" => RiskOfBiasJudgement::Unclear,
+            _ => {
+                log::warn!(
+                    target: "bmlib.quality.cochrane_models",
+                    "Unknown RoB judgement '{value}', defaulting to UNCLEAR"
+                );
+                RiskOfBiasJudgement::Unclear
+            }
         }
     }
 }
@@ -426,17 +433,18 @@ impl CochraneParticipants {
         CochraneParticipants {
             // Python defaults a missing setting or population to
             // "Not reported", not to the empty string.
-            setting: string_or(data, "setting", "Not reported"),
-            population: string_or(data, "population", "Not reported"),
-            inclusion_criteria: string_vec(data, "inclusion_criteria"),
-            exclusion_criteria: string_vec(data, "exclusion_criteria"),
+            setting: json_fields::text_or(data, "setting", "Not reported"),
+            population: json_fields::text_or(data, "population", "Not reported"),
+            inclusion_criteria: json_fields::str_list(data, "inclusion_criteria"),
+            exclusion_criteria: json_fields::str_list(data, "exclusion_criteria"),
             // Python's `as_int`: `"120"` and `120.7` are both 120.
-            total_participants: json_fields::as_int(data.get("total_participants")),
-            group_sizes: int_map(data.get("group_sizes")),
-            baseline_characteristics_reported: data
-                .get("baseline_characteristics_reported")
-                .and_then(serde_json::Value::as_bool)
-                .unwrap_or(false),
+            total_participants: json_fields::int(data, "total_participants"),
+            group_sizes: json_fields::int_map(data, "group_sizes"),
+            baseline_characteristics_reported: json_fields::flag(
+                data,
+                "baseline_characteristics_reported",
+            )
+            .unwrap_or(false),
         }
     }
 }
@@ -486,11 +494,11 @@ impl CochraneInterventions {
     #[must_use]
     pub fn from_json(data: &serde_json::Value) -> Self {
         CochraneInterventions {
-            description: string_or(data, "description", "Not reported"),
-            intervention_groups: string_vec(data, "intervention_groups"),
-            control_description: optional_string(data, "control_description"),
-            duration: optional_string(data, "duration"),
-            setting: optional_string(data, "setting"),
+            description: json_fields::text_or(data, "description", "Not reported"),
+            intervention_groups: json_fields::str_list(data, "intervention_groups"),
+            control_description: json_fields::text(data, "control_description"),
+            duration: json_fields::text(data, "duration"),
+            setting: json_fields::text(data, "setting"),
         }
     }
 }
@@ -540,11 +548,11 @@ impl CochraneOutcomes {
     #[must_use]
     pub fn from_json(data: &serde_json::Value) -> Self {
         CochraneOutcomes {
-            description: string_or(data, "description", "Not reported"),
-            primary_outcomes: string_vec(data, "primary_outcomes"),
-            secondary_outcomes: string_vec(data, "secondary_outcomes"),
-            outcome_timepoints: string_vec(data, "outcome_timepoints"),
-            outcome_assessment_methods: string_vec(data, "outcome_assessment_methods"),
+            description: json_fields::text_or(data, "description", "Not reported"),
+            primary_outcomes: json_fields::str_list(data, "primary_outcomes"),
+            secondary_outcomes: json_fields::str_list(data, "secondary_outcomes"),
+            outcome_timepoints: json_fields::str_list(data, "outcome_timepoints"),
+            outcome_assessment_methods: json_fields::str_list(data, "outcome_assessment_methods"),
         }
     }
 }
@@ -590,13 +598,13 @@ impl CochraneNotes {
     #[must_use]
     pub fn from_json(data: &serde_json::Value) -> Self {
         CochraneNotes {
-            follow_up_periods: string_vec(data, "follow_up_periods"),
-            funding_source: optional_string(data, "funding_source"),
-            conflicts_of_interest: optional_string(data, "conflicts_of_interest"),
-            ethical_approval: optional_string(data, "ethical_approval"),
-            trial_registration: optional_string(data, "trial_registration"),
-            publication_status: optional_string(data, "publication_status"),
-            additional_notes: string_vec(data, "additional_notes"),
+            follow_up_periods: json_fields::str_list(data, "follow_up_periods"),
+            funding_source: json_fields::text(data, "funding_source"),
+            conflicts_of_interest: json_fields::text(data, "conflicts_of_interest"),
+            ethical_approval: json_fields::text(data, "ethical_approval"),
+            trial_registration: json_fields::text(data, "trial_registration"),
+            publication_status: json_fields::text(data, "publication_status"),
+            additional_notes: json_fields::str_list(data, "additional_notes"),
         }
     }
 
@@ -732,15 +740,14 @@ impl CochraneStudyCharacteristics {
     /// a missing key). Infallible, because no field is required any more.
     #[must_use]
     pub fn from_json(data: &serde_json::Value) -> Self {
-        let null = serde_json::Value::Null;
-        let section = |key: &str| data.get(key).unwrap_or(&null);
+        let section = |key: &str| json_fields::mapping(data, key);
         CochraneStudyCharacteristics {
             study_id: string_or(data, "study_id", "Not reported"),
-            methods: string_or(data, "methods", "Not reported"),
-            participants: CochraneParticipants::from_json(section("participants")),
-            interventions: CochraneInterventions::from_json(section("interventions")),
-            outcomes: CochraneOutcomes::from_json(section("outcomes")),
-            notes: CochraneNotes::from_json(section("notes")),
+            methods: json_fields::text_or(data, "methods", "Not reported"),
+            participants: CochraneParticipants::from_json(&section("participants")),
+            interventions: CochraneInterventions::from_json(&section("interventions")),
+            outcomes: CochraneOutcomes::from_json(&section("outcomes")),
+            notes: CochraneNotes::from_json(&section("notes")),
             document_id: data.get("document_id").and_then(serde_json::Value::as_i64),
             document_title: optional_string(data, "document_title"),
             pmid: optional_string(data, "pmid"),
@@ -1045,31 +1052,6 @@ fn string_or(data: &serde_json::Value, key: &str, default: &str) -> String {
     optional_string(data, key).unwrap_or_else(|| default.to_string())
 }
 
-/// Python's `as_int_map`: the entries of a JSON object whose values read as counts.
-///
-/// Every value goes through Python's `as_int` — an integer verbatim, a finite
-/// float truncated, a numeric **string** parsed with `int()`, and a `bool`, a
-/// non-finite float or a non-integer string refused — and an entry that does not
-/// read is dropped. A non-object (an absent key, a `null`, a bare string) is
-/// `None`. Python logs the drop at DEBUG; the port does not log.
-fn int_map(value: Option<&serde_json::Value>) -> Option<serde_json::Value> {
-    let object = value?.as_object()?;
-    let mut counts = serde_json::Map::with_capacity(object.len());
-    for (key, raw) in object {
-        if let Some(count) = json_fields::as_int(Some(raw)) {
-            counts.insert(key.clone(), serde_json::Value::from(count));
-        }
-    }
-    Some(serde_json::Value::Object(counts))
-}
-
 fn string_vec(data: &serde_json::Value, key: &str) -> Option<Vec<String>> {
-    data.get(key)
-        .and_then(serde_json::Value::as_array)
-        .map(|a| {
-            a.iter()
-                .filter_map(serde_json::Value::as_str)
-                .map(str::to_string)
-                .collect()
-        })
+    json_fields::as_strings(data.get(key))
 }

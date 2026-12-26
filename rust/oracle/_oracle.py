@@ -15,6 +15,35 @@ one source (#361).
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+
+@contextmanager
+def logged(package: str) -> Iterator[list[str]]:
+    """Record what the loggers under ``package`` say, one line a record.
+
+    ``LEVEL logger message``, from DEBUG up: what the Rust harness reads back
+    with ``log_capture::take_lines``, so a line one language drops or words
+    differently fails the oracle (#958).
+    """
+    lines: list[str] = []
+
+    class Keep(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            lines.append(f"{record.levelname} {record.name} {record.getMessage()}")
+
+    logger = logging.getLogger(package)
+    handler, level = Keep(), logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+    try:
+        yield lines
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+
 
 def named_exception(named: str) -> Exception:
     """An exception whose ``type(exc).__name__`` is the name ``named`` carries.

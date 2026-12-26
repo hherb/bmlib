@@ -117,14 +117,7 @@ pub fn as_float(value: Option<&Value>, default: f64) -> f64 {
 /// findings is a claim nobody made.
 #[must_use]
 pub fn as_string_list(value: Option<&Value>) -> Vec<String> {
-    match value {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(Value::as_str)
-            .map(str::to_string)
-            .collect(),
-        _ => Vec::new(),
-    }
+    json_fields::as_strings(value).unwrap_or_default()
 }
 
 /// A design name from JSON, defaulting to `"unknown"`.
@@ -160,9 +153,10 @@ pub fn as_blinding(value: Option<&Value>) -> Option<String> {
 /// the caller's batch down.
 #[must_use]
 pub fn parse_classification(data: &Value) -> QualityAssessment {
-    let design = as_design(data.get("study_design"));
-    let confidence = py_clamp(as_float(data.get("confidence"), 0.5), 0.0, 1.0);
-    let sample_size = as_int(data.get("sample_size"));
+    let design = json_fields::design(data, "study_design");
+    let confidence = json_fields::float(data, "confidence").unwrap_or(0.5);
+    let confidence = py_clamp(confidence, 0.0, 1.0);
+    let sample_size = json_fields::int(data, "sample_size");
     let blinding = as_blinding(data.get("blinding"));
 
     QualityAssessment::from_classification(design, confidence, sample_size, blinding)
@@ -175,9 +169,9 @@ pub fn parse_classification(data: &Value) -> QualityAssessment {
 /// `bias_risk` mapping.
 #[must_use]
 pub fn parse_assessment(data: &Value) -> QualityAssessment {
-    let design = as_design(data.get("study_design"));
-    let chars = as_mapping(data.get("design_characteristics"));
-    let bias_data = as_mapping(data.get("bias_risk"));
+    let design = json_fields::design(data, "study_design");
+    let chars = json_fields::mapping(data, "design_characteristics");
+    let bias_data = json_fields::mapping(data, "bias_risk");
 
     // The four design flags read as **booleans or not at all**.
     //
@@ -190,12 +184,13 @@ pub fn parse_assessment(data: &Value) -> QualityAssessment {
     // What is preserved is the distinction that matters: an **absent** flag is
     // `None`, not `false`, so a model that said nothing is not recorded as having
     // denied it.
-    let flag = |key: &str| chars.get(key).and_then(Value::as_bool);
+    let flag = |key: &str| json_fields::flag(&chars, key);
 
     // `max(0.0, min(hi, x))`, not `f64::clamp`: the two differ on `-0.0`.
-    let quality_score = py_clamp(as_float(data.get("quality_score"), 0.0), 0.0, 10.0);
-    let confidence = py_clamp(as_float(data.get("confidence"), 0.5), 0.0, 1.0);
-    let sample_size = as_int(data.get("sample_size"));
+    let quality_score = json_fields::float(data, "quality_score").unwrap_or(0.0);
+    let quality_score = py_clamp(quality_score, 0.0, 10.0);
+    let confidence = json_fields::float(data, "confidence").unwrap_or(0.5);
+    let confidence = py_clamp(confidence, 0.0, 1.0);
 
     QualityAssessment {
         assessment_tier: 3,
@@ -203,19 +198,16 @@ pub fn parse_assessment(data: &Value) -> QualityAssessment {
         study_design: design,
         quality_tier: crate::quality::data_models::design_to_tier(design),
         quality_score,
-        evidence_level: data
-            .get("evidence_level")
-            .and_then(Value::as_str)
-            .map(str::to_string),
+        evidence_level: json_fields::text(data, "evidence_level"),
         is_randomized: flag("randomized"),
         is_controlled: flag("controlled"),
         is_blinded: as_blinding(chars.get("blinded")),
         is_prospective: flag("prospective"),
         is_multicenter: flag("multicenter"),
-        sample_size,
+        sample_size: json_fields::int(data, "sample_size"),
         confidence,
-        strengths: as_string_list(data.get("strengths")),
-        limitations: as_string_list(data.get("limitations")),
+        strengths: json_fields::str_list(data, "strengths").unwrap_or_default(),
+        limitations: json_fields::str_list(data, "limitations").unwrap_or_default(),
         extraction_details: vec!["Detailed assessment via LLM".to_string()],
         transparency_adjusted: false,
         // `BiasRisk::from_json` maps an unrecognised domain to `"unclear"`, so

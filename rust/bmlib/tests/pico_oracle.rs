@@ -241,7 +241,14 @@ fn the_rust_agent_agrees_with_the_python_one() {
             assert_eq!(got, want["value"], "{}: stored paper", case["name"]);
             continue;
         }
+        common::log_capture::start();
         let got = run(case);
+        assert_eq!(
+            json!(common::log_capture::take_lines("bmlib.quality")),
+            want["logged"],
+            "{}: logged",
+            case["name"]
+        );
         assert_eq!(
             got["result"], want["value"]["result"],
             "{}: result",
