@@ -5978,5 +5978,374 @@
         "study_id": ""
       }
     }
+  },
+  {
+    "logged": [
+      "WARNING bmlib.quality.cochrane_assessor Model reported an unusable confidence 'it\\'s high\\n\"x\"\\u200b'; recording none"
+    ],
+    "name": "log/a-confidence-with-a-quote-and-a-line-break",
+    "ok": true,
+    "value": {
+      "assessment_notes": null,
+      "assessment_version": "2.0.0",
+      "condensation_status": null,
+      "condensed_from_chars": null,
+      "evidence_level": null,
+      "overall_confidence": null,
+      "overall_quality_score": null,
+      "risk_of_bias": {
+        "allocation_concealment": {
+          "bias_type": "selection bias",
+          "domain": "Allocation concealment",
+          "judgement": "Low risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "baseline_characteristics": {
+          "bias_type": "selection bias",
+          "domain": "Baseline characteristics",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "baseline_outcome_measurements": {
+          "bias_type": "selection bias",
+          "domain": "Baseline outcome measurements",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_outcome_assessment_objective": {
+          "bias_type": "detection bias",
+          "domain": "Blinding of outcome assessment (objective outcomes)",
+          "judgement": "Unclear risk",
+          "outcome_type": "objective",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_outcome_assessment_subjective": {
+          "bias_type": "detection bias",
+          "domain": "Blinding of outcome assessment (subjective outcomes)",
+          "judgement": "Unclear risk",
+          "outcome_type": "subjective",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_participants_personnel": {
+          "bias_type": "performance bias",
+          "domain": "Blinding of participants and personnel",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "incomplete_outcome_data": {
+          "bias_type": "attrition bias",
+          "domain": "Incomplete outcome data",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "random_sequence_generation": {
+          "bias_type": "selection bias",
+          "domain": "Random sequence generation",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "selective_reporting": {
+          "bias_type": "reporting bias",
+          "domain": "Selective reporting",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        }
+      },
+      "study_characteristics": {
+        "created_at": null,
+        "document_id": null,
+        "document_title": null,
+        "doi": null,
+        "interventions": {
+          "control_description": null,
+          "description": "Not reported",
+          "duration": null,
+          "intervention_groups": null,
+          "setting": null
+        },
+        "methods": "Not reported",
+        "notes": {
+          "additional_notes": null,
+          "conflicts_of_interest": null,
+          "ethical_approval": null,
+          "follow_up_periods": null,
+          "funding_source": null,
+          "publication_status": null,
+          "trial_registration": null
+        },
+        "outcomes": {
+          "description": "Not reported",
+          "outcome_assessment_methods": null,
+          "outcome_timepoints": null,
+          "primary_outcomes": null,
+          "secondary_outcomes": null
+        },
+        "participants": {
+          "baseline_characteristics_reported": false,
+          "exclusion_criteria": null,
+          "group_sizes": null,
+          "inclusion_criteria": null,
+          "population": "Not reported",
+          "setting": "Not reported",
+          "total_participants": null
+        },
+        "pmid": null,
+        "study_id": ""
+      }
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading setting as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading population as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading inclusion_criteria as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading exclusion_criteria as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading total_participants as unstated: the answer was a bool",
+      "DEBUG bmlib.quality._json_fields Reading group_sizes as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading baseline_characteristics_reported as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading description as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading intervention_groups as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading control_description as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading duration as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading setting as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading description as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading primary_outcomes as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading secondary_outcomes as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading outcome_timepoints as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading outcome_assessment_methods as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading follow_up_periods as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading funding_source as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading conflicts_of_interest as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading ethical_approval as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading trial_registration as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading publication_status as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading additional_notes as unstated: the answer was a int"
+    ],
+    "name": "log/every-section-field",
+    "ok": true,
+    "value": {
+      "assessment_notes": null,
+      "assessment_version": "2.0.0",
+      "condensation_status": null,
+      "condensed_from_chars": null,
+      "evidence_level": null,
+      "overall_confidence": null,
+      "overall_quality_score": null,
+      "risk_of_bias": {
+        "allocation_concealment": {
+          "bias_type": "selection bias",
+          "domain": "Allocation concealment",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "baseline_characteristics": {
+          "bias_type": "selection bias",
+          "domain": "Baseline characteristics",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "baseline_outcome_measurements": {
+          "bias_type": "selection bias",
+          "domain": "Baseline outcome measurements",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_outcome_assessment_objective": {
+          "bias_type": "detection bias",
+          "domain": "Blinding of outcome assessment (objective outcomes)",
+          "judgement": "Unclear risk",
+          "outcome_type": "objective",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_outcome_assessment_subjective": {
+          "bias_type": "detection bias",
+          "domain": "Blinding of outcome assessment (subjective outcomes)",
+          "judgement": "Unclear risk",
+          "outcome_type": "subjective",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_participants_personnel": {
+          "bias_type": "performance bias",
+          "domain": "Blinding of participants and personnel",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "incomplete_outcome_data": {
+          "bias_type": "attrition bias",
+          "domain": "Incomplete outcome data",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "random_sequence_generation": {
+          "bias_type": "selection bias",
+          "domain": "Random sequence generation",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "selective_reporting": {
+          "bias_type": "reporting bias",
+          "domain": "Selective reporting",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        }
+      },
+      "study_characteristics": {
+        "created_at": null,
+        "document_id": null,
+        "document_title": null,
+        "doi": null,
+        "interventions": {
+          "control_description": null,
+          "description": "Not reported",
+          "duration": null,
+          "intervention_groups": null,
+          "setting": null
+        },
+        "methods": "Not reported",
+        "notes": {
+          "additional_notes": null,
+          "conflicts_of_interest": null,
+          "ethical_approval": null,
+          "follow_up_periods": null,
+          "funding_source": null,
+          "publication_status": null,
+          "trial_registration": null
+        },
+        "outcomes": {
+          "description": "Not reported",
+          "outcome_assessment_methods": null,
+          "outcome_timepoints": null,
+          "primary_outcomes": null,
+          "secondary_outcomes": null
+        },
+        "participants": {
+          "baseline_characteristics_reported": false,
+          "exclusion_criteria": null,
+          "group_sizes": null,
+          "inclusion_criteria": null,
+          "population": "Not reported",
+          "setting": "Not reported",
+          "total_participants": null
+        },
+        "pmid": null,
+        "study_id": ""
+      }
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading participants as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Reading notes as unstated: the answer was a int"
+    ],
+    "name": "log/sections-not-objects",
+    "ok": true,
+    "value": {
+      "assessment_notes": null,
+      "assessment_version": "2.0.0",
+      "condensation_status": null,
+      "condensed_from_chars": null,
+      "evidence_level": null,
+      "overall_confidence": null,
+      "overall_quality_score": null,
+      "risk_of_bias": {
+        "allocation_concealment": {
+          "bias_type": "selection bias",
+          "domain": "Allocation concealment",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "baseline_characteristics": {
+          "bias_type": "selection bias",
+          "domain": "Baseline characteristics",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "baseline_outcome_measurements": {
+          "bias_type": "selection bias",
+          "domain": "Baseline outcome measurements",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_outcome_assessment_objective": {
+          "bias_type": "detection bias",
+          "domain": "Blinding of outcome assessment (objective outcomes)",
+          "judgement": "Unclear risk",
+          "outcome_type": "objective",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_outcome_assessment_subjective": {
+          "bias_type": "detection bias",
+          "domain": "Blinding of outcome assessment (subjective outcomes)",
+          "judgement": "Unclear risk",
+          "outcome_type": "subjective",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "blinding_participants_personnel": {
+          "bias_type": "performance bias",
+          "domain": "Blinding of participants and personnel",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "incomplete_outcome_data": {
+          "bias_type": "attrition bias",
+          "domain": "Incomplete outcome data",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "random_sequence_generation": {
+          "bias_type": "selection bias",
+          "domain": "Random sequence generation",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        },
+        "selective_reporting": {
+          "bias_type": "reporting bias",
+          "domain": "Selective reporting",
+          "judgement": "Unclear risk",
+          "support_for_judgement": "Not reported or insufficient information to assess"
+        }
+      },
+      "study_characteristics": {
+        "created_at": null,
+        "document_id": null,
+        "document_title": null,
+        "doi": null,
+        "interventions": {
+          "control_description": null,
+          "description": "Not reported",
+          "duration": null,
+          "intervention_groups": null,
+          "setting": null
+        },
+        "methods": "Not reported",
+        "notes": {
+          "additional_notes": null,
+          "conflicts_of_interest": null,
+          "ethical_approval": null,
+          "follow_up_periods": null,
+          "funding_source": null,
+          "publication_status": null,
+          "trial_registration": null
+        },
+        "outcomes": {
+          "description": "Not reported",
+          "outcome_assessment_methods": null,
+          "outcome_timepoints": null,
+          "primary_outcomes": null,
+          "secondary_outcomes": null
+        },
+        "participants": {
+          "baseline_characteristics_reported": false,
+          "exclusion_criteria": null,
+          "group_sizes": null,
+          "inclusion_criteria": null,
+          "population": "Not reported",
+          "setting": "Not reported",
+          "total_participants": null
+        },
+        "pmid": null,
+        "study_id": ""
+      }
+    }
   }
 ]

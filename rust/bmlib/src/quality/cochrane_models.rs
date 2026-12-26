@@ -109,9 +109,9 @@ impl RiskOfBiasJudgement {
     /// Convert a string, tolerating case and the common variations.
     ///
     /// Anything unrecognised falls back to [`Self::Unclear`] rather than
-    /// failing, and is logged at WARNING, as in Python. A judgement is a *reading of
-    /// evidence*, and refusing to produce one because a model spelled it oddly
-    /// would lose the domain entirely.
+    /// failing, and is logged at WARNING, as in Python. A judgement is a
+    /// *reading of evidence*, and refusing to produce one because a model
+    /// spelled it oddly would lose the domain entirely.
     #[must_use]
     pub fn from_string(value: &str) -> Self {
         match value.to_lowercase().trim() {
@@ -871,12 +871,13 @@ impl CochraneStudyAssessment {
             _ => return Err("the assessment has no study_characteristics section".to_string()),
         };
         let risk_of_bias = match data.get("risk_of_bias") {
-            Some(value) if value.is_object() => CochraneRiskOfBias::from_json(value)?,
+            Some(value) if value.is_object() => value,
             _ => return Err("the assessment has no risk_of_bias section".to_string()),
         };
         Ok(CochraneStudyAssessment {
+            // First, as in Python: it logs, and a malformed domain ends the read.
             study_characteristics: CochraneStudyCharacteristics::from_json(characteristics),
-            risk_of_bias,
+            risk_of_bias: CochraneRiskOfBias::from_json(risk_of_bias)?,
             // Python's `as_float`: a numeric string is read, a bool or a
             // non-finite value is unstated.
             overall_quality_score: json_fields::as_float(data.get("overall_quality_score")),

@@ -1700,5 +1700,169 @@
       "strengths": [],
       "study_design": "COHORT_PROSPECTIVE"
     }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unknown: \"Crohn's\\ntrial\" is not a design label"
+    ],
+    "name": "parse_classification/design-with-a-quote-and-a-line-break",
+    "ok": true,
+    "value": {
+      "assessment_tier": 2,
+      "bias_risk": null,
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [],
+      "extraction_method": "llm_classifier",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unstated: the answer was a int"
+    ],
+    "name": "parse_assessment/log-design-number",
+    "ok": true,
+    "value": {
+      "assessment_tier": 3,
+      "bias_risk": {
+        "attrition": "unclear",
+        "detection": "unclear",
+        "performance": "unclear",
+        "reporting": "unclear",
+        "selection": "unclear"
+      },
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [
+        "Detailed assessment via LLM"
+      ],
+      "extraction_method": "llm_deep_assessment",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading study_design as unstated: the answer was a list"
+    ],
+    "name": "parse_classification/log-design-list",
+    "ok": true,
+    "value": {
+      "assessment_tier": 2,
+      "bias_risk": null,
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [],
+      "extraction_method": "llm_classifier",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading evidence_level as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading controlled as unstated: the answer was a int",
+      "DEBUG bmlib.quality._json_fields Reading prospective as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Reading multicenter as unstated: the answer was a list",
+      "DEBUG bmlib.quality._json_fields Reading strengths as unstated: the answer was a str",
+      "DEBUG bmlib.quality._json_fields Dropped 1 non-string member(s) of limitations"
+    ],
+    "name": "parse_assessment/log-every-other-field",
+    "ok": true,
+    "value": {
+      "assessment_tier": 3,
+      "bias_risk": {
+        "attrition": "unclear",
+        "detection": "unclear",
+        "performance": "unclear",
+        "reporting": "unclear",
+        "selection": "unclear"
+      },
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [
+        "Detailed assessment via LLM"
+      ],
+      "extraction_method": "llm_deep_assessment",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [
+        "a"
+      ],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [],
+      "study_design": "UNKNOWN"
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Dropped 1 non-string member(s) of strengths",
+      "DEBUG bmlib.quality._json_fields Reading limitations as unstated: the answer was a int"
+    ],
+    "name": "parse_assessment/log-lists-the-other-way-round",
+    "ok": true,
+    "value": {
+      "assessment_tier": 3,
+      "bias_risk": {
+        "attrition": "unclear",
+        "detection": "unclear",
+        "performance": "unclear",
+        "reporting": "unclear",
+        "selection": "unclear"
+      },
+      "confidence": 0.5,
+      "evidence_level": null,
+      "extraction_details": [
+        "Detailed assessment via LLM"
+      ],
+      "extraction_method": "llm_deep_assessment",
+      "is_blinded": null,
+      "is_controlled": null,
+      "is_multicenter": null,
+      "is_prospective": null,
+      "is_randomized": null,
+      "limitations": [],
+      "quality_score": 0.0,
+      "quality_tier": 0,
+      "sample_size": null,
+      "strengths": [
+        "a"
+      ],
+      "study_design": "UNKNOWN"
+    }
   }
 ]

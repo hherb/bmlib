@@ -8,9 +8,9 @@ directory is `sys.path[0]` and ``import _oracle`` resolves here. It is not named
 
 One home because the copies had already drifted once: `split_response` was
 written into both the bioRxiv and the OpenAlex dumper for #349, and the
-transport marker would have made a third. What belongs here is the **corpus's
-response vocabulary**, which is a property of the instrument rather than of any
-one source (#361).
+transport marker would have made a third. What belongs here is a property of the
+instrument rather than of any one source: the **corpus's response vocabulary**
+(#361) and the **log capture** (`logged`, #958).
 """
 
 from __future__ import annotations

@@ -909,7 +909,8 @@ impl<'a> CochraneAssessor<'a> {
         text: &str,
         label: &str,
     ) -> Option<(String, Vec<String>, ProcessingStatus)> {
-        // What Python's assessor logs itself; the rest is `CondenseRefusal::log`.
+        // Under this module's name: an empty digest, as Python's assessor logs it,
+        // and a missing condenser. The rest is `CondenseRefusal::log`.
         let refused =
             |reason: &str| warn(&format!("Could not condense the text of {label}: {reason}"));
         let Some(condenser) = self.condenser.as_mut() else {

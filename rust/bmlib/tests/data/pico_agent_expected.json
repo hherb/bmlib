@@ -3547,5 +3547,37 @@
         "study_type": "RCT"
       }
     }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Reading rationale as unstated: the answer was a int"
+    ],
+    "name": "suitability_rationale_not_text",
+    "ok": true,
+    "value": {
+      "messages": [
+        [
+          {
+            "content": "You are an expert in clinical research methodology and evidence-based medicine.\n\nCRITICAL RULES:\n1. Base everything ONLY on what is ACTUALLY PRESENT in the text\n2. DO NOT invent, assume, or fabricate any information\n3. Describe THIS study, not studies it references\n4. Return ONLY valid JSON, no explanation; use null, never NaN or Infinity, for a number you cannot give",
+            "role": "system"
+          },
+          {
+            "content": "Determine whether the document below is an INTERVENTION STUDY suitable for PICO (Population, Intervention, Comparison, Outcome) extraction.\n\nA document is SUITABLE if it is:\n- A randomized controlled trial (RCT)\n- A clinical trial with an intervention\n- A cohort study with an intervention or exposure\n- A case-control study\n- A comparative effectiveness study\n- Any primary research testing an intervention, treatment, or exposure\n\nA document is NOT SUITABLE if it is:\n- A systematic review or meta-analysis (it reviews other studies and does not test an intervention itself)\n- A narrative review or literature review\n- An editorial, commentary, or opinion piece\n- A case report or case series (no comparison group)\n- A cross-sectional survey (no intervention)\n- A basic science or laboratory study (not clinical)\n- A qualitative study without quantifiable outcomes\n\nKEY INDICATORS of an intervention study:\n- It tests a specific treatment, drug, procedure, or intervention\n- It has a defined patient population or study participants\n- It includes a control or comparison group (or a baseline comparison)\n- It measures specific outcomes or endpoints\n- It reports results from actual participants, not a review of literature\n\nAssess:\n1. is_intervention_study: does this study test an intervention, treatment or exposure on participants?\n2. has_comparison: does it have a control or comparison group?\n3. is_suitable: should PICO components be extracted? (true for an intervention study)\n4. confidence: how confident you are in this assessment (0.0-1.0)\n5. rationale: a brief explanation (2-3 sentences)\n6. study_type: the type of study (e.g. \"RCT\", \"cohort study\", \"systematic review\", \"case-control study\")\n\nDo not confuse a systematic review (which reviews other studies) with primary research. Look for evidence of actual participant enrollment and intervention. If uncertain, lean towards NOT SUITABLE and say why in the rationale.\n\nPaper Title: A trial\n\nPaper Text:\nAdults were randomised to metformin or placebo.\n\nRespond with JSON in exactly this shape:\n\n{\n    \"is_intervention_study\": true,\n    \"has_comparison\": true,\n    \"is_suitable\": true,\n    \"confidence\": 0.9,\n    \"rationale\": \"This is an RCT testing intervention X in population Y with control group Z.\",\n    \"study_type\": \"randomized controlled trial\"\n}",
+            "role": "user"
+          }
+        ]
+      ],
+      "result": {
+        "condensation_status": null,
+        "condensed_from_chars": null,
+        "confidence": null,
+        "has_comparison": null,
+        "is_intervention_study": null,
+        "is_suitable": true,
+        "notes": [],
+        "rationale": null,
+        "study_type": null
+      }
+    }
   }
 ]

@@ -81,9 +81,14 @@ pub fn take(target: &str) -> Vec<Record> {
 
 /// What `rust/oracle/_oracle.py`'s `logged` records for `package`: one
 /// `LEVEL logger message` line per record under it, with Python's level names.
+/// A record that names no `target:` carries its module's path instead, and is
+/// kept too, so a forgotten one fails the comparison.
 pub fn take_lines(package: &str) -> Vec<String> {
-    let under = format!("{package}.");
-    take_where(|record| record.target.starts_with(&under))
+    let under = [
+        format!("{package}."),
+        format!("{}::", package.replace('.', "::")),
+    ];
+    take_where(|record| under.iter().any(|name| record.target.starts_with(name)))
         .into_iter()
         .map(|record| {
             let level = match record.level {

@@ -148,7 +148,8 @@ The Python library is documented separately, in the repository's
     DEBUG, naming the field (`Reading sample_size as unstated: the answer was
     a bool`), as are dropped list members, dropped `group_sizes` entries and a
     design outside the vocabulary, under `bmlib.quality._json_fields`: Tiers 2
-    to 4 and PICO.
+    to 4 and PICO. An unusable confidence stays a WARNING, and a blinding value
+    outside the vocabulary is not logged, as in Python.
   - A refused condensation is logged at WARNING (`Could not condense the text
     of …: …`) by the full-text agents, PICO and PRISMA 2020, under
     `bmlib.quality._condense`. The Cochrane assessor's own line (#928) moves
@@ -158,12 +159,25 @@ The Python library is documented separately, in the repository's
     `CochraneAssessor` those, each unusable reply, and an assessment discarded
     for its confidence (INFO); both returned nothing in silence. A judgement
     outside the vocabulary is a WARNING under `bmlib.quality.cochrane_models`.
-    Neither they nor `QualityAgent` log a request the host's stop refused.
-  - An unusable confidence and a quote too short to search are printed as
-    Python's `repr` prints them, where they were JSON and Rust's `Debug`.
+    Neither they nor `QualityAgent` log a request the host's stop refused, nor
+    one that failed while the stop was set.
+  - `manager::assess` logs at INFO a Tier 3 answer it discards because it
+    names no study design, and what it falls back to.
+  - An unusable confidence, a quote too short to search and PRISMA's unasked
+    or unreadable items are printed as Python's `repr` prints them, where they
+    were JSON and Rust's `Debug`.
   - The `quality_llm`, `cochrane_assessor` and `pico_agent` oracles compare
-    every `bmlib.quality` log line of every case, so the wordings cannot
-    drift again.
+    every `bmlib.quality` log line their cases reach. No case reaches a failed
+    request, an empty paper, an unusable Cochrane reply or an assessment
+    discarded for its confidence: `tests/quality_agents.rs` pins those lines
+    in Rust alone.
+- **Text shown as Python's `repr` is quoted and escaped as Python does it**
+  (found by #958's review). It was put between single quotes and never
+  escaped, so a line break in a title or a model's reply broke a log line or
+  an error message in two, and `it's` read `'it's'`. It is now `"it's"`, and
+  line breaks and other unprintable characters are escaped (`\n`, `\x1b`).
+  The same text inside a list or an object, which a template can render into a
+  prompt, follows.
 - **A stop that only the chat or the condenser holds ends the run** (#963).
   A host can give its stop flag to the chat (`LlmChat::with_stop`), to the
   condenser's model (`LlmContextModel::with_stop`) and to the agent. Given to
@@ -305,8 +319,9 @@ The Python library is documented separately, in the repository's
 - **The Cochrane assessor says why it refused a condensation** (#928, as in
   Python). `assess` returned `None` for a refused condensation and logged
   nothing; it now logs one WARNING, `Could not condense the text of <label>:
-  <reason>` (a failed run, an empty digest, or a digest over the budget),
-  under the target `bmlib.quality.cochrane_assessor`.
+  <reason>`: a failed run or a digest over the budget under the target
+  `bmlib.quality._condense`, an empty digest under
+  `bmlib.quality.cochrane_assessor`.
 
 - **An appraisal file of many paired records is read in linear time** (#907),
   as in Python (the argument is the root `CHANGELOG.md`'s). `check_pairing`

@@ -4630,5 +4630,83 @@
         "evidence_level": 2
       }
     }
+  },
+  {
+    "name": "log/a-confidence-with-a-quote-and-a-line-break",
+    "fn": "cochrane_parse",
+    "args": {
+      "data": {
+        "risk_of_bias": {
+          "allocation_concealment": {
+            "judgement": "Low risk"
+          }
+        },
+        "overall_confidence": "it's high\n\"x\"​"
+      }
+    }
+  },
+  {
+    "name": "log/every-section-field",
+    "fn": "cochrane_parse",
+    "args": {
+      "data": {
+        "study_characteristics": {
+          "participants": {
+            "setting": 3,
+            "population": 3,
+            "inclusion_criteria": 3,
+            "exclusion_criteria": 3,
+            "total_participants": true,
+            "group_sizes": 3,
+            "baseline_characteristics_reported": 3
+          },
+          "interventions": {
+            "description": 3,
+            "intervention_groups": 3,
+            "control_description": 3,
+            "duration": 3,
+            "setting": 3
+          },
+          "outcomes": {
+            "description": 3,
+            "primary_outcomes": 3,
+            "secondary_outcomes": 3,
+            "outcome_timepoints": 3,
+            "outcome_assessment_methods": 3
+          },
+          "notes": {
+            "follow_up_periods": 3,
+            "funding_source": 3,
+            "conflicts_of_interest": 3,
+            "ethical_approval": 3,
+            "trial_registration": 3,
+            "publication_status": 3,
+            "additional_notes": 3
+          }
+        },
+        "risk_of_bias": {
+          "allocation_concealment": {
+            "judgement": "unknown"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "log/sections-not-objects",
+    "fn": "cochrane_parse",
+    "args": {
+      "data": {
+        "study_characteristics": {
+          "participants": "x",
+          "notes": 3
+        },
+        "risk_of_bias": {
+          "allocation_concealment": {
+            "judgement": "unknown"
+          }
+        }
+      }
+    }
   }
 ]

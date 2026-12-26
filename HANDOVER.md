@@ -18,21 +18,29 @@ PR 965, Rust only; no result changes, and nothing in Python's library does.
   under `bmlib.quality._condense` (not an empty digest, #925, nor a stop,
   #930), and what Tier 2 and Tier 4 say when they return nothing, found
   missing on the way.
-- **The two wordings are held together now**: the `quality_llm`,
-  `cochrane_assessor` and `pico_agent` oracles record every `bmlib.quality`
-  log line beside each case's result (`_oracle.logged`,
+- **The two wordings are held together where a case reaches the line**: the
+  `quality_llm`, `cochrane_assessor` and `pico_agent` oracles record every
+  `bmlib.quality` log line beside each case's result (`_oracle.logged`,
   `log_capture::take_lines`). They found two lines that had drifted. **A
   Python change to such a line now needs `rerun_rust_oracle.py --write`** and
   the same change in Rust. The other full-text agents' oracles do not record
-  them yet.
+  them yet, and no case reaches Tiers 2 to 4's failure lines, which
+  `quality_agents.rs` and `tiering.rs` pin in Rust alone.
+- **Found by the review**: `pyvalue::repr_str` never escaped, so a line break
+  in a model's reply broke a log line in two. It is CPython's `repr` now, in
+  every log line and error message that uses it.
 - **For the maintainer to confirm**: Tiers 2 to 4 do not log a request the
-  host's stop refused (#930's rule, extended; Python's tiers have no stop).
+  host's stop refused, nor one that failed for its own reason while the stop
+  was set (#930's and #963's rules, extended; Python's tiers have no stop).
+  They return what they return for a failure, so only the host's flag tells.
 - **#958 stays open** for its options 2 and 3 and for `chat_json`'s own retry
   lines (Python's carry the whole reply), all decisions. Also still unported:
   the `RiskOfBiasItem` constructor's WARNING, an unreadable `created_at`'s
-  DEBUG line and `assess_batch`'s closing INFO line.
+  DEBUG line, `assess_batch`'s closing INFO line, `manager.py`'s DEBUG lines,
+  `metadata_filter.py`'s one, and the lines of `context_processor/base.py` for
+  a failed batch (ERROR) and a skipped or truncated item (WARNING).
 
-## Merged 2026-12-17 to 12-25: what is still owed
+## Merged 2026-12-17 to 12-26: what is still owed
 
 Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations —
 `find_passage`'s contradiction guard*, and the sections for #952 and #957).
@@ -354,8 +362,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   `jats-8`, `html-2`, `pdf-9`).
 - **Tests on branch `fix/rust-logs-fields-958`**, the last measured
   (2026-12-26): Python 12,818 passed + 23 skipped with PostgreSQL 18; the oracle
-  46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,148 passed and
-  14 ignored, and the crate alone 2,196 and 15 with `pdf,html,keyring,meca`
+  46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,150 passed and
+  14 ignored, and the crate alone 2,198 and 15 with `pdf,html,keyring,meca`
   (**the default features skip every HTML contract case**), clippy
   `-D warnings`, `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded
   machine `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**:
@@ -388,9 +396,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 **126 open** on 2026-12-26 (`gh issue list --state open --limit 500`;
 re-count against `gh`). The newest (#755 to #960) are in the sections above;
 #556–#734 are not yet sorted into the lists below, and #577 stays open for its
-point 3. **Newest that needs no decision**: #944 (the title corpus in
-Cyrillic, Hangul and Greek); #960, #954 and what is left of #958 are the
-maintainer's.
+point 3. **Newest that need no decision**: #944 (the title corpus in
+Cyrillic, Hangul and Greek) and #958's unported log lines (above); #960, #954
+and the rest of #958 are the maintainer's.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

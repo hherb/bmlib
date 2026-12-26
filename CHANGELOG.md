@@ -126,9 +126,9 @@ All notable changes to bmlib are documented here. The format is based on
   or Tier 4 gave nothing, as Python does** (#958, Rust only; nothing in Python
   changes). The crate's CHANGELOG lists the lines. Three of the Rust port's
   oracles now record every `bmlib.quality` log line beside each case's result,
-  so a line one language drops or words differently fails the build. What an
-  app is told is unchanged: #958 stays open for its options 2 and 3, and for
-  `chat_json`'s own retry lines.
+  so a line a case reaches that one language drops or words differently fails
+  the build. What an app is told is unchanged: #958 stays open for its options
+  2 and 3, and for `chat_json`'s own retry lines.
 - **Rust: a stop that only the chat or the condenser holds ends the run**
   (#963, Rust only; Python's agent is its own chat, so the case cannot arise
   there). A host that gave its stop flag to `LlmChat` or `LlmContextModel` and

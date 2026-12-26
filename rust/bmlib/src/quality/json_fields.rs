@@ -16,11 +16,12 @@
 
 //! Python's `bmlib/quality/_json_fields.py`.
 //!
-//! Every read of a model's JSON reply in this package goes through these, so
-//! the rule is stated once: **absent, `null` and wrong-typed are the same
-//! answer — unstated**. A `bool` is refused by every numeric reader
-//! (`int(True)` is 1 and `float(True)` is 1.0, the most confident answer there
-//! is), and a non-finite float is refused because it is no measurement.
+//! Tiers 2 to 4, the Cochrane section models and PICO read a reply's typed
+//! fields through these, so the rule is stated once: **absent, `null` and
+//! wrong-typed are the same answer — unstated**. A `bool` is refused by every
+//! numeric reader (`int(True)` is 1 and `float(True)` is 1.0, the most
+//! confident answer there is), and a non-finite float is refused because it is
+//! no measurement.
 //!
 //! A numeric **string** is parsed, with Python's `int()` / `float()` rules:
 //! surrounding whitespace is stripped, a sign is accepted, and an underscore is

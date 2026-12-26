@@ -38,9 +38,11 @@ use bmlib::quality::cochrane_assessor::{
     parse_cochrane_assessment, render_condense_consolidation, render_condense_extraction,
     AssessOptions, CochraneAssessor, Condenser, LlmCondenser, StudyInput,
 };
+use bmlib::quality::cochrane_models::CochraneStudyAssessment;
 use bmlib::quality::data_models::BiasRisk;
 use bmlib::quality::quality_agent::QualityAgent;
 use bmlib::quality::study_classifier::StudyClassifier;
+use bmlib::quality::STOPPED_MESSAGE;
 use serde_json::{json, Value};
 
 mod common;
@@ -1122,9 +1124,28 @@ fn tier4_refuses_a_condensation_it_cannot_judge() {
     );
 }
 
-/// A chat whose every request fails, for a host that has or has not set its stop.
+/// A stored assessment's characteristics are read, and what they lost logged,
+/// before a malformed domain ends the read, as in Python (#958).
+#[test]
+fn a_stored_assessment_logs_its_characteristics_before_a_bad_domain() {
+    common::log_capture::start();
+    let stored =
+        json!({"study_characteristics": {"methods": 5, "participants": "x"}, "risk_of_bias": {}});
+    assert!(CochraneStudyAssessment::from_json(&stored).is_err());
+    assert_eq!(
+        common::log_capture::take_lines("bmlib.quality"),
+        [
+            "DEBUG bmlib.quality._json_fields Reading methods as unstated: the answer was a int",
+            "DEBUG bmlib.quality._json_fields Reading participants as unstated: the answer was a str",
+        ]
+    );
+}
+
+/// A chat whose every request fails with this message, for a host that has or
+/// has not set its stop.
 struct FailingChat {
     stopped: bool,
+    message: &'static str,
 }
 
 impl JsonChat for FailingChat {
@@ -1137,7 +1158,7 @@ impl JsonChat for FailingChat {
         _require_dict: bool,
     ) -> Result<ChatJsonOutcome, ChatJsonError> {
         Err(ChatJsonError::Transport {
-            message: "boom".to_string(),
+            message: self.message.to_string(),
             attempts: 1,
             retryable: true,
             status: None,
@@ -1149,14 +1170,19 @@ impl JsonChat for FailingChat {
     }
 }
 
-/// Each tier says why it has no answer, in Python's words (#958), and a
-/// host's stop is not a failure (#930).
+/// Each tier says why it has no answer, in Python's words up to the error's own
+/// text (#958), and a host's stop is not a failure (#930).
 #[test]
 fn a_tier_that_failed_says_why() {
     let options = AssessOptions::default;
-    for stopped in [false, true] {
+    // The last chat wraps one that holds a stop and does not say so itself.
+    for (stopped, message, is_logged) in [
+        (false, "boom", true),
+        (true, "boom", false),
+        (false, STOPPED_MESSAGE, false),
+    ] {
         common::log_capture::start();
-        let mut chat = FailingChat { stopped };
+        let mut chat = FailingChat { stopped, message };
         StudyClassifier::new(&mut chat).classify(Some("A trial"), None);
         QualityAgent::new(&mut chat).assess(Some("A trial"), None);
         CochraneAssessor::new(&mut chat).assess(Some("A trial"), Some("Text."), options());
@@ -1167,17 +1193,22 @@ fn a_tier_that_failed_says_why() {
             format!("WARNING bmlib.quality.cochrane_assessor Cochrane assessment of A trial failed: {error}"),
         ];
         let logged = common::log_capture::take_lines("bmlib.quality");
-        assert_eq!(logged, if stopped { &[][..] } else { &expected[..] });
+        assert_eq!(logged, if is_logged { &expected[..] } else { &[][..] });
     }
 
     // Nothing to ask about.
-    let mut chat = FailingChat { stopped: false };
+    let mut chat = FailingChat {
+        stopped: false,
+        message: "boom",
+    };
     StudyClassifier::new(&mut chat).classify(None, Some(" "));
+    QualityAgent::new(&mut chat).assess(None, Some(" "));
     CochraneAssessor::new(&mut chat).assess(None, Some(" "), options());
     assert_eq!(
         common::log_capture::take_lines("bmlib.quality"),
         [
             "WARNING bmlib.quality.study_classifier Cannot classify: both title and abstract are empty",
+            "WARNING bmlib.quality.quality_agent Cannot assess: both title and abstract are empty",
             "WARNING bmlib.quality.cochrane_assessor Cannot assess: both title and text are empty",
         ]
     );

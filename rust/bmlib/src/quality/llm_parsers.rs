@@ -61,8 +61,8 @@ const VALID_BLINDING: &[&str] = &["none", "single", "double", "triple"];
 /// The rule this module exists for: an object, or an empty one.
 ///
 /// A key that is absent, `null`, a string, an array or a number all read as **no
-/// mapping** rather than raising. Named because the same coercion serves four
-/// read sites, and a second spelling of it is the second place to get it wrong.
+/// mapping** rather than raising. The readers here go through
+/// `json_fields::mapping`, which also logs a value it refused (#958).
 #[must_use]
 pub fn as_mapping(value: Option<&Value>) -> Value {
     match value {
