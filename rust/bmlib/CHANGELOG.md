@@ -141,6 +141,29 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **What a model's reply lost, and why a condensation or a tier gave
+  nothing, is logged as Python logs it** (#958). Only log lines change; no
+  result does.
+  - A field of a reply that is present and of the wrong type is logged at
+    DEBUG, naming the field (`Reading sample_size as unstated: the answer was
+    a bool`), as are dropped list members, dropped `group_sizes` entries and a
+    design outside the vocabulary, under `bmlib.quality._json_fields`: Tiers 2
+    to 4 and PICO.
+  - A refused condensation is logged at WARNING (`Could not condense the text
+    of …: …`) by the full-text agents, PICO and PRISMA 2020, under
+    `bmlib.quality._condense`. The Cochrane assessor's own line (#928) moves
+    to that target, except for an empty digest and a missing condenser. The
+    agents do not log an empty digest, as in Python (#925), nor a stop (#930).
+  - `StudyClassifier` logs a failed request and an empty paper, and
+    `CochraneAssessor` those, each unusable reply, and an assessment discarded
+    for its confidence (INFO); both returned nothing in silence. A judgement
+    outside the vocabulary is a WARNING under `bmlib.quality.cochrane_models`.
+    Neither they nor `QualityAgent` log a request the host's stop refused.
+  - An unusable confidence and a quote too short to search are printed as
+    Python's `repr` prints them, where they were JSON and Rust's `Debug`.
+  - The `quality_llm`, `cochrane_assessor` and `pico_agent` oracles compare
+    every `bmlib.quality` log line of every case, so the wordings cannot
+    drift again.
 - **A stop that only the chat or the condenser holds ends the run** (#963).
   A host can give its stop flag to the chat (`LlmChat::with_stop`), to the
   condenser's model (`LlmContextModel::with_stop`) and to the agent. Given to

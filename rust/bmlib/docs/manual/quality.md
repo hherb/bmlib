@@ -239,7 +239,9 @@ assert_eq!(assessor.get_stats().successful_assessments, 1);
 `assess` returns `None` when no assessment could be made — both inputs empty,
 a failed request, a reply with no `risk_of_bias`, an `overall_confidence`
 below `AssessOptions::min_confidence` — never an all-`"Unclear risk"`
-stand-in. `get_stats()` counts every call. `assess_batch(&[StudyInput], min_confidence, progress)`
+stand-in. Each of these is logged under `bmlib.quality.cochrane_assessor`, as
+Python logs it; a request the host's stop refused is not *(unreleased, #958)*.
+`get_stats()` counts every call. `assess_batch(&[StudyInput], min_confidence, progress)`
 loops over typed `StudyInput` records where Python takes dicts.
 `collapse_risk_of_bias` reduces the nine domains to `BiasRisk`'s five, worst
 rank winning, and is an `Err(UnknownBiasType)` for an item whose `bias_type`
@@ -256,8 +258,8 @@ output ceiling. The result records `condensed_from_chars` and
 `condensation_status`. *(0.4.0, #609)* `.with_progress(|info| …)` hands
 the condensation's every `ProgressInfo` to a callback, Python's
 `condense_progress`, for both agents. `CochraneAssessor` logs one WARNING for
-a refused condensation, with its reason, a missing condenser's included,
-unless the condenser's `stop_requested()` is true: `LlmCondenser` answers with
+a refused condensation (under `bmlib.quality._condense`, or its own name for
+an empty digest), with its reason, a missing condenser's included, unless the condenser's `stop_requested()` is true: `LlmCondenser` answers with
 its model's, so a host's stop ends the run unlogged *(unreleased, #930)*.
 
 ```rust,ignore
@@ -416,7 +418,11 @@ each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
 as Python logs it: under `bmlib.quality.pico_agent` for PICO, and under
 `bmlib.quality._full_text_agent` for every other full-text agent (PRISMA
 2020, transparency, design, outcome, RoB 2). A `quotes` that is not a list is
-logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it.
+logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it. A
+refused condensation is logged at WARNING under `bmlib.quality._condense`
+(`Could not condense the text of …: …`), but not an empty digest, nor a run
+the host stopped. A field of the wrong type in a reply of PICO's or of Tiers 2
+to 4 is logged at DEBUG under `bmlib.quality._json_fields`, naming the field.
 
 *(unreleased, #963)* Give the stop flag to all three: the chat
 (`LlmChat::with_stop`), the condenser's model (`LlmContextModel::with_stop`)
