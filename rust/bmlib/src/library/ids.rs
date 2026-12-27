@@ -234,13 +234,29 @@ pub struct Installation {
     pub label: String,
 }
 
-/// True for the bidirectional control characters that could disguise text
-/// shown to people.
-pub(super) fn is_bidi_control(c: char) -> bool {
-    matches!(c, '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+/// True for a character that could disguise text shown to people: a control
+/// (Cc), one of Unicode's `Bidi_Control` characters (the Arabic letter mark,
+/// the marks, the embeddings and overrides, the isolates), or the line or
+/// paragraph separator, where most renderers break the line as they do at a
+/// newline (#865).
+///
+/// A folder name and a record's display text show it as a space; a label
+/// holding one is refused.
+pub(super) fn disguises_text(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{061C}'
+                | '\u{200E}'
+                | '\u{200F}'
+                | '\u{202A}'..='\u{202E}'
+                | '\u{2066}'..='\u{2069}'
+                | '\u{2028}'
+                | '\u{2029}'
+        )
 }
 
-/// `s` with each control or bidi character as a space.
+/// `s` with each character that [`disguises_text`] as a space.
 ///
 /// A record's title, first author and origin are shown to people (the
 /// manual clear), and another app may have written them, so they are
@@ -248,13 +264,7 @@ pub(super) fn is_bidi_control(c: char) -> bool {
 /// installation's label is refused instead.
 pub(super) fn display_text(s: &str) -> String {
     s.chars()
-        .map(|c| {
-            if c.is_control() || is_bidi_control(c) {
-                ' '
-            } else {
-                c
-            }
-        })
+        .map(|c| if disguises_text(c) { ' ' } else { c })
         .collect()
 }
 
@@ -287,7 +297,7 @@ impl Installation {
         if n == 0 || n > MAX_LABEL_CHARS {
             return Err(bad_inst("label", "must be 1 to 200 characters"));
         }
-        if label.chars().any(|c| c.is_control() || is_bidi_control(c)) {
+        if label.chars().any(disguises_text) {
             return Err(bad_inst("label", "must not hold control characters"));
         }
         Ok(Self {

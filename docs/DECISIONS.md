@@ -8218,9 +8218,16 @@ undo.
   "the edges of the display-text character set (#755)", by
   `display_text_is_written_clean` and by
   `a_record_holding_a_bidi_character_is_rewritten_clean_by_the_next_save`,
-  in both languages. What the set leaves out (U+061C, U+2028, U+2029), that
-  a cleaned field leaves no trace, and a title that cleans to a lone space
-  are #865.
+  in both languages. **The set also holds U+061C, U+2028 and U+2029** (#865
+  point 1; the maintainer's call of 2026-12-27): the Arabic letter mark is a
+  bidi control as U+200F is, and most renderers break the line at the two
+  separators. The one set was widened, not a second one made for display
+  text and folder names, so the label refuses them too. The cost is the one
+  argued against above for a title: a record whose installation's label
+  holds one of the three, which 0.14.0 accepted, is no longer read. A label
+  is a machine's name, typed once, so none is expected. Pinned by five
+  cases named for #865 in `library_cases.json`. That a cleaned field leaves
+  no trace, and a title that cleans to a lone space, are still #865.
 - **Links inside the library are refused; the root may be one** (#761). A
   record, source file or marker is read only if `lstat` says it is a regular
   file, and the open file must be a regular file too (`fstat`). **The open

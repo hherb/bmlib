@@ -28,7 +28,12 @@ from bmlib.publications.storage import _normalize_doi
 
 _APP = re.compile(r"[a-z0-9]{1,40}")
 _ID = re.compile(r"[a-z0-9-]{1,64}")
-_BIDI = frozenset("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+# Unicode's Bidi_Control characters: the Arabic letter mark (#865), the marks, the embeddings
+# and overrides, the isolates.
+_BIDI = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+# Neither Cc nor a bidi control, but most renderers break the line there, as they do at the
+# newline the control check already catches (#865).
+_LINE_SEPARATORS = "\u2028\u2029"
 
 
 def is_bidi_control(c: str) -> bool:
@@ -41,14 +46,24 @@ def _is_control(c: str) -> bool:
     return ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
 
 
+def disguises_text(c: str) -> bool:
+    """True for a character that could disguise text shown to people: a control (Cc), a bidi
+    control, or the line or paragraph separator (U+2028, U+2029).
+
+    A folder name and a record's display text show it as a space; a label holding one is
+    refused.
+    """
+    return _is_control(c) or is_bidi_control(c) or c in _LINE_SEPARATORS
+
+
 def display_text(s: str) -> str:
-    """*s* with each control or bidi character as a space.
+    """*s* with each character that :func:`disguises_text` as a space.
 
     A record's title, first author and origin are shown to people (the manual clear), and
     another app may have written them, so they are cleaned when a record is read and when
     it is written (#755). The installation's label is refused instead.
     """
-    return "".join(" " if _is_control(c) or is_bidi_control(c) else c for c in s)
+    return "".join(" " if disguises_text(c) else c for c in s)
 
 
 class SourceKind(str, Enum):  # noqa: UP042 (the brief fixes str + Enum)
@@ -221,7 +236,7 @@ class Installation:
             raise BadInstallation("id", "1-64 characters of a-z, 0-9 and -")
         if not 1 <= len(label) <= MAX_LABEL_CHARS:
             raise BadInstallation("label", "must be 1 to 200 characters")
-        if any(_is_control(c) or is_bidi_control(c) for c in label):
+        if any(disguises_text(c) for c in label):
             raise BadInstallation("label", "must not hold control characters")
         return cls(app, id, label)
 

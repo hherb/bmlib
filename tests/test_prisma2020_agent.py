@@ -54,7 +54,7 @@ from bmlib.quality.prisma2020_agent import (
     suitability_prompt_chars,
 )
 from bmlib.quality.prisma2020_checklist import item
-from bmlib.quality.prisma2020_models import Judgement
+from bmlib.quality.prisma2020_models import PrismaJudgement
 from bmlib.quality.prisma2020_parts import part_query
 
 TITLE = "Inhaled steroids in asthma: a systematic review"
@@ -150,9 +150,9 @@ def test_whole_paper_is_assessed_against_its_items() -> None:
     part = agent.assess_part(agent.prepare_part(TITLE, TEXT, IDS), IDS, min_similarity=SIM)
     assert [row.id for row in part.items] == IDS
     assert [row.judgement for row in part.items] == [
-        Judgement.PARTLY_REPORTED,
-        Judgement.NOT_REPORTED,
-        Judgement.REPORTED,
+        PrismaJudgement.PARTLY_REPORTED,
+        PrismaJudgement.NOT_REPORTED,
+        PrismaJudgement.REPORTED,
     ]
     assert part.condensed_from_chars is None
     messages = agent.llm.chat.call_args.kwargs["messages"]

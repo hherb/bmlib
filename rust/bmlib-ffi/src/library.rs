@@ -166,7 +166,8 @@ pub struct Installation {
     /// This installation, `[a-z0-9-]{1,64}`. Generate it once and keep it.
     pub id: String,
     /// A name a person recognises, such as the machine's: 1 to 200
-    /// characters, no control or bidirectional control characters.
+    /// characters, no control or bidirectional control characters and no
+    /// line or paragraph separator (U+2028, U+2029).
     pub label: String,
 }
 

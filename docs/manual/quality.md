@@ -26,7 +26,7 @@ Tier 2 runs by default when Tier 1's metadata result is not confident enough (`u
 | `pico_models` | `PicoExtraction`, `PicoPart`, `PicoSuitability`, `PicoError` *(0.12.0)*, `PicoPrepared` *(0.13.0)* | **No — produced by `pico_agent`** |
 | `prisma2020_checklist` | `CHECKLIST`, `ChecklistItem`, `ChecklistSection`, `KEY_ITEMS` — the PRISMA 2020 checklist as data *(unreleased)* | **No — read by `prisma2020_agent`** |
 | `prisma2020_parts` | `plan_parts`, `PartPlan`, `PartsError`, `part_query` — a run split to a reply budget *(unreleased)* | **No — called directly** |
-| `prisma2020_models` | `read_part_reply`, `shown_judgement`, `ItemAssessment`, `PartAssessment`, `Suitability` *(unreleased)* | **No — produced by `prisma2020_agent`** |
+| `prisma2020_models` | `read_part_reply`, `shown_judgement`, `ItemAssessment`, `PartAssessment`, `PrismaJudgement`, `Suitability` *(unreleased)* | **No — produced by `prisma2020_agent`** |
 | `prisma2020_agent` | `Prisma2020Agent` — PRISMA 2020 reporting, a part at a time, every judgement backed by a located quote *(unreleased)* | **No — called directly** |
 | `design_agent` | `DesignAgent`, `DesignProposal`, `ProposalError`, `QueryCondenser` — the paper's own design and RCT layout *(0.14.0)* | **No — called by `assess_unattended`, or directly** |
 | `outcome_agent` | `OutcomeAgent`, `OutcomeProposal`, `ProposedOutcome` — the primary outcomes and their results *(0.14.0)* | **No — called by `assess_unattended`, or directly** |
@@ -94,6 +94,7 @@ from bmlib.quality import (
     ChecklistSection,
     ItemAssessment,
     PartAssessment,
+    PrismaJudgement,
     PartPlan,
     PartsError,
     Prisma2020Agent,
@@ -156,7 +157,7 @@ from bmlib.quality import (
     DomainResult,
     Escalation,
     EscalationFailed,
-    Judgement,  # RoB 2's; PRISMA's is in prisma2020_models
+    Judgement,  # RoB 2's; PRISMA's is PrismaJudgement
     MachineAnswer,
     OutcomeRob2,
     Rob2Agent,
@@ -256,7 +257,7 @@ from bmlib.quality.evidence_ladder import settings_from_wire, settings_to_wire
 from bmlib.quality.extractors import find_sample_size, get_extracted_study_type
 from bmlib.quality.metadata_filter import classify_from_metadata
 from bmlib.quality.prisma2020_checklist import item
-from bmlib.quality.prisma2020_models import Judgement, read_suitability
+from bmlib.quality.prisma2020_models import read_suitability
 from bmlib.quality.quality_agent import QualityAgent
 from bmlib.quality.rob2_agent import d5_assessment, domain_result_from_dict
 from bmlib.quality.rob2_d5_facts import d5_answers
@@ -1323,7 +1324,7 @@ assess_part(prepared: PrismaPrepared, item_ids: Sequence[str], *, min_similarity
 
 ### What an item reports
 
-The model answers each item with one of five judgements (`Judgement`, from `bmlib.quality.prisma2020_models`): `reported`, `partly_reported`, `not_reported`, `reported_elsewhere` (a pointer to a supplement, protocol or registry record) or `not_applicable`. **The judgement shown is the model's only when the evidence allows it** (`shown_judgement`):
+The model answers each item with one of five judgements (`PrismaJudgement`): `reported`, `partly_reported`, `not_reported`, `reported_elsewhere` (a pointer to a supplement, protocol or registry record) or `not_applicable`. **The judgement shown is the model's only when the evidence allows it** (`shown_judgement`):
 
 | The model says | Shown as | `unbacked` |
 |---|---|---|
@@ -1585,7 +1586,7 @@ overall_judgement(five, escalate=False)    # Judgement.SOME_CONCERNS
 | Name | What it is |
 |---|---|
 | `Answer` | `Y`, `PY`, `PN`, `N`, `NI`. `Answer.parse` ignores case and surrounding space. `"NA"` is not an answer: a question that does not apply is not answered |
-| `Judgement` | `LOW`, `SOME_CONCERNS`, `HIGH` (PRISMA's `Judgement` is another type, in `prisma2020_models`) |
+| `Judgement` | `LOW`, `SOME_CONCERNS`, `HIGH` (PRISMA's is another type, `PrismaJudgement`) |
 | `Domain`, `DOMAINS_ALL` | `D1` to `D5`. `scope()` is a `Scope`: `STUDY` for D1 (randomisation), `OUTCOME` for the rest |
 | `Answers` | A mapping from question id (`"2.3"`) to `Answer`; a question not asked is absent |
 | `questions(domain)` | The domain's question ids, in order (22 in all) |

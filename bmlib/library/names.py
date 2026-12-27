@@ -26,7 +26,7 @@ from bmlib.library.constants import (
     MAX_FOLDER_NAME_BYTES,
     MAX_TITLE_CHARS_IN_NAME,
 )
-from bmlib.library.ids import PaperIds, PaperInfo, _is_control, is_bidi_control
+from bmlib.library.ids import PaperIds, PaperInfo, disguises_text
 
 # CPython 3.13's ``ntpath.isreserved`` list: the superscript digits and the console names count.
 _RESERVED = frozenset(
@@ -51,12 +51,11 @@ def _cut_title(s: str, limit: int) -> str:
 
 
 def _sanitise(s: str) -> str:
-    """NFC; forbidden, control and bidi characters to spaces; one space between words;
-    no leading dots or spaces, no trailing spaces.
+    """NFC; forbidden characters and those that disguise text to spaces; one space between
+    words; no leading dots or spaces, no trailing spaces.
     """
     spaced = "".join(
-        " " if c in _FORBIDDEN or _is_control(c) or is_bidi_control(c) else c
-        for c in unicodedata.normalize("NFC", s)
+        " " if c in _FORBIDDEN or disguises_text(c) else c for c in unicodedata.normalize("NFC", s)
     )
     return " ".join(spaced.split()).lstrip(". ")
 

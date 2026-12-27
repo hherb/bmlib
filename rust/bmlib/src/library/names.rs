@@ -18,7 +18,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 
-use super::ids::{is_bidi_control, PaperIds, PaperInfo};
+use super::ids::{disguises_text, PaperIds, PaperInfo};
 use super::{MAX_AUTHOR_CHARS_IN_NAME, MAX_FOLDER_NAME_BYTES, MAX_TITLE_CHARS_IN_NAME};
 use crate::pyvalue::{is_python_space, python_strip};
 
@@ -77,13 +77,13 @@ fn cut_title(s: &str, max: usize) -> String {
     chars[..end].iter().collect()
 }
 
-/// NFC; forbidden, control and bidi characters to spaces; whitespace runs to
-/// one space; no leading dots or spaces, no trailing spaces.
+/// NFC; forbidden characters and those that disguise text to spaces;
+/// whitespace runs to one space; no leading dots or spaces, no trailing spaces.
 fn sanitise(s: &str) -> String {
     let spaced: String = s
         .nfc()
         .map(|c| {
-            if "<>:\"/\\|?*".contains(c) || c.is_control() || is_bidi_control(c) {
+            if "<>:\"/\\|?*".contains(c) || disguises_text(c) {
                 ' '
             } else {
                 c

@@ -1,14 +1,36 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-27 (**#960 and #958's second option, branch
-`fix/second-look-refusals-960`**; before it PRs #937 to #966, each below or
+_Last updated: 2026-12-27 (**the maintainer's calls of that day, branch
+`fix/maintainer-calls-911-865`**; before it PRs #937 to #967, each below or
 in the CHANGELOG). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
-`v0.14.0` on `e7b7c98a`. **Owed, the maintainer's: publish crate 0.5.0**
-(crates.io serves 0.4.0, checked 2026-12-18), from a clean worktree of
-`e7b7c98a` (`HANDOVER_RUST.md`, *Publishing to crates.io*: remake the token
-link first, remove it after), or decide to go straight to 0.6.0._
+`v0.14.0` on `e7b7c98a`. **Crate 0.5.0 is not published and will not be**
+(crates.io serves 0.4.0, checked 2026-12-27): the maintainer's call of
+2026-12-27 is to go straight to 0.6.0._
 
-## This branch: a self-contradicting reply is asked again, every refusal named (#960, #958)
+## This branch: the maintainer's calls of 2026-12-27 (#911, #865 point 1)
+
+Python and Rust.
+
+- **#911**: PRISMA's `Judgement` is `PrismaJudgement`, exported from
+  `bmlib.quality` / `bmlib::quality`. The transparency agent's
+  `StatementAssessment` holds the same type, which the issue did not say;
+  **for the maintainer to confirm** that the name suits it too. The FFI's
+  `Export*` names stay with #496. **Owed downstream**: StudyAnalyzer
+  renames it at its re-pin.
+- **#865 point 1**: U+061C, U+2028 and U+2029 are in the one set
+  (`disguises_text`, both languages), so a folder name and display text
+  show each as a space and a label holding one is refused. **The cost**: a
+  record whose installation's label holds one, which 0.14.0 accepted, is
+  no longer read (DECISIONS, *A record's display text is cleaned, its label
+  refused*). **#865 stays open** for its points 2 and 3, the maintainer's.
+- **Also called that day, not in this branch**: #968 (the search goes on to
+  the fuzzy match when every exact occurrence is passed over as a
+  negation), and crate 0.5.0 (above). **For the release PR**: the crate's
+  CHANGELOG keeps its `[0.5.0]` section, so the notes for 0.6.0 must say
+  that 0.5.0 was never on crates.io and that a reader coming from 0.4.0
+  needs both sections.
+
+## PR #967 (merged): a self-contradicting reply is asked again, every refusal named (#960, #958)
 
 Python and Rust, the maintainer's calls of 2026-12-26. DECISIONS, *quality — a
 reply that contradicts itself is asked for again*.
@@ -127,10 +149,11 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (*Left open by
   #759*); no `/details` total has moved after age 0.5 in seven runs.
 
-**Decisions the maintainer owes before 0.15.0**: #911 (rename PRISMA's
-`Judgement` to `PrismaJudgement` and export it; the FFI's `Export*` names
-under #496), #865 (three, on the library's display text), and shutting #905
-(answered by PR #916's padding budget of 100,000 empty cells).
+**Decisions the maintainer owes before 0.15.0**: #496 (the FFI's four
+stability choices, the `Export*` names of #911 among them), #865's points 2
+and 3 (a cleaned field's trace, a title that cleans to a lone space), and
+shutting #905 (answered by PR #916's padding budget of 100,000 empty
+cells).
 
 ## The pre-release review of 2026-12-17: what it left open
 
@@ -140,7 +163,7 @@ agents that condense once refuse a `PARTIAL` digest (#906; PICO keeps one with
 its status, PRISMA refuses any status but `COMPLETED`), and a registry ID may
 have one white space between its registry's letters and its number (#908).
 
-- **Still open of what it filed**: #905 and #911 (above).
+- **Still open of what it filed**: #905 (above).
 - **Smaller, about twenty, none filed**, among them: a 1-second stop delay in
   the full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's
   `europepmc` ledger rows orphaned without a report note, wording differences
@@ -410,7 +433,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**126 open** on 2026-12-27, 125 once this branch's PR shuts #960
+**125 open** on 2026-12-27, 124 once this branch's PR shuts #911
 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
 (#755 to #968) are in the sections above; #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. **Newest that need no

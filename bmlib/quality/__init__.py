@@ -191,6 +191,7 @@ from bmlib.quality.prisma2020_checklist import (
 from bmlib.quality.prisma2020_models import (
     ItemAssessment,
     PartAssessment,
+    PrismaJudgement,
     Suitability,
     read_part_reply,
     shown_judgement,
@@ -308,6 +309,7 @@ __all__ = [
     "plan_parts",
     "ItemAssessment",
     "PartAssessment",
+    "PrismaJudgement",
     "Suitability",
     "read_part_reply",
     "shown_judgement",

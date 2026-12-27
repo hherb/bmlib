@@ -35,7 +35,7 @@ use serde_json::{json, Value};
 
 use super::pico_agent::verify_quotes;
 use super::pico_models::{PicoCitation, PicoContradictedQuote};
-use super::prisma2020_models::{shown_judgement, Judgement};
+use super::prisma2020_models::{shown_judgement, PrismaJudgement};
 use super::registry_ids::{is_registry_id, normalise, quote_holds_id};
 use crate::agents::json_type_name;
 use crate::pyvalue::python_strip;
@@ -268,9 +268,9 @@ pub struct StatementAssessment {
     /// The statement.
     pub statement: Statement,
     /// The model's claim.
-    pub model_judgement: Judgement,
+    pub model_judgement: PrismaJudgement,
     /// The judgement shown.
-    pub judgement: Judgement,
+    pub judgement: PrismaJudgement,
     /// Whether the claim was shown as `not_reported` for want of a quote.
     pub unbacked: bool,
     /// The model's explanation.
@@ -304,8 +304,8 @@ impl StatementAssessment {
     pub fn from_json(value: &Value) -> Result<Self, String> {
         Ok(StatementAssessment {
             statement: word(value, "statement", Statement::parse)?,
-            model_judgement: word(value, "model_judgement", Judgement::parse)?,
-            judgement: word(value, "judgement", Judgement::parse)?,
+            model_judgement: word(value, "model_judgement", PrismaJudgement::parse)?,
+            judgement: word(value, "judgement", PrismaJudgement::parse)?,
             unbacked: flag(value, "unbacked")?,
             explanation: text_of(value.get("explanation"), "explanation")?,
             data_level: match value.get("data_level") {
@@ -582,9 +582,9 @@ fn read_statement(
         entry.get("judgement"),
         "judgement",
         &prefix,
-        Judgement::parse,
+        PrismaJudgement::parse,
     )?;
-    if claimed == Judgement::ReportedElsewhere {
+    if claimed == PrismaJudgement::ReportedElsewhere {
         return Err(format!(
             "{name}: judgement reported_elsewhere is not accepted"
         ));

@@ -43,7 +43,7 @@ from typing import Any
 from bmlib.quality._full_text_agent import UnreadableReplyError
 from bmlib.quality.pico_agent import verify_quotes
 from bmlib.quality.pico_models import PicoCitation, PicoContradictedQuote, _read
-from bmlib.quality.prisma2020_models import Judgement, shown_judgement
+from bmlib.quality.prisma2020_models import PrismaJudgement, shown_judgement
 from bmlib.quality.registry_ids import _normalise, is_registry_id, quote_holds_id
 from bmlib.transparency.analyzer import is_industry_funder
 
@@ -177,8 +177,8 @@ class StatementAssessment:
     """One statement as shown: the model's claim, and what the evidence allows."""
 
     statement: Statement
-    model_judgement: Judgement
-    judgement: Judgement
+    model_judgement: PrismaJudgement
+    judgement: PrismaJudgement
     unbacked: bool
     explanation: str
     data_level: DataLevel | None
@@ -206,8 +206,8 @@ class StatementAssessment:
         level = _read(data, "data_level", str, nullable=True)
         return cls(
             statement=Statement(_read(data, "statement", str)),
-            model_judgement=Judgement(_read(data, "model_judgement", str)),
-            judgement=Judgement(_read(data, "judgement", str)),
+            model_judgement=PrismaJudgement(_read(data, "model_judgement", str)),
+            judgement=PrismaJudgement(_read(data, "judgement", str)),
             unbacked=_read(data, "unbacked", bool),
             explanation=_read(data, "explanation", str),
             data_level=None if level is None else DataLevel(level),
@@ -387,8 +387,8 @@ def _read_statement(
 ) -> StatementAssessment:
     """One statement's entry, under the strict-evidence rule."""
     name = statement.value
-    claimed = _word(entry.get("judgement"), "judgement", Judgement, f"{name}: ")
-    if claimed is Judgement.REPORTED_ELSEWHERE:
+    claimed = _word(entry.get("judgement"), "judgement", PrismaJudgement, f"{name}: ")
+    if claimed is PrismaJudgement.REPORTED_ELSEWHERE:
         raise UnreadableReplyError(f"{name}: judgement reported_elsewhere is not accepted")
     level = entry.get("data_level")
     if level is not None and statement is not Statement.DATA_AVAILABILITY:

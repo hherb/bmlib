@@ -1,6 +1,9 @@
 # HANDOVER — the Rust port of bmlib
 
-_Last updated: 2026-11-17. **0.5.0 is cut, not yet published**, on `release/0.14.0` with
+_2026-12-27. **0.5.0 will not be published**: the maintainer's call is to go straight to 0.6.0
+with Python's 0.15.0. The paragraph below is kept as the record of what 0.5.0 holds._
+
+_2026-11-17. **0.5.0 is cut, not yet published**, on `release/0.14.0` with
 Python's 0.14.0. The workspace version is bumped (and `bmlib_version()`'s doc, the FFI README,
 the manual's header), `BMLIB_VERSION` is `"0.14.0"` with the analyzer oracle regenerated, and
 `bmlib/CHANGELOG.md` has its `[0.5.0]` section. The changes the root CHANGELOG alone records

@@ -483,8 +483,9 @@ this section gives the Rust shapes.
 use bmlib::agents::{ChatJsonError, ChatJsonOutcome};
 use bmlib::llm::LLMMessage;
 use bmlib::quality::prisma2020_checklist::item;
-use bmlib::quality::prisma2020_models::Judgement;
-use bmlib::quality::{plan_parts, ChecklistItem, JsonChat, Prisma2020Agent, CHECKLIST};
+use bmlib::quality::{
+    plan_parts, ChecklistItem, JsonChat, Prisma2020Agent, PrismaJudgement, CHECKLIST,
+};
 use serde_json::{json, Value};
 # struct Canned(Vec<Value>);
 # impl JsonChat for Canned {
@@ -515,9 +516,9 @@ let mut agent = Prisma2020Agent::new(&mut chat);
 let prepared = agent.prepare_part("A review", &text, &plan.item_ids)?;
 let part = agent.assess_part(&prepared, &plan.item_ids, 0.9)?;
 
-assert_eq!(part.items[0].judgement, Judgement::Reported);
-assert_eq!(part.items[1].model_judgement, Judgement::Reported);
-assert_eq!(part.items[1].judgement, Judgement::NotReported); // no quote was located
+assert_eq!(part.items[0].judgement, PrismaJudgement::Reported);
+assert_eq!(part.items[1].model_judgement, PrismaJudgement::Reported);
+assert_eq!(part.items[1].judgement, PrismaJudgement::NotReported); // no quote was located
 assert!(part.items[1].unbacked);
 assert_eq!(part.unasked, ["99"]); // an integer id reads as its digits
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -525,8 +526,8 @@ assert_eq!(part.unasked, ["99"]); // an integer id reads as its digits
 
 `CHECKLIST` is a `const` array, so borrow it as `&'static` (as above) to hand
 its rows to `plan_parts`, or take rows from `prisma2020_checklist::item(id)`.
-`Judgement` and `read_suitability` are reached through `prisma2020_models`
-only, since the RoB 2 and PICO modules export the same names.
+`read_suitability` is reached through `prisma2020_models` only, since the PICO
+module exports the same name.
 
 The agent has `PicoAgent`'s builders: `with_stop`, `with_condenser`,
 `with_temperature`, `with_max_tokens` (default 16,384), `with_max_retries`
@@ -624,7 +625,8 @@ tables, the ladder's steps and weights, what counts as a failure) are
 Python's, in
 [quality.md](../../../../docs/manual/quality.md#unattended-evidence-weight-0140);
 this section gives the Rust shapes. Every name below is re-exported at
-`bmlib::quality`, and `Judgement` there is RoB 2's.
+`bmlib::quality`, and `Judgement` there is RoB 2's (PRISMA's is
+`PrismaJudgement`).
 
 The decision rules and the ladder are pure functions, with no model:
 
