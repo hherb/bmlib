@@ -41,8 +41,9 @@ wrong without reading here first.
   as `[12]` excepted; the word lists are English, Chinese and Japanese, and the
   other scripts without spaces reject any changed letter, #946). Either kind is
   rejected where it starts just past a negation while the quote reads as a
-  whole sentence (#950), or where it runs the source's exponent into its
-  number (`103` for `10³`; never the reverse, #528). The Rust port is held to
+  whole sentence (#950; an opening article the fuzzy window left out is
+  looked past, #971), or where it runs the source's exponent into its number
+  (`103` for `10³`; never the reverse, #528). The Rust port is held to
   it by the shared `tests/fixtures/passage_match.json` and an oracle, and
   ports `difflib.SequenceMatcher` crate-privately.
 - **`context_processor/`** — Hierarchical map-reduce for content that exceeds one context window: batch the items to fit, extract from each batch, feed the extractions back in as items, repeat until they fit. `IterativeContextProcessor` is the harness and has **no LLM dependency** — which is why it is a top-level package rather than living under `agents/`; only `LLMChunkProcessor` imports `BaseAgent`, and the package `__init__` resolves it through a PEP 562 `__getattr__` so that claim holds of the package and not merely of `base.py` (eager re-export pulled in `bmlib.templates` and jinja2, over half the import cost, for callers who only wanted the harness). `bmlib.llm.text_utils.process_with_map_reduce()` is the shallow case of the same idea (one map, one reduce, one string) and stays; this module uses that module's `TextChunker` when it splits an oversized item. `max_context_chars` is the guarantee the module makes — no batch handed to `extract_from_batch()` exceeds it — and the port from bmlibrarian fixed two separate ways upstream broke it (see "Measured, not assumed, in the batcher" below). `process()` holds no per-run state on the instance, so one processor can serve concurrent calls.

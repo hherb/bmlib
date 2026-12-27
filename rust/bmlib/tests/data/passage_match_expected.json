@@ -8945,7 +8945,7 @@
         "难以",
         "難以"
       ],
-      "version": 7
+      "version": 8
     }
   },
   {
@@ -17395,6 +17395,174 @@
       "similarity": 0.9901960784313726,
       "start": 0,
       "text": "It cut mortality in Li et al.¹² Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_971_em_dash_before_the_article",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9808917197452229,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_bracket_before_the_article",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9875,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_another_article_before_the_window",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9808917197452229,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_spaced_negation_article_in_the_window",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9937106918238994,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_no_article_in_the_source",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9565217391304348,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_clause_ends_before_the_article",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 100,
+      "exact": false,
+      "similarity": 0.9808917197452229,
+      "start": 23,
+      "text": "priori analyses were reported in the primary paper for both treatment groups."
+    }
+  },
+  {
+    "name": "find_passage/issue_971_negation_two_words_back",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 98,
+      "exact": false,
+      "similarity": 0.9808917197452229,
+      "start": 21,
+      "text": "priori analyses were reported in the primary paper for both treatment groups."
+    }
+  },
+  {
+    "name": "find_passage/issue_971_contraction_before_the_article",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9808917197452229,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_quote_without_the_article",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 93,
+      "exact": false,
+      "similarity": 0.9935483870967742,
+      "start": 16,
+      "text": "priori analyses were reported in the primary paper for both treatment groups."
+    }
+  },
+  {
+    "name": "find_passage/issue_971_quote_without_a_sentence_sign",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 92,
+      "exact": false,
+      "similarity": 0.9806451612903225,
+      "start": 16,
+      "text": "priori analyses were reported in the primary paper for both treatment groups"
+    }
+  },
+  {
+    "name": "find_passage/issue_971_ellipsis_ends_the_quote",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9685534591194969,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_exact_past_the_article",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_971_window_keeps_the_article_after_a_name",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 92,
+      "exact": false,
+      "similarity": 0.9931972789115646,
+      "start": 19,
+      "text": "the results were reported in the primary paper for both treatment groups."
+    }
+  },
+  {
+    "name": "find_passage/issue_971_under_the_threshold",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": null,
+      "exact": false,
+      "similarity": 0.8758169934640523,
+      "start": null,
+      "text": null
     }
   }
 ]

@@ -161,7 +161,7 @@ _KANA_VOICING_MARKS = frozenset("\u3099\u309a")
 # how _tokens cuts text, since each can turn an accepted quote into a rejected
 # one or back;
 # tests/test_passage_match.py pins it to a digest of the guard's code and data.
-CONTRADICTION_RULES_VERSION = 7
+CONTRADICTION_RULES_VERSION = 8
 # Differing tokens that state a number without a digit (#651).
 NUMBER_WORDS = frozenset(
     {
@@ -532,8 +532,9 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     it accepts one the match is rejected with similarity 1.0 and
     ``PassageContradiction.NEGATION``. A fuzzy match whose window starts so is
     rejected the same way, with its own similarity where no occurrence was
-    passed over. A clause quoted without either sign ("differ significantly"
-    from "did not differ significantly") is accepted.
+    passed over; an opening article the window left out is looked past (#971).
+    A clause quoted without either sign ("differ significantly" from "did not
+    differ significantly") is accepted.
 
     An occurrence is passed over in the same way, and a fuzzy match rejected,
     with ``PassageContradiction.NUMBER`` when the source's number has an
@@ -628,9 +629,9 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
         return rejected(best_similarity)
     before = _tokens_beside(text, norm_text, offsets, best_start, -1)
     after = _tokens_beside(text, norm_text, offsets, best_end, 1)
-    contradiction = _contradiction(
-        _tokens(norm_passage), _tokens(norm_text[best_start:best_end]), before=before, after=after
-    )
+    quoted_tokens = _tokens(norm_passage)
+    window_tokens = _tokens(norm_text[best_start:best_end])
+    contradiction = _contradiction(quoted_tokens, window_tokens, before=before, after=after)
     window, marks = _marked_tokens(text, norm_text, offsets, best_start, best_end)
     if contradiction is not None and marks:
         # Read again with its citation marks known, so that nothing accepted
@@ -640,7 +641,14 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     if _powers(text, norm_text, offsets, best_start, best_end) - powers:
         contradiction = PassageContradiction.NUMBER
     elif contradiction is None and _starts_past_negation(
-        first, norm_passage, text, norm_text, offsets, best_start
+        first,
+        norm_passage,
+        text,
+        norm_text,
+        offsets,
+        best_start,
+        # The window may leave out the article the passage opens with (#971).
+        past_article=quoted_tokens[0] in ARTICLES and window_tokens[:1] != quoted_tokens[:1],
     ):
         # A comma the passage drops must not be what gets it past the rule.
         contradiction = PassageContradiction.NEGATION
@@ -967,7 +975,14 @@ def _is_negation(token: str) -> bool:
 
 
 def _starts_past_negation(
-    first: str, passage: str, original: str, text: str, offsets: list[int], at: int
+    first: str,
+    passage: str,
+    original: str,
+    text: str,
+    offsets: list[int],
+    at: int,
+    *,
+    past_article: bool = False,
 ) -> bool:
     """Whether the passage reads as a sentence that the source, at ``at``, negates (#950).
 
@@ -985,6 +1000,12 @@ def _starts_past_negation(
         text: Normalised text.
         offsets: Offset map of ``text`` from :func:`normalize_with_offsets`.
         at: Where the occurrence, or a fuzzy match's window, starts in ``text``.
+        past_article: Whether a fuzzy match's window left out the article the
+            passage opens with. The source's article before ``at`` is then
+            looked past too (#971): "A priori analyses were reported, in ..."
+            is located in "Non-a priori analyses were reported in ..." as
+            "priori ...", since a window starts after a space and the "a" is
+            joined to the "Non-".
 
     Returns:
         True if the passage reads as a sentence and the source's word directly
@@ -1007,8 +1028,9 @@ def _starts_past_negation(
         gap -= 1
     for token in _tokens_beside(original, text, offsets, at, -1):
         if _is_word_char(token[-1]):
-            return _is_negation(token)
-        if token in _CLAUSE_ENDS:
+            if not (past_article and token in ARTICLES):
+                return _is_negation(token)
+        elif token in _CLAUSE_ENDS:
             return False
     return False
 

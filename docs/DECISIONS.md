@@ -6696,10 +6696,11 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
       place is not tried, and the match rejects as on `main`
       (`issue_968_five_passed_over_crowd_out_the_near_place`; with four it is
       found). Before PR 966 that text was rejected too.
-    - **Not this rule's** (#971, open, on `main` too): with no exact
-      occurrence, a fuzzy window that leaves out the quote's opening article
-      starts past the article, so `Non-a priori … reported in …` is cited at
-      0.98 for `A priori … reported, in …`.
+    - **Not this rule's** (#971, fixed since; *A fuzzy match's window*,
+      below): with no exact occurrence, a fuzzy window that leaves out the
+      quote's opening article starts past the article, so
+      `Non-a priori … reported in …` was cited at 0.98 for
+      `A priori … reported, in …`.
     - **The rest of the fuzzy search is as ever.** Only its best window is
       judged, so a second place past a negation that scores above a place
       without one still rejects (`issue_968_near_best_window_only`).
@@ -6737,6 +6738,38 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     0.99. Only the best window is tested, as for every contradiction, so an
     equally worded place further on is not tried
     (`issue_950_fuzzy_best_window_only`).
+    - **An opening article the window left out is looked past** (#971, found
+      by PR 970's review, on `main` before it). A fuzzy window starts after a
+      space. Where the source joins a negation to the article (`Non-a priori
+      …`, `No—the …`, `not/an …`) the best window therefore starts one word
+      in, and the word before it is the article:
+      `Non-a priori analyses were reported in …` was cited at 0.98 for
+      `A priori analyses were reported, in …`. When the quote opens with an
+      article and the window does not open with that word, the source's
+      article before the window is looked past and the word before it is
+      tested (`near-past-a-negation-glued-to-an-article-left-out`,
+      `-slash-before-an-article-left-out`). Each condition keeps a right
+      citation:
+      - a window that kept its article is tested as before, so
+        `The results were reported, in …` is still cited from
+        `In hepatitis non-A the results were reported in …`, where the `A`
+        is a name (`near-past-a-negation-glued-to-a-name-article-kept`);
+      - a quote that opens with no article is tested as before, so a list
+        item quoted with its dash, `- Results were reported, in …`, is still
+        cited from `… non-A results were reported in …`
+        (`-glued-to-a-name-quote-opening-on-a-dash`).
+
+      **Not covered**: a quote that leaves the article out altogether
+      (`Priori analyses were reported, in …` from `Non-a priori …`,
+      `issue_971_quote_without_the_article`). The negation is then a word
+      further off, as in `No such …` below, and telling the article `a` from
+      the name `A` would need the source's case. **Measured on generated text
+      only** (2026-12-28, 40,000 pairs, the script not committed): 3,561
+      differ from `main`, each accepted there and `NEGATION` here at the same
+      similarity, and each has a negation joined to an article directly
+      before `main`'s window. None joined to another word (`Then-a`, `pre-`,
+      `group A/`) moves, and no rejection becomes a match. No real quote of
+      this shape has been met. `CONTRADICTION_RULES_VERSION` 8.
   - **The cost: a clause quoted with its closing full stop inside the answer's
     own negation** (`did not <q>differ between the groups.</q>`) is rejected,
     and so is one after `without`, `cannot`, `failed` or `lack`, which the list

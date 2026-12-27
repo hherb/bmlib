@@ -9997,5 +9997,131 @@
    "text": "It cut mortality in Li et al.¹² Patients in the control arm did no better over five years of follow-up.",
    "min_similarity": 0.98
   }
+ },
+ {
+  "name": "find_passage/issue_971_em_dash_before_the_article",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. No—a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_bracket_before_the_article",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. Never (a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_another_article_before_the_window",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. Non-the priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_spaced_negation_article_in_the_window",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. No a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_no_article_in_the_source",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. Non-priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_clause_ends_before_the_article",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. None; then-a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_negation_two_words_back",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. Not then-a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_contraction_before_the_article",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. They weren't/a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_quote_without_the_article",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "It began. Non-a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_quote_without_a_sentence_sign",
+  "fn": "find_passage",
+  "args": {
+   "passage": "a priori analyses were reported, in the primary paper for both treatment groups",
+   "text": "It began. Non-a priori analyses were reported in the primary paper for both treatment groups",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_ellipsis_ends_the_quote",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups...",
+   "text": "It began. Non-a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_exact_past_the_article",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported in the primary paper for both treatment groups.",
+   "text": "It began. Non-a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_window_keeps_the_article_after_a_name",
+  "fn": "find_passage",
+  "args": {
+   "passage": "The results were reported, in the primary paper for both treatment groups.",
+   "text": "In hepatitis non-A the results were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_971_under_the_threshold",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported, in the primary paper for all of the groups.",
+   "text": "It began. Non-a priori analyses were reported in the primary paper for both treatment groups. It ended.",
+   "min_similarity": 0.95
+  }
  }
 ]

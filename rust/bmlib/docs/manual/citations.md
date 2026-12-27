@@ -208,7 +208,9 @@ rejected as `Negation`, with similarity 1.0 when it is verbatim. Since #528 so
 is one that runs the source's exponent into its number (`103` for `10³`), as
 `Number`. Since #968 a verbatim passage passed over for either is looked for
 near-verbatim elsewhere first, and rejected so only when no other place is
-accepted. `fold_char`, `normalize_with_offsets` and `occurs_once` are the
+accepted. Since #971 a near-verbatim window that leaves out the passage's
+opening article is tested past the source's article too (`Non-a priori …`).
+`fold_char`, `normalize_with_offsets` and `occurs_once` are the
 public normalisation, as in Python.
 `split_at_ellipses` cuts a quote at its ellipses, as Python's does, for
 `quality::verify_quotes` to locate an elided quote piece by piece
