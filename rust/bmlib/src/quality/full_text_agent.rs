@@ -41,7 +41,8 @@ use crate::quality::cochrane_assessor::{
     condense_checked, CondenseRefusal, Condenser, LlmCondenser,
 };
 use crate::quality::pico_agent::{
-    PICO_CONDENSE_CONSOLIDATION_PROMPT, PICO_CONDENSE_EXTRACTION_PROMPT, READ_ATTEMPTS,
+    unread_message, PICO_CONDENSE_CONSOLIDATION_PROMPT, PICO_CONDENSE_EXTRACTION_PROMPT,
+    READ_ATTEMPTS,
 };
 
 /// How much of the title names the paper in a log line or a condensation label.
@@ -392,7 +393,7 @@ pub(crate) fn condense_once_or_empty(
 ///
 /// [`Failure::Stopped`]; [`Failure::RequestFailed`] for a transport failure;
 /// [`Failure::Unreadable`] for a cut-off or unparseable reply, or when every
-/// reply was refused by `read` (the last message is carried).
+/// reply was refused by `read` (each refusal's message is carried, #958).
 pub fn ask_until_readable<T>(
     chat: &mut dyn JsonChat,
     system_prompt: &str,
@@ -403,7 +404,7 @@ pub fn ask_until_readable<T>(
     read: impl Fn(&Value) -> Result<T, String>,
 ) -> Result<T, Failure> {
     let messages = vec![LLMMessage::system(system_prompt), LLMMessage::user(prompt)];
-    let mut problem = String::new();
+    let mut problems = Vec::new();
     for attempt in 0..READ_ATTEMPTS {
         check_stop(stop)?;
         let data = match chat.chat_json(
@@ -439,13 +440,11 @@ pub fn ask_until_readable<T>(
                     "Unusable reply for {label} (attempt {}/{READ_ATTEMPTS}): {message}",
                     attempt + 1
                 );
-                problem = message;
+                problems.push(message);
             }
         }
     }
-    Err(Failure::Unreadable(format!(
-        "{label}: {READ_ATTEMPTS} replies could not be read: {problem}"
-    )))
+    Err(Failure::Unreadable(unread_message(label, &problems)))
 }
 
 #[cfg(test)]
@@ -513,9 +512,23 @@ mod tests {
         let Err(Failure::Unreadable(message)) = ask(&mut chat, None) else {
             panic!("refused")
         };
-        assert!(message.contains("n is not a number") && message.starts_with("label:"));
+        // #958: two replies refused for one reason name it once.
+        assert_eq!(
+            message,
+            "label: 2 replies could not be read: n is not a number"
+        );
         assert_eq!(chat.1, READ_ATTEMPTS);
         assert_eq!(logged(), [refusal(1), refusal(2)]);
+        // And replies refused for different reasons are both named.
+        let mut chat = Canned(vec![Ok(json!({})), Ok(json!({"n": "four"}))], 0);
+        let read = |v: &Value| v["n"].as_i64().ok_or_else(|| format!("n is {}", v["n"]));
+        assert_eq!(
+            ask_until_readable(&mut chat, "sys", "q", SAMPLING, None, "label", read),
+            Err(Failure::Unreadable(
+                "label: 2 replies could not be read: reply 1: n is null; reply 2: n is \"four\""
+                    .into()
+            ))
+        );
     }
 
     #[test]

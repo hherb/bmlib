@@ -642,22 +642,24 @@ fn citations_field(
 }
 
 /// What became of a reply's quotes, to end a message with; empty when it had
-/// none.
+/// none. A passage of `found` is named in the paper's own wording.
 fn refusals(
     not_found: &[String],
     contradicted: &[PicoContradictedQuote],
     dropped: usize,
+    found: &[PicoCitation],
 ) -> String {
-    let mut parts: Vec<String> = contradicted
+    let mut parts: Vec<String> = found
         .iter()
-        .map(|q| {
-            format!(
-                "contradicted ({}): \"{}\"",
-                q.contradiction.as_str(),
-                q.quote
-            )
-        })
+        .map(|c| format!("found: \"{}\"", c.text))
         .collect();
+    parts.extend(contradicted.iter().map(|q| {
+        format!(
+            "contradicted ({}): \"{}\"",
+            q.contradiction.as_str(),
+            q.quote
+        )
+    }));
     parts.extend(not_found.iter().map(|q| format!("not found: \"{q}\"")));
     if dropped > 0 {
         parts.push(format!("{dropped} not usable text"));
@@ -816,8 +818,7 @@ pub fn second_look_prompt(
 /// found, not found, contradicted and dropped, as [`verify_quotes`] gives
 /// them. The caller adds the last three to the measurement's own, so a
 /// refused quote and its reason reach the reader. `found: false` gives no
-/// passage: its quotes are checked and the last three come back all the same,
-/// and one found in `text` is not counted (#960).
+/// passage: its quotes are checked and the last three come back all the same.
 ///
 /// # Errors
 ///
@@ -825,7 +826,10 @@ pub fn second_look_prompt(
 /// with `found` true or false, or says `found` with no quote found in `text`:
 /// "found" on the model's word alone would leave the measurement looking
 /// missing (asked again, then the measurement is undecided). The message
-/// names each quote refused and why.
+/// names each quote refused and why. So is `found: false` beside a quote that
+/// is found in `text` (#960): the reply contradicts itself, and the flag alone
+/// would make a measurement missing that the paper may report. Its message
+/// names the passage found too.
 pub fn read_second_look(
     data: &Value,
     text: &str,
@@ -841,13 +845,18 @@ pub fn read_second_look(
     let (found, not_found, contradicted, dropped) =
         verify_quotes(data.get("quotes"), text, min_similarity).map_err(|e| e.to_string())?;
     if !found_flag {
-        // The flag stands, so a quote found beside it is not counted (#960).
+        if !found.is_empty() {
+            return Err(format!(
+                "found is false but a quote was found in the paper{}",
+                refusals(&not_found, &contradicted, dropped, &found)
+            ));
+        }
         return Ok((Vec::new(), not_found, contradicted, dropped));
     }
     if found.is_empty() {
         return Err(format!(
             "found is true but no quote was found in the paper{}",
-            refusals(&not_found, &contradicted, dropped)
+            refusals(&not_found, &contradicted, dropped, &[])
         ));
     }
     Ok((found, not_found, contradicted, dropped))

@@ -430,11 +430,16 @@ def build_facts() -> dict[str, Any]:
                 {"found": True, "quotes": ["not in the paper", 5]},
                 {"found": True, "quotes": ['It "fell" to 10³ copies – naïve']},
                 # Review of PR 959: the error lists contradicted, then not found, then the count,
-                # whatever the reply's order; and a found: false reply's lost quotes come back,
-                # where one found in the paper is not counted (#960).
+                # whatever the reply's order; and a found: false reply's lost quotes come back.
                 {"found": True, "quotes": ["not in the paper", 5, WRONG_NUMBER]},
                 {"found": False, "quotes": ["not in the paper", 5, WRONG_NUMBER]},
+                # #960: found: false beside a quote that is in the paper is refused, and the
+                # error names the passage found first, in the paper's wording.
                 {"found": False, "quotes": ["Function improved in both groups."]},
+                {
+                    "found": False,
+                    "quotes": [WRONG_NUMBER, 5, "function improved in both groups", "not there"],
+                },
                 {"found": True, "quotes": ["not in the paper"]},
                 {"found": True},
                 {"found": "yes"},

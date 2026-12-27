@@ -419,8 +419,10 @@ unknown provider or a missing API key included, is `RequestFailed`, during the
 condensation of a long text too (#616), where Python lets those propagate as
 exceptions (#573; see `docs/DECISIONS.md`).
 
-*(unreleased, #958)* A reply the reader refuses is asked for once more, and
-each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
+*(unreleased, #958)* A reply the reader refuses is asked for once more. When
+both are refused, the error names each refusal (`…: 2 replies could not be
+read: reply 1: …; reply 2: …`), and two refused for the same reason name it
+once. Each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
 as Python logs it: under `bmlib.quality.pico_agent` for PICO, and under
 `bmlib.quality._full_text_agent` for every other full-text agent (PRISMA
 2020, transparency, design, outcome, RoB 2). A `quotes` that is not a list is
@@ -942,11 +944,14 @@ read, its quotes not found, contradicted or unusable are added to its
 `OtherMeasurement`'s `quotes_not_found`, `contradicted` and `quotes_dropped`,
 after the first look's (#956). A reply is read when it says `found: true` and
 at least one of its quotes is found, or says `found: false`. A `found: true`
-reply with no quote found is asked for again; when the last reply fails that
-way, `second_look_error` names each of its quotes and why. The quotes of an
-earlier reply are not kept (#958). A `found: false` reply leaves the
-measurement missing whatever it quotes: a quote of it that is found in the
-paper is not counted and not kept (#960).
+reply with no quote found is asked for again, and so is a `found: false`
+reply with a quote that is found in the paper *(unreleased, #960)*: it
+contradicts itself, and the flag alone would make a measurement missing that
+the paper may report. When both replies are refused the measurement is
+undecided, and `second_look_error` names each reply's quotes and why
+(`reply 1: …; reply 2: …`; two replies refused for the same reason name it
+once, #958). The quotes of a refused reply are named there only, and are not
+added to the measurement's lists.
 
 *(unreleased, #958)* Each refused reply of any RoB 2 call is logged at
 WARNING under `bmlib.quality._full_text_agent`, and a failed domain, second

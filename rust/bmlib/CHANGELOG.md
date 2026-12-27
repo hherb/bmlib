@@ -141,6 +141,16 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **RoB 2 D5: `found: false` beside a quote that is in the paper is asked for
+  again** (#960, as in Python; the argument is the root `CHANGELOG.md`'s).
+  `rob2_d5_facts::read_second_look` refuses such a reply, naming the passage
+  found before the quotes lost; refused twice, the measurement is undecided
+  where it read missing.
+- **When every reply is refused, the error names each refusal** (#958's second
+  option, as in Python). `full_text_agent::ask_until_readable` and
+  `pico_agent`'s retry carried only the last refusal's message; it now reads
+  `…: 2 replies could not be read: reply 1: …; reply 2: …`, and two replies
+  refused for the same reason name it once, as before.
 - **What a model's reply lost, and why a condensation or a tier gave
   nothing, is logged as Python logs it** (#958). Only log lines change; no
   result does.
@@ -228,8 +238,8 @@ The Python library is documented separately, in the repository's
   dropped), not the found passages alone. The agent adds the last three to the
   `OtherMeasurement`'s own lists, and the error for a `found: true` reply with
   no quote found names each quote and why. A `found: false` reply's quotes are
-  checked too and those lost are kept; one found in the paper is still not
-  counted (#960).
+  checked too and those lost are kept; one found in the paper makes the reply
+  refused (#960, above).
 - **A refused reply and a failed RoB 2 call are logged, as Python logs them**
   (#958's first option). `full_text_agent::ask_until_readable` and
   `pico_agent`'s retry log each reply the reader refuses at WARNING

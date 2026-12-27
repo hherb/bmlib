@@ -1014,8 +1014,7 @@ class TestD5FromFacts:
 
     def test_a_quote_the_second_look_lost_is_kept_on_its_measurement(self) -> None:
         # #956: it vanished, so the reader never saw that a quote was refused.  Review of PR 959:
-        # it is added after the first look's, and a found: false reply's lost quote is kept too,
-        # where its quote found in the paper is not counted (#960).
+        # it is added after the first look's, and a found: false reply's lost quote is kept too.
         early, lost = "First look lost this.", "A passage the paper does not hold."
         wrong = "Outcome data were available for {}% of participants."
         named = [*_MEASUREMENTS[0]["named"], early, 7, wrong.format(91)]
@@ -1024,7 +1023,7 @@ class TestD5FromFacts:
             "other_measurements": [{**_MEASUREMENTS[0], "named": named}, _MEASUREMENTS[1]],
         }
         mixed = {"found": True, "quotes": [*_FOUND["quotes"], lost, wrong.format(90), 5]}
-        denied = {"found": False, "quotes": [lost, *_FOUND["quotes"]]}
+        denied = {"found": False, "quotes": [lost]}
         replies = low_run()[:-1] + [facts, mixed, denied]
         run = make_agent(*replies).assess("A trial", TEXT, [OUTCOME], min_similarity=SIM)
         d5 = assessed(run.outcomes[0].domains[3])
@@ -1081,6 +1080,35 @@ class TestD5FromFacts:
             'not found: "A passage the paper does not hold."'
         )
         assert (first.second_look_retryable, first.second_look_status) == (False, None)
+        assert d5.answers["5.2"].answer is Answer.PN
+
+    def test_a_found_false_beside_a_quote_in_the_paper_is_asked_again(self) -> None:
+        # #960: the reply contradicts itself; the flag made the measurement missing (5.2 PY, High)
+        # over a quote that is in the paper.  Asked again, then the measurement is undecided.
+        denied = {"found": False, "quotes": _FOUND["quotes"]}
+        replies = low_run()[:-1] + [_d5_with_measurements(), denied, _NOT_FOUND, _FOUND]
+        agent = make_agent(*replies)
+        run = agent.assess("A trial", TEXT, [OUTCOME], min_similarity=SIM)
+        assert agent.llm.chat.call_count == 8
+        d5 = assessed(run.outcomes[0].domains[3])
+        assert d5.facts is not None
+        assert d5.facts.measurements[0].missing()
+
+        unbacked = {"found": True, "quotes": ["A passage the paper does not hold."]}
+        replies = low_run()[:-1] + [_d5_with_measurements(), denied, unbacked, _FOUND]
+        run = make_agent(*replies).assess("A trial", TEXT, [OUTCOME], min_similarity=SIM)
+        d5 = assessed(run.outcomes[0].domains[3])
+        assert d5.facts is not None
+        first = d5.facts.measurements[0]
+        assert first.undecided() and not first.missing()
+        # #958: the error names every refusal, not only the last.
+        assert first.second_look_error == (
+            "RoB 2 D5 of 'A trial', second look at 'SBP at 24 weeks': 2 replies could not be read: "
+            "reply 1: found is false but a quote was found in the paper: "
+            'found: "Outcome data were available for 98% of participants."; '
+            "reply 2: found is true but no quote was found in the paper: "
+            'not found: "A passage the paper does not hold."'
+        )
         assert d5.answers["5.2"].answer is Answer.PN
 
     def test_a_stop_between_second_looks_ends_the_run(self) -> None:

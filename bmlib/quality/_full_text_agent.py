@@ -60,6 +60,7 @@ from bmlib.quality.pico_agent import (
     PICO_CONDENSE_EXTRACTION_PROMPT,
     STOPPED_MESSAGE,
     _check_similarity,
+    _unread_message,
 )
 from bmlib.templates import TemplateEngine
 
@@ -408,10 +409,11 @@ class _FullTextAgent(BaseAgent):
     ) -> _T:
         """Send the question and read the reply, asking again once if it is unreadable.
 
-        *read* raises :class:`UnreadableReplyError` for a reply it cannot use.
+        *read* raises :class:`UnreadableReplyError` for a reply it cannot use;
+        when every reply is refused, the error names each refusal (#958).
         """
         messages = [self.system_msg(system_prompt), self.user_msg(prompt)]
-        problem: UnreadableReplyError | None = None
+        problems: list[UnreadableReplyError] = []
         for attempt in range(_READ_ATTEMPTS):
             self._raise_if_stopped()
             try:
@@ -431,7 +433,7 @@ class _FullTextAgent(BaseAgent):
             try:
                 return read(data)
             except UnreadableReplyError as exc:
-                problem = exc
+                problems.append(exc)
                 logger.warning(
                     "Unusable reply for %s (attempt %d/%d): %s",
                     label,
@@ -440,6 +442,5 @@ class _FullTextAgent(BaseAgent):
                     exc,
                 )
         raise self._error(
-            AgentFailure.UNREADABLE,
-            f"{label}: {_READ_ATTEMPTS} replies could not be read: {problem}",
-        ) from problem
+            AgentFailure.UNREADABLE, _unread_message(label, [str(p) for p in problems])
+        ) from problems[-1]

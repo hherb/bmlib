@@ -2459,8 +2459,7 @@ pub(crate) mod tests {
     fn a_quote_the_second_look_lost_is_kept_on_its_measurement() {
         // #956: it vanished, so the reader never saw that a quote was refused.
         // Review of PR 959: it is added after the first look's, and a
-        // `found: false` reply's lost quote is kept too, where its quote found
-        // in the paper is not counted (#960).
+        // `found: false` reply's lost quote is kept too.
         let (early, lost) = (
             "First look lost this.",
             "A passage the paper does not hold.",
@@ -2477,12 +2476,7 @@ pub(crate) mod tests {
             json!(wrong(90)),
             json!(5),
         ]);
-        let mut denied = found();
-        denied["found"] = json!(false);
-        denied["quotes"]
-            .as_array_mut()
-            .expect("quotes")
-            .insert(0, json!(lost));
+        let denied = json!({"found": false, "quotes": [lost]});
         let mut chat = Scripted::new(d5_run(facts, vec![mixed, denied]));
         let run = Rob2Agent::new(&mut chat)
             .assess("A trial", TEXT, &[outcome("SBP")], SIM)
@@ -2542,6 +2536,48 @@ pub(crate) mod tests {
             assert!(!first.missing());
             assert_eq!(d5.answers["5.2"].answer, Answer::Pn);
         }
+    }
+
+    #[test]
+    fn a_found_false_beside_a_quote_in_the_paper_is_asked_again() {
+        // #960: the reply contradicts itself; the flag made the measurement
+        // missing (5.2 PY, High) over a quote that is in the paper. Asked
+        // again, then the measurement is undecided.
+        let mut denied = found();
+        denied["found"] = json!(false);
+        let mut chat = Scripted::new(d5_run(
+            d5_with_measurements(),
+            vec![denied.clone(), not_found(), found()],
+        ));
+        let run = Rob2Agent::new(&mut chat)
+            .assess("A trial", TEXT, &[outcome("SBP")], SIM)
+            .expect("run");
+        assert_eq!(chat.sent.len(), 8);
+        assert!(d5_of(&run).facts.as_ref().expect("facts").measurements[0].missing());
+
+        let unbacked = json!({"found": true, "quotes": ["A passage the paper does not hold."]});
+        let mut chat = Scripted::new(d5_run(
+            d5_with_measurements(),
+            vec![denied, unbacked, found()],
+        ));
+        let run = Rob2Agent::new(&mut chat)
+            .assess("A trial", TEXT, &[outcome("SBP")], SIM)
+            .expect("run");
+        let d5 = d5_of(&run);
+        let first = &d5.facts.as_ref().expect("facts").measurements[0];
+        assert!(first.undecided() && !first.missing());
+        // #958: the error names every refusal, not only the last.
+        assert_eq!(
+            first.second_look_error.as_deref(),
+            Some(
+                "RoB 2 D5 of 'A trial', second look at 'SBP at 24 weeks': 2 replies could not be \
+                 read: reply 1: found is false but a quote was found in the paper: found: \
+                 \"Outcome data were available for 98% of participants.\"; reply 2: found is \
+                 true but no quote was found in the paper: not found: \"A passage the paper \
+                 does not hold.\""
+            )
+        );
+        assert_eq!(d5.answers["5.2"].answer, Answer::Pn);
     }
 
     #[test]

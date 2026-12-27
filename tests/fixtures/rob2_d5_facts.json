@@ -1879,10 +1879,19 @@
      "Function improved in both groups."
     ]
    },
-   "found": [],
-   "quotes_not_found": [],
-   "contradicted": [],
-   "quotes_dropped": 0
+   "error": "found is false but a quote was found in the paper: found: \"Function improved in both groups.\""
+  },
+  {
+   "reply": {
+    "found": false,
+    "quotes": [
+     "Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. Pain at twelve weeks is shown in Figure 2.",
+     5,
+     "function improved in both groups",
+     "not there"
+    ]
+   },
+   "error": "found is false but a quote was found in the paper: found: \"Function improved in both groups\"; contradicted (number): \"Results: at 6 weeks mean pain was 3.1 versus 4.5 (p=0.01); this difference was significant. Pain at twelve weeks is shown in Figure 2.\"; not found: \"not there\"; 1 not usable text"
   },
   {
    "reply": {

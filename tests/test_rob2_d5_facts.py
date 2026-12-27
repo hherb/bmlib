@@ -196,10 +196,18 @@ def test_the_second_look():
     assert [c.text for c in found] == ["Function improved in both groups."]
     # #956: the quotes it lost come back too.
     assert (not_found, contradicted, dropped) == (["Not in it."], [], 1)
-    # Review of PR 959: so do a found: false reply's; one found in the paper is not counted (#960).
-    denied = {"found": False, "quotes": ["Function improved in both groups.", "Not in it.", 5]}
+    # Review of PR 959: so do a found: false reply's.
+    denied = {"found": False, "quotes": ["Not in it.", 5]}
     assert read_second_look(denied, PAPER, SIM) == ([], ["Not in it."], [], 1)
-    with pytest.raises(UnreadableReplyError, match="found"):
+    # #960: found: false beside a quote that is in the paper contradicts itself, and is refused.
+    denied["quotes"].insert(1, "Function improved in both groups.")
+    with pytest.raises(UnreadableReplyError) as caught:
+        read_second_look(denied, PAPER, SIM)
+    assert str(caught.value) == (
+        "found is false but a quote was found in the paper: "
+        'found: "Function improved in both groups."; not found: "Not in it."; 1 not usable text'
+    )
+    with pytest.raises(UnreadableReplyError, match="found is not true or false"):
         read_second_look({"found": "yes"}, PAPER, SIM)
 
 
