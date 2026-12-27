@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-28 (**#971, branch `fix/negation-past-article-971`**;
+_Last updated: 2026-12-28 (**#971, PR #973, `fix/negation-past-article-971`**;
 before it PRs #937 to #970, each below or in the CHANGELOG). **0.14.0 is on
 PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Crate 0.5.0
 is not published and will not be** (crates.io serves 0.4.0, checked
