@@ -9270,12 +9270,183 @@
   }
  },
  {
-  "name": "find_passage/issue_950_exact_no_fuzzy_fallback",
+  "name": "find_passage/issue_968_exact_then_near",
   "fn": "find_passage",
   "args": {
    "passage": "Significant differences were observed between the groups",
    "text": "Non-significant differences were observed between the groups at one year. At five years, significant differences were observed, between the groups in mortality.",
    "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_the_issues_quote",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious adverse events, increased mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_clause_cited_past_the_negation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious adverse events, increased mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_on_plain_words",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events were observed in",
+   "text": "No serious adverse events were observed in the control arm. In the treated arm, however, serious adverse events, were observed in nine patients.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_below_the_marked_window",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious, adverse events, increased, mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_under_the_threshold",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious adverse events, increased mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.99
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_past_a_negation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Adverse events were observed",
+   "text": "No adverse events were observed in group A. In group B no adverse events, were observed during the first year.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_contradicted",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients had 12 events in",
+   "text": "No patients had 12 events in the first year. In the second year, patients had 15 events in all.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_best_window_only",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Adverse events were observed in the treatment group.",
+   "text": "No adverse events were observed in the treatment group. Again no adverse events, were observed in the treatment group. Later on: adverse events, were observed in the treatment, group.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_every_occurrence_negated",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Adverse events were seen in group",
+   "text": "No adverse events were seen in group A. No adverse events were seen in group B.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_exponent_lost_too",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 103 cells were seen. Counts of 10³ cells were seen. Counts of 103 cells, were seen.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_exponent_lost_then_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell¹² here. Later, counts of 103 cells, fell again.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_exponent_lost_then_near_under_the_threshold",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell¹² here. Later, counts of 103 cells, fell again.",
+   "min_similarity": 0.99
+  }
+ },
+ {
+  "name": "find_passage/issue_968_exponent_lost_then_near_losing_it_too",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell here. Later, counts of 10³ cells, fell again.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_exponent_lost_both_verdicts_number_first",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 103 cells were seen. Counts of 10³ cells were seen.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_a_word_into_that_place",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported in the primary paper for both treatment groups.",
+   "text": "Non-a priori analyses were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_968_that_place_in_brackets_then_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events were observed in",
+   "text": "No (serious adverse events were observed in the control arm). In the treated arm, however, serious adverse events, were observed in nine patients.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_inside_a_passage_that_repeats_itself",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Events were seen events were seen",
+   "text": "Again no events were seen events were seen¹² Events were seen, events were, seen.",
+   "min_similarity": 0.85
+  }
+ },
+ {
+  "name": "find_passage/issue_968_four_passed_over_then_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_968_five_passed_over_crowd_out_the_near_place",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95
   }
  },
  {

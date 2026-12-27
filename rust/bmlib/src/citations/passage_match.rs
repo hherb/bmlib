@@ -40,7 +40,9 @@
 //! a word replaced or moved, the reason reported as [`PassageContradiction`]. So
 //! is one that starts just past a negation while the passage reads as a whole
 //! sentence (#950), and one whose exponent the passage lost ("10³" quoted as
-//! "103", #528); an exact match is passed over for either.
+//! "103", #528); an exact match is passed over for either, and with none left
+//! the fuzzy search runs for another place, where a window that overlaps one
+//! passed over is no candidate (#968).
 //!
 //! Rust's Unicode tables (the standard library's and `unicode-normalization`'s)
 //! are newer than Python's (15.1 in Python 3.13, older in 3.11 and 3.12), so
@@ -119,7 +121,7 @@ const KANA_VOICING_MARKS: [char; 2] = ['\u{3099}', '\u{309a}'];
 /// to how a passage is cut into tokens, since each can turn an accepted quote
 /// into a rejected one or back. Python's `CONTRADICTION_RULES_VERSION`, held
 /// equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 6;
+pub const CONTRADICTION_RULES_VERSION: u32 = 7;
 
 /// Differing tokens that state a number without a digit (#651).
 pub const NUMBER_WORDS: &[&str] = &[
@@ -709,7 +711,8 @@ pub struct PassageMatch {
     /// Why the best window was rejected although it reached the threshold.
     /// Only ever set without a span; with similarity 1.0 on a verbatim passage
     /// whose every occurrence starts just past a negation (#950) or has an
-    /// exponent the passage lost (#528).
+    /// exponent the passage lost (#528), and that was accepted at no other
+    /// place (#968).
     pub contradiction: Option<PassageContradiction>,
 }
 
@@ -751,23 +754,29 @@ impl std::error::Error for InvalidSimilarity {}
 /// An occurrence that starts just past a negation is passed over too when the
 /// passage reads as a whole sentence (it ends on a full stop that is no
 /// ellipsis, or opens with a capital the source does not have there; #950). If
-/// every occurrence is such a one the match is rejected with similarity 1.0
-/// and [`PassageContradiction::Negation`], and a fuzzy match whose window
-/// starts so is rejected the same way with its own similarity. A clause quoted
-/// without either sign ("differ significantly" from "did not differ
-/// significantly") is accepted.
+/// every occurrence is such a one the fuzzy search runs for another place
+/// (#968: the paper may say the same without the negation, a comma apart; a
+/// window that overlaps one of those occurrences is no candidate), and unless
+/// it accepts one the match is rejected with similarity 1.0 and
+/// [`PassageContradiction::Negation`]. A fuzzy match whose window starts so is
+/// rejected the same way, with its own similarity where no occurrence was
+/// passed over. A clause quoted without either sign ("differ significantly"
+/// from "did not differ significantly") is accepted.
 ///
-/// An occurrence is passed over, and a fuzzy match rejected, with
-/// [`PassageContradiction::Number`] when the source's number has an exponent
-/// that the passage writes as ordinary digits ("103" for "10³"; #528). The other
-/// way round is accepted: a text read from a PDF, or from JATS before #952's
-/// fix, has often lost the exponent itself, and a passage that has it is right.
+/// An occurrence is passed over in the same way, and a fuzzy match rejected,
+/// with [`PassageContradiction::Number`] when the source's number has an
+/// exponent that the passage writes as ordinary digits ("103" for "10³";
+/// #528). The other way round is accepted: a text read from a PDF, or from
+/// JATS before #952's fix, has often lost the exponent itself, and a passage
+/// that has it is right.
 ///
 /// A fuzzy match starts and ends on word boundaries (unless no boundary lies
 /// near an estimated edge). The match is accepted when the best similarity
 /// reaches `min_similarity` and the best window does not contradict the
 /// passage (then `contradiction` says how, see [`PassageContradiction`]); its
-/// span then holds the original source wording.
+/// span then holds the original source wording. A rejection after an exact
+/// occurrence was passed over is that occurrence's: similarity 1.0 and its
+/// reason, whatever the best window's own (#968).
 /// A similarity of 0.0 means no candidate location was found: no fragment of
 /// the passage occurs in the text, or every one that does occurs more than
 /// `SEED_MAX_OCCURRENCES` times.
@@ -807,6 +816,7 @@ pub fn find_passage(
             .any(|(number, count)| *count > passage_powers.get(number).copied().unwrap_or(0))
     };
     let mut found = exact_at(&norm_passage, &original, &norm_text, &offsets, 0);
+    let mut passed_over = Vec::new();
     let (mut past_negation, mut lost_exponent) = (false, false);
     while let Some(at) = found {
         let end = at + norm_passage.len();
@@ -817,23 +827,27 @@ pub fn find_passage(
         } else {
             return Ok(accepted(&original, &offsets, at, end, 1.0, true));
         }
+        passed_over.push(at);
         found = exact_at(&norm_passage, &original, &norm_text, &offsets, at + 1);
-    }
-    if lost_exponent || past_negation {
-        // No fuzzy search: no window scores above these occurrences, and the
-        // guard never falls back to a worse one.
-        return Ok(PassageMatch {
-            contradiction: Some(if lost_exponent {
-                PassageContradiction::Number
-            } else {
-                PassageContradiction::Negation
-            }),
-            ..PassageMatch::rejected(1.0)
-        });
     }
     if !fits_text(norm_passage.len(), norm_text.len(), min_similarity) {
         return Ok(PassageMatch::rejected(0.0));
     }
+    // Past the occurrences passed over the search goes on (#968), and a
+    // place it cannot accept leaves their verdict standing.
+    let rejected = |similarity: f64, contradiction: Option<PassageContradiction>| {
+        let (similarity, contradiction) = if lost_exponent {
+            (1.0, Some(PassageContradiction::Number))
+        } else if past_negation {
+            (1.0, Some(PassageContradiction::Negation))
+        } else {
+            (similarity, contradiction)
+        };
+        PassageMatch {
+            contradiction,
+            ..PassageMatch::rejected(similarity)
+        }
+    };
 
     let max_edits = max_edit_points(norm_passage.len(), norm_text.len(), min_similarity);
     let mut matcher = SequenceMatcher::new(&norm_passage);
@@ -848,13 +862,17 @@ pub fn find_passage(
             max_edits + 1,
             min_similarity,
         );
-        if similarity > best_similarity {
+        // A window that overlaps an occurrence passed over is that place again
+        // (a symbol before it, a word into it, or on over a citation mark), and
+        // no candidate.
+        let overlaps = |&at: &usize| at < end && start < at + norm_passage.len();
+        if similarity > best_similarity && !passed_over.iter().any(overlaps) {
             (best_similarity, best_start, best_end) = (similarity, start, end);
         }
     }
 
     if best_similarity < min_similarity {
-        return Ok(PassageMatch::rejected(best_similarity));
+        return Ok(rejected(best_similarity, None));
     }
     let reason = if loses_exponent(best_start..best_end) {
         Some(PassageContradiction::Number)
@@ -893,11 +911,8 @@ pub fn find_passage(
         )
         .then_some(PassageContradiction::Negation)
     });
-    if let Some(reason) = reason {
-        return Ok(PassageMatch {
-            contradiction: Some(reason),
-            ..PassageMatch::rejected(best_similarity)
-        });
+    if reason.is_some() {
+        return Ok(rejected(best_similarity, reason));
     }
     Ok(accepted(
         &original,

@@ -1,83 +1,100 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-27 (**the maintainer's calls of that day, branch
-`fix/maintainer-calls-911-865`**; before it PRs #937 to #967, each below or
-in the CHANGELOG). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
-`v0.14.0` on `e7b7c98a`. **Crate 0.5.0 is not published and will not be**
-(crates.io serves 0.4.0, checked 2026-12-27): the maintainer's call of
-2026-12-27 is to go straight to 0.6.0._
+_Last updated: 2026-12-28 (**#968, branch `fix/negation-fuzzy-968`**; before
+it PRs #937 to #969, each below or in the CHANGELOG). **0.14.0 is on PyPI**
+(checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Crate 0.5.0 is not
+published and will not be** (crates.io serves 0.4.0, checked 2026-12-27): the
+maintainer's call of 2026-12-27 is to go straight to 0.6.0._
 
-## This branch: the maintainer's calls of 2026-12-27 (#911, #865 point 1)
+## This branch: a near-verbatim place is looked for past the occurrences passed over (#968)
 
-Python and Rust.
+Python and Rust, the maintainer's call of 2026-12-27. DECISIONS, *citations —
+`find_passage`'s contradiction guard* (under #950, *An exact occurrence*).
+
+- **#968**: when every exact occurrence of a quote is passed over as a
+  negation (#950), the fuzzy search now runs for another place, and a place it
+  accepts is the match. With none accepted the result is as before
+  (similarity 1.0, `NEGATION`). `CONTRADICTION_RULES_VERSION` is 7.
+- **For the maintainer to confirm, three choices the call did not name**:
+  1. **A lost exponent (#528) follows the same rule.**
+     `Counts of 103 cells fell`, found before PR #966 at a later
+     `counts of 103 cells, fell`, was rejected for the `10³ cells fell¹²`
+     before it: #968's defect, from the same cause. To take it back, restore
+     the early `NUMBER` return in both languages, drop or re-expect the
+     contract cases named `exponent-lost-then-near*` and
+     `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
+     `issue_968_exponent_lost_*` cases.
+  2. **A window that overlaps an occurrence passed over is no candidate.**
+     The fuzzy search finds the place passed over again: at 1.0 on plain
+     words, as `… mortality12` at 0.977 where a citation mark follows, a
+     symbol before it (`(serious …`, `Non-significant …`) or a word into it.
+     **The first cut excluded only a window starting on the occurrence, and
+     PR 970's review found the last kind accepted**:
+     `Non-a priori analyses were reported …` was cited for
+     `A priori analyses were reported …`, which `main` rejects.
+  3. **With nothing accepted the verdict is the occurrences'** (1.0), not the
+     fuzzy search's own similarity or reason. So a result that stays rejected
+     keeps its similarity and reason, and the only one that moves is a
+     rejection at 1.0 that becomes an accepted near match.
+- **Filed from the review, both open**: #972 (the places passed over still
+  vote, so five of them take every candidate and the near place is not tried;
+  it rejects as `main` does, and two oracle cases hold it) and #971 (on `main`
+  too: a fuzzy window that leaves out the quote's opening article starts past
+  the article, so `Non-a priori … reported in …` is cited for
+  `A priori … reported, in …`).
+- **Not changed**: only the best remaining window is judged, so a second near
+  place past a negation that outscores a clean one still rejects; the issue's
+  quote without its capital is still cited, exact, from the sentence after
+  `No` (#950's limit).
+- **Measured on generated text only** (40,000 quotes on the first cut,
+  60,000 more on the overlap rule, scripts not committed; DECISIONS has the
+  counts): none accepted before PR #966 is rejected. No real quote of this
+  shape has been met.
+- **Owed downstream**: StudyAnalyzer re-pins; a quote stored as rejected at
+  1.0 may now be a near match.
+
+## PR #969 (merged): the maintainer's calls of 2026-12-27 (#911, #865 point 1)
 
 - **#911**: PRISMA's `Judgement` is `PrismaJudgement`, exported from
-  `bmlib.quality` / `bmlib::quality`, and is used by the PRISMA analysis
-  alone (the maintainer's call). The transparency agent's
-  `StatementAssessment`, which held the same type, has its own,
+  `bmlib.quality` / `bmlib::quality`; the transparency agent has its own
   `transparency_models.StatementJudgement`. The FFI's `Export*` names are
-  carried over to #496, in a comment there. **Owed downstream**:
-  StudyAnalyzer renames both at its re-pin.
+  carried over to #496. **Owed downstream**: StudyAnalyzer renames both.
 - **#865 point 1**: U+061C, U+2028 and U+2029 are in the one set
-  (`disguises_text`, both languages), so a folder name and display text
-  show each as a space and a label holding one is refused. **The cost**: a
-  record whose installation's label holds one, which 0.14.0 accepted, is
-  no longer read (DECISIONS, *A record's display text is cleaned, its label
-  refused*). **#865 stays open** for its points 2 and 3, the maintainer's.
-- **Also called that day, not in this branch**: #968 (the search goes on to
-  the fuzzy match when every exact occurrence is passed over as a
-  negation), and crate 0.5.0 (above). **For the release PR**: the crate's
-  CHANGELOG keeps its `[0.5.0]` section, so the notes for 0.6.0 must say
-  that 0.5.0 was never on crates.io and that a reader coming from 0.4.0
-  needs both sections.
+  (`disguises_text`). **The cost**: a record whose installation's label holds
+  one, which 0.14.0 accepted, is no longer read (DECISIONS, *A record's
+  display text is cleaned, its label refused*). **#865 stays open** for its
+  points 2 and 3.
+- **Crate 0.5.0 is skipped** (the same day's call). **For the release PR**:
+  the crate's CHANGELOG keeps its `[0.5.0]` section, so the notes for 0.6.0
+  must say that 0.5.0 was never on crates.io and that a reader coming from
+  0.4.0 needs both sections.
 
-## PR #967 (merged): a self-contradicting reply is asked again, every refusal named (#960, #958)
-
-Python and Rust, the maintainer's calls of 2026-12-26. DECISIONS, *quality — a
-reply that contradicts itself is asked for again*.
-
-- **#960**: a D5 second look saying `found: false` beside a quote that is in
-  the paper is refused (`read_second_look`), asked for once more, and then the
-  measurement is undecided where it read missing (5.2 PY, High). Any found
-  quote refuses the reply, whether or not `shows_result` would accept it.
-- **#958's option 2**: when every reply is refused, the error of every
-  full-text agent's retry names each refusal (`reply 1: …; reply 2: …`), once
-  where the reasons agree (`pico_agent._unread_message`, Rust
-  `unread_message`).
-- **For the maintainer to confirm**: the same reason twice is named once, so
-  the common message does not move; and a refused reply's passage is named in
-  the paper's wording (`found: "…"`), since `verify_quotes` returns no model's
-  quote for a passage it found.
-- **Not measured**: how often a real model answers `found: false` with
-  quotes. **Owed downstream**: StudyAnalyzer re-pins; a comparison of a whole
-  error message must expect the new form.
-- **Found by the review, not done**: a refused first reply followed by a
-  request that fails leaves the refusal in the WARNING only, as before. The
-  error is the failed request's own. Since #960 a `found: false` reply with a
-  quote found can take that path, where its lost quotes were stored before.
-  Naming the refusal there needs a message an app would pin: a decision,
-  recorded on #958.
-- **#958 stays open** for that, for `chat_json`'s own retry lines (Python's
-  carry the whole reply, a decision), and for the unported log lines that
-  need none, listed in the issue's comment of 2026-12-26
-  (`context_processor/base.py`'s failed batch and skipped item matter most).
-  Its option 3 is not taken.
-
-## Merged 2026-12-17 to 12-26: what is still owed
+## Merged 2026-12-17 to 12-27: what is still owed
 
 Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations —
 `find_passage`'s contradiction guard*, and the sections for #952 and #957).
 
+- **PR #967** (#960 and #958's option 2, both languages; DECISIONS, *quality
+  — a reply that contradicts itself is asked for again*): a D5 second look
+  saying `found: false` beside a quote that is in the paper is refused, asked
+  for once more, then the measurement is undecided (5.2 PY, High). When every
+  reply is refused the error names each refusal, once where the reasons
+  agree. **For the maintainer to confirm**: the same reason twice is named
+  once, and a refused reply's passage is named in the paper's wording. **Not
+  measured**: how often a real model answers so. **Owed downstream**:
+  StudyAnalyzer re-pins; a comparison of a whole error message must expect
+  the new form. **#958 stays open** for a refused first reply followed by a
+  failed request (the refusal stays in the WARNING only; a decision, recorded
+  on the issue), for `chat_json`'s own retry lines (a decision), and for the
+  unported log lines that need none (the issue's comment of 2026-12-26;
+  `context_processor/base.py`'s failed batch and skipped item matter most).
 - **PR #966** (#954, both languages, `CONTRADICTION_RULES_VERSION` 6): a quote
   may leave out a superscript citation mark, after a word or punctuation,
   never directly after a digit, never a unit. **For the maintainer to
   confirm**: a lone `²` or `³` after any word is still refused (`mortality²`
   cannot be told from `height²`), and so is one after a short word's full
   stop (`et al.²`; `lbs/in.²`). The two measuring scripts were not committed.
-  **Owed downstream**: StudyAnalyzer re-pins. **Open from it: #968**, the
-  maintainer's to decide: a quote accepted before is rejected where the paper
-  repeats it past a *No* and a citation mark (contrived; the PR's measurement
-  met no such quote).
+  **Owed downstream**: StudyAnalyzer re-pins. Its #968 is fixed (above).
 - **PR #965** (#958's log lines, Rust only; its handover section was lost in
   PR #966's merge and is restored here): `_json_fields`' DEBUG lines, a
   refused condensation's WARNING and what Tiers 2 and 4 say when they return
@@ -401,8 +418,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
-- **Tests on branch `fix/second-look-refusals-960`**, the last measured
-  (2026-12-27): Python 12,840 passed + 23 skipped with PostgreSQL 18; the
+- **Tests on branch `fix/negation-fuzzy-968`**, the last measured
+  (2026-12-28): Python 12,871 passed + 23 skipped with PostgreSQL 18; the
   oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,151
   passed and 14 ignored; not run here with `pdf,html,keyring,meca` (**the
   default features skip every HTML contract case**), clippy `-D warnings`,
@@ -434,9 +451,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open** on 2026-12-27, 124 once this branch's PR shuts #911
+**126 open** on 2026-12-28, 125 once this branch's PR shuts #968
 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
-(#755 to #968) are in the sections above; #556–#734 are not yet sorted into
+(#755 to #958) are in the sections above; #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. **Newest that need no
 decision**: #944 (the title corpus in Cyrillic, Hangul and Greek) and #958's
 unported log lines (above); the rest of #958 is the maintainer's.

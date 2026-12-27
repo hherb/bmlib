@@ -2336,6 +2336,326 @@
    }
   },
   {
+   "name": "exact-past-a-negation-then-near",
+   "passage": "Serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious adverse events, increased mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 110,
+    "end": 153,
+    "text": "serious adverse events, increased mortality",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-on-plain-words",
+   "passage": "Serious adverse events were observed in",
+   "text": "No serious adverse events were observed in the control arm. In the treated arm, however, serious adverse events, were observed in nine patients.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 89,
+    "end": 129,
+    "text": "serious adverse events, were observed in",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-below-the-marked-window",
+   "passage": "Serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious, adverse events, increased, mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 110,
+    "end": 155,
+    "text": "serious, adverse events, increased, mortality",
+    "min_similarity_at_least": 0.96
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-under-the-threshold",
+   "passage": "Serious adverse events increased mortality",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious adverse events, increased mortality and longer stays were all more common after surgery.",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-past-a-negation",
+   "passage": "Adverse events were observed",
+   "text": "No adverse events were observed in group A. In group B no adverse events, were observed during the first year.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-contradicted",
+   "passage": "Patients had 12 events in",
+   "text": "No patients had 12 events in the first year. In the second year, patients had 15 events in all.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exponent-lost-then-near",
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell¹² here. Later, counts of 103 cells, fell again.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 40,
+    "end": 65,
+    "text": "counts of 103 cells, fell",
+    "min_similarity_at_least": 0.97
+   }
+  },
+  {
+   "name": "exponent-lost-then-near-under-the-threshold",
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell¹² here. Later, counts of 103 cells, fell again.",
+   "min_similarity": 0.99,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-lost-then-near-losing-it-too",
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell here. Later, counts of 10³ cells, fell again.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-lost-and-past-a-negation-then-near",
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 103 cells were seen. Counts of 10³ cells were seen. Counts of 103 cells, were seen.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 65,
+    "end": 96,
+    "text": "Counts of 103 cells, were seen.",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-a-word-into-that-place",
+   "passage": "A priori analyses were reported in the primary paper for both treatment groups.",
+   "text": "Non-a priori analyses were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-a-word-into-that-place-past-a-dash",
+   "passage": "A difference was found between the two treatment groups in overall survival.",
+   "text": "Was it better? No—a difference was found between the two treatment groups in overall survival.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-with-that-place-in-brackets",
+   "passage": "Serious adverse events were observed in",
+   "text": "No (serious adverse events were observed in the control arm). In the treated arm, however, serious adverse events, were observed in nine patients.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 91,
+    "end": 131,
+    "text": "serious adverse events, were observed in",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-with-that-place-hyphenated",
+   "passage": "Significant differences were observed",
+   "text": "Non-significant differences were observed at one year. At two years, significant differences were also observed.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 69,
+    "end": 112,
+    "text": "significant differences were also observed.",
+    "min_similarity_at_least": 0.92
+   }
+  },
+  {
+   "name": "exponent-lost-then-near-with-that-place-in-brackets",
+   "passage": "Counts of 103 cells fell",
+   "text": "(Counts of 10³ cells fell here.) Later, counts of 103, cells, fell again.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 40,
+    "end": 66,
+    "text": "counts of 103, cells, fell",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-before-it",
+   "passage": "Serious adverse events were observed in",
+   "text": "In the treated arm, serious adverse events, were observed in nine patients. No serious adverse events were observed in the control arm.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 20,
+    "end": 60,
+    "text": "serious adverse events, were observed in",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-twice-then-near-between",
+   "passage": "Serious adverse events were observed in",
+   "text": "No serious adverse events were observed in the control arm. In the treated arm, however, serious adverse events, were observed in nine patients. No serious adverse events were observed in the placebo arm.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 89,
+    "end": 129,
+    "text": "serious adverse events, were observed in",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-found-under-the-threshold",
+   "passage": "Serious adverse events were observed in",
+   "text": "No serious adverse events were observed in the control arm. In the treated arm, however, serious adverse events, were, observed in nine patients.",
+   "min_similarity": 0.98,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exponent-lost-then-near-found-under-the-threshold",
+   "passage": "Counts of 103 cells fell",
+   "text": "Counts of 10³ cells fell here. Later, counts of 103, cells, fell again.",
+   "min_similarity": 0.97,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-lost-then-near-past-a-negation",
+   "passage": "Counts of 103 cells fell.",
+   "text": "Counts of 10³ cells fell. Later, no counts of 103 cells, fell.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-lost-and-past-a-negation-then-near-past-a-negation",
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 103 cells were seen. Counts of 10³ cells were seen. Again no counts of 103 cells, were seen.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-lost-and-past-a-negation-then-near-found-under-the-threshold",
+   "passage": "Counts of 103 cells were seen.",
+   "text": "No counts of 103 cells were seen. Counts of 10³ cells were seen. Counts of 103, cells, were, seen.",
+   "min_similarity": 0.96,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "number"
+   }
+  },
+  {
    "name": "exact-past-a-negation-in-another-cell-bracketed",
    "passage": "assessors knew the allocation.",
    "text": "Blinding of outcome assessment\tNo\t(assessors knew the allocation.)",

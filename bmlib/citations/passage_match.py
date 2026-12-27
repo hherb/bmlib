@@ -40,10 +40,14 @@ Search strategy:
    An occurrence that starts just past a negation is passed over when the
    passage reads as a whole sentence (#950): "Adverse events were observed."
    is the source's own wording in "No adverse events were observed.", and
-   says the opposite. If no other occurrence is left the match is rejected,
-   and so is a fuzzy match whose window starts there (step 5). An occurrence
-   whose exponent the passage lost ("10³" quoted as "103") is passed over, and
-   a fuzzy match rejected, in the same way (#528).
+   says the opposite. An occurrence whose exponent the passage lost ("10³"
+   quoted as "103") is passed over in the same way (#528). With no other
+   occurrence left the search goes on (steps 2 to 5) for another place
+   (#968): a window that overlaps a place passed over is no candidate,
+   though those places still vote in step 3. Unless another place is
+   accepted the match is rejected with similarity 1.0 and the occurrences'
+   reason. A fuzzy match whose window starts just past a negation, or loses
+   an exponent, is rejected too (step 5).
 2. Size check: a passage longer than ``len(text) * (2-s)/s`` cannot reach
    threshold ``s`` against any window, so it is rejected without a search.
 3. Seed voting: the passage is cut into short non-overlapping seeds, each
@@ -76,7 +80,7 @@ Search strategy:
    quote whole is not tested. The lists hold Chinese
    and Japanese too; in Thai, Lao, Khmer and Myanmar, which have none, any
    changed letter rejects (#946). A window that starts just past a negation
-   is rejected as in step 1 (#950).
+   (#950) or loses an exponent (#528) is rejected as in step 1.
 
 Cost is dominated by step 4: per candidate location, one alignment plus a
 bounded number of window scores (independent of the passage length), each a
@@ -157,7 +161,7 @@ _KANA_VOICING_MARKS = frozenset("\u3099\u309a")
 # how _tokens cuts text, since each can turn an accepted quote into a rejected
 # one or back;
 # tests/test_passage_match.py pins it to a digest of the guard's code and data.
-CONTRADICTION_RULES_VERSION = 6
+CONTRADICTION_RULES_VERSION = 7
 # Differing tokens that state a number without a digit (#651).
 NUMBER_WORDS = frozenset(
     {
@@ -310,7 +314,7 @@ class PassageMatch:
             the threshold, or None. Only ever set on a rejected match; with
             similarity 1.0 on a verbatim passage whose every occurrence starts
             just past a negation (#950) or has an exponent the passage lost
-            (#528).
+            (#528), and that was accepted at no other place (#968).
     """
 
     similarity: float
@@ -522,18 +526,21 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     An occurrence that starts just past a negation is passed over too when the
     passage reads as a whole sentence (it ends on a full stop that is no
     ellipsis, or opens with a capital the source does not have there; #950). If
-    every occurrence is such a one the match is rejected with similarity 1.0
-    and ``PassageContradiction.NEGATION``, and a fuzzy match whose window
-    starts so is rejected the same way with its own similarity. A clause
-    quoted without either sign ("differ significantly" from "did not differ
-    significantly") is accepted.
+    every occurrence is such a one the fuzzy search runs for another place
+    (#968: the paper may say the same without the negation, a comma apart; a
+    window that overlaps one of those occurrences is no candidate), and unless
+    it accepts one the match is rejected with similarity 1.0 and
+    ``PassageContradiction.NEGATION``. A fuzzy match whose window starts so is
+    rejected the same way, with its own similarity where no occurrence was
+    passed over. A clause quoted without either sign ("differ significantly"
+    from "did not differ significantly") is accepted.
 
-    An occurrence is passed over, and a fuzzy match rejected, with
-    ``PassageContradiction.NUMBER`` when the source's number has an exponent
-    that the passage writes as ordinary digits ("103" for "10³"; #528). The
-    other way round is accepted: a text read from a PDF, or from JATS before
-    #952's fix, has often lost the exponent itself, and a passage that has it
-    is right.
+    An occurrence is passed over in the same way, and a fuzzy match rejected,
+    with ``PassageContradiction.NUMBER`` when the source's number has an
+    exponent that the passage writes as ordinary digits ("103" for "10³";
+    #528). The other way round is accepted: a text read from a PDF, or from
+    JATS before #952's fix, has often lost the exponent itself, and a passage
+    that has it is right.
 
     Similarity 0.0 means no candidate location was found: either no fragment
     of the passage occurs in the text, or every fragment that does occurs too
@@ -541,7 +548,9 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
 
     A fuzzy match whose best window reaches the threshold but contradicts the
     passage is rejected with that window's similarity and ``contradiction``
-    set (:class:`PassageContradiction` says what counts).
+    set (:class:`PassageContradiction` says what counts). Where an exact
+    occurrence was passed over the rejection is that occurrence's instead:
+    similarity 1.0 and its reason (#968).
 
     Args:
         passage: Passage to locate (e.g. an LLM's "verbatim" quote).
@@ -572,6 +581,7 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     first = passage[passage_offsets[0]]
     powers = _powers(passage, norm_passage, passage_offsets, 0, len(norm_passage), quoted=True)
     exact_at = _exact_at(norm_passage, text, norm_text, offsets)
+    passed_over: list[int] = []
     past_negation = lost_exponent = False
     while exact_at >= 0:
         exact_end = exact_at + len(norm_passage)
@@ -581,15 +591,21 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
             past_negation = True
         else:
             return _accepted(text, offsets, exact_at, exact_end, 1.0, exact=True)
+        passed_over.append(exact_at)
         exact_at = _exact_at(norm_passage, text, norm_text, offsets, exact_at + 1)
-    # No fuzzy search past either: no window scores above these occurrences, and
-    # the guard never falls back to a worse one.
-    if lost_exponent:
-        return PassageMatch(similarity=1.0, contradiction=PassageContradiction.NUMBER)
-    if past_negation:
-        return PassageMatch(similarity=1.0, contradiction=PassageContradiction.NEGATION)
     if not _fits_text(len(norm_passage), len(norm_text), min_similarity):
         return PassageMatch(similarity=0.0)
+
+    def rejected(
+        similarity: float, contradiction: PassageContradiction | None = None
+    ) -> PassageMatch:
+        # Past the occurrences passed over the search goes on (#968), and a
+        # place it cannot accept leaves their verdict standing.
+        if lost_exponent:
+            return PassageMatch(similarity=1.0, contradiction=PassageContradiction.NUMBER)
+        if past_negation:
+            return PassageMatch(similarity=1.0, contradiction=PassageContradiction.NEGATION)
+        return PassageMatch(similarity=similarity, contradiction=contradiction)
 
     max_edits = _max_edit_points(len(norm_passage), len(norm_text), min_similarity)
     matcher = SequenceMatcher(None, autojunk=False)
@@ -600,11 +616,16 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
         similarity, start, end = _refine_window(
             matcher, norm_text, anchor, len(norm_passage), max_edits + 1, min_similarity
         )
-        if similarity > best_similarity:
+        # A window that overlaps an occurrence passed over is that place again
+        # (a symbol before it, a word into it, or on over a citation mark), and
+        # no candidate.
+        if similarity > best_similarity and not any(
+            at < end and start < at + len(norm_passage) for at in passed_over
+        ):
             best_similarity, best_start, best_end = similarity, start, end
 
     if best_similarity < min_similarity:
-        return PassageMatch(similarity=best_similarity)
+        return rejected(best_similarity)
     before = _tokens_beside(text, norm_text, offsets, best_start, -1)
     after = _tokens_beside(text, norm_text, offsets, best_end, 1)
     contradiction = _contradiction(
@@ -624,7 +645,7 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
         # A comma the passage drops must not be what gets it past the rule.
         contradiction = PassageContradiction.NEGATION
     if contradiction is not None:
-        return PassageMatch(similarity=best_similarity, contradiction=contradiction)
+        return rejected(best_similarity, contradiction)
     return _accepted(text, offsets, best_start, best_end, best_similarity)
 
 

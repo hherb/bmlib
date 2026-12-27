@@ -8945,7 +8945,7 @@
         "难以",
         "難以"
       ],
-      "version": 6
+      "version": 7
     }
   },
   {
@@ -16426,7 +16426,235 @@
     }
   },
   {
-    "name": "find_passage/issue_950_exact_no_fuzzy_fallback",
+    "name": "find_passage/issue_968_exact_then_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 146,
+      "exact": false,
+      "similarity": 0.9911504424778761,
+      "start": 89,
+      "text": "significant differences were observed, between the groups"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_the_issues_quote",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 153,
+      "exact": false,
+      "similarity": 0.9882352941176471,
+      "start": 110,
+      "text": "serious adverse events, increased mortality"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_clause_cited_past_the_negation",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 54,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 12,
+      "text": "serious adverse events increased mortality"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_on_plain_words",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 129,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 89,
+      "text": "serious adverse events, were observed in"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_below_the_marked_window",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 155,
+      "exact": false,
+      "similarity": 0.9655172413793104,
+      "start": 110,
+      "text": "serious, adverse events, increased, mortality"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_under_the_threshold",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_past_a_negation",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_contradicted",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_best_window_only",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_every_occurrence_negated",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_exponent_lost_too",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 96,
+      "exact": false,
+      "similarity": 0.9836065573770492,
+      "start": 65,
+      "text": "Counts of 103 cells, were seen."
+    }
+  },
+  {
+    "name": "find_passage/issue_968_exponent_lost_then_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 65,
+      "exact": false,
+      "similarity": 0.9795918367346939,
+      "start": 40,
+      "text": "counts of 103 cells, fell"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_exponent_lost_then_near_under_the_threshold",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_exponent_lost_then_near_losing_it_too",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_exponent_lost_both_verdicts_number_first",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_a_word_into_that_place",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_that_place_in_brackets_then_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 131,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 91,
+      "text": "serious adverse events, were observed in"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_inside_a_passage_that_repeats_itself",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 81,
+      "exact": false,
+      "similarity": 0.9565217391304348,
+      "start": 45,
+      "text": "Events were seen, events were, seen."
+    }
+  },
+  {
+    "name": "find_passage/issue_968_four_passed_over_then_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 357,
+      "exact": false,
+      "similarity": 0.9846153846153847,
+      "start": 291,
+      "text": "serious adverse events, increased mortality in the older patients."
+    }
+  },
+  {
+    "name": "find_passage/issue_968_five_passed_over_crowd_out_the_near_place",
     "ok": true,
     "value": {
       "contradiction": "negation",
