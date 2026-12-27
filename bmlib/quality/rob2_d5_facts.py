@@ -41,6 +41,7 @@ wording here is bmlib's own.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -629,9 +630,18 @@ def second_look_prompt(
     )
 
 
-def _refusals(not_found: list[str], contradicted: list[PicoContradictedQuote], dropped: int) -> str:
-    """What became of a reply's quotes, to end a message with; empty when it had none."""
-    parts = [f'contradicted ({q.contradiction.value}): "{q.quote}"' for q in contradicted]
+def _refusals(
+    not_found: list[str],
+    contradicted: list[PicoContradictedQuote],
+    dropped: int,
+    found: Sequence[PicoCitation] = (),
+) -> str:
+    """What became of a reply's quotes, to end a message with; empty when it had none.
+
+    A passage of *found* is named in the paper's own wording.
+    """
+    parts = [f'found: "{c.text}"' for c in found]
+    parts += [f'contradicted ({q.contradiction.value}): "{q.quote}"' for q in contradicted]
     parts += [f'not found: "{q}"' for q in not_found]
     if dropped:
         parts.append(f"{dropped} not usable text")
@@ -648,8 +658,7 @@ def read_second_look(
         :func:`~bmlib.quality.pico_agent.verify_quotes` gives them: the caller
         adds the last three to the measurement's own, so a refused quote and
         its reason reach the reader.  ``found: false`` gives no passage: its
-        quotes are checked and the last three come back all the same, and one
-        found in *text* is not counted (#960).
+        quotes are checked and the last three come back all the same.
 
     Raises:
         ValueError: *min_similarity* is not a number in (0, 1].
@@ -657,14 +666,21 @@ def read_second_look(
             false, or says ``found`` with no quote found in *text*: "found" on
             the model's word alone would leave the measurement looking missing
             (asked again, then the measurement is undecided).  The message
-            names each quote refused and why.
+            names each quote refused and why.  So is ``found: false`` beside a
+            quote that is found in *text* (#960): the reply contradicts
+            itself, and the flag alone would make a measurement missing that
+            the paper may report.  Its message names the passage found too.
     """
     similarity = check_min_similarity(min_similarity)
     if not isinstance(data, dict) or not isinstance(data.get("found"), bool):
         raise UnreadableReplyError("found is not true or false")
     found, not_found, contradicted, dropped = verify_quotes(data.get("quotes"), text, similarity)
     if not data["found"]:
-        # The flag stands, so a quote found beside it is not counted (#960).
+        if found:
+            raise UnreadableReplyError(
+                "found is false but a quote was found in the paper"
+                + _refusals(not_found, contradicted, dropped, found)
+            )
         return [], not_found, contradicted, dropped
     if not found:
         raise UnreadableReplyError(

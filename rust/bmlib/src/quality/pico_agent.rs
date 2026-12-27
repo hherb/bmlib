@@ -50,6 +50,24 @@ use crate::quality::pico_models::{
 /// (so it is asked once more) — the Cochrane assessor's `ASSESSMENT_ATTEMPTS`.
 pub(crate) const READ_ATTEMPTS: usize = 2;
 
+/// The error when every reply to `label` was refused, each refusal named
+/// (#958). Replies refused for one and the same reason name it once.
+pub(crate) fn unread_message(label: &str, problems: &[String]) -> String {
+    let told = if problems.windows(2).all(|pair| pair[0] == pair[1]) {
+        problems.first().cloned().unwrap_or_default()
+    } else {
+        let numbered: Vec<String> = (1..)
+            .zip(problems)
+            .map(|(n, problem)| format!("reply {n}: {problem}"))
+            .collect();
+        numbered.join("; ")
+    };
+    format!(
+        "{label}: {} replies could not be read: {told}",
+        problems.len()
+    )
+}
+
 /// The `log` target: Python's logger name for this module.
 const LOG_TARGET: &str = "bmlib.quality.pico_agent";
 
@@ -937,8 +955,8 @@ pub(crate) fn sent_within(prepared: &PicoPrepared, budget: usize) -> Result<&str
 ///
 /// [`PicoError::Stopped`], [`PicoError::Truncated`],
 /// [`PicoError::RequestFailed`], or [`PicoError::UnusableReply`] (an
-/// unparseable reply, or `read` refused every reply; the last message is
-/// carried, after `label`, and each refusal is logged at WARNING, #958).
+/// unparseable reply, or `read` refused every reply; each refusal's message
+/// is carried, after `label`, and each is logged at WARNING, #958).
 ///
 /// `log_target` is the Python logger the calling agent's refusals are logged
 /// under: PICO's own, and `_full_text_agent`'s for PRISMA 2020, whose Python
@@ -958,7 +976,7 @@ pub(crate) fn ask_json<T>(
 ) -> Result<T, PicoError> {
     let messages = vec![LLMMessage::system(system_prompt), LLMMessage::user(prompt)];
 
-    let mut problem = String::new();
+    let mut problems = Vec::new();
     for attempt in 0..READ_ATTEMPTS {
         if stopped(stop) {
             return Err(PicoError::Stopped(None));
@@ -1000,13 +1018,11 @@ pub(crate) fn ask_json<T>(
                     "Unusable reply for {label} (attempt {}/{READ_ATTEMPTS}): {message}",
                     attempt + 1
                 );
-                problem = message;
+                problems.push(message);
             }
         }
     }
-    Err(PicoError::UnusableReply(format!(
-        "{label}: {READ_ATTEMPTS} replies could not be read: {problem}"
-    )))
+    Err(PicoError::UnusableReply(unread_message(label, &problems)))
 }
 
 /// [`PicoError::Stopped`] over `failure`, dropped where it is no more than
@@ -1301,8 +1317,8 @@ mod tests {
 
     #[test]
     fn each_refused_reply_is_logged() {
-        // #958: the result carries only the last refusal, and none when the
-        // second reply is read; the log is the first one's only trace.
+        // #958: the result carries no refusal when the second reply is read,
+        // so the log is then the first one's only trace.
         crate::log_capture::start();
         let sampling = Sampling {
             temperature: 0.0,
@@ -1325,6 +1341,20 @@ mod tests {
             ))
         );
         assert_eq!(logged(), [refusal(1), refusal(2)]);
+
+        // #958: replies refused for different reasons are both named.
+        let asked = std::cell::Cell::new(0);
+        let differing = |_: &Value| {
+            asked.set(asked.get() + 1);
+            Err(format!("fault {}", asked.get()))
+        };
+        assert_eq!(
+            ask(&differing),
+            Err(PicoError::UnusableReply(
+                "label: 2 replies could not be read: reply 1: fault 1; reply 2: fault 2".into()
+            ))
+        );
+        crate::log_capture::take(LOG_TARGET);
 
         let asked = std::cell::Cell::new(0);
         let second_reply_only = |_: &Value| {

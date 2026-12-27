@@ -895,7 +895,7 @@ mod tests {
         };
         let (label, problem) = message
             .split_once(": 2 replies could not be read: ")
-            .expect("the label, then the last refusal");
+            .expect("the label, then the refusal both replies share");
         let logged: Vec<(log::Level, String)> =
             crate::log_capture::take(full_text_agent::LOG_TARGET)
                 .into_iter()

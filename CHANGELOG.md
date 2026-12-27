@@ -122,6 +122,29 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **RoB 2 D5: `found: false` beside a quote that is in the paper is asked for
+  again** (#960, Python and Rust; the maintainer's call of 2026-12-26). The
+  second look's reply contradicted itself, and the flag was taken: the
+  measurement read missing (5.2 PY, High) over a quote the paper holds.
+  `read_second_look` now refuses such a reply, as it refuses `found: true`
+  with no quote found: it is asked for once more, and when that is refused
+  too the measurement is undecided and `second_look_error` names the passage
+  found, in the paper's wording, before the quotes lost:
+  `found is false but a quote was found in the paper: found: "…"; not found: "…"`.
+  **The cost**: one more request for such a reply, and a model that always
+  fills `quotes` leaves the measurement undecided where it read missing.
+  Stored facts keep their shape. Shared fixture: `second_looks` in
+  `rob2_d5_facts.json`. DECISIONS, *quality — a reply that contradicts
+  itself*.
+- **When every reply is refused, the error names each refusal** (#958's second
+  option, Python and Rust). The retry every full-text agent shares
+  (`_ask_until_readable`, and PICO's own) carried only the last refusal, so
+  the first left no trace in the error an app stores. The message now reads
+  `…: 2 replies could not be read: reply 1: …; reply 2: …`. Two replies
+  refused for one and the same reason name it once, as before, so a message
+  stored for such a failure reads as it did. An app that compares the whole
+  message must expect the new form. #958's third option (a refused reply's
+  quotes kept on the D5 measurement) is not taken.
 - **Rust logs a field read as unstated, a refused condensation, and why Tier 2
   or Tier 4 gave nothing, as Python does** (#958, Rust only; nothing in Python
   changes). The crate's CHANGELOG lists the lines. Three of the Rust port's
@@ -178,11 +201,11 @@ All notable changes to bmlib are documented here. The format is based on
   look's. When a reply says `found: true` and no quote of it is found, its
   error names each one and why, the contradicted first:
   `found is true but no quote was found in the paper: contradicted (number): "…"`.
-  Such a reply is asked for again, and only the last reply's error is kept
-  (#958). A `found: false` reply's quotes are checked too, where they were not
-  read at all, and those lost are kept; one found in the paper is still not
-  counted, so the measurement reads missing (#960). Stored facts keep their
-  shape. Shared fixture: `second_looks` in `rob2_d5_facts.json`.
+  Such a reply is asked for again; when that is refused too the error names
+  both (#958, above). A `found: false` reply's quotes are checked too, where
+  they were not read at all, and those lost are kept; one found in the paper
+  makes the reply refused (#960, above). Stored facts keep their shape. Shared
+  fixture: `second_looks` in `rob2_d5_facts.json`.
 - **Rust logs a refused reply and a failed RoB 2 call, as Python does** (#958's
   first option, Rust only; nothing in Python changes). A reply the reader
   refuses is asked for again, and Rust logged nothing, so the first refusal left
@@ -192,9 +215,9 @@ All notable changes to bmlib are documented here. The format is based on
   under `bmlib.quality._full_text_agent`. It logs a failed RoB 2 domain, second
   look or escalation at WARNING (`… not assessed: …`, `… not had: …`, under
   `bmlib.quality.rob2_agent`; a stop is not logged), and a `quotes` that is not
-  a list at DEBUG under `bmlib.quality.pico_agent`. What a result holds is
-  unchanged: only the last refusal is carried, and an earlier reply's quotes
-  are not kept (#958 stays open for both).
+  a list at DEBUG under `bmlib.quality.pico_agent`. This entry changes nothing
+  a result holds. The error has since come to name every refusal (#958's
+  second option, above); an earlier reply's quotes are still not kept.
 - **An exponent is no longer run into its number** (#952, Python and Rust).
   The JATS reader and `canonical_from_html` read `10<sup>3</sup>` as `103`,
   for a reader and for a model: an unsigned power of ten in 780 of 4,990

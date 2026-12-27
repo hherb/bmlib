@@ -100,6 +100,20 @@ PICO_PARTS: tuple[str, ...] = ("population", "intervention", "comparison", "outc
 #: (so it is asked once more) — the Cochrane assessor's ``_ASSESSMENT_ATTEMPTS``.
 _READ_ATTEMPTS = 2
 
+
+def _unread_message(label: str, problems: list[str]) -> str:
+    """The error when every reply to *label* was refused, each refusal named (#958).
+
+    Replies refused for one and the same reason name it once.
+    """
+    told = (
+        problems[0]
+        if len(set(problems)) == 1
+        else "; ".join(f"reply {n}: {problem}" for n, problem in enumerate(problems, 1))
+    )
+    return f"{label}: {len(problems)} replies could not be read: {told}"
+
+
 _T = TypeVar("_T")
 
 #: Exceptions that can only mean bmlib is wrong — ``transparency``'s
@@ -958,7 +972,7 @@ class PicoAgent(BaseAgent):
         )
         messages = [self.system_msg(PICO_SYSTEM_PROMPT), self.user_msg(prompt)]
 
-        problem: _UnreadableReplyError | None = None
+        problems: list[_UnreadableReplyError] = []
         for attempt in range(_READ_ATTEMPTS):
             self._raise_if_stopped()
             try:
@@ -974,7 +988,7 @@ class PicoAgent(BaseAgent):
             try:
                 return read(data)
             except _UnreadableReplyError as exc:
-                problem = exc
+                problems.append(exc)
                 logger.warning(
                     "Unusable reply for %s (attempt %d/%d): %s",
                     label,
@@ -983,9 +997,8 @@ class PicoAgent(BaseAgent):
                     exc,
                 )
         raise PicoError(
-            PicoErrorKind.UNUSABLE_REPLY,
-            f"{label}: {_READ_ATTEMPTS} replies could not be read: {problem}",
-        ) from problem
+            PicoErrorKind.UNUSABLE_REPLY, _unread_message(label, [str(p) for p in problems])
+        ) from problems[-1]
 
     def _raise_if_stopped(self, cause: BaseException | None = None) -> None:
         """Raise ``STOPPED`` when the stop is set, chained to *cause*.
