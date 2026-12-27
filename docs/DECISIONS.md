@@ -8531,7 +8531,7 @@ The maintainer's calls of 2026-12-26, Python and Rust.
   is: asked for once more, then the measurement is undecided and
   `second_look_error` names the passage. The prompt asks for `found: false`
   *with no quotes*, so the reply contradicts itself.
-- **Why the quote does not count** (option 1, PICO's rule, #647): the check
+- **Why the quote does not count** (option 1, PICO's rule, #577): the check
   on a found quote, `shows_result`, is one ASCII digit or a pointer. A model
   that answers `found: false` and quotes the naming sentence (`measured at 6
   and 12 weeks`) would turn a missing measurement into a reported one, which
@@ -8547,15 +8547,21 @@ The maintainer's calls of 2026-12-26, Python and Rust.
 - **The cost**: one more request for such a reply, and a model that always
   fills `quotes` leaves every such measurement undecided. **Not measured**:
   how often a real model answers `found: false` with quotes.
-- **Every refusal is named in the final error** (#958's option 2), for every
-  agent's retry: `reply 1: …; reply 2: …`. Two replies refused for one and
-  the same reason name it once, so the common case reads as it did and a
-  stored message for it does not move. A refusal's own text may hold `; `
-  (the quotes it lists), so `reply 2: ` is the mark between the two, not the
-  semicolon.
+- **When every reply is refused, the final error names each refusal** (#958's
+  option 2), in every agent's retry: `reply 1: …; reply 2: …`. Two replies
+  refused for one and the same reason name it once, so the common case reads
+  as it did and a stored message for it does not move. A refusal's own text
+  may hold `; ` (the quotes it lists), so `reply 2: ` is the mark between the
+  two, not the semicolon.
 - **Not taken**: #958's option 3. A refused reply's quotes are named in the
   error only, and a refused first reply followed by a good one still leaves
   no trace but the WARNING both languages log.
+- **Not done, and open in #958**: a refused first reply followed by a request
+  that fails (the transport, a cut-off or an unparseable reply). The error is
+  the failed request's own, with its `retryable` and status, and the refusal
+  is in the WARNING only. Since #960 a `found: false` reply with a quote
+  found can take this path, where its lost quotes were stored before. Naming
+  the refusal there needs a message an app would pin, so it is a decision.
 
 Tests: `test_the_second_look`,
 `test_a_found_false_beside_a_quote_in_the_paper_is_asked_again`,

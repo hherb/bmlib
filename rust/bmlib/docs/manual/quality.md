@@ -943,15 +943,16 @@ read as not retryable and with no status. When a second look's reply is
 read, its quotes not found, contradicted or unusable are added to its
 `OtherMeasurement`'s `quotes_not_found`, `contradicted` and `quotes_dropped`,
 after the first look's (#956). A reply is read when it says `found: true` and
-at least one of its quotes is found, or says `found: false`. A `found: true`
-reply with no quote found is asked for again, and so is a `found: false`
-reply with a quote that is found in the paper *(unreleased, #960)*: it
-contradicts itself, and the flag alone would make a measurement missing that
-the paper may report. When both replies are refused the measurement is
-undecided, and `second_look_error` names each reply's quotes and why
-(`reply 1: …; reply 2: …`; two replies refused for the same reason name it
-once, #958). The quotes of a refused reply are named there only, and are not
-added to the measurement's lists.
+at least one of its quotes is found, or says `found: false` and none of its
+quotes is found. A `found: true` reply with no quote found is asked for
+again, and so is a `found: false` reply with a quote that is found in the
+paper *(unreleased, #960)*: it contradicts itself, and the flag alone would
+make a measurement missing that the paper may report. When both replies are
+refused the measurement is undecided, and `second_look_error` names each
+reply's quotes and why (`reply 1: …; reply 2: …`; two replies refused for the
+same reason name it once, #958). A refused reply's quotes are not added to
+the measurement's lists. They are named in that error; where the next reply
+is read, or the next request fails, they are in the WARNING only (#958).
 
 *(unreleased, #958)* Each refused reply of any RoB 2 call is logged at
 WARNING under `bmlib.quality._full_text_agent`, and a failed domain, second

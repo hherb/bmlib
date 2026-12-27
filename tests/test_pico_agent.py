@@ -473,8 +473,10 @@ class TestTheExtraction:
         assert caught.value.kind is PicoErrorKind.UNUSABLE_REPLY
         assert agent.llm.chat.call_count == 2
         # #958: two replies refused for one reason name it once.
-        assert str(caught.value).count("could not be read: ") == 1
-        assert "reply 1" not in str(caught.value)
+        assert str(caught.value) == (
+            "PICO extraction of 'A trial': 2 replies could not be read: "
+            "outcome: expected an object, got NoneType"
+        )
 
     def test_two_replies_refused_for_different_reasons_are_both_named(self) -> None:
         # #958: only the last refusal was carried, so the first left no trace in the error.
@@ -486,10 +488,11 @@ class TestTheExtraction:
         with pytest.raises(PicoError) as caught:
             agent.extract("A trial", TEXT, min_similarity=SIM)
 
-        told = str(caught.value).split(": 2 replies could not be read: ")[1]
-        assert told.startswith("reply 1: ") and "; reply 2: " in told
-        one, two = told.removeprefix("reply 1: ").split("; reply 2: ")
-        assert "outcome" in one and "population" in two
+        assert str(caught.value) == (
+            "PICO extraction of 'A trial': 2 replies could not be read: "
+            "reply 1: outcome: expected an object, got NoneType; "
+            "reply 2: population: expected an object, got NoneType"
+        )
 
     def test_unparseable_is_unusable(self) -> None:
         with pytest.raises(PicoError) as caught:

@@ -955,8 +955,8 @@ pub(crate) fn sent_within(prepared: &PicoPrepared, budget: usize) -> Result<&str
 ///
 /// [`PicoError::Stopped`], [`PicoError::Truncated`],
 /// [`PicoError::RequestFailed`], or [`PicoError::UnusableReply`] (an
-/// unparseable reply, or `read` refused every reply; the last message is
-/// carried, after `label`, and each refusal is logged at WARNING, #958).
+/// unparseable reply, or `read` refused every reply; each refusal's message
+/// is carried, after `label`, and each is logged at WARNING, #958).
 ///
 /// `log_target` is the Python logger the calling agent's refusals are logged
 /// under: PICO's own, and `_full_text_agent`'s for PRISMA 2020, whose Python

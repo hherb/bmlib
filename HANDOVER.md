@@ -28,10 +28,17 @@ reply that contradicts itself is asked for again*.
 - **Not measured**: how often a real model answers `found: false` with
   quotes. **Owed downstream**: StudyAnalyzer re-pins; a comparison of a whole
   error message must expect the new form.
-- **#958 stays open** for its option 3 (not taken), `chat_json`'s own retry
-  lines (Python's carry the whole reply, a decision), and the unported log
-  lines that need none, listed in the issue's last comment
+- **Found by the review, not done**: a refused first reply followed by a
+  request that fails leaves the refusal in the WARNING only, as before. The
+  error is the failed request's own. Since #960 a `found: false` reply with a
+  quote found can take that path, where its lost quotes were stored before.
+  Naming the refusal there needs a message an app would pin: a decision,
+  recorded on #958.
+- **#958 stays open** for that, for `chat_json`'s own retry lines (Python's
+  carry the whole reply, a decision), and for the unported log lines that
+  need none, listed in the issue's comment of 2026-12-26
   (`context_processor/base.py`'s failed batch and skipped item matter most).
+  Its option 3 is not taken.
 
 ## Merged 2026-12-17 to 12-26: what is still owed
 
@@ -44,16 +51,22 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   confirm**: a lone `²` or `³` after any word is still refused (`mortality²`
   cannot be told from `height²`), and so is one after a short word's full
   stop (`et al.²`; `lbs/in.²`). The two measuring scripts were not committed.
-  **Owed downstream**: StudyAnalyzer re-pins.
+  **Owed downstream**: StudyAnalyzer re-pins. **Open from it: #968**, the
+  maintainer's to decide: a quote accepted before is rejected where the paper
+  repeats it past a *No* and a citation mark (contrived; the PR's measurement
+  met no such quote).
 - **PR #965** (#958's log lines, Rust only; its handover section was lost in
   PR #966's merge and is restored here): `_json_fields`' DEBUG lines, a
   refused condensation's WARNING and what Tiers 2 and 4 say when they return
   nothing are ported. The `quality_llm`, `cochrane_assessor` and `pico_agent`
   oracles record every `bmlib.quality` log line beside each case's result, so
   **a Python change to such a line needs `rerun_rust_oracle.py --write`** and
-  the same change in Rust. `pyvalue::repr_str` is CPython's `repr` now. **For
-  the maintainer to confirm**: Tiers 2 to 4 do not log a request the host's
-  stop refused.
+  the same change in Rust. The other full-text agents' oracles do not record
+  them yet, and no case reaches Tiers 2 to 4's failure lines, which
+  `quality_agents.rs` and `tiering.rs` pin in Rust alone. `pyvalue::repr_str`
+  is CPython's `repr` now. **For the maintainer to confirm**: Tiers 2 to 4 do
+  not log a request the host's stop refused, nor one that failed for its own
+  reason while the stop was set.
 - **PR #964** (#963, Rust only): a stop that only the chat or the condenser
   holds ends the run (`JsonChat` and `QueryCondenser` gain
   `stop_requested()`). **For the maintainer to confirm: neither of the issue's
@@ -397,9 +410,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open** on 2026-12-27, 124 once this branch's PR shuts #960
+**126 open** on 2026-12-27, 125 once this branch's PR shuts #960
 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
-(#755 to #958) are in the sections above; #556–#734 are not yet sorted into
+(#755 to #968) are in the sections above; #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. **Newest that need no
 decision**: #944 (the title corpus in Cyrillic, Hangul and Greek) and #958's
 unported log lines (above); the rest of #958 is the maintainer's.
