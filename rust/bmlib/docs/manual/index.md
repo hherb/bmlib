@@ -12,9 +12,9 @@ full-text agents (PICO, PRISMA 2020, transparency statements, RoB 2 and the
 evidence weight), transparency analysis, in-process embedding, API keys in the
 OS keychain, and an LLM client with streaming and malformed-JSON repair.
 
-The pages describe `main`. Version 0.5.0 is cut with Python's 0.14.0 and not
-yet on crates.io, which serves 0.4.0; what is on `main` since is in
-[`CHANGELOG.md`](../../CHANGELOG.md).
+The pages describe `main`. Version 0.5.0 was cut with Python's 0.14.0 and will
+not be on crates.io, which serves 0.4.0; the next release is 0.6.0. What is on
+`main` since is in [`CHANGELOG.md`](../../CHANGELOG.md).
 
 This manual is the usage guide: what each module is for, how its pieces fit
 together, and where it differs from the Python library. The item-level

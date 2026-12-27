@@ -22,8 +22,10 @@ import logging
 
 import pytest
 
+from bmlib import quality
+from bmlib.quality import prisma2020_models, rob2_algorithm
 from bmlib.quality.prisma2020_models import (
-    Judgement,
+    PrismaJudgement,
     read_part_reply,
     read_suitability,
     shown_judgement,
@@ -31,6 +33,13 @@ from bmlib.quality.prisma2020_models import (
 
 TEXT = "Methods. We searched MEDLINE and Embase from inception to March 2020."
 QUOTE = "We searched MEDLINE and Embase from inception to March 2020"
+
+
+def test_the_package_exports_prismas_judgement_beside_rob2s() -> None:
+    # #911: the two enums shared the name.
+    assert "PrismaJudgement" in quality.__all__
+    assert quality.PrismaJudgement is prisma2020_models.PrismaJudgement
+    assert quality.Judgement is rob2_algorithm.Judgement
 
 
 def _reply(*items: dict) -> dict:
@@ -44,33 +53,39 @@ def _entry(item_id: str, judgement: str, quotes: list[str] | None = None) -> dic
 @pytest.mark.parametrize(
     "claim",
     [
-        Judgement.REPORTED,
-        Judgement.PARTLY_REPORTED,
-        Judgement.REPORTED_ELSEWHERE,
-        Judgement.NOT_APPLICABLE,
+        PrismaJudgement.REPORTED,
+        PrismaJudgement.PARTLY_REPORTED,
+        PrismaJudgement.REPORTED_ELSEWHERE,
+        PrismaJudgement.NOT_APPLICABLE,
     ],
 )
-def test_unbacked_claim_is_not_reported(claim: Judgement) -> None:
-    assert shown_judgement(claim, 0, False) == (Judgement.NOT_REPORTED, True)
+def test_unbacked_claim_is_not_reported(claim: PrismaJudgement) -> None:
+    assert shown_judgement(claim, 0, False) == (PrismaJudgement.NOT_REPORTED, True)
 
 
 def test_backed_claim_stands() -> None:
-    assert shown_judgement(Judgement.PARTLY_REPORTED, 1, False) == (
-        Judgement.PARTLY_REPORTED,
+    assert shown_judgement(PrismaJudgement.PARTLY_REPORTED, 1, False) == (
+        PrismaJudgement.PARTLY_REPORTED,
         False,
     )
 
 
 def test_not_applicable_needs_the_flag() -> None:
-    assert shown_judgement(Judgement.NOT_APPLICABLE, 1, False) == (Judgement.NOT_REPORTED, True)
-    assert shown_judgement(Judgement.NOT_APPLICABLE, 1, True) == (Judgement.NOT_APPLICABLE, False)
+    assert shown_judgement(PrismaJudgement.NOT_APPLICABLE, 1, False) == (
+        PrismaJudgement.NOT_REPORTED,
+        True,
+    )
+    assert shown_judgement(PrismaJudgement.NOT_APPLICABLE, 1, True) == (
+        PrismaJudgement.NOT_APPLICABLE,
+        False,
+    )
 
 
 def test_not_reported_is_never_upgraded() -> None:
     part = read_part_reply(_reply(_entry("7", "not_reported", [QUOTE])), ["7"], TEXT, 0.85)
     row = part.items[0]
-    assert row.model_judgement is Judgement.NOT_REPORTED
-    assert row.judgement is Judgement.NOT_REPORTED
+    assert row.model_judgement is PrismaJudgement.NOT_REPORTED
+    assert row.judgement is PrismaJudgement.NOT_REPORTED
     assert row.unbacked is False
     assert len(row.citations) == 1
 
@@ -79,7 +94,7 @@ def test_backed_item_is_read_with_its_citation() -> None:
     part = read_part_reply(_reply(_entry("7", "reported", [QUOTE])), ["7"], TEXT, 0.85)
     row = part.items[0]
     assert row.id == "7"
-    assert (row.judgement, row.unbacked) == (Judgement.REPORTED, False)
+    assert (row.judgement, row.unbacked) == (PrismaJudgement.REPORTED, False)
     assert row.to_dict()["judgement"] == "reported"
 
 
@@ -90,8 +105,8 @@ def test_a_contradicted_quote_backs_nothing() -> None:
     part = read_part_reply(_reply(_entry("7", "reported", [quote])), ["7"], TEXT, 0.85)
     row = part.items[0]
     assert (row.model_judgement, row.judgement, row.unbacked) == (
-        Judgement.REPORTED,
-        Judgement.NOT_REPORTED,
+        PrismaJudgement.REPORTED,
+        PrismaJudgement.NOT_REPORTED,
         True,
     )
     assert row.citations == [] and row.quotes_not_found == []
@@ -111,9 +126,9 @@ def test_not_applicable_follows_each_rows_flag() -> None:
         _entry("13d", "not_applicable", ["no meta-analysis was done"]),
     )
     seven, thirteen_d = read_part_reply(reply, ["7", "13d"], text, 0.85).items
-    assert (seven.judgement, seven.unbacked) == (Judgement.NOT_REPORTED, True)
+    assert (seven.judgement, seven.unbacked) == (PrismaJudgement.NOT_REPORTED, True)
     assert len(seven.citations) == 1
-    assert (thirteen_d.judgement, thirteen_d.unbacked) == (Judgement.NOT_APPLICABLE, False)
+    assert (thirteen_d.judgement, thirteen_d.unbacked) == (PrismaJudgement.NOT_APPLICABLE, False)
 
 
 def test_missing_item_is_listed() -> None:

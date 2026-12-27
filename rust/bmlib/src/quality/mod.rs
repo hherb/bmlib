@@ -194,7 +194,7 @@ pub use prisma2020_agent::{
 };
 pub use prisma2020_checklist::{ChecklistItem, ChecklistSection, CHECKLIST, KEY_ITEMS};
 pub use prisma2020_models::{
-    read_part_reply, shown_judgement, ItemAssessment, PartAssessment, Suitability,
+    read_part_reply, shown_judgement, ItemAssessment, PartAssessment, PrismaJudgement, Suitability,
 };
 pub use prisma2020_parts::{part_query, plan_parts, PartPlan, PartsError, PART_OVERHEAD_CHARS};
 pub use quality_agent::{QualityAgent, ASSESSMENT_SYSTEM_PROMPT, ASSESSMENT_USER_TEMPLATE};

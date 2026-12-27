@@ -21,7 +21,7 @@
 mod common;
 
 use bmlib::quality::prisma2020_models::{
-    read_part_reply, read_suitability, shown_judgement, Judgement,
+    read_part_reply, read_suitability, shown_judgement, PrismaJudgement,
 };
 use serde_json::{json, Value};
 
@@ -39,14 +39,14 @@ fn reply(items: Vec<Value>) -> Value {
 #[test]
 fn unbacked_claim_is_not_reported() {
     for claim in [
-        Judgement::Reported,
-        Judgement::PartlyReported,
-        Judgement::ReportedElsewhere,
-        Judgement::NotApplicable,
+        PrismaJudgement::Reported,
+        PrismaJudgement::PartlyReported,
+        PrismaJudgement::ReportedElsewhere,
+        PrismaJudgement::NotApplicable,
     ] {
         assert_eq!(
             shown_judgement(claim, 0, false),
-            (Judgement::NotReported, true)
+            (PrismaJudgement::NotReported, true)
         );
     }
 }
@@ -54,20 +54,20 @@ fn unbacked_claim_is_not_reported() {
 #[test]
 fn backed_claim_stands() {
     assert_eq!(
-        shown_judgement(Judgement::PartlyReported, 1, false),
-        (Judgement::PartlyReported, false)
+        shown_judgement(PrismaJudgement::PartlyReported, 1, false),
+        (PrismaJudgement::PartlyReported, false)
     );
 }
 
 #[test]
 fn not_applicable_needs_the_flag() {
     assert_eq!(
-        shown_judgement(Judgement::NotApplicable, 1, false),
-        (Judgement::NotReported, true)
+        shown_judgement(PrismaJudgement::NotApplicable, 1, false),
+        (PrismaJudgement::NotReported, true)
     );
     assert_eq!(
-        shown_judgement(Judgement::NotApplicable, 1, true),
-        (Judgement::NotApplicable, false)
+        shown_judgement(PrismaJudgement::NotApplicable, 1, true),
+        (PrismaJudgement::NotApplicable, false)
     );
 }
 
@@ -81,8 +81,8 @@ fn not_reported_is_never_upgraded() {
     )
     .unwrap();
     let row = &part.items[0];
-    assert_eq!(row.model_judgement, Judgement::NotReported);
-    assert_eq!(row.judgement, Judgement::NotReported);
+    assert_eq!(row.model_judgement, PrismaJudgement::NotReported);
+    assert_eq!(row.judgement, PrismaJudgement::NotReported);
     assert!(!row.unbacked);
     assert_eq!(row.citations.len(), 1);
 }
@@ -98,7 +98,10 @@ fn backed_item_is_read_with_its_citation() {
     .unwrap();
     let row = &part.items[0];
     assert_eq!(row.id, "7");
-    assert_eq!((row.judgement, row.unbacked), (Judgement::Reported, false));
+    assert_eq!(
+        (row.judgement, row.unbacked),
+        (PrismaJudgement::Reported, false)
+    );
     assert_eq!(row.to_json()["judgement"], "reported");
 }
 
@@ -123,12 +126,12 @@ fn not_applicable_follows_each_rows_flag() {
     let (seven, thirteen_d) = (&part.items[0], &part.items[1]);
     assert_eq!(
         (seven.judgement, seven.unbacked),
-        (Judgement::NotReported, true)
+        (PrismaJudgement::NotReported, true)
     );
     assert_eq!(seven.citations.len(), 1);
     assert_eq!(
         (thirteen_d.judgement, thirteen_d.unbacked),
-        (Judgement::NotApplicable, false)
+        (PrismaJudgement::NotApplicable, false)
     );
 }
 

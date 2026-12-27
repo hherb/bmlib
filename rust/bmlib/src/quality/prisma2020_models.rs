@@ -39,7 +39,7 @@ use crate::pyvalue::{python_repr, repr_str};
 
 /// How fully the paper reports a checklist item (the reply's vocabulary).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Judgement {
+pub enum PrismaJudgement {
     /// Fully reported.
     Reported,
     /// Partly reported.
@@ -52,26 +52,26 @@ pub enum Judgement {
     NotApplicable,
 }
 
-impl Judgement {
+impl PrismaJudgement {
     /// The reply's string for this judgement.
     pub fn as_str(self) -> &'static str {
         match self {
-            Judgement::Reported => "reported",
-            Judgement::PartlyReported => "partly_reported",
-            Judgement::NotReported => "not_reported",
-            Judgement::ReportedElsewhere => "reported_elsewhere",
-            Judgement::NotApplicable => "not_applicable",
+            PrismaJudgement::Reported => "reported",
+            PrismaJudgement::PartlyReported => "partly_reported",
+            PrismaJudgement::NotReported => "not_reported",
+            PrismaJudgement::ReportedElsewhere => "reported_elsewhere",
+            PrismaJudgement::NotApplicable => "not_applicable",
         }
     }
 
     /// The judgement a reply string names, or `None`.
     pub fn parse(value: &str) -> Option<Self> {
         [
-            Judgement::Reported,
-            Judgement::PartlyReported,
-            Judgement::NotReported,
-            Judgement::ReportedElsewhere,
-            Judgement::NotApplicable,
+            PrismaJudgement::Reported,
+            PrismaJudgement::PartlyReported,
+            PrismaJudgement::NotReported,
+            PrismaJudgement::ReportedElsewhere,
+            PrismaJudgement::NotApplicable,
         ]
         .into_iter()
         .find(|judgement| judgement.as_str() == value)
@@ -87,9 +87,9 @@ pub struct ItemAssessment {
     /// The checklist id, from the checklist row.
     pub id: &'static str,
     /// The model's claim.
-    pub model_judgement: Judgement,
+    pub model_judgement: PrismaJudgement,
     /// The judgement shown.
-    pub judgement: Judgement,
+    pub judgement: PrismaJudgement,
     /// Whether the claim was shown as `not_reported` for want of a quote.
     pub unbacked: bool,
     /// The model's explanation.
@@ -212,15 +212,15 @@ impl Suitability {
 /// (`located == 0`), or `NotApplicable` on an item that may not be, is shown as
 /// `NotReported` and flagged.
 pub fn shown_judgement(
-    model: Judgement,
+    model: PrismaJudgement,
     located: usize,
     may_be_not_applicable: bool,
-) -> (Judgement, bool) {
-    if model == Judgement::NotReported {
+) -> (PrismaJudgement, bool) {
+    if model == PrismaJudgement::NotReported {
         return (model, false);
     }
-    if located == 0 || (model == Judgement::NotApplicable && !may_be_not_applicable) {
-        return (Judgement::NotReported, true);
+    if located == 0 || (model == PrismaJudgement::NotApplicable && !may_be_not_applicable) {
+        return (PrismaJudgement::NotReported, true);
     }
     (model, false)
 }
@@ -317,7 +317,7 @@ pub fn read_part_reply(
         let Some(claimed) = entry
             .get("judgement")
             .and_then(Value::as_str)
-            .and_then(Judgement::parse)
+            .and_then(PrismaJudgement::parse)
         else {
             // One bad word costs its item, not the part (#910): read as
             // missing, as an item the reply left out is.

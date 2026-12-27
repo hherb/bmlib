@@ -265,6 +265,27 @@
    "error": "label"
   },
   {
+   "name": "an Arabic letter mark in a label (#865)",
+   "app": "app",
+   "id": "x",
+   "label": "Mac\u061cbook",
+   "error": "label"
+  },
+  {
+   "name": "a line separator in a label (#865)",
+   "app": "app",
+   "id": "x",
+   "label": "Mac\u2028book",
+   "error": "label"
+  },
+  {
+   "name": "a paragraph separator in a label (#865)",
+   "app": "app",
+   "id": "x",
+   "label": "Mac\u2029book",
+   "error": "label"
+  },
+  {
    "name": "control label",
    "app": "app",
    "id": "x",
@@ -456,6 +477,16 @@
    "doi": null,
    "pmcid": null,
    "expect": "a b c (PMID 3)"
+  },
+  {
+   "name": "an Arabic letter mark and the line and paragraph separators (#865)",
+   "year": null,
+   "first_author": null,
+   "title": "a\u061cb\u2028c\u2029d",
+   "pmid": "3",
+   "doi": null,
+   "pmcid": null,
+   "expect": "a b c d (PMID 3)"
   },
   {
    "name": "CON as the title",
@@ -892,6 +923,18 @@
    "expect": "ok",
    "files": 1,
    "rendered": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"paper\": {\n    \"pmid\": \"38012345\",\n    \"doi\": \"10.1/x\",\n    \"pmcid\": null,\n    \"title\": \"a b c d e‍f g h‐i j k l m n o p q r s té~\",\n    \"year\": 2024,\n    \"first_author\": \"Sm ith \"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"kind\": \"pdf\",\n      \"name\": \"pdf-aaaaaaaaaaaa.pdf\",\n      \"origin\": \"Europe PMC \",\n      \"size\": 1234,\n      \"saved_at\": \"2026-11-13T10:00:00Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "name": "the Arabic letter mark and the line and paragraph separators read as spaces, their neighbours are kept (#865)",
+   "text": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"paper\": {\n    \"pmid\": \"38012345\",\n    \"doi\": \"10.1/x\",\n    \"pmcid\": null,\n    \"title\": \"a\\u061cb\\u2028c\\u2029d\\u061be\\u061df\\u2027g\",\n    \"year\": 2024,\n    \"first_author\": \"Sm\\u061cith\"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"kind\": \"pdf\",\n      \"name\": \"pdf-aaaaaaaaaaaa.pdf\",\n      \"origin\": \"Europe\\u2028PMC\\u2029\",\n      \"size\": 1234,\n      \"saved_at\": \"2026-11-13T10:00:00Z\"\n    }\n  ]\n}\n",
+   "expect": "ok",
+   "files": 1,
+   "rendered": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"studyanalyzer\",\n    \"id\": \"7c1e0b2a\",\n    \"label\": \"StudyAnalyzer on Horst's MacBook é\"\n  },\n  \"paper\": {\n    \"pmid\": \"38012345\",\n    \"doi\": \"10.1/x\",\n    \"pmcid\": null,\n    \"title\": \"a b c d؛e؝f‧g\",\n    \"year\": 2024,\n    \"first_author\": \"Sm ith\"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"kind\": \"pdf\",\n      \"name\": \"pdf-aaaaaaaaaaaa.pdf\",\n      \"origin\": \"Europe PMC \",\n      \"size\": 1234,\n      \"saved_at\": \"2026-11-13T10:00:00Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "name": "a label holding a line separator (#865)",
+   "text": "{\n  \"format\": \"bmlib-library-record\",\n  \"version\": 1,\n  \"installation\": {\n    \"app\": \"app\",\n    \"id\": \"x\",\n    \"label\": \"Mac\\u2028book\"\n  },\n  \"paper\": {\n    \"pmid\": \"38012345\",\n    \"doi\": \"10.1/x\",\n    \"pmcid\": null,\n    \"title\": \"A trial of \\\"x\\\" – ü\",\n    \"year\": 2024,\n    \"first_author\": \"Smith\"\n  },\n  \"files\": [\n    {\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"kind\": \"pdf\",\n      \"name\": \"pdf-aaaaaaaaaaaa.pdf\",\n      \"origin\": \"Europe PMC\",\n      \"size\": 1234,\n      \"saved_at\": \"2026-11-13T10:00:00Z\"\n    }\n  ]\n}\n",
+   "expect": "unreadable"
   }
  ],
   "open": [

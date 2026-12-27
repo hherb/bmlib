@@ -51,7 +51,12 @@ from bmlib.quality.transparency_agent import (
     TransparencyAgent,
     transparency_prompt_chars,
 )
-from bmlib.quality.transparency_models import ALL_STATEMENTS, Statement
+from bmlib.quality.transparency_models import (
+    ALL_STATEMENTS,
+    Statement,
+    StatementAssessment,
+    StatementJudgement,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "transparency_replies.json"
 FUNDING = "This study was funded by the National Heart Foundation."
@@ -174,6 +179,19 @@ def test_recheck_condenses_with_statement_query() -> None:
     assert condenser.calls == [(Statement.REGISTRATION.condense_query(), text.strip())]
     assert reply.condensed_from_chars == len(text.strip())
     assert reply.statements[0].judgement.value == "reported"
+
+
+def test_the_judgement_is_the_transparency_agents_own_type() -> None:
+    # #911: PrismaJudgement is PRISMA's alone, and its fifth word is not one of these.
+    reply = make_agent(one_reply(Statement.REGISTRATION)).recheck(
+        "A trial", TEXT, Statement.REGISTRATION, min_similarity=SIM
+    )
+
+    statement = reply.statements[0]
+    for read in (statement, StatementAssessment.from_dict(statement.to_dict())):
+        assert type(read.model_judgement) is StatementJudgement
+        assert type(read.judgement) is StatementJudgement
+    assert "reported_elsewhere" not in list(StatementJudgement)
 
 
 def test_recheck_over_a_fitting_text_asks_the_whole_text() -> None:

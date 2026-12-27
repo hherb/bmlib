@@ -46,7 +46,7 @@ from bmlib.quality.prisma2020_checklist import item as checklist_item
 logger = logging.getLogger(__name__)
 
 
-class Judgement(StrEnum):
+class PrismaJudgement(StrEnum):
     """How fully the paper reports a checklist item (the reply's vocabulary)."""
 
     REPORTED = "reported"
@@ -65,8 +65,8 @@ class ItemAssessment:
     """
 
     id: str
-    model_judgement: Judgement
-    judgement: Judgement
+    model_judgement: PrismaJudgement
+    judgement: PrismaJudgement
     unbacked: bool
     explanation: str
     citations: list[PicoCitation] = field(default_factory=list)
@@ -155,18 +155,18 @@ class Suitability:
 
 
 def shown_judgement(
-    model: Judgement, located: int, may_be_not_applicable: bool
-) -> tuple[Judgement, bool]:
+    model: PrismaJudgement, located: int, may_be_not_applicable: bool
+) -> tuple[PrismaJudgement, bool]:
     """The judgement to show, and whether the model's claim was unbacked.
 
     ``not_reported`` stands as it is.  Any other claim with no located quote
     (``located == 0``), or ``not_applicable`` on an item that may not be, is
     shown as ``not_reported`` and flagged.
     """
-    if model is Judgement.NOT_REPORTED:
+    if model is PrismaJudgement.NOT_REPORTED:
         return model, False
-    if located == 0 or (model is Judgement.NOT_APPLICABLE and not may_be_not_applicable):
-        return Judgement.NOT_REPORTED, True
+    if located == 0 or (model is PrismaJudgement.NOT_APPLICABLE and not may_be_not_applicable):
+        return PrismaJudgement.NOT_REPORTED, True
     return model, False
 
 
@@ -239,7 +239,7 @@ def read_part_reply(
             continue
         raw = entry.get("judgement")
         try:
-            claimed = Judgement(str(raw))
+            claimed = PrismaJudgement(str(raw))
         except ValueError:
             # One bad word costs its item, not the part (#910): read as missing,
             # as an item the reply left out is.

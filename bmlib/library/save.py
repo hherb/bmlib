@@ -483,8 +483,8 @@ def save_file(
     crash between leaves only an unrecorded file, which saving the same bytes again records.
 
     The record holds ``paper``'s title and first author and *origin* with each control or
-    bidi character as a space (#755), so a scan can return text that differs from the text
-    passed here.
+    bidi character, and each line or paragraph separator, as a space (#755, #865), so a scan
+    can return text that differs from the text passed here.
 
     A JATS whose own identifiers contradict ``paper.ids`` is refused, whether it is *data* or
     one a record in the chosen folder lists (#766): a folder holding another paper's JATS fails

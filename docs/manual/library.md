@@ -39,8 +39,9 @@ My Papers/
   *installation* is one app on one machine:
   `Installation("studyanalyzer", "aaaa", "Horst's Mac")` (app `[a-z0-9]{1,40}`,
   id `[a-z0-9-]{1,64}`, a label of 1 to 200 characters a person recognises).
-  A label holding a control or bidi character is refused; in a title, first
-  author or origin each one is written and read as a space (#755).
+  A label holding a control or bidi character, or a line or paragraph
+  separator (U+2028, U+2029), is refused; in a title, first author or origin
+  each one is written and read as a space (#755, #865).
 - **A paper is the union of folders whose records share an identifier.** If two
   apps each created a folder before either knew the other's identifier, `find`
   and `group` still see one paper. Every record's identifiers count, so a value

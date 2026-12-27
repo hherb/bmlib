@@ -780,15 +780,17 @@ All notable changes to bmlib are documented here. The format is based on
   characters** (#755 item 4, both languages). They are shown to people, the
   manual clear among other places, and another app may have written them: a
   right-to-left override in a title could make a "remove this folder?"
-  prompt read as another paper. Each such character (Unicode Cc, U+200E,
-  U+200F, U+202A-202E and U+2066-2069: the ones a folder name turns into a
-  space) is now a space when a record is written and when it is read, so no
-  save is refused and no record already written becomes unreadable. Nothing
-  else is normalised: runs are not collapsed and edges are not trimmed. A
-  record holding such a character is rewritten clean the next time its
-  installation saves, records or releases a file of that paper. The
-  installation's `label` is still refused. U+061C, U+2028 and U+2029 are not
-  in the set (#865).
+  prompt read as another paper. Each such character (Unicode Cc, U+061C,
+  U+200E, U+200F, U+2028, U+2029, U+202A-202E and U+2066-2069: the ones a
+  folder name turns into a space) is now a space when a record is written
+  and when it is read, so none of the three fields makes a save refused or a
+  record unreadable. Nothing else is normalised: runs are not collapsed and
+  edges are not trimmed. A record holding such a character is rewritten
+  clean the next time its installation saves, records or releases a file of
+  that paper. The installation's `label` is still refused. U+061C, U+2028
+  and U+2029 are in the set since #865 point 1 (the maintainer's call of
+  2026-12-27), which does make a record whose label holds one unreadable
+  (under *Changed — breaking* below).
 - **Removing a folder that sits at a source file's name is an `Io` error,
   not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
   `FileRef` whose file had been replaced by a folder unlinked it, which macOS
@@ -1300,6 +1302,28 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Changed — breaking
 
+- **PRISMA's `Judgement` is `PrismaJudgement`, and `bmlib.quality` exports
+  it** (#911; the maintainer's call of 2026-12-27). It shared its name with
+  RoB 2's `Judgement`, which `bmlib.quality` exports, and was reached by
+  module path only. It is PRISMA's alone: the transparency agent's
+  `StatementAssessment`, which held the same type, holds
+  `transparency_models.StatementJudgement`, without `reported_elsewhere`. The
+  JSON of both is unchanged; a transparency reply saying `reported_elsewhere`
+  is still refused, as an unknown judgement. Neither was in a release, so
+  only an app pinned to a commit renames them.
+- **A `label` holding U+061C, U+2028 or U+2029 is refused, and a folder name
+  and a record's display text show each as a space** (#865 point 1, both
+  languages; the maintainer's call of 2026-12-27). The Arabic letter mark is
+  one of Unicode's bidi controls, as U+200F is, and most renderers break the
+  line at the line and paragraph separators, as at the newline already
+  replaced. (In a folder name only U+061C is new: the two separators were
+  already a space there, as whitespace.) One set serves all three uses, as
+  before (`bmlib.library.ids.disguises_text`). **The cost**: a record whose
+  installation's label holds one of the three, which 0.14.0 accepted, is no
+  longer read. It is an `unreadable_record` problem, and the installation's
+  next save, which needs another label, puts it aside as `.corrupt` and
+  writes a record that does not list the paper's earlier files. Six cases
+  in `library_cases.json`.
 - `read_second_look` (RoB 2 D5) returns `(found, not_found, contradicted,
   dropped)`, not the found passages alone (#956, under *Fixed* above).
 - `SourceDescriptor` gains `ledger_param` (#793) and `recheck_age_percent`

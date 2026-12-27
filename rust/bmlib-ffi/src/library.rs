@@ -166,7 +166,8 @@ pub struct Installation {
     /// This installation, `[a-z0-9-]{1,64}`. Generate it once and keep it.
     pub id: String,
     /// A name a person recognises, such as the machine's: 1 to 200
-    /// characters, no control or bidirectional control characters.
+    /// characters, no control or bidirectional control characters and no
+    /// line or paragraph separator (U+2028, U+2029).
     pub label: String,
 }
 
@@ -883,8 +884,9 @@ impl PaperLibrary {
     /// Save `bytes` for `paper` and note them in `who`'s record. Bytes already
     /// in the library are not written again: the use goes to the folder that
     /// holds them. Returns where the file is. The record holds the title,
-    /// first author and `origin` with each control or bidi character as a
-    /// space, so a scan can return text that differs from the text passed.
+    /// first author and `origin` with each control or bidi character, and each
+    /// line or paragraph separator, as a space, so a scan can return text that
+    /// differs from the text passed.
     ///
     /// # Errors
     ///
