@@ -486,13 +486,14 @@ The Python library is documented separately, in the repository's
   prompt read as another paper. Each such character (Unicode Cc, U+061C,
   U+200E, U+200F, U+2028, U+2029, U+202A-202E and U+2066-2069: the ones a
   folder name turns into a space) is now a space when a record is written
-  and when it is read, so no save is refused and no record already written
-  becomes unreadable. Nothing else is normalised: runs are not collapsed and
+  and when it is read, so none of the three fields makes a save refused or a
+  record unreadable. Nothing else is normalised: runs are not collapsed and
   edges are not trimmed. A record holding such a character is rewritten
   clean the next time its installation saves, records or releases a file of
   that paper. The installation's `label` is still refused. U+061C, U+2028
   and U+2029 are in the set since #865 point 1 (the maintainer's call of
-  2026-12-27; under *Changed — breaking* below).
+  2026-12-27), which does make a record whose label holds one unreadable
+  (under *Changed — breaking* below).
 - **Removing a folder that sits at a source file's name is an `Io` error,
   not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
   `FileRef` whose file had been replaced by a folder unlinked it, which macOS
@@ -702,9 +703,13 @@ The Python library is documented separately, in the repository's
   Python; the maintainer's call of 2026-12-27). The Arabic letter mark is
   one of Unicode's bidi controls, as U+200F is, and most renderers break the
   line at the line and paragraph separators, as at the newline already
-  replaced. One set serves all three uses, as before. **The cost**: a record
-  whose installation's label holds one of the three, which 0.5.0 accepted,
-  is no longer read. Five cases in `library_cases.json`.
+  replaced. (In a folder name only U+061C is new: the two separators were
+  already a space there, as whitespace.) One set serves all three uses, as
+  before. **The cost**: a record whose installation's label holds one of the
+  three, which 0.5.0 accepted, is no longer read. It is an
+  `UnreadableRecord` problem, and the installation's next save, which needs
+  another label, puts it aside as `.corrupt` and writes a record that does
+  not list the paper's earlier files. Six cases in `library_cases.json`.
 
 - **`library::Problem` gains `StrayFolder { folder, name }`** (#855, as in
   Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs

@@ -256,7 +256,7 @@ pub(super) fn disguises_text(c: char) -> bool {
         )
 }
 
-/// `s` with each character that [`disguises_text`] as a space.
+/// `s` with a space for each character [`disguises_text`] is true of.
 ///
 /// A record's title, first author and origin are shown to people (the
 /// manual clear), and another app may have written them, so they are
@@ -298,7 +298,10 @@ impl Installation {
             return Err(bad_inst("label", "must be 1 to 200 characters"));
         }
         if label.chars().any(disguises_text) {
-            return Err(bad_inst("label", "must not hold control characters"));
+            return Err(bad_inst(
+                "label",
+                "must not hold control, bidi or line separator characters",
+            ));
         }
         Ok(Self {
             app: app.to_owned(),

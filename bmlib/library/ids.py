@@ -57,7 +57,7 @@ def disguises_text(c: str) -> bool:
 
 
 def display_text(s: str) -> str:
-    """*s* with each character that :func:`disguises_text` as a space.
+    """*s* with a space for each character :func:`disguises_text` is true of.
 
     A record's title, first author and origin are shown to people (the manual clear), and
     another app may have written them, so they are cleaned when a record is read and when
@@ -237,7 +237,9 @@ class Installation:
         if not 1 <= len(label) <= MAX_LABEL_CHARS:
             raise BadInstallation("label", "must be 1 to 200 characters")
         if any(disguises_text(c) for c in label):
-            raise BadInstallation("label", "must not hold control characters")
+            raise BadInstallation(
+                "label", "must not hold control, bidi or line separator characters"
+            )
         return cls(app, id, label)
 
     def record_file_name(self) -> str:

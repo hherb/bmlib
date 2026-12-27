@@ -15,8 +15,8 @@ Python and Rust.
   `bmlib.quality` / `bmlib::quality`. The transparency agent's
   `StatementAssessment` holds the same type, which the issue did not say;
   **for the maintainer to confirm** that the name suits it too. The FFI's
-  `Export*` names stay with #496. **Owed downstream**: StudyAnalyzer
-  renames it at its re-pin.
+  `Export*` names are carried over to #496, in a comment there. **Owed
+  downstream**: StudyAnalyzer renames it at its re-pin.
 - **#865 point 1**: U+061C, U+2028 and U+2029 are in the one set
   (`disguises_text`, both languages), so a folder name and display text
   show each as a space and a label holding one is refused. **The cost**: a
@@ -150,10 +150,10 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations â€
   #759*); no `/details` total has moved after age 0.5 in seven runs.
 
 **Decisions the maintainer owes before 0.15.0**: #496 (the FFI's four
-stability choices, the `Export*` names of #911 among them), #865's points 2
-and 3 (a cleaned field's trace, a title that cleans to a lone space), and
-shutting #905 (answered by PR #916's padding budget of 100,000 empty
-cells).
+stability choices, and the `Export*` names carried over from #911), #865's
+points 2 and 3 (a cleaned field's trace, a title that cleans to a lone
+space), and shutting #905 (answered by PR #916's padding budget of 100,000
+empty cells).
 
 ## The pre-release review of 2026-12-17: what it left open
 
@@ -332,8 +332,8 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   replacing, so `atomic_write` has no equivalent there. Record replacement
   is a decision owed before the trait is designed.
 - **Open library issues**: #755 (items 1 and 6's noise; item 2 fixed above
-  except its DOI-only example, the known miss); #865 (the display-text
-  review's three decisions, above). #778 is done.
+  except its DOI-only example, the known miss); #865 (its points 2 and 3,
+  above). #778 is done.
 
 ## Left open past 0.13.0 / crate 0.4.0 (released 2026-11-10, PR #736)
 

@@ -22,6 +22,8 @@ import logging
 
 import pytest
 
+from bmlib import quality
+from bmlib.quality import prisma2020_models, rob2_algorithm
 from bmlib.quality.prisma2020_models import (
     PrismaJudgement,
     read_part_reply,
@@ -31,6 +33,13 @@ from bmlib.quality.prisma2020_models import (
 
 TEXT = "Methods. We searched MEDLINE and Embase from inception to March 2020."
 QUOTE = "We searched MEDLINE and Embase from inception to March 2020"
+
+
+def test_the_package_exports_prismas_judgement_beside_rob2s() -> None:
+    # #911: the two enums shared the name.
+    assert "PrismaJudgement" in quality.__all__
+    assert quality.PrismaJudgement is prisma2020_models.PrismaJudgement
+    assert quality.Judgement is rob2_algorithm.Judgement
 
 
 def _reply(*items: dict) -> dict:

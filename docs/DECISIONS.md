@@ -8204,16 +8204,17 @@ undo.
 - **A negative zero is read as 0** for a record's `size` and `year`, in both
   languages, so a record re-renders to the same bytes.
 - **A record's display text is cleaned, its label refused** (#755 item 4). A
-  title, first author or origin holding a control or bidi character has each
-  one written and read as a space: the characters a folder name turns into a
-  space, one for one (a folder name also collapses runs and trims its edges;
-  display text does not). Refusing them, as the label is, would fail a save
+  title, first author or origin holding a control or bidi character, or a
+  line or paragraph separator, has each one written and read as a space: the
+  characters a folder name turns into a space, one for one (a folder name
+  also collapses runs and trims its edges; display text does not). Refusing them, as the label is, would fail a save
   for a real title holding a newline (`save` re-reads the record before
   writing it). It would also make a record 0.14.0 wrote unreadable: the
   installation's own is then put aside as `.corrupt` and replaced by one
   that lists none of its files, and another installation's refuses a save
   that would make a new folder beside it (#778). An installation chooses its
-  own label, so refusing that costs it nothing. Pinned by the `records` cases
+  own label, so refusing that cost it nothing when the rule was new
+  (widening the set later does, below). Pinned by the `records` cases
   "control and bidi characters in display text read as spaces (#755)" and
   "the edges of the display-text character set (#755)", by
   `display_text_is_written_clean` and by
@@ -8224,10 +8225,10 @@ undo.
   separators. The one set was widened, not a second one made for display
   text and folder names, so the label refuses them too. The cost is the one
   argued against above for a title: a record whose installation's label
-  holds one of the three, which 0.14.0 accepted, is no longer read. A label
-  is a machine's name, typed once, so none is expected. Pinned by five
-  cases named for #865 in `library_cases.json`. That a cleaned field leaves
-  no trace, and a title that cleans to a lone space, are still #865.
+  holds one of the three, which 0.14.0 accepted, is no longer read. None is
+  expected in a machine's name, but no library was searched for one. Pinned
+  by six cases named for #865 in `library_cases.json`. That a cleaned field
+  leaves no trace, and a title that cleans to a lone space, are still #865.
 - **Links inside the library are refused; the root may be one** (#761). A
   record, source file or marker is read only if `lstat` says it is a regular
   file, and the open file must be a regular file too (`fstat`). **The open
