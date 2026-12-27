@@ -35,6 +35,7 @@ use super::cochrane_assessor::clamped_confidence;
 use super::pico_agent::verify_quotes;
 use super::pico_models::{PicoCitation, PicoContradictedQuote};
 use super::prisma2020_checklist::item;
+use crate::pyvalue::{python_repr, repr_str};
 
 /// How fully the paper reports a checklist item (the reply's vocabulary).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -287,7 +288,7 @@ pub fn read_part_reply(
             _ => return Err("an item's id is not text".to_string()),
         };
         if by_id.contains_key(&id) {
-            return Err(format!("duplicate item id {id:?}"));
+            return Err(format!("duplicate item id {}", repr_str(&id)));
         }
         if !asked.contains(&id.as_str()) {
             unasked.push(id.clone());
@@ -297,7 +298,8 @@ pub fn read_part_reply(
     for id in &unasked {
         log::warn!(
             target: "bmlib.quality.prisma2020_models",
-            "PRISMA reply has item {id:?}, which was not asked; its answer is not read"
+            "PRISMA reply has item {}, which was not asked; its answer is not read",
+            repr_str(id)
         );
     }
 
@@ -321,8 +323,9 @@ pub fn read_part_reply(
             // missing, as an item the reply left out is.
             log::warn!(
                 target: "bmlib.quality.prisma2020_models",
-                "PRISMA reply has item {asked_id:?} with unknown judgement {}; the item is read as missing",
-                entry.get("judgement").unwrap_or(&Value::Null)
+                "PRISMA reply has item {} with unknown judgement {}; the item is read as missing",
+                repr_str(asked_id),
+                python_repr(entry.get("judgement").unwrap_or(&Value::Null))
             );
             part.missing.push(row.id);
             continue;

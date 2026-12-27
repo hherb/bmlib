@@ -8,12 +8,41 @@ directory is `sys.path[0]` and ``import _oracle`` resolves here. It is not named
 
 One home because the copies had already drifted once: `split_response` was
 written into both the bioRxiv and the OpenAlex dumper for #349, and the
-transport marker would have made a third. What belongs here is the **corpus's
-response vocabulary**, which is a property of the instrument rather than of any
-one source (#361).
+transport marker would have made a third. What belongs here is a property of the
+instrument rather than of any one source: the **corpus's response vocabulary**
+(#361) and the **log capture** (`logged`, #958).
 """
 
 from __future__ import annotations
+
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+
+@contextmanager
+def logged(package: str) -> Iterator[list[str]]:
+    """Record what the loggers under ``package`` say, one line a record.
+
+    ``LEVEL logger message``, from DEBUG up: what the Rust harness reads back
+    with ``log_capture::take_lines``, so a line one language drops or words
+    differently fails the oracle (#958).
+    """
+    lines: list[str] = []
+
+    class Keep(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            lines.append(f"{record.levelname} {record.name} {record.getMessage()}")
+
+    logger = logging.getLogger(package)
+    handler, level = Keep(), logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+    try:
+        yield lines
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(level)
 
 
 def named_exception(named: str) -> Exception:

@@ -20,6 +20,8 @@
 //! compared key by key rather than trusted, and 27 classification cases diff the
 //! priority walk. The named tests state why the omissions and the order matter.
 
+mod common;
+
 use bmlib::quality::manager::{
     assess, enrich_with_cochrane, metadata_is_confident, next_tier, TierRunner, TierStep,
     METADATA_ACCEPTANCE_THRESHOLD,
@@ -573,6 +575,47 @@ fn a_tier_three_result_naming_no_design_does_not_replace_a_conclusive_tier_one()
     named.study_design = StudyDesign::Other;
     let (result, _) = assess_with_tier3(&named, &rct, &detailed);
     assert_eq!(result, named);
+}
+
+/// A Tier 3 answer discarded for naming no design is logged in Python's words
+/// (#958); a failed call is not logged again, nor a result that is used.
+#[test]
+fn a_discarded_tier_three_answer_says_what_replaces_it() {
+    let detailed = QualityFilter {
+        use_detailed_assessment: true,
+        ..QualityFilter::default()
+    };
+    let no_classifier = QualityFilter {
+        use_llm_classification: false,
+        ..detailed.clone()
+    };
+    let rct = ["Randomized Controlled Trial"];
+    let failed = QualityAssessment::unclassified();
+    let mut no_design = failed.clone();
+    no_design.assessment_tier = 3;
+    let mut named = no_design.clone();
+    named.study_design = StudyDesign::Other;
+
+    for (tier3, types, filter, fallback) in [
+        (&no_design, &rct[..], &detailed, Some("the Tier 1 result")),
+        (&no_design, &[], &detailed, Some("Tier 2")),
+        (&no_design, &[], &no_classifier, Some("the Tier 1 result")),
+        (&failed, &rct, &detailed, None),
+        (&named, &rct, &detailed, None),
+    ] {
+        common::log_capture::start();
+        assess_with_tier3(tier3, types, filter);
+        let expected: Vec<String> = fallback
+            .map(|fallback| {
+                format!(
+                    "INFO bmlib.quality.manager Discarding the Tier 3 assessment of 'T': \
+                     it names no study design; falling back to {fallback}"
+                )
+            })
+            .into_iter()
+            .collect();
+        assert_eq!(common::log_capture::take_lines("bmlib.quality"), expected);
+    }
 }
 
 /// The replies the Python test feeds its real parser, read by this one's: each

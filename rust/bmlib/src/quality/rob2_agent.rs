@@ -3012,7 +3012,8 @@ pub(crate) mod tests {
             &mut digests,
         );
         assert_eq!(first, Err(Rob2RunError::Stopped));
-        assert_eq!(logged(), [], "a stopped condensation is not logged (#930)");
+        let lines = crate::log_capture::take_lines("bmlib.quality");
+        assert!(lines.is_empty(), "a stop is not logged (#930): {lines:?}");
         stop.store(false, Ordering::SeqCst);
         let second = d2_step(
             &mut chat,

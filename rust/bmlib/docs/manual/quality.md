@@ -239,7 +239,13 @@ assert_eq!(assessor.get_stats().successful_assessments, 1);
 `assess` returns `None` when no assessment could be made — both inputs empty,
 a failed request, a reply with no `risk_of_bias`, an `overall_confidence`
 below `AssessOptions::min_confidence` — never an all-`"Unclear risk"`
-stand-in. `get_stats()` counts every call. `assess_batch(&[StudyInput], min_confidence, progress)`
+stand-in. Each of these is logged at WARNING under
+`bmlib.quality.cochrane_assessor` (an assessment under the confidence bar at
+INFO), as Python logs it *(unreleased, #958)*. A request that the host's stop
+refused, or that failed while the stop was set, is not logged by Tiers 2 to 4,
+and they return what they return for a failure: a host that stops a run asks
+its own flag, not the result.
+`get_stats()` counts every call. `assess_batch(&[StudyInput], min_confidence, progress)`
 loops over typed `StudyInput` records where Python takes dicts.
 `collapse_risk_of_bias` reduces the nine domains to `BiasRisk`'s five, worst
 rank winning, and is an `Err(UnknownBiasType)` for an item whose `bias_type`
@@ -256,9 +262,11 @@ output ceiling. The result records `condensed_from_chars` and
 `condensation_status`. *(0.4.0, #609)* `.with_progress(|info| …)` hands
 the condensation's every `ProgressInfo` to a callback, Python's
 `condense_progress`, for both agents. `CochraneAssessor` logs one WARNING for
-a refused condensation, with its reason, a missing condenser's included,
-unless the condenser's `stop_requested()` is true: `LlmCondenser` answers with
-its model's, so a host's stop ends the run unlogged *(unreleased, #930)*.
+a refused condensation, with its reason: a failed run or an oversized digest
+under `bmlib.quality._condense`, an empty digest or a missing condenser under
+`bmlib.quality.cochrane_assessor`. It logs none when the condenser's
+`stop_requested()` is true: `LlmCondenser` answers with its model's, so a
+host's stop ends the run unlogged *(unreleased, #930)*.
 
 ```rust,ignore
 let mut condenser = LlmCondenser::new(&my_context_model, 0.1, 4096)?;
@@ -416,7 +424,15 @@ each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
 as Python logs it: under `bmlib.quality.pico_agent` for PICO, and under
 `bmlib.quality._full_text_agent` for every other full-text agent (PRISMA
 2020, transparency, design, outcome, RoB 2). A `quotes` that is not a list is
-logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it.
+logged at DEBUG under `bmlib.quality.pico_agent`, whichever agent read it. A
+failed condensation or an oversized digest is logged at WARNING under
+`bmlib.quality._condense` (`Could not condense the text of …: …`); an empty
+digest, one that lost part of the text, a missing condenser and a run the host
+stopped are not, and the agent's error says which it was. Most fields of the
+wrong type in a reply of PICO's or of Tiers 2 to 4 are logged at DEBUG under
+`bmlib.quality._json_fields`, naming the field; an unusable confidence of
+PICO's or of Tier 4 is a WARNING under `bmlib.quality.cochrane_assessor`, and a
+blinding value outside the vocabulary is not logged, as in Python.
 
 *(unreleased, #963)* Give the stop flag to all three: the chat
 (`LlmChat::with_stop`), the condenser's model (`LlmContextModel::with_stop`)

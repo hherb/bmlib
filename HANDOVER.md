@@ -64,19 +64,15 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   (`N₅₀`) and a raised one before a letter (`¹⁵N`) are left, a marked count is
   a count, and `n = 10³` is none. **The cost**: a cited paper's design beside
   its mark is read too, which #454's first-match rule may take for the
-  paper's own. **The extractor sampler could hardly show the change** (its
-  texts are stripped of their tags); the measurement was a diff of canonical
-  texts over 6,120 `PMC012xxxxxx` articles (2 move), a scratch script, not
-  committed. **Owed downstream**: StudyAnalyzer re-pins; its D5 verdicts may
+  paper's own. **Owed downstream**: StudyAnalyzer re-pins; its D5 verdicts may
   gain facts whose only quote ends a date or a planning word on a mark.
 - **PR #959** (#956, both languages): RoB 2 D5's `read_second_look` returns
   `verify_quotes`'s four (found, not found, contradicted, dropped), and the
   agent keeps the last three on the measurement, a `found: false` reply's too.
   **Breaking** for a caller of the function; none is known. **Filed, #960, a
   decision**: a quote of a `found: false` reply that *is* in the paper is not
-  counted, so the measurement reads missing (5.2 PY, High). **Filed, #958**:
-  a reply asked for twice carries only its last refusal (PR #962, above, is
-  its option 1). **Owed downstream**: StudyAnalyzer re-pins.
+  counted, so the measurement reads missing (5.2 PY, High). **Owed
+  downstream**: StudyAnalyzer re-pins.
 - **PR #955** (#952, `RENDERER_VERSION` 13, `jats-8`, `html-2`): every `<sup>`
   and `<sub>` of digits is printed in Unicode's characters (`10³`, `H₂O`,
   `mortality.¹²`). **For the maintainer to confirm: one sign counts as part
@@ -97,23 +93,19 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   negation, and the lists on real Chinese or Japanese papers.
   bmlibrarian_lite's desktop (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9)
   highlights fewer near matches once it takes 0.15.0.
-- **PR #943** (#940, `pdf-9`): a PDF title's token may hold Cyrillic and
-  Hangul letters, and Greek letters three or more together. **Not measured,
-  filed as #944**: the title corpus holds no row in these scripts, and the
-  sampler's labeller keeps `[a-z0-9]+` only.
+- **PR #943** (#940, `pdf-9`; Cyrillic, Hangul and Greek PDF titles): **not
+  measured, filed as #944** (the title corpus holds no such row, and the
+  sampler's labeller keeps `[a-z0-9]+` only).
 - **PR #942** (#861, `jats-7`; #930, Rust only): a marker inside a `<role>` is
   cut as from a name, and a `<role>` in the contributor's `<bio>` or
   `<author-comment>` is not theirs (nothing moved in 106,027 articles).
   **Owed downstream**: StudyAnalyzer re-pins (stored JATS texts re-derive).
-- **PR #941** (#931, #932; `pdf-8`): `SECTION_PATTERNS` holds 112 headings in
-  ten languages, each counted by `scripts/measure_heading_languages.py` over
-  the 13 local `oa_comm` packages (`~/pmc_archive/packages`, ~6 minutes). A
-  `/Title` cut inside a run of Han is accepted (a `shortcut:` note).
-- **PR #939**, data and docs only. **#759, `/details` run 7**: in seven runs
-  no total has moved after age 0.5. **The maintainer's call of 2026-12-20:
-  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (the recipe is
-  under *Left open by #759*). **#833, Europe PMC run 6**: the fetcher's own
-  search grew on 34 of 43 settled days (+1,317), which is #858's case.
+- **PR #941** (#931, #932; `pdf-8`): `SECTION_PATTERNS`' 112 headings are
+  counted by `scripts/measure_heading_languages.py` over the 13 local
+  `oa_comm` packages (`~/pmc_archive/packages`, ~6 minutes).
+- **PR #939** (day samplers' data): **the maintainer's call of 2026-12-20:
+  `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (*Left open by
+  #759*); no `/details` total has moved after age 0.5 in seven runs.
 - **PR #938** (#926, #927, #935; no corpus measured first, the maintainer's
   call): EU CT numbers under their own word, typographic dashes read as `-`,
   an exact quote's edge in a script without spaces. **Owed downstream**:
@@ -162,8 +154,6 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 - **#873** (PR #886, `RENDERER_VERSION` 11): a table's panels are `<table>`s
   of their own. **The maintainer may weigh**: a later panel without a header
   (53 in 31 archive articles) no longer stands under the first one's.
-  **After resolving a CHANGELOG conflict, check that both sides' entries are
-  still there**: merging `main` into #858's branch once dropped #873's notes.
 - **#876** (PR #882): **owed downstream**, StudyAnalyzer marks an ID not in
   its quote in the Transparency tab. **#879** (PR #881): the marker check is
   still one scan per break (`shortcut:` in `_prints_signed`).
@@ -234,8 +224,7 @@ What is still owed from them (the release notes must say the rest):
   window). Owed by BMLibrarian's topic libraries once they re-pin.
 - **Two-paper merges** (#803, #806, #824, #888): BioMedicalNews's lookup by
   `pub.doi` is right again once it re-pins.
-- **Not pinned**: Rust has no test of #794's concurrent-writer insert
-  (Python's `test_an_id_stored_meanwhile_by_another_writer_fails_the_store`).
+- **Not pinned**: #794's concurrent-writer insert in Rust.
 
 ## What 0.14.0 costs StudyAnalyzer (and any downstream)
 
@@ -325,23 +314,23 @@ part's confidence lifts `overall_confidence` is the maintainer's to revisit
 session has a ROADMAP row and a `CHANGELOG.md` entry**; **a PR body is the
 record**. **Read PR #285 before the next front-matter change.**
 
-**Earlier sessions** are each a `CHANGELOG.md` entry, a ROADMAP row and a PR
-body; read those, not a list here. Rules from them that are not yet in
-`docs/SESSION-RULES.md`: only a `ValueError` or a declared non-text codec is
-the remote's bytes (#466); record/replay a sampler refactor (#458); **every
-JATS PR trips `tests/test_renderer_version.py`** (#437): bump
-`RENDERER_VERSION` if `to_html()` can move, then re-pin. **Worktree recipe**:
+Rules from earlier sessions that are not yet in `docs/SESSION-RULES.md`: only a
+`ValueError` or a declared non-text codec is the remote's bytes (#466);
+record/replay a sampler refactor (#458); **every JATS PR trips
+`tests/test_renderer_version.py`** (#437): bump `RENDERER_VERSION` if
+`to_html()` can move, then re-pin. **Worktree recipe**:
 `git worktree add ../bmlib-x origin/main -b <branch>`, then `uv venv .venv`,
 `uv pip install --python .venv/bin/python -e ".[all,dev]"`, and run
 `env -u VIRTUAL_ENV uv run …`.
 
 ## Older StudyAnalyzer items: guidance still owed downstream
 
-Items 8 (PR #586, `bmlib.embed.store`, imported as that and not re-exported),
-5 (PRs #580/#584, `lookup_record`), 7 (PR #575, `PicoAgent`), 11 and 6
-(PRs #568/#562, context windows, streamed chat); the CHANGELOG entries are
-the argument. **Bump `EMBEDDING_RECIPE_VERSION` with any change that can move
-a vector.** Filed from their reviews and open: #581, #582, #585, #577 (its point 3 left open by PR #696; #583, #572 and #618 since fixed), **#566** (Python's `get_model_metadata()` guesses), **#561** (Rust's
+Items 8 (PR #586, `bmlib.embed.store`, imported as that and not re-exported), 5
+(PRs #580/#584, `lookup_record`), 7 (PR #575, `PicoAgent`), 11 and 6 (PRs
+#568/#562, context windows, streamed chat); the CHANGELOG entries are the
+argument. **Bump `EMBEDDING_RECIPE_VERSION` with any change that can move a
+vector.** Filed from their reviews and open: #581, #582, #585, #577 (its point
+3), **#566** (Python's `get_model_metadata()` guesses), **#561** (Rust's
 `chat()` retries nothing).
 
 **Earlier StudyAnalyzer sessions** (PRs #524-#559; argument in
@@ -387,8 +376,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   alone passes in 3 s. Run it alone before reading a failure as a regression.
   Other recipes: `postgres_live.rs` with
   `BMLIB_PG_TESTS=1 BMLIB_PG_PORT=5532 BMLIB_PG_USER=postgres`;
-  `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL`
-  (the GGUFs are in `~/.cache/bmlib/models/`; the Python live tests need
+  `--features embed` and the embedder's live tests need `BMLIB_EMBED_MODEL` (the
+  GGUFs are in `~/.cache/bmlib/models/`; the Python live tests need
   `.[all,dev,embed]`). Measure `main` with `pytest --collect-only` and never
   subtract from a previous handover's number. The default skips are the
   PostgreSQL parameterisations, a PostgreSQL-only schema test, three non-UTF-8
@@ -409,13 +398,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**126 open** once this branch merges, on 2026-12-26 (`gh issue list --state
-open --limit 500`; re-count against `gh`). The newest (#755 to #963) are in
-the sections above; #556–#734 are not yet sorted into the lists below, and
-#577 stays open for its point 3. **Newest that need no decision**: #944 (the
-title corpus in Cyrillic, Hangul and Greek) and the refused-condensation and
-`_json_fields` log lines #958 still lacks (above, under PR #962); #960, #954
-and #958's options 2 and 3 are the maintainer's, as are its `chat_json` lines.
+**126 open** on 2026-12-26 (`gh issue list --state open --limit 500`;
+re-count against `gh`). The newest (#755 to #960) are in the sections above;
+#556–#734 are not yet sorted into the lists below, and #577 stays open for its
+point 3. **Newest that need no decision**: #944 (the title corpus in
+Cyrillic, Hangul and Greek) and #958's unported log lines (above); #960, #954
+and the rest of #958 are the maintainer's.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker
@@ -460,7 +448,6 @@ measurements (served / archive counts); read them there before choosing.
   session extending a funder list (or the ROADMAP's brand-layer row) owes #154
   first. **#94 and #92** may not be tightened without their samplers.
 
-
 **The instrument debt is real**: most sessions measure from scratch scripts
 (the two-checkout comparator, the instrumented `_JATSHandler`,
 #458's record/replay harness). The extractor draw has a committed one since #368;
@@ -484,7 +471,6 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   rules a session gets wrong again live in
   [`docs/SESSION-RULES.md`](docs/SESSION-RULES.md), and a rule a review
   teaches is added there rather than here.
-- `uv` only (never pip). Tests: `uv run pytest tests/ -v`.
 - **Lint with the CI-pinned ruff, not the one in `.venv`** — CI pins
   **0.15.20**: `uvx ruff@0.15.20 check . && uvx ruff@0.15.20 format --check .`
 - **`uv run mypy` is a gate too** (#81), pinned to **2.4.1** in the `dev`
@@ -492,9 +478,6 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   in the dev venv; anything deliberately unchecked is an inline
   `# type: ignore[code]` with its reason, never a per-module
   `ignore_missing_imports`.
-- Tests use in-memory SQLite and mocked HTTP; no external services.
-  `BMLIB_TEST_POSTGRESQL_DSN` must point at a database the tests may drop
-  every table in (recipe under *Current state*).
 - Session workflow: the `nextsession` skill; post-review fix-up: `fixall`.
 - **Cutting a release** (0.4.0 through 0.11.0 were all cut this way): bump the
   version in the **five** places, promote the CHANGELOG's `[Unreleased]` body

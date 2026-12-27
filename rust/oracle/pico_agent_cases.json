@@ -891,5 +891,16 @@
     },
     "fn": "extract",
     "name": "contradicted_quotes"
+  },
+  {
+    "args": {
+      "replies": [
+        "{\"is_suitable\": true, \"rationale\": 5}"
+      ],
+      "text": "Adults were randomised to metformin or placebo.",
+      "title": "A trial"
+    },
+    "fn": "suitability",
+    "name": "suitability_rationale_not_text"
   }
 ]

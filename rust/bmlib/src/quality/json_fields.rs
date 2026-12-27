@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! The numeric half of Python's `bmlib/quality/_json_fields.py`.
+//! Python's `bmlib/quality/_json_fields.py`.
 //!
-//! Every numeric read of a model's JSON reply in this package goes through
-//! these, so the rule is stated once: **absent, `null` and wrong-typed are the
-//! same answer — unstated**. A `bool` is refused by every numeric reader
-//! (`int(True)` is 1 and `float(True)` is 1.0, the most confident answer there
-//! is), and a non-finite float is refused because it is no measurement.
+//! Tiers 2 to 4, the Cochrane section models and PICO read a reply's typed
+//! fields through these, so the rule is stated once: **absent, `null` and
+//! wrong-typed are the same answer — unstated**. A `bool` is refused by every
+//! numeric reader (`int(True)` is 1 and `float(True)` is 1.0, the most
+//! confident answer there is), and a non-finite float is refused because it is
+//! no measurement.
 //!
 //! A numeric **string** is parsed, with Python's `int()` / `float()` rules:
 //! surrounding whitespace is stripped, a sign is accepted, and an underscore is
@@ -28,10 +29,133 @@
 //! accept non-ASCII decimal digits; these do not, and no model reply is known to
 //! carry one.
 //!
-//! Python logs a refused value at DEBUG, naming its field; these take no field
-//! name, so the port does not.
+//! The readers that take an object and a field name log a value that was
+//! present and refused at DEBUG, naming the field, as Python does (#958); the
+//! differential corpora hold the two wordings together. [`as_int`],
+//! [`as_float`] and [`as_strings`] take the value alone and log nothing, for
+//! the reads Python gives no field name: a stored record's, mostly.
 
 use serde_json::Value;
+
+use crate::pyvalue::{json_type_name, repr_str};
+use crate::quality::data_models::StudyDesign;
+use crate::quality::llm_parsers;
+
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.quality._json_fields";
+
+/// `read`, what was made of `data[field]`, after logging a value that was
+/// present and could not be read. Python's `_refused`.
+fn or_logged<T>(data: &Value, field: &str, read: Option<T>) -> Option<T> {
+    if read.is_none() {
+        if let Some(value) = data.get(field).filter(|value| !value.is_null()) {
+            log::debug!(
+                target: LOG_TARGET,
+                "Reading {field} as unstated: the answer was a {}",
+                json_type_name(value)
+            );
+        }
+    }
+    read
+}
+
+/// Python's `as_dict`: `data[field]` when it is an object, an empty one
+/// otherwise.
+pub(crate) fn mapping(data: &Value, field: &str) -> Value {
+    let value = data.get(field);
+    or_logged(data, field, value.filter(|value| value.is_object()));
+    llm_parsers::as_mapping(value)
+}
+
+/// Python's `as_text`: `data[field]` when it is a string, verbatim.
+pub(crate) fn text(data: &Value, field: &str) -> Option<String> {
+    let read = data.get(field).and_then(Value::as_str).map(str::to_string);
+    or_logged(data, field, read)
+}
+
+/// Python's `text_or`: `data[field]` when it is a string, an empty one
+/// included, `default` otherwise.
+pub(crate) fn text_or(data: &Value, field: &str, default: &str) -> String {
+    text(data, field).unwrap_or_else(|| default.to_string())
+}
+
+/// Python's `as_int` of `data[field]`; see [`as_int`].
+pub(crate) fn int(data: &Value, field: &str) -> Option<i64> {
+    or_logged(data, field, as_int(data.get(field)))
+}
+
+/// Python's `as_float` of `data[field]`; see [`as_float`].
+pub(crate) fn float(data: &Value, field: &str) -> Option<f64> {
+    or_logged(data, field, as_float(data.get(field)))
+}
+
+/// Python's `as_bool`: `data[field]` when it is a JSON boolean. `"true"` and
+/// `1` are refused.
+pub(crate) fn flag(data: &Value, field: &str) -> Option<bool> {
+    or_logged(data, field, data.get(field).and_then(Value::as_bool))
+}
+
+/// Python's `as_str_list` of `data[field]`; see [`as_strings`].
+pub(crate) fn str_list(data: &Value, field: &str) -> Option<Vec<String>> {
+    let value = data.get(field);
+    let kept = or_logged(data, field, as_strings(value))?;
+    let dropped = value.and_then(Value::as_array).map_or(0, Vec::len) - kept.len();
+    if dropped > 0 {
+        log::debug!(target: LOG_TARGET, "Dropped {dropped} non-string member(s) of {field}");
+    }
+    Some(kept)
+}
+
+/// Python's `as_int_map`: the entries of the object `data[field]` whose values
+/// read as counts by [`as_int`]; an entry that does not is dropped. `None` for
+/// a value that is no object.
+pub(crate) fn int_map(data: &Value, field: &str) -> Option<Value> {
+    let object = or_logged(data, field, data.get(field).and_then(Value::as_object))?;
+    let counts: serde_json::Map<String, Value> = object
+        .iter()
+        .filter_map(|(key, raw)| Some((key.clone(), as_int(Some(raw))?.into())))
+        .collect();
+    let dropped = object.len() - counts.len();
+    if dropped > 0 {
+        log::debug!(target: LOG_TARGET, "Dropped {dropped} unreadable entr(ies) of {field}");
+    }
+    Some(Value::Object(counts))
+}
+
+/// Python's `as_design`: `data[field]` as a [`StudyDesign`], `Unknown` for
+/// anything but a known label. A label outside the vocabulary is logged,
+/// naming it.
+pub(crate) fn design(data: &Value, field: &str) -> StudyDesign {
+    let value = data.get(field);
+    let design = llm_parsers::as_design(value);
+    if let Some(label) = or_logged(data, field, value.and_then(Value::as_str)) {
+        if design == StudyDesign::Unknown
+            && llm_parsers::as_text(value).as_deref() != Some("unknown")
+        {
+            log::debug!(
+                target: LOG_TARGET,
+                "Reading {field} as unknown: {} is not a design label",
+                repr_str(label)
+            );
+        }
+    }
+    design
+}
+
+/// The string members of a JSON array, or `None` for a value that is no array.
+///
+/// A non-string member is dropped rather than stringified: a number in a list
+/// of limitations states no limitation.
+pub(crate) fn as_strings(value: Option<&Value>) -> Option<Vec<String>> {
+    let items = value?.as_array()?;
+    Some(
+        items
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect(),
+    )
+}
 
 /// Python's `as_int`: `value` as an integer, or `None`.
 ///

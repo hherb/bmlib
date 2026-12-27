@@ -24,6 +24,8 @@ from __future__ import annotations
 import json
 import sys
 
+from _oracle import logged
+
 from bmlib.quality.cochrane_assessor import (
     COCHRANE_SYSTEM_PROMPT,
     CONDENSE_CONSOLIDATION_PROMPT,
@@ -77,10 +79,16 @@ def main() -> int:
     cases = json.load(sys.stdin)
     out = []
     for case in cases:
-        try:
-            out.append({"name": case["name"], "ok": True, "value": run(case)})
-        except Exception as exc:  # noqa: BLE001
-            out.append({"name": case["name"], "ok": False, "error": f"{type(exc).__name__}: {exc}"})
+        with logged("bmlib.quality") as lines:
+            try:
+                item = {"name": case["name"], "ok": True, "value": run(case)}
+            except Exception as exc:  # noqa: BLE001
+                item = {
+                    "name": case["name"],
+                    "ok": False,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+        out.append({**item, "logged": lines})
     json.dump(out, sys.stdout, indent=2, sort_keys=True, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0
