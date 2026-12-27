@@ -9538,5 +9538,293 @@
    "text": "It gave areas of 1.5² and 2.52 units.",
    "min_similarity": 0.98
   }
+ },
+ {
+  "name": "find_passage/issue_954_three_letter_word",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It ran as an RCT and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It ran as an RCT¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_four_letter_word",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It ran as a test and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It ran as a test¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_lone_two_after_a_word",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_lone_two_after_a_stop",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality.² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_lone_two_after_a_percent_sign",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It fell by 20% and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It fell by 20%² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_lone_four_after_a_word",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality⁴ and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_sign_follows",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality¹²⁻ and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_dash_follows",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality-related cost. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality¹²-related cost. Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_letter_follows",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality. Later Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality.¹²Later Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_two_marks_with_a_comma",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality.¹²,¹³ Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_range_of_marks",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality.¹²–¹⁴ Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_in_square_brackets",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality [¹²]. Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_closing_quote",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It was \"safe\" and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It was “safe”¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_plain_digits_kept",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It ended in 2010.12 Patients in the control arm, did no better over five years of follow-up.",
+   "text": "It ended in 2010.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_plain_digits_kept_one_dropped",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It ended in 2010.12 Patients in the control arm did no better over five years of follow-up. It was safe.",
+   "text": "It ended in 2010.¹² Patients in the control arm did no better over five years of follow-up.¹³ It was safe.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_raised_kept_one_dropped",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It ended in 2010.¹² Patients in the control arm did no better over five years of follow-up. It was safe.",
+   "text": "It ended in 2010.¹² Patients in the control arm did no better over five years of follow-up.¹³ It was safe.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_mark_the_source_lacks",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality.¹² Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality. Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_number_beside_replaced_by_the_marks",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It ended. 12 patients left. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It ended.¹² 14 patients left. Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_at_the_text_start",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients in the control arm did no better over five years of follow-up.",
+   "text": "¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_exact_before_a_mark_then_plain",
+  "fn": "find_passage",
+  "args": {
+   "passage": "lowered mortality",
+   "text": "It lowered mortality¹² and lowered mortality again.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_exact_before_a_unit",
+  "fn": "find_passage",
+  "args": {
+   "passage": "an area of 5 m",
+   "text": "It had an area of 5 m² there.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_exact_before_a_power",
+  "fn": "find_passage",
+  "args": {
+   "passage": "divided by height",
+   "text": "It was divided by height² there.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_exact_past_a_negation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Differed between the two groups",
+   "text": "They were not differed between the two groups¹² at all.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_capital_past_a_negation_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Patients lost weight, and Patients in the control arm did no better over five years of follow-up.",
+   "text": "No patients lost weight and¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_han",
+  "fn": "find_passage",
+  "args": {
+   "passage": "该药降低了死亡率。对照组患者在五年随访期间没有任何好转。",
+   "text": "该药降低了死亡率。¹² 对照组患者在五年随访期间没有任何好转。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_han_after_a_word",
+  "fn": "find_passage",
+  "args": {
+   "passage": "该药降低了死亡率,对照组患者在五年随访期间没有任何好转。",
+   "text": "该药降低了死亡率¹²,对照组患者在五年随访期间没有任何好转。",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_954_accented_word",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortalité and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortalité¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_invisible_before_the_mark",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality​¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_short_quote_under_the_threshold",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality. It was safe.",
+   "text": "It cut mortality.¹² It was safe.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_subscript",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality₁₂ and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_two_after_an_abbreviation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality in Li et al. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality in Li et al.² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
+ },
+ {
+  "name": "find_passage/issue_954_twelve_after_an_abbreviation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "It cut mortality in Li et al. Patients in the control arm did no better over five years of follow-up.",
+   "text": "It cut mortality in Li et al.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.98
+  }
  }
 ]

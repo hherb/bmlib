@@ -2824,6 +2824,283 @@
     "text": "Serum, SO4²⁻ was high in the cases that were sampled in the first week.",
     "min_similarity_at_least": 0.9
    }
+  },
+  {
+   "name": "mark-dropped-after-a-full-stop",
+   "passage": "The drug lowered mortality. Patients in the control arm did no better over five years of follow-up.",
+   "text": "Background. The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 12,
+    "end": 113,
+    "text": "The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "mark-dropped-after-a-word",
+   "passage": "The drug lowered mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 104,
+    "text": "The drug lowered mortality¹² and Patients in the control arm did no better over five years of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "mark-dropped-at-the-quotes-end",
+   "passage": "the drug lowered mortality",
+   "text": "In one trial the drug lowered mortality¹² at five years.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": true,
+    "start": 13,
+    "end": 39,
+    "text": "the drug lowered mortality",
+    "similarity": 1.0
+   }
+  },
+  {
+   "name": "mark-dropped-after-a-spaced-word",
+   "passage": "The drug lowered mortality and Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality ¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 105,
+    "text": "The drug lowered mortality ¹² and Patients in the control arm did no better over five years of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "mark-dropped-after-a-year-and-stop",
+   "passage": "The trial ended in 2010. Patients in the control arm did no better over five years of follow-up.",
+   "text": "The trial ended in 2010.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 98,
+    "text": "The trial ended in 2010.¹² Patients in the control arm did no better over five years of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "mark-dropped-after-a-percent-sign",
+   "passage": "The drug lowered mortality by 20% and Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality by 20%¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 111,
+    "text": "The drug lowered mortality by 20%¹² and Patients in the control arm did no better over five years of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "mark-dropped-after-a-bracket",
+   "passage": "The drug lowered mortality (Table 1) and Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality (Table 1)¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 114,
+    "text": "The drug lowered mortality (Table 1)¹² and Patients in the control arm did no better over five years of follow-up.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "marks-one-kept-one-dropped",
+   "passage": "The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up. It was safe.",
+   "text": "The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up.¹³ It was safe.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 0,
+    "end": 116,
+    "text": "The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up.¹³ It was safe.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "mark-changed",
+   "passage": "The drug lowered mortality.¹³ Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "mark-as-plain-digits-dropped",
+   "passage": "The drug lowered mortality. Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality.12 Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "mark-after-a-digit-dropped",
+   "passage": "The trial ended in 2010 and Patients in the control arm did no better over five years of follow-up",
+   "text": "The trial ended in 2010¹² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "exponent-dropped",
+   "passage": "The count fell to 10 cells and Patients in the control arm did no better over five years of follow-up",
+   "text": "The count fell to 10³ cells and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "unit-power-dropped",
+   "passage": "The lesion covered 5 m and Patients in the control arm did no better over five years of follow-up",
+   "text": "The lesion covered 5 m² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "word-square-dropped",
+   "passage": "We took weight over height and Patients in the control arm did no better over five years of follow-up",
+   "text": "We took weight over height² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "bracket-square-dropped",
+   "passage": "We took weight over (height) and Patients in the control arm did no better over five years of follow-up",
+   "text": "We took weight over (height)² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "abbreviated-unit-square-dropped",
+   "passage": "We took weight in lbs/in. and Patients in the control arm did no better over five years of follow-up.",
+   "text": "We took weight in lbs/in.² and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "mass-number-dropped",
+   "passage": "We gave glucose, C labelled, and Patients in the control arm did no better over five years of follow-up",
+   "text": "We gave glucose, ¹³C labelled, and Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
+  },
+  {
+   "name": "mark-dropped-beside-a-changed-word",
+   "passage": "The drug lowered mortality. Patients in the treatment arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.9,
+    "contradiction": "word"
+   }
+  },
+  {
+   "name": "mark-dropped-beside-a-changed-number",
+   "passage": "The drug lowered mortality by 30%. Patients in the control arm did no better over five years of follow-up.",
+   "text": "The drug lowered mortality by 20%.¹² Patients in the control arm did no better over five years of follow-up.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "number"
+   }
   }
  ],
  "invalid_thresholds": [

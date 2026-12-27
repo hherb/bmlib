@@ -51,6 +51,7 @@ from bmlib.citations.passage_match import (
     PassageMatch,
     _contradiction,
     _fits_text,
+    _mark_end,
     _max_edit_points,
     _tokens,
     find_passage,
@@ -944,6 +945,26 @@ class TestContradictions:
         match = find_passage("The intervention did reduce mortality at one year.", text, 0.9)
         assert match.contradiction is PassageContradiction.NEGATION
 
+    def test_raised_digits_are_a_mark_only_where_they_can_be_no_value(self) -> None:
+        # (text, whether the superscript run in it is a citation mark; #954)
+        cases = [
+            ("mortality.¹² Later", True), ("mortality,¹² later", True), ("mortality¹²", True),
+            ("mortality ¹² later", True), ("in 2010.¹² Later", True), ("by 20%¹² later", True),
+            ("(Table 1)¹² later", True), ("mortality.² Later", True), ("mortality⁴ later", True),
+            ("20%² later", True), ("“safe”¹² later", True), ("test¹² later", True),
+            ("in 2010¹² later", False), ("10³ cells", False), ("5 m² later", False),
+            ("an RCT¹² later", False), ("Ser¹⁵³ later", False), ("height² later", False),
+            ("(T/°C)² later", False), ("lbs/in.² later", False), ("et al.² later", False),
+            ("et al.¹² later", True), ("in 2010.² Later", True), ("mortality¹²⁻", False),
+            ("glucose, ¹³C later", False),
+            ("¹² Later", False), ("× 10 ³ later", False), ("mortality₁₂ later", False),
+        ]  # fmt: skip
+        for text, is_mark in cases:
+            norm, offsets = normalize_with_offsets(text)
+            at = next(i for i, c in enumerate(text) if c in "¹²³⁴⁵₁")
+            end = _mark_end(text, norm, offsets, offsets.index(at))
+            assert bool(end) is is_mark, text
+
     @pytest.mark.parametrize("marker", ["[15]", "[15, 16]", "[15–17]", "[3,4,7]"])
     def test_a_dropped_citation_marker_is_accepted(self, marker: str) -> None:
         # Mid-sentence, so the marker is inside the window and not cut off at an edge.
@@ -1164,6 +1185,9 @@ _GUARD_FUNCTIONS = (
     "_is_negation",
     "_starts_past_negation",
     "_powers",
+    "_mark_end",
+    "_letters_before",
+    "_marked_tokens",
     "_touches_negation",
     "_is_unlisted_script",
     "_negates",
@@ -1188,13 +1212,16 @@ _GUARD_DATA = (
     "_CLAUSE_ENDS",
     "_SENTENCE_ENDS",
     "_SUPERSCRIPT_DIGITS",
+    "_MARKED_PUNCTUATION",
+    "MARKED_WORD_MIN_LETTERS",
+    "_POWER_DIGITS",
     "ELLIPSIS_MIN_DOTS",
     "CELL_SEPARATOR",
     "_PARAGRAPH_LINE_BREAKS",
     "_NEGATION_MARKS",
     "_KANA_VOICING_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (5, "86b826d5b7a1a2dc57f6e6f7b42754717999f21b8e43d591ab95ceaee27e3ceb")
+CONTRADICTION_RULES_PINNED = (6, "b76916c3b40db4bd3c2df8eecb270228419dd8cab387f227acb95c13a1d531f4")
 
 
 def _guard_digest() -> str:

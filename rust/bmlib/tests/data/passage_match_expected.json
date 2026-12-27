@@ -8802,6 +8802,7 @@
         "陽",
         "高"
       ],
+      "marked_word_min_letters": 4,
       "negated_word_min_length": 3,
       "negating_prefixes": [
         "a",
@@ -8944,7 +8945,7 @@
         "难以",
         "難以"
       ],
-      "version": 5
+      "version": 6
     }
   },
   {
@@ -16782,6 +16783,390 @@
       "similarity": 1.0,
       "start": 8,
       "text": "areas of 1.5² and 2.52 units"
+    }
+  },
+  {
+    "name": "find_passage/issue_954_three_letter_word",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.989247311827957,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_four_letter_word",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 94,
+      "exact": false,
+      "similarity": 0.989247311827957,
+      "start": 0,
+      "text": "It ran as a test¹² and Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_lone_two_after_a_word",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9945945945945946,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_lone_two_after_a_stop",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 90,
+      "exact": false,
+      "similarity": 0.994413407821229,
+      "start": 0,
+      "text": "It cut mortality.² Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_lone_two_after_a_percent_sign",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 91,
+      "exact": false,
+      "similarity": 0.994475138121547,
+      "start": 0,
+      "text": "It fell by 20%² and Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_lone_four_after_a_word",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 93,
+      "exact": false,
+      "similarity": 0.9945945945945946,
+      "start": 0,
+      "text": "It cut mortality⁴ and Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_sign_follows",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.983957219251337,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_dash_follows",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9902912621359223,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_letter_follows",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9842931937172775,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_two_marks_with_a_comma",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 94,
+      "exact": false,
+      "similarity": 0.9726775956284153,
+      "start": 0,
+      "text": "It cut mortality.¹²,¹³ Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_range_of_marks",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9726775956284153,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_in_square_brackets",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 94,
+      "exact": false,
+      "similarity": 0.9726775956284153,
+      "start": 0,
+      "text": "It cut mortality [¹²]. Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_closing_quote",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 91,
+      "exact": false,
+      "similarity": 0.9888888888888889,
+      "start": 0,
+      "text": "It was “safe”¹² and Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_plain_digits_kept",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 91,
+      "exact": false,
+      "similarity": 0.994535519125683,
+      "start": 0,
+      "text": "It ended in 2010.¹² Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_plain_digits_kept_one_dropped",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9904761904761905,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_raised_kept_one_dropped",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 106,
+      "exact": false,
+      "similarity": 0.9904761904761905,
+      "start": 0,
+      "text": "It ended in 2010.¹² Patients in the control arm did no better over five years of follow-up.¹³ It was safe."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_mark_the_source_lacks",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9888888888888889,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_number_beside_replaced_by_the_marks",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.98,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_at_the_text_start",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 74,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 3,
+      "text": "Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_exact_before_a_mark_then_plain",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 20,
+      "exact": true,
+      "similarity": 1.0,
+      "start": 3,
+      "text": "lowered mortality"
+    }
+  },
+  {
+    "name": "find_passage/issue_954_exact_before_a_unit",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9655172413793104,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_exact_before_a_power",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9714285714285714,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_exact_past_a_negation",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_capital_past_a_negation_near",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9846153846153847,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_han",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 31,
+      "exact": false,
+      "similarity": 0.9491525423728814,
+      "start": 0,
+      "text": "该药降低了死亡率。¹² 对照组患者在五年随访期间没有任何好转。"
+    }
+  },
+  {
+    "name": "find_passage/issue_954_han_after_a_word",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 30,
+      "exact": false,
+      "similarity": 0.9655172413793104,
+      "start": 0,
+      "text": "该药降低了死亡率¹²,对照组患者在五年随访期间没有任何好转。"
+    }
+  },
+  {
+    "name": "find_passage/issue_954_accented_word",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 95,
+      "exact": false,
+      "similarity": 0.989247311827957,
+      "start": 0,
+      "text": "It cut mortalité¹² and Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_invisible_before_the_mark",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 95,
+      "exact": false,
+      "similarity": 0.989247311827957,
+      "start": 0,
+      "text": "It cut mortality​¹² and Patients in the control arm did no better over five years of follow-up."
+    }
+  },
+  {
+    "name": "find_passage/issue_954_short_quote_under_the_threshold",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": null,
+      "exact": false,
+      "similarity": 0.967741935483871,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_subscript",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.989247311827957,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_two_after_an_abbreviation",
+    "ok": true,
+    "value": {
+      "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 0.9950738916256158,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_954_twelve_after_an_abbreviation",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 103,
+      "exact": false,
+      "similarity": 0.9901960784313726,
+      "start": 0,
+      "text": "It cut mortality in Li et al.¹² Patients in the control arm did no better over five years of follow-up."
     }
   }
 ]
