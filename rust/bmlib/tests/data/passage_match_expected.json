@@ -16478,11 +16478,11 @@
     "ok": true,
     "value": {
       "contradiction": null,
-      "end": 154,
+      "end": 155,
       "exact": false,
-      "similarity": 0.9767441860465116,
+      "similarity": 0.9655172413793104,
       "start": 110,
-      "text": "serious adverse events, increased, mortality"
+      "text": "serious, adverse events, increased, mortality"
     }
   },
   {
@@ -16598,6 +16598,66 @@
     "ok": true,
     "value": {
       "contradiction": "number",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_a_word_into_that_place",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
+      "end": null,
+      "exact": false,
+      "similarity": 1.0,
+      "start": null,
+      "text": null
+    }
+  },
+  {
+    "name": "find_passage/issue_968_that_place_in_brackets_then_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 131,
+      "exact": false,
+      "similarity": 0.9873417721518988,
+      "start": 91,
+      "text": "serious adverse events, were observed in"
+    }
+  },
+  {
+    "name": "find_passage/issue_968_near_inside_a_passage_that_repeats_itself",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 81,
+      "exact": false,
+      "similarity": 0.9565217391304348,
+      "start": 45,
+      "text": "Events were seen, events were, seen."
+    }
+  },
+  {
+    "name": "find_passage/issue_968_four_passed_over_then_near",
+    "ok": true,
+    "value": {
+      "contradiction": null,
+      "end": 357,
+      "exact": false,
+      "similarity": 0.9846153846153847,
+      "start": 291,
+      "text": "serious adverse events, increased mortality in the older patients."
+    }
+  },
+  {
+    "name": "find_passage/issue_968_five_passed_over_crowd_out_the_near_place",
+    "ok": true,
+    "value": {
+      "contradiction": "negation",
       "end": null,
       "exact": false,
       "similarity": 1.0,

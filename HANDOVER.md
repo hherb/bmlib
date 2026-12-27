@@ -1,6 +1,6 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-27 (**#968, branch `fix/negation-fuzzy-968`**; before
+_Last updated: 2026-12-28 (**#968, branch `fix/negation-fuzzy-968`**; before
 it PRs #937 to #969, each below or in the CHANGELOG). **0.14.0 is on PyPI**
 (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Crate 0.5.0 is not
 published and will not be** (crates.io serves 0.4.0, checked 2026-12-27): the
@@ -12,28 +12,44 @@ Python and Rust, the maintainer's call of 2026-12-27. DECISIONS, *citations —
 `find_passage`'s contradiction guard* (under #950, *An exact occurrence*).
 
 - **#968**: when every exact occurrence of a quote is passed over as a
-  negation (#950), the fuzzy search now runs without those places, and a place
-  it accepts is the match. With none accepted the result is as before
+  negation (#950), the fuzzy search now runs for another place, and a place it
+  accepts is the match. With none accepted the result is as before
   (similarity 1.0, `NEGATION`). `CONTRADICTION_RULES_VERSION` is 7.
 - **For the maintainer to confirm, three choices the call did not name**:
-  1. **A lost exponent (#528) follows the same rule.** `Counts of 103 cells
-     fell`, found before PR #966 at a later `counts of 103 cells, fell`, was
-     rejected for the `10³ cells fell¹²` before it: #968's defect, from the
-     same cause. To take it back, restore the early `NUMBER` return in both
-     languages and drop the `exponent-lost-then-near*` cases.
-  2. **A window that starts where an occurrence was passed over is out,
-     whatever its end.** The refinement cannot end a window before a citation
-     mark, so on the issue's own text the place passed over came back at
-     0.977 and, as the best window, rejected a clean place scoring less.
+  1. **A lost exponent (#528) follows the same rule.**
+     `Counts of 103 cells fell`, found before PR #966 at a later
+     `counts of 103 cells, fell`, was rejected for the `10³ cells fell¹²`
+     before it: #968's defect, from the same cause. To take it back, restore
+     the early `NUMBER` return in both languages, drop or re-expect the
+     contract cases named `exponent-lost-then-near*` and
+     `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
+     `issue_968_exponent_lost_*` cases.
+  2. **A window that overlaps an occurrence passed over is no candidate.**
+     The fuzzy search finds the place passed over again: at 1.0 on plain
+     words, as `… mortality12` at 0.977 where a citation mark follows, a
+     symbol before it (`(serious …`, `Non-significant …`) or a word into it.
+     **The first cut excluded only a window starting on the occurrence, and
+     PR 970's review found the last kind accepted**:
+     `Non-a priori analyses were reported …` was cited for
+     `A priori analyses were reported …`, which `main` rejects.
   3. **With nothing accepted the verdict is the occurrences'** (1.0), not the
-     fuzzy search's own similarity or reason, so no stored rejection moves.
+     fuzzy search's own similarity or reason. So a result that stays rejected
+     keeps its similarity and reason, and the only one that moves is a
+     rejection at 1.0 that becomes an accepted near match.
+- **Filed from the review, both open**: #972 (the places passed over still
+  vote, so five of them take every candidate and the near place is not tried;
+  it rejects as `main` does, and two oracle cases hold it) and #971 (on `main`
+  too: a fuzzy window that leaves out the quote's opening article starts past
+  the article, so `Non-a priori … reported in …` is cited for
+  `A priori … reported, in …`).
 - **Not changed**: only the best remaining window is judged, so a second near
   place past a negation that outscores a clean one still rejects; the issue's
   quote without its capital is still cited, exact, from the sentence after
   `No` (#950's limit).
-- **Measured on generated text only** (40,000 quotes, a script not
-  committed; DECISIONS has the counts): none accepted before PR #966 is
-  rejected. No real quote of this shape has been met.
+- **Measured on generated text only** (40,000 quotes on the first cut,
+  60,000 more on the overlap rule, scripts not committed; DECISIONS has the
+  counts): none accepted before PR #966 is rejected. No real quote of this
+  shape has been met.
 - **Owed downstream**: StudyAnalyzer re-pins; a quote stored as rejected at
   1.0 may now be a near match.
 
@@ -403,7 +419,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
   `jats-8`, `html-2`, `pdf-9`).
 - **Tests on branch `fix/negation-fuzzy-968`**, the last measured
-  (2026-12-27): Python 12,859 passed + 23 skipped with PostgreSQL 18; the
+  (2026-12-28): Python 12,871 passed + 23 skipped with PostgreSQL 18; the
   oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,151
   passed and 14 ignored; not run here with `pdf,html,keyring,meca` (**the
   default features skip every HTML contract case**), clippy `-D warnings`,
@@ -435,7 +451,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**124 open** on 2026-12-27, 123 once this branch's PR shuts #968
+**126 open** on 2026-12-28, 125 once this branch's PR shuts #968
 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
 (#755 to #958) are in the sections above; #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. **Newest that need no

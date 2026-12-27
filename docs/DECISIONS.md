@@ -6655,21 +6655,51 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     quote ending on `ELLIPSIS_MIN_DOTS` full stops or more says that it goes
     on. The capital still decides: `Adverse events were observed…` rejects.
   - **An exact occurrence** that fails is passed over and the next is tried.
-    **With none left the fuzzy search runs without the places passed over**
-    (#968, the maintainer's call of 2026-12-27, over correcting PR 966's "no
-    quote accepted before is rejected"). Until then the match was rejected
-    there: no window scores above those occurrences, and the guard never falls
-    back to a worse one. But #954 made `serious adverse events increased
-    mortality` an exact occurrence in `No serious adverse events increased
-    mortality¹²`, so a quote the fuzzy search had found further on, a comma
-    apart and not negated, was rejected. That place is found again
-    (`exact-past-a-negation-then-near`, `issue_968_exact_then_near`).
-    - **A window that starts where an occurrence was passed over is out,
-      whatever its end.** The refinement cannot end a window before a citation
-      mark, so the place passed over comes back as `… mortality12` at 0.977,
-      and as the best window it rejected a place without a negation that
-      scores less (`exact-past-a-negation-then-near-below-the-marked-window`).
-      No such window could be accepted: its start is the negated one.
+    **With none left the fuzzy search runs for another place** (#968, the
+    maintainer's call of 2026-12-27, over correcting PR 966's "no quote
+    accepted before is rejected"). Until then the match was rejected there: no
+    window scores above those occurrences, and the guard never falls back to a
+    worse one. But #954 made `serious adverse events increased mortality` an
+    exact occurrence in `No serious adverse events increased mortality¹²`, so
+    a quote the fuzzy search had found further on, a comma apart and not
+    negated, was rejected. That place is found again
+    (`exact-past-a-negation-then-near`, `issue_968_the_issues_quote`), and so
+    is one never found before, on plain words (`-then-near-on-plain-words`,
+    `issue_968_exact_then_near`).
+    - **A window that overlaps an occurrence passed over is no candidate**
+      (PR 970's review; the cases are `exact-past-a-negation-then-near-…`).
+      The fuzzy search finds the place passed over again, in four ways:
+      - at 1.0 on plain words, where it would always be the best window
+        (`-on-plain-words`);
+      - as `… mortality12` at 0.977 where a citation mark follows, since the
+        refinement cannot end a window before the mark; there it outscores a
+        place without a negation three commas apart, at 0.966
+        (`-below-the-marked-window`);
+      - a symbol before it, `(serious …` or `Non-significant …`: a fuzzy
+        window starts after a space, an exact occurrence after a bracket or a
+        hyphen too (`-with-that-place-in-brackets`,
+        `-with-that-place-hyphenated`);
+      - a word into it, for the same reason. **This one was accepted**, its
+        own start being past an article and not a negation:
+        `Non-a priori analyses were reported …` was cited for
+        `A priori analyses were reported …`, which `main` rejects
+        (`-a-word-into-that-place`, and `-past-a-dash`). The first cut
+        excluded only a window that starts on the occurrence, which a window
+        never does past a hyphen.
+
+      A place that shares a character with an occurrence passed over is out
+      with it (`issue_968_near_inside_a_passage_that_repeats_itself` is found
+      beside one, not in it).
+    - **The places passed over still vote** (#972, open). The seed voting is
+      not told of them, each is verbatim, and each takes one of the
+      `MAX_CANDIDATE_REGIONS` (5) candidates. With five passed over the near
+      place is not tried, and the match rejects as on `main`
+      (`issue_968_five_passed_over_crowd_out_the_near_place`; with four it is
+      found). Before PR 966 that text was rejected too.
+    - **Not this rule's** (#971, open, on `main` too): with no exact
+      occurrence, a fuzzy window that leaves out the quote's opening article
+      starts past the article, so `Non-a priori … reported in …` is cited at
+      0.98 for `A priori … reported, in …`.
     - **The rest of the fuzzy search is as ever.** Only its best window is
       judged, so a second place past a negation that scores above a place
       without one still rejects (`issue_968_near_best_window_only`).
@@ -6681,17 +6711,26 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     - **The cost**: the fuzzy search now runs for such a quote, where the
       rejection was immediate (the module docstring has its cost).
     - **Not changed**: the same quote without its capital is still cited,
-      exact, from the sentence after `No` (`issue_968_clause_cited_past_the_negation`),
-      the limit below.
+      exact, from the sentence after `No`
+      (`issue_968_clause_cited_past_the_negation`): #950's limit, a clause
+      quoted without either sign.
     - **Measured** (2026-12-27, a script outside this repository) on 40,000
       generated quotes and texts (a lead with or without a negation, a citation
       mark, an exponent, commas; one to three sentences; thresholds 0.9 to
       0.98), through the matcher before PR 966, `main` and this change. None
       accepted before PR 966 is rejected. 93 that `main` rejected are accepted
       again. 1,266 differ from `main`, each a rejection at 1.0 (994 `NEGATION`,
-      272 `NUMBER`) that is now an accepted near match. The texts are made up:
-      no real quote of this shape has been met (PR 966's 4,420 articles held
-      none).
+      272 `NUMBER`) that is now an accepted near match. Those counts are of
+      the first cut, which excluded only a window starting on the occurrence.
+      **The overlap rule** (2026-12-28, PR 970's review, 60,000 more generated
+      pairs with the negation joined by a hyphen, dash, slash or bracket as
+      well as a space, thresholds 0.3 to 0.98): none accepted before PR 966
+      is rejected; 2,387 differ from `main`, each a rejection at 1.0 (2,110
+      `NEGATION`, 277 `NUMBER`) now accepted; no accepted span overlaps an
+      occurrence passed over. The first cut accepted 168 that did: 151 are
+      rejected again and 17 are found elsewhere, and 288 it rejected are
+      found. The texts are made up: no real quote of this shape has been met
+      (PR 966's 4,420 articles held none).
   - **A fuzzy match's window** is tested at its start in the same way (the
     pre-PR review): with the rule on the exact path alone, the same quote with
     one comma dropped, or without the source's `[12]`, was still cited at
@@ -6726,8 +6765,8 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     negation, which follows its verb).
 
   Tests: the contract cases `exact-past-a-negation-*` and
-  `near-past-a-negation-*`; the oracle's `issue_950_*` cases hold each cost and
-  each limit above as it is.
+  `near-past-a-negation-*`; the oracle's `issue_950_*` and `issue_968_*`
+  cases hold each cost and each limit above as it is.
 - **A quote that runs the source's exponent into its number is rejected, never
   the reverse** (#528). `103` was an exact match for `10³`. The maintainer
   chose on 2026-12-24 to refuse a superscript digit on one side against a plain
@@ -6769,7 +6808,8 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     `5¹⁄₂`, wrongly; how often it occurs is not measured.
 
   Tests: the contract cases `exponent-*`, `signed-exponent-flattened` and
-  `superscript-*`; the oracle's `issue_528_*` cases hold the limits.
+  `superscript-*`; the oracle's `issue_528_*` cases hold the limits, and
+  `issue_968_exponent_lost_*` the search past an occurrence passed over.
 - **A superscript citation mark left out whole is not tested, where the text
   can tell it from a value** (#954, the maintainer's call of 2026-12-26: after
   a word or punctuation, never directly after a digit, never a unit). Since

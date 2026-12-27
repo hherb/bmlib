@@ -41,7 +41,8 @@
 //! is one that starts just past a negation while the passage reads as a whole
 //! sentence (#950), and one whose exponent the passage lost ("10³" quoted as
 //! "103", #528); an exact match is passed over for either, and with none left
-//! the fuzzy search runs without the places passed over (#968).
+//! the fuzzy search runs for another place, where a window that overlaps one
+//! passed over is no candidate (#968).
 //!
 //! Rust's Unicode tables (the standard library's and `unicode-normalization`'s)
 //! are newer than Python's (15.1 in Python 3.13, older in 3.11 and 3.12), so
@@ -753,13 +754,14 @@ impl std::error::Error for InvalidSimilarity {}
 /// An occurrence that starts just past a negation is passed over too when the
 /// passage reads as a whole sentence (it ends on a full stop that is no
 /// ellipsis, or opens with a capital the source does not have there; #950). If
-/// every occurrence is such a one the fuzzy search runs without those places
-/// (#968: the paper may say the same without the negation, a comma apart), and
-/// unless it accepts another place the match is rejected with similarity 1.0
-/// and [`PassageContradiction::Negation`]. A fuzzy match whose window starts
-/// so is rejected the same way with its own similarity. A clause quoted
-/// without either sign ("differ significantly" from "did not differ
-/// significantly") is accepted.
+/// every occurrence is such a one the fuzzy search runs for another place
+/// (#968: the paper may say the same without the negation, a comma apart; a
+/// window that overlaps one of those occurrences is no candidate), and unless
+/// it accepts one the match is rejected with similarity 1.0 and
+/// [`PassageContradiction::Negation`]. A fuzzy match whose window starts so is
+/// rejected the same way, with its own similarity where no occurrence was
+/// passed over. A clause quoted without either sign ("differ significantly"
+/// from "did not differ significantly") is accepted.
 ///
 /// An occurrence is passed over in the same way, and a fuzzy match rejected,
 /// with [`PassageContradiction::Number`] when the source's number has an
@@ -772,7 +774,9 @@ impl std::error::Error for InvalidSimilarity {}
 /// near an estimated edge). The match is accepted when the best similarity
 /// reaches `min_similarity` and the best window does not contradict the
 /// passage (then `contradiction` says how, see [`PassageContradiction`]); its
-/// span then holds the original source wording.
+/// span then holds the original source wording. A rejection after an exact
+/// occurrence was passed over is that occurrence's: similarity 1.0 and its
+/// reason, whatever the best window's own (#968).
 /// A similarity of 0.0 means no candidate location was found: no fragment of
 /// the passage occurs in the text, or every one that does occurs more than
 /// `SEED_MAX_OCCURRENCES` times.
@@ -858,9 +862,11 @@ pub fn find_passage(
             max_edits + 1,
             min_similarity,
         );
-        // A window that starts where an occurrence was passed over is that
-        // place again (it may run on over a citation mark), and no candidate.
-        if similarity > best_similarity && !passed_over.contains(&start) {
+        // A window that overlaps an occurrence passed over is that place again
+        // (a symbol before it, a word into it, or on over a citation mark), and
+        // no candidate.
+        let overlaps = |&at: &usize| at < end && start < at + norm_passage.len();
+        if similarity > best_similarity && !passed_over.iter().any(overlaps) {
             (best_similarity, best_start, best_end) = (similarity, start, end);
         }
     }

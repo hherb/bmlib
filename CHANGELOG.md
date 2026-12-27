@@ -126,21 +126,28 @@ All notable changes to bmlib are documented here. The format is based on
   passed over** (#968, Python and Rust; the maintainer's call of 2026-12-27).
   A quote whose every exact occurrence starts just past a negation (#950) was
   rejected there, without a search for the same words elsewhere. Since #954
-  an occurrence may end at a citation mark, so `Serious adverse events
-  increased mortality`, found until then in a later `serious adverse events,
-  increased mortality`, was rejected for the `No serious adverse events
-  increased mortality¹²` before it. The fuzzy search now runs without the
-  places passed over, and a place it accepts is the match. When it accepts
-  none the result is as before: similarity 1.0 and
+  an occurrence may end at a citation mark, so
+  `Serious adverse events increased mortality`, found until then in a later
+  `serious adverse events, increased mortality`, was rejected for the
+  `No serious adverse events increased mortality¹²` before it. The fuzzy
+  search now runs for another place, and a place it accepts is the match.
+  When it accepts none the result is as before: similarity 1.0 and
   `PassageContradiction.NEGATION`.
+  - **A window that overlaps an occurrence passed over is no candidate**: it
+    is that place again, a symbol before it, a word into it, or on over a
+    citation mark. So `Non-a priori analyses were reported …` is not cited
+    for `A priori analyses were reported …` from one word in.
   - **The same holds for a lost exponent** (#528): `Counts of 103 cells fell`
-    is found at a later `counts of 103 cells, fell`, past a `10³ cells
-    fell¹²`. The call named the negation alone; this has the same cause.
+    is found at a later `counts of 103 cells, fell`, past a
+    `10³ cells fell¹²`. The call named the negation alone; this has the same
+    cause.
   - **Only a rejection at similarity 1.0 can move, and only to an accepted
     near match.** The same quote without its capital is still cited, exact,
     from the sentence after `No` (#950's limit).
   - **The cost**: the fuzzy search runs for such a quote, where the rejection
     was immediate.
+  - **Open**: five occurrences passed over take every candidate place, so a
+    near-verbatim one is not tried and the match rejects as before (#972).
   - `CONTRADICTION_RULES_VERSION` is 7. The reasoning and a generated
     comparison are in `docs/DECISIONS.md` (*citations — `find_passage`'s
     contradiction guard*).
@@ -288,12 +295,13 @@ All notable changes to bmlib are documented here. The format is based on
   one, so `103 cells/mL` was an exact match for a source's `10³ cells/mL`: a
   hundred and three for a thousand, cited as verbatim. Such an occurrence is
   now passed over for the next, and with none left the match has similarity
-  1.0 and `PassageContradiction.NUMBER`; a fuzzy match is rejected with its
-  own similarity. Only a superscript digit directly after an ordinary digit
-  counts, so `m2` for `m²`, `SO42-` for `SO₄²⁻` and `10-3` for `10⁻³` are
-  accepted as before. A quote saying `10³` where the source says `103` is
-  still accepted: a text stored before #952's fix, or read from a PDF, has
-  often lost the exponent itself. `CONTRADICTION_RULES_VERSION` is 5.
+  1.0 and `PassageContradiction.NUMBER`, unless a near-verbatim place is
+  accepted (#968, above); a fuzzy match is rejected with its own similarity.
+  Only a superscript digit directly after an ordinary digit counts, so `m2`
+  for `m²`, `SO42-` for `SO₄²⁻` and `10-3` for `10⁻³` are accepted as before.
+  A quote saying `10³` where the source says `103` is still accepted: a text
+  stored before #952's fix, or read from a PDF, has often lost the exponent
+  itself. `CONTRADICTION_RULES_VERSION` is 5.
 
 - **`find_passage` rejects a quote that starts just past a negation and
   reads as a whole sentence** (#950, Python and Rust). `Prespecified adverse
@@ -306,12 +314,14 @@ All notable changes to bmlib are documented here. The format is based on
   `n't`, `non-`, `未` ...). A comma, a paragraph break or a table cell's end
   between the two lets it by.
   An exact occurrence that fails is passed over for the next; with none left
-  the match has similarity 1.0 and `PassageContradiction.NEGATION`. A fuzzy
-  match is tested at its window's start, so dropping a comma does not get the
-  same quote cited. A clause quoted without either sign (`differ significantly
-  between the groups` from `did not differ ...`) is still accepted, since an
-  answer may negate it in its own words; **quoted with its closing full stop
-  it is rejected.** `CONTRADICTION_RULES_VERSION` is 4.
+  the match has similarity 1.0 and `PassageContradiction.NEGATION`, unless a
+  near-verbatim place is accepted (#968, above). A fuzzy match is tested at
+  its window's start, so dropping a comma does not get the same quote cited.
+  A clause quoted without either sign
+  (`differ significantly between the groups` from `did not differ ...`) is
+  still accepted, since an answer may negate it in its own words; **quoted
+  with its closing full stop it is rejected.** `CONTRADICTION_RULES_VERSION`
+  is 4.
 - **`find_passage` locates a near-verbatim quote in a script written without
   spaces** (#946, Python and Rust). The fuzzy search cut a window only at a
   space, so a Chinese, Japanese or Thai quote with one character changed was

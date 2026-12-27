@@ -9310,7 +9310,7 @@
   "fn": "find_passage",
   "args": {
    "passage": "Serious adverse events increased mortality",
-   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious adverse events, increased, mortality and longer stays were all more common after surgery.",
+   "text": "Results. No serious adverse events increased mortality¹² in the control arm. In the pooled analysis, however, serious, adverse events, increased, mortality and longer stays were all more common after surgery.",
    "min_similarity": 0.9
   }
  },
@@ -9402,6 +9402,51 @@
    "passage": "Counts of 103 cells were seen.",
    "text": "No counts of 103 cells were seen. Counts of 10³ cells were seen.",
    "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_a_word_into_that_place",
+  "fn": "find_passage",
+  "args": {
+   "passage": "A priori analyses were reported in the primary paper for both treatment groups.",
+   "text": "Non-a priori analyses were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_968_that_place_in_brackets_then_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events were observed in",
+   "text": "No (serious adverse events were observed in the control arm). In the treated arm, however, serious adverse events, were observed in nine patients.",
+   "min_similarity": 0.9
+  }
+ },
+ {
+  "name": "find_passage/issue_968_near_inside_a_passage_that_repeats_itself",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Events were seen events were seen",
+   "text": "Again no events were seen events were seen¹² Events were seen, events were, seen.",
+   "min_similarity": 0.85
+  }
+ },
+ {
+  "name": "find_passage/issue_968_four_passed_over_then_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_968_five_passed_over_crowd_out_the_near_place",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95
   }
  },
  {
