@@ -286,7 +286,8 @@ pub fn check_similarity(min_similarity: f64) -> Result<(), String> {
 /// #963), and a digest that lost part of the text (#906): the results of the
 /// agents that call this cannot say their digest was incomplete. The run is
 /// asked to end at its first failed batch, so a lost batch is a failed
-/// request, with `retryable` and `status`.
+/// request, with `retryable` and `status`. A failed run and an oversized
+/// digest are logged at WARNING, as in Python; a stop is not (#930).
 ///
 /// # Errors
 ///
@@ -359,6 +360,7 @@ pub(crate) fn condense_once_or_empty(
         }
     }
     let (digest, _notes, status) = condensed.map_err(|refusal| {
+        refusal.log(&label);
         let message = refused(&refusal.reason);
         match refusal.request {
             Some(request) => Failure::RequestFailed {
@@ -653,6 +655,69 @@ mod tests {
             None,
         );
         assert_eq!(used, Ok("digest".to_string()));
+    }
+
+    #[test]
+    fn a_refused_condensation_is_logged_but_not_an_empty_digest_or_a_stop() {
+        /// Ends with this status and digest, the host's stop set or not.
+        struct Ends(ProcessingStatus, &'static str, bool);
+        impl QueryCondenser for Ends {
+            fn condense(
+                &mut self,
+                _q: &str,
+                _t: &str,
+                _l: &str,
+                _c: &ProcessingConfig,
+            ) -> ProcessingResult {
+                let mut result = ProcessingResult::failed("boom");
+                result.status = self.0;
+                result.final_result.content = self.1.to_string();
+                result
+            }
+
+            fn stop_requested(&self) -> bool {
+                self.2
+            }
+        }
+        let config = ProcessingConfig::default().with_max_context_chars(10);
+        let failed = "the map-reduce failed: boom";
+        let long = "the digest is 12 characters, over the 10-character budget (status: completed)";
+        for (status, digest, stop, reason) in [
+            (ProcessingStatus::Failed, "", false, Some(failed)),
+            (ProcessingStatus::Failed, "", true, None),
+            (
+                ProcessingStatus::Completed,
+                "twelve chars",
+                false,
+                Some(long),
+            ),
+            (ProcessingStatus::Completed, "twelve chars", true, None),
+            (ProcessingStatus::Completed, " ", false, None),
+        ] {
+            crate::log_capture::start();
+            let mut condenser = Ends(status, digest, stop);
+            let ended = condense_once(
+                Some(&mut condenser),
+                "q",
+                "A trial",
+                "some text",
+                &config,
+                "s",
+                None,
+            );
+            assert_eq!(ended == Err(Failure::Stopped), stop, "{ended:?}");
+            assert!(ended.is_err());
+            let expected: Vec<String> = reason
+                .map(|reason| {
+                    format!(
+                        "WARNING bmlib.quality._condense \
+                         Could not condense the text of A trial: {reason}"
+                    )
+                })
+                .into_iter()
+                .collect();
+            assert_eq!(crate::log_capture::take_lines("bmlib.quality"), expected);
+        }
     }
 
     #[test]

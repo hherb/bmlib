@@ -33,13 +33,14 @@ use crate::context_processor::llm_processor::{ContextModel, PromptTemplates};
 use crate::context_processor::ProcessingConfig;
 use crate::fulltext::canonical::{count_words, UNSPACED_SCRIPT_RANGES};
 use crate::llm::LLMMessage;
-use crate::pyvalue::{json_type_name, python_strip};
+use crate::pyvalue::{json_type_name, python_strip, repr_str};
 use crate::quality::agent_chat::{refused_by_stop, JsonChat, STOPPED_MESSAGE};
 use crate::quality::cochrane_assessor::{
     clamped_confidence, condense_checked, Condenser, LlmCondenser,
     DEFAULT_CONDENSE_THRESHOLD_CHARS, DEFAULT_MAX_RETRIES, DEFAULT_MAX_TOKENS, DEFAULT_TEMPERATURE,
 };
 use crate::quality::full_text_agent::Sampling;
+use crate::quality::json_fields;
 use crate::quality::pico_models::{
     PicoCitation, PicoContradictedQuote, PicoError, PicoExtraction, PicoPart, PicoPartState,
     PicoPrepared, PicoSuitability,
@@ -319,7 +320,8 @@ pub fn verify_quotes(
         if quote_is_too_short(quote) {
             log::info!(
                 target: LOG_TARGET,
-                "Quote {quote:?} is listed as not found: it holds fewer than {QUOTE_MIN_WORDS} words (#910)"
+                "Quote {} is listed as not found: it holds fewer than {QUOTE_MIN_WORDS} words (#910)",
+                repr_str(quote)
             );
             not_found.push(quote.to_string());
             continue;
@@ -409,7 +411,7 @@ pub fn read_part(
     text: &str,
     min_similarity: f64,
 ) -> Result<PicoPart, String> {
-    let Some(object) = value.and_then(Value::as_object) else {
+    let Some(object) = value.filter(|value| value.is_object()) else {
         return Err(format!(
             "expected an object, got {}",
             value.map_or("NoneType", crate::agents::json_type_name)
@@ -419,8 +421,7 @@ pub fn read_part(
         verify_quotes(object.get("quotes"), text, min_similarity).map_err(|e| e.to_string())?;
     // Only an explicit `false` is an absence: a garbled flag must not hide a
     // part the model described.
-    let reported =
-        object.get("reported").and_then(Value::as_bool) != Some(false) || !citations.is_empty();
+    let reported = json_fields::flag(object, "reported") != Some(false) || !citations.is_empty();
     let description = match object.get("description").filter(|value| !value.is_null()) {
         Some(Value::String(description)) => description.clone(),
         None if !reported => String::new(),
@@ -495,8 +496,8 @@ pub fn read_extraction(
         intervention: next(),
         comparison: next(),
         outcome: next(),
-        study_type: as_text(data.get("study_type")),
-        sample_size: sample_size(data.get("sample_size")),
+        study_type: json_fields::text(data, "study_type"),
+        sample_size: sample_size(data),
         overall_confidence,
         condensed_from_chars: None,
         condensation_status: None,
@@ -519,11 +520,11 @@ pub fn read_suitability(data: &Value) -> Result<PicoSuitability, String> {
     };
     Ok(PicoSuitability {
         is_suitable,
-        is_intervention_study: data.get("is_intervention_study").and_then(Value::as_bool),
-        has_comparison: data.get("has_comparison").and_then(Value::as_bool),
-        study_type: as_text(data.get("study_type")),
+        is_intervention_study: json_fields::flag(data, "is_intervention_study"),
+        has_comparison: json_fields::flag(data, "has_comparison"),
+        study_type: json_fields::text(data, "study_type"),
         confidence: clamped_confidence(data.get("confidence")),
-        rationale: as_text(data.get("rationale")),
+        rationale: json_fields::text(data, "rationale"),
         condensed_from_chars: None,
         condensation_status: None,
         notes: Vec::new(),
@@ -880,6 +881,7 @@ pub(crate) fn prepare_text(
         return Err(stopped_over(condensed.err().map(|refusal| refusal.reason)));
     }
     let (digest, notes, status) = condensed.map_err(|refusal| {
+        refusal.log(&label);
         let message = format!(
             "a {length}-character text could not be condensed to fit {} characters: {}",
             config.max_context_chars, refusal.reason
@@ -1046,22 +1048,17 @@ pub(crate) fn repr_prefix(title: &str) -> String {
     crate::pyvalue::repr_str(&title.chars().take(60).collect::<String>())
 }
 
-/// `_json_fields.as_text`: a string, verbatim; anything else is unstated.
-fn as_text(value: Option<&Value>) -> Option<String> {
-    value.and_then(Value::as_str).map(str::to_string)
-}
-
 /// Python's `_sample_size`: a string verbatim, an integer as its digits (#578).
 ///
 /// A float is refused, as in Python, whose `str(150.0)` is `"150.0"`. An
 /// integer past 64 bits arrives here as a float and is refused, where Python
 /// keeps it; no participant count is that big.
-fn sample_size(value: Option<&Value>) -> Option<String> {
-    match value {
+fn sample_size(data: &Value) -> Option<String> {
+    match data.get("sample_size") {
         Some(Value::Number(number)) if number.is_i64() || number.is_u64() => {
             Some(number.to_string())
         }
-        other => as_text(other),
+        _ => json_fields::text(data, "sample_size"),
     }
 }
 

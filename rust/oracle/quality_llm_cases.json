@@ -586,5 +586,66 @@
         "sample_size": "45.5"
       }
     }
+  },
+  {
+    "name": "parse_classification/design-with-a-quote-and-a-line-break",
+    "fn": "parse_classification",
+    "args": {
+      "data": {
+        "study_design": "Crohn's\ntrial"
+      }
+    }
+  },
+  {
+    "name": "parse_assessment/log-design-number",
+    "fn": "parse_assessment",
+    "args": {
+      "data": {
+        "study_design": 3
+      }
+    }
+  },
+  {
+    "name": "parse_classification/log-design-list",
+    "fn": "parse_classification",
+    "args": {
+      "data": {
+        "study_design": [
+          "rct"
+        ]
+      }
+    }
+  },
+  {
+    "name": "parse_assessment/log-every-other-field",
+    "fn": "parse_assessment",
+    "args": {
+      "data": {
+        "evidence_level": 2,
+        "strengths": "s",
+        "limitations": [
+          "a",
+          1
+        ],
+        "design_characteristics": {
+          "controlled": 1,
+          "prospective": "y",
+          "multicenter": []
+        }
+      }
+    }
+  },
+  {
+    "name": "parse_assessment/log-lists-the-other-way-round",
+    "fn": "parse_assessment",
+    "args": {
+      "data": {
+        "strengths": [
+          "a",
+          null
+        ],
+        "limitations": 7
+      }
+    }
   }
 ]

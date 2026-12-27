@@ -201,7 +201,7 @@ fn a_too_short_quote_is_lost_and_says_why() {
         records,
         [(
             log::Level::Info,
-            "Quote \"placebo\" is listed as not found: it holds fewer than 2 words (#910)"
+            "Quote 'placebo' is listed as not found: it holds fewer than 2 words (#910)"
                 .to_string()
         )]
     );

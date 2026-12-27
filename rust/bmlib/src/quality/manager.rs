@@ -32,6 +32,7 @@
 use crate::quality::cochrane_models::{collapse_risk_of_bias, CochraneStudyAssessment};
 use crate::quality::data_models::{design_to_tier, QualityAssessment, QualityFilter, StudyDesign};
 use crate::quality::metadata_filter::classify_from_metadata;
+use crate::quality::pico_agent::repr_prefix;
 
 /// The confidence at which Tier 1's answer is taken as conclusive.
 ///
@@ -256,6 +257,21 @@ pub fn assess(
         let assessment = (runner.assess)(title, abstract_text);
         if assessment.study_design != StudyDesign::Unknown {
             return assessment;
+        }
+        // The sentinel (tier 0) is a failed call, already logged where it
+        // failed. A reply that was read is a model's answer discarded by rule.
+        if assessment.assessment_tier != 0 {
+            let fallback = if confident || !filter.use_llm_classification {
+                "the Tier 1 result"
+            } else {
+                "Tier 2"
+            };
+            log::info!(
+                target: "bmlib.quality.manager",
+                "Discarding the Tier 3 assessment of {}: it names no study design; \
+                 falling back to {fallback}",
+                repr_prefix(title)
+            );
         }
     }
 

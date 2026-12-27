@@ -29,7 +29,7 @@
 //! its three fixes for [#295](https://github.com/hherb/bmlib/issues/295).
 
 use crate::llm::LLMMessage;
-use crate::quality::agent_chat::{format_template, JsonChat};
+use crate::quality::agent_chat::{format_template, stopped_by_host, JsonChat};
 use crate::quality::data_models::QualityAssessment;
 use crate::quality::llm_parsers::parse_assessment;
 
@@ -201,10 +201,12 @@ impl<'a> QualityAgent<'a> {
             // crashes are repaired in `llm_parsers`. The Python's WARNING too,
             // since nothing above this reports the failure (#489).
             Err(e) => {
-                log::warn!(
-                    target: "bmlib.quality.quality_agent",
-                    "Quality assessment failed after retries: {e}"
-                );
+                if !stopped_by_host(&*self.chat, &e) {
+                    log::warn!(
+                        target: "bmlib.quality.quality_agent",
+                        "Quality assessment failed after retries: {e}"
+                    );
+                }
                 QualityAssessment::unclassified()
             }
         }

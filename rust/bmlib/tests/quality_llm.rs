@@ -20,6 +20,8 @@
 //! `corrected` block, Python having adopted the narrowing this port applied
 //! (`quality/_json_fields.py`, issues #295 and #317-#320).
 
+mod common;
+
 use bmlib::quality::data_models::{design_to_tier, BiasRisk, QualityAssessment};
 use bmlib::quality::llm_parsers::{parse_assessment, parse_classification};
 use serde_json::{json, Value};
@@ -93,7 +95,15 @@ fn the_port_agrees_with_python_on_every_case() {
             );
             &want["value"]
         };
+        common::log_capture::start();
         let got = run(case);
+        let logged = json!(common::log_capture::take_lines("bmlib.quality"));
+        if logged != want["logged"] {
+            failures.push(format!(
+                "  {name}\n    python logged: {}\n    rust logged:   {logged}",
+                want["logged"]
+            ));
+        }
         if &got != expected_value {
             failures.push(format!(
                 "  {name}\n    expected: {}\n    rust:     {}",
