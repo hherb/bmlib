@@ -22,12 +22,12 @@
 //! contributions, registration), each judged and quoted, and the facts that
 //! belong to them (funders, conflicts, registry IDs).
 //!
-//! The strict-evidence rule is PRISMA's
-//! ([`shown_judgement`]): a claim
-//! with no located quote is shown as `not_reported` and flagged `unbacked`.
-//! Only `registration` may be `not_applicable`. `reported_elsewhere` is a
-//! PRISMA word and is refused here. The reply holds no number, and none is
-//! read. Reached by module path, not re-exported at the `quality` root.
+//! The strict-evidence rule is the one PRISMA's agent keeps: a claim with no
+//! located quote is shown as `not_reported` and flagged `unbacked`. Only
+//! `registration` may be `not_applicable`. The judgements are this module's own
+//! ([`StatementJudgement`], #911): PRISMA's `reported_elsewhere` is not one of
+//! them. The reply holds no number, and none is read. Reached by module path,
+//! not re-exported at the `quality` root.
 //!
 //! A port of `bmlib/quality/transparency_models.py`.
 
@@ -35,7 +35,6 @@ use serde_json::{json, Value};
 
 use super::pico_agent::verify_quotes;
 use super::pico_models::{PicoCitation, PicoContradictedQuote};
-use super::prisma2020_models::{shown_judgement, PrismaJudgement};
 use super::registry_ids::{is_registry_id, normalise, quote_holds_id};
 use crate::agents::json_type_name;
 use crate::pyvalue::python_strip;
@@ -109,6 +108,45 @@ impl Statement {
     #[must_use]
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|s| s.as_str() == value)
+    }
+}
+
+/// How fully the paper makes a statement (the reply's vocabulary).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatementJudgement {
+    /// Fully reported.
+    Reported,
+    /// Partly reported.
+    PartlyReported,
+    /// Not reported.
+    NotReported,
+    /// The statement does not apply to this paper (`registration` only).
+    NotApplicable,
+}
+
+impl StatementJudgement {
+    /// The reply's string for this judgement.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            StatementJudgement::Reported => "reported",
+            StatementJudgement::PartlyReported => "partly_reported",
+            StatementJudgement::NotReported => "not_reported",
+            StatementJudgement::NotApplicable => "not_applicable",
+        }
+    }
+
+    /// The judgement a reply string names, or `None`.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        [
+            StatementJudgement::Reported,
+            StatementJudgement::PartlyReported,
+            StatementJudgement::NotReported,
+            StatementJudgement::NotApplicable,
+        ]
+        .into_iter()
+        .find(|j| j.as_str() == value)
     }
 }
 
@@ -268,9 +306,9 @@ pub struct StatementAssessment {
     /// The statement.
     pub statement: Statement,
     /// The model's claim.
-    pub model_judgement: PrismaJudgement,
+    pub model_judgement: StatementJudgement,
     /// The judgement shown.
-    pub judgement: PrismaJudgement,
+    pub judgement: StatementJudgement,
     /// Whether the claim was shown as `not_reported` for want of a quote.
     pub unbacked: bool,
     /// The model's explanation.
@@ -304,8 +342,8 @@ impl StatementAssessment {
     pub fn from_json(value: &Value) -> Result<Self, String> {
         Ok(StatementAssessment {
             statement: word(value, "statement", Statement::parse)?,
-            model_judgement: word(value, "model_judgement", PrismaJudgement::parse)?,
-            judgement: word(value, "judgement", PrismaJudgement::parse)?,
+            model_judgement: word(value, "model_judgement", StatementJudgement::parse)?,
+            judgement: word(value, "judgement", StatementJudgement::parse)?,
             unbacked: flag(value, "unbacked")?,
             explanation: text_of(value.get("explanation"), "explanation")?,
             data_level: match value.get("data_level") {
@@ -582,13 +620,8 @@ fn read_statement(
         entry.get("judgement"),
         "judgement",
         &prefix,
-        PrismaJudgement::parse,
+        StatementJudgement::parse,
     )?;
-    if claimed == PrismaJudgement::ReportedElsewhere {
-        return Err(format!(
-            "{name}: judgement reported_elsewhere is not accepted"
-        ));
-    }
     let data_level = match entry.get("data_level") {
         None | Some(Value::Null) => None,
         Some(_) if statement != Statement::DataAvailability => {
@@ -602,15 +635,18 @@ fn read_statement(
         level => Some(reply_word(level, "data_level", &prefix, DataLevel::parse)?),
     };
     let quoted = quoted(entry, text, min_similarity)?;
-    let (judgement, unbacked) = shown_judgement(
-        claimed,
-        quoted.citations.len(),
-        statement == Statement::Registration,
-    );
+    let unbacked = claimed != StatementJudgement::NotReported
+        && (quoted.unbacked()
+            || (claimed == StatementJudgement::NotApplicable
+                && statement != Statement::Registration));
     Ok(StatementAssessment {
         statement,
         model_judgement: claimed,
-        judgement,
+        judgement: if unbacked {
+            StatementJudgement::NotReported
+        } else {
+            claimed
+        },
         unbacked,
         explanation: reply_text(
             entry.get("explanation"),

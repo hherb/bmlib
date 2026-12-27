@@ -12,11 +12,12 @@ in the CHANGELOG). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
 Python and Rust.
 
 - **#911**: PRISMA's `Judgement` is `PrismaJudgement`, exported from
-  `bmlib.quality` / `bmlib::quality`. The transparency agent's
-  `StatementAssessment` holds the same type, which the issue did not say;
-  **for the maintainer to confirm** that the name suits it too. The FFI's
-  `Export*` names are carried over to #496, in a comment there. **Owed
-  downstream**: StudyAnalyzer renames it at its re-pin.
+  `bmlib.quality` / `bmlib::quality`, and is used by the PRISMA analysis
+  alone (the maintainer's call). The transparency agent's
+  `StatementAssessment`, which held the same type, has its own,
+  `transparency_models.StatementJudgement`. The FFI's `Export*` names are
+  carried over to #496, in a comment there. **Owed downstream**:
+  StudyAnalyzer renames both at its re-pin.
 - **#865 point 1**: U+061C, U+2028 and U+2029 are in the one set
   (`disguises_text`, both languages), so a folder name and display text
   show each as a space and a label holding one is refused. **The cost**: a

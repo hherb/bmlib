@@ -37,9 +37,7 @@ use super::pico_models::{PicoCitation, PicoContradictedQuote};
 use super::prisma2020_checklist::item;
 use crate::pyvalue::{python_repr, repr_str};
 
-/// How fully the paper reports a checklist item, or one of the transparency
-/// agent's statements, which are never `ReportedElsewhere` (the replies'
-/// vocabulary).
+/// How fully the paper reports a checklist item (the reply's vocabulary).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PrismaJudgement {
     /// Fully reported.

@@ -183,7 +183,7 @@ bmlib/
 │   ├── evidence_weight.py   # Unattended pipeline (design → outcomes → RoB 2 → ladder → paper weight), `assess_unattended`; Rust evidence_weight.rs, contract fixtures/evidence_weight.json (scripts/make_evidence_weight.py)
 │   ├── appraisal_file.py    # A reviewer's RoB 2 appraisals as one file (`bmlib.rob_appraisals` v1): read_appraisal_file, write_appraisal_file, every fault one `<path>: <reason>`; Rust appraisal_file.rs, contract fixtures/appraisal_file.json (scripts/make_appraisal_file.py)
 │   ├── registry_ids.py      # Trial and review registry IDs in a text (pure patterns, PROSPERO/EudraCT/EU CT words normalised away, typographic dashes read as `-`); Rust registry_ids.rs, contract fixtures/registry_ids.json
-│   ├── transparency_models.py # Statement, DataLevel, read_transparency_reply under the strict-evidence rule (no number from the model); Rust transparency_models.rs, contract fixtures/transparency_replies.json
+│   ├── transparency_models.py # Statement, StatementJudgement, DataLevel, read_transparency_reply under the strict-evidence rule (no number from the model); Rust transparency_models.rs, contract fixtures/transparency_replies.json
 │   ├── transparency_agent.py # TransparencyAgent (`assess`, `recheck`) — the model's reading of five statements, quotes located in the paper; Rust transparency_agent.rs, prompts pinned in fixtures/transparency_replies.json (scripts/make_transparency_replies.py)
 │   ├── _full_text_agent.py  # Shared base of the full-text agents (stop, num_ctx, condense-once, ask-until-readable, QueryCondenser); Rust full_text_agent.rs
 │   ├── extractors.py        # Rule-based (LLM-free) study-type and sample-size extraction

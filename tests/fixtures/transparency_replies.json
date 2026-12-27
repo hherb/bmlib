@@ -1311,7 +1311,7 @@
     ]
    },
    "warnings": 0,
-   "error": "funding: judgement reported_elsewhere is not accepted"
+   "error": "funding: unknown judgement \"reported_elsewhere\""
   },
   {
    "name": "unknown_level",

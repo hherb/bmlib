@@ -47,8 +47,7 @@ logger = logging.getLogger(__name__)
 
 
 class PrismaJudgement(StrEnum):
-    """How fully the paper reports a checklist item, or one of the transparency agent's
-    statements, which are never ``reported_elsewhere`` (the replies' vocabulary)."""
+    """How fully the paper reports a checklist item (the reply's vocabulary)."""
 
     REPORTED = "reported"
     PARTLY_REPORTED = "partly_reported"

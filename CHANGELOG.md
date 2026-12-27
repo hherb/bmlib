@@ -1305,9 +1305,12 @@ All notable changes to bmlib are documented here. The format is based on
 - **PRISMA's `Judgement` is `PrismaJudgement`, and `bmlib.quality` exports
   it** (#911; the maintainer's call of 2026-12-27). It shared its name with
   RoB 2's `Judgement`, which `bmlib.quality` exports, and was reached by
-  module path only. The transparency agent's `StatementAssessment` holds the
-  same type. It was in no release, so only an app pinned to a commit renames
-  it.
+  module path only. It is PRISMA's alone: the transparency agent's
+  `StatementAssessment`, which held the same type, holds
+  `transparency_models.StatementJudgement`, without `reported_elsewhere`. The
+  JSON of both is unchanged; a transparency reply saying `reported_elsewhere`
+  is still refused, as an unknown judgement. Neither was in a release, so
+  only an app pinned to a commit renames them.
 - **A `label` holding U+061C, U+2028 or U+2029 is refused, and a folder name
   and a record's display text show each as a space** (#865 point 1, both
   languages; the maintainer's call of 2026-12-27). The Arabic letter mark is

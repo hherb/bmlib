@@ -22,12 +22,12 @@ This is what a model says it finds in the paper's own text: five statements
 registration), each judged and quoted, and the facts that belong to them
 (funders, conflicts, registry IDs).
 
-The strict-evidence rule is PRISMA's (:func:`~bmlib.quality.prisma2020_models.shown_judgement`):
-a claim with no located quote is shown as ``not_reported`` and flagged
-``unbacked``.  Only ``registration`` may be ``not_applicable``.
-``reported_elsewhere`` is a PRISMA word and is refused here.  The reply holds
-no number, and none is read.  Reached by module path, not re-exported at the
-``quality`` root.
+The strict-evidence rule is the one PRISMA's agent keeps: a claim with no
+located quote is shown as ``not_reported`` and flagged ``unbacked``.  Only
+``registration`` may be ``not_applicable``.  The judgements are this module's
+own (:class:`StatementJudgement`, #911): PRISMA's ``reported_elsewhere`` is not
+one of them.  The reply holds no number, and none is read.  Reached by module
+path, not re-exported at the ``quality`` root.
 
 Rust's ``rust/bmlib/src/quality/transparency_models.rs`` is the same.
 """
@@ -43,7 +43,6 @@ from typing import Any
 from bmlib.quality._full_text_agent import UnreadableReplyError
 from bmlib.quality.pico_agent import verify_quotes
 from bmlib.quality.pico_models import PicoCitation, PicoContradictedQuote, _read
-from bmlib.quality.prisma2020_models import PrismaJudgement, shown_judgement
 from bmlib.quality.registry_ids import _normalise, is_registry_id, quote_holds_id
 from bmlib.transparency.analyzer import is_industry_funder
 
@@ -104,6 +103,15 @@ _CONDENSE_QUERIES: dict[Statement, str] = {
 
 ALL_STATEMENTS: tuple[Statement, ...] = tuple(Statement)
 """Every statement, in the order the reply and the display use."""
+
+
+class StatementJudgement(StrEnum):
+    """How fully the paper makes a statement (the reply's vocabulary)."""
+
+    REPORTED = "reported"
+    PARTLY_REPORTED = "partly_reported"
+    NOT_REPORTED = "not_reported"
+    NOT_APPLICABLE = "not_applicable"
 
 
 class DataLevel(StrEnum):
@@ -177,8 +185,8 @@ class StatementAssessment:
     """One statement as shown: the model's claim, and what the evidence allows."""
 
     statement: Statement
-    model_judgement: PrismaJudgement
-    judgement: PrismaJudgement
+    model_judgement: StatementJudgement
+    judgement: StatementJudgement
     unbacked: bool
     explanation: str
     data_level: DataLevel | None
@@ -206,8 +214,8 @@ class StatementAssessment:
         level = _read(data, "data_level", str, nullable=True)
         return cls(
             statement=Statement(_read(data, "statement", str)),
-            model_judgement=PrismaJudgement(_read(data, "model_judgement", str)),
-            judgement=PrismaJudgement(_read(data, "judgement", str)),
+            model_judgement=StatementJudgement(_read(data, "model_judgement", str)),
+            judgement=StatementJudgement(_read(data, "judgement", str)),
             unbacked=_read(data, "unbacked", bool),
             explanation=_read(data, "explanation", str),
             data_level=None if level is None else DataLevel(level),
@@ -387,9 +395,7 @@ def _read_statement(
 ) -> StatementAssessment:
     """One statement's entry, under the strict-evidence rule."""
     name = statement.value
-    claimed = _word(entry.get("judgement"), "judgement", PrismaJudgement, f"{name}: ")
-    if claimed is PrismaJudgement.REPORTED_ELSEWHERE:
-        raise UnreadableReplyError(f"{name}: judgement reported_elsewhere is not accepted")
+    claimed = _word(entry.get("judgement"), "judgement", StatementJudgement, f"{name}: ")
     level = entry.get("data_level")
     if level is not None and statement is not Statement.DATA_AVAILABILITY:
         logger.warning(
@@ -399,13 +405,16 @@ def _read_statement(
         )
         level = None
     quoted = _quoted(entry.get("quotes"), text, min_similarity)
-    judgement, unbacked = shown_judgement(
-        claimed, len(quoted.citations), statement is Statement.REGISTRATION
+    unbacked = claimed is not StatementJudgement.NOT_REPORTED and (
+        quoted.unbacked()
+        or (
+            claimed is StatementJudgement.NOT_APPLICABLE and statement is not Statement.REGISTRATION
+        )
     )
     return StatementAssessment(
         statement=statement,
         model_judgement=claimed,
-        judgement=judgement,
+        judgement=StatementJudgement.NOT_REPORTED if unbacked else claimed,
         unbacked=unbacked,
         explanation=_text(entry.get("explanation"), f"{name}: explanation") or "",
         data_level=None if level is None else _word(level, "data_level", DataLevel, f"{name}: "),
