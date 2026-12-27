@@ -141,6 +141,14 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **`find_passage` looks for a near-verbatim place when every verbatim one is
+  passed over** (#968, as in Python; the argument is the root
+  `CHANGELOG.md`'s). A passage whose every exact occurrence starts just past a
+  negation (#950) or loses an exponent (#528) is no longer rejected there: the
+  fuzzy search runs without those places, and a place it accepts is the match.
+  When it accepts none the result is as before, similarity 1.0 with
+  `PassageContradiction::Negation` or `Number`. `CONTRADICTION_RULES_VERSION`
+  is 7.
 - **RoB 2 D5: `found: false` beside a quote that is in the paper is asked for
   again** (#960, as in Python; the argument is the root `CHANGELOG.md`'s).
   `rob2_d5_facts::read_second_look` refuses such a reply, naming the passage

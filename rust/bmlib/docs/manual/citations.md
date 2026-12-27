@@ -206,7 +206,9 @@ past a negation and reads as a whole sentence (it ends on a full stop that is
 no ellipsis, or opens with a capital the source does not have there) is
 rejected as `Negation`, with similarity 1.0 when it is verbatim. Since #528 so
 is one that runs the source's exponent into its number (`103` for `10³`), as
-`Number`. `fold_char`, `normalize_with_offsets` and `occurs_once` are the
+`Number`. Since #968 a verbatim passage passed over for either is looked for
+near-verbatim elsewhere first, and rejected so only when no other place is
+accepted. `fold_char`, `normalize_with_offsets` and `occurs_once` are the
 public normalisation, as in Python.
 `split_at_ellipses` cuts a quote at its ellipses, as Python's does, for
 `quality::verify_quotes` to locate an elided quote piece by piece

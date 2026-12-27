@@ -6655,11 +6655,43 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     quote ending on `ELLIPSIS_MIN_DOTS` full stops or more says that it goes
     on. The capital still decides: `Adverse events were observed…` rejects.
   - **An exact occurrence** that fails is passed over and the next is tried.
-    With none left the match is rejected with similarity 1.0 and `NEGATION`,
-    and the fuzzy search is not run: no window scores above those occurrences,
-    and the guard never falls back to a worse one. So a near-verbatim place
-    further on that the source does not negate is not found
-    (`issue_950_exact_no_fuzzy_fallback`).
+    **With none left the fuzzy search runs without the places passed over**
+    (#968, the maintainer's call of 2026-12-27, over correcting PR 966's "no
+    quote accepted before is rejected"). Until then the match was rejected
+    there: no window scores above those occurrences, and the guard never falls
+    back to a worse one. But #954 made `serious adverse events increased
+    mortality` an exact occurrence in `No serious adverse events increased
+    mortality¹²`, so a quote the fuzzy search had found further on, a comma
+    apart and not negated, was rejected. That place is found again
+    (`exact-past-a-negation-then-near`, `issue_968_exact_then_near`).
+    - **A window that starts where an occurrence was passed over is out,
+      whatever its end.** The refinement cannot end a window before a citation
+      mark, so the place passed over comes back as `… mortality12` at 0.977,
+      and as the best window it rejected a place without a negation that
+      scores less (`exact-past-a-negation-then-near-below-the-marked-window`).
+      No such window could be accepted: its start is the negated one.
+    - **The rest of the fuzzy search is as ever.** Only its best window is
+      judged, so a second place past a negation that scores above a place
+      without one still rejects (`issue_968_near_best_window_only`).
+    - **When that search accepts nothing the verdict is the occurrences'**:
+      similarity 1.0 and `NEGATION`, whatever the best window's own similarity
+      or contradiction (`exact-past-a-negation-then-near-contradicted`,
+      `-under-the-threshold`, `-past-a-negation`). So the only result that
+      moves is a rejection at 1.0 that becomes an accepted near match.
+    - **The cost**: the fuzzy search now runs for such a quote, where the
+      rejection was immediate (the module docstring has its cost).
+    - **Not changed**: the same quote without its capital is still cited,
+      exact, from the sentence after `No` (`issue_968_clause_cited_past_the_negation`),
+      the limit below.
+    - **Measured** (2026-12-27, a script outside this repository) on 40,000
+      generated quotes and texts (a lead with or without a negation, a citation
+      mark, an exponent, commas; one to three sentences; thresholds 0.9 to
+      0.98), through the matcher before PR 966, `main` and this change. None
+      accepted before PR 966 is rejected. 93 that `main` rejected are accepted
+      again. 1,266 differ from `main`, each a rejection at 1.0 (994 `NEGATION`,
+      272 `NUMBER`) that is now an accepted near match. The texts are made up:
+      no real quote of this shape has been met (PR 966's 4,420 articles held
+      none).
   - **A fuzzy match's window** is tested at its start in the same way (the
     pre-PR review): with the rule on the exact path alone, the same quote with
     one comma dropped, or without the source's `[12]`, was still cited at
@@ -6716,8 +6748,15 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     review): `SO₄²⁻` for a source's `SO4²⁻` keeps the superscript, and the
     ordinary-digit test read on both sides called it lost.
   - **It rejects as #950 does**: an exact occurrence is passed over for the
-    next, no fuzzy search follows, and a fuzzy match's best window is tested.
-    `NUMBER` is reported before `NEGATION`, as the enum declares them.
+    next, and a fuzzy match's best window is tested. With none left the fuzzy
+    search runs without the places passed over, as for a negation (#968). The
+    maintainer's call named the negation alone; the exponent has the same
+    defect from the same cause (`Counts of 103 cells fell`, found at a later
+    `counts of 103 cells, fell` before PR 966, was rejected for the
+    `10³ cells fell¹²` before it), so it follows
+    (`exponent-lost-then-near*`). When that search accepts nothing, `NUMBER`
+    is reported before `NEGATION`, as the enum declares them
+    (`issue_968_exponent_lost_both_verdicts_number_first`).
   - **Not covered**: `10^3` for `10³` rejects although it is right, as it did
     before (its digits are cut differently); the exponent moved between two
     numbers whose last digits are alike (`10³ and 103` for `103 and 10³`,
@@ -6772,7 +6811,9 @@ field-only scope by the maintainer (2026-10-17), the rest in review.
     `in 2010.¹²` is otherwise the number `2010.12`. Each mark is judged alone,
     so a quote may keep one and leave out the next.
   - **An exact match may end where a mark begins** (`lowered mortality` from
-    `lowered mortality¹²`), as it may before a full stop.
+    `lowered mortality¹²`), as it may before a full stop. Such an occurrence
+    can be one that #950 or #528 passes over, which cost a quote found
+    elsewhere before; #968 (above) is the fix.
   - **Not covered**: a list or range in one `<sup>` (`1,2`, `12-14`), which the
     readers print plain; a range of two marks (`¹²–¹⁴`), since a dash follows
     the first; a mark after a short word (`RCT¹²`, `follow-up¹²`). A mark costs

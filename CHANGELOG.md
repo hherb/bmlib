@@ -122,6 +122,28 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **`find_passage` looks for a near-verbatim place when every verbatim one is
+  passed over** (#968, Python and Rust; the maintainer's call of 2026-12-27).
+  A quote whose every exact occurrence starts just past a negation (#950) was
+  rejected there, without a search for the same words elsewhere. Since #954
+  an occurrence may end at a citation mark, so `Serious adverse events
+  increased mortality`, found until then in a later `serious adverse events,
+  increased mortality`, was rejected for the `No serious adverse events
+  increased mortality¹²` before it. The fuzzy search now runs without the
+  places passed over, and a place it accepts is the match. When it accepts
+  none the result is as before: similarity 1.0 and
+  `PassageContradiction.NEGATION`.
+  - **The same holds for a lost exponent** (#528): `Counts of 103 cells fell`
+    is found at a later `counts of 103 cells, fell`, past a `10³ cells
+    fell¹²`. The call named the negation alone; this has the same cause.
+  - **Only a rejection at similarity 1.0 can move, and only to an accepted
+    near match.** The same quote without its capital is still cited, exact,
+    from the sentence after `No` (#950's limit).
+  - **The cost**: the fuzzy search runs for such a quote, where the rejection
+    was immediate.
+  - `CONTRADICTION_RULES_VERSION` is 7. The reasoning and a generated
+    comparison are in `docs/DECISIONS.md` (*citations — `find_passage`'s
+    contradiction guard*).
 - **RoB 2 D5: `found: false` beside a quote that is in the paper is asked for
   again** (#960, Python and Rust; the maintainer's call of 2026-12-26). The
   second look's reply contradicted itself, and the flag was taken: the
@@ -255,7 +277,9 @@ All notable changes to bmlib are documented here. The format is based on
     digits (a PDF's).
   - **A mark still costs similarity**, as a bracketed one does: a short quote
     without it can fall under the threshold.
-  - No quote accepted before is rejected. `CONTRADICTION_RULES_VERSION` is 6.
+  - No quote accepted before is rejected, once #968's fix (above) is counted
+    in: an occurrence that now ends at a mark could be one passed over.
+    `CONTRADICTION_RULES_VERSION` is 6.
     The reasoning and the counts are in `docs/DECISIONS.md` (*citations —
     `find_passage`'s contradiction guard*).
 
