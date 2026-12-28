@@ -46,7 +46,7 @@ My Papers/
   author or origin each one is written and read as a space (#755, #865). A
   scan reports a record that held a bidi control (`BidiControl`, below), and
   a title or first author recorded as blank is filled by the next save that
-  gives one *(unreleased)*.
+  gives one *(0.6.0)*.
 - **A paper is the union of folders whose records share an identifier.** If two
   apps each created a folder before either knew the other's identifier, `find`
   and `group` still see one paper. Every record's identifiers count, so a value
@@ -186,7 +186,7 @@ from a record's `FileEntry`.
   `LibraryError::Io` (`not a folder`), so nothing is read, written or deleted
   outside the library through it; `save` treats its name as taken. A `records/`
   that is a link is `Problem::UnreadableFolder`, and `save` and `release` refuse
-  it with `LibraryError::Io` (`not a folder`; `release` *(unreleased)*, #901: it
+  it with `LibraryError::Io` (`not a folder`; `release` *(0.6.0)*, #901: it
   rewrote the record through the link). A `papers/` that is a link is refused the
   same way by `open`, `scan`, `save`, `remove_folder` and every call that
   addresses a file, even when it was swapped in after the library was opened. An
@@ -228,14 +228,14 @@ versions, so some will be real).
 | `RecordNotDownloaded` | A record present only as an iCloud placeholder or evicted (dataless); its installation's uses are unknown until it is downloaded |
 | `MisnamedRecord` | A valid record whose file name is not its installation's (a "copy of" by a sync conflict) |
 | `ConflictingIds` | Two records of one folder hold different values for one identifier (`field`); both count for `find` and `group` |
-| `BidiControl` | A record's `title`, `first_author` or a file's `origin` (the `field`) held a bidirectional control as stored, which can make text read as something else: a record another app wrote, or one from before 0.6.0. The record (`file`) is used, with a space there, and it hides nothing from `find` or a save; a plain control such as a newline is not reported. One problem per record and field *(unreleased)* |
+| `BidiControl` | A record's `title`, `first_author` or a file's `origin` (the `field`) held a bidirectional control as stored, which can make text read as something else: a record another app wrote, or one from before 0.6.0. The record (`file`) is used, with a space there, and it hides nothing from `find` or a save; a plain control such as a newline is not reported. One problem per record and field *(0.6.0)* |
 | `UnrecordedFile` | A source file no record lists (a crash, or a record lost) |
 | `LeftoverTemp` | A temporary of an atomic write, in flight or left by a crash; never deleted, and never a user's file |
 | `StrayEntry` | Something in `papers/` that is not a folder, a symbolic link to one included, or whose name is not UTF-8 *(0.5.0)* |
 | `BadFolderName` | A paper folder whose name bmlib refuses as a path component, such as `con` or `Con .x (PMID 1)` (from before the device rule of #788), both of which Windows reads as a device. It is still listed, so `find` sees the paper and `save` refuses with `BadName` rather than making a second folder; ask the user to rename it *(0.5.0)* |
 | `UndecodableName` | A file or folder in a paper folder whose name is not UTF-8, shown lossily. It is not in `files_on_disk`, since its lossy name may be a real sibling's; show it, never pass it to `read` or `remove_file`, and ask the user to rename it *(0.5.0)* |
-| `SpecialFile` | An entry of a paper folder that is neither a regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a device or a socket. It is not in `files_on_disk`, since `read`, `record_use` and `save` refuse it (`not a regular file`); `remove_file` removes the entry itself, never what a link points to *(unreleased)* |
-| `StrayFolder` | A folder itself in a paper folder (`records/` aside) or in its `records/` (`name` is then `records/<name>`), unless its name starts with `.`, which a scan ignores as it does a file's. bmlib never makes one, so what it holds is no paper's file or record and is not read; `remove_folder` still deletes it with the paper, hidden entries too, so say so before offering that *(unreleased)* |
+| `SpecialFile` | An entry of a paper folder that is neither a regular file nor a folder itself: a symbolic link (to a file or a folder), a FIFO, a device or a socket. It is not in `files_on_disk`, since `read`, `record_use` and `save` refuse it (`not a regular file`); `remove_file` removes the entry itself, never what a link points to *(0.6.0)* |
+| `StrayFolder` | A folder itself in a paper folder (`records/` aside) or in its `records/` (`name` is then `records/<name>`), unless its name starts with `.`, which a scan ignores as it does a file's. bmlib never makes one, so what it holds is no paper's file or record and is not read; `remove_folder` still deletes it with the paper, hidden entries too, so say so before offering that *(0.6.0)* |
 
 ## Errors and what to tell the user
 
@@ -256,7 +256,7 @@ Every fallible call returns `Result<_, LibraryError>`. The variants:
 | `FileClash` | A file of that name holds other bytes | A damaged file; nothing was written |
 | `ForeignJats` | A JATS whose own identifiers name another paper: the one being saved (`folder` is none), or one in the folder the paper goes in (#766) | With a `folder`: "This folder holds another paper's JATS"; name `folder` and `name` and offer the manual clear. With none: "This file is another paper's JATS" (its own `field` `theirs`, not `ours`), and keep nothing. Nothing was written |
 | `NewerRecord` | A record, or every record of the folder the paper belongs in, is from a newer layout | "Update this app" |
-| `Io` | Another file-system failure, or a JATS whose identifiers cannot be checked for its declared encoding *(unreleased, #849)* | Show `reason` and the path |
+| `Io` | Another file-system failure, or a JATS whose identifiers cannot be checked for its declared encoding *(0.6.0, #849)* | Show `reason` and the path |
 
 `Display` for each variant is a sentence an app can show as it is.
 
@@ -480,7 +480,7 @@ since it cannot be checked, and is named; one that is missing (as after the
 manual clear) is passed over. A JATS that does not parse is warned of, but one
 that declares an encoding outside expat's six (#762) fails the call with `Io`,
 naming the file (`papers` for the JATS being saved), since its identifiers
-cannot be read *(unreleased, #849)*. For the lookup this means a JATS the chain
+cannot be read *(0.6.0, #849)*. For the lookup this means a JATS the chain
 fetches that names another paper is served but not kept, and `library_failure`
 says why.
 

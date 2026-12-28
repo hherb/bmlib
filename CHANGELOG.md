@@ -6,6 +6,121 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-28
+
+**The full-text agents, and a quote guard that reads what a quote says.**
+`bmlib.quality` gains three agents that read the whole paper and locate every
+quote they give in it: the PRISMA 2020 reporting agent (the checklist's 42
+rows, split to a reply budget), the transparency agent (five statements and
+the registry IDs in them, under the strict-evidence rule: a judgement that no
+located quote backs reads `not_reported`), and RoB 2 a step at a time, with
+the appraisal file (`bmlib.rob_appraisals` version 1) that carries a
+reviewer's appraisals between apps. `find_passage` now rejects a near match
+that changes what the source says (a replaced or moved word, a changed number,
+an exponent run into its number, a sentence quoted from just past a negation)
+and locates quotes in scripts written without spaces (#528, #651, #935, #946,
+#950, #954, #968, #971). The JATS reader reads tables whole (several
+`<table>`s in one wrap, `rowspan`, a cell's paragraphs; #873, #877, #885), a
+`<break/>` as white space (#868), a contributor's roles (#861) and a
+script's digits in Unicode's characters (#952); PDF titles and section
+headings are read in more scripts and languages (#931, #932, #940). A
+`europepmc` sync fetches a record on the day its full text arrives and again
+as its day ages (#792, #858) and keys its days by query (#793); a record with
+neither DOI nor PMID is stored once (#794), and a record that links two papers
+no longer merges them (#803, #806, #824, #888). The shared paper library keeps
+the Retraction Watch export (`ExportStore`), reports more of what a scan finds
+(`special_file`, `stray_folder`, `bidi_control`) and cleans a record's display
+text (#755, #865). An `omlx` provider serves local MLX models, and every
+exception bmlib defines can be pickled (#913).
+
+**This is a minor bump because public APIs break**; every break is gathered
+under *Changed — breaking* below. The PRISMA 2020 and transparency agents are
+new in this release, so `PrismaJudgement` concerns only a caller of `main`
+between releases. The Rust crate is released beside it as **0.6.0**, from the
+same merge commit; its notes are in `rust/bmlib/CHANGELOG.md`. Crate 0.5.0,
+cut with 0.14.0, was never published to crates.io.
+
+**The data answer, which the number cannot give** (checked by diffing the
+version constants and the modules against `v0.14.0`):
+
+- **Cached full texts re-render, and stored JATS, HTML and PDF canonical
+  texts are stale.** `RENDERER_VERSION` goes from 7 to 13, so each cached full
+  text is fetched and rendered again on its next read (the stale entry is
+  kept if the re-fetch returns less, #172). `JATS_CANONICAL_VERSION` goes from
+  1 to 8, `HTML_CANONICAL_VERSION` from 1 to 2 and `PDF_CANONICAL_VERSION`
+  from 7 to 9. Chunks, embeddings and located quotes point into the old text,
+  and `bmlib.embed.store` reads such a chunk set as stale: re-convert, then
+  re-index.
+- **A stored `find_passage` verdict may no longer hold.**
+  `CONTRADICTION_RULES_VERSION` goes from 1 to 8: a quote stored as a near
+  match may now be rejected, and one stored as rejected may now be located.
+  Run it again over the source.
+- **`europepmc` days are fetched again.** Days recorded under plain
+  `europepmc` are no longer read (#793), so the first run after the upgrade
+  fetches its window again, and one `sync()` over the whole range fetches the
+  full texts 0.14.0 missed (#792). A settled day is offered again as it ages
+  (#858).
+- **The settle periods are bounds, not measurements.** `DETAILS_SETTLE_DAYS`
+  (7) and `EUROPEPMC_SETTLE_DAYS` (3) are unchanged, and
+  `EUROPEPMC_RECHECK_AGE_PERCENT` (50) is new and unmeasured. The day samplers
+  behind them run again on 2027-01-05 (#759, #833).
+- **`ensure_schema()` adds one table**, `publication_record_ids`, on both
+  backends. Nothing that exists is altered.
+- **A library record whose installation's label holds U+061C, U+2028 or
+  U+2029 is no longer read** (#865 point 1). A record's title, first author
+  and origin are read with a space for each control or bidi character, and
+  its installation's next save writes them so.
+- **The rule-based extractors read a citation mark as a space** (#957), so a
+  study type or sample size taken from text with raised reference digits may
+  differ from one 0.14.0 stored.
+- **Unchanged**: the Markdown (2) and plain-text (1) canonical texts, the
+  chunker (`CHUNKER_VERSION` 1), `EMBEDDING_RECIPE_VERSION` (1), the library's
+  marker and records (`LIBRARY_VERSION` 1, `RECORD_VERSION` 1), the evidence
+  ladder (`ladder/1`), the design, outcome and RoB 2 prompt versions (1, 1
+  and 5), and every stored retraction and transparency value. No commit
+  touched `bmlib.embed` or `bmlib.db`.
+- **New stored formats**, each read back checked: the appraisal file
+  (`FORMAT_VERSION` 1), the Retraction Watch export's record
+  (`EXPORT_RECORD_VERSION` 1) and the transparency agent's prompt version
+  (`TRANSPARENCY_PROMPT_VERSION` 1).
+
+### Changed — breaking
+
+- **PRISMA's `Judgement` is `PrismaJudgement`, and `bmlib.quality` exports
+  it** (#911; the maintainer's call of 2026-12-27). It shared its name with
+  RoB 2's `Judgement`, which `bmlib.quality` exports, and was reached by
+  module path only. It is PRISMA's alone: the transparency agent's
+  `StatementAssessment`, which held the same type, holds
+  `transparency_models.StatementJudgement`, without `reported_elsewhere`. The
+  JSON of both is unchanged; a transparency reply saying `reported_elsewhere`
+  is still refused, as an unknown judgement. Neither was in a release, so
+  only an app pinned to a commit renames them.
+- **A `label` holding U+061C, U+2028 or U+2029 is refused, and a folder name
+  and a record's display text show each as a space** (#865 point 1, both
+  languages; the maintainer's call of 2026-12-27). The Arabic letter mark is
+  one of Unicode's bidi controls, as U+200F is, and most renderers break the
+  line at the line and paragraph separators, as at the newline already
+  replaced. (In a folder name only U+061C is new: the two separators were
+  already a space there, as whitespace.) One set serves all three uses, as
+  before (`bmlib.library.ids.disguises_text`). **The cost**: a record whose
+  installation's label holds one of the three, which 0.14.0 accepted, is no
+  longer read. It is an `unreadable_record` problem, and the installation's
+  next save, which needs another label, puts it aside as `.corrupt` and
+  writes a record that does not list the paper's earlier files. Six cases
+  in `library_cases.json`.
+- `read_second_look` (RoB 2 D5) returns `(found, not_found, contradicted,
+  dropped)`, not the found passages alone (#956, under *Fixed* below).
+- `SourceDescriptor` gains `ledger_param` (#793) and `recheck_age_percent`
+  (#858), declared last, so a positional construction is unaffected.
+- `FetchedRecord` gains `source_record_id`, declared last, so `to_dict()`
+  writes one more key and `from_dict()` refuses a dictionary without it (one an
+  older `to_dict()` wrote) (#794).
+- `JATSAuthorInfo` gains `roles`, declared last (#861, under *Added* and
+  *Fixed* below), so `to_dict()` writes one more key.
+- A scan reports three more `Problem` kinds, `special_file` (#778),
+  `stray_folder` (#855) and `bidi_control` (#865), each under *Fixed* below.
+  A caller that handles every kind by name handles these too.
+
 ### Added
 
 - **The transparency agent** (StudyAnalyzer's design
@@ -119,6 +234,219 @@ All notable changes to bmlib are documented here. The format is based on
   `parse_export_record`, `render_export_record`. Held together by
   `tests/fixtures/library_retraction_watch.json`. bmlib-ffi:
   `RetractionWatchStore`, `PaperLibrary.retraction_watch()`.
+
+- **`scripts/sample_biorxiv_details_days.py`**, a tenth live runner, is to
+  become the evidence for `DETAILS_SETTLE_DAYS` (#759), which is still a
+  bound (7) and not a measurement. Each run appends one snapshot to
+  `tests/data/biorxiv_details_day_counts.json`: the `total` each `/details`
+  day declares on its first page, bioRxiv and medRxiv, for every day the
+  corpus holds and the last 35. Of answers with no total, only
+  `"no posts found"` with an empty collection is stored, as 0; a total not
+  read is listed with its reason and counted again on the next run, and a
+  dropped connection or a 5xx answer is asked again first. `--summary` reads
+  each day's totals by its age from the day's end at midnight UTC; `sync()`
+  counts a day over at age 0.5, so a day's change is counted only from there.
+  It reads the total through the fetcher's own `_declared_total`, newly
+  extracted from `fetch_biorxiv`; the one change in behaviour is that an
+  infinite total (`1e999`) now fails the day with the named "non-numeric
+  total" error, not a bare `OverflowError`. A run takes about fifteen minutes
+  (each request about 12 s). Run it on several days at several times of day
+  before changing the constant. Its second run (from 2026-12-08 00:22 UTC,
+  76 of 76 totals) found none of the 33 days per server counted twice from
+  age 0.5 changed, so nothing moved after age 1.3; bioRxiv 2026-12-06 grew
+  60 → 61 between ages 0.3 and 1.0, which the counts cannot place either
+  side of 0.5.
+- **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
+  evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause (#792). Each run
+  appends one snapshot of day counts to `tests/data/europepmc_day_counts.json`
+  (the first-index day, the full-text day, open-access records by index day,
+  and the fetcher's own search for `OPEN_ACCESS:Y`), and `--summary` reads
+  each day's counts by its age. Each search is judged alone: a run in which
+  one search lost more than the unmeasured share of its counts, or counted
+  the same on every day (a misspelt field or a dropped date clause, both
+  answered with HTTP 200), goes to `*.unreportable.json` and exits 1. Run it
+  on several days before changing either.
+  Its run one day on (2026-12-07, #833) found no first-index or full-text
+  day older than one day grown, but 2026-11-27 took one more open-access
+  record at age 10, under the fetcher's own search, which a count cannot
+  place; the run starts a `PUB_TYPE:"randomized controlled trial"` series
+  to measure records that start matching for a reason other than full text.
+- **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
+  Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
+  both languages, held together by `tests/fixtures/appraisal_file.json`,
+  5 cases, 159 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
+  version 1, one reviewer's RoB 2 appraisals and the machine runs paired
+  with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
+  (raising `AppraisalFileError` with the exact message the fixture holds);
+  `write_appraisal_file(file)` builds the wire form, checks it with the
+  reader's rules and returns the bytes. A quote's `role` is text, not a
+  closed list, so a later prompt's new role never locks an older reader
+  out; an unknown field is named as a JSON string, whole. `FORMAT` and
+  `FORMAT_VERSION` come from the submodule only. Manual:
+  `docs/manual/appraisal_file.md`.
+  **An object that gives a member name twice is refused** (#828):
+  `<the object's path>: has a repeated field "<name>"`. The first draft
+  kept the last copy without a word, so a reader that keeps the first
+  would have shown another file; and Python checked only the copy it kept,
+  so a first copy that was not JSON to serde_json (a lone surrogate,
+  nesting of 128) was read by Python and refused by Rust. Both readers now
+  hold every copy to the JSON rules, say `is not JSON` first, and then name
+  the repeated member whose second copy comes first in the text.
+  **Records are held to each other** (#829): a mark's or quote's `text`
+  must be `end - start` code points long (it is the paper's text at the
+  span); where a run and the appraisal it names are both in the file, the
+  appraisal must list the run in `paired_runs`, an appraisal that lists a
+  run must be the one the run names, the two must be on one text
+  (`paper.text.sha256`), and the run's step outcomes must index the
+  appraisal's confirmed `outcomes`. A run's `kind` is still not checked
+  against its `status` (StudyAnalyzer writes an incomplete, assessed run;
+  `docs/DECISIONS.md`). **An outcome's `from_proposed` is held to the
+  proposals** (#838): no two outcomes of an appraisal share one, and where
+  the appraisal's first paired run is in the file with its outcomes step
+  done, it must index that step's `outcomes`, as StudyAnalyzer's `confirm`
+  requires. **A result and a status are held to the models** (#894, from
+  the pre-release review): the fixture wrote `ci_level` as `95.0`, which
+  `ReportedResult` refuses, and the manual named no unit, so a reader could
+  not tell 0.95 from 95. The level is a fraction above 0 and below 1,
+  `n_analysed` fits 32 bits, and an outcome's result is wholly `null` or one
+  `ReportedResult.validate()` accepts (its measure, scale and estimate; both
+  bounds or neither; a ratio above 0; the estimate within its bounds). A
+  proposed outcome has a `result_error` only without a result, a failure's
+  and a second look's `status` is an HTTP status (100 to 599), and a second
+  look is `retryable` or has a `status` only with an `error`. Each has its
+  message in the manual and its rows in the fixture; the one writer in use
+  (StudyAnalyzer) builds these fields from the models and writes none of the
+  shapes now refused. **A refusal says where** (#830): `AppraisalFileError.detail`,
+  kept out of the message, is `byte <n>` for a file that is not UTF-8 and
+  `line <l>, column <c>` for one that is not JSON (where the parser gives
+  one). The writer names a `num` that is not finite (`<path>: is not a
+  number`, not `file: is not JSON`). `AppraisalFile` no longer has `format`
+  and `format_version`: the writer writes the constants. The manual says
+  which numbers lose precision (as serde_json reads them).
+- **`allowed_answers(question)`** in `bmlib.quality.rob2_algorithm` (and
+  `bmlib.quality`; both languages, held together by the `allowed_answers`
+  section of `tests/fixtures/rob2_algorithm.json`): the answers RoB 2 allows
+  for a question, in `Answer`'s order, which is all five except that 3.2 has
+  no NI. A reader's appraisal form offers exactly these instead of copying
+  the rule; `domain_judgement` refuses through it (`NotAllowed`), so the rule
+  lives once. An id that is not one of the 22 raises `Rob2Error` of kind
+  `UnknownQuestion`.
+- **RoB 2 a step at a time** (StudyAnalyzer's Evidence weight tab, design
+  `2026-11-24-evidence-weight-tab-design.md` §4; both languages, held
+  together by `tests/fixtures/rob2_steps.json`). `plan_rob2(outcome_count)`
+  lists the steps `Rob2Agent.assess` takes (D1, then per outcome D2 to D5 and
+  its escalation; none for no outcomes) as `Rob2Step`s;
+  `Rob2Agent.assess_domain(...)` judges one domain per call, with a
+  `Rob2Digests` the caller keeps so a paper condenses once (a failed
+  condensation is not kept, so a retry condenses again; another text or
+  budget starts the digests again; a wrong outcome is
+  `Rob2RunErrorKind.WRONG_OUTCOME`); `escalate_outcome(...)` returns `None`,
+  an `Escalation` or an `EscalationFailed`; `combine_outcome(...)` builds the
+  `OutcomeRob2`. Both refuse a study that is not D1 and domains not in D2 to
+  D5 order before any request, and `combine_outcome` an escalation whose
+  need the domains contradict. `Rob2Step.from_dict` reads a stored step,
+  and a step no plan holds is refused. `assess` is now a loop over these steps; its results, and the
+  fixtures `rob2_run.json`, `rob2_replies.json` and `evidence_weight.json`,
+  are unchanged. `design_prompt_chars()`, `outcome_prompt_chars()` and
+  `domain_prompt_chars(domain, outcome)` measure the longest prompt each
+  step sends without the title and paper, as `part_prompt_chars` does, so a
+  caller can size the paper to the window (D5's omits a second look's
+  label and named passages).
+- **The step after `combine_outcome`, and a second look's retry info**
+  (#816, both languages). `assess_outcome(start, study, outcome, rob2,
+  settings)` (`bmlib.quality.evidence_weight`) takes one combined outcome
+  through the ladder as `assess_unattended` does (which now calls it), so a
+  caller of the steps does not copy the ladder-error rules; the step-by-step
+  contract tests also check `assessed` and `paper_weight`. A failed D5 second
+  look keeps `second_look_retryable` and `second_look_status` (wire
+  `second_look_status_code`) beside `second_look_error` on its
+  `OtherMeasurement` (`rob2_d5_facts.json` regenerated); facts stored without
+  them read as not retryable and with no status, and either one set without
+  an error is refused. `HTTP_STATUS_MIN` and `HTTP_STATUS_MAX` are now
+  defined in `bmlib.quality._full_text_agent` and still importable from
+  `rob2_agent`.
+- **An `omlx` provider**: a local [oMLX](https://github.com/jundot/omlx)
+  server (MLX on Apple silicon) through its OpenAI-compatible API at
+  `http://127.0.0.1:8000`, keyless and free, in both languages
+  (`provider_specs()` in Rust, `OmlxProvider` in Python). Models are listed
+  from `/v1/models`, and the context window is that list's `max_model_len`
+  (no output limit is stated). Shared cases in
+  `tests/fixtures/context_window.json`.
+- **A PRISMA 2020 reporting agent** (StudyAnalyzer's PRISMA tab, design
+  `2026-11-18-prisma2020-tab-design.md`; both languages, held together by
+  `tests/fixtures/prisma2020_checklist.json`, `prisma2020_parts.json` and a
+  21-case whole-agent oracle, `rust/oracle/dump_prisma2020_agent.py`).
+  - `quality.prisma2020_checklist`: the 42 items and sub-items as data, the
+    checklist's wording verbatim (Page MJ et al., *BMJ* 2021;372:n71, CC BY
+    4.0), each with a rubric per judgement, a condensation hint, whether it is
+    one of the ten `KEY_ITEMS`, whether it may be `not_applicable`, and a
+    reply-size estimate.
+  - `quality.prisma2020_parts`: `plan_parts` packs items greedily, in order,
+    into parts whose replies fit a budget; an item too large for a part alone
+    is refused (`PartsError` `item_too_large`), never cut. `part_query` is a
+    part's condensation query.
+  - `quality.prisma2020_models`: `read_part_reply` judges each asked item
+    under the strict-evidence rule. Every quote is located by
+    `verify_quotes`, and a claim other than `not_reported` with no located
+    quote, or a `not_applicable` the item does not allow, is shown as
+    `not_reported` and flagged `unbacked`; a `not_reported` is never upgraded.
+    An item the reply leaves out is listed in `missing`, and one it adds is
+    listed in `unasked` (#807, reply order, its answer unread) with a
+    WARNING, so an app can show it; an integer id reads as its digits (`7`
+    as `"7"`), a negative zero as `"0"`, and one outside i64 / u64 is
+    refused, as serde_json reads them. `read_suitability` reads the
+    suitability reply, its `variant` kept as the model's string.
+  - `quality.prisma2020_agent`: `Prisma2020Agent` with `PicoAgent`'s options
+    (`num_ctx`, `stop`, `condense_progress`, and a `condenser`), whose caller
+    drives the parts. `check_suitability(title, text)` (a systematic review or
+    meta-analysis, a scoping, network, umbrella, rapid or living review
+    included), `prepare_part(title, text, item_ids)` (the whole paper when it
+    fits `max_context_chars`, else a digest made with the part's own
+    `part_query`) and `assess_part(prepared, item_ids, min_similarity=)`, whose
+    quotes are located in the paper, never the digest. `part_prompt_chars`
+    measures the longest prompt a part sends, for a caller's budget, and
+    `suitability_prompt_chars` the suitability check's, which may send the
+    whole paper too; both count the `JSON_CORRECTION_NOTE` a retry after an
+    unparseable reply adds.
+    **Nothing is cut**: bmlibrarian's `full_text[:2000]` and `text[:3000]` are
+    not ported, and text over the budget is condensed or refused. A
+    condensation runs with `continue_on_error=False` and a digest whose run did
+    not complete is refused (`CONDENSATION_FAILED`), so no call is judged from
+    a partial digest. A `PrismaPrepared` digest records the items it was
+    condensed for (`condensed_for`), and `assess_part` refuses it for others,
+    so a key item re-checked alone gets a digest of its own; the whole paper
+    serves any items. `PrismaError` has `PicoError`'s kinds; bad item ids, a
+    digest for other items, a bad `min_similarity` and a paper prepared for
+    another budget are a `ValueError` before any request. `PrismaCondenser`
+    is the map-reduce over the PRISMA condensation prompts.
+
+### Changed
+
+- **A JATS document is read in the six encodings expat knows itself, as the
+  Rust port reads it** (#762). `JATSParser` hands expat the bytes, and expat
+  follows the XML declaration. For a name it does not know itself, expat
+  falls back on a Python codec, so about fifty single-byte encodings were
+  read (`latin1`, `windows-1252`, `koi8_r`, …). The Rust port read UTF-8
+  alone, so a Latin-1 JATS that a Python app kept in a shared library was
+  served by Python and refused by Rust. Both now read UTF-8, UTF-16,
+  UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII exactly as expat does
+  (byte-order mark, declaration, and expat's own quirks: `ISO-8859-1` is
+  believed even after a UTF-8 mark, and a document whose first or second
+  byte is zero is UTF-16). `JATSParser` refuses any other declared name, a
+  declaration however long, with a `SAXParseException` before expat reads
+  it. A JATS in a refused encoding fails the library's #766 check closed
+  (#849, under *Fixed*). Measured first: 0 of
+  97,909 PMC baseline articles, 1,661 Europe PMC articles and 12 sampled
+  served bundles declare anything but UTF-8 or nothing, so no known document
+  moves. The shared `tests/fixtures/jats_encodings.json` (38 cases) holds
+  both languages to it. `RENDERER_VERSION` and `JATS_CANONICAL_VERSION` are
+  not bumped, because no document that still parses renders differently.
+
+- `Rob2Agent.assess` now reads the stop before every domain, so a stop set
+  mid-run ends the run as `STOPPED` even when its remaining steps would
+  send no request (a cached failed digest); before, such a run returned
+  complete although the stop was set. Nothing else about its results
+  changes.
 
 ### Fixed
 
@@ -856,7 +1184,7 @@ All notable changes to bmlib are documented here. The format is based on
   that paper. The installation's `label` is still refused. U+061C, U+2028
   and U+2029 are in the set since #865 point 1 (the maintainer's call of
   2026-12-27), which does make a record whose label holds one unreadable
-  (under *Changed — breaking* below).
+  (under *Changed — breaking* above).
 - **Removing a folder that sits at a source file's name is an `Io` error,
   not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
   `FileRef` whose file had been replaced by a folder unlinked it, which macOS
@@ -1018,195 +1346,6 @@ All notable changes to bmlib are documented here. The format is based on
   message quotes the URL, and with `--email` the address, into a committed
   file.
 
-### Added
-
-- **`scripts/sample_biorxiv_details_days.py`**, a tenth live runner, is to
-  become the evidence for `DETAILS_SETTLE_DAYS` (#759), which is still a
-  bound (7) and not a measurement. Each run appends one snapshot to
-  `tests/data/biorxiv_details_day_counts.json`: the `total` each `/details`
-  day declares on its first page, bioRxiv and medRxiv, for every day the
-  corpus holds and the last 35. Of answers with no total, only
-  `"no posts found"` with an empty collection is stored, as 0; a total not
-  read is listed with its reason and counted again on the next run, and a
-  dropped connection or a 5xx answer is asked again first. `--summary` reads
-  each day's totals by its age from the day's end at midnight UTC; `sync()`
-  counts a day over at age 0.5, so a day's change is counted only from there.
-  It reads the total through the fetcher's own `_declared_total`, newly
-  extracted from `fetch_biorxiv`; the one change in behaviour is that an
-  infinite total (`1e999`) now fails the day with the named "non-numeric
-  total" error, not a bare `OverflowError`. A run takes about fifteen minutes
-  (each request about 12 s). Run it on several days at several times of day
-  before changing the constant. Its second run (from 2026-12-08 00:22 UTC,
-  76 of 76 totals) found none of the 33 days per server counted twice from
-  age 0.5 changed, so nothing moved after age 1.3; bioRxiv 2026-12-06 grew
-  60 → 61 between ages 0.3 and 1.0, which the counts cannot place either
-  side of 0.5.
-- **`scripts/sample_europepmc_days.py`**, a ninth live runner, is the
-  evidence for `EUROPEPMC_SETTLE_DAYS` and the day clause (#792). Each run
-  appends one snapshot of day counts to `tests/data/europepmc_day_counts.json`
-  (the first-index day, the full-text day, open-access records by index day,
-  and the fetcher's own search for `OPEN_ACCESS:Y`), and `--summary` reads
-  each day's counts by its age. Each search is judged alone: a run in which
-  one search lost more than the unmeasured share of its counts, or counted
-  the same on every day (a misspelt field or a dropped date clause, both
-  answered with HTTP 200), goes to `*.unreportable.json` and exits 1. Run it
-  on several days before changing either.
-  Its run one day on (2026-12-07, #833) found no first-index or full-text
-  day older than one day grown, but 2026-11-27 took one more open-access
-  record at age 10, under the fetcher's own search, which a count cannot
-  place; the run starts a `PUB_TYPE:"randomized controlled trial"` series
-  to measure records that start matching for a reason other than full text.
-- **The appraisal file** (`bmlib.quality.appraisal_file`; StudyAnalyzer's
-  Evidence tab, design `2026-12-04-evidence-reviewers-export-design.md`;
-  both languages, held together by `tests/fixtures/appraisal_file.json`,
-  5 cases, 159 refusals and 36 raw refusals): format `bmlib.rob_appraisals`,
-  version 1, one reviewer's RoB 2 appraisals and the machine runs paired
-  with them. `read_appraisal_file(data)` returns an `AppraisalFileRead`
-  (raising `AppraisalFileError` with the exact message the fixture holds);
-  `write_appraisal_file(file)` builds the wire form, checks it with the
-  reader's rules and returns the bytes. A quote's `role` is text, not a
-  closed list, so a later prompt's new role never locks an older reader
-  out; an unknown field is named as a JSON string, whole. `FORMAT` and
-  `FORMAT_VERSION` come from the submodule only. Manual:
-  `docs/manual/appraisal_file.md`.
-  **An object that gives a member name twice is refused** (#828):
-  `<the object's path>: has a repeated field "<name>"`. The first draft
-  kept the last copy without a word, so a reader that keeps the first
-  would have shown another file; and Python checked only the copy it kept,
-  so a first copy that was not JSON to serde_json (a lone surrogate,
-  nesting of 128) was read by Python and refused by Rust. Both readers now
-  hold every copy to the JSON rules, say `is not JSON` first, and then name
-  the repeated member whose second copy comes first in the text.
-  **Records are held to each other** (#829): a mark's or quote's `text`
-  must be `end - start` code points long (it is the paper's text at the
-  span); where a run and the appraisal it names are both in the file, the
-  appraisal must list the run in `paired_runs`, an appraisal that lists a
-  run must be the one the run names, the two must be on one text
-  (`paper.text.sha256`), and the run's step outcomes must index the
-  appraisal's confirmed `outcomes`. A run's `kind` is still not checked
-  against its `status` (StudyAnalyzer writes an incomplete, assessed run;
-  `docs/DECISIONS.md`). **An outcome's `from_proposed` is held to the
-  proposals** (#838): no two outcomes of an appraisal share one, and where
-  the appraisal's first paired run is in the file with its outcomes step
-  done, it must index that step's `outcomes`, as StudyAnalyzer's `confirm`
-  requires. **A result and a status are held to the models** (#894, from
-  the pre-release review): the fixture wrote `ci_level` as `95.0`, which
-  `ReportedResult` refuses, and the manual named no unit, so a reader could
-  not tell 0.95 from 95. The level is a fraction above 0 and below 1,
-  `n_analysed` fits 32 bits, and an outcome's result is wholly `null` or one
-  `ReportedResult.validate()` accepts (its measure, scale and estimate; both
-  bounds or neither; a ratio above 0; the estimate within its bounds). A
-  proposed outcome has a `result_error` only without a result, a failure's
-  and a second look's `status` is an HTTP status (100 to 599), and a second
-  look is `retryable` or has a `status` only with an `error`. Each has its
-  message in the manual and its rows in the fixture; the one writer in use
-  (StudyAnalyzer) builds these fields from the models and writes none of the
-  shapes now refused. **A refusal says where** (#830): `AppraisalFileError.detail`,
-  kept out of the message, is `byte <n>` for a file that is not UTF-8 and
-  `line <l>, column <c>` for one that is not JSON (where the parser gives
-  one). The writer names a `num` that is not finite (`<path>: is not a
-  number`, not `file: is not JSON`). `AppraisalFile` no longer has `format`
-  and `format_version`: the writer writes the constants. The manual says
-  which numbers lose precision (as serde_json reads them).
-- **`allowed_answers(question)`** in `bmlib.quality.rob2_algorithm` (and
-  `bmlib.quality`; both languages, held together by the `allowed_answers`
-  section of `tests/fixtures/rob2_algorithm.json`): the answers RoB 2 allows
-  for a question, in `Answer`'s order, which is all five except that 3.2 has
-  no NI. A reader's appraisal form offers exactly these instead of copying
-  the rule; `domain_judgement` refuses through it (`NotAllowed`), so the rule
-  lives once. An id that is not one of the 22 raises `Rob2Error` of kind
-  `UnknownQuestion`.
-- **RoB 2 a step at a time** (StudyAnalyzer's Evidence weight tab, design
-  `2026-11-24-evidence-weight-tab-design.md` §4; both languages, held
-  together by `tests/fixtures/rob2_steps.json`). `plan_rob2(outcome_count)`
-  lists the steps `Rob2Agent.assess` takes (D1, then per outcome D2 to D5 and
-  its escalation; none for no outcomes) as `Rob2Step`s;
-  `Rob2Agent.assess_domain(...)` judges one domain per call, with a
-  `Rob2Digests` the caller keeps so a paper condenses once (a failed
-  condensation is not kept, so a retry condenses again; another text or
-  budget starts the digests again; a wrong outcome is
-  `Rob2RunErrorKind.WRONG_OUTCOME`); `escalate_outcome(...)` returns `None`,
-  an `Escalation` or an `EscalationFailed`; `combine_outcome(...)` builds the
-  `OutcomeRob2`. Both refuse a study that is not D1 and domains not in D2 to
-  D5 order before any request, and `combine_outcome` an escalation whose
-  need the domains contradict. `Rob2Step.from_dict` reads a stored step,
-  and a step no plan holds is refused. `assess` is now a loop over these steps; its results, and the
-  fixtures `rob2_run.json`, `rob2_replies.json` and `evidence_weight.json`,
-  are unchanged. `design_prompt_chars()`, `outcome_prompt_chars()` and
-  `domain_prompt_chars(domain, outcome)` measure the longest prompt each
-  step sends without the title and paper, as `part_prompt_chars` does, so a
-  caller can size the paper to the window (D5's omits a second look's
-  label and named passages).
-- **The step after `combine_outcome`, and a second look's retry info**
-  (#816, both languages). `assess_outcome(start, study, outcome, rob2,
-  settings)` (`bmlib.quality.evidence_weight`) takes one combined outcome
-  through the ladder as `assess_unattended` does (which now calls it), so a
-  caller of the steps does not copy the ladder-error rules; the step-by-step
-  contract tests also check `assessed` and `paper_weight`. A failed D5 second
-  look keeps `second_look_retryable` and `second_look_status` (wire
-  `second_look_status_code`) beside `second_look_error` on its
-  `OtherMeasurement` (`rob2_d5_facts.json` regenerated); facts stored without
-  them read as not retryable and with no status, and either one set without
-  an error is refused. `HTTP_STATUS_MIN` and `HTTP_STATUS_MAX` are now
-  defined in `bmlib.quality._full_text_agent` and still importable from
-  `rob2_agent`.
-- **An `omlx` provider**: a local [oMLX](https://github.com/jundot/omlx)
-  server (MLX on Apple silicon) through its OpenAI-compatible API at
-  `http://127.0.0.1:8000`, keyless and free, in both languages
-  (`provider_specs()` in Rust, `OmlxProvider` in Python). Models are listed
-  from `/v1/models`, and the context window is that list's `max_model_len`
-  (no output limit is stated). Shared cases in
-  `tests/fixtures/context_window.json`.
-- **A PRISMA 2020 reporting agent** (StudyAnalyzer's PRISMA tab, design
-  `2026-11-18-prisma2020-tab-design.md`; both languages, held together by
-  `tests/fixtures/prisma2020_checklist.json`, `prisma2020_parts.json` and a
-  21-case whole-agent oracle, `rust/oracle/dump_prisma2020_agent.py`).
-  - `quality.prisma2020_checklist`: the 42 items and sub-items as data, the
-    checklist's wording verbatim (Page MJ et al., *BMJ* 2021;372:n71, CC BY
-    4.0), each with a rubric per judgement, a condensation hint, whether it is
-    one of the ten `KEY_ITEMS`, whether it may be `not_applicable`, and a
-    reply-size estimate.
-  - `quality.prisma2020_parts`: `plan_parts` packs items greedily, in order,
-    into parts whose replies fit a budget; an item too large for a part alone
-    is refused (`PartsError` `item_too_large`), never cut. `part_query` is a
-    part's condensation query.
-  - `quality.prisma2020_models`: `read_part_reply` judges each asked item
-    under the strict-evidence rule. Every quote is located by
-    `verify_quotes`, and a claim other than `not_reported` with no located
-    quote, or a `not_applicable` the item does not allow, is shown as
-    `not_reported` and flagged `unbacked`; a `not_reported` is never upgraded.
-    An item the reply leaves out is listed in `missing`, and one it adds is
-    listed in `unasked` (#807, reply order, its answer unread) with a
-    WARNING, so an app can show it; an integer id reads as its digits (`7`
-    as `"7"`), a negative zero as `"0"`, and one outside i64 / u64 is
-    refused, as serde_json reads them. `read_suitability` reads the
-    suitability reply, its `variant` kept as the model's string.
-  - `quality.prisma2020_agent`: `Prisma2020Agent` with `PicoAgent`'s options
-    (`num_ctx`, `stop`, `condense_progress`, and a `condenser`), whose caller
-    drives the parts. `check_suitability(title, text)` (a systematic review or
-    meta-analysis, a scoping, network, umbrella, rapid or living review
-    included), `prepare_part(title, text, item_ids)` (the whole paper when it
-    fits `max_context_chars`, else a digest made with the part's own
-    `part_query`) and `assess_part(prepared, item_ids, min_similarity=)`, whose
-    quotes are located in the paper, never the digest. `part_prompt_chars`
-    measures the longest prompt a part sends, for a caller's budget, and
-    `suitability_prompt_chars` the suitability check's, which may send the
-    whole paper too; both count the `JSON_CORRECTION_NOTE` a retry after an
-    unparseable reply adds.
-    **Nothing is cut**: bmlibrarian's `full_text[:2000]` and `text[:3000]` are
-    not ported, and text over the budget is condensed or refused. A
-    condensation runs with `continue_on_error=False` and a digest whose run did
-    not complete is refused (`CONDENSATION_FAILED`), so no call is judged from
-    a partial digest. A `PrismaPrepared` digest records the items it was
-    condensed for (`condensed_for`), and `assess_part` refuses it for others,
-    so a key item re-checked alone gets a digest of its own; the whole paper
-    serves any items. `PrismaError` has `PicoError`'s kinds; bad item ids, a
-    digest for other items, a bad `min_similarity` and a paper prepared for
-    another budget are a `ValueError` before any request. `PrismaCondenser`
-    is the map-reduce over the PRISMA condensation prompts.
-
-### Fixed
-
 - **A Europe PMC record is fetched on the day its full text arrives** (#792).
   The `europepmc` source walked a search by first-index day alone, so a
   record that started matching after that day had settled was never fetched,
@@ -1366,38 +1505,6 @@ All notable changes to bmlib are documented here. The format is based on
   - **API**: `store_publication`'s `record_id` is keyword-only and optional.
     `tests/fixtures/record_lookup.json` carries the new key.
 
-### Changed — breaking
-
-- **PRISMA's `Judgement` is `PrismaJudgement`, and `bmlib.quality` exports
-  it** (#911; the maintainer's call of 2026-12-27). It shared its name with
-  RoB 2's `Judgement`, which `bmlib.quality` exports, and was reached by
-  module path only. It is PRISMA's alone: the transparency agent's
-  `StatementAssessment`, which held the same type, holds
-  `transparency_models.StatementJudgement`, without `reported_elsewhere`. The
-  JSON of both is unchanged; a transparency reply saying `reported_elsewhere`
-  is still refused, as an unknown judgement. Neither was in a release, so
-  only an app pinned to a commit renames them.
-- **A `label` holding U+061C, U+2028 or U+2029 is refused, and a folder name
-  and a record's display text show each as a space** (#865 point 1, both
-  languages; the maintainer's call of 2026-12-27). The Arabic letter mark is
-  one of Unicode's bidi controls, as U+200F is, and most renderers break the
-  line at the line and paragraph separators, as at the newline already
-  replaced. (In a folder name only U+061C is new: the two separators were
-  already a space there, as whitespace.) One set serves all three uses, as
-  before (`bmlib.library.ids.disguises_text`). **The cost**: a record whose
-  installation's label holds one of the three, which 0.14.0 accepted, is no
-  longer read. It is an `unreadable_record` problem, and the installation's
-  next save, which needs another label, puts it aside as `.corrupt` and
-  writes a record that does not list the paper's earlier files. Six cases
-  in `library_cases.json`.
-- `read_second_look` (RoB 2 D5) returns `(found, not_found, contradicted,
-  dropped)`, not the found passages alone (#956, under *Fixed* above).
-- `SourceDescriptor` gains `ledger_param` (#793) and `recheck_age_percent`
-  (#858), declared last, so a positional construction is unaffected.
-- `FetchedRecord` gains `source_record_id`, declared last, so `to_dict()`
-  writes one more key and `from_dict()` refuses a dictionary without it (one an
-  older `to_dict()` wrote) (#794).
-
 ### Documentation
 
 - **The overview documents caught up with `main`** (docs only; nothing in the
@@ -1469,34 +1576,6 @@ All notable changes to bmlib are documented here. The format is based on
   context-window row in `docs/manual/llm.md`, and the provider lists in
   `rust/bmlib/docs/manual/llm.md`, the README and `CLAUDE.md` (PR #810
   added none of them).
-
-### Changed
-
-- **A JATS document is read in the six encodings expat knows itself, as the
-  Rust port reads it** (#762). `JATSParser` hands expat the bytes, and expat
-  follows the XML declaration. For a name it does not know itself, expat
-  falls back on a Python codec, so about fifty single-byte encodings were
-  read (`latin1`, `windows-1252`, `koi8_r`, …). The Rust port read UTF-8
-  alone, so a Latin-1 JATS that a Python app kept in a shared library was
-  served by Python and refused by Rust. Both now read UTF-8, UTF-16,
-  UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII exactly as expat does
-  (byte-order mark, declaration, and expat's own quirks: `ISO-8859-1` is
-  believed even after a UTF-8 mark, and a document whose first or second
-  byte is zero is UTF-16). `JATSParser` refuses any other declared name, a
-  declaration however long, with a `SAXParseException` before expat reads
-  it. A JATS in a refused encoding fails the library's #766 check closed
-  (#849, under *Fixed*). Measured first: 0 of
-  97,909 PMC baseline articles, 1,661 Europe PMC articles and 12 sampled
-  served bundles declare anything but UTF-8 or nothing, so no known document
-  moves. The shared `tests/fixtures/jats_encodings.json` (38 cases) holds
-  both languages to it. `RENDERER_VERSION` and `JATS_CANONICAL_VERSION` are
-  not bumped, because no document that still parses renders differently.
-
-- `Rob2Agent.assess` now reads the stop before every domain, so a stop set
-  mid-run ends the run as `STOPPED` even when its remaining steps would
-  send no request (a cached failed digest); before, such a run returned
-  complete although the stop was set. Nothing else about its results
-  changes.
 
 ## [0.14.0] — 2026-11-17
 

@@ -38,7 +38,7 @@ It covers the plumbing such a tool would otherwise rewrite:
 
 | | Python package `bmlib` | Rust crate `bmlib` |
 |---|---|---|
-| **Version** | 0.14.0 | 0.5.0, cut with Python 0.14.0 (crates.io still serves 0.4.0) |
+| **Version** | 0.15.0 | 0.6.0, released with Python 0.15.0 (0.5.0 was never published) |
 | **Requires** | Python ≥ 3.11 | Rust ≥ 1.85 (edition 2021) |
 | **Install** | `pip install bmlib` | `cargo add bmlib` |
 | **Source** | [`bmlib/`](bmlib/) | [`rust/bmlib/`](rust/bmlib/) |
@@ -99,41 +99,37 @@ models and `SectionSegmenter` all import on a core install.
 | `dev` | `pip install bmlib[dev]` | pytest, pytest-cov, ruff, mypy, types-psycopg2, types-psutil |
 | `all` | `pip install bmlib[all]` | Every runtime extra except `embed` (and **not** `dev`). Use `.[all,embed]` for both |
 
-### Upgrading to 0.14
+### Upgrading to 0.15
 
-0.14.0 breaks public APIs in `publications` (`ALL_SOURCES` lists the opt-in
-`europepmc`, and a default `sync()` now fetches every bioRxiv and medRxiv
-posting), `fulltext` (a caller's `pdf` source no longer ends the chain, and
-`canonical_from_html` caps a page's `<` count, not its length) and the Rust
-crate. Each break is listed under
-[*Changed — breaking*](CHANGELOG.md#changed--breaking) in the CHANGELOG.
+0.15.0 breaks public APIs in `quality` (RoB 2 D5's `read_second_look` returns
+four lists, not the found passages alone), `publications` (`SourceDescriptor`
+and `FetchedRecord` gain fields, and `FetchedRecord.from_dict()` refuses a
+dictionary an older `to_dict()` wrote), `fulltext` (`JATSAuthorInfo` gains
+`roles`), `library` (a label holding U+061C, U+2028 or U+2029 is refused, and
+a scan reports three more problem kinds) and the Rust crate. Each break is
+listed under [*Changed — breaking*](CHANGELOG.md#changed--breaking) in the
+CHANGELOG.
 
-No stored data goes stale: bmlib's full-text cache is kept (`RENDERER_VERSION`
-stays 7), every canonical-text version and `EMBEDDING_RECIPE_VERSION` are
-unchanged, and so is `ensure_schema()`. A re-fetch labels bioRxiv and medRxiv
-full-text sources with their version. The CHANGELOG's 0.14.0 summary says what
-each change costs. If you are upgrading from 0.12 or earlier, read the 0.13.0
-summary as well, since it makes stored PDF and Markdown canonical texts stale
-(and 0.12.0's from 0.11 or earlier).
-
-### On `main` since 0.14.0
-
-The [unreleased](CHANGELOG.md#unreleased) section covers what is on `main`
-and not yet on PyPI; the next release is planned as 0.15.0 (crate 0.6.0).
 **It moves stored data**: `RENDERER_VERSION` is 13, so every cached full text
 re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 8 (`jats-8`),
 so stored JATS canonical texts, and the chunks, embeddings and citations that
 point into them, re-derive; `HTML_CANONICAL_VERSION` is 2 (`html-2`) and
 `PDF_CANONICAL_VERSION` 9 (`pdf-9`), so stored HTML and PDF canonical texts
 re-derive too. The Markdown and plain-text canonical texts, the chunker and the
-embedding recipe are unchanged. `ensure_schema()` adds the
+embedding recipe are unchanged. A stored `find_passage` verdict may no longer
+hold (`CONTRADICTION_RULES_VERSION` is 8). `ensure_schema()` adds the
 `publication_record_ids` table, so a record with neither DOI nor PMID is
-stored once. The new material is mostly in `quality`: the PRISMA 2020 agent,
-the transparency agent and registry-ID finder, RoB 2 a step at a time and the
-appraisal file. Three public dataclasses gain fields (`SourceDescriptor`
-`ledger_param` and `recheck_age_percent`, `FetchedRecord` `source_record_id`,
-`JATSAuthorInfo` `roles`), and a `europepmc` sync records its days per query,
-so its first run re-fetches its window.
+stored once. A `europepmc` sync records its days per query, so its first run
+fetches its window again, and one `sync()` over the whole range fetches the
+full texts 0.14.0 missed.
+
+The new material is mostly in `quality`: the PRISMA 2020 agent, the
+transparency agent and registry-ID finder, RoB 2 a step at a time and the
+appraisal file. The CHANGELOG's 0.15.0 summary says what each change costs. If
+you are upgrading from 0.13 or earlier, read the 0.14.0 summary as well (and
+0.13.0's from 0.12 or earlier, since it makes stored PDF and Markdown canonical
+texts stale). The [unreleased](CHANGELOG.md#unreleased) section covers what is
+on `main` since then.
 
 ## Modules
 
@@ -555,7 +551,6 @@ It goes beyond reproducing Python in two ways:
 ### Install
 
 ```bash
-# crates.io serves 0.4.0, which has no `meca` feature yet.
 cargo add bmlib
 cargo add bmlib --features pdf,html,postgres,embed
 # A build that brings its own storage and transport (as the mobile apps do).

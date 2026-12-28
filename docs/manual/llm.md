@@ -995,7 +995,7 @@ response = client.chat(
 | `mistral` | `max_context_length` from `GET /v1/models/{id}` | by the SDK |
 | `gemini` | `inputTokenLimit` from the native `/models/{id}` (the base URL less its `/openai`) | 429, 5xx and transport errors, with backoff |
 | `deepseek` | the entry's `context_window` in `/models` (DeepSeek has no per-model endpoint) | by the SDK |
-| `omlx` | the entry's `max_model_len` in `/v1/models` (oMLX has no per-model endpoint; no output limit is stated) *(unreleased)* | by the SDK |
+| `omlx` | the entry's `max_model_len` in `/v1/models` (oMLX has no per-model endpoint; no output limit is stated) *(0.15.0)* | by the SDK |
 | `ollama` | `/api/show`'s `model_info` (or `modelinfo`), the key `<general.architecture>.context_length` — the trained window, not `num_ctx` | connection errors and 5xx, with backoff |
 | `openai` | no request: `KNOWN_CONTEXT_WINDOWS` | — |
 
@@ -1819,7 +1819,7 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 
 The default model, `gemini-flash-lite-latest`, is not in this table yet (#733), so its cost is the unlogged fallback estimate, $1.00 / $3.00 — likely well above its real price.
 
-### oMLX *(unreleased)*
+### oMLX *(0.15.0)*
 
 A local [oMLX](https://github.com/jundot/omlx) server, which serves MLX models on Apple silicon through an OpenAI-compatible API.
 

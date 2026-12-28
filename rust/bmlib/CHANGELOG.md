@@ -9,6 +9,116 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+Released with the Python library's 0.15.0, from the same merge commit.
+**0.5.0 was never published**: it was cut with Python's 0.14.0, but crates.io
+goes from 0.4.0 to this release, so a reader coming from 0.4.0 needs the
+`[0.5.0]` section below as well as this one. **The full-text agents, and a
+quote guard that reads what a quote says**, both languages built together
+against shared fixtures: `quality` gains the PRISMA 2020 reporting agent, the
+transparency agent with its registry-ID finder, RoB 2 a step at a time and
+the appraisal file. `citations::find_passage` rejects a near match that
+changes what the source says and locates quotes in scripts written without
+spaces (`CONTRADICTION_RULES_VERSION` 8). The JATS reader reads tables whole,
+a `<break/>` as white space, a contributor's roles and a script's digits in
+Unicode's characters. `library` keeps the Retraction Watch export and reports
+more of what a scan finds. `publications` fetches a Europe PMC record on the
+day its full text arrives and again as its day ages. The crate also logs what
+Python logs when a reply is refused or a tier gives nothing (#958).
+
+A minor bump because public APIs break, gathered under *Changed — breaking*;
+each entry carries the argument. The data answer is the Python CHANGELOG's
+`[0.15.0]`: `RENDERER_VERSION` is 13 and the JATS, HTML and PDF canonical
+versions are 8, 2 and 9, so cached full texts re-render and stored canonical
+texts, with the chunks and quotes that point into them, re-derive; a stored
+`find_passage` verdict may no longer hold; and a `europepmc` sync fetches its
+days again.
+
+These Rust changes are written up once, in the repository's
+[`CHANGELOG.md`](../../CHANGELOG.md) under `[0.15.0]`, which carries the
+argument:
+
+- **The transparency agent**: `quality::transparency_agent`,
+  `transparency_models` and `registry_ids`, with the wider registry-ID
+  patterns and `WHOLE_ONLY_PATTERNS`.
+- **The `omlx` provider** (`provider_specs()`).
+- **`fold_char` keeps the kana voicing marks** (#946).
+- **`EvidenceWeight::from_json` rebuilds each assessed outcome's ladder**
+  (#813).
+
+### Changed — breaking
+
+- **PRISMA's `Judgement` is `PrismaJudgement`, and `bmlib::quality` exports
+  it** (#911, as in Python; the maintainer's call of 2026-12-27). It shared
+  its name with RoB 2's `Judgement`, which `bmlib::quality` exports, and was
+  reached as `quality::prisma2020_models::Judgement` only. It is PRISMA's
+  alone: the transparency agent's `StatementAssessment`, which held the same
+  type, holds `transparency_models::StatementJudgement`, without
+  `ReportedElsewhere`. The JSON of both is unchanged; a transparency reply
+  saying `reported_elsewhere` is still refused, as an unknown judgement.
+  Neither was in a release, so only an app pinned to a commit renames them.
+
+- **A `label` holding U+061C, U+2028 or U+2029 is refused, and a folder name
+  and a record's display text show each as a space** (#865 point 1, as in
+  Python; the maintainer's call of 2026-12-27). The Arabic letter mark is
+  one of Unicode's bidi controls, as U+200F is, and most renderers break the
+  line at the line and paragraph separators, as at the newline already
+  replaced. (In a folder name only U+061C is new: the two separators were
+  already a space there, as whitespace.) One set serves all three uses, as
+  before. **The cost**: a record whose installation's label holds one of the
+  three, which 0.5.0 accepted, is no longer read. It is an
+  `UnreadableRecord` problem, and the installation's next save, which needs
+  another label, puts it aside as `.corrupt` and writes a record that does
+  not list the paper's earlier files. Six cases in `library_cases.json`.
+
+- **`library::Problem` gains `BidiControl { folder, file, field }`** (#865
+  point 2, as in Python; the maintainer's call of 2026-12-28), as does
+  bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs the arm. A scan
+  reports it once per record and field when a `title`, `first_author` or a
+  file's `origin` held a bidirectional control as stored. The record is
+  still used, with a space there; a plain control is not reported. It does
+  not set bmlib-ffi's `FileUsers::complete` to `false`, and it does not
+  refuse a save beside its folder. `parse_record` and `Record` are
+  unchanged.
+
+- **`library::Problem` gains `StrayFolder { folder, name }`** (#855, as in
+  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
+  the arm. A real folder in a paper folder, or in its `records/` (`name` is
+  then `records/<name>`), was dropped by a scan with no problem; it is now
+  reported, its contents still unread (a name starting with `.` is still
+  ignored, as a file's is). It does not set bmlib-ffi's `FileUsers::complete`
+  to `false`, and it does not refuse a save beside its folder. Where the
+  file system folds case (macOS, Windows), a `Records/` folder is `records/`
+  itself, whose records the scan reads, and not a stray folder.
+
+- **`library::Problem` gains `SpecialFile { folder, name }`** (#778, as in
+  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
+  the arm. A link, FIFO, device or socket in a paper folder is reported as
+  one and left out of `files_on_disk` (so `find_digest` no longer finds it),
+  matching `read`, which refuses it. The library's file reads open with
+  `O_NOFOLLOW | O_NONBLOCK` on Unix, so a link or FIFO swapped in after the
+  `lstat` is refused, not followed or waited on; `libc` becomes a Unix
+  dependency (it was already in the default build's tree, through `ureq`).
+
+Breaks recorded under *Added* and *Fixed* below, each with its argument
+there:
+
+- **Four structs gain public fields**, so a struct literal must name them:
+  `JATSAuthorInfo` (`roles`, #861), `FetchedRecord` (`source_record_id`,
+  #794), `SourceDescriptor` (`ledger_param`, #793, and `recheck_age_percent`,
+  #858) and `OtherMeasurement` (`second_look_retryable` and
+  `second_look_status`, #816).
+- **Three enums gain variants**, so an exhaustive `match` needs the arms:
+  `Rob2RunError` (`WrongOutcome`, `InvalidDomains`, #816), `SettleDaysError`
+  (`RecheckTooLarge`, `RecheckWithoutSettle`, #858) and `FetchReason`
+  (`RecheckDue`, #858).
+- **`rob2_d5_facts::read_second_look` returns
+  `Result<pico_agent::QuoteCheck, String>`** (#956), not the found passages
+  alone.
+- **`days_needing_fetch` takes `recheck_age_percent` as its last argument**
+  (#858).
+
 ### Added
 
 - **CRediT roles in the JATS canonical text** (`jats-2`, as in Python; the
@@ -138,6 +248,14 @@ The Python library is documented separately, in the repository's
   `PartAssessment::unasked` lists the ids a reply answered that were not
   asked, in the reply's order (#807). A negative-zero id reads as `"0"`, as
   in Python.
+
+### Changed
+
+- `Rob2Agent::assess` now reads the stop before every domain, so a stop set
+  mid-run ends the run as `Stopped` even when its remaining steps would
+  send no request (a cached failed digest); before, such a run came back
+  complete although the stop was set. Nothing else about its results
+  changes.
 
 ### Fixed
 
@@ -513,7 +631,7 @@ The Python library is documented separately, in the repository's
   that paper. The installation's `label` is still refused. U+061C, U+2028
   and U+2029 are in the set since #865 point 1 (the maintainer's call of
   2026-12-27), which does make a record whose label holds one unreadable
-  (under *Changed — breaking* below).
+  (under *Changed — breaking* above).
 - **Removing a folder that sits at a source file's name is an `Io` error,
   not `ReadOnly`** (#857, both languages and the FFI). `remove_file` on a
   `FileRef` whose file had been replaced by a folder unlinked it, which macOS
@@ -709,68 +827,6 @@ The Python library is documented separately, in the repository's
   struct literal of `FetchedRecord` (use `FetchedRecord::new`) and an
   exhaustive `match` on `ReplaceError`, which gains `EmptyRecordId`.
 
-### Changed — breaking
-
-- **PRISMA's `Judgement` is `PrismaJudgement`, and `bmlib::quality` exports
-  it** (#911, as in Python; the maintainer's call of 2026-12-27). It shared
-  its name with RoB 2's `Judgement`, which `bmlib::quality` exports, and was
-  reached as `quality::prisma2020_models::Judgement` only. It is PRISMA's
-  alone: the transparency agent's `StatementAssessment`, which held the same
-  type, holds `transparency_models::StatementJudgement`, without
-  `ReportedElsewhere`. The JSON of both is unchanged; a transparency reply
-  saying `reported_elsewhere` is still refused, as an unknown judgement.
-  Neither was in a release, so only an app pinned to a commit renames them.
-
-- **A `label` holding U+061C, U+2028 or U+2029 is refused, and a folder name
-  and a record's display text show each as a space** (#865 point 1, as in
-  Python; the maintainer's call of 2026-12-27). The Arabic letter mark is
-  one of Unicode's bidi controls, as U+200F is, and most renderers break the
-  line at the line and paragraph separators, as at the newline already
-  replaced. (In a folder name only U+061C is new: the two separators were
-  already a space there, as whitespace.) One set serves all three uses, as
-  before. **The cost**: a record whose installation's label holds one of the
-  three, which 0.5.0 accepted, is no longer read. It is an
-  `UnreadableRecord` problem, and the installation's next save, which needs
-  another label, puts it aside as `.corrupt` and writes a record that does
-  not list the paper's earlier files. Six cases in `library_cases.json`.
-
-- **`library::Problem` gains `BidiControl { folder, file, field }`** (#865
-  point 2, as in Python; the maintainer's call of 2026-12-28), as does
-  bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs the arm. A scan
-  reports it once per record and field when a `title`, `first_author` or a
-  file's `origin` held a bidirectional control as stored. The record is
-  still used, with a space there; a plain control is not reported. It does
-  not set bmlib-ffi's `FileUsers::complete` to `false`, and it does not
-  refuse a save beside its folder. `parse_record` and `Record` are
-  unchanged.
-
-- **`library::Problem` gains `StrayFolder { folder, name }`** (#855, as in
-  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
-  the arm. A real folder in a paper folder, or in its `records/` (`name` is
-  then `records/<name>`), was dropped by a scan with no problem; it is now
-  reported, its contents still unread (a name starting with `.` is still
-  ignored, as a file's is). It does not set bmlib-ffi's `FileUsers::complete`
-  to `false`, and it does not refuse a save beside its folder. Where the
-  file system folds case (macOS, Windows), a `Records/` folder is `records/`
-  itself, whose records the scan reads, and not a stray folder.
-
-- **`library::Problem` gains `SpecialFile { folder, name }`** (#778, as in
-  Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs
-  the arm. A link, FIFO, device or socket in a paper folder is reported as
-  one and left out of `files_on_disk` (so `find_digest` no longer finds it),
-  matching `read`, which refuses it. The library's file reads open with
-  `O_NOFOLLOW | O_NONBLOCK` on Unix, so a link or FIFO swapped in after the
-  `lstat` is refused, not followed or waited on; `libc` becomes a Unix
-  dependency (it was already in the default build's tree, through `ureq`).
-
-### Changed
-
-- `Rob2Agent::assess` now reads the stop before every domain, so a stop set
-  mid-run ends the run as `Stopped` even when its remaining steps would
-  send no request (a cached failed digest); before, such a run came back
-  complete although the stop was set. Nothing else about its results
-  changes.
-
 ### Documentation
 
 - The crate's README and the manual's index describe the crate as it is on
@@ -783,8 +839,9 @@ The Python library is documented separately, in the repository's
 
 ## [0.5.0] - 2026-11-17
 
-Tagged with the Python library's 0.14.0, from the same merge commit, and not
-yet on crates.io, which serves 0.4.0 (checked 2026-12-18). **The shared
+Tagged with the Python library's 0.14.0, from the same merge commit, and
+**never published to crates.io**, which went from 0.4.0 to 0.6.0 (the
+maintainer's call of 2026-12-27). **The shared
 paper library and the evidence weight**, both languages built
 together against shared fixtures: `bmlib::library` keeps several apps' papers
 in one folder of plain files (bmlib-ffi's `PaperLibrary` and `LibraryScan`
