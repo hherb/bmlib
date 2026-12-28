@@ -8341,8 +8341,27 @@ undo.
   argued against above for a title: a record whose installation's label
   holds one of the three, which 0.14.0 accepted, is no longer read. None is
   expected in a machine's name, but no library was searched for one. Pinned
-  by six cases named for #865 in `library_cases.json`. That a cleaned field
-  leaves no trace, and a title that cleans to a lone space, are still #865.
+  by six cases named for #865 in `library_cases.json`. **A record that held
+  a bidi control is a scan problem** (#865 point 2; the maintainer's call of
+  2026-12-28): `bidi_control`, once per record and field, since a scan keeps
+  every oddity and another app's record carrying an override is the hostile
+  case the cleaning exists for. A WARNING was the cheaper answer and was
+  not taken: a scan would repeat it on every pass over an unchanged record.
+  It is raised for a bidi control only, so a newline in a title 0.14.0
+  wrote stays silent, and only for a record the scan uses. It hides no
+  record, so it refuses no save (#778) and leaves the FFI's
+  `FileUsers.complete` true. `parse_record` and `Record` are unchanged; the
+  scan reads through `read_record`. **A blank title or first author is a
+  gap** (#865 point 3, the same day's call): one made only of replaced
+  characters is stored as a space, and `_merge_paper` filled a gap only
+  where the value was missing, so the space kept a real title out for good.
+  The merge fills it when the save gives a value, which also repairs a
+  record that already holds one; with none given the blank stays, so a
+  record is not rewritten to say less. Blank is `str.strip()` leaving
+  nothing (Rust's `python_strip`), so a title of spaces alone is a gap too.
+  Storing nothing for a blank result was the other answer and was not
+  taken: it leaves the records already written stuck. Pinned by four
+  `save_scenarios` named for #865, in both languages and through the FFI.
 - **Links inside the library are refused; the root may be one** (#761). A
   record, source file or marker is read only if `lstat` says it is a regular
   file, and the open file must be a regular file too (`fstat`). **The open

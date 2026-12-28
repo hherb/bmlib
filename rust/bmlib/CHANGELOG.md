@@ -141,6 +141,11 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **A blank title or first author in a record is a gap a save fills** (#865
+  point 3, as in Python; the argument is the root `CHANGELOG.md`'s). One
+  made only of replaced characters was stored as a space and kept a real
+  value out for good. Blank is Python's `str.strip()` leaving nothing; with
+  no value given the blank stays.
 - **`find_passage` looks past an opening article the window left out** (#971,
   as in Python; the argument is the root `CHANGELOG.md`'s). A passage that
   opens with an article was located one word in where the source joins a
@@ -728,6 +733,16 @@ The Python library is documented separately, in the repository's
   `UnreadableRecord` problem, and the installation's next save, which needs
   another label, puts it aside as `.corrupt` and writes a record that does
   not list the paper's earlier files. Six cases in `library_cases.json`.
+
+- **`library::Problem` gains `BidiControl { folder, file, field }`** (#865
+  point 2, as in Python; the maintainer's call of 2026-12-28), as does
+  bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs the arm. A scan
+  reports it once per record and field when a `title`, `first_author` or a
+  file's `origin` held a bidirectional control as stored. The record is
+  still used, with a space there; a plain control is not reported. It does
+  not set bmlib-ffi's `FileUsers::complete` to `false`, and it does not
+  refuse a save beside its folder. `parse_record` and `Record` are
+  unchanged.
 
 - **`library::Problem` gains `StrayFolder { folder, name }`** (#855, as in
   Python), as does bmlib-ffi's `LibraryProblem`: an exhaustive `match` needs

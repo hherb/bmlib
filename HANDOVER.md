@@ -1,12 +1,43 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-28 (**#971, PR #973, `fix/negation-past-article-971`**;
-before it PRs #937 to #970, each below or in the CHANGELOG). **0.14.0 is on
-PyPI** (checked 2026-12-16) and tagged `v0.14.0` on `e7b7c98a`. **Crate 0.5.0
-is not published and will not be** (crates.io serves 0.4.0, checked
-2026-12-27): the maintainer's call of 2026-12-27 is to go straight to 0.6.0._
+_Last updated: 2026-12-28 (**#865 points 2 and 3,
+`fix/library-display-trace-865`**; before it PRs #937 to #973, each below or
+in the CHANGELOG). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
+`v0.14.0` on `e7b7c98a`. **Crate 0.5.0 is not published and will not be**
+(crates.io serves 0.4.0, checked 2026-12-27): the maintainer's call of
+2026-12-27 is to go straight to 0.6.0._
 
-## This branch: a near-verbatim quote is tested past an opening article (#971)
+## This branch: a record that held a bidi control is reported, a blank title is a gap (#865)
+
+Python, Rust and the FFI; the maintainer's calls of 2026-12-28. DECISIONS,
+*A record's display text is cleaned, its label refused*.
+
+- **Point 2**: a scan reports `bidi_control` (`folder`, `file`, `field`),
+  once per record and field, when a `title`, `first_author` or a file's
+  `origin` held a bidirectional control as stored (Rust
+  `Problem::BidiControl`, the FFI's `LibraryProblem.BidiControl`). The
+  record is used; a plain control such as a newline is not reported. The
+  kind hides no record: it refuses no save and leaves `usedBy`'s `complete`
+  true. A record 0.14.0 wrote with such a character is reported until its
+  installation next writes it.
+- **Point 3**: a save fills a recorded title or first author that is blank
+  when it gives one. With none given the blank stays.
+- **For the maintainer to confirm, three choices the calls did not name**:
+  1. **A record the scan does not use is not reported** (a misnamed one).
+  2. **Blank is `str.strip()` leaving nothing** (Rust's `python_strip`), so
+     a title of spaces alone is a gap too, not only one made of replaced
+     characters.
+  3. **`parse_record` and `Record` are unchanged.** The scan reads through
+     `read_record`, which `bmlib.library` does not export and Rust keeps
+     `pub(super)`, so no caller of the parser can ask which fields held one.
+- **Owed downstream**: bmlibrarian_lite regenerates its bindings and gives
+  `BidiControl` a case in each exhaustive `switch` / `when`; an exhaustive
+  Rust `match` on `library::Problem` needs the arm.
+- **The other calls of 2026-12-28**: #496 is settled with the FFI work that
+  follows the release (Swift and Kotlin libraries from `bmlib-ffi`), not
+  before 0.15.0; #905 is shut (PR #916's padding budget).
+
+## PR #973 (merged): a near-verbatim quote is tested past an opening article (#971)
 
 Python and Rust; found by PR 970's review, and on `main` before it. DECISIONS,
 *citations — `find_passage`'s contradiction guard* (under #950, *A fuzzy
@@ -81,8 +112,8 @@ as before (similarity 1.0, `NEGATION`).
 - **#865 point 1**: U+061C, U+2028 and U+2029 are in the one set
   (`disguises_text`). **The cost**: a record whose installation's label holds
   one, which 0.14.0 accepted, is no longer read (DECISIONS, *A record's
-  display text is cleaned, its label refused*). **#865 stays open** for its
-  points 2 and 3.
+  display text is cleaned, its label refused*). Its points 2 and 3 are this
+  branch's (above).
 - **Crate 0.5.0 is skipped** (the same day's call). **For the release PR**:
   the crate's CHANGELOG keeps its `[0.5.0]` section, so the notes for 0.6.0
   must say that 0.5.0 was never on crates.io and that a reader coming from
@@ -186,11 +217,10 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (*Left open by
   #759*); no `/details` total has moved after age 0.5 in seven runs.
 
-**Decisions the maintainer owes before 0.15.0**: #496 (the FFI's four
-stability choices, and the `Export*` names carried over from #911), #865's
-points 2 and 3 (a cleaned field's trace, a title that cleans to a lone
-space), and shutting #905 (answered by PR #916's padding budget of 100,000
-empty cells).
+**Decisions owed before 0.15.0: none.** Made 2026-12-28 (above): #496 (the
+FFI's four stability choices, and the `Export*` names carried over from
+#911) moves to the FFI work after the release, #865's points 2 and 3 are
+done, and #905 is shut.
 
 ## The pre-release review of 2026-12-17: what it left open
 
@@ -200,7 +230,7 @@ agents that condense once refuse a `PARTIAL` digest (#906; PICO keeps one with
 its status, PRISMA refuses any status but `COMPLETED`), and a registry ID may
 have one white space between its registry's letters and its number (#908).
 
-- **Still open of what it filed**: #905 (above).
+- **Still open of what it filed**: nothing (#905 was shut 2026-12-28).
 - **Smaller, about twenty, none filed**, among them: a 1-second stop delay in
   the full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's
   `europepmc` ledger rows orphaned without a report note, wording differences
@@ -210,8 +240,7 @@ have one white space between its registry's letters and its number (#908).
   them), about 93 "unreleased" markers outside the changelogs, and
   Unreleased's two Added and two Fixed headings to merge. The day samplers
   for #833 and #759 are due again on 2027-01-05; until then the settle
-  constants are bounds, and the notes must not call them measured. #865 is
-  open on unreleased surface.
+  constants are bounds, and the notes must not call them measured.
 - **Not checked by the review**: Windows and Linux branches of `library/`, a
   live model, an iCloud folder, the crate's publish rehearsal, and code
   unchanged since 0.14.0 beyond where the new code calls it.
@@ -369,8 +398,7 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
   replacing, so `atomic_write` has no equivalent there. Record replacement
   is a decision owed before the trait is designed.
 - **Open library issues**: #755 (items 1 and 6's noise; item 2 fixed above
-  except its DOI-only example, the known miss); #865 (its points 2 and 3,
-  above). #778 is done.
+  except its DOI-only example, the known miss). #778 and #865 are done.
 
 ## Left open past 0.13.0 / crate 0.4.0 (released 2026-11-10, PR #736)
 
