@@ -123,6 +123,27 @@ def test_main_exits_zero_when_clean(tmp_path, capsys):
     assert capsys.readouterr().err == ""
 
 
+@pytest.mark.parametrize("name", ["UByte", "UShort", "UInt", "ULong"])
+def test_an_exported_unsigned_type_is_named_with_its_line(tmp_path, capsys, name):
+    decl = f"data class FileEntry (\n    val `size`: kotlin.{name}\n)"
+    source = _BINDING.format(decl=decl)
+    line = source.splitlines().index(f"    val `size`: kotlin.{name}") + 1
+    assert check.unsigned_exports(source) == [(line, name)]
+    bad = tmp_path / "bad.kt"
+    bad.write_text(source, encoding="utf-8")
+    assert check.main([str(bad)]) == 1
+    assert f"{bad}:{line}: exports the unsigned {name}" in capsys.readouterr().err
+
+
+def test_the_runtimes_own_unsigned_types_and_signed_exports_are_not_findings():
+    # UniFFI's runtime writes its own bare; an exported `Long` or `Int` is the rule.
+    decl = (
+        "internal fun alloc(size: ULong = 0UL): UInt\n"
+        "data class FileEntry (\n    val `size`: kotlin.Long,\n    val `at`: kotlin.Int\n)"
+    )
+    assert check.unsigned_exports(_BINDING.format(decl=decl)) == []
+
+
 @pytest.mark.parametrize("text", ["", "not kotlin at all\n", "import a.b.C\n", "class C\n"])
 def test_main_refuses_a_file_it_cannot_read_as_a_binding(tmp_path, capsys, text):
     unread = tmp_path / "unread.kt"

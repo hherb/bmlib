@@ -246,7 +246,7 @@ pub struct FileEntry {
     /// Where the bytes came from, such as a repository's name; may be empty.
     pub origin: String,
     /// Its size in bytes.
-    pub size: u64,
+    pub size: i64,
     /// When it was saved, as the writer formatted it.
     pub saved_at: String,
 }
@@ -266,7 +266,7 @@ impl From<lib::FileEntry> for FileEntry {
             kind: kind.into(),
             name,
             origin,
-            size,
+            size: crate::signed(size),
             saved_at,
         }
     }
@@ -413,7 +413,7 @@ pub enum LibraryProblem {
         /// The record file.
         file: String,
         /// Its version.
-        version: u32,
+        version: i64,
     },
     /// A record present only as an iCloud placeholder or evicted (dataless):
     /// its installation's uses are unknown until it is downloaded.
@@ -530,7 +530,7 @@ impl From<&lib::Problem> for LibraryProblem {
             } => Self::NewerRecord {
                 folder,
                 file,
-                version,
+                version: crate::signed(version),
             },
             P::RecordNotDownloaded { folder, file } => Self::RecordNotDownloaded { folder, file },
             P::LeftoverTemp { folder, name } => Self::LeftoverTemp { folder, name },
@@ -594,7 +594,7 @@ pub enum LibraryError {
     /// The library's layout is newer than this bmlib.
     NewerLibrary {
         /// Its layout version.
-        version: u64,
+        version: i64,
     },
     /// The library cannot be written.
     ReadOnly {
@@ -663,7 +663,7 @@ pub enum LibraryError {
         /// The record file.
         file: String,
         /// Its version.
-        version: u32,
+        version: i64,
     },
     /// A JATS whose own identifiers name another paper (bmlib #766), from
     /// [`PaperLibrary::save`] and [`PaperLibrary::record_use`]: one in the
@@ -705,7 +705,9 @@ impl From<lib::LibraryError> for LibraryError {
                 path: s(&path),
                 reason,
             },
-            E::NewerLibrary { version } => Self::NewerLibrary { version },
+            E::NewerLibrary { version } => Self::NewerLibrary {
+                version: crate::signed(version),
+            },
             E::ReadOnly { path } => Self::ReadOnly { path: s(&path) },
             E::BadIdentifier { field, value } => Self::BadIdentifier {
                 field: field.to_owned(),
@@ -737,7 +739,7 @@ impl From<lib::LibraryError> for LibraryError {
             } => Self::NewerRecord {
                 folder,
                 file,
-                version,
+                version: crate::signed(version),
             },
             E::ForeignJats {
                 folder,
@@ -784,7 +786,9 @@ impl LibraryError {
                 path: p(&path),
                 reason,
             },
-            Self::NewerLibrary { version } => E::NewerLibrary { version },
+            Self::NewerLibrary { version } => E::NewerLibrary {
+                version: u64::try_from(version).unwrap_or(0),
+            },
             Self::ReadOnly { path } => E::ReadOnly { path: p(&path) },
             Self::BadIdentifier { field, value } => E::BadIdentifier {
                 field: field_name(&field),
@@ -816,7 +820,7 @@ impl LibraryError {
             } => E::NewerRecord {
                 folder,
                 file,
-                version,
+                version: u32::try_from(version).unwrap_or(0),
             },
             Self::ForeignJats {
                 folder,
@@ -1051,11 +1055,16 @@ impl LibraryScan {
 
     /// Every folder's index into [`LibraryScan::folders`], grouped into the
     /// folders that are one paper (a folder alone is a group of one); each
-    /// group and the list sorted.
-    pub fn group(&self) -> Vec<Vec<u64>> {
+    /// group and the list sorted. An index is an `i32`, which is what Kotlin
+    /// indexes a list with.
+    pub fn group(&self) -> Vec<Vec<i32>> {
         lib::group(&self.0)
             .into_iter()
-            .map(|g| g.into_iter().map(|i| i as u64).collect())
+            .map(|g| {
+                g.into_iter()
+                    .map(|i| i32::try_from(i).unwrap_or(i32::MAX))
+                    .collect()
+            })
             .collect()
     }
 

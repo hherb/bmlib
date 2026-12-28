@@ -40,7 +40,14 @@
 //! **An empty string means the document did not deposit the value.** Nothing
 //! is invented for an absent value: no derived title, no numbered label, no
 //! formatted citation. Only the hrefs (`graphic_url`) are `Option`s, following
-//! bmlib's own model.
+//! bmlib's own model. That is the rule for a record's field. **An absent
+//! argument is `None`** (`known_pmc_id`), which Swift passes as `nil` and
+//! Kotlin as `null` (#496).
+//!
+//! **Every integer is signed** (#496): a count, a size or a version is an
+//! `i64` (Kotlin's `Long`, Swift's `Int64`), and an HTTP status or an index
+//! into a list an `i32`, because Kotlin's unsigned types do not mix with its
+//! others. [`signed`] carries bmlib's unsigned values across.
 
 uniffi::setup_scaffolding!();
 
@@ -59,6 +66,12 @@ mod http_sketch;
 pub use http_sketch::*;
 
 use bmlib::fulltext::models as m;
+
+/// One of bmlib's unsigned counts, sizes or versions as the `i64` the FFI
+/// carries. A value past `i64::MAX` (no file or count is) reads as that.
+pub(crate) fn signed<T: TryInto<i64>>(n: T) -> i64 {
+    n.try_into().unwrap_or(i64::MAX)
+}
 
 // ---------------------------------------------------------------------------
 // JATS
@@ -274,7 +287,7 @@ pub struct JatsArticle {
     /// How many `<sub-article>`/`<response>` regions were skipped (a nested one
     /// counted separately) — peer-review rounds, translations. Their prose is
     /// in no field; this is the one field that says they were there.
-    pub suppressed_nested_articles: u64,
+    pub suppressed_nested_articles: i64,
     /// The article's own `<elocation-id>`, the electronic locator deposited in
     /// place of a page range.
     pub elocation_id: String,
@@ -320,14 +333,22 @@ pub enum JatsError {
     NestingTooDeep {
         /// The depth the pre-scan counted: exact for a document without an
         /// internal DTD subset, an upper bound for one declaring entities.
-        depth: u64,
+        depth: i64,
         /// The limit it exceeded.
-        limit: u64,
+        limit: i64,
     },
     /// The parse could not start: the system refused the thread it runs on.
     /// Nothing is wrong with the document; a later call may succeed.
     Resource {
         /// The system's message.
+        reason: String,
+    },
+    /// The document's bytes could not be read as text (#491): they declare an
+    /// encoding that is not one of expat's own (UTF-8, UTF-16, ISO-8859-1,
+    /// US-ASCII), one their start contradicts, or do not decode under it.
+    /// Only the `_bytes` functions return it.
+    Encoding {
+        /// What was wrong.
         reason: String,
     },
 }
@@ -342,6 +363,9 @@ impl std::fmt::Display for JatsError {
             ),
             JatsError::Resource { reason } => {
                 write!(f, "the JATS parse could not start: {reason}")
+            }
+            JatsError::Encoding { reason } => {
+                write!(f, "the JATS document's bytes are not text: {reason}")
             }
         }
     }
@@ -540,8 +564,7 @@ impl From<m::JATSArticle> for JatsArticle {
             tables: tables.into_iter().map(Into::into).collect(),
             references: references.into_iter().map(Into::into).collect(),
             has_body,
-            // usize → u64 widens on every target this ships to.
-            suppressed_nested_articles: suppressed_nested_articles as u64,
+            suppressed_nested_articles: signed(suppressed_nested_articles),
             elocation_id,
             funding_statements,
             funding_awards: funding_awards.into_iter().map(Into::into).collect(),
@@ -734,8 +757,8 @@ where
     let depth = nesting_depth_bound(&xml);
     if depth > MAX_NESTING_DEPTH {
         return Err(JatsError::NestingTooDeep {
-            depth: depth as u64,
-            limit: MAX_NESTING_DEPTH as u64,
+            depth: signed(depth),
+            limit: signed(MAX_NESTING_DEPTH),
         });
     }
     let handle = std::thread::Builder::new()
@@ -775,7 +798,7 @@ pub fn parse_jats(xml: String) -> Result<JatsArticle, JatsError> {
 
 /// Parse a JATS document and return the audit with it.
 ///
-/// `known_pmc_id` is the id the caller already holds, or `""` for none; a bare
+/// `known_pmc_id` is the id the caller already holds, or `None`; a bare
 /// number is `PMC`-prefixed, and it wins over an id the document deposits. The
 /// audit's lines are also sent to the `log` facade, as for [`parse_jats`].
 ///
@@ -783,16 +806,93 @@ pub fn parse_jats(xml: String) -> Result<JatsArticle, JatsError> {
 ///
 /// As [`parse_jats`].
 #[uniffi::export]
-pub fn parse_jats_audited(xml: String, known_pmc_id: String) -> Result<JatsParseReport, JatsError> {
+pub fn parse_jats_audited(
+    xml: String,
+    known_pmc_id: Option<String>,
+) -> Result<JatsParseReport, JatsError> {
     parse_bounded(xml, move |xml| {
-        Ok(bmlib::fulltext::parse_audited(xml, &known_pmc_id)?.into())
+        let known = known_pmc_id.as_deref().unwrap_or("");
+        Ok(bmlib::fulltext::parse_audited(xml, known)?.into())
     })
+}
+
+/// A document's bytes as text, decoded as bmlib's own tiers decode them
+/// (`jats_reader::decode`, which follows expat).
+fn decode(xml: &[u8]) -> Result<String, JatsError> {
+    bmlib::fulltext::jats_reader::decode(xml)
+        .map(std::borrow::Cow::into_owned)
+        .map_err(|bmlib::fulltext::JatsError::Xml(reason)| JatsError::Encoding { reason })
+}
+
+/// [`parse_jats`] for a document's bytes as served or stored (#491), so no
+/// app decodes them itself. The byte-order mark and the XML declaration
+/// decide the encoding, as expat reads them: UTF-8, UTF-16 of either order,
+/// ISO-8859-1 or US-ASCII.
+///
+/// # Errors
+///
+/// As [`parse_jats`], and [`JatsError::Encoding`] for bytes that are not text
+/// in an encoding expat knows itself.
+#[uniffi::export]
+pub fn parse_jats_bytes(xml: Vec<u8>) -> Result<JatsArticle, JatsError> {
+    parse_jats(decode(&xml)?)
+}
+
+/// [`parse_jats_audited`] for a document's bytes, read as
+/// [`parse_jats_bytes`] reads them.
+///
+/// # Errors
+///
+/// As [`parse_jats_bytes`].
+#[uniffi::export]
+pub fn parse_jats_audited_bytes(
+    xml: Vec<u8>,
+    known_pmc_id: Option<String>,
+) -> Result<JatsParseReport, JatsError> {
+    parse_jats_audited(decode(&xml)?, known_pmc_id)
+}
+
+/// The version of what [`parse_jats`] returns (#496): bumped with every
+/// change that can move a parsed article, so an app that keeps parsed
+/// articles parses them again when it differs from the one it stored. The
+/// commit cannot say that: most commits leave the reader alone.
+///
+/// `tests::the_jats_output_version_is_pinned_to_the_readers_code` fails on
+/// any change to the reader's code until this is bumped (if the output can
+/// have moved) and the digest re-pinned.
+pub const JATS_OUTPUT_VERSION: i64 = 1;
+
+/// Which build of bmlib this is. Fields are only ever appended.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BmlibBuildInfo {
+    /// The Rust workspace version, as [`bmlib_version`].
+    pub version: String,
+    /// The commit the binary was built from, 40 hex digits (#493), or
+    /// `unknown` when it was not built in a git checkout.
+    pub commit: String,
+    /// The Rust workspace held changes the commit does not: an app must not
+    /// ship or pin such a build.
+    pub dirty: bool,
+    /// [`JATS_OUTPUT_VERSION`].
+    pub jats_output_version: i64,
+}
+
+/// Which build this is: assert `commit` against the pin, and compare
+/// `jats_output_version` with the one stored beside a parsed article.
+#[uniffi::export]
+pub fn bmlib_build_info() -> BmlibBuildInfo {
+    BmlibBuildInfo {
+        version: bmlib_version(),
+        commit: env!("BMLIB_GIT_COMMIT").to_string(),
+        dirty: env!("BMLIB_GIT_DIRTY") == "true",
+        jats_output_version: JATS_OUTPUT_VERSION,
+    }
 }
 
 /// The Rust workspace version these bindings were built from (`0.6.0` …),
 /// which bmlib-ffi and the bmlib crate share. Not Python bmlib's version, and
 /// the same for every commit of one version, so it cannot tell two builds
-/// apart — the build's commit is issue #493.
+/// apart: [`bmlib_build_info`] carries the commit.
 #[uniffi::export]
 pub fn bmlib_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()

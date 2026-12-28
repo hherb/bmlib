@@ -214,7 +214,7 @@ pub struct RetractionIndexBuild {
     pub index: Arc<RetractionIndex>,
     /// Rows skipped: malformed, no record ID, or no usable identifier for the
     /// paper.
-    pub skipped_rows: u64,
+    pub skipped_rows: i64,
     /// Nature strings this version could not map. Non-empty means Retraction
     /// Watch's vocabulary moved: report it, since those notices decide nothing.
     pub unknown_natures: Vec<String>,
@@ -265,13 +265,16 @@ pub fn crossref_retraction_requests(dois: Vec<String>, mailto: Option<String>) -
 }
 
 /// Read one batch's answer: a result per requested DOI, keyed by the
-/// normalised DOI. A failed batch makes every DOI in it `Unreachable`.
+/// normalised DOI. A failed batch makes every DOI in it `Unreachable`, and so
+/// does a `status` that is no HTTP status (negative, or past 65,535).
 #[uniffi::export]
 pub fn parse_crossref_retraction_response(
-    status: u16,
+    status: i32,
     body: Vec<u8>,
     requested_dois: Vec<String>,
 ) -> HashMap<String, CrossrefResult> {
+    // 0 is no status a server sends, so it reads as the failed batch it is.
+    let status = u16::try_from(status).unwrap_or(0);
     rs::parse_crossref_retraction_response(status, &body, &requested_dois)
         .into_iter()
         .map(|(doi, result)| (doi, result.into()))
@@ -302,7 +305,7 @@ pub fn build_retraction_index(
         .map_err(|reason| RetractionIndexError::Unusable { reason })?;
     Ok(RetractionIndexBuild {
         index: Arc::new(RetractionIndex(index)),
-        skipped_rows: skipped_rows as u64,
+        skipped_rows: crate::signed(skipped_rows),
         unknown_natures,
     })
 }
@@ -334,8 +337,8 @@ impl RetractionIndex {
     }
 
     /// The number of notices indexed.
-    pub fn notice_count(&self) -> u64 {
-        self.0.len() as u64
+    pub fn notice_count(&self) -> i64 {
+        crate::signed(self.0.len())
     }
 
     /// Every notice about one paper, by DOI **or** PMID. `None` when neither

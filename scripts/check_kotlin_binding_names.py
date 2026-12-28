@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Fail when a UniFFI Kotlin binding declares a name it also imports.
+"""Fail when a UniFFI Kotlin binding declares a name it also imports, or exports an unsigned type.
 
 Every Kotlin binding UniFFI generates imports ``com.sun.jna.Library``,
 ``Pointer``, ``Structure`` and others by their simple names. In Kotlin an
@@ -27,9 +27,15 @@ A declaration also beats Kotlin's default imports, which the binding uses bare
 (``com.sun.jna.ptr.*``) is not checked: the binding uses none of its names. An
 alias counts by its alias.
 
+The FFI's integers are signed (#496): Kotlin's ``ULong``, ``UInt`` and
+``UShort`` do not mix with its other numbers. The binding writes an exported
+type qualified (``kotlin.ULong``) and its own runtime's bare, so a qualified
+unsigned type is one bmlib-ffi exports.
+
 Usage: ``python scripts/check_kotlin_binding_names.py <bmlib_ffi.kt>``; exit 1
-names each clash, exit 2 is misuse or a file with no import or no declaration
-recognised (a UniFFI layout this script no longer reads).
+names each clash and each line exporting an unsigned type, exit 2 is misuse or
+a file with no import or no declaration recognised (a UniFFI layout this
+script no longer reads).
 """
 
 from __future__ import annotations
@@ -56,6 +62,7 @@ _DECLARATION = re.compile(
     r"(?:class|interface|object|typealias)\s+`?(\w+)",
     re.MULTILINE,
 )
+_UNSIGNED = re.compile(r"\bkotlin\.(U(?:Byte|Short|Int|Long))\b")
 
 
 def imported_names(source: str) -> set[str]:
@@ -73,8 +80,17 @@ def clashes(source: str) -> list[str]:
     return sorted((imported_names(source) | _DEFAULT_IMPORTS) & declared_names(source))
 
 
+def unsigned_exports(source: str) -> list[tuple[int, str]]:
+    """Each line of *source* naming an exported unsigned type, as (line number, type)."""
+    return [
+        (number, found.group(1))
+        for number, line in enumerate(source.splitlines(), start=1)
+        for found in _UNSIGNED.finditer(line)
+    ]
+
+
 def main(argv: list[str]) -> int:
-    """Check the binding named by *argv*; 0 when clean, 1 on a clash, 2 on misuse."""
+    """Check the binding named by *argv*; 0 when clean, 1 on a finding, 2 on misuse."""
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return 2
@@ -90,7 +106,10 @@ def main(argv: list[str]) -> int:
     found = clashes(source)
     for name in found:
         print(f"{argv[0]}: declares {name!r}, which it also imports", file=sys.stderr)
-    return 1 if found else 0
+    unsigned = unsigned_exports(source)
+    for number, name in unsigned:
+        print(f"{argv[0]}:{number}: exports the unsigned {name}", file=sys.stderr)
+    return 1 if found or unsigned else 0
 
 
 if __name__ == "__main__":

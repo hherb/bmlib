@@ -587,7 +587,7 @@ fn open_matches_the_fixture() {
                 assert_eq!(library.root(), root.display().to_string(), "{name}");
             }
             ("newer", Err(LibraryError::NewerLibrary { version })) => {
-                assert_eq!(version, case["version"].as_u64().unwrap(), "{name}");
+                assert_eq!(version, case["version"].as_i64().unwrap(), "{name}");
             }
             ("not_a_library", Err(LibraryError::NotALibrary { .. }))
             | ("unreachable", Err(LibraryError::Unreachable { .. })) => {}
@@ -680,7 +680,7 @@ fn save_use_release_and_remove_round_trip() {
             SourceKind::Pdf,
             &saved.name,
             &"unit test".to_owned(),
-            bytes.len() as u64
+            crate::signed(bytes.len())
         )
     );
     assert_eq!(library.read(saved.clone()).unwrap(), bytes);

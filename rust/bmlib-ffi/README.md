@@ -225,7 +225,7 @@ objects until the app's linker dead-strips them. The totals are under
 `PaperLibrary.retractionWatch()` (or `RetractionWatchStore.at(dir)` in the
 app's own storage without a library) is the export's folder: `list`, `save`,
 `read` (digest-checked; build the lookup with `RetractionIndex` from
-`ExportRead.bytes`), `recordUse` and `removeUnused`. Every call does disk I/O
+`RetractionWatchRead.bytes`), `recordUse` and `removeUnused`. Every call does disk I/O
 on the calling thread. `src/retraction_watch_tests.rs` runs the scenarios of
 bmlib's `tests/fixtures/library_retraction_watch.json` through the FFI.
 
