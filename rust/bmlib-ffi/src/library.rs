@@ -360,6 +360,8 @@ fn uncounted_record(p: &lib::Problem) -> Option<&str> {
         }
         P::LeftoverTemp { .. }
         | P::ConflictingIds { .. }
+        // The record is read and counted; only its display text was cleaned.
+        | P::BidiControl { .. }
         | P::UnrecordedFile { .. }
         | P::StrayEntry { .. }
         | P::BadFolderName { .. }
@@ -443,6 +445,17 @@ pub enum LibraryProblem {
         /// `"pmid"`, `"doi"` or `"pmcid"`.
         field: String,
     },
+    /// A record's title, first author or a file's origin held a
+    /// bidirectional control as stored, which can make text read as
+    /// something else. The record is used, with a space there (#865).
+    BidiControl {
+        /// The paper's folder.
+        folder: String,
+        /// The record file.
+        file: String,
+        /// `"title"`, `"first_author"` or `"origin"`.
+        field: String,
+    },
     /// A source file no valid record lists.
     UnrecordedFile {
         /// The paper's folder.
@@ -524,6 +537,15 @@ impl From<&lib::Problem> for LibraryProblem {
             P::MisnamedRecord { folder, file } => Self::MisnamedRecord { folder, file },
             P::ConflictingIds { folder, field } => Self::ConflictingIds {
                 folder,
+                field: field.to_owned(),
+            },
+            P::BidiControl {
+                folder,
+                file,
+                field,
+            } => Self::BidiControl {
+                folder,
+                file,
                 field: field.to_owned(),
             },
             P::UnrecordedFile { folder, name } => Self::UnrecordedFile { folder, name },

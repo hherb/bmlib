@@ -314,6 +314,11 @@ fn problem_json(p: &Problem) -> Value {
         Problem::ConflictingIds { folder, field } => {
             json!({"kind": "conflicting_ids", "folder": folder, "field": field})
         }
+        Problem::BidiControl {
+            folder,
+            file,
+            field,
+        } => json!({"kind": "bidi_control", "folder": folder, "file": file, "field": field}),
         Problem::NewerRecord {
             folder,
             file,

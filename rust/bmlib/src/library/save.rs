@@ -41,6 +41,7 @@ use super::{
 };
 use crate::fulltext::jats_reader;
 use crate::fulltext::library_store::library_ids;
+use crate::pyvalue::python_strip;
 
 /// Serialises the read-merge-write of records (and keeping one aside) within
 /// this process, so two threads of one installation never lose each other's
@@ -342,8 +343,21 @@ fn store_record(path: &Path, record: &Record) -> Result<(), LibraryError> {
     write_replace(path, text.as_bytes())
 }
 
+/// `mine`, or `given` where `mine` is missing, or is blank and there is a
+/// `given`. Blank is Python's `str.strip()` leaving nothing.
+fn or_given(mine: Option<String>, given: Option<&String>) -> Option<String> {
+    match (mine, given) {
+        (Some(m), Some(g)) if python_strip(&m).is_empty() => Some(g.clone()),
+        (None, g) => g.cloned(),
+        (m, _) => m,
+    }
+}
+
 /// `paper` folded into the record's own account of it: identifiers merged (a
 /// conflict is logged, the record's own value kept), gaps in the rest filled.
+/// A recorded title or first author that is blank is a gap too: one made only
+/// of replaced characters is stored as a space, and would otherwise keep a
+/// real value out for good (#865).
 fn merge_paper(mut record: Record, paper: &PaperInfo, path: &Path) -> Record {
     let (ids, conflicts) = record.paper.ids.merged(&paper.ids);
     for field in conflicts {
@@ -354,12 +368,9 @@ fn merge_paper(mut record: Record, paper: &PaperInfo, path: &Path) -> Record {
         );
     }
     record.paper.ids = ids;
-    record.paper.title = record.paper.title.or_else(|| paper.title.clone());
+    record.paper.title = or_given(record.paper.title, paper.title.as_ref());
     record.paper.year = record.paper.year.or(paper.year);
-    record.paper.first_author = record
-        .paper
-        .first_author
-        .or_else(|| paper.first_author.clone());
+    record.paper.first_author = or_given(record.paper.first_author, paper.first_author.as_ref());
     record
 }
 

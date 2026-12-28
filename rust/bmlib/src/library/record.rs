@@ -20,7 +20,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
-use super::ids::{display_text, Installation, PaperIds, PaperInfo, SourceKind};
+use super::ids::{display_text, is_bidi_control, Installation, PaperIds, PaperInfo, SourceKind};
 use super::{DIGEST_PREFIX_HEX, RECORD_FORMAT, RECORD_VERSION};
 
 /// One source file an installation saved in the paper's folder.
@@ -184,6 +184,24 @@ fn parse_file(file: &Value) -> Result<FileEntry, RecordProblem> {
 /// # Errors
 /// [`RecordProblem::Unreadable`] with the reason, or [`RecordProblem::Newer`].
 pub fn parse_record(text: &str) -> Result<Record, RecordProblem> {
+    read_record(text).map(|(record, _)| record)
+}
+
+/// True when `value` is a string holding a bidirectional control.
+fn holds_bidi(value: Option<&Value>) -> bool {
+    value
+        .and_then(Value::as_str)
+        .is_some_and(|s| s.chars().any(is_bidi_control))
+}
+
+/// [`parse_record`], and which of `title`, `first_author` and `origin` (any
+/// file's) held a bidirectional control as stored, in that order (#865).
+///
+/// The record reads with a space there (`display_text`), so nothing else
+/// shows that its text was written to read as something else; a scan reports
+/// each as [`Problem::BidiControl`](super::Problem::BidiControl). A plain
+/// control (a newline in a title) is not named.
+pub(super) fn read_record(text: &str) -> Result<(Record, Vec<&'static str>), RecordProblem> {
     let root: Value = serde_json::from_str(text)
         .map_err(|e| RecordProblem::Unreadable(format!("not JSON: {e}")))?;
     if root.get("format").and_then(Value::as_str) != Some(RECORD_FORMAT) {
@@ -224,11 +242,24 @@ pub fn parse_record(text: &str) -> Result<Record, RecordProblem> {
         }
         files.push(entry);
     }
-    Ok(Record {
-        installation,
-        paper,
-        files,
-    })
+    let stored = root.get("paper");
+    let mut disguised = Vec::new();
+    for field in ["title", "first_author"] {
+        if holds_bidi(stored.and_then(|p| p.get(field))) {
+            disguised.push(field);
+        }
+    }
+    if raw.iter().any(|f| holds_bidi(f.get("origin"))) {
+        disguised.push("origin");
+    }
+    Ok((
+        Record {
+            installation,
+            paper,
+            files,
+        },
+        disguised,
+    ))
 }
 
 // Field order here is the order in the written JSON.

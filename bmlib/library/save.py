@@ -321,9 +321,16 @@ def _store_record(path: Path, record: Record) -> None:
         write_replace(path, data)
 
 
+def _or_given(mine: str | None, given: str | None) -> str | None:
+    """*mine*, or *given* where *mine* is missing, or is blank and there is a *given*."""
+    return given if mine is None or (given is not None and not mine.strip()) else mine
+
+
 def _merge_paper(record: Record, paper: PaperInfo, path: Path) -> Record:
     """*paper* folded into the record's own account: identifiers merged (a conflict is logged,
-    the record's own value kept), gaps in the rest filled."""
+    the record's own value kept), gaps in the rest filled. A recorded title or first author
+    that is blank is a gap too: one made only of replaced characters is stored as a space,
+    and would otherwise keep a real value out for good (#865)."""
     ids, conflicts = record.paper.ids.merged(paper.ids)
     for field in conflicts:
         logger.warning(
@@ -334,9 +341,9 @@ def _merge_paper(record: Record, paper: PaperInfo, path: Path) -> Record:
     mine = record.paper
     merged = PaperInfo(
         ids,
-        mine.title if mine.title is not None else paper.title,
+        _or_given(mine.title, paper.title),
         mine.year if mine.year is not None else paper.year,
-        mine.first_author if mine.first_author is not None else paper.first_author,
+        _or_given(mine.first_author, paper.first_author),
     )
     return dataclasses.replace(record, paper=merged)
 
