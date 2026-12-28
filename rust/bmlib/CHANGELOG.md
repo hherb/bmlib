@@ -9,6 +9,56 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
+Nothing in the `bmlib` crate itself has changed since 0.6.0. The entries below
+are bmlib-ffi's, which is not published.
+
+### Changed — breaking
+
+- **bmlib-ffi's contract is settled before an app pins a release** (#496; the
+  maintainer's calls of 2026-12-28). A Swift or Kotlin app regenerates its
+  bindings and changes its calls once:
+  - **Every integer is signed.** A count, a size or a version is an `i64`
+    (`Int64`, `Long`): `JatsArticle.suppressed_nested_articles`,
+    `JatsError::NestingTooDeep`'s `depth` and `limit`, `FileEntry.size`, the
+    copy's and the record's `size` in the Retraction Watch store, every
+    `version` of `LibraryProblem`, `LibraryError` and the store's problem,
+    `RetractionIndexBuild.skipped_rows` and `RetractionIndex::notice_count`.
+    An HTTP status (`parse_crossref_retraction_response`, and the sketch's
+    `ForeignHttpResponse.status` and `fetch_status`) and an index
+    (`LibraryScan::group`) are an `i32` (`Int32`, `Int`). A status that is no
+    HTTP status reaches bmlib as 0, so it is never read as a success, and a
+    copy passed back with a negative size is refused as `BadName`.
+    `scripts/check_kotlin_binding_names.py`, which CI's `ffi` job runs,
+    fails on a binding that exports an unsigned type.
+  - **`parse_jats_audited` takes `known_pmc_id` as an `Option`**, `None` for
+    no id. An empty string still means none.
+  - **The Retraction Watch store's types carry its name**: `ExportCopy`,
+    `ExportRecord`, `ExportProblem`, `ExportListing`, `ExportRead`,
+    `ExportRemoval` and `FailedRemoval` are `RetractionWatchCopy`,
+    `RetractionWatchRecord`, `RetractionWatchProblem`,
+    `RetractionWatchListing`, `RetractionWatchRead`, `RetractionWatchRemoval`
+    and `RetractionWatchFailedRemoval`. `bmlib::library`'s own types keep
+    their names.
+  - **`JatsError` gains `Encoding`**, below. UniFFI 0.32.2 carries
+    `#[non_exhaustive]` into its Rust scaffolding only, so a case added
+    later is a breaking change for Swift and Kotlin too.
+
+### Added
+
+- **bmlib-ffi parses a JATS document's bytes** (#491): `parse_jats_bytes` and
+  `parse_jats_audited_bytes` decode as the crate's own tiers do
+  (`jats_reader::decode`, which follows expat), so no app decodes a document
+  itself. Bytes that are not text in one of expat's own encodings are
+  `JatsError::Encoding`, not `Xml`.
+- **bmlib-ffi says which build it is** (#493, #496): `bmlib_build_info()`
+  returns the workspace version, the commit the binary was built from
+  (`unknown` outside a git checkout), whether the Rust workspace held changes
+  the commit does not, and `JATS_OUTPUT_VERSION`. That version is bumped with
+  every change that can move what `parse_jats` returns, so an app that keeps
+  parsed articles knows when to parse again; a test pins it to a digest of
+  the reader's code (`jats_reader.rs`, `jats_text.rs`, `models.rs`, comment
+  lines and blank lines aside). A new `build.rs` reads the commit from git.
+
 ## [0.6.0] - 2026-12-28
 
 Released with the Python library's 0.15.0, from the same merge commit.

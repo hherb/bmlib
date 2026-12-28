@@ -5,8 +5,66 @@ PRs #974 and #975; before them PRs #937 to #973, each below or in the
 CHANGELOG). **PyPI serves 0.15.0** (uploaded 2026-12-28T11:12Z, tagged
 `v0.15.0` on `50355658`, the merge of PR #975) and **crates.io serves
 0.6.0** (2026-12-28T11:10Z, from the same commit). **Crate 0.5.0 was never
-published.** Next is the FFI work: Swift and Kotlin libraries from
-`bmlib-ffi`, starting with #496._
+published.** The FFI work has started: Swift and Kotlin libraries from
+`bmlib-ffi`, the contract first (this branch)._
+
+## This branch: bmlib-ffi's contract is settled (#496, #491, #493)
+
+`feat/ffi-contract-496`, stacked on PR #976 (the handovers' release note).
+The first of four steps towards Swift and Kotlin libraries built from the
+Rust crate; only `rust/bmlib-ffi/`, the Kotlin binding check and the docs
+change. The `bmlib` crate and the Python library are untouched.
+
+- **The maintainer's calls of 2026-12-28**, each as recommended:
+  1. **One record says which build this is**: `bmlib_build_info()` gives
+     `version`, `commit`, `dirty` and `jats_output_version` (#493 and #496's
+     point 1). A new `build.rs` reads the commit from git; `dirty` looks at
+     `rust/` alone, since nothing else reaches the binary.
+  2. **Every integer is signed** (point 2): `i64` for a count, a size or a
+     version, `i32` for an HTTP status.
+  3. **An absent argument is `None`** (point 3): `known_pmc_id`.
+  4. **The Retraction Watch store's types are prefixed** (point 5).
+- **Point 4 had no choice to make**: UniFFI 0.32.2 carries
+  `#[non_exhaustive]` into its Rust scaffolding only (read in
+  `uniffi_bindgen`'s templates), so a later error case breaks Swift and
+  Kotlin whatever is done. `Encoding` therefore lands now, with #491's
+  `parse_jats_bytes` and `parse_jats_audited_bytes`, which decode through
+  the crate's own `jats_reader::decode`.
+- **For the maintainer to confirm, three choices the calls did not name**:
+  1. **A list index is an `i32`**, not an `i64` (`LibraryScan::group`): it is
+     what Kotlin indexes a list with.
+  2. **`JATS_OUTPUT_VERSION` starts at 1 and its digest covers
+     `jats_reader.rs`, `jats_text.rs` and `models.rs`**, with comment lines
+     and blank lines left out. A comment after code, or re-wrapped code,
+     still moves the digest and is re-pinned without a bump. bmlib-ffi's own
+     conversions are not in it: a change there changes a record's shape,
+     which UniFFI's checksums catch.
+  3. **A value from the app that cannot be right fails closed**: a status
+     that is no HTTP status reaches bmlib as 0, and a copy passed back with a
+     negative size is refused as `BadName`.
+- **Found by generating the bindings, not by reading the source**: two
+  unsigned return types (`group()`, `notice_count()`) a search for field
+  declarations had missed. `scripts/check_kotlin_binding_names.py` now fails
+  on a Kotlin binding that exports an unsigned type, and CI's `ffi` job runs
+  it.
+- **Checked**: bmlib-ffi's 52 tests with `http-sketch` and 46 without,
+  clippy, `cargo fmt`, both bindings generated; seven mutants (the encoding
+  error reported as `Xml`, `known_pmc_id` ignored or dropped, a wrapping
+  status in each place, a negative size read as 0, the version moved without
+  a re-pin) each failed a test. `build.rs` was watched over a commit, a
+  source edit and its undoing, and an edit outside `rust/`. The workspace's
+  `cargo test`, `cargo doc` and the Python suite with PostgreSQL required
+  (12,885 passed, 24 skipped: five new cases for the binding check) pass.
+- **Not done**: #694 (log forwarding) stays open. It adds a function and a
+  callback interface, so it breaks nothing whenever it lands. #492 (the HTTP
+  transport) is step 4.
+- **Owed downstream**: bmlibrarian_lite regenerates its bindings, renames the
+  seven store types, passes `nil` / `null` for no `known_pmc_id`, reads the
+  integers as `Int64` / `Long`, gives `Encoding` a case, and can replace its
+  own UTF-8 decoding with `parseJatsBytes`.
+- **Next**: distribution. A release job on a macOS runner that attaches the
+  zipped xcframework and a `Package.swift` (a SwiftPM binary target), and an
+  AAR for Android. Then the pure surface is widened as an app asks.
 
 ## Release 0.15.0 and crate 0.6.0 (PR #975, merged and published)
 
@@ -54,8 +112,8 @@ published.** Next is the FFI work: Swift and Kotlin libraries from
   shortened (as 0.14.0's did not); the specs under `docs/superpowers/` keep
   their markers, as historical records.
 - **Still owed after the release**: the day samplers on 2027-01-05 (#759,
-  #833; the settle periods are bounds until then, and the notes say so),
-  #496 with the FFI work, and the downstream re-pins listed below.
+  #833; the settle periods are bounds until then, and the notes say so) and
+  the downstream re-pins listed below.
 
 ## PR #974: a record that held a bidi control is reported, a blank title is a gap (#865)
 
@@ -563,10 +621,10 @@ maintainer's.
   at 0.0).
 - **Rust and FFI**: #537 (#507's half; needs `retraction_status` to return a
   `Result`), #520 (the store's import, owing #522's nature rule), the FFI
-  spike's #491, #492, #493, #496, the reader's #495 (deep nesting), #314 (a
-  decision), #332, and the port-parity follow-ups #467, #468, #471, #476,
-  #483, #409, #411, #416, #421, #426, #432 (with #145's five Python-only
-  fixtures), #436.
+  spike's #492 and #694 (#491, #493 and #496 are done, above), the reader's
+  #495 (deep nesting), #314 (a decision), #332, and the port-parity
+  follow-ups #467, #468, #471, #476, #483, #409, #411, #416, #421, #426, #432
+  (with #145's five Python-only fixtures), #436.
 - **Python decisions**: #465 (three transport classes stay `transport-`),
   #480 and #481 (affiliations in the cached HTML; their trailing `;`/`,`), and
   the older list #92, #94, #128 … #342 sorted in the JATS backlog below.

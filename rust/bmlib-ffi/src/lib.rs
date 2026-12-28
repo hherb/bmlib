@@ -47,7 +47,7 @@
 //! **Every integer is signed** (#496): a count, a size or a version is an
 //! `i64` (Kotlin's `Long`, Swift's `Int64`), and an HTTP status or an index
 //! into a list an `i32`, because Kotlin's unsigned types do not mix with its
-//! others. [`signed`] carries bmlib's unsigned values across.
+//! others. `signed` carries bmlib's unsigned values across.
 
 uniffi::setup_scaffolding!();
 

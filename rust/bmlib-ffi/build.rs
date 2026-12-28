@@ -38,7 +38,8 @@ fn main() {
 
     // Run again when the commit moves (`logs/HEAD` grows with every commit,
     // checkout and reset) or when something the binary is built from changes.
-    for name in ["HEAD", "logs/HEAD", "index"] {
+    // Not on `index`: a plain `git status` rewrites it.
+    for name in ["HEAD", "logs/HEAD"] {
         if let Some(path) = git(&["rev-parse", "--git-path", name]) {
             println!("cargo:rerun-if-changed={path}");
         }

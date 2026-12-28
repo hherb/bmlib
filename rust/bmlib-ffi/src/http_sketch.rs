@@ -121,11 +121,16 @@ fn fetch_error(e: ForeignHttpError) -> reg::FetchError {
     reg::FetchError::Transport(e.to_string())
 }
 
+/// The app's response as bmlib's. A status that is no HTTP status reads as 0.
+fn response(r: ForeignHttpResponse) -> reg::HttpResponse {
+    reg::HttpResponse::from_bytes(u16::try_from(r.status).unwrap_or(0), r.body)
+}
+
 impl reg::HttpClient for ForeignTransport {
     fn get(&self, url: &str) -> Result<reg::HttpResponse, reg::FetchError> {
         self.0
             .get(url.to_string())
-            .map(|r| reg::HttpResponse::from_bytes(u16::try_from(r.status).unwrap_or(0), r.body))
+            .map(response)
             .map_err(fetch_error)
     }
 
@@ -144,7 +149,7 @@ impl reg::HttpClient for ForeignTransport {
                     .map(|(k, v)| (k.clone(), v.clone()))
                     .collect(),
             )
-            .map(|r| reg::HttpResponse::from_bytes(u16::try_from(r.status).unwrap_or(0), r.body))
+            .map(response)
             .map_err(fetch_error)
     }
 }

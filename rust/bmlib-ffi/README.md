@@ -14,8 +14,10 @@ recommendation are in bmlibrarian_lite's
 | Item | Kind | Notes |
 |---|---|---|
 | `parse_jats(xml) -> JatsArticle` | function | bmlib's JATS reader. **Discards the audit**: its lines go only to the `log` facade, which records nothing unless the app installs a logger. Throws `JatsError` |
-| `parse_jats_audited(xml, known_pmc_id) -> JatsParseReport` | function | The article plus the audit: `warnings` (publisher losses), `debug` (the lines bmlib logs at DEBUG, such as an article whose contributor list names nobody), `diagnostics` (reader defects; empty on a correct reader) and `article_label` (the article's identifiers, to prefix them with). `known_pmc_id` is `""` for none |
-| `bmlib_version() -> String` | function | The Rust workspace version (`0.6.0`), shared by bmlib and bmlib-ffi; the same for every commit of it, so it cannot identify a build (#493) |
+| `parse_jats_audited(xml, known_pmc_id) -> JatsParseReport` | function | The article plus the audit: `warnings` (publisher losses), `debug` (the lines bmlib logs at DEBUG, such as an article whose contributor list names nobody), `diagnostics` (reader defects; empty on a correct reader) and `article_label` (the article's identifiers, to prefix them with). `known_pmc_id` is `nil` / `null` for none |
+| `parse_jats_bytes(xml) -> JatsArticle`, `parse_jats_audited_bytes(xml, known_pmc_id) -> JatsParseReport` | functions | The same two for a document's bytes as served or stored (`Data` / `ByteArray`), so no app decodes them itself (#491). The byte-order mark and the XML declaration decide the encoding, as in bmlib's own tiers: UTF-8, UTF-16, ISO-8859-1 or US-ASCII. Anything else throws `JatsError.Encoding` |
+| `bmlib_build_info() -> BmlibBuildInfo` | function | Which build this is (#493, #496): `version`, `commit` (40 hex digits, or `unknown` outside a git checkout), `dirty` (the Rust workspace held changes the commit does not) and `jats_output_version` (see *The contract the records keep*) |
+| `bmlib_version() -> String` | function | The Rust workspace version (`0.6.0`), shared by bmlib and bmlib-ffi; the same for every commit of it, so it cannot identify a build: `bmlib_build_info()` can |
 | `JatsArticle` and its parts | records | Owned FFI copies of `bmlib::fulltext::models`, field for field and in bmlib's order. Tables are HTML (`html_content`), as in bmlib |
 | `retraction_status(doi, export, crossref, publication_types) -> RetractionVerdict` | function | bmlib#504's rule: `Retracted`, `Concern`, `Clear` or `Unchecked`, the deciding notice, and the lookups that did not answer. `export: nil` means the export was **not consulted**; `[]` means consulted, nothing found |
 | `crossref_retraction_requests(dois, mailto) -> CrossrefRequests` | function | Batched Crossref URLs (50 DOIs, at most 4,000 characters) with the DOIs each covers; `unsendable` DOIs (a comma) get `crossref: nil` |
@@ -27,11 +29,18 @@ recommendation are in bmlibrarian_lite's
 | `ForeignHttpClient`, `BmlibFullTextService` | sketch | **Behind the non-default `http-sketch` feature, so in no binary or binding the apps ship** (#492). The app's transport adapted to bmlib's `HttpClient`, and a probe of the round trip |
 
 The error is `JatsError` in Swift (`JatsError.Xml(reason:)`) and
-`JatsException` in Kotlin (`JatsException.Xml`), with three cases:
+`JatsException` in Kotlin (`JatsException.Xml`), with four cases:
 
 - **`Xml`**: the document is not well-formed.
 - **`NestingTooDeep(depth, limit)`**: the document nests past 256 elements (see below).
 - **`Resource`**: the parse thread could not start, so a later call may succeed.
+- **`Encoding`**: the bytes are not text in an encoding bmlib reads. Only the
+  `_bytes` functions throw it.
+
+**A case added later breaks every exhaustive `switch` and `when`.** UniFFI
+0.32.2 carries Rust's `#[non_exhaustive]` into its Rust scaffolding only, not
+into the Swift or Kotlin it generates, so a new case is a breaking change and
+goes out in a release that says so.
 
 Error fields are named `reason`, never `message`: a `message` field collides
 with Kotlin's `Throwable.message` and does not compile. No exported type is
@@ -86,8 +95,8 @@ rules are bmlib's manual (`docs/manual/library.md`).
   0.32.2 generates `description` without declaring the conformance, so add
   `extension LibraryError: CustomStringConvertible {}`, and then
   `errorDescription` and `localizedDescription` read as bmlib's text.
-- `FileEntry.size`, `NewerLibrary.version`, `NewerRecord.version` and
-  `group()`'s indices are unsigned (#496).
+- `group()`'s indices are `Int32` / `Int`, which is what Kotlin indexes a
+  list with (see *The contract the records keep*).
 - `FullTextService`'s use of a library (`with_library`) is not exposed: the
   FFI's service is the sketch above. An app with its own lookup chain (Swift's
   `FullTextService` in BioMedLit) reads by the service's rules instead (#784):
@@ -103,8 +112,8 @@ suites are to assert against the same file. Unlike the JATS records, the retract
 types use **optionals** for absent values: an undated notice is not one dated
 `""`, and an export that was not consulted (`nil`) is not one that found
 nothing (`[]`). `parse_crossref_retraction_response` takes the HTTP status as
-`u16` (`UShort` in Kotlin), which is #496's open question about unsigned
-integers.
+an `Int32` / `Int`; a value that is no HTTP status (negative, or past 65,535)
+makes every DOI of the batch `Unreachable`.
 
 ### The contract the records keep
 
@@ -113,6 +122,26 @@ integers.
   Only the hrefs (`graphic_url`) are optional. A record's doc comments say what
   each field's empty value means; `has_body`, `citation` and `affiliations` are
   the ones to read before using.
+- **An absent argument is `nil` / `null`** (#496): `known_pmc_id`, and every
+  optional argument of the library and retraction functions. The empty-string
+  rule above is for a record's field, where it follows bmlib's own model.
+- **Every integer is signed** (#496). A count, a size or a version is an
+  `Int64` / `Long`; an HTTP status or an index into a list is an `Int32` /
+  `Int`. Kotlin's unsigned types do not mix with its others. A negative size
+  in a `RetractionWatchCopy` passed back is refused as `BadName`. CI's `ffi`
+  job fails on a Kotlin binding that exports an unsigned type.
+- **`jats_output_version` says when to parse again** (#496). It is bumped
+  with every change that can move what `parse_jats` returns, so an app that
+  keeps parsed articles stores it beside them and parses again when
+  `bmlib_build_info()` reports another. The commit cannot say that: most
+  commits leave the reader alone. A test pins it to a digest of the reader's
+  code (`jats_reader.rs`, `jats_text.rs`, `models.rs`), so a change there
+  fails until someone decides whether the output can have moved.
+- **The Retraction Watch store's types carry its name** (#496):
+  `RetractionWatchCopy`, `RetractionWatchRecord`, `RetractionWatchProblem`,
+  `RetractionWatchListing`, `RetractionWatchRead`, `RetractionWatchRemoval`
+  and `RetractionWatchFailedRemoval`. Swift and Kotlin have one flat namespace
+  for the binding's types.
 - **Fields are only ever appended.** The Kotlin data classes destructure by
   position and the Swift memberwise initialisers take fields in order. A field
   bmlib adds to its model fails to compile in `src/lib.rs` until it is carried
