@@ -122,6 +122,22 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **A record that held a bidi control is a scan problem, and a blank title
+  is a gap** (#865 points 2 and 3, the maintainer's calls of 2026-12-28;
+  both languages and the FFI). A record's title, first author and origin
+  are read with a space for each control or bidi character (#755 item 4),
+  and nothing recorded that one had been there. A scan now reports
+  `bidi_control` (`folder`, `file`, `field`), once per record and field,
+  when a `title`, `first_author` or a file's `origin` held a bidirectional
+  control as stored. The record is still used and hides nothing from `find`
+  or a save; a plain control such as a newline is not reported, and neither
+  is a record the scan does not use. A record 0.14.0 wrote with such a
+  character is reported until its installation next writes it. Separately,
+  a title or first author made only of replaced characters was stored as a
+  space and then kept a real value out for good, because a save filled only
+  a missing value. A save now fills a blank one too (`str.strip()` leaves
+  nothing) when it gives a value; with none given the blank stays. Four
+  `save_scenarios` in `library_cases.json`.
 - **`find_passage` looks past an opening article the window left out** (#971,
   Python and Rust; found by PR 970's review, and on `main` before it).
   `Non-a priori analyses were reported in …` was cited at 0.98 for

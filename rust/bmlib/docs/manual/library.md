@@ -43,7 +43,10 @@ My Papers/
   `[a-z0-9]{1,40}`, id `[a-z0-9-]{1,64}`, a label of 1 to 200 characters a
   person recognises). A label holding a control or bidi character, or a line
   or paragraph separator (U+2028, U+2029), is refused; in a title, first
-  author or origin each one is written and read as a space (#755, #865).
+  author or origin each one is written and read as a space (#755, #865). A
+  scan reports a record that held a bidi control (`BidiControl`, below), and
+  a title or first author recorded as blank is filled by the next save that
+  gives one *(unreleased)*.
 - **A paper is the union of folders whose records share an identifier.** If two
   apps each created a folder before either knew the other's identifier, `find`
   and `group` still see one paper. Every record's identifiers count, so a value
@@ -225,6 +228,7 @@ versions, so some will be real).
 | `RecordNotDownloaded` | A record present only as an iCloud placeholder or evicted (dataless); its installation's uses are unknown until it is downloaded |
 | `MisnamedRecord` | A valid record whose file name is not its installation's (a "copy of" by a sync conflict) |
 | `ConflictingIds` | Two records of one folder hold different values for one identifier (`field`); both count for `find` and `group` |
+| `BidiControl` | A record's `title`, `first_author` or a file's `origin` (the `field`) held a bidirectional control as stored, which can make text read as something else: a record another app wrote, or one from before 0.6.0. The record (`file`) is used, with a space there, and it hides nothing from `find` or a save; a plain control such as a newline is not reported. One problem per record and field *(unreleased)* |
 | `UnrecordedFile` | A source file no record lists (a crash, or a record lost) |
 | `LeftoverTemp` | A temporary of an atomic write, in flight or left by a crash; never deleted, and never a user's file |
 | `StrayEntry` | Something in `papers/` that is not a folder, a symbolic link to one included, or whose name is not UTF-8 *(0.5.0)* |

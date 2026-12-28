@@ -44,7 +44,7 @@ from bmlib.library.files import (
     sha256_hex,
 )
 from bmlib.library.ids import Installation, PaperIds, SourceKind
-from bmlib.library.records import Record, RecordProblem, parse_record
+from bmlib.library.records import Record, RecordProblem, read_record
 
 
 @dataclass(frozen=True)
@@ -103,6 +103,10 @@ class Problem:
     - ``misnamed_record`` (``folder``, ``file``);
     - ``conflicting_ids`` (``folder``, ``field``): two records hold different values for it;
       both count for :func:`find` and :func:`group`;
+    - ``bidi_control`` (``folder``, ``file``, ``field``): the record's ``title``,
+      ``first_author`` or a file's ``origin`` (the ``field``) held a bidirectional control as
+      stored, which can make text read as something else. The record is used, with a space
+      there; a plain control such as a newline is not reported (#865);
     - ``unrecorded_file`` (``folder``, ``name``);
     - ``stray_entry`` (``name``): not a folder, a symbolic link to one included, or a name
       that is not UTF-8 (shown lossily);
@@ -157,11 +161,11 @@ class FileRef:
     kind: SourceKind
 
 
-def _read_record(path: Path, folder: str, file: str) -> Record | Problem:
-    """Parse one record file, or say why not."""
+def _read_record(path: Path, folder: str, file: str) -> tuple[Record, tuple[str, ...]] | Problem:
+    """Parse one record file (as :func:`read_record`), or say why not."""
     try:
         text = read_bytes(path).decode("utf-8")
-        return parse_record(text)
+        return read_record(text)
     except RecordProblem as p:
         if p.kind == "newer":
             return Problem("newer_record", folder=folder, file=file, version=p.version)
@@ -221,10 +225,13 @@ def _scan_folder(directory: Path, folder: str, problems: list[Problem]) -> Paper
             got = _read_record(path, folder, file)
             if isinstance(got, Problem):
                 problems.append(got)
-            elif got.installation.record_file_name() != file:
+            elif got[0].installation.record_file_name() != file:
                 problems.append(Problem("misnamed_record", folder=folder, file=file))
             else:
-                records.append(got)
+                records.append(got[0])
+                problems.extend(
+                    Problem("bidi_control", folder=folder, file=file, field=f) for f in got[1]
+                )
         problems.extend(
             Problem("unreadable_record", folder=folder, file=f, reason="the name is not UTF-8")
             for f in found.undecodable

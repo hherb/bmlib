@@ -4595,6 +4595,278 @@
         }
       }
     }
+  },
+  {
+    "name": "a record whose title, first author or origin holds a bidi control is used and reported once per field; a newline or a line separator is not (#865)",
+    "steps": [
+      {
+        "op": "plant",
+        "path": "papers/Foreign (PMID 111)/records/studyanalyzer-cccc.json",
+        "text": "{\"format\": \"bmlib-library-record\", \"version\": 1, \"installation\": {\"app\": \"studyanalyzer\", \"id\": \"cccc\", \"label\": \"Other Mac\"}, \"paper\": {\"pmid\": \"111\", \"doi\": null, \"pmcid\": null, \"title\": \"Met\\u202eformin\", \"year\": 2024, \"first_author\": \"Smith\\nJones\"}, \"files\": []}"
+      },
+      {
+        "op": "plant",
+        "path": "papers/Foreign (PMID 111)/records/studyanalyzer-dddd.json",
+        "text": "{\"format\": \"bmlib-library-record\", \"version\": 1, \"installation\": {\"app\": \"studyanalyzer\", \"id\": \"dddd\", \"label\": \"Other Mac\"}, \"paper\": {\"pmid\": \"111\", \"doi\": null, \"pmcid\": null, \"title\": \"Metformin\\u2028\", \"year\": 2024, \"first_author\": \"\\u061cSmith\"}, \"files\": [{\"sha256\": \"1361ac06c419ffaeea9b011999434601765e50da97904ea3890dd9ce896d969d\", \"kind\": \"pdf\", \"name\": \"pdf-1361ac06c419.pdf\", \"origin\": \"from here\", \"size\": 13, \"saved_at\": \"2026-01-01T00:00:00Z\"}, {\"sha256\": \"3edfce96708a9f933d023d7aefb59ce7030cfcb829ca5430f8f98dff4ab3db2b\", \"kind\": \"pdf\", \"name\": \"pdf-3edfce96708a.pdf\", \"origin\": \"and \\u2069there\", \"size\": 13, \"saved_at\": \"2026-01-01T00:00:00Z\"}]}"
+      },
+      {
+        "op": "scan",
+        "expect": {
+          "folders": [
+            "Foreign (PMID 111)"
+          ],
+          "problems": [
+            {
+              "kind": "bidi_control",
+              "folder": "Foreign (PMID 111)",
+              "file": "studyanalyzer-cccc.json",
+              "field": "title"
+            },
+            {
+              "kind": "bidi_control",
+              "folder": "Foreign (PMID 111)",
+              "file": "studyanalyzer-dddd.json",
+              "field": "first_author"
+            },
+            {
+              "kind": "bidi_control",
+              "folder": "Foreign (PMID 111)",
+              "file": "studyanalyzer-dddd.json",
+              "field": "origin"
+            }
+          ]
+        }
+      }
+    ],
+    "expect": {
+      "paths": [
+        "bmlib-library.json",
+        "papers/",
+        "papers/Foreign (PMID 111)/",
+        "papers/Foreign (PMID 111)/records/",
+        "papers/Foreign (PMID 111)/records/studyanalyzer-cccc.json",
+        "papers/Foreign (PMID 111)/records/studyanalyzer-dddd.json"
+      ],
+      "records": {}
+    }
+  },
+  {
+    "name": "a title and first author made only of replaced characters are gaps a later save fills (#865)",
+    "steps": [
+      {
+        "op": "save",
+        "app": "studyanalyzer",
+        "id": "aaaa",
+        "paper": {
+          "pmid": "111",
+          "year": 2024,
+          "first_author": "\u202e",
+          "title": "\u202e\u2066"
+        },
+        "text": "pdf bytes one",
+        "kind": "pdf",
+        "origin": "unit test"
+      },
+      {
+        "op": "save",
+        "app": "studyanalyzer",
+        "id": "aaaa",
+        "paper": {
+          "pmid": "111",
+          "year": 2024,
+          "first_author": "Smith",
+          "title": "Metformin"
+        },
+        "text": "pdf bytes one",
+        "kind": "pdf",
+        "origin": "unit test"
+      }
+    ],
+    "expect": {
+      "paths": [
+        "bmlib-library.json",
+        "papers/",
+        "papers/2024 – (PMID 111)/",
+        "papers/2024 – (PMID 111)/pdf-1361ac06c419.pdf",
+        "papers/2024 – (PMID 111)/records/",
+        "papers/2024 – (PMID 111)/records/studyanalyzer-aaaa.json"
+      ],
+      "records": {
+        "papers/2024 – (PMID 111)/records/studyanalyzer-aaaa.json": {
+          "format": "bmlib-library-record",
+          "version": 1,
+          "installation": {
+            "app": "studyanalyzer",
+            "id": "aaaa",
+            "label": "Test Mac"
+          },
+          "paper": {
+            "pmid": "111",
+            "doi": null,
+            "pmcid": null,
+            "title": "Metformin",
+            "year": 2024,
+            "first_author": "Smith"
+          },
+          "files": [
+            {
+              "sha256": "1361ac06c419ffaeea9b011999434601765e50da97904ea3890dd9ce896d969d",
+              "kind": "pdf",
+              "name": "pdf-1361ac06c419.pdf",
+              "origin": "unit test",
+              "size": 13
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "a blank title stays as recorded when a later save gives none (#865)",
+    "steps": [
+      {
+        "op": "save",
+        "app": "studyanalyzer",
+        "id": "aaaa",
+        "paper": {
+          "pmid": "111",
+          "year": 2024,
+          "first_author": "\u202e",
+          "title": "\u202e\u2066"
+        },
+        "text": "pdf bytes one",
+        "kind": "pdf",
+        "origin": "unit test"
+      },
+      {
+        "op": "save",
+        "app": "studyanalyzer",
+        "id": "aaaa",
+        "paper": {
+          "pmid": "111"
+        },
+        "text": "pdf bytes one",
+        "kind": "pdf",
+        "origin": "unit test"
+      }
+    ],
+    "expect": {
+      "paths": [
+        "bmlib-library.json",
+        "papers/",
+        "papers/2024 – (PMID 111)/",
+        "papers/2024 – (PMID 111)/pdf-1361ac06c419.pdf",
+        "papers/2024 – (PMID 111)/records/",
+        "papers/2024 – (PMID 111)/records/studyanalyzer-aaaa.json"
+      ],
+      "records": {
+        "papers/2024 – (PMID 111)/records/studyanalyzer-aaaa.json": {
+          "format": "bmlib-library-record",
+          "version": 1,
+          "installation": {
+            "app": "studyanalyzer",
+            "id": "aaaa",
+            "label": "Test Mac"
+          },
+          "paper": {
+            "pmid": "111",
+            "doi": null,
+            "pmcid": null,
+            "title": "  ",
+            "year": 2024,
+            "first_author": " "
+          },
+          "files": [
+            {
+              "sha256": "1361ac06c419ffaeea9b011999434601765e50da97904ea3890dd9ce896d969d",
+              "kind": "pdf",
+              "name": "pdf-1361ac06c419.pdf",
+              "origin": "unit test",
+              "size": 13
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "a folder whose record held a bidi control still takes a save of its paper: the problem hides no record (#865)",
+    "steps": [
+      {
+        "op": "plant",
+        "path": "papers/Foreign (PMID 111)/records/studyanalyzer-cccc.json",
+        "text": "{\"format\": \"bmlib-library-record\", \"version\": 1, \"installation\": {\"app\": \"studyanalyzer\", \"id\": \"cccc\", \"label\": \"Other Mac\"}, \"paper\": {\"pmid\": \"111\", \"doi\": null, \"pmcid\": null, \"title\": \"Met\\u202eformin\", \"year\": 2024, \"first_author\": \"Smith\\nJones\"}, \"files\": []}"
+      },
+      {
+        "op": "save",
+        "app": "medicalfactchecker",
+        "id": "bbbb",
+        "paper": {
+          "pmid": "111",
+          "year": 2024,
+          "first_author": "Smith",
+          "title": "Metformin"
+        },
+        "text": "pdf bytes one",
+        "kind": "pdf",
+        "origin": "unit test"
+      },
+      {
+        "op": "scan",
+        "expect": {
+          "folders": [
+            "Foreign (PMID 111)"
+          ],
+          "problems": [
+            {
+              "kind": "bidi_control",
+              "folder": "Foreign (PMID 111)",
+              "file": "studyanalyzer-cccc.json",
+              "field": "title"
+            }
+          ]
+        }
+      }
+    ],
+    "expect": {
+      "paths": [
+        "bmlib-library.json",
+        "papers/",
+        "papers/Foreign (PMID 111)/",
+        "papers/Foreign (PMID 111)/pdf-1361ac06c419.pdf",
+        "papers/Foreign (PMID 111)/records/",
+        "papers/Foreign (PMID 111)/records/medicalfactchecker-bbbb.json",
+        "papers/Foreign (PMID 111)/records/studyanalyzer-cccc.json"
+      ],
+      "records": {
+        "papers/Foreign (PMID 111)/records/medicalfactchecker-bbbb.json": {
+          "format": "bmlib-library-record",
+          "version": 1,
+          "installation": {
+            "app": "medicalfactchecker",
+            "id": "bbbb",
+            "label": "Test Mac"
+          },
+          "paper": {
+            "pmid": "111",
+            "doi": null,
+            "pmcid": null,
+            "title": "Metformin",
+            "year": 2024,
+            "first_author": "Smith"
+          },
+          "files": [
+            {
+              "sha256": "1361ac06c419ffaeea9b011999434601765e50da97904ea3890dd9ce896d969d",
+              "kind": "pdf",
+              "name": "pdf-1361ac06c419.pdf",
+              "origin": "unit test",
+              "size": 13
+            }
+          ]
+        }
+      }
+    }
   }
  ],
   "component": [

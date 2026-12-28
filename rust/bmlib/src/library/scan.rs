@@ -31,8 +31,9 @@ use super::files::{
     check_folder, component, exists, has_placeholder, io_error, is_dir, is_not_downloaded,
     is_special, listing, paper_dir, read_bytes, sha256_hex,
 };
+use super::record::read_record;
 use super::{
-    parse_record, Installation, Library, LibraryError, PaperIds, Record, RecordProblem, SourceKind,
+    Installation, Library, LibraryError, PaperIds, Record, RecordProblem, SourceKind,
     DIGEST_PREFIX_HEX, PAPERS_DIR, RECORDS_DIR,
 };
 
@@ -151,6 +152,18 @@ pub enum Problem {
         /// The paper's folder.
         folder: String,
         /// `"pmid"`, `"doi"` or `"pmcid"`.
+        field: &'static str,
+    },
+    /// A record's title, first author or a file's origin held a
+    /// bidirectional control as stored, which can make text read as
+    /// something else. The record is used, with a space there; a plain
+    /// control such as a newline is not reported (#865).
+    BidiControl {
+        /// The paper's folder.
+        folder: String,
+        /// The record file.
+        file: String,
+        /// `"title"`, `"first_author"` or `"origin"`.
         field: &'static str,
     },
     /// A source file no valid record lists.
@@ -297,7 +310,7 @@ pub(super) fn scan_folder(dir: &Path, folder: &str, problems: &mut Vec<Problem>)
                     .and_then(|b| String::from_utf8(b).map_err(|e| e.to_string()))
                     .map_err(|reason| unreadable(&file, reason))
                     .and_then(|text| {
-                        parse_record(&text).map_err(|p| match p {
+                        read_record(&text).map_err(|p| match p {
                             RecordProblem::Unreadable(reason) => unreadable(&file, reason),
                             RecordProblem::Newer(version) => Problem::NewerRecord {
                                 folder: folder.to_owned(),
@@ -308,13 +321,22 @@ pub(super) fn scan_folder(dir: &Path, folder: &str, problems: &mut Vec<Problem>)
                     });
                     match parsed {
                         Err(problem) => problems.push(problem),
-                        Ok(r) if r.installation.record_file_name() != file => {
+                        Ok((r, _)) if r.installation.record_file_name() != file => {
                             problems.push(Problem::MisnamedRecord {
                                 folder: folder.to_owned(),
                                 file,
                             });
                         }
-                        Ok(r) => records.push(r),
+                        Ok((r, disguised)) => {
+                            records.push(r);
+                            for field in disguised {
+                                problems.push(Problem::BidiControl {
+                                    folder: folder.to_owned(),
+                                    file: file.clone(),
+                                    field,
+                                });
+                            }
+                        }
                     }
                 }
                 for file in &found.undecodable {

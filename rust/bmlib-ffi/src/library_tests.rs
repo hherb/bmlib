@@ -93,6 +93,11 @@ fn every_core_problem() -> Vec<lib::Problem> {
             folder: f(),
             field: "doi",
         },
+        P::BidiControl {
+            folder: f(),
+            file: "file-m".into(),
+            field: "title",
+        },
         P::UnrecordedFile {
             folder: f(),
             name: "name-g".into(),
@@ -306,6 +311,11 @@ fn problem_json(p: &LibraryProblem) -> Value {
         LibraryProblem::ConflictingIds { folder, field } => {
             json!({"kind": "conflicting_ids", "folder": folder, "field": field})
         }
+        LibraryProblem::BidiControl {
+            folder,
+            file,
+            field,
+        } => json!({"kind": "bidi_control", "folder": folder, "file": file, "field": field}),
         LibraryProblem::NewerRecord {
             folder,
             file,
@@ -439,7 +449,7 @@ fn every_problem_variant_decides_whether_uses_are_complete() {
     let a = Some("folder-a");
     assert_eq!(
         uncounted,
-        [a, a, a, a, None, a, None, None, None, None, None, None, None]
+        [a, a, a, a, None, a, None, None, None, None, None, None, None, None]
     );
     let temp = |name: &str| P::LeftoverTemp {
         folder: "f".into(),

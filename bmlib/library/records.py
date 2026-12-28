@@ -30,7 +30,14 @@ from bmlib._pickling import reduce_by_state
 from bmlib._strict_json import strict_json_loads
 from bmlib.library.constants import DIGEST_PREFIX_HEX, RECORD_FORMAT, RECORD_VERSION
 from bmlib.library.errors import LibraryError
-from bmlib.library.ids import Installation, PaperInfo, SourceKind, canonical_ids, display_text
+from bmlib.library.ids import (
+    Installation,
+    PaperInfo,
+    SourceKind,
+    canonical_ids,
+    display_text,
+    is_bidi_control,
+)
 
 _HEX = frozenset("0123456789abcdef")
 _U32_MAX = 2**32 - 1
@@ -177,6 +184,25 @@ def parse_record(text: str) -> Record:
     Raises:
         RecordProblem: ``unreadable`` with the reason, or ``newer``.
     """
+    return read_record(text)[0]
+
+
+def _holds_bidi(values: list[Any]) -> bool:
+    """True when a string among *values* holds a bidirectional control."""
+    return any(isinstance(v, str) and any(map(is_bidi_control, v)) for v in values)
+
+
+def read_record(text: str) -> tuple[Record, tuple[str, ...]]:
+    """:func:`parse_record`, and which of ``title``, ``first_author`` and ``origin`` (any
+    file's) held a bidirectional control as stored, in that order (#865).
+
+    The record reads with a space there (:func:`display_text`), so nothing else shows that
+    its text was written to read as something else; a scan reports each as a ``bidi_control``
+    problem. A plain control (a newline in a title) is not named.
+
+    Raises:
+        RecordProblem: as :func:`parse_record`.
+    """
     try:
         root = strict_json_loads(text)
     except ValueError as err:  # JSONDecodeError is one
@@ -211,7 +237,13 @@ def parse_record(text: str) -> Record:
         if any((o.sha256, o.kind) == (entry.sha256, entry.kind) for o in files):
             _bad(f"file {entry.name} is listed twice")
         files.append(entry)
-    return Record(installation, paper, tuple(files))
+    stored = {
+        "title": [root["paper"].get("title")],
+        "first_author": [root["paper"].get("first_author")],
+        "origin": [f["origin"] for f in raw],
+    }
+    disguised = tuple(field for field, values in stored.items() if _holds_bidi(values))
+    return Record(installation, paper, tuple(files)), disguised
 
 
 def render_record(record: Record) -> str:

@@ -243,17 +243,16 @@ pub struct Installation {
 /// A folder name and a record's display text show it as a space; a label
 /// holding one is refused.
 pub(super) fn disguises_text(c: char) -> bool {
-    c.is_control()
-        || matches!(
-            c,
-            '\u{061C}'
-                | '\u{200E}'
-                | '\u{200F}'
-                | '\u{202A}'..='\u{202E}'
-                | '\u{2066}'..='\u{2069}'
-                | '\u{2028}'
-                | '\u{2029}'
-        )
+    c.is_control() || is_bidi_control(c) || matches!(c, '\u{2028}' | '\u{2029}')
+}
+
+/// True for one of Unicode's `Bidi_Control` characters, which can make text
+/// read as something else. A scan reports a record that held one (#865).
+pub(super) fn is_bidi_control(c: char) -> bool {
+    matches!(
+        c,
+        '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'
+    )
 }
 
 /// `s` with a space for each character [`disguises_text`] is true of.

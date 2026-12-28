@@ -73,6 +73,11 @@ rules are bmlib's manual (`docs/manual/library.md`).
   `complete`, which is `false` when the folder holds a record the scan did not
   count (unreadable, newer, misnamed, not downloaded, or being written; see
   `problems`). Say so before offering to remove a file when it is `false`.
+- **`LibraryProblem.BidiControl`** names a record (`file`) whose `title`,
+  `first_author` or `origin` (`field`) held a bidirectional control as
+  stored (#865). The record is counted and read with a space there, so
+  `complete` stays `true`; show the problem, since such text may have been
+  written to read as another paper.
 - **Nothing is deleted automatically.** `removeFile` and `removeFolder` are
   for the user's manual clear only.
 - **`LibraryError`'s text is bmlib's wording**, fit to show the user. Its
