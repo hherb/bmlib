@@ -19,7 +19,7 @@ environment variable its key lives in — and every request goes through one
 `HttpClient` ([http.md](http.md)). The rows are
 Python's: `anthropic` (the default provider), `openai`, `deepseek`,
 `mistral`, `gemini` (its OpenAI-compatible endpoint), `ollama` (local, no
-key) and, *(unreleased)*, `omlx` (a local oMLX server at `127.0.0.1:8000`,
+key) and, *(0.6.0)*, `omlx` (a local oMLX server at `127.0.0.1:8000`,
 MLX on Apple silicon, no key). Embeddings are not ported: `EmbeddingResponse`
 exists as a data type, but `LlmClient` has no `embed`. Use [`bmlib::embed`](embed.md) for in-process
 embeddings.

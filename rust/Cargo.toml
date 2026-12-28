@@ -4,9 +4,10 @@ members = ["bmlib", "bmlib-ffi"]
 
 [workspace.package]
 # One literal for the workspace; every member published from here is the same
-# project. See `bmlib/CHANGELOG.md` for what moved between versions — 0.5.0 is the
-# shared paper library release, published with the Python library's 0.14.0.
-version = "0.5.0"
+# project. See `bmlib/CHANGELOG.md` for what moved between versions — 0.6.0 is the
+# full-text agents release, published with the Python library's 0.15.0 (0.5.0,
+# cut with 0.14.0, was never published).
+version = "0.6.0"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 rust-version = "1.85"

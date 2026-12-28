@@ -1,6 +1,6 @@
 # bmlib (Rust) — Manual
 
-**Crate version 0.5.0** | **License: AGPL-3.0-or-later** | **MSRV 1.85 (edition 2021)**
+**Crate version 0.6.0** | **License: AGPL-3.0-or-later** | **MSRV 1.85 (edition 2021)**
 
 The Rust port of the Python [`bmlib`](../../../../docs/manual/index.md): a
 database abstraction over SQLite and PostgreSQL, citation-marker parsing and
@@ -12,9 +12,11 @@ full-text agents (PICO, PRISMA 2020, transparency statements, RoB 2 and the
 evidence weight), transparency analysis, in-process embedding, API keys in the
 OS keychain, and an LLM client with streaming and malformed-JSON repair.
 
-The pages describe `main`. Version 0.5.0 was cut with Python's 0.14.0 and will
-not be on crates.io, which serves 0.4.0; the next release is 0.6.0. What is on
-`main` since is in [`CHANGELOG.md`](../../CHANGELOG.md).
+The pages describe `main`. Version 0.6.0 is released with Python's 0.15.0.
+Version 0.5.0 was cut with Python's 0.14.0 and never published, so crates.io
+goes from 0.4.0 to 0.6.0, and a reader coming from 0.4.0 needs both sections
+of [`CHANGELOG.md`](../../CHANGELOG.md), which also holds what is on `main`
+since.
 
 This manual is the usage guide: what each module is for, how its pieces fit
 together, and where it differs from the Python library. The item-level

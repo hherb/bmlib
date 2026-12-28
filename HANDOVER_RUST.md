@@ -1,5 +1,17 @@
 # HANDOVER — the Rust port of bmlib
 
+_2026-12-28. **0.6.0 is cut, not yet published**, on `release/0.15.0` with Python's 0.15.0. The
+workspace version is bumped (and `bmlib_version()`'s doc, the FFI README, the manual's header),
+`BMLIB_VERSION` is `"0.15.0"` with the analyzer oracle regenerated, and `bmlib/CHANGELOG.md` has
+its `[0.6.0]` section. That section says 0.5.0 was never published, lists the Rust changes the
+root CHANGELOG alone records, and gathers under *Changed — breaking* the breaks its entries
+recorded under other headings (four structs' new fields, three enums' new variants,
+`read_second_look`'s return type, `days_needing_fetch`'s new argument). `Cargo.lock` is off four
+yanked versions (serde, serde_core and serde_derive 1.0.230, pin-project-lite 0.2.19), which
+`cargo publish -p bmlib --dry-run` named; the dry run passes on the branch without a warning.
+Publish it from a clean worktree of that PR's merge commit, per *Publishing to crates.io* below,
+and remove the token link afterwards._
+
 _2026-12-27. **0.5.0 will not be published**: the maintainer's call is to go straight to 0.6.0
 with Python's 0.15.0. The paragraph below is kept as the record of what 0.5.0 holds._
 

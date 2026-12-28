@@ -241,7 +241,7 @@ a failed request, a reply with no `risk_of_bias`, an `overall_confidence`
 below `AssessOptions::min_confidence` — never an all-`"Unclear risk"`
 stand-in. Each of these is logged at WARNING under
 `bmlib.quality.cochrane_assessor` (an assessment under the confidence bar at
-INFO), as Python logs it *(unreleased, #958)*. A request that the host's stop
+INFO), as Python logs it *(0.6.0, #958)*. A request that the host's stop
 refused, or that failed while the stop was set, is not logged by Tiers 2 to 4,
 and they return what they return for a failure: a host that stops a run asks
 its own flag, not the result.
@@ -266,7 +266,7 @@ a refused condensation, with its reason: a failed run or an oversized digest
 under `bmlib.quality._condense`, an empty digest or a missing condenser under
 `bmlib.quality.cochrane_assessor`. It logs none when the condenser's
 `stop_requested()` is true: `LlmCondenser` answers with its model's, so a
-host's stop ends the run unlogged *(unreleased, #930)*.
+host's stop ends the run unlogged *(0.6.0, #930)*.
 
 ```rust,ignore
 let mut condenser = LlmCondenser::new(&my_context_model, 0.1, 4096)?;
@@ -419,7 +419,7 @@ unknown provider or a missing API key included, is `RequestFailed`, during the
 condensation of a long text too (#616), where Python lets those propagate as
 exceptions (#573; see `docs/DECISIONS.md`).
 
-*(unreleased, #958)* A reply the reader refuses is asked for once more. When
+*(0.6.0, #958)* A reply the reader refuses is asked for once more. When
 both are refused, the error names each refusal (`…: 2 replies could not be
 read: reply 1: …; reply 2: …`), and two refused for the same reason name it
 once. Each refusal is logged at WARNING, `Unusable reply for … (attempt 1/2): …`,
@@ -436,7 +436,7 @@ wrong type in a reply of PICO's or of Tiers 2 to 4 are logged at DEBUG under
 PICO's or of Tier 4 is a WARNING under `bmlib.quality.cochrane_assessor`, and a
 blinding value outside the vocabulary is not logged, as in Python.
 
-*(unreleased, #963)* Give the stop flag to all three: the chat
+*(0.6.0, #963)* Give the stop flag to all three: the chat
 (`LlmChat::with_stop`), the condenser's model (`LlmContextModel::with_stop`)
 and the agent (`with_stop`). Each covers its own part, and what it ends is
 the agent's stopped error, never a failed request, whether or not the agent
@@ -472,11 +472,11 @@ The models carry `to_json` (Python's `to_dict`, key for key) and no
 
 ## PRISMA 2020
 
-*(unreleased)* `Prisma2020Agent` judges how fully a systematic review
+*(0.6.0)* `Prisma2020Agent` judges how fully a systematic review
 reports each item of the PRISMA 2020 checklist, a part of the checklist at a
 time, with every judgement backed by a quote located in the paper. The rules
 (the checklist's fields, the split, the strict-evidence rule, the failures)
-are Python's, in [quality.md](../../../../docs/manual/quality.md#prisma-2020-agent-unreleased);
+are Python's, in [quality.md](../../../../docs/manual/quality.md#prisma-2020-agent-0150);
 this section gives the Rust shapes.
 
 ```rust
@@ -559,13 +559,13 @@ around the paper, as Python's do. The results carry `to_json`, Python's
 
 ## Transparency agent
 
-*(unreleased)* `TransparencyAgent` reads what a paper says about five
+*(0.6.0)* `TransparencyAgent` reads what a paper says about five
 statements (funding, conflicts of interest, data availability, author
 contributions, registration), every judgement backed by a quote located in the
 paper. It is the model's reading; `bmlib::transparency` is the API analyzer.
 The rules (the strict-evidence rule, the reply, the registry IDs) are
 Python's, in
-[quality.md](../../../../docs/manual/quality.md#transparency-agent-unreleased);
+[quality.md](../../../../docs/manual/quality.md#transparency-agent-0150);
 this section gives the Rust shapes.
 
 `TransparencyAgent::new(&mut chat)` takes `PicoAgent`'s builders
@@ -948,7 +948,7 @@ after the first look's (#956). A reply is read when it says `found: true` and
 at least one of its quotes is found, or says `found: false` and none of its
 quotes is found. A `found: true` reply with no quote found is asked for
 again, and so is a `found: false` reply with a quote that is found in the
-paper *(unreleased, #960)*: it contradicts itself, and the flag alone would
+paper *(0.6.0, #960)*: it contradicts itself, and the flag alone would
 make a measurement missing that the paper may report. When both replies are
 refused the measurement is undecided, and `second_look_error` names each
 reply's quotes and why (`reply 1: …; reply 2: …`; two replies refused for the
@@ -956,7 +956,7 @@ same reason name it once, #958). A refused reply's quotes are not added to
 the measurement's lists. They are named in that error; where the next reply
 is read, or the next request fails, they are in the WARNING only (#958).
 
-*(unreleased, #958)* Each refused reply of any RoB 2 call is logged at
+*(0.6.0, #958)* Each refused reply of any RoB 2 call is logged at
 WARNING under `bmlib.quality._full_text_agent`, and a failed domain, second
 look or escalation at WARNING under `bmlib.quality.rob2_agent`, as Python
 logs them. A stop is not logged.

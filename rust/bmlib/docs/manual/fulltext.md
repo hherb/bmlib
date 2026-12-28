@@ -415,7 +415,7 @@ are joined by `BLOCK_SEPARATOR` (`"\n\n"`) and nothing else.
 `source_format` and `converter_version` (`"jats-8"`, `"html-2"`,
 `"markdown-2"`, `"plain_text-1"`) say what made it. A `<sup>` or `<sub>` of digits, with at most
 one sign, is printed in Unicode's own characters in a JATS or HTML text
-(`10³`, `H₂O`, `Ca²⁺`; *unreleased*, #952).
+(`10³`, `H₂O`, `Ca²⁺`; *0.6.0*, #952).
 
 **Spans count Unicode code points** (`char`s), half-open, never bytes, as
 Python's string indices do. Converting to UTF-16 or bytes is the caller's job,

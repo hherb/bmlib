@@ -548,7 +548,7 @@ class JATSParser:
 | `data` | `bytes` | Raw JATS XML content — **bytes, not `str`** |
 | `known_pmc_id` | `str` | Optional PMC ID, used to resolve a figure's or table's `<graphic>` href at render time. A bare numeric ID is prefixed with `PMC` |
 
-**Encodings** *(#762)*: the bytes are decoded as expat decodes them, by the byte-order mark and the XML declaration, in the six encodings expat knows itself: UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII. Any other declared name (`windows-1252`, `latin1`, `utf8`, `Shift_JIS`, …) raises `xml.sax.SAXParseException` before expat reads the document; before, it raised `LookupError` or `ValueError`, or was read through a Python codec. The Rust port's `jats_reader::decode` follows the same rule. Apart from the XML declaration at the very start, a processing instruction whose target is `xml` in any case (`<?XML …?>` anywhere, `<?xml …?>` after the start) is refused, as expat refuses it; Rust's reader refuses it too *(unreleased, #850)*.
+**Encodings** *(#762)*: the bytes are decoded as expat decodes them, by the byte-order mark and the XML declaration, in the six encodings expat knows itself: UTF-8, UTF-16, UTF-16LE, UTF-16BE, ISO-8859-1 and US-ASCII. Any other declared name (`windows-1252`, `latin1`, `utf8`, `Shift_JIS`, …) raises `xml.sax.SAXParseException` before expat reads the document; before, it raised `LookupError` or `ValueError`, or was read through a Python codec. The Rust port's `jats_reader::decode` follows the same rule. Apart from the XML declaration at the very start, a processing instruction whose target is `xml` in any case (`<?XML …?>` anywhere, `<?xml …?>` after the start) is refused, as expat refuses it; Rust's reader refuses it too *(0.15.0, #850)*.
 
 **Security:** external entity loading is disabled on the SAX parser (`feature_external_ges` and `feature_external_pes` are both set to `False`), so hostile XML cannot pull in external resources.
 
@@ -583,25 +583,25 @@ the journal title: a no-break, thin or hair space the publisher put between
 `Figure` and `1` reads as a plain space, as it already did in a caption
 *(0.12.0, #516)*. So is a cited `<source>`, the journal a reference names
 *(0.12.0, #518)*. A `<break/>` is white space between the words beside it
-*(unreleased, #868)*: `Recruiting<break/>NCT04248998` in a table cell read
+*(0.15.0, #868)*: `Recruiting<break/>NCT04248998` in a table cell read
 `RecruitingNCT04248998`, and the same in a title, a heading, an affiliation
 and a cited field. A word broken there after a hyphen or a slash goes on
 (`anti-<break/>inflammatory` reads `anti-inflammatory`), and in a table cell
 the minus sign on a marker keeps its space (`ER-<break/>42` beside an `ER+`
-reads `ER- 42`) *(unreleased, #874)*. The paragraphs, list items, labels and
+reads `ER- 42`) *(0.15.0, #874)*. The paragraphs, list items, labels and
 titles inside one table cell are parted too: `<p>64 (8.5)</p><p>67 (9.6)</p>`
 read `64 (8.5)67 (9.6)`. A word broken over two paragraphs goes on, as at a
-`<break/>` *(unreleased, #877)*. Table cells with text past the first rows'
+`<break/>` *(0.15.0, #877)*. Table cells with text past the first rows'
 width are no longer cut, and several `<table>`s in one `<table-wrap>` render as
-one `<table>` each *(unreleased, #873)*. A `rowspan` is read: its cell's text
-stands in every row it covers *(unreleased, #885)*. The digits of a `<sup>` or
+one `<table>` each *(0.15.0, #873)*. A `rowspan` is read: its cell's text
+stands in every row it covers *(0.15.0, #885)*. The digits of a `<sup>` or
 `<sub>`, with at most one sign, are printed as Unicode's own characters:
 `10<sup>3</sup>` reads `10³`, where it read `103`, and `Ca<sup>2+</sup>` reads
 `Ca²⁺`; any other script (`1,2`, `a`) is run into the text beside it
-*(unreleased, #952)*. `RENDERER_VERSION` is **13** at this writing: 4 for
+*(0.15.0, #952)*. `RENDERER_VERSION` is **13** at this writing: 4 for
 #497's `associated-data` section, 5 for #514, 6 for #516, 7 for #518, 8 for a
 `<role>` that is no part of the name it sits in, 9 for #868 and #874, 10 for
-#877, 11 for #873, 12 for #885 and 13 for #952 (8 to 13 unreleased), so a cache
+#877, 11 for #873, 12 for #885 and 13 for #952 (8 to 13 in 0.15.0), so a cache
 written by an earlier release is re-fetched once after an upgrade.
 
 **An exhibit the publisher did not number is rendered without one** *(changed,
@@ -647,8 +647,8 @@ pass.
 | `ref-list/ref/nlm-citation` (NLM 3.0) | Structured references, as `element-citation` *(0.11.0, #390)* |
 | `p/mixed-citation`, `p/citation` outside a `<ref>` | A `<mixed-citation>`, or a typeset `<citation>`, is printed in the sentence; an element-only one is counted — see below *(0.11.0, #391, #255)* |
 | `inline-formula` / `disp-formula` | Formulas, as one chosen encoding — see below *(0.11.0, #147)* |
-| `bold/italic/sub/sup/monospace` | Inline formatting; a `sub` or `sup` of digits as Unicode's characters *(unreleased, #952)* |
-| `break` | White space between the words beside it, wherever they land; nothing directly after a word's hyphen or slash, unless the hyphen is the minus sign on a marker *(unreleased, #868, #874)* |
+| `bold/italic/sub/sup/monospace` | Inline formatting; a `sub` or `sup` of digits as Unicode's characters *(0.15.0, #952)* |
+| `break` | White space between the words beside it, wherever they land; nothing directly after a word's hyphen or slash, unless the hyphen is the minus sign on a marker *(0.15.0, #868, #874)* |
 | `xref` | Cross-reference anchor links |
 | `sub-article`, `response` | **Ignored** — a whole article of its own, see below |
 | `sec[@sec-type="associated-data"]` | **Ignored** — Europe PMC's injected copy of the supplementary legends and data-availability statement, see below *(0.12.0, #497)* |
@@ -1201,7 +1201,7 @@ pass.
 >
 > **The marker comes with the note**, folded in as `"a — Adjusted for age."`.
 > A `<sup>` holding a letter is flattened into the cell it sits in, so the
-> rendered body still reads `12.3a` (a digit reads `12.3¹`, *unreleased*,
+> rendered body still reads `12.3a` (a digit reads `12.3¹`, *0.15.0*,
 > #952); with two footnotes, dropping the marker makes the mapping back
 > unrecoverable, which is a reference to nothing rather than a blank. The em
 > dash was chosen by measuring the deposit: 2 of 16,947 served notes already
@@ -1326,7 +1326,7 @@ pass.
 > A refused span is reported once per article at WARNING, because it is not
 > cosmetic: it shifts every later cell in its row one column left. See *What
 > the parser tells you when it goes wrong* below. A `rowspan` is refused by the
-> same rule *(unreleased, #885)*, which shifts cells in the rows below.
+> same rule *(0.15.0, #885)*, which shifts cells in the rows below.
 
 ### What the parser tells you when it goes wrong
 
@@ -1428,8 +1428,8 @@ when you need to check one.
 > | What the line reports | Issue |
 > |-----------------------|-------|
 > | `colspan` and `rowspan` values this parser would not honour | #129, #885 |
-> | table rows read as deposited, not fitting their table under the `rowspan`s over them *(unreleased)* | #885 |
-> | table rows at which the open `rowspan`s were dropped, one document's repeated text being bounded *(unreleased)* | #885 |
+> | table rows read as deposited, not fitting their table under the `rowspan`s over them *(0.15.0)* | #885 |
+> | table rows at which the open `rowspan`s were dropped, one document's repeated text being bounded *(0.15.0)* | #885 |
 > | `<contrib>`s collected as an author that yielded no name bmlib could read | #120, #140 |
 > | display formulas rendered but reaching no section, caption, cell or footnote | #177 |
 > | `<ref-list>` items refused as bibliography apparatus rather than article prose | #224 |
@@ -1850,7 +1850,7 @@ markup where there is any and the image only otherwise — where a table
 carries both, the markup is the better rendition and showing both renders one
 table twice.
 
-**A `<table-wrap>` may also carry several `<table>`s** *(changed, unreleased,
+**A `<table-wrap>` may also carry several `<table>`s** *(changed, 0.15.0,
 #873)*: the panels of one table, each usually with a header of its own.
 `html_content` then holds one `<table>` per panel, in the document's order.
 `header_rows` is the first panel's header, and `body_rows` holds everything
@@ -1864,7 +1864,7 @@ prints without one, some being the panel above continued; where that is the
 first panel, `header_rows` is empty.
 
 **A cell that spans rows is repeated in each row it covers** *(changed,
-unreleased, #885)*. With `<td rowspan="2">Mortality</td>` over a Drug and a
+0.15.0, #885)*. With `<td rowspan="2">Mortality</td>` over a Drug and a
 Placebo row, the rows read `Mortality | Drug | 5` and `Mortality | Placebo |
 12`, in `header_rows`, `body_rows`, `html_content` and the canonical text.
 `rowspan` used to be ignored, so the second row read `Placebo | 12` and its
@@ -2569,7 +2569,7 @@ anchored, case-insensitive pattern table (`"3.  Results"` matches: leading
 numbering and trailing punctuation are stripped first, after NFC). Besides
 English, the table holds the headings papers in German, French, Spanish,
 Portuguese, Italian, Dutch, Polish, Russian, Chinese and Japanese print
-*(unreleased, `"pdf-8"`, #932*: `Methoden`, `Résultats`, `材料与方法`,
+*(0.15.0, `"pdf-8"`, #932*: `Methoden`, `Résultats`, `材料与方法`,
 `参考文献`, `考察` …), each one counted in PMC's open-access papers in that language. A heading no
 anchored pattern claims is tried against a few less common names, as the
 whole heading only and at 0.7 *(0.13.0, `"pdf-7"`, #636)*: "Method",
@@ -2788,14 +2788,14 @@ Both sides are normalised — line-break hyphenation closed up, **lines holding
 nothing but a number dropped**, then NFKD, combining marks dropped,
 lowercased, reduced to `[a-z0-9]+` tokens joined by single spaces (each
 letter of a script written without spaces, Han, kana or Thai, is a token of
-its own *(unreleased, `"pdf-8"`, #931)*, so a Chinese title of three
+its own *(0.15.0, `"pdf-8"`, #931)*, so a Chinese title of three
 characters or more has three words or more and is found on page 1 like any
 other) — and the title is accepted when page 1's normalised text contains it
 **as whole tokens**. That absorbs case, the terminal period metadata usually
 drops, en-dash versus hyphen, ligatures, diacritics and the line break a
 wrapped title carries, while rejecting a string the paper never states.
 
-**Cyrillic, Greek and Korean titles** *(unreleased, `"pdf-9"`, #940)*: a
+**Cyrillic, Greek and Korean titles** *(0.15.0, `"pdf-9"`, #940)*: a
 token may also hold Cyrillic and Hangul letters, and Greek letters three or
 more together, so a Russian, Ukrainian, Greek or Korean title has words to
 count and to find. What that means in each script:
@@ -2988,7 +2988,7 @@ doc.converter_version                     # "jats-8"
   their level, content before the first one is an untitled level-1 section, a
   block element (`p`, `div`, `li`, `section`, `figcaption`, …) ends the
   running paragraph, inline markup runs on (a `<sup>` or `<sub>` of digits in
-  Unicode's characters, `10³`, *unreleased*, #952), and `<br>` is a space. A
+  Unicode's characters, `10³`, *0.15.0*, #952), and `<br>` is a space. A
   `<tr>` is a table row of its `<td>`/`<th>` cells. Both languages parse with html5ever
   (through markupever in Python, scraper in Rust), so a malformed page builds
   the same tree in both; the versions differ (0.40 and 0.39), and the shared
@@ -3053,9 +3053,9 @@ doc.converter_version                     # "jats-8"
   `OTHER`, *0.13.0*; `"pdf-7"` names "Method", "Result", "Discussions"
   and "Experimental" headings, *0.13.0*; `"pdf-8"` names headings in ten
   other languages and reads a title in a script without spaces, #931 and
-  #932, *unreleased*; `"pdf-9"` reads a title in Cyrillic, Greek or Korean,
-  #940, *unreleased*) and `HTML_CANONICAL_VERSION`. `"jats-8"` and `"html-2"`
-  print a script's digits as Unicode does (`10³`, #952, *unreleased*). A
+  #932, *0.15.0*; `"pdf-9"` reads a title in Cyrillic, Greek or Korean,
+  #940, *0.15.0*) and `HTML_CANONICAL_VERSION`. `"jats-8"` and `"html-2"`
+  print a script's digits as Unicode does (`10³`, #952, *0.15.0*). A
   stored canonical text whose version is older than the current one may be
   laid out differently now; what to do about that is the caller's call.
 - **Storing it**: `to_dict()` / `from_dict()` (Rust: serde, and

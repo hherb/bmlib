@@ -1,13 +1,61 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-28 (**#865 points 2 and 3,
-`fix/library-display-trace-865`**; before it PRs #937 to #973, each below or
-in the CHANGELOG). **0.14.0 is on PyPI** (checked 2026-12-16) and tagged
-`v0.14.0` on `e7b7c98a`. **Crate 0.5.0 is not published and will not be**
-(crates.io serves 0.4.0, checked 2026-12-27): the maintainer's call of
-2026-12-27 is to go straight to 0.6.0._
+_Last updated: 2026-12-28 (**release 0.15.0 and crate 0.6.0, cut on
+`release/0.15.0`**, stacked on PR #974; before it PRs #937 to #973, each
+below or in the CHANGELOG). **0.15.0 is cut, not yet published**: 0.14.0 is
+what PyPI serves (checked 2026-12-16, tagged `v0.14.0` on `e7b7c98a`).
+**Crate 0.5.0 was never published** (crates.io serves 0.4.0, checked
+2026-12-27): the maintainer's call of 2026-12-27 is to go straight to 0.6.0._
 
-## This branch: a record that held a bidi control is reported, a blank title is a gap (#865)
+## This branch: release 0.15.0 and crate 0.6.0
+
+`release/0.15.0`, **stacked on PR #974**: merge that first, and check
+ancestry, not the PR's state (`git merge-base --is-ancestor
+fix/library-display-trace-865 origin/main`).
+
+- **What the PR holds**: the version in its places (the five Python ones;
+  the workspace `Cargo.toml`, `Cargo.lock`, the FFI's README and
+  `bmlib_version()` doc, the crate manual's header; Rust's `BMLIB_VERSION`
+  with `analyzer_expected.json` regenerated), both changelogs promoted with
+  their repeated headings merged (a script checked that every line
+  survived), 203 `unreleased` markers promoted in the manuals and ROADMAP
+  (0.15.0, and 0.6.0 in the crate's manual), the README's *Upgrading to
+  0.15*, and ROADMAP's release row.
+- **The data answer was checked, not copied**: every version constant and
+  the modules named in the CHANGELOG's summary were diffed against
+  `v0.14.0`. `RENDERER_VERSION` 7 to 13, JATS canonical 1 to 8, HTML 1 to 2,
+  PDF 7 to 9, `CONTRADICTION_RULES_VERSION` 1 to 8, one new table; no
+  commit touched `bmlib.embed` or `bmlib.db`.
+- **`Cargo.lock` moved off four yanked versions**, which the crate's
+  packaging dry run reported: serde, serde_core and serde_derive 1.0.229 to
+  1.0.230, pin-project-lite 0.2.17 to 0.2.19. Nothing else in the lock
+  moved but the two workspace versions.
+- **Breaks the crate's changelog recorded only under *Added* or *Fixed***
+  are now listed under *Changed — breaking* too: four structs' new fields,
+  three enums' new variants, `read_second_look`'s return type and
+  `days_needing_fetch`'s new argument. Found by diffing `rust/bmlib/src`
+  against `v0.14.0` for public fields added to existing structs; enums and
+  signatures were read from the changelog only, not diffed.
+- **Rehearsed on the branch**: the suite with PostgreSQL required (12,880
+  passed, 24 skipped), ruff 0.15.20, mypy, the oracle check (46 clean),
+  `cargo fmt`, clippy, `cargo test` in CI's four configurations, `cargo
+  doc`, and the crate's publish dry run; then `release.yml`'s own gates on
+  the built artefacts (`uv build`, `twine check --strict`, `py.typed` in the
+  wheel) and the wheel installed with core dependencies only, one fresh
+  interpreter per module: 140 importable, 0 not.
+- **After the PR merges** (*Cutting a release*, below): tag `main`'s tip
+  `v0.15.0`, create the GitHub release (which publishes; the `pypi` gate is
+  the maintainer's), then publish crate 0.6.0 from a clean worktree of the
+  merge commit (HANDOVER_RUST, *Publishing to crates.io*) and remove the
+  token link.
+- **Not done here**: the marker sweep did not reflow the paragraphs it
+  shortened (as 0.14.0's did not); the specs under `docs/superpowers/` keep
+  their markers, as historical records.
+- **Still owed after the release**: the day samplers on 2027-01-05 (#759,
+  #833; the settle periods are bounds until then, and the notes say so),
+  #496 with the FFI work, and the downstream re-pins listed below.
+
+## PR #974: a record that held a bidi control is reported, a blank title is a gap (#865)
 
 Python, Rust and the FFI; the maintainer's calls of 2026-12-28. DECISIONS,
 *A record's display text is cleaned, its label refused*.
@@ -235,12 +283,10 @@ have one white space between its registry's letters and its number (#908).
   the full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's
   `europepmc` ledger rows orphaned without a report note, wording differences
   between Python's and Rust's errors, two manual examples that do not run.
-- **For the release PR**: both languages break, so 0.15.0 and crate 0.6.0.
-  Six version places (Rust's `BMLIB_VERSION` and its oracle corpus among
-  them), about 93 "unreleased" markers outside the changelogs, and
-  Unreleased's two Added and two Fixed headings to merge. The day samplers
-  for #833 and #759 are due again on 2027-01-05; until then the settle
-  constants are bounds, and the notes must not call them measured.
+- **For the release PR** (done, above): both languages break, so 0.15.0 and
+  crate 0.6.0. The day samplers for #833 and #759 are due again on
+  2027-01-05; until then the settle constants are bounds, and the notes do
+  not call them measured.
 - **Not checked by the review**: Windows and Linux branches of `library/`, a
   live model, an iCloud folder, the crate's publish rehearsal, and code
   unchanged since 0.14.0 beyond where the new code calls it.
@@ -307,7 +353,8 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 
 - **The appraisal file** (PR #827, format `bmlib.rob_appraisals` version 1,
-  unreleased, so free to change; StudyAnalyzer's plans 4b and 4c consume it).
+  released in 0.15.0, so a change to it now needs a new format version;
+  StudyAnalyzer's plans 4b and 4c consume it).
   A repeated member name is refused (#828, PR #832); StudyAnalyzer's design
   (the plan's R7) still says the last copy wins. Not done: Rust parses the
   text twice on every read (matters only if a 128 MB file's read shows).
@@ -316,7 +363,7 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
   case it moves to the other paper's row on the first re-fetch, apart from
   the record's child rows. Not filed; the maintainer's call.
 
-## Merged since the 0.14.0 release (all Unreleased; detail in the CHANGELOGs)
+## Merged since the 0.14.0 release (all in 0.15.0; detail in the CHANGELOGs)
 
 What is still owed from them (the release notes must say the rest):
 
@@ -455,7 +502,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.14.0, on PyPI and tagged**. The version lives in **five** places
+- **Version 0.15.0, cut on `release/0.15.0`; 0.14.0 is on PyPI and tagged**.
+  The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only
   `bmlib/__init__.py` is guarded by anything but this list.
@@ -580,7 +628,10 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   `# type: ignore[code]` with its reason, never a per-module
   `ignore_missing_imports`.
 - Session workflow: the `nextsession` skill; post-review fix-up: `fixall`.
-- **Cutting a release** (0.4.0 through 0.11.0 were all cut this way): bump the
+- **Cutting a release** (0.4.0 through 0.15.0 were all cut this way; run
+  `cargo publish -p bmlib --dry-run` first, since it names yanked versions in
+  `Cargo.lock`, and count the markers with `git ls-files`, since a grep of
+  the tree also counts scratch files): bump the
   version in the **five** places, promote the CHANGELOG's `[Unreleased]` body
   under a dated heading with a prose summary (merging repeated sub-headings,
   which sessions add at the top, with a check that every line survives, and

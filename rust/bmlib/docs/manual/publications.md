@@ -44,7 +44,7 @@ over `serde_json::Value`. `DownloadDay::from_json` refuses a row with no
 
 `ensure_schema` creates `publications`, `fulltext_sources`, `download_days`,
 `download_day_parts`, `retraction_notices`, `publication_grants`,
-`publication_affiliations` and `publication_record_ids` *(unreleased)*, and
+`publication_affiliations` and `publication_record_ids` *(0.6.0)*, and
 adds columns a database written by an older bmlib lacks. Call it once after upgrading: `store_publication` names every
 column in its `INSERT`.
 
@@ -60,7 +60,7 @@ A record with neither DOI nor PMID (an OpenAlex work or a Europe PMC preprint
 or AGR record that lacks both) is found again by the source's own ID instead
 (#794):
 `store_publication_with_record_id(db, &mut pub_, …, Some((source, id)))`
-*(unreleased)*, which `sync()` calls with the record's `source_record_id`.
+*(0.6.0)*, which `sync()` calls with the record's `source_record_id`.
 Rows the DOI, the PMID and the record ID find apart are consolidated into one,
 the DOI's row kept first, then the PMID's. **A DOI or PMID outranks a record
 ID**: a row the ID finds holding a different DOI or PMID is another paper, kept
@@ -163,19 +163,19 @@ assert!(matches!(unnamed, Err(ReplaceError::MissingSource(_))));
 When a record's DOI and PMID point at two different stored rows, the rows are
 consolidated into the DOI's row before the merge, moving each child-row source
 the kept row lacks. Unless either row holds a different value of the other
-identifier *(unreleased)*: then they are two papers and the record's link is
+identifier *(0.6.0)*: then they are two papers and the record's link is
 wrong (#803), so both are kept, the record merges into the DOI's row without
 its PMID or PMCID, and a WARNING names both rows and the record's source.
 Its grants, affiliations and full-text URLs go to the row holding no DOI or
 PMID that differs from the record's, and to neither when both contradict it,
 and a row only the record ID finds is kept apart, its ID moved to the DOI row
-*(unreleased)* (#824). A DOI (or PMID) that finds one row only, holding a
-different PMID (or DOI), is the same wrong link *(unreleased)*: the record is
+*(0.6.0)* (#824). A DOI (or PMID) that finds one row only, holding a
+different PMID (or DOI), is the same wrong link *(0.6.0)*: the record is
 stored apart, without the identifier that row holds (#806), unless it carries
 that row's title (folded, punctuation aside): then it merges into the row
-without the identifier the row contradicts *(unreleased)* (#888). After a
+without the identifier the row contradicts *(0.6.0)* (#888). After a
 store the record holds the identifiers it was stored under, so its DOI or PMID
-finds the row again *(unreleased)* (#888).
+finds the row again *(0.6.0)* (#888).
 `get_publication_by_pmid`, `get_grants` (insertion order) and
 `get_author_affiliations` (by `position`) read back; `add_fulltext_source` adds
 one location and returns `false` for a `(publication, url)` pair already held.
@@ -222,7 +222,7 @@ built-ins only `europepmc` is opt-in.
 | `biorxiv`, `medrxiv` | `biorxiv::BiorxivFetcher::new(client, server)` | reads `/pubs`; `settle_days` = `BIORXIV_SETTLE_DAYS` (90) |
 | `biorxiv-details`, `medrxiv-details` | `biorxiv::BiorxivFetcher::new(client, server).with_endpoint(Endpoint::Details)` | reads `/details`; `settle_days` = `DETAILS_SETTLE_DAYS` (7) |
 | `openalex` | `openalex::OpenAlexFetcher { client }` | `email` config (required by the descriptor), optional `api_key` |
-| `europepmc` | `europepmc::EuropePmcFetcher { client }` (`walk` over any `SearchPages`; `HttpSearchPages` percent-encodes) | **opt-in**; `query` config (required), optional `email`; walks a day as the records first indexed on it (`FIRST_IDATE`) or whose full text arrived on it (`FT_CDATE`; unreleased, #792); `settle_days` = `EUROPEPMC_SETTLE_DAYS` (3, fixed before measurement, #833) and `recheck_age_percent` = `EUROPEPMC_RECHECK_AGE_PERCENT` (50, #858); does not sleep (`RATE_LIMIT_SECONDS` is for the caller's transport) |
+| `europepmc` | `europepmc::EuropePmcFetcher { client }` (`walk` over any `SearchPages`; `HttpSearchPages` percent-encodes) | **opt-in**; `query` config (required), optional `email`; walks a day as the records first indexed on it (`FIRST_IDATE`) or whose full text arrived on it (`FT_CDATE`; 0.6.0, #792); `settle_days` = `EUROPEPMC_SETTLE_DAYS` (3, fixed before measurement, #833) and `recheck_age_percent` = `EUROPEPMC_RECHECK_AGE_PERCENT` (50, #858); does not sleep (`RATE_LIMIT_SECONDS` is for the caller's transport) |
 
 `fetchers::europepmc`'s `normalize` also turns one Europe PMC search hit into a
 `FetchedRecord` for `lookup_record`. The sync source holds a walk to the first
