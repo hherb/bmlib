@@ -122,6 +122,22 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **`find_passage` looks past an opening article the window left out** (#971,
+  Python and Rust; found by PR 970's review, and on `main` before it).
+  `Non-a priori analyses were reported in …` was cited at 0.98 for
+  `A priori analyses were reported, in …`. A fuzzy window starts after a
+  space, so it began at `priori`, and #950's test saw the article before it
+  and not the negation joined to the article. When the quote opens with an
+  article that the window leaves out, the source's article before the window
+  is now looked past, and the match is rejected with
+  `PassageContradiction.NEGATION` and the window's similarity. A window that
+  keeps its article is tested as before (`non-A the results …`, where the
+  `A` is a name). `CONTRADICTION_RULES_VERSION` is 8.
+  - **Only an accepted near-verbatim match can move, and only to a
+    rejection.**
+  - **Not covered**: a quote that leaves the article out altogether
+    (`Priori analyses were reported, in …`). The negation is then a word
+    further off, which #950's rule does not see.
 - **`find_passage` looks for a near-verbatim place when every verbatim one is
   passed over** (#968, Python and Rust; the maintainer's call of 2026-12-27).
   A quote whose every exact occurrence starts just past a negation (#950) was

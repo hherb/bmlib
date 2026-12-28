@@ -39,7 +39,8 @@
 //! the passage (#632, #651): a differing number, negation or direction word, or
 //! a word replaced or moved, the reason reported as [`PassageContradiction`]. So
 //! is one that starts just past a negation while the passage reads as a whole
-//! sentence (#950), and one whose exponent the passage lost ("10³" quoted as
+//! sentence (#950; an opening article a fuzzy window left out is looked past,
+//! #971), and one whose exponent the passage lost ("10³" quoted as
 //! "103", #528); an exact match is passed over for either, and with none left
 //! the fuzzy search runs for another place, where a window that overlaps one
 //! passed over is no candidate (#968).
@@ -121,7 +122,7 @@ const KANA_VOICING_MARKS: [char; 2] = ['\u{3099}', '\u{309a}'];
 /// to how a passage is cut into tokens, since each can turn an accepted quote
 /// into a rejected one or back. Python's `CONTRADICTION_RULES_VERSION`, held
 /// equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 7;
+pub const CONTRADICTION_RULES_VERSION: u32 = 8;
 
 /// Differing tokens that state a number without a digit (#651).
 pub const NUMBER_WORDS: &[&str] = &[
@@ -760,8 +761,9 @@ impl std::error::Error for InvalidSimilarity {}
 /// it accepts one the match is rejected with similarity 1.0 and
 /// [`PassageContradiction::Negation`]. A fuzzy match whose window starts so is
 /// rejected the same way, with its own similarity where no occurrence was
-/// passed over. A clause quoted without either sign ("differ significantly"
-/// from "did not differ significantly") is accepted.
+/// passed over; an opening article the window left out is looked past (#971).
+/// A clause quoted without either sign ("differ significantly" from "did not
+/// differ significantly") is accepted.
 ///
 /// An occurrence is passed over in the same way, and a fuzzy match rejected,
 /// with [`PassageContradiction::Number`] when the source's number has an
@@ -822,7 +824,15 @@ pub fn find_passage(
         let end = at + norm_passage.len();
         if loses_exponent(at..end) {
             lost_exponent = true;
-        } else if starts_past_negation(first, &norm_passage, &original, &norm_text, &offsets, at) {
+        } else if starts_past_negation(
+            first,
+            &norm_passage,
+            &original,
+            &norm_text,
+            &offsets,
+            at,
+            false,
+        ) {
             past_negation = true;
         } else {
             return Ok(accepted(&original, &offsets, at, end, 1.0, true));
@@ -874,14 +884,21 @@ pub fn find_passage(
     if best_similarity < min_similarity {
         return Ok(rejected(best_similarity, None));
     }
+    let quoted_tokens = tokens(&norm_passage);
+    let window_tokens = tokens(&norm_text[best_start..best_end]);
+    // The window may leave out the article the passage opens with (#971).
+    let past_article = window_tokens.first() != quoted_tokens.first()
+        && quoted_tokens
+            .first()
+            .is_some_and(|word| ARTICLES.contains(&word.as_str()));
     let reason = if loses_exponent(best_start..best_end) {
         Some(PassageContradiction::Number)
     } else {
         let before = tokens_before(&original, &norm_text, &offsets, best_start);
         let after = tokens_after(&original, &norm_text, &offsets, best_end);
         contradiction(
-            &tokens(&norm_passage),
-            &tokens(&norm_text[best_start..best_end]),
+            &quoted_tokens,
+            &window_tokens,
             &before,
             &after,
             &BTreeSet::new(),
@@ -908,6 +925,7 @@ pub fn find_passage(
             &norm_text,
             &offsets,
             best_start,
+            past_article,
         )
         .then_some(PassageContradiction::Negation)
     });
@@ -1222,7 +1240,11 @@ fn powers(
 /// a negation ([`is_negation`]). Any symbol but a clause mark is looked past
 /// (the hyphen of "Non-significant", a bracket, a quote mark); a word or number
 /// between the two, a citation marker's too, ends the walk, so a negation
-/// further off is not seen.
+/// further off is not seen. With `past_article` (a fuzzy match's window left
+/// out the article the passage opens with) the source's article before `at` is
+/// looked past too (#971): "A priori analyses were reported, in ..." is located
+/// in "Non-a priori analyses were reported in ..." as "priori ...", since a
+/// window starts after a space and the "a" is joined to the "Non-".
 fn starts_past_negation(
     first: Option<char>,
     passage: &[char],
@@ -1230,6 +1252,7 @@ fn starts_past_negation(
     text: &[char],
     offsets: &[usize],
     at: usize,
+    past_article: bool,
 ) -> bool {
     let capitalised =
         first.is_some_and(char::is_uppercase) && !original[offsets[at]].is_uppercase();
@@ -1248,7 +1271,10 @@ fn starts_past_negation(
     }
     tokens_before(original, text, offsets, at)
         .iter()
-        .find(|&token| is_word(token) || ends_clause(token))
+        .find(|&token| {
+            let article = past_article && ARTICLES.contains(&token.as_str());
+            (is_word(token) && !article) || ends_clause(token)
+        })
         .is_some_and(|token| is_word(token) && is_negation(token))
 }
 

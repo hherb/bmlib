@@ -3421,6 +3421,92 @@
     "min_similarity_at_least": 0.95,
     "contradiction": "number"
    }
+  },
+  {
+   "name": "near-past-a-negation-glued-to-an-article-left-out",
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "Non-a priori analyses were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "near-past-a-negation-slash-before-an-article-left-out",
+   "passage": "An effect was seen, in the primary paper for both treatment groups.",
+   "text": "It was not/an effect was seen in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "min_similarity_at_least": 0.95,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "near-past-another-word-glued-to-an-article-left-out",
+   "passage": "A priori analyses were reported, in the primary paper for both treatment groups.",
+   "text": "Then-a priori analyses were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 7,
+    "end": 84,
+    "text": "priori analyses were reported in the primary paper for both treatment groups.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "near-past-a-negation-glued-to-an-article-left-out-clause",
+   "passage": "a priori analyses were reported, in the primary paper for both treatment groups",
+   "text": "Non-a priori analyses were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 6,
+    "end": 83,
+    "text": "priori analyses were reported in the primary paper for both treatment groups.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "near-past-a-negation-glued-to-a-name-article-kept",
+   "passage": "The results were reported, in the primary paper for both treatment groups.",
+   "text": "In hepatitis non-A the results were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 19,
+    "end": 92,
+    "text": "the results were reported in the primary paper for both treatment groups.",
+    "min_similarity_at_least": 0.95
+   }
+  },
+  {
+   "name": "near-past-a-negation-glued-to-a-name-quote-opening-on-a-dash",
+   "passage": "- Results were reported, in the primary paper for both treatment groups.",
+   "text": "In hepatitis non-A results were reported in the primary paper for both treatment groups.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 19,
+    "end": 88,
+    "text": "results were reported in the primary paper for both treatment groups.",
+    "min_similarity_at_least": 0.95
+   }
   }
  ],
  "invalid_thresholds": [

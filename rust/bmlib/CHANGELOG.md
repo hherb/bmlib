@@ -141,6 +141,12 @@ The Python library is documented separately, in the repository's
 
 ### Fixed
 
+- **`find_passage` looks past an opening article the window left out** (#971,
+  as in Python; the argument is the root `CHANGELOG.md`'s). A passage that
+  opens with an article was located one word in where the source joins a
+  negation to that article (`Non-a priori …`), and so was cited for the
+  opposite claim. It is now rejected with `PassageContradiction::Negation`
+  and the window's similarity. `CONTRADICTION_RULES_VERSION` is 8.
 - **`find_passage` looks for a near-verbatim place when every verbatim one is
   passed over** (#968, as in Python; the argument is the root
   `CHANGELOG.md`'s). A passage whose every exact occurrence starts just past a
