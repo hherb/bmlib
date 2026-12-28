@@ -1,17 +1,16 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-28 (**release 0.15.0 and crate 0.6.0, cut on
-`release/0.15.0`**, stacked on PR #974; before it PRs #937 to #973, each
-below or in the CHANGELOG). **0.15.0 is cut, not yet published**: 0.14.0 is
-what PyPI serves (checked 2026-12-16, tagged `v0.14.0` on `e7b7c98a`).
-**Crate 0.5.0 was never published** (crates.io serves 0.4.0, checked
-2026-12-27): the maintainer's call of 2026-12-27 is to go straight to 0.6.0._
+_Last updated: 2026-12-28 (**0.15.0 and crate 0.6.0 are released**, from
+PRs #974 and #975; before them PRs #937 to #973, each below or in the
+CHANGELOG). **PyPI serves 0.15.0** (uploaded 2026-12-28T11:12Z, tagged
+`v0.15.0` on `50355658`, the merge of PR #975) and **crates.io serves
+0.6.0** (2026-12-28T11:10Z, from the same commit). **Crate 0.5.0 was never
+published.** Next is the FFI work: Swift and Kotlin libraries from
+`bmlib-ffi`, starting with #496._
 
-## This branch: release 0.15.0 and crate 0.6.0
+## Release 0.15.0 and crate 0.6.0 (PR #975, merged and published)
 
-`release/0.15.0`, **stacked on PR #974**: merge that first, and check
-ancestry, not the PR's state (`git merge-base --is-ancestor
-fix/library-display-trace-865 origin/main`).
+`release/0.15.0` was stacked on PR #974 and merged after it.
 
 - **What the PR holds**: the version in its places (the five Python ones;
   the workspace `Cargo.toml`, `Cargo.lock`, the FFI's README and
@@ -43,11 +42,14 @@ fix/library-display-trace-865 origin/main`).
   the built artefacts (`uv build`, `twine check --strict`, `py.typed` in the
   wheel) and the wheel installed with core dependencies only, one fresh
   interpreter per module: 140 importable, 0 not.
-- **After the PR merges** (*Cutting a release*, below): tag `main`'s tip
-  `v0.15.0`, create the GitHub release (which publishes; the `pypi` gate is
-  the maintainer's), then publish crate 0.6.0 from a clean worktree of the
-  merge commit (HANDOVER_RUST, *Publishing to crates.io*) and remove the
-  token link.
+- **Published 2026-12-28**: `main`'s tip `50355658` is tagged `v0.15.0`
+  (its tree is the release PR's head, which passed all 21 checks), the
+  GitHub release ran `release.yml` to the end with the maintainer approving
+  the `pypi` gate, and crate 0.6.0 went out from a clean worktree of the
+  tag (HANDOVER_RUST, *Publishing to crates.io*). Checked afterwards:
+  `bmlib==0.15.0` installed from PyPI into a fresh environment imports with
+  `py.typed` beside it, and a throwaway crate built against the registry's
+  0.6.0. The token link is removed.
 - **Not done here**: the marker sweep did not reflow the paragraphs it
   shortened (as 0.14.0's did not); the specs under `docs/superpowers/` keep
   their markers, as historical records.

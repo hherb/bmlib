@@ -1,5 +1,9 @@
 # HANDOVER — the Rust port of bmlib
 
+_2026-12-28. **0.6.0 is on crates.io** (2026-12-28T11:10Z) with Python's 0.15.0, from `50355658`,
+the merge of PR #975 and the commit tagged `v0.15.0`. The paragraph below is what it holds, and
+*Publishing to crates.io* how it was checked. The token link is removed._
+
 _2026-12-28. **0.6.0 is cut, not yet published**, on `release/0.15.0` with Python's 0.15.0. The
 workspace version is bumped (and `bmlib_version()`'s doc, the FFI README, the manual's header),
 `BMLIB_VERSION` is `"0.15.0"` with the analyzer oracle regenerated, and `bmlib/CHANGELOG.md` has
@@ -120,6 +124,14 @@ same way and needs no `--test-threads=1`, because each test creates its own
 database.
 
 ## Publishing to crates.io
+
+**`bmlib` 0.6.0 is published** (2026-12-28T11:10Z) from `50355658`, the merge of PR #975 and
+the commit tagged `v0.15.0` for the Python library; `.cargo_vcs_info.json` records it and no
+`dirty` flag. Consumed as 0.4.0 was: a throwaway crate depending on `bmlib = "=0.6.0"` (no
+default features) called `sanitize_identifier` and printed the same two identifiers below.
+**0.5.0 was never published**, so crates.io goes from 0.4.0 to 0.6.0. The worktree was outside
+the repository, so `CARGO_HOME` named this checkout's `rust/.cargo-home` by its absolute path,
+with a separate `CARGO_TARGET_DIR`.
 
 **`bmlib` 0.4.0 is published** (2026-11-10T02:37Z) from `161849c0`, the merge of PR #736 and
 the commit tagged `v0.13.0` for the Python library; `.cargo_vcs_info.json` records it and no
