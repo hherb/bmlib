@@ -1,6 +1,6 @@
 # Distributing bmlib-ffi: a Swift package and an Android library
 
-_2026-12-29. Status: draft, awaiting the maintainer's approval. Builds on PR
+_2026-12-29. Status: approved by the maintainer 2026-12-29. Builds on PR
 #977 (the settled FFI contract)._
 
 ## Intent
@@ -50,9 +50,8 @@ workflows and about 200 lines of Gradle.
 - **Maven Central is permanent.** A version can be neither replaced nor
   removed. It requires a verified namespace, a GPG signature on every file, a
   sources and a javadoc jar, and a complete POM.
-- `bmlib.org` is not registered (checked 2026-12-29), so `org.bmlib` cannot be
-  verified as a namespace without buying the domain. The Maven group need not
-  match the Kotlin package, which stays `org.bmlib.ffi`.
+- The namespace is `org.bmlib`, matching the Kotlin package `org.bmlib.ffi`.
+  The maintainer registered `bmlib.org` (Cloudflare) on 2026-12-29 for it.
 
 ## Approaches
 
@@ -75,7 +74,7 @@ import Bmlib
 
 ```kotlin
 // build.gradle.kts: JNA and the R8 rules come with it
-implementation("io.github.hherb:bmlib-android:0.7.0")
+implementation("org.bmlib:bmlib-android:0.7.0")
 import org.bmlib.ffi.parseJats
 ```
 
@@ -120,7 +119,7 @@ It also declares `extension LibraryError: CustomStringConvertible {}`, which
 the FFI's README tells every app to add. Adding it later would clash with an
 app's own copy, so it goes in from the first version.
 
-### 3. `io.github.hherb:bmlib-android`
+### 3. `org.bmlib:bmlib-android`
 
 A small Gradle project under `rust/bmlib-ffi/android/`: the generated Kotlin,
 the `arm64-v8a` and `x86_64` libraries, `minSdk` 26, a dependency on JNA's
@@ -190,8 +189,9 @@ CHANGELOG, ROADMAP, HANDOVER and the release recipe are updated.
 No key or password passes through a session.
 
 1. Allow the creation of the public repository `hherb/bmlib-swift`.
-2. Sign in to central.sonatype.com **with GitHub**, which normally grants
-   `io.github.hherb` at once, and create a user token.
+2. Sign in to central.sonatype.com, add the namespace `org.bmlib`, put the
+   verification key it shows into a DNS TXT record on `bmlib.org` itself (not a
+   subdomain), verify, and create a user token.
 3. Create a GPG key and publish its public half.
 4. Create a deploy key with write access for `bmlib-swift`.
 5. Store these as secrets in two GitHub environments: `bmlib-swift`, and
@@ -200,25 +200,21 @@ No key or password passes through a session.
 The builds, their tests and the release files need none of this, so work can
 start before it is done.
 
-## Calls made here, to correct if wrong
+## Calls made here, approved with the design
 
-1. **The group is `io.github.hherb`**: free and verified through GitHub.
-   Permanent once used. The alternative is `org.bmlibrarian`, by a DNS record
-   on bmlibrarian.org.
+1. **The group is `org.bmlib`**, permanent once used, so the domain has to stay
+   registered.
 2. **The names** `bmlib-swift`, `Bmlib` and `bmlib-android`.
 3. **One approval, for Maven only.** A bad Swift tag can be deleted; a Maven
    version cannot.
 4. **The privacy reasons** are copied from bmlibrarian_lite's app. They are a
    statement to Apple in the maintainer's name.
 
-## Open: the maintainer's to answer
+## Licence
 
-**Licence.** Everything ships as AGPL-3.0-or-later, as bmlib does. The
-maintainer's own apps are unaffected, since a copyright holder is not bound by
-their own licence. Other people's closed-source apps could not use the
-packages, and the AGPL is widely held to conflict with the App Store's terms.
-The draft assumes **no exception**, and the README says so plainly. An
-exception could be added in any later version.
+**The maintainer's call of 2026-12-29: everything stays AGPL-3.0-or-later, with
+no exception.** Software whose authors do not share theirs is not to be
+encouraged to build on it. The READMEs state the licence plainly.
 
 ## Left to the builder
 
