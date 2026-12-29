@@ -1,7 +1,7 @@
 # HANDOVER — bmlib development
 
 _Last updated: 2026-12-29 (**bmlib-ffi is ready to be published** as a Swift
-package and an Android library, PR #982, stacked on #976 and #977).
+package and an Android library, PR #982).
 **0.15.0 is on PyPI and crate 0.6.0 on crates.io** (2026-12-28, both from
 `50355658`, tagged `v0.15.0`); crate 0.5.0 was never published._
 
@@ -39,7 +39,7 @@ plan of the same date; how to use and publish: `rust/bmlib-ffi/README.md`.
 - **Next**: widen the interface as an app asks; the HTTP transport (#492); log
   forwarding (#694, adds only).
 
-## PR #977 (open): bmlib-ffi's contract is settled (#496, #491, #493)
+## PR #977 (merged 2026-12-29): bmlib-ffi's contract is settled (#496, #491, #493)
 
 The PR body is the record. **For the maintainer to confirm, three choices**: a
 list index is an `i32`; `JATS_OUTPUT_VERSION` starts at 1 and its digest covers
