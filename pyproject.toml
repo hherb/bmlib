@@ -76,7 +76,8 @@ pdf = ["pymupdf>=1.28.2"]
 # the BOM rule). MIT. psutil reads the memory of the child process the parse
 # runs in (#723: html5ever can build elements with the square of a page's
 # length, and markupever holds the GIL, so only another process can stop it). BSD.
-html = ["markupever>=0.4.0", "psutil>=5.9"]
+# Below 1: 1.0.0 dropped the `markupever.dom` module this reads (#979).
+html = ["markupever>=0.4.0,<1", "psutil>=5.9"]
 # `meca` supplies httpx only: the S3 transport of bmlib.fulltext.meca (listing
 # and downloading medRxiv's / bioRxiv's MECA archives). Signing and reading S3's
 # replies are stdlib.

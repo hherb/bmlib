@@ -6,8 +6,6 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
-The Python library is unchanged since 0.15.0.
-
 ### Added
 
 - **bmlib for Swift and Android apps, published with each release**
@@ -17,6 +15,13 @@ The Python library is unchanged since 0.15.0.
   the GitHub release. AGPL-3.0-or-later, as everything here. The first version
   comes with the next release. `rust/bmlib-ffi/README.md` says how to use them,
   and `rust/bmlib/CHANGELOG.md` what changed in the interface.
+
+### Fixed
+
+- **`bmlib[html]` asks for markupever below 1** (#979). markupever 1.0.0
+  (2026-12-28) dropped the `markupever.dom` module, so in a fresh install
+  `canonical_from_html` raised an `ImportError` that said to install the extra
+  already installed. With 0.15.0, install `markupever<1` beside it.
 
 ## [0.15.0] — 2026-12-28
 
