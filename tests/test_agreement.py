@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from typing import Any
 
@@ -149,6 +150,11 @@ def test_an_override_is_the_verdict_and_a_departure() -> None:
     assert (ben.domain_verdicts, ben.domain_departures) == (1, 0)
 
 
+def test_an_overall_override_where_nothing_was_derived_departs_from_nothing() -> None:
+    rep = report(file(ANN, [appraisal(1, [D1_LOW], overalls=[(None, "high")])]))
+    assert (rep.conformance[0].overall_verdicts, rep.conformance[0].overall_departures) == (0, 0)
+
+
 def test_an_answer_to_a_question_no_longer_applicable_is_no_value() -> None:
     # Ann first answered 3.1 with N and went on, then changed it to Y: 3.2 no longer applies.
     leftover = domain("D3", {"3.1": "Y", "3.2": "N"}, "low", 0)
@@ -166,6 +172,22 @@ def test_a_domain_one_did_not_assess_leaves_its_questions_out() -> None:
     )
     assert rep.pairs[0].items["D1"].only_b == 1  # A is the machine
     assert "1.1" not in rep.pairs[0].items
+
+
+def test_a_question_not_answered_is_no_value() -> None:
+    part = domain("D1", {"1.1": "Y", "1.2": None, "1.3": None}, None)
+    rep = report(file(ANN, [appraisal(1, [part])]), file(BEN, [appraisal(2, [D1_LOW])]))
+    assert cell(rep, "1.1", "Y", "Y") == 1
+    assert rep.pairs[0].items["1.2"].only_b == 1
+
+
+def test_a_gap_is_no_comparison_of_two_texts() -> None:
+    d2 = domain("D2", {"2.1": "N"}, "low", 0)
+    other = {"paper": paper(text="other")}
+    rep = report(file(ANN, [appraisal(1, [D1_LOW, d2])]), file(BEN, [appraisal(2, [d2]) | other]))
+    d1 = rep.pairs[0].items["D1"]
+    assert (d1.only_a, d1.papers, d1.text_differs) == (1, (), 0)
+    assert rep.pairs[0].items["D2"].text_differs == 1
 
 
 # --- which appraisal counts ---------------------------------------------------
@@ -211,6 +233,28 @@ def test_a_revision_after_the_reveal_is_not_read() -> None:
     assert cell(rep, "D1", "low", "low") == 1
 
 
+def test_the_earliest_is_by_freezing_then_by_starting() -> None:
+    ben = file(BEN, [appraisal(3, [D1_LOW])])
+    # 1 was started first and frozen last.
+    late = [appraisal(1, [D1_HIGH], day=1, frozen_day=3), appraisal(2, [D1_LOW], day=2)]
+    assert left(report(file(ANN, late), ben)) == [(LeftOutReason.SECOND_APPRAISAL, (uid(1),))]
+    tied = [appraisal(1, [D1_HIGH], day=2, frozen_day=3), appraisal(2, [D1_LOW], frozen_day=3)]
+    assert left(report(file(ANN, tied), ben)) == [(LeftOutReason.SECOND_APPRAISAL, (uid(1),))]
+
+
+def test_not_blind_is_named_before_set_aside() -> None:
+    rep = report(file(ANN, [appraisal(1, [D1_LOW], blind=False, set_aside=True)]))
+    assert left(rep) == [(LeftOutReason.NOT_BLIND, (uid(1),))]
+
+
+def test_an_apps_own_appraisal_naming_an_outcome_it_lacks_is_left_out() -> None:
+    d2 = domain("D2", {"2.1": "N"}, "low", 0)
+    own = _set(file(ANN, [appraisal(1, [d2])]))
+    damaged = dataclasses.replace(own.appraisals[0], outcomes=())
+    rep = agreement_report([dataclasses.replace(own, appraisals=(damaged,))])
+    assert left(rep) == [(LeftOutReason.OUTCOMES_MISMATCH, (uid(1),))]
+
+
 # --- one record, many files ---------------------------------------------------
 
 
@@ -238,6 +282,35 @@ def test_one_run_in_two_reviewers_files_is_one_record() -> None:
     rep = report(file(ANN, runs=[shared]), file(BEN, [appraisal(1, [D1_LOW])], [shared]))
     assert [(p.a, p.b) for p in rep.pairs] == [(0, 2)]  # no pair of the machine with itself
     assert comparisons(rep, "D1") == 1
+
+
+def test_a_reviewers_two_papers_both_count_and_one_text_does_not_join_them() -> None:
+    over = D1_LOW | {"override": "high"}
+    second = {"paper": paper(pmid="2", doi=None)}  # the same text, another trial
+    rep = report(
+        file(ANN, [appraisal(1, [over]), appraisal(2, [over]) | second]),
+        file(BEN, [appraisal(3, [D1_LOW]), appraisal(4, [D1_LOW]) | second]),
+    )
+    assert (len(rep.papers), rep.left_out) == (2, ())
+    assert rep.pairs[0].items["D1"].papers == (0, 1)
+    assert cell(rep, "D1", "high", "low") == 2
+    ann = rep.conformance[0]
+    assert (ann.domain_verdicts, ann.domain_departures) == (2, 2)
+
+
+def test_the_latest_copy_of_a_run_is_used() -> None:
+    old, new = (file(ANN, runs=[run(1, [d])], day=day) for day, d in ((1, D1_HIGH), (2, D1_LOW)))
+    ben = file(BEN, [appraisal(2, [D1_LOW])])
+    for files in ((old, new, ben), (new, old, ben)):
+        assert cell(report(*files), "D1", "low", "low") == 1
+
+
+def test_an_appraisal_and_a_run_with_one_uuid_keep_their_own_papers() -> None:
+    second = {"paper": paper(pmid="2", doi=None)}
+    rep = report(file(ANN, [appraisal(1, [D1_LOW])], [run(1, [D1_LOW]) | second]))
+    assert (len(rep.papers), rep.pairs) == (2, ())
+    rep = report(file(ANN, [appraisal(1, [D1_LOW])], [run(1, [D1_LOW], rules=EARLIER_RULES)]))
+    assert left(rep) == [(LeftOutReason.DIFFERENT_RULES, (uid(1),))]
 
 
 # --- machines -----------------------------------------------------------------
@@ -276,6 +349,11 @@ def test_every_two_runs_of_one_machine_meet_the_older_as_a() -> None:
     assert cell(rep, "D1", "high", "low") == 1  # 1 then 3
     assert cell(rep, "D1", "low", "low") == 1  # 2 then 3
     assert rep.pairs[0].items["D1"].papers == (0,)
+
+
+def test_of_two_runs_made_at_once_the_greater_uuid_is_newer() -> None:
+    rep = report(file(ANN, runs=[run(2, [D1_LOW]), run(1, [D1_HIGH])]))
+    assert cell(rep, "D1", "high", "low") == 1
 
 
 def test_a_paired_runs_outcomes_are_its_appraisals() -> None:
@@ -325,6 +403,17 @@ def test_a_machines_overall_is_its_escalation_steps() -> None:
     assert cell(rep, "overall", "some_concerns", "low") == 1
 
 
+def test_a_step_that_failed_or_gave_no_verdict_is_a_gap() -> None:
+    d2 = domain("D2", {"2.1": "N"}, "low", 0)
+    failed = domain("D2", {}, None, 0)
+    ann = appraisal(1, [d2], overalls=[("low", None)])
+    rep = report(file(ANN, [ann], [run(2, [failed], overalls=[None])]))
+    assert {i: (t.only_a, t.only_b, t.papers) for i, t in rep.pairs[0].items.items()} == {
+        "overall": (0, 1, ()),
+        "D2": (0, 1, ()),
+    }
+
+
 # --- papers -------------------------------------------------------------------
 
 
@@ -369,6 +458,46 @@ def test_a_paper_with_conflicting_identifiers_is_left_out_whole() -> None:
     assert (rep.pairs, rep.conformance) == ((), ())
 
 
+def test_a_preprint_or_pmc_id_joins_papers_and_an_empty_title_is_passed_over() -> None:
+    bare: dict[str, Any] = {"pmid": None, "doi": None}
+    refs = [
+        paper(**bare, ppr="PPR5", text="a", title=""),
+        paper(**bare, ppr="PPR5", pmc_id="PMC7", text="b"),
+        paper(**bare, pmc_id="PMC7", text="c"),
+    ]
+    rep = report(
+        *(file(0xA0 + i, [appraisal(i + 1, [D1_LOW]) | {"paper": p}]) for i, p in enumerate(refs))
+    )
+    assert [(p.pprs, p.pmc_ids, p.title) for p in rep.papers] == [(("PPR5",), ("PMC7",), "A trial")]
+
+
+@pytest.mark.parametrize(
+    "ids",
+    [
+        ({"doi": "10.1000/a"}, {"doi": "10.1000/b"}),
+        ({"ppr": "PPR1"}, {"ppr": "PPR2"}),
+        ({"pmc_id": "PMC1"}, {"pmc_id": "PMC2"}),
+    ],
+)
+def test_every_kind_of_identifier_can_conflict(ids: tuple[dict[str, str], ...]) -> None:
+    rep = report(
+        *(file(0xA0 + i, [appraisal(i + 1, []) | {"paper": paper(**x)}]) for i, x in enumerate(ids))
+    )
+    assert left(rep) == [(LeftOutReason.CONFLICTING_IDENTIFIERS, (uid(1), uid(2)))]
+
+
+def test_a_conflict_names_the_record_that_brings_it_though_not_used() -> None:
+    cat = appraisal(3, [D1_LOW], blind=False) | {"paper": paper(pmid="9")}
+    rep = report(
+        file(ANN, [appraisal(1, [D1_LOW])]), file(BEN, [appraisal(2, [D1_LOW])]), file(0xC0, [cat])
+    )
+    assert left(rep) == [
+        (LeftOutReason.NOT_BLIND, (uid(3),)),
+        (LeftOutReason.CONFLICTING_IDENTIFIERS, (uid(1), uid(2), uid(3))),
+    ]
+    assert (rep.left_out[1].raters, rep.pairs) == ((0, 1, 2), ())
+
+
 # --- outcomes -----------------------------------------------------------------
 
 
@@ -381,9 +510,21 @@ def test_outcome_keys() -> None:
     assert outcome_key("x", None) != outcome_key("x", "6 months")
     assert outcome_key("HbA1c <7%", None) != outcome_key("HbA1c ≥7%", None)
     assert outcome_key("CD4+ count", None) != outcome_key("CD4− count", None)
+    assert len({outcome_key(f"x {c}", None) for c in "<>≤≥=+−±%"}) == 9
+    assert outcome_key("???", None) != outcome_key("---", None)
     assert outcome_key("HbA1c<7 %", None) == outcome_key("hba1c < 7%", None)
     assert outcome_key("कि", None) != outcome_key("की", None)
     assert outcome_key("ΝΟΣΟΣ", None) == outcome_key("νοσοσ", None)
+
+
+def test_one_name_at_two_timepoints_is_two_outcomes() -> None:
+    two = [domain("D2", {"2.1": "N"}, v, i) for i, v in enumerate(("low", "high"))]
+    ann = appraisal(1, two, [("Pain", "6 weeks"), ("Pain", "1 year")])
+    rep = report(file(ANN, [ann]), file(BEN, [appraisal(2, two[:1], [("pain", "1 Year")])]))
+    assert cell(rep, "D2", "high", "low") == 1
+    assert [(x.reason, x.outcome) for x in rep.left_out] == [
+        (LeftOutReason.OUTCOME_UNMATCHED, OutcomeName("Pain", "6 weeks"))
+    ]
 
 
 def test_the_second_of_two_outcomes_with_one_key_is_left_out() -> None:
@@ -430,6 +571,40 @@ def test_records_under_different_rules_do_not_meet() -> None:
         (LeftOutReason.RULES_NOT_KNOWN, (0, 1), (uid(1), uid(3))),
         (LeftOutReason.DIFFERENT_RULES, (1, 2), (uid(1), uid(4))),
     ]
+
+
+def test_a_reviewers_rules_are_their_first_records() -> None:
+    a = appraisal(1, [D1_LOW], rules=EARLIER_RULES)
+    a["versions"].append(
+        appraisal(1, [D1_LOW])["versions"][0] | {"number": 1, "kind": "after_reveal"}
+    )
+    rep = report(file(ANN, [a]), file(BEN, [appraisal(2, [D1_LOW])]))
+    assert left(rep) == [(LeftOutReason.DIFFERENT_RULES, (uid(1), uid(2)))]
+
+
+def test_two_machines_meet_under_each_version_of_the_rules_both_have() -> None:
+    runs = [
+        run(1, [D1_LOW], prompt=4),
+        run(2, [D1_LOW], prompt=4, rules=EARLIER_RULES),
+        run(3, [D1_HIGH], prompt=5),
+        run(4, [D1_LOW], prompt=5, rules=EARLIER_RULES),
+    ]
+    rep = report(file(ANN, runs=runs))
+    assert [(p.a, p.b) for p in rep.pairs] == [(0, 0), (0, 1), (1, 1)]
+    assert cell(rep, "D1", "low", "high", pair=1) == 1  # 1 and 3
+    assert cell(rep, "D1", "low", "low", pair=1) == 1  # 2 and 4
+
+
+def test_rules_not_known_is_listed_where_questions_would_have_met() -> None:
+    def d2(n: int, outcome: str) -> dict[str, Any]:
+        d = domain("D2", {"2.1": "N"}, "low", 0)
+        return appraisal(n, [d], [outcome], rules=EARLIER_RULES)
+
+    rep = report(file(ANN, [d2(1, "Pain")]), file(BEN, [d2(2, "pain")]))
+    assert left(rep) == [(LeftOutReason.RULES_NOT_KNOWN, (uid(1), uid(2)))]
+    assert list(rep.pairs[0].items) == ["D2"]
+    rep = report(file(ANN, [d2(1, "Pain")]), file(BEN, [d2(2, "Death")]))
+    assert {x.reason for x in rep.left_out} == {LeftOutReason.OUTCOME_UNMATCHED}
 
 
 # --- reading and pooling ------------------------------------------------------

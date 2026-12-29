@@ -7204,9 +7204,12 @@ the values each range still lets through.
 
 - **A paper whose records disagree on an identifier is left out whole**, though
   they share another. The records may be of two papers, and a comparison across
-  two papers would count as disagreement; the list names every record, so a
-  wrong identifier can be found and corrected. Test:
-  `test_a_paper_with_conflicting_identifiers_is_left_out_whole`.
+  two papers would count as disagreement. A record that would not have been
+  compared (not blind, say) can cause this too: it also links the others to the
+  paper. So the list names every record, and a wrong identifier can be found
+  and corrected. Tests:
+  `test_a_paper_with_conflicting_identifiers_is_left_out_whole`,
+  `test_a_conflict_names_the_record_that_brings_it_though_not_used`.
 - **A failed or partial newest run is not filled from an older one**, so a new
   run can lower the number of comparisons. Filling would mix two runs into a
   record nobody made. But a run that names no outcome is no record, so a run

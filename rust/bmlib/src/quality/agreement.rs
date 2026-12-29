@@ -247,10 +247,17 @@ fn normalise(text: &str) -> String {
 }
 
 /// The matching key of an outcome; a blank timepoint is the same as none.
+///
+/// A name with nothing to normalise (`???`) is its own key, as written.
 #[must_use]
 pub fn outcome_key(name: &str, timepoint: Option<&str>) -> OutcomeKey {
+    let normalised = normalise(name);
     OutcomeKey {
-        name: normalise(name),
+        name: if normalised.is_empty() {
+            name.to_string()
+        } else {
+            normalised
+        },
         timepoint: normalise(timepoint.unwrap_or_default()),
     }
 }
@@ -399,10 +406,12 @@ pub enum LeftOutReason {
     /// The run is paired with an appraisal no set holds, so its outcomes have no
     /// names.
     AppraisalMissing,
-    /// The record names an outcome that is not one of its own, or the run's
-    /// appraisal is on another text.
+    /// A paired run names an outcome its appraisal does not have, or rests on
+    /// another text than it. (An appraisal that names an outcome it does not have
+    /// is listed so too; no file the reader accepts holds one.)
     OutcomesMismatch,
-    /// The run names no outcome: not covered, or it ended before that step.
+    /// The run has no outcome to name: the paper was not covered, the run ended
+    /// before that step, or it (or its appraisal) found none. Its D1 is not used.
     NoOutcomes,
     /// The outcome has the key of an earlier one of its record, which is used.
     DuplicateOutcome,
@@ -434,7 +443,8 @@ pub struct LeftOut {
     pub paper: usize,
     /// Whose it is, as indices into `raters`: one rater for a record, the two of
     /// a pair (twice the same for a machine with itself), all the paper's for
-    /// conflicting identifiers.
+    /// conflicting identifiers, those of records that would not have been compared
+    /// included.
     pub raters: Vec<usize>,
     /// The UUIDs of the appraisals and runs concerned. For an unmatched outcome,
     /// the record that names it, then the other's; the raters stand in the same
@@ -451,7 +461,7 @@ pub struct AgreementReport {
     pub raters: Vec<Rater>,
     /// Every paper a record is about.
     pub papers: Vec<Paper>,
-    /// Every two raters with a paper in common, in rater order.
+    /// Every two raters with records used of one paper, in rater order.
     pub pairs: Vec<PairTally>,
     /// For each reviewer with a record used.
     pub conformance: Vec<Conformance>,
@@ -567,7 +577,7 @@ fn group_papers(refs: &[&PaperRef]) -> (Vec<usize>, Vec<Paper>) {
 ///
 /// The key is `None` for D1, which is judged per paper. A value is its place in
 /// [`item_values`]. `answers` holds the applicable answers of each domain
-/// assessed, under rules this bmlib knows. `made` orders a machine's runs (empty
+/// assessed, none of them under rules this bmlib does not know. `made` orders a machine's runs (empty
 /// for an appraisal, a rater's only one), and `conformance` holds a reviewer's
 /// four counts of [`Conformance`].
 #[derive(Default)]
@@ -598,14 +608,19 @@ impl Record<'_> {
             self.verdicts
                 .insert((wire_text(domain), key.cloned()), verdict as usize);
         }
-        if self.rules == ROB2_ALGORITHM_VERSION {
-            let values: HashMap<_, _> = applicable_questions(domain, given)
-                .into_iter()
-                .filter_map(|q| given.get(q).map(|a| (q, *a as usize)))
-                .collect();
-            if !values.is_empty() {
-                self.answers.insert((domain, key.cloned()), values);
+        let at = (domain, key.cloned());
+        if self.rules != ROB2_ALGORITHM_VERSION {
+            if !given.is_empty() {
+                self.answers.insert(at, HashMap::new());
             }
+            return;
+        }
+        let values: HashMap<_, _> = applicable_questions(domain, given)
+            .into_iter()
+            .filter_map(|q| given.get(q).map(|a| (q, *a as usize)))
+            .collect();
+        if !values.is_empty() {
+            self.answers.insert(at, values);
         }
     }
 
@@ -639,8 +654,8 @@ fn departs(derived: Option<Judgement>, override_: Option<Judgement>) -> bool {
 
 /// Whether every outcome index is below `count`.
 ///
-/// The reader checks this only within one file, and a run's appraisal may come
-/// from another.
+/// The reader checks this only within one file: a run's appraisal may come from
+/// another, and an app's own records never went through it.
 fn fits(mut indexes: impl Iterator<Item = Option<u64>>, count: usize) -> bool {
     indexes.all(|i| i.is_none_or(|i| i < count as u64))
 }
@@ -716,7 +731,9 @@ impl Tallies {
     }
 
     /// Count every item of one outcome, or of the paper when `key` is `None`.
-    fn compare(&mut self, a: &Record, b: &Record, key: Option<&OutcomeKey>) {
+    /// Returns whether both answered questions of one domain.
+    fn compare(&mut self, a: &Record, b: &Record, key: Option<&OutcomeKey>) -> bool {
+        let mut both_answered = false;
         let both = (a, b);
         let verdict = |tallies: &mut Self, item: &'static str| {
             let at = (item, key.cloned());
@@ -733,11 +750,13 @@ impl Tallies {
             let at = (domain, key.cloned());
             // When one did not assess the domain, that is a gap, not 'not applicable'.
             if let (Some(qa), Some(qb)) = (a.answers.get(&at), b.answers.get(&at)) {
+                both_answered = true;
                 for q in questions(domain) {
                     self.add(q, both, (qa.get(q), qb.get(q)));
                 }
             }
         }
+        both_answered
     }
 
     /// The tallies counted, each paper once.
@@ -757,7 +776,12 @@ struct Builder<'s> {
     machine: HashMap<(&'s str, u64), usize>,
     human: HashMap<&'s str, usize>,
     papers: Vec<Paper>,
-    paper_of: HashMap<&'s str, usize>,
+    /// Apart from `run_paper`, since nothing stops an appraisal and a run from
+    /// having one UUID.
+    appraisal_paper: HashMap<&'s str, usize>,
+    run_paper: HashMap<&'s str, usize>,
+    /// By paper, whose each of its records is, used or not.
+    owners: HashMap<usize, Vec<(usize, &'s str)>>,
     left: Vec<LeftOut>,
     /// By paper and rater, newest first; a human has one.
     used: BTreeMap<usize, BTreeMap<usize, Vec<Record<'s>>>>,
@@ -775,9 +799,9 @@ fn leave(reason: LeftOutReason, record: &Record, outcome: Option<OutcomeName>) -
     }
 }
 
-/// The UUIDs of `records`, sorted, each once.
-fn uuids<'r>(records: impl IntoIterator<Item = &'r Record<'r>>) -> Vec<String> {
-    let distinct: BTreeSet<&str> = records.into_iter().map(|r| r.uuid).collect();
+/// `uuids` sorted, each once.
+fn distinct<'r>(uuids: impl IntoIterator<Item = &'r str>) -> Vec<String> {
+    let distinct: BTreeSet<&str> = uuids.into_iter().collect();
     distinct.into_iter().map(str::to_string).collect()
 }
 
@@ -806,22 +830,35 @@ impl<'s> Builder<'s> {
                 label: label.clone(),
             });
         }
-        let records: Vec<(&str, &PaperRef)> = merged
+        let refs: Vec<&PaperRef> = merged
             .appraisals
-            .iter()
-            .map(|(uuid, (_, a))| (*uuid, &a.paper))
-            .chain(merged.runs.iter().map(|(uuid, r)| (*uuid, &r.paper)))
+            .values()
+            .map(|(_, a)| &a.paper)
+            .chain(merged.runs.values().map(|r| &r.paper))
             .collect();
-        let refs: Vec<&PaperRef> = records.iter().map(|(_, p)| *p).collect();
         let (places, papers) = group_papers(&refs);
-        let paper_of = records.iter().map(|(u, _)| *u).zip(places).collect();
+        let (of_appraisals, of_runs) = places.split_at(merged.appraisals.len());
+        let mut owners: HashMap<usize, Vec<(usize, &str)>> = HashMap::new();
+        let mut appraisal_paper = HashMap::new();
+        for ((uuid, (reviewer, _)), &p) in merged.appraisals.iter().zip(of_appraisals) {
+            appraisal_paper.insert(*uuid, p);
+            owners.entry(p).or_default().push((human[reviewer], uuid));
+        }
+        let mut run_paper = HashMap::new();
+        for ((uuid, r), &p) in merged.runs.iter().zip(of_runs) {
+            run_paper.insert(*uuid, p);
+            let rater = machine[&(r.model.as_str(), r.versions.rob2_prompt)];
+            owners.entry(p).or_default().push((rater, uuid));
+        }
         Builder {
             merged,
             raters,
             machine,
             human,
             papers,
-            paper_of,
+            appraisal_paper,
+            run_paper,
+            owners,
             left: Vec::new(),
             used: BTreeMap::new(),
             pairs: BTreeMap::new(),
@@ -846,7 +883,9 @@ impl<'s> Builder<'s> {
                 out.insert(uuid, LeftOutReason::SetAside);
             } else if let Some(frozen) = frozen {
                 let rank = (frozen, a.started_at.as_str(), *uuid);
-                let place = first.entry((reviewer, self.paper_of[uuid])).or_insert(rank);
+                let place = first
+                    .entry((reviewer, self.appraisal_paper[uuid]))
+                    .or_insert(rank);
                 *place = rank.min(*place);
             } else {
                 out.insert(uuid, LeftOutReason::NoFirstRecord);
@@ -859,7 +898,7 @@ impl<'s> Builder<'s> {
             let mut record = Record {
                 uuid,
                 rater: self.human[reviewer],
-                paper: self.paper_of[uuid],
+                paper: self.appraisal_paper[uuid],
                 rules: a.versions.first().map_or("", |v| &v.algorithm_version),
                 text: &a.paper.text.sha256,
                 ..Record::default()
@@ -898,7 +937,7 @@ impl<'s> Builder<'s> {
             let mut record = Record {
                 uuid: &run.uuid,
                 rater: self.machine[&(run.model.as_str(), run.versions.rob2_prompt)],
-                paper: self.paper_of[run.uuid.as_str()],
+                paper: self.run_paper[run.uuid.as_str()],
                 rules: &run.versions.algorithm,
                 text: &run.paper.text.sha256,
                 made: &run.created_at,
@@ -958,17 +997,19 @@ impl<'s> Builder<'s> {
     /// Tally every pair of raters on every paper.
     fn compare(&mut self) {
         let papers = &self.papers;
+        let owners = &self.owners;
         let left = &mut self.left;
         let pairs = &mut self.pairs;
         self.used.retain(|&p, raters| {
             let paper = &papers[p];
             let ids = [&paper.pmids, &paper.pprs, &paper.dois, &paper.pmc_ids];
             if ids.iter().any(|values| values.len() > 1) {
+                let whose: BTreeSet<usize> = owners[&p].iter().map(|(rater, _)| *rater).collect();
                 left.push(LeftOut {
                     reason: LeftOutReason::ConflictingIdentifiers,
                     paper: p,
-                    raters: raters.keys().copied().collect(),
-                    records: uuids(raters.values().flatten()),
+                    raters: whose.into_iter().collect(),
+                    records: distinct(owners[&p].iter().map(|(_, uuid)| *uuid)),
                     outcome: None,
                 });
                 return false;
@@ -1052,7 +1093,7 @@ fn different_rules(all_a: &[Record], all_b: &[Record]) -> LeftOut {
         reason: LeftOutReason::DifferentRules,
         paper: all_a[0].paper,
         raters: vec![all_a[0].rater, all_b[0].rater],
-        records: uuids(all_a.iter().chain(all_b)),
+        records: distinct(all_a.iter().chain(all_b).map(|r| r.uuid)),
         outcome: None,
     }
 }
@@ -1093,13 +1134,16 @@ fn repeat(tallies: &mut Tallies, left: &mut Vec<LeftOut>, runs: &[Record]) {
 /// from the newest of each, an outcome from the newest that names it.
 fn tally(tallies: &mut Tallies, left: &mut Vec<LeftOut>, of_a: &[&Record], of_b: &[&Record]) {
     let (a, b) = (of_a[0], of_b[0]);
-    tallies.compare(a, b, None);
-    let mut met = vec![a, b];
+    let mut answered = Vec::new();
+    if tallies.compare(a, b, None) {
+        answered.extend([a.uuid, b.uuid]);
+    }
     let (named_a, named_b) = (newest_naming(of_a), newest_naming(of_b));
     for (key, ra) in &named_a {
         if let Some(rb) = named_b.get(key) {
-            tallies.compare(ra, rb, Some(key));
-            met.extend([ra, rb]);
+            if tallies.compare(ra, rb, Some(key)) {
+                answered.extend([ra.uuid, rb.uuid]);
+            }
         }
     }
     for (named, others, other) in [(&named_a, &named_b, b), (&named_b, &named_a, a)] {
@@ -1115,12 +1159,12 @@ fn tally(tallies: &mut Tallies, left: &mut Vec<LeftOut>, of_a: &[&Record], of_b:
             }
         }
     }
-    if a.rules != ROB2_ALGORITHM_VERSION {
+    if !answered.is_empty() && a.rules != ROB2_ALGORITHM_VERSION {
         left.push(LeftOut {
             reason: LeftOutReason::RulesNotKnown,
             paper: a.paper,
             raters: vec![a.rater, b.rater],
-            records: uuids(met),
+            records: distinct(answered),
             outcome: None,
         });
     }
@@ -1198,6 +1242,7 @@ mod tests {
         assert_ne!(key("x"), outcome_key("x", Some("6 months")));
         assert_ne!(key("HbA1c <7%"), key("HbA1c ≥7%"));
         assert_ne!(key("CD4+ count"), key("CD4− count"));
+        assert_ne!(key("???"), key("---"));
         assert_eq!(key("HbA1c<7 %"), key("hba1c < 7%"));
         assert_ne!(key("कि"), key("की"));
         assert_eq!(key("ΝΟΣΟΣ"), key("νοσοσ"));

@@ -89,12 +89,13 @@ def paper(text: str = "text", **ids: Any) -> dict[str, Any]:
 
 def domain(
     name: str,
-    answers: dict[str, str],
+    answers: dict[str, str | None],
     derived: str | None,
     outcome: int | None = None,
     override: str | None = None,
 ) -> dict[str, Any]:
-    """One domain as a reviewer judged it; :func:`run` turns it into a step."""
+    """One domain as a reviewer judged it; :func:`run` turns it into a step, a failed
+    one when nothing was *derived*."""
     used = {"protocol": False, "registry": False, "supplement": False}
     return {
         "domain": name,
@@ -108,15 +109,21 @@ def domain(
     }
 
 
-def _names(names: list[str] | None, count: int) -> list[str]:
-    """The outcomes' names: *names*, or *count* standing ones."""
-    return names if names is not None else [f"Outcome {i}" for i in range(count)]
+Names = list[str] | list[tuple[str, str]]
+"""Outcomes by name, or by name and timepoint."""
+
+
+def _names(names: Names | None, count: int) -> list[dict[str, str | None]]:
+    """The outcomes' names and timepoints: *names*, or *count* standing ones."""
+    given = names if names is not None else [f"Outcome {i}" for i in range(count)]
+    pairs = [(o, None) if isinstance(o, str) else o for o in given]
+    return [{"name": name, "timepoint": timepoint} for name, timepoint in pairs]
 
 
 def appraisal(
     n: int,
     domains: list[dict[str, Any]],
-    outcomes: list[str] | None = None,
+    outcomes: Names | None = None,
     *,
     overalls: tuple[tuple[str | None, str | None], ...] | list[tuple[str | None, str | None]] = (),
     count: int = 1,
@@ -124,10 +131,12 @@ def appraisal(
     frozen: bool = True,
     set_aside: bool = False,
     day: int = 1,
+    frozen_day: int | None = None,
     rules: str = ROB2_ALGORITHM_VERSION,
     paired: tuple[int, ...] | list[int] = (),
 ) -> dict[str, Any]:
-    """An Appraisal with a first record of *domains* and *overalls* (derived, override)."""
+    """An Appraisal with a first record of *domains* and *overalls* (derived, override),
+    started on *day* and frozen on it too unless *frozen_day* is given."""
     return {
         "uuid": uid(n),
         "paper": paper(),
@@ -141,8 +150,7 @@ def appraisal(
         "design": None,
         "rct_layout": None,
         "outcomes": [
-            {"name": name, "timepoint": None, **NO_RESULT, "from_proposed": None}
-            for name in _names(outcomes, count)
+            {**name, **NO_RESULT, "from_proposed": None} for name in _names(outcomes, count)
         ],
         "paired_runs": [uid(p) for p in paired],
         "compared_run": None,
@@ -153,7 +161,7 @@ def appraisal(
                 "algorithm_version": rules,
                 "ladder_version": LADDER_VERSION,
                 "created_at": on(day),
-                "frozen_at": on(day) if frozen else None,
+                "frozen_at": on(frozen_day or day) if frozen else None,
                 "closed_at": None,
                 "domains": domains,
                 "overalls": [
@@ -171,8 +179,8 @@ def appraisal(
     }
 
 
-def _step(kind: str, result: dict[str, Any], **at: Any) -> dict[str, Any]:
-    """A done Step."""
+def _step(kind: str, result: dict[str, Any] | None, **at: Any) -> dict[str, Any]:
+    """A Step, done unless *at* says otherwise."""
     base = {"kind": kind, "domain": None, "outcome": None, "status": "done", "condensed": False}
     return base | {"failure": None, "result": result} | at
 
@@ -180,9 +188,9 @@ def _step(kind: str, result: dict[str, Any], **at: Any) -> dict[str, Any]:
 def run(
     n: int,
     domains: list[dict[str, Any]] | tuple[()] = (),
-    outcomes: list[str] | None = None,
+    outcomes: Names | None = None,
     *,
-    overalls: list[str] | tuple[()] = (),
+    overalls: list[str | None] | tuple[()] = (),
     count: int = 1,
     day: int = 1,
     prompt: int = PROMPT,
@@ -194,19 +202,21 @@ def run(
     names = _names(outcomes, count)
     steps = []
     if appraisal is None and names:
-        proposed = [
-            {"name": name, "timepoint": None, **NO_RESULT, "result_error": None, **LOST}
-            for name in names
-        ]
+        proposed = [{**name, **NO_RESULT, "result_error": None, **LOST} for name in names]
         steps.append(_step("outcomes", {"outcomes": proposed}))
     for d in domains:
+        at = {"domain": d["domain"], "outcome": d["outcome"]}
+        if d["derived"] is None:
+            failure = {"message": "rate limited", "retryable": True, "status": 429}
+            steps.append(_step("domain", None, status="failed", failure=failure, **at))
+            continue
         answers = [
             {"question": a["question"], "answer": a["answer"], "reasoning": "", **LOST}
             for a in d["answers"]
         ]
         result = {"judgement": d["derived"], "ignored": [], "facts_outcome": None}
         result |= {"answers": answers, "d5": None}
-        steps.append(_step("domain", result, domain=d["domain"], outcome=d["outcome"]))
+        steps.append(_step("domain", result, **at))
     for i, overall in enumerate(overalls):
         result = {"escalation": "not_needed", "escalate": None, "reasoning": None}
         steps.append(_step("escalation", result | {"overall": overall, "ladder": None}, outcome=i))
@@ -266,6 +276,7 @@ ANN, BEN, CAT = 0xA0, 0xB0, 0xC0
 
 D1_LOW = domain("D1", {"1.1": "Y", "1.2": "Y", "1.3": "N"}, "low")
 D1_HIGH = domain("D1", {"1.1": "PY", "1.2": "N", "1.3": "NI"}, "high")
+D1_PART = domain("D1", {"1.1": "Y", "1.2": None, "1.3": None}, None)
 
 
 def assessed(low: bool, outcome: int = 0) -> list[dict[str, Any]]:
@@ -308,6 +319,14 @@ def cases() -> list[tuple[str, list[dict[str, Any]]]]:
         paper(pmid=None, doi=None, text="c"),
         paper(pmid=None, doi=None, ppr="PPR5", text="d"),
     ]
+    three = ("low", "some_concerns", "high")
+    second_paper = {"paper": paper(pmid="2", doi=None)}
+    judged_again = appraisal(1, [D1_LOW], rules=EARLIER_RULES)
+    judged_again["versions"] += [
+        appraisal(1, [D1_LOW])["versions"][0] | {"number": 1, "kind": "after_reveal"}
+    ]
+    failed = domain("D2", {}, None, 0)
+    bare: dict[str, Any] = {"pmid": None, "doi": None}
     return [
         ("no file", []),
         (
@@ -353,11 +372,11 @@ def cases() -> list[tuple[str, list[dict[str, Any]]]]:
                 file(
                     ANN,
                     [
-                        appraisal(1, [D1_LOW], blind=False),
+                        appraisal(1, [D1_LOW], blind=False, set_aside=True),
                         appraisal(2, [D1_LOW], set_aside=True),
                         appraisal(3, [D1_LOW], frozen=False),
                         appraisal(4, []) | {"versions": []},
-                        appraisal(5, [D1_HIGH], day=3),
+                        appraisal(5, [D1_HIGH], day=1, frozen_day=3),
                         appraisal(6, [D1_LOW], day=2),
                     ],
                 ),
@@ -479,6 +498,132 @@ def cases() -> list[tuple[str, list[dict[str, Any]]]]:
                     [run(2, [D1_LOW]), run(3, [D1_LOW], rules=EARLIER_RULES)],
                 ),
                 file(BEN, [appraisal(4, [D1_LOW])]),
+            ],
+        ),
+        (
+            "outcomes apart by their timepoint, and names without a word",
+            [
+                file(
+                    ANN,
+                    [
+                        appraisal(
+                            1,
+                            [domain("D2", {"2.1": "N"}, v, i) for i, v in enumerate(three)],
+                            [("Pain", "6 weeks"), ("Pain", "1 year"), "???"],
+                        )
+                    ],
+                ),
+                file(BEN, [appraisal(2, [d2["high"]], [("pain", "1 Year"), "---"])]),
+            ],
+        ),
+        (
+            "two papers of each reviewer, on one text",
+            [
+                file(
+                    ANN,
+                    [
+                        appraisal(1, [D1_LOW | {"override": "high"}]),
+                        appraisal(2, [D1_LOW | {"override": "high"}]) | second_paper,
+                    ],
+                ),
+                file(BEN, [appraisal(3, [D1_LOW]), appraisal(4, [D1_HIGH]) | second_paper]),
+            ],
+        ),
+        (
+            "the first record's rules, not a revision's",
+            [file(ANN, [judged_again]), file(BEN, [appraisal(2, [D1_LOW])])],
+        ),
+        (
+            "the latest copy of a run",
+            [
+                file(ANN, runs=[run(1, [D1_LOW])], day=3),
+                file(ANN, runs=[run(1, [D1_HIGH])], day=2),
+                file(BEN, [appraisal(2, [D1_LOW])]),
+            ],
+        ),
+        (
+            "questions not answered and steps that failed",
+            [
+                file(
+                    ANN,
+                    [appraisal(1, [D1_PART, d2["low"]], overalls=[("low", None)])],
+                    [run(2, [D1_LOW, failed], overalls=[None])],
+                )
+            ],
+        ),
+        (
+            "two machines under two versions of the rules",
+            [
+                file(
+                    ANN,
+                    runs=[
+                        run(1, [D1_LOW], prompt=4),
+                        run(2, [D1_LOW], prompt=4, rules=EARLIER_RULES),
+                        run(3, [D1_HIGH]),
+                        run(4, [D1_LOW], rules=EARLIER_RULES),
+                    ],
+                )
+            ],
+        ),
+        (
+            "rules not known, where questions would have met and where not",
+            [
+                file(
+                    ANN,
+                    [appraisal(1, [d2["low"]], ["Pain"], rules=EARLIER_RULES)],
+                    [
+                        run(2, [d2["low"]], ["Pain"], rules=EARLIER_RULES),
+                        run(3, [d2["low"]], ["Death"], day=2, rules=EARLIER_RULES),
+                    ],
+                ),
+                file(BEN, [appraisal(4, [d2["low"]], ["Fever"], rules=EARLIER_RULES)]),
+            ],
+        ),
+        (
+            "papers by a preprint or PMC ID, one untitled, and one text's gap",
+            [
+                file(0xD0 + i, [appraisal(i + 1, d) | {"paper": p}])
+                for i, (p, d) in enumerate(
+                    [
+                        (paper(**bare, ppr="PPR5", text="a", title=""), [D1_LOW]),
+                        (paper(**bare, ppr="PPR5", pmc_id="PMC7", text="b"), [d2["low"]]),
+                        (paper(**bare, pmc_id="PMC7", text="c"), [D1_LOW]),
+                    ]
+                )
+            ],
+        ),
+        (
+            "each identifier that can conflict",
+            [
+                file(0xD0 + i, [appraisal(i + 1, [D1_LOW]) | {"paper": p}])
+                for i, p in enumerate(
+                    [
+                        paper(pmid="1", doi="10.1000/a"),
+                        paper(pmid="1", doi="10.1000/b"),
+                        paper(pmid="2", doi=None, ppr="PPR1"),
+                        paper(pmid="2", doi=None, ppr="PPR2"),
+                        paper(pmid="3", doi=None, pmc_id="PMC1"),
+                        paper(pmid="3", doi=None, pmc_id="PMC2"),
+                    ]
+                )
+            ],
+        ),
+        (
+            "a conflict that a record not used brings",
+            [
+                file(ANN, [appraisal(1, [D1_LOW])]),
+                file(BEN, [appraisal(2, [D1_LOW])]),
+                file(CAT, [appraisal(3, [D1_LOW], blind=False) | {"paper": paper(pmid="9")}]),
+            ],
+        ),
+        (
+            "an appraisal and a run with one uuid",
+            [
+                file(
+                    ANN,
+                    [appraisal(1, [D1_LOW]), appraisal(2, [D1_LOW]) | second_paper],
+                    [run(1, [D1_LOW]) | second_paper, run(2, [D1_LOW], rules=EARLIER_RULES)],
+                )
             ],
         ),
     ]

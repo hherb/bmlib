@@ -18,7 +18,7 @@ that read as oversights are in DECISIONS (*agreement between raters*).
   (`RISK_ANSWERS` in `scripts/make_rob2_algorithm.py`) against the red answers
   of the RoB 2 guidance, pages 17, 28, 29, 45, 54, 63 and 64.
 - **Compared once, not kept**: both languages on 3,000 random record sets
-  (8,443 pairs, every reason for leaving out), all equal.
+  (8,421 pairs, every reason for leaving out), all equal.
 - **Owed downstream**: StudyAnalyzer re-pins and drops its own `outcome_key`.
   bmlib's keeps a combining mark in its word, which that one split on some.
 

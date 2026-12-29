@@ -23,8 +23,8 @@
 use std::collections::BTreeSet;
 
 use bmlib::quality::agreement::{
-    agreement_items, agreement_report, pool_tallies, read_tally, AgreementReport, PairTally, Rater,
-    RecordSet,
+    agreement_items, agreement_report, pool_tallies, read_tally, AgreementReport, LeftOutReason,
+    PairTally, Rater, RecordSet,
 };
 use bmlib::quality::appraisal_file::read_appraisal_file;
 use serde_json::{json, Value};
@@ -97,7 +97,7 @@ fn the_items_are_the_contracts() {
 fn every_case_gives_its_report() {
     let fixture = fixture();
     let cases = fixture["cases"].as_array().expect("cases");
-    assert_eq!(cases.len(), 18);
+    assert_eq!(cases.len(), 29);
     for case in cases {
         let report = agreement_report(&record_sets(case));
         let wire = serde_json::to_value(&report).expect("json");
@@ -107,4 +107,18 @@ fn every_case_gives_its_report() {
         assert_eq!(wire, case["report"], "{}", case["name"]);
         assert_eq!(pools(&report), case["pools"], "{}", case["name"]);
     }
+}
+
+/// An app's own records never went through the file's reader, so an outcome index
+/// out of range is listed, not a panic.
+#[test]
+fn an_apps_own_appraisal_naming_an_outcome_it_lacks_is_left_out() {
+    let fixture = fixture();
+    let case = &fixture["cases"][1];
+    let mut set = record_sets(case).swap_remove(0);
+    set.machine_runs.clear();
+    set.appraisals[0].outcomes.clear();
+    let left = agreement_report(&[set]).left_out;
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].reason, LeftOutReason::OutcomesMismatch);
 }

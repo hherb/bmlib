@@ -55,7 +55,8 @@ two references.
 
 **The same outcome.** Name and timepoint are compared by `outcome_key`: NFKC,
 lower case, punctuation and spacing ignored, but `< > ≤ ≥ = + − ± %` kept, so
-*HbA1c <7%* is not *HbA1c ≥7%*. A blank timepoint is the same as none.
+*HbA1c <7%* is not *HbA1c ≥7%*. A typed hyphen is punctuation, not a minus: *CD4-*
+is *CD4*. A blank timepoint is the same as none.
 
 **Which records meet.** For two different raters: the human's one record, and
 the machine's newest run under the same rules, for an outcome the newest that
@@ -79,7 +80,7 @@ their index in these lists.
 |---|---|
 | `raters` | `MachineRater(model, rob2_prompt)`, then `HumanRater(reviewer, label)`; in Rust the enum `Rater` |
 | `papers` | `Paper`: the identifiers of its records (one of each kind, unless they disagree), a title and the texts |
-| `pairs` | `PairTally(a, b, items)` for every two raters with a paper in common; `items` maps an item to its `Tally` and leaves out an item neither gave a value for |
+| `pairs` | `PairTally(a, b, items)` for every two raters with records used of one paper; `items` maps an item to its `Tally` and leaves out an item neither gave a value for |
 | `conformance` | per human, how many domain and overall verdicts had a derived verdict, and how many of those the override changed |
 | `left_out` | `LeftOut(reason, paper, raters, records, outcome)`, below |
 
@@ -115,12 +116,12 @@ is A is arbitrary.
 | `not_blind`, `set_aside`, `no_first_record` | the appraisal does not count (the first that applies is given) |
 | `second_appraisal` | the reviewer has an earlier blind appraisal of the paper |
 | `appraisal_missing` | the run is paired with an appraisal in none of the sets, so its outcomes have no names |
-| `outcomes_mismatch` | the record names an outcome that is not one of its own, or the run's appraisal is on another text |
-| `no_outcomes` | the run names no outcome: the paper was not covered, or the run ended first |
+| `outcomes_mismatch` | a paired run names an outcome its appraisal does not have, or rests on another text than it |
+| `no_outcomes` | the run has no outcome to name: the paper was not covered, the run ended first, or it (or its appraisal) found none. Its D1 is not used either |
 | `duplicate_outcome` | two outcomes of one record are the same outcome; the first is used |
-| `conflicting_identifiers` | records share one identifier and disagree on another, so they may be two papers; none of the paper's records is used |
+| `conflicting_identifiers` | records share one identifier and disagree on another, so they may be two papers; none of the paper's records is used. `records` and `raters` name all of them, those left out for another reason included |
 | `different_rules` | two raters have the paper only under different rules |
-| `rules_not_known` | the two met on their verdicts, but their questions were not compared |
+| `rules_not_known` | both answered questions of one domain, which were not compared; their verdicts were |
 | `outcome_unmatched` | the outcome is none of the other rater's; `records` holds the record that names it, then the other's |
 
 A run that is not a rater's newest is not listed: it is compared with the

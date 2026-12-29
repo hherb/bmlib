@@ -34,6 +34,7 @@ import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
+from functools import cache
 from typing import Any
 
 from bmlib.quality.appraisal_file import (
@@ -86,6 +87,7 @@ def _wire(v: Any) -> Any:
 # --- items and tallies --------------------------------------------------------
 
 
+@cache
 def agreement_items() -> tuple[str, ...]:
     """Every item compared, in the order to show them: the overall verdict, then
     each domain (``D1``) followed by its signalling questions (``1.1``)."""
@@ -248,8 +250,11 @@ def _normalise(text: str) -> str:
 
 
 def outcome_key(name: str, timepoint: str | None) -> OutcomeKey:
-    """The matching key of an outcome; a blank timepoint is the same as none."""
-    return OutcomeKey(_normalise(name), _normalise(timepoint or ""))
+    """The matching key of an outcome; a blank timepoint is the same as none.
+
+    A name with nothing to normalise (``???``) is its own key, as written.
+    """
+    return OutcomeKey(_normalise(name) or name, _normalise(timepoint or ""))
 
 
 def _identifiers(paper: PaperRef) -> list[tuple[str, str]]:
@@ -398,10 +403,12 @@ class LeftOutReason(Enum):
     APPRAISAL_MISSING = "appraisal_missing"
     """The run is paired with an appraisal no set holds, so its outcomes have no names."""
     OUTCOMES_MISMATCH = "outcomes_mismatch"
-    """The record names an outcome that is not one of its own, or the run's
-    appraisal is on another text."""
+    """A paired run names an outcome its appraisal does not have, or rests on
+    another text than it.  (An appraisal that names an outcome it does not have is
+    listed so too; no file the reader accepts holds one.)"""
     NO_OUTCOMES = "no_outcomes"
-    """The run names no outcome: not covered, or it ended before that step."""
+    """The run has no outcome to name: the paper was not covered, the run ended
+    before that step, or it (or its appraisal) found none.  Its D1 is not used."""
     DUPLICATE_OUTCOME = "duplicate_outcome"
     """The outcome has the key of an earlier one of its record, which is used."""
     CONFLICTING_IDENTIFIERS = "conflicting_identifiers"
@@ -431,7 +438,8 @@ class LeftOut:
         paper: The paper, an index into the report's ``papers``.
         raters: Whose it is, as indices into ``raters``: one rater for a record,
             the two of a pair (twice the same for a machine with itself), all the
-            paper's for conflicting identifiers.
+            paper's for conflicting identifiers, those of records that would not
+            have been compared included.
         records: The UUIDs of the appraisals and runs concerned.  For an
             unmatched outcome, the record that names it, then the other's; the
             raters stand in the same order.
@@ -452,7 +460,7 @@ class AgreementReport:
     Attributes:
         raters: The machines (by model and prompt), then the humans (by ID).
         papers: Every paper a record is about.
-        pairs: Every two raters with a paper in common, in rater order.
+        pairs: Every two raters with records used of one paper, in rater order.
         conformance: For each reviewer with a record used.
         left_out: What was not compared, records first, then paper by paper.
     """
@@ -551,7 +559,8 @@ class _Record:
     """A record that is compared, as plain values by item and outcome key.
 
     The key is ``None`` for D1, which is judged per paper.  ``answers`` holds the
-    applicable answers of each domain assessed, under rules this bmlib knows.
+    applicable answers of each domain assessed, none of them under rules this bmlib
+    does not know.
     ``made`` orders a machine's runs (empty for an appraisal, a rater's only one),
     and ``conformance`` holds a reviewer's four counts of :class:`Conformance`.
     """
@@ -578,11 +587,13 @@ class _Record:
         others make not applicable is no value."""
         if verdict is not None:
             self.verdicts[domain.value, key] = verdict.value
-        if self.rules == ROB2_ALGORITHM_VERSION:
-            asked = applicable_questions(domain, given)
-            values = {q: given[q].value for q in asked if q in given}
-            if values:
-                self.answers[domain, key] = values
+        if self.rules != ROB2_ALGORITHM_VERSION:
+            if given:
+                self.answers[domain, key] = {}
+            return
+        asked = applicable_questions(domain, given)
+        if values := {q: given[q].value for q in asked if q in given}:
+            self.answers[domain, key] = values
 
 
 def _name_outcomes(
@@ -614,8 +625,8 @@ def _departs(derived: Judgement | None, override: Judgement | None) -> bool:
 def _fits(indexes: Iterable[int | None], count: int) -> bool:
     """Whether every outcome index is below *count*.
 
-    The reader checks this only within one file, and a run's appraisal may come
-    from another.
+    The reader checks this only within one file: a run's appraisal may come from
+    another, and an app's own records never went through it.
     """
     return all(i is None or i < count for i in indexes)
 
@@ -672,8 +683,12 @@ class _Tallies:
             t.papers.add(a.paper)
             t.text_differs += a.text != b.text
 
-    def compare(self, a: _Record, b: _Record, key: OutcomeKey | None) -> None:
-        """Count every item of one outcome, or of the paper when *key* is ``None``."""
+    def compare(self, a: _Record, b: _Record, key: OutcomeKey | None) -> bool:
+        """Count every item of one outcome, or of the paper when *key* is ``None``.
+
+        Returns whether both answered questions of one domain.
+        """
+        both_answered = False
         if key is not None:
             self._add(OVERALL, a, b, a.verdicts.get((OVERALL, key)), b.verdicts.get((OVERALL, key)))
         for domain in Domain:
@@ -684,8 +699,10 @@ class _Tallies:
             qa, qb = a.answers.get((domain, key)), b.answers.get((domain, key))
             if qa is None or qb is None:
                 continue  # one did not assess the domain: a gap, not 'not applicable'
+            both_answered = True
             for q in questions(domain):
                 self._add(q, a, b, qa.get(q), qb.get(q))
+        return both_answered
 
 
 class _Builder:
@@ -698,9 +715,21 @@ class _Builder:
         self.raters += [HumanRater(u, label) for u, label in sorted(merged.labels.items())]
         self.machine = {m: i for i, m in enumerate(machines)}
         self.human = {u: len(machines) + i for i, u in enumerate(sorted(merged.labels))}
-        records = [a for _, a in merged.appraisals.values()] + list(merged.runs.values())
-        places, self.papers = _group_papers([r.paper for r in records])
-        self.paper_of = {r.uuid: p for r, p in zip(records, places, strict=True)}
+        # Apart, since nothing stops an appraisal and a run from having one UUID.
+        appraisals, runs = merged.appraisals.values(), merged.runs.values()
+        refs = [a.paper for _, a in appraisals] + [r.paper for r in runs]
+        places, self.papers = _group_papers(refs)
+        self.appraisal_paper = dict(zip(merged.appraisals, places, strict=False))
+        self.run_paper = dict(zip(merged.runs, places[len(appraisals) :], strict=True))
+        # Whose each record of a paper is, used or not.
+        self.owners: dict[int, list[tuple[int, str]]] = {}
+        for uuid, (reviewer, _) in merged.appraisals.items():
+            self.owners.setdefault(self.appraisal_paper[uuid], []).append(
+                (self.human[reviewer], uuid)
+            )
+        for uuid, r in merged.runs.items():
+            machine = self.machine[r.model, r.versions.rob2_prompt]
+            self.owners.setdefault(self.run_paper[uuid], []).append((machine, uuid))
         self.left: list[LeftOut] = []
         # Newest first within a rater; a human has one.
         self.used: dict[int, dict[int, list[_Record]]] = {}
@@ -727,7 +756,7 @@ class _Builder:
                 out[uuid] = LeftOutReason.NO_FIRST_RECORD
             else:
                 rank = (a.versions[0].frozen_at, a.started_at, uuid)
-                place = (reviewer, self.paper_of[uuid])
+                place = (reviewer, self.appraisal_paper[uuid])
                 first[place] = min(first.get(place, rank), rank)
         chosen = {uuid for _, _, uuid in first.values()}
         for uuid, (reviewer, a) in self.merged.appraisals.items():
@@ -736,7 +765,7 @@ class _Builder:
                 reason = LeftOutReason.SECOND_APPRAISAL
             rules = a.versions[0].algorithm_version if a.versions else ""
             record = _Record(
-                uuid, self.human[reviewer], self.paper_of[uuid], rules, a.paper.text.sha256
+                uuid, self.human[reviewer], self.appraisal_paper[uuid], rules, a.paper.text.sha256
             )
             if reason is None:
                 v = a.versions[0]
@@ -776,7 +805,7 @@ class _Builder:
             record = _Record(
                 run.uuid,
                 self.machine[run.model, run.versions.rob2_prompt],
-                self.paper_of[run.uuid],
+                self.run_paper[run.uuid],
                 run.versions.algorithm,
                 run.paper.text.sha256,
                 run.created_at,
@@ -819,9 +848,9 @@ class _Builder:
             if not raters:
                 continue
             if any(len(ids) > 1 for ids in (paper.pmids, paper.pprs, paper.dois, paper.pmc_ids)):
-                uuids = sorted(r.uuid for records in raters.values() for r in records)
-                reason = LeftOutReason.CONFLICTING_IDENTIFIERS
-                self.left.append(LeftOut(reason, p, tuple(sorted(raters)), tuple(uuids)))
+                whose = tuple(sorted({rater for rater, _ in self.owners[p]}))
+                uuids = _distinct(uuid for _, uuid in self.owners[p])
+                self.left.append(LeftOut(LeftOutReason.CONFLICTING_IDENTIFIERS, p, whose, uuids))
                 del self.used[p]
                 continue
             for a in sorted(raters):
@@ -836,7 +865,7 @@ class _Builder:
         tallies = self.pairs.setdefault((a, b), _Tallies())
         shared = sorted({r.rules for r in all_a} & {r.rules for r in all_b})
         if not shared:
-            uuids = tuple(sorted(r.uuid for r in (*all_a, *all_b)))
+            uuids = _distinct(r.uuid for r in (*all_a, *all_b))
             self.left.append(LeftOut(LeftOutReason.DIFFERENT_RULES, p, (a, b), uuids))
         for rules in shared:
             of_a = [r for r in all_a if r.rules == rules]
@@ -854,19 +883,18 @@ class _Builder:
                     met = True
                     self._tally(tallies, [older], [newer])
         if not met:
-            uuids = tuple(sorted(r.uuid for r in runs))
+            uuids = _distinct(r.uuid for r in runs)
             self.left.append(LeftOut(LeftOutReason.DIFFERENT_RULES, p, (a, a), uuids))
 
     def _tally(self, tallies: _Tallies, of_a: list[_Record], of_b: list[_Record]) -> None:
         """Compare two raters' records under one version of the rules, newest first:
         D1 from the newest of each, an outcome from the newest that names it."""
         a, b = of_a[0], of_b[0]
-        met = {a.uuid, b.uuid}
-        tallies.compare(a, b, None)
+        answered = [a.uuid, b.uuid] if tallies.compare(a, b, None) else []
         named_a, named_b = _newest_naming(of_a), _newest_naming(of_b)
         for key in sorted(named_a.keys() & named_b.keys()):
-            tallies.compare(named_a[key], named_b[key], key)
-            met |= {named_a[key].uuid, named_b[key].uuid}
+            if tallies.compare(named_a[key], named_b[key], key):
+                answered += [named_a[key].uuid, named_b[key].uuid]
         for named, others, other in ((named_a, named_b, b), (named_b, named_a, a)):
             for key in sorted(named.keys() - others.keys()):
                 r = named[key]
@@ -879,13 +907,13 @@ class _Builder:
                         r.outcomes[key],
                     )
                 )
-        if a.rules != ROB2_ALGORITHM_VERSION:
+        if answered and a.rules != ROB2_ALGORITHM_VERSION:
             self.left.append(
                 LeftOut(
                     LeftOutReason.RULES_NOT_KNOWN,
                     a.paper,
                     (a.rater, b.rater),
-                    tuple(sorted(met)),
+                    _distinct(answered),
                 )
             )
 
@@ -900,6 +928,11 @@ class _Builder:
                     totals[rater] = [x + y for x, y in counts]
         for rater, total in sorted(totals.items()):
             yield Conformance(rater, *total)
+
+
+def _distinct(uuids: Iterable[str]) -> tuple[str, ...]:
+    """*uuids* sorted, each once."""
+    return tuple(sorted(set(uuids)))
 
 
 def _newest_naming(records: list[_Record]) -> dict[OutcomeKey, _Record]:
