@@ -12,6 +12,10 @@ uv.lock
 htmlcov/
 coverage.xml
 
+# Local Cloudflare Workers build and preview files.
+/.wrangler/
+/website/.wrangler/
+
 # Subagent-driven-development scratch workspace (ledgers, briefs, review packages)
 .superpowers/
 
