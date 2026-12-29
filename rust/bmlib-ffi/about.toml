@@ -1,0 +1,21 @@
+# What the shipped libraries link, for scripts/notices.sh (cargo-about). A crate
+# under a licence not listed here fails the build until someone has read it.
+# The order is the preference where a crate offers a choice.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "AGPL-3.0-or-later",
+]
+targets = [
+    "aarch64-apple-ios",
+    "aarch64-apple-ios-sim",
+    "x86_64-apple-ios",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "aarch64-linux-android",
+    "x86_64-linux-android",
+]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
