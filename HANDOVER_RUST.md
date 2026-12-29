@@ -125,6 +125,14 @@ database.
 
 ## Publishing to crates.io
 
+**`bmlib` 0.6.0 is published** (2026-12-28T11:10Z) from `50355658`, the merge of PR #975 and
+the commit tagged `v0.15.0` for the Python library; `.cargo_vcs_info.json` records it and no
+`dirty` flag. Consumed as 0.4.0 was: a throwaway crate depending on `bmlib = "=0.6.0"` (no
+default features) called `sanitize_identifier` and printed the same two identifiers below.
+**0.5.0 was never published**, so crates.io goes from 0.4.0 to 0.6.0. The worktree was outside
+the repository, so `CARGO_HOME` named this checkout's `rust/.cargo-home` by its absolute path,
+with a separate `CARGO_TARGET_DIR`.
+
 **`bmlib` 0.4.0 is published** (2026-11-10T02:37Z) from `161849c0`, the merge of PR #736 and
 the commit tagged `v0.13.0` for the Python library; `.cargo_vcs_info.json` records it and no
 `dirty` flag. Consumed as 0.3.0 was: a throwaway crate depending on `bmlib = "=0.4.0"` (no

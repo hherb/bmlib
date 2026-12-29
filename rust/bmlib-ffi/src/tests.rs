@@ -280,7 +280,7 @@ const REFUSED_COLSPAN: &str = "<article><front><article-meta><article-id \
 
 #[test]
 fn the_audited_parse_returns_the_lines_bmlib_counted() {
-    let report = parse_jats_audited(REFUSED_COLSPAN.into(), String::new()).expect("parses");
+    let report = parse_jats_audited(REFUSED_COLSPAN.into(), None).expect("parses");
     let core = bmlib::fulltext::parse_audited(REFUSED_COLSPAN, "").expect("parses");
     assert!(
         !report.warnings.is_empty(),
@@ -297,8 +297,13 @@ fn the_audited_parse_returns_the_lines_bmlib_counted() {
 
 #[test]
 fn a_bare_known_pmc_id_is_prefixed_and_is_the_second_argument() {
-    let report = parse_jats_audited(REFUSED_COLSPAN.into(), "12345".into()).expect("parses");
+    let report = parse_jats_audited(REFUSED_COLSPAN.into(), Some("12345".into())).expect("parses");
     assert_eq!(report.article.pmc_id, "PMC12345");
+    // No id, said either way, leaves the document's own (it deposits none).
+    for none in [None, Some(String::new())] {
+        let report = parse_jats_audited(REFUSED_COLSPAN.into(), none).expect("parses");
+        assert_eq!(report.article.pmc_id, "");
+    }
 }
 
 #[test]
@@ -306,7 +311,7 @@ fn a_malformed_document_is_an_xml_error_carrying_a_reason() {
     for xml in ["", "not xml", "<article><sec></article>", "<article><p>"] {
         for result in [
             parse_jats(xml.into()).map(|_| ()),
-            parse_jats_audited(xml.into(), String::new()).map(|_| ()),
+            parse_jats_audited(xml.into(), None).map(|_| ()),
         ] {
             match result {
                 Err(JatsError::Xml { reason }) => assert!(!reason.is_empty(), "{xml:?}"),
@@ -363,8 +368,8 @@ fn a_document_at_the_limit_parses() {
 fn a_document_past_the_limit_is_refused_by_depth() {
     match parse_jats(nested(MAX_NESTING_DEPTH + 1)) {
         Err(JatsError::NestingTooDeep { depth, limit }) => {
-            assert_eq!(depth, MAX_NESTING_DEPTH as u64 + 1);
-            assert_eq!(limit, MAX_NESTING_DEPTH as u64);
+            assert_eq!(depth, signed(MAX_NESTING_DEPTH) + 1);
+            assert_eq!(limit, signed(MAX_NESTING_DEPTH));
         }
         other => panic!("{other:?}"),
     }
@@ -460,6 +465,155 @@ fn bmlib_version_is_the_bmlib_crates() {
     }
 }
 
+/// The reader's code, without what cannot move a parse: blank lines and lines
+/// that are a comment. shortcut: a comment after code and re-wrapped code
+/// still move the digest; lex the source if re-pinning becomes a chore.
+fn code_digest(sources: &[&str]) -> String {
+    let code: Vec<&str> = sources
+        .iter()
+        .flat_map(|source| source.lines())
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with("//"))
+        .collect();
+    bmlib::library::sha256_hex(code.join("\n").as_bytes())
+}
+
+#[test]
+fn the_jats_output_version_is_pinned_to_the_readers_code() {
+    // What a parsed article is computed by: the reader, the text rules it
+    // calls and the models it fills (the reader imports nothing else of
+    // bmlib's but the audit, which fills no field of the article).
+    let digest = code_digest(&[
+        include_str!("../../bmlib/src/fulltext/jats_reader.rs"),
+        include_str!("../../bmlib/src/fulltext/jats_text.rs"),
+        include_str!("../../bmlib/src/fulltext/models.rs"),
+    ]);
+    assert_eq!(
+        (JATS_OUTPUT_VERSION, digest.as_str()),
+        (
+            1,
+            "46194b01fabe87c5be04d56700eae18faa7b2647b7ce0274eb9f1b7e6bfe8221"
+        ),
+        "the reader's code changed: bump JATS_OUTPUT_VERSION if a parsed article can \
+         have moved, then pin the new digest here either way"
+    );
+}
+
+#[test]
+fn the_digest_ignores_comments_and_blank_lines_only() {
+    let base = code_digest(&["fn a() {\n    1\n}\n"]);
+    assert_eq!(
+        base,
+        code_digest(&["/// Doc.\nfn a() {\n\n    // why\n    1\n}\n"])
+    );
+    assert_ne!(base, code_digest(&["fn a() {\n    2\n}\n"]));
+}
+
+#[test]
+fn the_build_info_names_this_build() {
+    let info = bmlib_build_info();
+    assert_eq!(info.version, bmlib_version());
+    assert_eq!(info.jats_output_version, JATS_OUTPUT_VERSION);
+    // The suite runs in a git checkout, so the commit is one.
+    assert_eq!(info.commit.len(), 40, "{}", info.commit);
+    assert!(info.commit.bytes().all(|b| b.is_ascii_hexdigit()));
+}
+
+fn utf8(text: &str) -> Vec<u8> {
+    text.as_bytes().to_vec()
+}
+
+fn utf16_le(text: &str) -> Vec<u8> {
+    text.encode_utf16().flat_map(u16::to_le_bytes).collect()
+}
+
+fn latin1(text: &str) -> Vec<u8> {
+    text.chars()
+        .map(|c| u8::try_from(u32::from(c)).expect("a Latin-1 character"))
+        .collect()
+}
+
+/// A whole document titled `title`: `mark`, then `declaration` and the
+/// article in `encode`'s bytes.
+fn titled(mark: &[u8], declaration: &str, title: &str, encode: fn(&str) -> Vec<u8>) -> Vec<u8> {
+    let text = format!(
+        "{declaration}<article><front><article-meta><title-group><article-title>{title}\
+         </article-title></title-group></article-meta></front><body><p>x</p></body></article>"
+    );
+    [mark, &encode(&text)].concat()
+}
+
+#[test]
+fn bytes_are_decoded_as_the_document_declares() {
+    let declared = r#"<?xml version="1.0" encoding="ISO-8859-1"?>"#;
+    for (name, bytes) in [
+        ("utf-8", titled(b"", "", "Café", utf8)),
+        (
+            "utf-8 with a mark",
+            titled(b"\xef\xbb\xbf", "", "Café", utf8),
+        ),
+        (
+            "utf-16 with a mark",
+            titled(b"\xff\xfe", "", "Café", utf16_le),
+        ),
+        ("latin-1 declared", titled(b"", declared, "Café", latin1)),
+    ] {
+        let article = parse_jats_bytes(bytes.clone()).expect(name);
+        assert_eq!(article.title, "Café", "{name}");
+        let report = parse_jats_audited_bytes(bytes, Some("7".into())).expect(name);
+        assert_eq!(report.article.title, "Café", "{name}");
+        assert_eq!(report.article.pmc_id, "PMC7", "{name}");
+    }
+}
+
+#[test]
+fn bytes_that_are_not_text_are_an_encoding_error_not_an_xml_one() {
+    let unknown = r#"<?xml version="1.0" encoding="windows-1252"?>"#;
+    let lying = r#"<?xml version="1.0" encoding="UTF-8"?>"#;
+    for (name, bytes) in [
+        (
+            "a name expat does not know",
+            titled(b"", unknown, "x", utf8),
+        ),
+        (
+            "a declaration that lies",
+            titled(b"\xff\xfe", lying, "x", utf16_le),
+        ),
+        // Latin-1's bytes with no declaration: 0xE9 alone is not UTF-8.
+        ("bytes that are not UTF-8", titled(b"", "", "Café", latin1)),
+    ] {
+        for result in [
+            parse_jats_bytes(bytes.clone()).map(|_| ()),
+            parse_jats_audited_bytes(bytes.clone(), None).map(|_| ()),
+        ] {
+            match result {
+                Err(JatsError::Encoding { reason }) => assert!(!reason.is_empty(), "{name}"),
+                other => panic!("{name}: {other:?}"),
+            }
+        }
+    }
+    // Text that is not XML is still the XML error.
+    assert!(matches!(
+        parse_jats_bytes(b"not xml".to_vec()),
+        Err(JatsError::Xml { .. })
+    ));
+}
+
+#[test]
+fn a_status_that_is_no_http_status_is_a_failed_batch() {
+    let body = br#"{"status":"ok","message":{"items":[]}}"#.to_vec();
+    for status in [-1, 65_536, 200 + 65_536] {
+        let results =
+            parse_crossref_retraction_response(status, body.clone(), vec!["10.1/x".into()]);
+        assert!(
+            results
+                .values()
+                .all(|r| matches!(r, CrossrefResult::Unreachable { .. })),
+            "{status}: {results:?}"
+        );
+    }
+}
+
 /// The shared retraction contract, through the FFI functions alone — what an
 /// app calls — so a lost field or a swapped conversion fails here.
 #[test]
@@ -489,7 +643,7 @@ fn the_retraction_contract_holds_through_the_ffi() {
         let doi = case["doi"].as_str().map(str::to_string);
         let crossref = (!case["crossref"].is_null()).then(|| {
             let results = parse_crossref_retraction_response(
-                u16::try_from(case["crossref"]["status"].as_u64().expect("status")).expect("u16"),
+                i32::try_from(case["crossref"]["status"].as_i64().expect("status")).expect("i32"),
                 body(&case["crossref"]),
                 vec![case["crossref"].get("for").map_or_else(
                     || doi.clone().expect("a doi"),
@@ -508,7 +662,7 @@ fn the_retraction_contract_holds_through_the_ffi() {
     // same verdict, so only these cases would see the two swapped.
     for case in fixture["parse_cases"].as_array().expect("cases") {
         let results = parse_crossref_retraction_response(
-            u16::try_from(case["status"].as_u64().expect("status")).expect("u16"),
+            i32::try_from(case["status"].as_i64().expect("status")).expect("i32"),
             body(case),
             strings(&case["requested"]),
         );

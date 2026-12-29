@@ -35,18 +35,22 @@ fn text<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_else(|| panic!("{key} in {v}"))
 }
 
-fn problem_json(problem: &ExportProblem) -> Value {
+fn problem_json(problem: &RetractionWatchProblem) -> Value {
     match problem {
-        ExportProblem::StrayEntry { name } => json!({"kind": "stray_entry", "name": name}),
-        ExportProblem::LeftoverTemp { name } => json!({"kind": "leftover_temp", "name": name}),
-        ExportProblem::UnreadableRecord { file, .. } => {
+        RetractionWatchProblem::StrayEntry { name } => json!({"kind": "stray_entry", "name": name}),
+        RetractionWatchProblem::LeftoverTemp { name } => {
+            json!({"kind": "leftover_temp", "name": name})
+        }
+        RetractionWatchProblem::UnreadableRecord { file, .. } => {
             json!({"kind": "unreadable_record", "file": file})
         }
-        ExportProblem::NewerRecord { file, version } => {
+        RetractionWatchProblem::NewerRecord { file, version } => {
             json!({"kind": "newer_record", "file": file, "version": version})
         }
-        ExportProblem::MisnamedRecord { file } => json!({"kind": "misnamed_record", "file": file}),
-        ExportProblem::RecordNotDownloaded { file } => {
+        RetractionWatchProblem::MisnamedRecord { file } => {
+            json!({"kind": "misnamed_record", "file": file})
+        }
+        RetractionWatchProblem::RecordNotDownloaded { file } => {
             json!({"kind": "record_not_downloaded", "file": file})
         }
     }
@@ -69,10 +73,10 @@ fn error_name(e: &LibraryError) -> &'static str {
     }
 }
 
-fn copy_named(seen: &HashMap<String, ExportCopy>, name: &str) -> ExportCopy {
+fn copy_named(seen: &HashMap<String, RetractionWatchCopy>, name: &str) -> RetractionWatchCopy {
     seen.get(name).cloned().unwrap_or_else(|| {
         let (downloaded_on, digest_prefix) = lib::parse_export_name(name).unwrap();
-        ExportCopy {
+        RetractionWatchCopy {
             name: name.to_owned(),
             downloaded_on,
             digest_prefix,
@@ -82,9 +86,13 @@ fn copy_named(seen: &HashMap<String, ExportCopy>, name: &str) -> ExportCopy {
     })
 }
 
-fn step_copy(seen: &HashMap<String, ExportCopy>, step: &Value, key: &str) -> ExportCopy {
+fn step_copy(
+    seen: &HashMap<String, RetractionWatchCopy>,
+    step: &Value,
+    key: &str,
+) -> RetractionWatchCopy {
     match step.get("raw_copy") {
-        Some(raw) => ExportCopy {
+        Some(raw) => RetractionWatchCopy {
             name: text(step, key).to_owned(),
             downloaded_on: text(raw, "downloaded_on").to_owned(),
             digest_prefix: text(raw, "digest_prefix").to_owned(),
@@ -144,7 +152,7 @@ fn scenarios_match_the_fixture_through_the_ffi() {
         let root = scratch(name);
         let store =
             RetractionWatchStore::at(root.join(lib::RETRACTION_WATCH_DIR).display().to_string());
-        let mut seen: HashMap<String, ExportCopy> = HashMap::new();
+        let mut seen: HashMap<String, RetractionWatchCopy> = HashMap::new();
         for step in case["steps"].as_array().unwrap() {
             let want = &step["expect"];
             match text(step, "op") {
@@ -283,10 +291,35 @@ fn every_export_problem_keeps_its_fields() {
     for core in all {
         // Field by name: a swap or a wrong variant changes the text.
         assert_eq!(
-            format!("{:?}", ExportProblem::from(core.clone())),
+            format!("{:?}", RetractionWatchProblem::from(core.clone())),
             format!("{core:?}")
         );
     }
+}
+
+#[test]
+fn a_copy_passed_back_with_a_negative_size_is_refused() {
+    let root = scratch("negative-size");
+    let store = RetractionWatchStore::at(root.join("rw").display().to_string());
+    let saved = store
+        .save(b"Record ID\n1\n".to_vec(), "2026-12-01".into())
+        .expect("saved");
+    assert_eq!(saved.size, 12);
+    let doctored = RetractionWatchCopy {
+        size: -1,
+        ..saved.clone()
+    };
+    for refused in [
+        store.read(doctored.clone()).map(|_| ()),
+        store.remove_unused(doctored).map(|_| ()),
+    ] {
+        match refused {
+            Err(LibraryError::BadName { name }) => assert_eq!(name, saved.name),
+            other => panic!("{other:?}"),
+        }
+    }
+    // The copy as it was handed out still reads.
+    assert_eq!(store.read(saved).expect("reads").bytes, b"Record ID\n1\n");
 }
 
 #[test]
