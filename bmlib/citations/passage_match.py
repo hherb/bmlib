@@ -613,7 +613,7 @@ def find_passage(passage: str, text: str, min_similarity: float) -> PassageMatch
     matcher.set_seq2(norm_passage)
 
     best_similarity, best_start, best_end = 0.0, 0, 0
-    for anchor in _candidate_anchors(norm_passage, norm_text, max_edits):
+    for anchor in _candidate_anchors(norm_passage, norm_text, max_edits, passed_over=passed_over):
         similarity, start, end = _refine_window(
             matcher, norm_text, anchor, len(norm_passage), max_edits + 1, min_similarity
         )
@@ -1266,23 +1266,34 @@ def _max_edit_points(passage_length: int, text_length: int, min_similarity: floa
     return math.floor(min(bound, passage_length + text_length))
 
 
-def _candidate_anchors(passage: str, text: str, max_edits: int) -> list[int]:
+def _candidate_anchors(
+    passage: str,
+    text: str,
+    max_edits: int,
+    *,
+    passed_over: Sequence[int] = (),
+) -> list[int]:
     """Rank text offsets where the passage plausibly starts, by seed votes.
 
     Args:
         passage: Normalised passage.
         text: Normalised text.
         max_edits: Bound from :func:`_max_edit_points`; also the clustering radius.
+        passed_over: Start offsets of exact occurrences already passed over, whose
+            seeds must not cast votes.
 
     Returns:
         Up to ``MAX_CANDIDATE_REGIONS`` offsets (possibly negative), strongest
         first, more than ``max_edits`` apart.
     """
     seed_length = max(SEED_MIN_LENGTH, len(passage) // (max_edits + 1))
+    passage_length = len(passage)
     votes: Counter[int] = Counter()
     for seed_start in range(0, len(passage) - seed_length + 1, seed_length):
         positions = _occurrences(text, passage[seed_start : seed_start + seed_length])
         for position in positions:
+            if any(at <= position < at + passage_length for at in passed_over):
+                continue
             votes[position - seed_start] += 1
     if not votes:
         return []

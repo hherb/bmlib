@@ -1221,7 +1221,7 @@ _GUARD_DATA = (
     "_NEGATION_MARKS",
     "_KANA_VOICING_MARKS",
 )
-CONTRADICTION_RULES_PINNED = (8, "b38b8d69f4dd7e07475daf6b4c33dfa78b8fa0c38b69b495ccc669c3ac711b18")
+CONTRADICTION_RULES_PINNED = (8, "1d01fc5a393ec3fb16f4366142ac5bf77b1f04b3a71084786288bfd499f3154c")
 
 
 def _guard_digest() -> str:
@@ -1255,3 +1255,33 @@ def _guard_digest() -> str:
 def test_the_contradiction_rules_version_moves_with_the_rules() -> None:
     """Fails on any change to the guard until the version is bumped (or not) and re-pinned."""
     assert (CONTRADICTION_RULES_VERSION, _guard_digest()) == CONTRADICTION_RULES_PINNED
+
+
+@pytest.mark.parametrize("repeats", [5, 6, 20])
+@pytest.mark.parametrize("clean_first", [False, True])
+def test_passed_over_occurrences_do_not_crowd_out_clean_place(
+    repeats: int, clean_first: bool
+) -> None:
+    """Regression test for #972: passed-over occurrences must not cast seed votes."""
+    quote = "Serious adverse events increased mortality in the older patients"
+    negated = "No serious adverse events increased mortality in the older patients¹². "
+    clean = "In men serious adverse events, increased mortality in the older patients."
+    text = f"{clean} {repeats * negated}" if clean_first else f"{repeats * negated}{clean}"
+
+    match = passage_match.find_passage(quote, text, 0.95)
+    assert match.matched
+    assert match.text == "serious adverse events, increased mortality in the older patients."
+    assert match.contradiction is None
+    assert match.similarity >= 0.95
+
+
+@pytest.mark.parametrize(("skipped", "kept"), [(0, 1), (1, 0)])
+def test_only_the_seeds_inside_a_passed_over_occurrence_lose_their_vote(
+    skipped: int, kept: int
+) -> None:
+    """A seed at an occurrence's first position is skipped, one just past its end votes."""
+    quote = "alpha beta gamma delta epsilon"
+    text = f"some words before {quote}{quote}"  # back to back: no space between
+    starts = [text.index(quote), text.index(quote) + len(quote)]
+    anchors = passage_match._candidate_anchors(quote, text, 0, passed_over=[starts[skipped]])
+    assert anchors == [starts[kept]]
