@@ -1,0 +1,6 @@
+# Written by scripts/build-android.sh and Gradle.
+generated/
+build/
+.gradle/
+.kotlin/
+local.properties

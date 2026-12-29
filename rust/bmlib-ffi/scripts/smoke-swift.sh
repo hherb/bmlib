@@ -32,8 +32,13 @@ cp -R "$HERE/apple/smoke" "$WORK/"
 cd "$WORK/smoke"
 
 swift test
-for platform in "iOS" "iOS Simulator"; do
-  xcodebuild build-for-testing -quiet -scheme smoke -derivedDataPath "$WORK/derived" \
-    -destination "generic/platform=$platform" CODE_SIGNING_ALLOWED=NO
-  echo "links for $platform"
-done
+
+link() { # <platform>; its own build folder, so both can run at once
+  xcodebuild build-for-testing -quiet -scheme smoke-Package -derivedDataPath "$WORK/derived $1" \
+    -destination "generic/platform=$1" CODE_SIGNING_ALLOWED=NO
+  echo "links for $1"
+}
+link "iOS" &
+device=$!
+link "iOS Simulator"
+wait "$device"
