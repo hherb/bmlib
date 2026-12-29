@@ -6,6 +6,21 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Agreement between raters** (`bmlib.quality.agreement`, both languages;
+  step 1 of StudyAnalyzer's agreement view). `agreement_report` takes the
+  records of appraisal files and tallies, for every two raters (reviewers, or
+  models under one prompt version) with a paper in common, each signalling
+  question, domain verdict and overall verdict, value against value, with a
+  reviewer's departures from the derived verdicts and a list of everything not
+  compared. `pool_tallies` and `read_tally` give agreement and direction for a
+  group; `outcome_key` and `same_paper` are the rules for one outcome and one
+  paper. Manual: `docs/manual/agreement.md`.
+- **`risk_answer(question)`** beside the RoB 2 rules: which side of a signalling
+  question points to a risk of bias, read from the guidance's own colouring and
+  held to its decision rules by a test.
+
 ### Fixed
 
 - **`bmlib[html]` asks for markupever below 1** (#979). markupever 1.0.0

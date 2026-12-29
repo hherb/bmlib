@@ -1,5 +1,9 @@
 # HANDOVER — the Rust port of bmlib
 
+_2026-12-29. **`quality::agreement` and `rob2_algorithm::risk_answer`** landed with Python's on
+`feat/agreement`, held by `tests/agreement_contract.rs` and `tests/rob2_algorithm_contract.rs`.
+Nothing is owed on the Rust side; the state is in `HANDOVER.md`._
+
 _2026-12-28. **0.6.0 is cut, not yet published**, on `release/0.15.0` with Python's 0.15.0. The
 workspace version is bumped (and `bmlib_version()`'s doc, the FFI README, the manual's header),
 `BMLIB_VERSION` is `"0.15.0"` with the analyzer oracle regenerated, and `bmlib/CHANGELOG.md` has

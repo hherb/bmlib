@@ -9,6 +9,16 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
+### Added
+
+- **`quality::agreement`** (as in Python; the argument is the root
+  `CHANGELOG.md`'s): `agreement_report` over `RecordSet`s (one per appraisal
+  file, `RecordSet::from(file)`), `pool_tallies`, `read_tally`, `outcome_key`
+  and `same_paper`. An unknown item, or a tally of another item's shape, panics
+  where Python raises. Held to Python by `tests/fixtures/agreement.json`.
+- **`quality::rob2_algorithm::risk_answer`**: which side of a signalling
+  question points to a risk of bias.
+
 ## [0.6.0] - 2026-12-28
 
 Released with the Python library's 0.15.0, from the same merge commit.
