@@ -18,6 +18,8 @@
 
 from __future__ import annotations
 
+from itertools import product
+
 import pytest
 
 from bmlib.quality.rob2_algorithm import (
@@ -26,11 +28,13 @@ from bmlib.quality.rob2_algorithm import (
     Judgement,
     Rob2Error,
     Scope,
+    allowed_answers,
     applicable_questions,
     domain_judgement,
     needs_escalation_decision,
     overall_judgement,
     questions,
+    risk_answer,
 )
 
 
@@ -239,3 +243,34 @@ def test_domain_lists_must_be_five_judgements() -> None:
             call([L] * 6)
         with pytest.raises(TypeError):
             call(["low"] * 5)  # type: ignore[list-item]
+
+
+def _judgements(domain: Domain) -> dict[tuple[Answer, ...], int]:
+    """The judgement (0 low to 2 high) of every way to answer the domain's questions."""
+    ids = questions(domain)
+    severity = list(Judgement)
+    sides = [[a for a in (Answer.Y, Answer.N, Answer.NI) if a in allowed_answers(q)] for q in ids]
+    return {
+        given: severity.index(domain_judgement(domain, dict(zip(ids, given, strict=True))))
+        for given in product(*sides)
+    }
+
+
+@pytest.mark.parametrize("domain", list(Domain))
+def test_the_risk_answer_agrees_with_the_rules(domain: Domain) -> None:
+    """Turning any one answer to its risky side never lowers a judgement, and can raise it.
+
+    The table is the guidance's own colouring; this checks it against the
+    guidance's decision rules, which were transcribed apart from it.
+    """
+    judged = _judgements(domain)
+    for i, question in enumerate(questions(domain)):
+        risky = risk_answer(question)
+        safe = Answer.N if risky is Answer.Y else Answer.Y
+        raised = False
+        for given, before in judged.items():
+            if given[i] is safe:
+                after = judged[(*given[:i], risky, *given[i + 1 :])]
+                assert after >= before, (question, given)
+                raised = raised or after > before
+        assert raised, question

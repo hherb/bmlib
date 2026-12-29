@@ -217,6 +217,21 @@ const ANSWERS_WITHOUT_NI: [Answer; 4] = [Answer::Y, Answer::Py, Answer::Pn, Answ
 /// The questions whose allowed answers exclude NI.
 const NO_NI_QUESTIONS: [&str; 1] = ["3.2"];
 
+/// The questions where "Y" points to a low risk of bias; for every other, "N"
+/// does. The guidance prints each question's risky answers in red, and all 22
+/// have one.
+const SAFE_WHEN_YES: [&str; 7] = ["1.1", "1.2", "2.5", "2.6", "3.1", "3.2", "5.1"];
+
+/// Refuse an id that is not one of the 22, as a defect of the caller.
+fn assert_known(question: &str) {
+    assert!(
+        Domain::ALL
+            .iter()
+            .any(|d| questions(*d).contains(&question)),
+        "{question} is not a RoB 2 question"
+    );
+}
+
 /// The answers RoB 2 allows for `question`, in [`Answer`]'s order.
 ///
 /// All five, except that 3.2 has no NI. A form offers exactly these, and
@@ -230,16 +245,31 @@ const NO_NI_QUESTIONS: [&str; 1] = ["3.2"];
 /// `UnknownQuestion`).
 #[must_use]
 pub fn allowed_answers(question: &str) -> &'static [Answer] {
-    assert!(
-        Domain::ALL
-            .iter()
-            .any(|d| questions(*d).contains(&question)),
-        "{question} is not a RoB 2 question"
-    );
+    assert_known(question);
     if NO_NI_QUESTIONS.contains(&question) {
         &ANSWERS_WITHOUT_NI
     } else {
         &ALL_ANSWERS
+    }
+}
+
+/// The side of `question` that points to a risk of bias: [`Answer::Y`] or
+/// [`Answer::N`].
+///
+/// `Y` stands for Y and PY, `N` for N and PN; NI points to neither. It says
+/// which way two answers differ, never what a domain's judgement is.
+///
+/// # Panics
+///
+/// When `question` is not one of the 22 ids, as [`allowed_answers`] does
+/// (Python raises `Rob2Error` of kind `UnknownQuestion`).
+#[must_use]
+pub fn risk_answer(question: &str) -> Answer {
+    assert_known(question);
+    if SAFE_WHEN_YES.contains(&question) {
+        Answer::N
+    } else {
+        Answer::Y
     }
 }
 

@@ -107,6 +107,10 @@ _QUESTIONS: dict[Domain, tuple[str, ...]] = {
 _NO_NI_QUESTIONS = frozenset({"3.2"})
 """Questions whose allowed answers exclude NI."""
 
+_SAFE_WHEN_YES = frozenset({"1.1", "1.2", "2.5", "2.6", "3.1", "3.2", "5.1"})
+"""Questions where "Y" points to a low risk of bias; for every other, "N" does.
+The guidance prints each question's risky answers in red, and all 22 have one."""
+
 _ALL_ANSWERS = list(Answer)
 """Every answer, in ``Answer``'s order."""
 
@@ -204,6 +208,20 @@ def allowed_answers(question: str) -> list[Answer]:
     if not any(question in ids for ids in _QUESTIONS.values()):
         raise Rob2Error("UnknownQuestion", question=question)
     return list(_ANSWERS_WITHOUT_NI if question in _NO_NI_QUESTIONS else _ALL_ANSWERS)
+
+
+def risk_answer(question: str) -> Answer:
+    """The side of *question* that points to a risk of bias: ``Answer.Y`` or ``Answer.N``.
+
+    ``Y`` stands for Y and PY, ``N`` for N and PN; NI points to neither.  It
+    says which way two answers differ, never what a domain's judgement is.
+
+    Raises ``Rob2Error`` of kind ``UnknownQuestion`` as ``allowed_answers`` does
+    (Rust panics).
+    """
+    if not any(question in ids for ids in _QUESTIONS.values()):
+        raise Rob2Error("UnknownQuestion", question=question)
+    return Answer.N if question in _SAFE_WHEN_YES else Answer.Y
 
 
 def _checked(domain: Domain, answers: Answers) -> dict[str, str]:

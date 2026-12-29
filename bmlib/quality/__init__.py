@@ -244,6 +244,7 @@ from bmlib.quality.rob2_algorithm import (
     needs_escalation_decision,
     overall_judgement,
     questions,
+    risk_answer,
 )
 from bmlib.quality.scoring_models import AssessmentDetail, DimensionScore
 
@@ -340,6 +341,7 @@ __all__ = [
     "needs_escalation_decision",
     "overall_judgement",
     "questions",
+    "risk_answer",
     # The trial layout and the design proposal
     "RctLayout",
     "DESIGN_CONDENSE_QUERY",
