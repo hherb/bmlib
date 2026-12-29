@@ -1,5 +1,14 @@
 # HANDOVER — the Rust port of bmlib
 
+_2026-12-28. **bmlib-ffi's contract is settled** (#496, #491, #493) on
+`feat/ffi-contract-496`: signed integers, an optional `known_pmc_id`, the Retraction Watch
+store's types prefixed, `parse_jats_bytes` with `JatsError::Encoding`, and `bmlib_build_info()`
+(a new `build.rs` reads the commit). The `bmlib` crate is unchanged. An edit to
+`jats_reader.rs`, `jats_text.rs` or `models.rs` now fails
+`the_jats_output_version_is_pinned_to_the_readers_code` in bmlib-ffi until `JATS_OUTPUT_VERSION`
+is bumped (if a parsed article can have moved) and the digest re-pinned. HANDOVER.md has the
+detail._
+
 _2026-12-28. **0.6.0 is on crates.io** (2026-12-28T11:10Z) with Python's 0.15.0, from `50355658`,
 the merge of PR #975 and the commit tagged `v0.15.0`. The paragraph below is what it holds, and
 *Publishing to crates.io* how it was checked. The token link is removed._

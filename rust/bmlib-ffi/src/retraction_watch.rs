@@ -27,11 +27,11 @@ use std::sync::Arc;
 
 use bmlib::library as lib;
 
-use crate::{Installation, LibraryError, PaperLibrary};
+use crate::{signed, Installation, LibraryError, PaperLibrary};
 
 /// One copy of the export in the folder.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ExportCopy {
+pub struct RetractionWatchCopy {
     /// Its file name, `export-YYYY-MM-DD-<12 hex>.csv`.
     pub name: String,
     /// The day it was downloaded, `YYYY-MM-DD`, from its name.
@@ -39,12 +39,12 @@ pub struct ExportCopy {
     /// The first 12 hex digits of its SHA-256, from its name.
     pub digest_prefix: String,
     /// Its size in bytes; 0 while it is not downloaded.
-    pub size: u64,
+    pub size: i64,
     /// Only an iCloud placeholder is there: listed, never read or removed.
     pub not_downloaded: bool,
 }
 
-impl From<lib::ExportCopy> for ExportCopy {
+impl From<lib::ExportCopy> for RetractionWatchCopy {
     fn from(c: lib::ExportCopy) -> Self {
         let lib::ExportCopy {
             name,
@@ -57,34 +57,42 @@ impl From<lib::ExportCopy> for ExportCopy {
             name,
             downloaded_on,
             digest_prefix,
-            size,
+            size: signed(size),
             not_downloaded,
         }
     }
 }
 
-impl From<ExportCopy> for lib::ExportCopy {
-    fn from(c: ExportCopy) -> Self {
-        let ExportCopy {
+impl TryFrom<RetractionWatchCopy> for lib::ExportCopy {
+    type Error = LibraryError;
+
+    /// A copy an app passes back. Its size goes into the record
+    /// `record_use` writes, so a negative one is refused as `BadName`, the
+    /// error for a copy that is not what it says.
+    fn try_from(c: RetractionWatchCopy) -> Result<Self, LibraryError> {
+        let RetractionWatchCopy {
             name,
             downloaded_on,
             digest_prefix,
             size,
             not_downloaded,
         } = c;
-        Self {
+        let Ok(size) = u64::try_from(size) else {
+            return Err(LibraryError::BadName { name });
+        };
+        Ok(Self {
             name,
             downloaded_on,
             digest_prefix,
             size,
             not_downloaded,
-        }
+        })
     }
 }
 
 /// An installation's record of the copy it uses.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ExportRecord {
+pub struct RetractionWatchRecord {
     /// Who wrote it.
     pub installation: Installation,
     /// The copy's file name.
@@ -92,14 +100,14 @@ pub struct ExportRecord {
     /// The copy's SHA-256, 64 lowercase hex digits.
     pub sha256: String,
     /// The copy's size in bytes.
-    pub size: u64,
+    pub size: i64,
     /// The day the copy was downloaded, `YYYY-MM-DD`.
     pub downloaded_on: String,
     /// When the record was written.
     pub recorded_at: String,
 }
 
-impl From<lib::ExportRecord> for ExportRecord {
+impl From<lib::ExportRecord> for RetractionWatchRecord {
     fn from(r: lib::ExportRecord) -> Self {
         let lib::ExportRecord {
             installation,
@@ -113,7 +121,7 @@ impl From<lib::ExportRecord> for ExportRecord {
             installation: installation.into(),
             name,
             sha256,
-            size,
+            size: signed(size),
             downloaded_on,
             recorded_at,
         }
@@ -124,7 +132,7 @@ impl From<lib::ExportRecord> for ExportRecord {
 /// Every case but `StrayEntry` and `LeftoverTemp` withholds
 /// [`RetractionWatchStore::remove_unused`].
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
-pub enum ExportProblem {
+pub enum RetractionWatchProblem {
     /// Not a copy and not `records/`: a person's own, left alone.
     StrayEntry {
         /// Its name.
@@ -147,7 +155,7 @@ pub enum ExportProblem {
         /// Its file name in `records/`.
         file: String,
         /// The version it carries.
-        version: u32,
+        version: i64,
     },
     /// A readable record not named `<app>-<id>.json` after its installation.
     MisnamedRecord {
@@ -161,14 +169,17 @@ pub enum ExportProblem {
     },
 }
 
-impl From<lib::ExportProblem> for ExportProblem {
+impl From<lib::ExportProblem> for RetractionWatchProblem {
     fn from(p: lib::ExportProblem) -> Self {
         use lib::ExportProblem as P;
         match p {
             P::StrayEntry { name } => Self::StrayEntry { name },
             P::LeftoverTemp { name } => Self::LeftoverTemp { name },
             P::UnreadableRecord { file, reason } => Self::UnreadableRecord { file, reason },
-            P::NewerRecord { file, version } => Self::NewerRecord { file, version },
+            P::NewerRecord { file, version } => Self::NewerRecord {
+                file,
+                version: signed(version),
+            },
             P::MisnamedRecord { file } => Self::MisnamedRecord { file },
             P::RecordNotDownloaded { file } => Self::RecordNotDownloaded { file },
         }
@@ -177,18 +188,18 @@ impl From<lib::ExportProblem> for ExportProblem {
 
 /// What [`RetractionWatchStore::list`] found.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ExportListing {
+pub struct RetractionWatchListing {
     /// The copies, newest first (by download day, a tie by name).
-    pub copies: Vec<ExportCopy>,
+    pub copies: Vec<RetractionWatchCopy>,
     /// The readable records, by file name.
-    pub records: Vec<ExportRecord>,
+    pub records: Vec<RetractionWatchRecord>,
     /// Everything else found.
-    pub problems: Vec<ExportProblem>,
+    pub problems: Vec<RetractionWatchProblem>,
 }
 
 /// A copy's bytes, and their SHA-256.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ExportRead {
+pub struct RetractionWatchRead {
     /// The bytes, exactly as saved.
     pub bytes: Vec<u8>,
     /// Their SHA-256, 64 lowercase hex digits: pass it to
@@ -198,7 +209,7 @@ pub struct ExportRead {
 
 /// A copy that could not be removed.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct FailedRemoval {
+pub struct RetractionWatchFailedRemoval {
     /// The copy's name.
     pub name: String,
     /// What the system said.
@@ -207,11 +218,11 @@ pub struct FailedRemoval {
 
 /// What [`RetractionWatchStore::remove_unused`] did.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct ExportRemoval {
+pub struct RetractionWatchRemoval {
     /// The copies removed, by name.
     pub removed: Vec<String>,
     /// The copies that could not be removed.
-    pub failed: Vec<FailedRemoval>,
+    pub failed: Vec<RetractionWatchFailedRemoval>,
     /// Why nothing was removed, when a record could not be accounted for.
     pub withheld: Option<String>,
 }
@@ -249,9 +260,9 @@ impl RetractionWatchStore {
     ///
     /// `Io` (or `NotDownloaded`) when the folder or its `records/` exists but
     /// cannot be listed.
-    pub fn list(&self) -> Result<ExportListing, LibraryError> {
+    pub fn list(&self) -> Result<RetractionWatchListing, LibraryError> {
         let found = self.0.list()?;
-        Ok(ExportListing {
+        Ok(RetractionWatchListing {
             copies: found.copies.into_iter().map(Into::into).collect(),
             records: found.records.into_iter().map(Into::into).collect(),
             problems: found.problems.into_iter().map(Into::into).collect(),
@@ -265,7 +276,11 @@ impl RetractionWatchStore {
     ///
     /// `BadName` (`downloaded_on` not `YYYY-MM-DD`), `FileClash`, `ReadOnly`
     /// or `Io`.
-    pub fn save(&self, bytes: Vec<u8>, downloaded_on: String) -> Result<ExportCopy, LibraryError> {
+    pub fn save(
+        &self,
+        bytes: Vec<u8>,
+        downloaded_on: String,
+    ) -> Result<RetractionWatchCopy, LibraryError> {
         Ok(self.0.save(&bytes, &downloaded_on)?.into())
     }
 
@@ -274,9 +289,9 @@ impl RetractionWatchStore {
     /// # Errors
     ///
     /// `NotDownloaded`, `DigestMismatch` or `Io`.
-    pub fn read(&self, copy: ExportCopy) -> Result<ExportRead, LibraryError> {
-        let read = self.0.read(&copy.into())?;
-        Ok(ExportRead {
+    pub fn read(&self, copy: RetractionWatchCopy) -> Result<RetractionWatchRead, LibraryError> {
+        let read = self.0.read(&copy.try_into()?)?;
+        Ok(RetractionWatchRead {
             bytes: read.bytes,
             sha256: read.sha256,
         })
@@ -291,10 +306,12 @@ impl RetractionWatchStore {
     pub fn record_use(
         &self,
         who: Installation,
-        copy: ExportCopy,
+        copy: RetractionWatchCopy,
         sha256: String,
     ) -> Result<(), LibraryError> {
-        Ok(self.0.record_use(&who.try_into()?, &copy.into(), &sha256)?)
+        Ok(self
+            .0
+            .record_use(&who.try_into()?, &copy.try_into()?, &sha256)?)
     }
 
     /// Remove every downloaded copy older than `keep` that no record names;
@@ -304,14 +321,17 @@ impl RetractionWatchStore {
     ///
     /// `BadName` for a `keep` that is not what it says, before anything is
     /// removed; `Io` when the folder cannot be listed.
-    pub fn remove_unused(&self, keep: ExportCopy) -> Result<ExportRemoval, LibraryError> {
-        let done = self.0.remove_unused(&keep.into())?;
-        Ok(ExportRemoval {
+    pub fn remove_unused(
+        &self,
+        keep: RetractionWatchCopy,
+    ) -> Result<RetractionWatchRemoval, LibraryError> {
+        let done = self.0.remove_unused(&keep.try_into()?)?;
+        Ok(RetractionWatchRemoval {
             removed: done.removed,
             failed: done
                 .failed
                 .into_iter()
-                .map(|(name, reason)| FailedRemoval { name, reason })
+                .map(|(name, reason)| RetractionWatchFailedRemoval { name, reason })
                 .collect(),
             withheld: done.withheld,
         })

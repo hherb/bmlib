@@ -27,8 +27,9 @@ use bmlib::publications::fetchers::registry as reg;
 /// A response from the app's transport.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct ForeignHttpResponse {
-    /// HTTP status.
-    pub status: u16,
+    /// HTTP status. One that is no HTTP status (negative, or past 65,535)
+    /// reaches bmlib as 0, which no tier reads as a success.
+    pub status: i32,
     /// Raw body bytes (a PDF is not a string).
     pub body: Vec<u8>,
 }
@@ -120,11 +121,16 @@ fn fetch_error(e: ForeignHttpError) -> reg::FetchError {
     reg::FetchError::Transport(e.to_string())
 }
 
+/// The app's response as bmlib's. A status that is no HTTP status reads as 0.
+fn response(r: ForeignHttpResponse) -> reg::HttpResponse {
+    reg::HttpResponse::from_bytes(u16::try_from(r.status).unwrap_or(0), r.body)
+}
+
 impl reg::HttpClient for ForeignTransport {
     fn get(&self, url: &str) -> Result<reg::HttpResponse, reg::FetchError> {
         self.0
             .get(url.to_string())
-            .map(|r| reg::HttpResponse::from_bytes(r.status, r.body))
+            .map(response)
             .map_err(fetch_error)
     }
 
@@ -143,7 +149,7 @@ impl reg::HttpClient for ForeignTransport {
                     .map(|(k, v)| (k.clone(), v.clone()))
                     .collect(),
             )
-            .map(|r| reg::HttpResponse::from_bytes(r.status, r.body))
+            .map(response)
             .map_err(fetch_error)
     }
 }
@@ -177,7 +183,7 @@ impl BmlibFullTextService {
     /// GET `url` through the app's transport and return the status: Rust →
     /// foreign transport → Rust. The foreign error comes back as it was thrown,
     /// variant and reason intact.
-    pub fn fetch_status(&self, url: String) -> Result<u16, ForeignHttpError> {
+    pub fn fetch_status(&self, url: String) -> Result<i32, ForeignHttpError> {
         self.client.get(url).map(|r| r.status)
     }
 }
@@ -219,6 +225,20 @@ mod tests {
         .expect("a response");
         assert_eq!(response.status, 200);
         assert_eq!(response.body, body);
+    }
+
+    #[test]
+    fn a_status_that_is_no_http_status_reaches_bmlib_as_zero() {
+        // 65,736 would wrap to 200 as a `u16`; it must not read as a success.
+        for status in [-1, 65_536, 65_736] {
+            let response = adapter(Ok(ForeignHttpResponse {
+                status,
+                body: vec![],
+            }))
+            .get("https://x")
+            .expect("a response");
+            assert_eq!(response.status, 0, "{status}");
+        }
     }
 
     #[test]
