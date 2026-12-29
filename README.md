@@ -38,7 +38,7 @@ It covers the plumbing such a tool would otherwise rewrite:
 
 | | Python package `bmlib` | Rust crate `bmlib` |
 |---|---|---|
-| **Version** | 0.15.0 | 0.6.0, released with Python 0.15.0 (0.5.0 was never published) |
+| **Version** | 0.15.1 | 0.6.0, released with Python 0.15.0 (0.5.0 was never published) |
 | **Requires** | Python ≥ 3.11 | Rust ≥ 1.85 (edition 2021) |
 | **Install** | `pip install bmlib` | `cargo add bmlib` |
 | **Source** | [`bmlib/`](bmlib/) | [`rust/bmlib/`](rust/bmlib/) |
