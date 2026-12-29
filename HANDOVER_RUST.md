@@ -1,5 +1,11 @@
 # HANDOVER — the Rust port of bmlib
 
+_2026-12-29. **bmlib-ffi can be published** (`feat/ffi-distribution`, PR #982): a Swift package,
+an Android library and `.github/workflows/release-ffi.yml`; `rust/bmlib-ffi/README.md` has the
+use and the publishing. **A release that is to publish it needs a new crate version**, 0.7.0
+next, since the settled contract breaks 0.6.0's. A new dependency's licence must be listed in
+`rust/bmlib-ffi/about.toml`. Crate and packages come from the same tagged commit._
+
 _2026-12-28. **bmlib-ffi's contract is settled** (#496, #491, #493) on
 `feat/ffi-contract-496`: signed integers, an optional `known_pmc_id`, the Retraction Watch
 store's types prefixed, `parse_jats_bytes` with `JatsError::Encoding`, and `bmlib_build_info()`

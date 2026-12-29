@@ -1,231 +1,81 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-28 (**0.15.0 and crate 0.6.0 are released**, from
-PRs #974 and #975; before them PRs #937 to #973, each below or in the
-CHANGELOG). **PyPI serves 0.15.0** (uploaded 2026-12-28T11:12Z, tagged
-`v0.15.0` on `50355658`, the merge of PR #975) and **crates.io serves
-0.6.0** (2026-12-28T11:10Z, from the same commit). **Crate 0.5.0 was never
-published.** The FFI work has started: Swift and Kotlin libraries from
-`bmlib-ffi`, the contract first (this branch)._
+_Last updated: 2026-12-29 (**bmlib-ffi is ready to be published** as a Swift
+package and an Android library, PR #982, stacked on #976 and #977).
+**0.15.0 is on PyPI and crate 0.6.0 on crates.io** (2026-12-28, both from
+`50355658`, tagged `v0.15.0`); crate 0.5.0 was never published._
 
-## This branch: bmlib-ffi's contract is settled (#496, #491, #493)
+## This branch: bmlib-ffi as packages (PR #982)
 
-`feat/ffi-contract-496`, stacked on PR #976 (the handovers' release note).
-The first of four steps towards Swift and Kotlin libraries built from the
-Rust crate; only `rust/bmlib-ffi/`, the Kotlin binding check and the docs
-change. The `bmlib` crate and the Python library are untouched.
+`feat/ffi-distribution`: the second of four steps towards Swift and Kotlin
+libraries. The Python library and the `bmlib` crate are untouched. Design and
+plan: `docs/superpowers/specs/2026-12-29-ffi-distribution-design.md` and the
+plan of the same date; how to use and publish: `rust/bmlib-ffi/README.md`.
 
-- **The maintainer's calls of 2026-12-28**, each as recommended:
-  1. **One record says which build this is**: `bmlib_build_info()` gives
-     `version`, `commit`, `dirty` and `jats_output_version` (#493 and #496's
-     point 1). A new `build.rs` reads the commit from git; `dirty` looks at
-     `rust/` alone, since nothing else reaches the binary.
-  2. **Every integer is signed** (point 2): `i64` for a count, a size or a
-     version, `i32` for an HTTP status.
-  3. **An absent argument is `None`** (point 3): `known_pmc_id`.
-  4. **The Retraction Watch store's types are prefixed** (point 5).
-- **Point 4 had no choice to make**: UniFFI 0.32.2 carries
-  `#[non_exhaustive]` into its Rust scaffolding only (read in
-  `uniffi_bindgen`'s templates), so a later error case breaks Swift and
-  Kotlin whatever is done. `Encoding` therefore lands now, with #491's
-  `parse_jats_bytes` and `parse_jats_audited_bytes`, which decode through
-  the crate's own `jats_reader::decode`.
-- **For the maintainer to confirm, three choices the calls did not name**:
-  1. **A list index is an `i32`**, not an `i64` (`LibraryScan::group`): it is
-     what Kotlin indexes a list with.
-  2. **`JATS_OUTPUT_VERSION` starts at 1 and its digest covers
-     `jats_reader.rs`, `jats_text.rs` and `models.rs`**, with comment lines
-     and blank lines left out. A comment after code, or re-wrapped code,
-     still moves the digest and is re-pinned without a bump. bmlib-ffi's own
-     conversions are not in it: a change there changes a record's shape,
-     which UniFFI's checksums catch.
-  3. **A value from the app that cannot be right fails closed**: a status
-     that is no HTTP status reaches bmlib as 0, and a copy passed back with a
-     negative size is refused as `BadName`.
-- **Found by generating the bindings, not by reading the source**: two
-  unsigned return types (`group()`, `notice_count()`) a search for field
-  declarations had missed. `scripts/check_kotlin_binding_names.py` now fails
-  on a Kotlin binding that exports an unsigned type, and CI's `ffi` job runs
-  it.
-- **Checked**: bmlib-ffi's 52 tests with `http-sketch` and 46 without,
-  clippy, `cargo fmt`, both bindings generated; seven mutants (the encoding
-  error reported as `Xml`, `known_pmc_id` ignored or dropped, a wrapping
-  status in each place, a negative size read as 0, the version moved without
-  a re-pin) each failed a test. `build.rs` was watched over a commit, a
-  source edit and its undoing, and an edit outside `rust/`. The workspace's
-  `cargo test`, `cargo doc` and the Python suite with PostgreSQL required
-  (12,885 passed, 24 skipped: five new cases for the binding check) pass.
-- **Not done**: #694 (log forwarding) stays open. It adds a function and a
-  callback interface, so it breaks nothing whenever it lands. #492 (the HTTP
-  transport) is step 4.
-- **Owed downstream**: bmlibrarian_lite regenerates its bindings, renames the
-  seven store types, passes `nil` / `null` for no `known_pmc_id`, reads the
-  integers as `Int64` / `Long`, gives `Encoding` a case, and can replace its
-  own UTF-8 decoding with `parseJatsBytes`.
-- **Next**: distribution. A release job on a macOS runner that attaches the
-  zipped xcframework and a `Package.swift` (a SwiftPM binary target), and an
-  AAR for Android. Then the pure surface is widened as an app asks.
+- **The maintainer's calls of 2026-12-29**: all three channels (files on the
+  release, `hherb/bmlib-swift`, Maven Central); the group is `org.bmlib`
+  (`bmlib.org` was registered for it, so it has to stay registered); **AGPL
+  with no exception**. The maintainer authorised creating `hherb/bmlib-swift`,
+  which now holds a README and the licence.
+- **What a release does now**: `release-ffi.yml` builds from its commit, attaches
+  three files, pushes one commit and tag to bmlib-swift, and uploads
+  `org.bmlib:bmlib-android` once the maintainer approves. A pull request that
+  touches the Rust runs the builds. `release.yml` (PyPI) is unchanged.
+- **The next release that is to publish it needs a new crate version, and 0.7.0
+  rather than 0.6.1**: the settled contract breaks 0.6.0's. Without a bump
+  (0.15.1 for #979, say) nothing is published here, and the run says so.
+- **Owed by the maintainer before that release** (the README's *Publishing*,
+  steps 1 to 5): the namespace (verification was pending on 2026-12-29), a token,
+  a signing key, the deploy key, the two environments, then a `maven_trial`
+  run.
+- **Checked by hand, not by CI**: a shrunk release app taking the AAR from a
+  local Maven folder ran on an API 36 emulator (2026-12-29); signing worked with
+  a throwaway key. **Never run**: the three publishing jobs.
+- **Owed downstream**: bmlibrarian_lite can drop its xcframework workflow and
+  Gradle cargo tasks for the packages. Its Xcode Cloud guard refuses a package by
+  URL, so it takes `BmlibSwift-<v>.zip`, and removes its own
+  `LibraryError: CustomStringConvertible`. Try the release PR's artifacts there
+  first.
+- **Next**: widen the interface as an app asks; the HTTP transport (#492); log
+  forwarding (#694, adds only).
 
-## Release 0.15.0 and crate 0.6.0 (PR #975, merged and published)
+## PR #977 (open): bmlib-ffi's contract is settled (#496, #491, #493)
 
-`release/0.15.0` was stacked on PR #974 and merged after it.
+The PR body is the record. **For the maintainer to confirm, three choices**: a
+list index is an `i32`; `JATS_OUTPUT_VERSION` starts at 1 and its digest covers
+`jats_reader.rs`, `jats_text.rs` and `models.rs`; an impossible value from the
+app fails closed (a bad HTTP status is 0, a negative size `BadName`). **Owed
+downstream**: bmlibrarian_lite regenerates its bindings, renames the seven
+`RetractionWatch*` types, passes `nil` / `null` for no `known_pmc_id`, reads
+integers as `Int64` / `Long`, gives `Encoding` a case, and can use
+`parseJatsBytes` for its own decoding.
 
-- **What the PR holds**: the version in its places (the five Python ones;
-  the workspace `Cargo.toml`, `Cargo.lock`, the FFI's README and
-  `bmlib_version()` doc, the crate manual's header; Rust's `BMLIB_VERSION`
-  with `analyzer_expected.json` regenerated), both changelogs promoted with
-  their repeated headings merged (a script checked that every line
-  survived), 203 `unreleased` markers promoted in the manuals and ROADMAP
-  (0.15.0, and 0.6.0 in the crate's manual), the README's *Upgrading to
-  0.15*, and ROADMAP's release row.
-- **The data answer was checked, not copied**: every version constant and
-  the modules named in the CHANGELOG's summary were diffed against
-  `v0.14.0`. `RENDERER_VERSION` 7 to 13, JATS canonical 1 to 8, HTML 1 to 2,
-  PDF 7 to 9, `CONTRADICTION_RULES_VERSION` 1 to 8, one new table; no
-  commit touched `bmlib.embed` or `bmlib.db`.
-- **`Cargo.lock` moved off four yanked versions**, which the crate's
-  packaging dry run reported: serde, serde_core and serde_derive 1.0.229 to
-  1.0.230, pin-project-lite 0.2.17 to 0.2.19. Nothing else in the lock
-  moved but the two workspace versions.
-- **Breaks the crate's changelog recorded only under *Added* or *Fixed***
-  are now listed under *Changed — breaking* too: four structs' new fields,
-  three enums' new variants, `read_second_look`'s return type and
-  `days_needing_fetch`'s new argument. Found by diffing `rust/bmlib/src`
-  against `v0.14.0` for public fields added to existing structs; enums and
-  signatures were read from the changelog only, not diffed.
-- **Rehearsed on the branch**: the suite with PostgreSQL required (12,880
-  passed, 24 skipped), ruff 0.15.20, mypy, the oracle check (46 clean),
-  `cargo fmt`, clippy, `cargo test` in CI's four configurations, `cargo
-  doc`, and the crate's publish dry run; then `release.yml`'s own gates on
-  the built artefacts (`uv build`, `twine check --strict`, `py.typed` in the
-  wheel) and the wheel installed with core dependencies only, one fresh
-  interpreter per module: 140 importable, 0 not.
-- **Published 2026-12-28**: `main`'s tip `50355658` is tagged `v0.15.0`
-  (its tree is the release PR's head, which passed all 21 checks), the
-  GitHub release ran `release.yml` to the end with the maintainer approving
-  the `pypi` gate, and crate 0.6.0 went out from a clean worktree of the
-  tag (HANDOVER_RUST, *Publishing to crates.io*). Checked afterwards:
-  `bmlib==0.15.0` installed from PyPI into a fresh environment imports with
-  `py.typed` beside it, and a throwaway crate built against the registry's
-  0.6.0. The token link is removed.
-- **Not done here**: the marker sweep did not reflow the paragraphs it
-  shortened (as 0.14.0's did not); the specs under `docs/superpowers/` keep
-  their markers, as historical records.
-- **Still owed after the release**: the day samplers on 2027-01-05 (#759,
-  #833; the settle periods are bounds until then, and the notes say so) and
-  the downstream re-pins listed below.
+## Merged 2026-12-27 and 12-28: what is still owed
 
-## PR #974: a record that held a bidi control is reported, a blank title is a gap (#865)
+Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
 
-Python, Rust and the FFI; the maintainer's calls of 2026-12-28. DECISIONS,
-*A record's display text is cleaned, its label refused*.
-
-- **Point 2**: a scan reports `bidi_control` (`folder`, `file`, `field`),
-  once per record and field, when a `title`, `first_author` or a file's
-  `origin` held a bidirectional control as stored (Rust
-  `Problem::BidiControl`, the FFI's `LibraryProblem.BidiControl`). The
-  record is used; a plain control such as a newline is not reported. The
-  kind hides no record: it refuses no save and leaves `usedBy`'s `complete`
-  true. A record 0.14.0 wrote with such a character is reported until its
-  installation next writes it.
-- **Point 3**: a save fills a recorded title or first author that is blank
-  when it gives one. With none given the blank stays.
-- **For the maintainer to confirm, three choices the calls did not name**:
-  1. **A record the scan does not use is not reported** (a misnamed one).
-  2. **Blank is `str.strip()` leaving nothing** (Rust's `python_strip`), so
-     a title of spaces alone is a gap too, not only one made of replaced
-     characters.
-  3. **`parse_record` and `Record` are unchanged.** The scan reads through
-     `read_record`, which `bmlib.library` does not export and Rust keeps
-     `pub(super)`, so no caller of the parser can ask which fields held one.
-- **Owed downstream**: bmlibrarian_lite regenerates its bindings and gives
-  `BidiControl` a case in each exhaustive `switch` / `when`; an exhaustive
-  Rust `match` on `library::Problem` needs the arm.
-- **The other calls of 2026-12-28**: #496 is settled with the FFI work that
-  follows the release (Swift and Kotlin libraries from `bmlib-ffi`), not
-  before 0.15.0; #905 is shut (PR #916's padding budget).
-
-## PR #973 (merged): a near-verbatim quote is tested past an opening article (#971)
-
-Python and Rust; found by PR 970's review, and on `main` before it. DECISIONS,
-*citations — `find_passage`'s contradiction guard* (under #950, *A fuzzy
-match's window*).
-
-- **#971**: `Non-a priori analyses were reported in …` was cited at 0.98 for
-  `A priori analyses were reported, in …`. A fuzzy window starts after a
-  space, so it began at `priori`, and #950's test saw the article before it.
-  Where the quote opens with an article that the window left out, the
-  source's article is now looked past and the word before it tested.
-  `CONTRADICTION_RULES_VERSION` is 8.
-- **For the maintainer to confirm, two choices the issue did not name**:
-  1. **The rule is confined to a window that left the quote's article out.**
-     A window that kept its article is tested as before, so
-     `The results were reported, in …` is still cited from
-     `In hepatitis non-A the results were reported in …`, where the `A` is a
-     name. A quote that opens with no article is tested as before too.
-  2. **A quote that leaves the article out altogether is still accepted**
-     (`Priori analyses were reported, in …` from `Non-a priori …`). The
-     negation is then a word further off, which #950 never saw (`No such
-     …`). Catching it would also reject `Results were reported, in …` from
-     `non-A results were reported in …`, unless the source's case tells the
-     article from the name. Not filed.
-- **Only an accepted near match can move, and only to a rejection.**
-- **Measured on generated text only** (40,000 pairs, the script not
-  committed; DECISIONS has the counts): the 3,561 that move each have a
-  negation joined to an article before `main`'s window. No real quote of this
-  shape has been met.
-- **Owed downstream**: StudyAnalyzer re-pins; a quote stored as a near match
-  may now be rejected as `NEGATION`.
-
-## PR #970 (merged): a near-verbatim place past those passed over (#968)
-
-Python and Rust, the maintainer's call of 2026-12-27; DECISIONS, the same
-section (under #950, *An exact occurrence*). When every exact occurrence of a
-quote is passed over as a negation (#950), the fuzzy search runs for another
-place, and a place it accepts is the match. With none accepted the result is
-as before (similarity 1.0, `NEGATION`).
-
-- **For the maintainer to confirm, three choices the call did not name**:
-  1. **A lost exponent (#528) follows the same rule.**
-     `Counts of 103 cells fell`, found before PR #966 at a later
-     `counts of 103 cells, fell`, was rejected for the `10³ cells fell¹²`
-     before it. To take it back, restore the early `NUMBER` return in both
-     languages, drop or re-expect the contract cases named
-     `exponent-lost-then-near*` and
-     `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
-     `issue_968_exponent_lost_*` cases.
-  2. **A window that overlaps an occurrence passed over is no candidate**:
-     the fuzzy search finds that place again, a symbol before it, a word into
-     it or on over a citation mark.
-  3. **With nothing accepted the verdict is the occurrences'** (1.0), not the
-     fuzzy search's own similarity or reason.
-- **Open from its review**: #972 (the places passed over still vote, so five
-  of them take every candidate and the near place is not tried; it rejects as
-  `main` did before, and two oracle cases hold it). It needs no decision; the
-  harder part is a clean place within the clustering radius of one passed
-  over.
-- **Not changed**: only the best remaining window is judged, so a second near
-  place past a negation that outscores a clean one still rejects; the issue's
-  quote without its capital is still cited, exact, from the sentence after
-  `No` (#950's limit).
-- **Owed downstream**: StudyAnalyzer re-pins; a quote stored as rejected at
-  1.0 may now be a near match.
-
-## PR #969 (merged): the maintainer's calls of 2026-12-27 (#911, #865 point 1)
-
-- **#911**: PRISMA's `Judgement` is `PrismaJudgement`, exported from
-  `bmlib.quality` / `bmlib::quality`; the transparency agent has its own
-  `transparency_models.StatementJudgement`. The FFI's `Export*` names are
-  carried over to #496. **Owed downstream**: StudyAnalyzer renames both.
-- **#865 point 1**: U+061C, U+2028 and U+2029 are in the one set
-  (`disguises_text`). **The cost**: a record whose installation's label holds
-  one, which 0.14.0 accepted, is no longer read (DECISIONS, *A record's
-  display text is cleaned, its label refused*). Its points 2 and 3 are this
-  branch's (above).
-- **Crate 0.5.0 is skipped** (the same day's call). **For the release PR**:
-  the crate's CHANGELOG keeps its `[0.5.0]` section, so the notes for 0.6.0
-  must say that 0.5.0 was never on crates.io and that a reader coming from
-  0.4.0 needs both sections.
+- **Release 0.15.0** (PR #975): the marker sweep reflowed no paragraph. The
+  breaks of enums and signatures were read from the changelog, not diffed.
+- **PR #974** (#865 points 2 and 3). **For the maintainer to confirm**: a record
+  the scan does not use is not reported; blank is `str.strip()` leaving nothing;
+  `parse_record` and `Record` are unchanged. **Owed downstream**:
+  bmlibrarian_lite gives `BidiControl` a case.
+- **PR #973** (#971, `CONTRADICTION_RULES_VERSION` 8). **For the maintainer to
+  confirm**: the rule is confined to a window that left the quote's article out;
+  a quote that leaves the article out altogether is still accepted (not filed).
+  Measured on generated text only.
+- **PR #970** (#968). **For the maintainer to confirm**: a lost exponent (#528)
+  follows the same rule (to take it back, restore the early `NUMBER` return in
+  both languages, re-expect the contract cases `exponent-lost-then-near*` and
+  `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
+  `issue_968_exponent_lost_*`); a window overlapping an occurrence passed over
+  is no candidate; with nothing accepted the verdict is the occurrences'. Left
+  open: #972 (PR #978 is open for it).
+- **PR #969** (#911, #865 point 1): `PrismaJudgement` and `StatementJudgement`,
+  which StudyAnalyzer renames. A record whose installation's label holds U+061C,
+  U+2028 or U+2029 is no longer read.
+- **Owed downstream by #973 and #970**: StudyAnalyzer re-pins; a stored near
+  match may now be rejected, and one rejected at 1.0 may be a near match.
 
 ## Merged 2026-12-17 to 12-27: what is still owed
 
@@ -325,11 +175,6 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (*Left open by
   #759*); no `/details` total has moved after age 0.5 in seven runs.
 
-**Decisions owed before 0.15.0: none.** Made 2026-12-28 (above): #496 (the
-FFI's four stability choices, and the `Export*` names carried over from
-#911) moves to the FFI work after the release, #865's points 2 and 3 are
-done, and #905 is shut.
-
 ## The pre-release review of 2026-12-17: what it left open
 
 A full review of everything since 0.14.0 (both languages, the FFI, the docs);
@@ -343,10 +188,6 @@ have one white space between its registry's letters and its number (#908).
   the full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's
   `europepmc` ledger rows orphaned without a report note, wording differences
   between Python's and Rust's errors, two manual examples that do not run.
-- **For the release PR** (done, above): both languages break, so 0.15.0 and
-  crate 0.6.0. The day samplers for #833 and #759 are due again on
-  2027-01-05; until then the settle constants are bounds, and the notes do
-  not call them measured.
 - **Not checked by the review**: Windows and Linux branches of `library/`, a
   live model, an iCloud folder, the crate's publish rehearsal, and code
   unchanged since 0.14.0 beyond where the new code calls it.
@@ -562,7 +403,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.15.0, cut on `release/0.15.0`; 0.14.0 is on PyPI and tagged**.
+- **Version 0.15.0, on PyPI and tagged**; `main` stood at the tag on 2026-12-29.
   The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only
@@ -606,8 +447,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ### Open GitHub issues
 
-**125 open** on 2026-12-28, 124 once this branch's PR shuts #971
-(`gh issue list --state open --limit 500`; re-count against `gh`). The newest
+**123 open** on 2026-12-29 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
 (#755 to #972) are in the sections above; #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. **Newest that need no
 decision**: #972 (above), #944 (the title corpus in Cyrillic, Hangul and
@@ -701,7 +541,10 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   `scripts/rerun_rust_oracle.py --write` (the `User-Agent` corpus carries the
   version), commit on a `release/X.Y.Z` branch and open a PR. **The number is a claim
   about the API, not about the data**, so state the data answer in prose every
-  time. After CI **and CodeQL** are green, merge with any button, then **tag
+  time. **If the Rust changed, bump the crate's version** (its minor for a break):
+  `release-ffi.yml` publishes nothing under a version an earlier tag carried.
+  Try the PR's `files-apple` and `files-android` in bmlibrarian_lite.
+  After CI **and CodeQL** are green, merge with any button, then **tag
   `main`'s tip rather than a particular commit** (#78):
 
   ```bash
@@ -715,8 +558,8 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   the GitHub release, which is **what publishes** — `release.yml` refuses to go
   on unless the tag matches `bmlib.__version__`, runs `twine check --strict`,
   asserts `py.typed` survived packaging, and uploads via Trusted Publishing.
-  **Hand the `pypi` environment gate over rather than approving it** — an
-  upload is irreversible. Verify against `https://pypi.org/simple/bmlib/`, not
+  **Hand the `pypi` and `maven-central` environment gates over rather than
+  approving them** — an upload is irreversible. Verify against `https://pypi.org/simple/bmlib/`, not
   the JSON API. Rehearse with a `workflow_dispatch` run (TestPyPI only).
 - **Rehearse the release gates locally before opening the PR** — `uv build`,
   `twine check --strict`, a clean-venv install asserting `py.typed` survived,
