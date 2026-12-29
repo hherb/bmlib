@@ -292,3 +292,22 @@ class TestTheCommandLine:
         )
         assert "checksum:" in capsys.readouterr().out
         assert release_ffi.main(["manifest"]) == 1
+
+
+class TestTheWorkflowsPublishingJobs:
+    """What no pull request runs, read from the file: a version on Maven Central is final."""
+
+    WORKFLOW = (_ROOT / ".github" / "workflows" / "release-ffi.yml").read_text(encoding="utf-8")
+
+    def test_a_job_that_timed_out_stops_them(self):
+        # A timed-out job ends as `cancelled`, which neither `!cancelled()` (the
+        # run's own state) nor `!failure()` sees.
+        conditions = re.findall(r"^    if: .*!cancelled\(\).*$", self.WORKFLOW, re.MULTILINE)
+        assert len(conditions) == 2
+        for condition in conditions:
+            assert "!contains(needs.*.result, 'cancelled')" in condition
+
+    def test_the_library_is_checked_before_it_is_uploaded_and_without_the_secrets(self):
+        job = self.WORKFLOW.split("\n  publish-maven:\n")[1]
+        check, upload = job.index("scripts/check_aar.py"), job.index('"$TASK"')
+        assert check < job.index("secrets.") < upload

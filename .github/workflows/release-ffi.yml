@@ -60,6 +60,11 @@ jobs:
       maven: ${{ steps.plan.outputs.maven }}
       build: ${{ env.TAG == '' || steps.plan.outputs.files != '' || steps.plan.outputs.swift == 'true' || steps.plan.outputs.maven == 'true' }}
     steps:
+      - name: Refuse a trial on a tag, which would publish for real
+        if: inputs.maven_trial && github.ref_type == 'tag'
+        run: |
+          echo "::error::maven_trial is for a branch; without it, this finishes the release"
+          exit 1
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -159,6 +164,12 @@ jobs:
           echo "$ABOUT_SHA256  $ABOUT.tar.gz" | shasum -a 256 -c -
           tar -xzf "$ABOUT.tar.gz"
           echo "$RUNNER_TEMP/$ABOUT" >> "$GITHUB_PATH"
+      # The version build-android.sh asks for; runner images drop old ones.
+      - name: Install the NDK if the image lacks it
+        run: |
+          ndk=$(sed -n 's/^NDK=\([0-9.]*\).*/\1/p' rust/bmlib-ffi/scripts/build-android.sh)
+          [ -d "$ANDROID_HOME/ndk/$ndk" ] ||
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk"
       - name: Build and test the library
         run: rust/bmlib-ffi/scripts/build-android.sh dist
       - uses: actions/upload-artifact@v7
@@ -202,8 +213,9 @@ jobs:
   publish-swift:
     name: Publish hherb/bmlib-swift
     needs: [check, build-apple, build-android, attach]
-    # `attach` is skipped when its files are out already.
-    if: ${{ !cancelled() && !failure() && needs.check.outputs.swift == 'true' }}
+    # `attach` is skipped when its files are out already. A job that timed out
+    # ends as `cancelled`, which the first two do not see.
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && needs.check.outputs.swift == 'true' }}
     runs-on: macos-15
     timeout-minutes: 30
     environment:
@@ -247,7 +259,7 @@ jobs:
   publish-maven:
     name: Publish org.bmlib:bmlib-android
     needs: [check, build-apple, build-android, attach]
-    if: ${{ !cancelled() && !failure() && (needs.check.outputs.maven == 'true' || (inputs.maven_trial && github.ref_type == 'branch')) }}
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && (needs.check.outputs.maven == 'true' || (inputs.maven_trial && github.ref_type == 'branch')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Its protection rule asks for the maintainer's approval: a version on Maven
@@ -271,6 +283,14 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true
+      # Gradle builds a library with nothing in it without a word.
+      - name: Build and check the library
+        working-directory: rust/bmlib-ffi/android
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          gradle --no-daemon --console=plain "-PbmlibVersion=$VERSION" assembleRelease
+          python3 "$GITHUB_WORKSPACE/scripts/check_aar.py" build/outputs/aar/bmlib-android-release.aar
       - name: Sign and upload
         working-directory: rust/bmlib-ffi/android
         env:

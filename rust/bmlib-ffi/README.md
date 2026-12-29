@@ -374,9 +374,10 @@ same builds and publishes nothing.
   crate version publishes nothing here and says so, whatever changed in the Rust.
   To ship a fix, bump the crate's version; **bump the minor version if the
   interface breaks**.
-- **A release that stopped half-way**: re-run its failed jobs, or
+- **A release that stopped half-way**:
   `gh workflow run release-ffi.yml --ref vX.Y.Z`. It publishes only what is
-  missing.
+  missing. Re-running the failed jobs instead can fail, since they keep the first
+  run's list of what was missing.
 - **Before the release**: take `files-apple` and `files-android` from the release
   pull request's run and try them in bmlibrarian_lite. CI runs nothing on
   an Android device or emulator.
