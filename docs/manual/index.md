@@ -1,6 +1,6 @@
 # bmlib API Manual
 
-**Version 0.15.0** | **License: AGPL-3.0-or-later** | **Python >=3.11**
+**Version 0.15.1** | **License: AGPL-3.0-or-later** | **Python >=3.11**
 
 bmlib is a shared Python library for biomedical literature tools. It provides LLM abstraction, quality assessment (including full-text agents that locate every quote the model gives in the paper), transparency analysis, full-text retrieval and canonical text, in-process embedding, a shared paper library, database utilities, and publication ingestion/sync.
 
