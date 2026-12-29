@@ -1,0 +1,293 @@
+name: Release FFI
+
+# bmlib's Rust library for Swift and Android (rust/bmlib-ffi), under the crate's
+# version. Apart from release.yml, so nothing here can hold up PyPI.
+#
+#   a published release      builds, attaches the files, publishes both packages
+#   a pull request           builds and tests, so a release is never the first run
+#   by hand, no tag          the same; `maven_trial` also uploads to Maven
+#                            Central for validation only (drop it there afterwards)
+#   by hand, a release tag   finishes that release: publishes only what is missing
+#
+# scripts/release_ffi.py decides what is missing. Nothing published is replaced.
+# The first-time set-up is in rust/bmlib-ffi/README.md, "Publishing".
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - "rust/bmlib/src/**"
+      - "rust/bmlib/Cargo.toml"
+      - "rust/bmlib-ffi/**"
+      - "rust/Cargo.toml"
+      - "rust/Cargo.lock"
+      - "scripts/release_ffi.py"
+      - "scripts/check_aar.py"
+      - "scripts/check_kotlin_binding_names.py"
+      - ".github/workflows/release-ffi.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Finish this release (vX.Y.Z); empty to build only"
+        type: string
+        default: ""
+      maven_trial:
+        description: "Build only: upload to Maven Central for validation"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Per release, so an approval left waiting never holds up the next one.
+  group: release-ffi-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  RUST_VERSION: "1.98.0"
+  CARGO_NDK_VERSION: "3.5.4"
+  GRADLE_VERSION: "8.13"
+
+jobs:
+  check:
+    name: What is to be published
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      version: ${{ steps.commit.outputs.version }}
+      files: ${{ steps.plan.outputs.files }}
+      swift: ${{ steps.plan.outputs.swift }}
+      maven: ${{ steps.plan.outputs.maven }}
+      build: ${{ env.TAG == '' || steps.plan.outputs.files != '' || steps.plan.outputs.swift == 'true' || steps.plan.outputs.maven == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG != '' && format('refs/tags/{0}', env.TAG) || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Read the commit and the crate's version
+        id: commit
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$(python scripts/release_ffi.py version)" >> "$GITHUB_OUTPUT"
+      - name: Compare with what is out
+        id: plan
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/release_ffi.py plan --tag "$TAG"
+
+  build-apple:
+    name: Swift package
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    # Not macos-latest: bmlibrarian_lite rebuilds with this image's Xcode.
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Rust and cargo-about
+        env:
+          ABOUT: cargo-about-0.9.3-aarch64-apple-darwin
+          ABOUT_SHA256: 45520df8680978a6e7c4023ace0e3f311c73efc208cd68e5a7f4ed4822fa0349
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal \
+            --target aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios,aarch64-apple-darwin,x86_64-apple-darwin
+          echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/$ABOUT.tar.gz"
+          echo "$ABOUT_SHA256  $ABOUT.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$ABOUT.tar.gz"
+          echo "$RUNNER_TEMP/$ABOUT" >> "$GITHUB_PATH"
+      - name: Build the xcframework
+        run: rust/bmlib-ffi/scripts/build-xcframework.sh "$RUNNER_TEMP/xcframework"
+      - name: Package it
+        run: rust/bmlib-ffi/scripts/package-swift.sh "$RUNNER_TEMP/xcframework" dist
+      - name: Use the finished package as an app would
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: |
+          mkdir "$RUNNER_TEMP/unpacked"
+          unzip -q "dist/BmlibSwift-$VERSION.zip" -d "$RUNNER_TEMP/unpacked"
+          rust/bmlib-ffi/scripts/smoke-swift.sh "$RUNNER_TEMP/unpacked/BmlibSwift" "$VERSION" "$COMMIT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files-apple
+          path: dist/
+          if-no-files-found: error
+
+  build-android:
+    name: Android library
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Pinned to a commit, as release.yml pins its publishing action.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-disabled: true
+      - name: Install Rust, cargo-ndk and cargo-about
+        env:
+          ABOUT: cargo-about-0.9.3-x86_64-unknown-linux-musl
+          ABOUT_SHA256: 3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal \
+            --target aarch64-linux-android,x86_64-linux-android
+          echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
+          cargo "+$RUST_VERSION" install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/$ABOUT.tar.gz"
+          echo "$ABOUT_SHA256  $ABOUT.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$ABOUT.tar.gz"
+          echo "$RUNNER_TEMP/$ABOUT" >> "$GITHUB_PATH"
+      - name: Build and test the library
+        run: rust/bmlib-ffi/scripts/build-android.sh dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files-android
+          path: dist/
+          if-no-files-found: error
+      # What publish-maven packages: no Rust runs beside its secrets.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-generated
+          path: |
+            rust/bmlib-ffi/android/generated/
+            !rust/bmlib-ffi/android/generated/host/
+          if-no-files-found: error
+
+  attach:
+    name: Attach the files to the release
+    needs: [check, build-apple, build-android]
+    if: needs.check.outputs.files != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: files-*
+          path: dist/
+          merge-multiple: true
+      - name: Attach what is missing
+        # Never --clobber: a file already there is what apps have the checksum of.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ needs.check.outputs.files }}
+        run: |
+          cd dist
+          # shellcheck disable=SC2086 # names without spaces, from release_ffi.py
+          gh release upload "$TAG" $FILES --repo "$GITHUB_REPOSITORY"
+
+  publish-swift:
+    name: Publish hherb/bmlib-swift
+    needs: [check, build-apple, build-android, attach]
+    # `attach` is skipped when its files are out already.
+    if: ${{ !cancelled() && !failure() && needs.check.outputs.swift == 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    environment:
+      name: bmlib-swift
+      url: https://github.com/hherb/bmlib-swift
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: hherb/bmlib-swift
+          ssh-key: ${{ secrets.BMLIB_SWIFT_DEPLOY_KEY }}
+          ref: main
+          fetch-depth: 0
+          path: bmlib-swift
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Write the release from the files an app will download
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          mkdir files
+          for name in "BmlibFFI-$VERSION.xcframework.zip" "BmlibSwift-$VERSION.zip"; do
+            curl -sSfL --retry 5 --retry-all-errors -o "files/$name" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$name"
+          done
+          git -C bmlib-swift config user.name "github-actions[bot]"
+          git -C bmlib-swift config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rust/bmlib-ffi/scripts/stage-swift-release.sh files "$VERSION" "$TAG" bmlib-swift
+      - name: Use it as an app would
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: rust/bmlib-ffi/scripts/smoke-swift.sh bmlib-swift "$VERSION" "$COMMIT"
+      - name: Push the commit and its tag together
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: git -C bmlib-swift push --atomic origin HEAD:main "refs/tags/$VERSION"
+
+  publish-maven:
+    name: Publish org.bmlib:bmlib-android
+    needs: [check, build-apple, build-android, attach]
+    if: ${{ !cancelled() && !failure() && (needs.check.outputs.maven == 'true' || (inputs.maven_trial && inputs.tag == '')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Its protection rule asks for the maintainer's approval: a version on Maven
+    # Central can be neither replaced nor removed.
+    environment:
+      name: maven-central
+      url: https://central.sonatype.com/artifact/org.bmlib/bmlib-android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-generated
+          path: rust/bmlib-ffi/android/generated/
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          cache-disabled: true
+      - name: Sign and upload
+        working-directory: rust/bmlib-ffi/android
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          # A trial stops at Central's validation; drop it in the portal.
+          TASK: ${{ needs.check.outputs.maven == 'true' && 'publishAndReleaseToMavenCentral' || 'publishToMavenCentral' }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+        run: gradle --no-daemon --console=plain "-PbmlibVersion=$VERSION" "$TASK"
