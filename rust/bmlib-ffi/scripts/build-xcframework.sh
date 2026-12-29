@@ -116,11 +116,12 @@ done
 # Bindings from an unstripped host build of the same source revision: library
 # mode reads the UNIFFI_META_* metadata out of the binary, and the release-ffi
 # slices are symbol-stripped. Both builds use the same UniFFI version, which is
-# what the bindings' checksums compare.
+# what the bindings' checksums compare. In the workspace, since the generator
+# runs `cargo metadata` in the current directory.
 (cd "$WS" && cargo build -p bmlib-ffi --features bindgen --lib --bins --release)
-"$TARGET_DIR/release/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
+(cd "$WS" && "$TARGET_DIR/release/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
   --xcframework --module-name "$NAME" --modulemap-filename module.modulemap \
-  "$TARGET_DIR/release/libbmlib_ffi.dylib" "$GEN"
+  "$TARGET_DIR/release/libbmlib_ffi.dylib" "$GEN")
 
 lib() { echo "$TARGET_DIR/$1/$PROFILE/libbmlib_ffi.$2"; }
 
