@@ -6,6 +6,13 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- **`bmlib[html]` asks for markupever below 1** (#979). markupever 1.0.0
+  (2026-12-28) dropped the `markupever.dom` module, so in a fresh install
+  `canonical_from_html` raised an `ImportError` that said to install the extra
+  already installed. With 0.15.0, install `markupever<1` beside it.
+
 ## [0.15.0] — 2026-12-28
 
 **The full-text agents, and a quote guard that reads what a quote says.**
