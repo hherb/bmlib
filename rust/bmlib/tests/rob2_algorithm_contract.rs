@@ -21,7 +21,8 @@
 
 use bmlib::quality::rob2_algorithm::{
     allowed_answers, applicable_questions, domain_judgement, needs_escalation_decision,
-    overall_judgement, risk_answer, Answer, Answers, Domain, Judgement, Rob2Error, ROB2_ALGORITHM_VERSION,
+    overall_judgement, risk_answer, Answer, Answers, Domain, Judgement, Rob2Error,
+    ROB2_ALGORITHM_VERSION,
 };
 use serde_json::Value;
 
