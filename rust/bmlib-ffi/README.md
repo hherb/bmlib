@@ -1,13 +1,48 @@
-# bmlib-ffi — UniFFI bindings for the mobile apps (SPIKE)
+# bmlib-ffi — bmlib for Swift and Android
 
 `bmlib-ffi` exposes part of the [`bmlib`](../bmlib) crate to Swift (iOS/macOS)
-and Kotlin (Android) through [UniFFI](https://mozilla.github.io/uniffi-rs/).
-It exists for bmlibrarian_lite's WP-2 spike: can the apps call bmlib's Rust
-instead of hand-porting each bmlib fix twice? The measured answer and the
-recommendation are in bmlibrarian_lite's
+and Kotlin (Android) through [UniFFI](https://mozilla.github.io/uniffi-rs/), so
+an app calls bmlib's Rust instead of porting each bmlib fix twice. It began as
+bmlibrarian_lite's WP-2 spike, whose measurements are in that repository's
 `doc/cross_platform/bmlib_sync/uniffi_spike.md`.
 
-**Not published** (`publish = false`), and not production code.
+## Use it in an app
+
+**The first published version comes with the bmlib release after 0.15.0.**
+
+Swift, iOS 17 or macOS 14 and later (Xcode's *Add Package Dependencies* takes
+the same address):
+
+```swift
+.package(url: "https://github.com/hherb/bmlib-swift", .upToNextMinor(from: "X.Y.Z"))
+// import Bmlib
+```
+
+Android, `minSdk` 26; JNA and the R8 keep rules come with it:
+
+```kotlin
+implementation("org.bmlib:bmlib-android:X.Y.Z")
+// import org.bmlib.ffi.parseJatsBytes
+```
+
+- **The version is the crate's**, not the Python library's. Before 1.0 a new
+  minor version may break the interface, and a new error case or record field
+  is such a break. So use `.upToNextMinor`: SwiftPM's plain `from:` accepts
+  everything below 1.0.0.
+- **An Android app must limit itself to the two ABIs shipped**
+  (`ndk { abiFilters += listOf("arm64-v8a", "x86_64") }`). JNA brings 32-bit
+  libraries too, so without the filter a 32-bit device installs the app and
+  fails at its first call.
+- **An app that keeps its packages in its own repository** unpacks
+  `BmlibSwift-X.Y.Z.zip` from the bmlib release: the same package with the
+  xcframework inside. `bmlib-android-X.Y.Z.aar` is there too; with the bare file
+  the app adds `net.java.dev.jna:jna:5.19.1@aar` itself.
+- **Licence: AGPL-3.0-or-later, with no exception.** An app that uses these
+  packages must offer its own source code under a compatible licence. The other
+  software in the binary is listed in the `THIRD-PARTY-NOTICES.txt` each package
+  carries.
+
+The crate itself is not on crates.io (`publish = false`).
 
 ## What it exposes
 
@@ -92,9 +127,12 @@ rules are bmlib's manual (`docs/manual/library.md`).
 - **`LibraryError`'s text is bmlib's wording**, fit to show the user. Its
   `Display` is exported. Kotlin's `toString()` returns it (not `message`,
   which is UniFFI's list of the fields). In Swift, UniFFI
-  0.32.2 generates `description` without declaring the conformance, so add
-  `extension LibraryError: CustomStringConvertible {}`, and then
-  `errorDescription` and `localizedDescription` read as bmlib's text.
+  0.32.2 generates `description` without declaring the conformance. The `Bmlib`
+  package declares it (`apple/Extensions.swift`), so `errorDescription` and
+  `localizedDescription` read as bmlib's text. An app that compiles
+  `bmlib_ffi.swift` itself adds
+  `extension LibraryError: CustomStringConvertible {}`, and removes it when it
+  moves to the package.
 - `group()`'s indices are `Int32` / `Int`, which is what Kotlin indexes a
   list with (see *The contract the records keep*).
 - `FullTextService`'s use of a library (`with_library`) is not exposed: the
@@ -296,6 +334,72 @@ what the reader returns without building an app:
 python3 -c 'import sys; sys.path.insert(0, "/tmp/py"); import bmlib_ffi; \
     print(bmlib_ffi.parse_jats(open("article.xml").read()).title)'
 ```
+
+### The packages
+
+`package-swift.sh` turns `build-xcframework.sh`'s output into the two zips, and
+`build-android.sh` builds the AAR; both also run in CI. Each output is then used
+as an app would: `smoke-swift.sh` runs `apple/smoke` against the unpacked
+package and links it for iOS, and `build-android.sh` runs
+`android/src/test` on this machine's build and `scripts/check_aar.py` on the
+AAR. A build from uncommitted changes under `rust/` fails those tests, so commit
+first.
+
+```bash
+cargo install cargo-about --version 0.9.3 --locked --features cli    # both
+bmlib-ffi/scripts/build-xcframework.sh <xcf> && bmlib-ffi/scripts/package-swift.sh <xcf> <dest>
+ANDROID_HOME=~/Library/Android/sdk GRADLE=<gradle 8.13> bmlib-ffi/scripts/build-android.sh <dest>
+```
+
+- **A new dependency under a licence `about.toml` does not list fails the
+  build.** Read the licence, then list it.
+- **`apple/PrivacyInfo.xcprivacy` is a statement to Apple** about why the binary
+  calls `stat`, `fstat` and `lstat`. After adding a dependency, look for other
+  required-reason calls with `nm -u` on a slice.
+- **`android/` stays on maven-publish 0.35.0 and Kotlin 2.0.21**: later plugins
+  need Kotlin 2.2, and an app's older compiler cannot read a much newer
+  library.
+
+## Publishing
+
+`.github/workflows/release-ffi.yml` runs when a bmlib release is published. It
+builds from the release's commit, attaches the three files, pushes one commit
+and one tag to [hherb/bmlib-swift](https://github.com/hherb/bmlib-swift), and
+uploads to Maven Central **once the maintainer approves** the `maven-central`
+environment. A pull request that touches what the binary is built from runs the
+same builds and publishes nothing.
+
+- **Nothing published is replaced and no version is used twice.** A crate version
+  belongs to the first release tag that carried it. A later release with the same
+  crate version publishes nothing here and says so, whatever changed in the Rust.
+  To ship a fix, bump the crate's version; **bump the minor version if the
+  interface breaks**.
+- **A release that stopped half-way**: re-run its failed jobs, or
+  `gh workflow run release-ffi.yml --ref vX.Y.Z`. It publishes only what is
+  missing.
+- **Before the release**: take `files-apple` and `files-android` from the release
+  pull request's run and try them in bmlibrarian_lite. CI runs nothing on
+  an Android device or emulator.
+
+Once, before the first release (the maintainer's, since it handles keys):
+
+1. **Maven Central**: at central.sonatype.com add the namespace `org.bmlib`,
+   verify it with the TXT record on `bmlib.org`, and generate a user token.
+   Keep the domain registered.
+2. **A signing key**: `gpg --full-generate-key`, then
+   `gpg --keyserver keys.openpgp.org --send-keys <id>`. Keep a copy of the key
+   and its passphrase somewhere safe.
+3. **A deploy key**: `ssh-keygen -t ed25519 -f bmlib-swift-key -N ""`; its
+   `.pub` goes to bmlib-swift, *Settings, Deploy keys*, with write access.
+4. **Two environments in hherb/bmlib**, *Settings, Environments*:
+   - `bmlib-swift` with the secret `BMLIB_SWIFT_DEPLOY_KEY` (the private key);
+   - `maven-central`, **with yourself as required reviewer**, and the secrets
+     `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (the token's two
+     halves), `SIGNING_KEY` (`gpg --armor --export-secret-keys <id>`) and
+     `SIGNING_PASSWORD`.
+5. **Try it**: `gh workflow run release-ffi.yml -f maven_trial=true` (on `main`).
+   It uploads for validation only; **drop the deployment** in the portal afterwards, do not
+   publish it.
 
 ## Sizes
 

@@ -5,9 +5,10 @@ name: Release FFI
 #
 #   a published release      builds, attaches the files, publishes both packages
 #   a pull request           builds and tests, so a release is never the first run
-#   by hand, no tag          the same; `maven_trial` also uploads to Maven
+#   by hand, on a branch     the same; `maven_trial` also uploads to Maven
 #                            Central for validation only (drop it there afterwards)
-#   by hand, a release tag   finishes that release: publishes only what is missing
+#   by hand, on a release's  finishes that release: publishes only what is missing
+#   tag (`--ref vX.Y.Z`)
 #
 # scripts/release_ffi.py decides what is missing. Nothing published is replaced.
 # The first-time set-up is in rust/bmlib-ffi/README.md, "Publishing".
@@ -27,12 +28,8 @@ on:
       - ".github/workflows/release-ffi.yml"
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Finish this release (vX.Y.Z); empty to build only"
-        type: string
-        default: ""
       maven_trial:
-        description: "Build only: upload to Maven Central for validation"
+        description: "On a branch: also upload to Maven Central, for validation only"
         type: boolean
         default: false
 
@@ -41,11 +38,12 @@ permissions:
 
 concurrency:
   # Per release, so an approval left waiting never holds up the next one.
-  group: release-ffi-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  group: release-ffi-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  # A release event's ref is its tag. Empty: build and publish nothing.
+  TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
   RUST_VERSION: "1.98.0"
   CARGO_NDK_VERSION: "3.5.4"
   GRADLE_VERSION: "8.13"
@@ -56,8 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      commit: ${{ steps.commit.outputs.commit }}
-      version: ${{ steps.commit.outputs.version }}
+      version: ${{ steps.version.outputs.version }}
       files: ${{ steps.plan.outputs.files }}
       swift: ${{ steps.plan.outputs.swift }}
       maven: ${{ steps.plan.outputs.maven }}
@@ -65,16 +62,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG != '' && format('refs/tags/{0}', env.TAG) || github.sha }}
           persist-credentials: false
+          fetch-depth: 0 # every release tag, for the plan
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Read the commit and the crate's version
-        id: commit
+      - name: Read the crate's version
+        id: version
         run: |
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "version=$(python scripts/release_ffi.py version)" >> "$GITHUB_OUTPUT"
+          version=$(python scripts/release_ffi.py version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Compare with what is out
         id: plan
         if: env.TAG != ''
@@ -92,7 +89,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
@@ -117,11 +113,10 @@ jobs:
       - name: Use the finished package as an app would
         env:
           VERSION: ${{ needs.check.outputs.version }}
-          COMMIT: ${{ needs.check.outputs.commit }}
         run: |
           mkdir "$RUNNER_TEMP/unpacked"
           unzip -q "dist/BmlibSwift-$VERSION.zip" -d "$RUNNER_TEMP/unpacked"
-          rust/bmlib-ffi/scripts/smoke-swift.sh "$RUNNER_TEMP/unpacked/BmlibSwift" "$VERSION" "$COMMIT"
+          rust/bmlib-ffi/scripts/smoke-swift.sh "$RUNNER_TEMP/unpacked/BmlibSwift" "$VERSION" "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@v7
         with:
           name: files-apple
@@ -137,7 +132,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
@@ -218,7 +212,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
@@ -245,8 +238,7 @@ jobs:
       - name: Use it as an app would
         env:
           VERSION: ${{ needs.check.outputs.version }}
-          COMMIT: ${{ needs.check.outputs.commit }}
-        run: rust/bmlib-ffi/scripts/smoke-swift.sh bmlib-swift "$VERSION" "$COMMIT"
+        run: rust/bmlib-ffi/scripts/smoke-swift.sh bmlib-swift "$VERSION" "$(git rev-parse HEAD)"
       - name: Push the commit and its tag together
         env:
           VERSION: ${{ needs.check.outputs.version }}
@@ -255,7 +247,7 @@ jobs:
   publish-maven:
     name: Publish org.bmlib:bmlib-android
     needs: [check, build-apple, build-android, attach]
-    if: ${{ !cancelled() && !failure() && (needs.check.outputs.maven == 'true' || (inputs.maven_trial && inputs.tag == '')) }}
+    if: ${{ !cancelled() && !failure() && (needs.check.outputs.maven == 'true' || (inputs.maven_trial && github.ref_type == 'branch')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Its protection rule asks for the maintainer's approval: a version on Maven
@@ -266,7 +258,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.check.outputs.commit }}
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:

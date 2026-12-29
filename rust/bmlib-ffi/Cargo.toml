@@ -1,6 +1,6 @@
 [package]
 name = "bmlib-ffi"
-description = "UniFFI bindings over bmlib for the Swift (iOS/macOS) and Kotlin (Android) apps — SPIKE"
+description = "UniFFI bindings over bmlib for Swift (iOS/macOS) and Kotlin (Android) apps"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

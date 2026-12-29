@@ -6,6 +6,18 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+The Python library is unchanged since 0.15.0.
+
+### Added
+
+- **bmlib for Swift and Android apps, published with each release**
+  (`rust/bmlib-ffi`, under the Rust crate's version): the Swift package
+  [hherb/bmlib-swift](https://github.com/hherb/bmlib-swift), the Android library
+  `org.bmlib:bmlib-android` on Maven Central, and the files of both attached to
+  the GitHub release. AGPL-3.0-or-later, as everything here. The first version
+  comes with the next release. `rust/bmlib-ffi/README.md` says how to use them,
+  and `rust/bmlib/CHANGELOG.md` what changed in the interface.
+
 ## [0.15.0] — 2026-12-28
 
 **The full-text agents, and a quote guard that reads what a quote says.**

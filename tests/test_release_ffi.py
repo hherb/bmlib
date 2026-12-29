@@ -43,8 +43,9 @@ TAG = "v0.16.0"
 FILES = release_ffi.file_names(V)
 
 
-def _published(files=None, swift=(), maven=False):
+def _published(files=None, swift=(), maven=False, tags=(TAG,)):
     return Published(
+        version_tags=frozenset(tags),
         files={tag: frozenset(names) for tag, names in (files or {}).items()},
         swift_tags=frozenset(swift),
         on_maven=maven,
@@ -66,9 +67,21 @@ class TestThePlan:
 
     @pytest.mark.parametrize("swift", [(), (V,)])  # () is a bad Swift tag, since deleted
     def test_a_python_only_release_publishes_nothing(self, swift):
-        plan = plan_release(V, "v0.16.1", _published({TAG: FILES}, swift, True))
+        out = _published({TAG: FILES}, swift, True, tags=[TAG, "v0.16.1"])
+        plan = plan_release(V, "v0.16.1", out)
         assert (plan.files, plan.swift, plan.maven) == ((), False, False)
         assert TAG in plan.note
+
+    def test_a_version_an_earlier_release_carried_is_not_reused(self):
+        # Crate 0.6.0 went to crates.io with v0.15.0, before these packages existed.
+        plan = plan_release(V, "v0.16.1", _published(tags=[TAG, "v0.16.1"]))
+        assert (plan.files, plan.swift, plan.maven) == ((), False, False)
+        assert TAG in plan.note
+        assert "new crate version" in plan.note
+
+    def test_a_release_whose_tag_was_not_read_is_refused(self):
+        with pytest.raises(ReleaseError, match=TAG):
+            plan_release(V, TAG, _published(tags=[]))
 
     def test_a_half_finished_release_publishes_what_is_missing(self):
         plan = plan_release(V, TAG, _published({TAG: FILES}, [V], False))
@@ -157,6 +170,44 @@ _RELEASES = "repos/hherb/bmlib/releases"
 _TAGS = "repos/hherb/bmlib-swift/tags"
 
 
+class TestTheTagsOfAVersion:
+    """Read from the clone, where a tag that was not fetched must not go unnoticed."""
+
+    @pytest.fixture
+    def repo(self, tmp_path):
+        folder = tmp_path / "bmlib"
+        (folder / "rust").mkdir(parents=True)
+        self._git(folder, "init", "-q", "-b", "main")
+        for tag, version in [("v0.1.0", None), ("v0.15.0", "0.6.0"), ("v0.15.1", "0.6.0")]:
+            if version:
+                text = f'[workspace.package]\nversion = "{version}"\n'
+                (folder / "rust/Cargo.toml").write_text(text)
+            self._git(folder, "add", "-A")
+            self._git(folder, "commit", "-q", "--allow-empty", "-m", tag)
+            self._git(folder, "tag", "-a", tag, "-m", tag)
+        self._git(folder, "tag", "not-a-release")
+        return folder
+
+    @staticmethod
+    def _git(folder, *args):
+        user = ["-c", "user.name=T", "-c", "user.email=t@example.org", "-c", "tag.gpgsign=false"]
+        subprocess.run(["git", "-C", folder, *user, *args], check=True, capture_output=True)
+
+    def test_every_release_tag_with_the_version(self, repo):
+        assert release_ffi.version_tags("0.6.0", repo) == {"v0.15.0", "v0.15.1"}
+        assert release_ffi.version_tags(V, repo) == frozenset()
+
+    def test_a_shallow_clone_is_refused(self, repo, tmp_path):
+        shallow = tmp_path / "shallow"
+        self._git(tmp_path, "clone", "-q", "--depth", "1", f"file://{repo}", str(shallow))
+        with pytest.raises(ReleaseError, match="shallow"):
+            release_ffi.version_tags("0.6.0", shallow)
+
+    def test_a_folder_that_is_no_repository_is_refused(self, tmp_path):
+        with pytest.raises(ReleaseError, match="could not"):
+            release_ffi.version_tags("0.6.0", tmp_path)
+
+
 class TestReadingWhatIsOut:
     def _read(self, monkeypatch, *, releases=(0, "", ""), tags=(0, "", ""), maven=404):
         def head(request, timeout):
@@ -170,6 +221,7 @@ class TestReadingWhatIsOut:
                 raise urllib.error.HTTPError(request.full_url, maven, "", None, None)
             return open("/dev/null", "rb")
 
+        monkeypatch.setattr(release_ffi, "version_tags", lambda version: frozenset({TAG}))
         monkeypatch.setattr(subprocess, "run", _Gh({_RELEASES: releases, _TAGS: tags}))
         monkeypatch.setattr(release_ffi.urllib.request, "urlopen", head)
         return release_ffi.read_published(V)
@@ -184,6 +236,7 @@ class TestReadingWhatIsOut:
         assert out.files == {TAG: frozenset(FILES[:1]), "v0.15.0": frozenset()}
         assert out.swift_tags == {"0.6.9", V}
         assert out.on_maven
+        assert out.version_tags == {TAG}
 
     def test_nothing_is_out(self, monkeypatch):
         gone = (1, "", "gh: Not Found (HTTP 404)")  # bmlib-swift not created yet

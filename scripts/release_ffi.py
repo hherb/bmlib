@@ -18,9 +18,9 @@
 
 A release publishes the crate's version (``rust/Cargo.toml``, not Python's) in
 three places: files attached to the bmlib release, a tag of ``hherb/bmlib-swift``
-and ``org.bmlib:bmlib-android`` on Maven Central. A version belongs to the
-release tag whose files carry it. Only that release may finish publishing it, so
-a later Python-only release publishes nothing, and nothing published is replaced.
+and ``org.bmlib:bmlib-android`` on Maven Central. A version belongs to the first
+release tag that carried it. Only that release may finish publishing it, so a
+later Python-only release publishes nothing, and nothing published is replaced.
 
 Usage::
 
@@ -30,7 +30,9 @@ Usage::
     python scripts/release_ffi.py manifest --url URL --checksum SHA256
 
 ``plan`` writes ``version``, ``files``, ``swift`` and ``maven`` to
-``$GITHUB_OUTPUT``. A lookup that fails is an error, never "not published".
+``$GITHUB_OUTPUT``. It reads the release tags from this clone, which must be a
+full one, and the rest from GitHub and Maven Central. A lookup that fails is an
+error, never "not published".
 """
 
 from __future__ import annotations
@@ -48,7 +50,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-_CARGO_TOML = Path(__file__).resolve().parent.parent / "rust" / "Cargo.toml"
+_ROOT = Path(__file__).resolve().parent.parent
+_CARGO_TOML = _ROOT / "rust" / "Cargo.toml"
 _VERSION = re.compile(r"\d+\.\d+\.\d+")
 _RELEASE_TAG = re.compile(r"v\d+\.\d+\.\d+")
 _POM = "https://repo1.maven.org/maven2/org/bmlib/bmlib-android/{0}/bmlib-android-{0}.pom"
@@ -84,8 +87,10 @@ class ReleaseError(Exception):
 
 @dataclass(frozen=True)
 class Published:
-    """What is already out: each release's attached files, Swift's tags, and Maven."""
+    """What is already out: the release tags carrying the version, each release's
+    attached files, Swift's tags, and Maven."""
 
+    version_tags: frozenset[str]
     files: Mapping[str, frozenset[str]]
     swift_tags: frozenset[str]
     on_maven: bool
@@ -123,18 +128,26 @@ def file_names(version: str) -> tuple[str, str, str]:
     )
 
 
+def _order(tag: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in tag[1:].split("."))
+
+
 def plan_release(version: str, tag: str, published: Published) -> Plan:
     """What the release *tag* still has to publish of crate *version*."""
     if not _RELEASE_TAG.fullmatch(tag):
         raise ReleaseError(f"{tag!r} is not a release tag (vX.Y.Z)")
-    names = file_names(version)
-    owners = [t for t, attached in published.files.items() if attached.intersection(names)]
-    others = sorted(t for t in owners if t != tag)
-    if others:
-        note = f"{version} was released with {', '.join(others)}: {tag} publishes nothing."
+    if tag not in published.version_tags:
+        raise ReleaseError(f"{tag} is not among the release tags read for {version}")
+    earlier = [t for t in published.version_tags if _order(t) < _order(tag)]
+    if earlier:
+        note = (
+            f"{version} belongs to {min(earlier, key=_order)}: {tag} publishes nothing. "
+            "To publish a change, release it under a new crate version."
+        )
         return Plan((), False, False, note)
+    names = file_names(version)
     swift, maven = version not in published.swift_tags, not published.on_maven
-    if not owners and not (swift and maven):
+    if not published.files.get(tag, frozenset()).intersection(names) and not (swift and maven):
         raise ReleaseError(
             f"{version} is already on bmlib-swift or Maven Central, but no bmlib release holds its "
             "files, so its commit is unknown. Release under a new crate version."
@@ -162,6 +175,26 @@ def package_manifest(version: str, *, url: str | None, checksum: str | None) -> 
     return _MANIFEST.format(version=version, source=source)
 
 
+def _git(root: Path, *args: str) -> str:
+    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    if done.returncode:
+        raise ReleaseError(f"could not read the release tags: {done.stderr.strip()}")
+    return done.stdout
+
+
+def version_tags(version: str, root: Path = _ROOT) -> frozenset[str]:
+    """The release tags in the clone at *root* whose Rust workspace is at *version*."""
+    if _git(root, "rev-parse", "--is-shallow-repository").strip() != "false":
+        raise ReleaseError("a shallow clone does not hold every release tag")
+    found = set()
+    for tag in filter(_RELEASE_TAG.fullmatch, _git(root, "tag", "--list").split()):
+        # The first releases had no Rust workspace.
+        if _git(root, "ls-tree", "--name-only", tag, "rust/Cargo.toml"):
+            if crate_version(_git(root, "show", f"{tag}:rust/Cargo.toml")) == version:
+                found.add(tag)
+    return frozenset(found)
+
+
 def _gh_lines(path: str, jq: str, *, absent_is_empty: bool = False) -> list[str]:
     done = subprocess.run(
         ["gh", "api", "--paginate", path, "--jq", jq], capture_output=True, text=True
@@ -187,7 +220,7 @@ def _on_maven(version: str) -> bool:
 
 
 def read_published(version: str) -> Published:
-    """What GitHub and Maven Central hold now."""
+    """What this clone, GitHub and Maven Central hold now."""
     releases = _gh_lines(
         "repos/hherb/bmlib/releases",
         '.[] | [.tag_name, (.assets[] | select(.state == "uploaded") | .name)] | tojson',
@@ -195,7 +228,7 @@ def read_published(version: str) -> Published:
     files = {tag: frozenset(names) for tag, *names in map(json.loads, releases)}
     # No repository yet is no tags; any other failure is not.
     tags = _gh_lines("repos/hherb/bmlib-swift/tags", ".[].name", absent_is_empty=True)
-    return Published(files, frozenset(tags), _on_maven(version))
+    return Published(version_tags(version), files, frozenset(tags), _on_maven(version))
 
 
 def _append(variable: str, text: str) -> None:

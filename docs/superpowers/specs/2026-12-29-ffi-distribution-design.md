@@ -147,8 +147,8 @@ Separate from `release.yml`, so the PyPI upload does not depend on it.
 |---|---|
 | a published GitHub release | everything |
 | a pull request touching what the binary is built from (`rust/bmlib/src`, `rust/bmlib-ffi`, the Cargo files) or the workflow | the two builds and their tests |
-| by hand, no tag | the same; optionally a Maven upload that Central validates and that is then dropped, to try the secrets |
-| by hand, naming a release tag | finishes that release: builds at the tag's commit and publishes only what is missing |
+| by hand, on a branch | the same; optionally a Maven upload that Central validates and that is then dropped, to try the secrets |
+| by hand, on a release's tag | finishes that release: builds at the tag's commit and publishes only what is missing |
 
 Rules:
 
@@ -156,8 +156,8 @@ Rules:
   build whose `bmlib_build_info()` is dirty or names another commit.
 - **Nothing published is replaced, and no version number is used twice.** Each
   output is checked on its own, so Maven can be finished after Swift is out. A
-  release files its crate version under its own tag; a later release with the
-  same crate version publishes nothing here and says so. That holds even if a
+  crate version belongs to the first release tag that carried it; a later
+  release with the same crate version publishes nothing here and says so. That holds even if a
   bad Swift tag was deleted: the fix is a new crate version.
 - **An attached file is used as it is.** When finishing a release, the Swift
   step downloads it and does not rebuild it, so the checksum cannot move.

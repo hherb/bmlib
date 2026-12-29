@@ -15,7 +15,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! UniFFI bindings over [`bmlib`] for the Swift (iOS/macOS) and Kotlin
-//! (Android) apps of bmlibrarian_lite. **SPIKE** — see `README.md`.
+//! (Android) apps. See `README.md`.
 //!
 //! The FFI surface is a set of *owned copies* of bmlib's models rather than the
 //! models themselves: UniFFI records must derive `uniffi::Record`, and bmlib's

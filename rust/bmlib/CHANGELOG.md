@@ -10,7 +10,8 @@ The Python library is documented separately, in the repository's
 ## [Unreleased]
 
 Nothing in the `bmlib` crate itself has changed since 0.6.0. The entries below
-are bmlib-ffi's, which is not published.
+are bmlib-ffi's, which is not on crates.io: from the next release on it is
+published as a Swift package and an Android library, under this version.
 
 ### Changed — breaking
 
@@ -45,6 +46,14 @@ are bmlib-ffi's, which is not published.
 
 ### Added
 
+- **bmlib-ffi as packages**: `hherb/bmlib-swift` (product `Bmlib`),
+  `org.bmlib:bmlib-android` on Maven Central, and their files on the bmlib
+  release (`.github/workflows/release-ffi.yml`). Each carries the third-party
+  notices, the Apple slices a privacy manifest and the AAR its R8 keep rules.
+  The Swift package declares `LibraryError: CustomStringConvertible`, so an app
+  that moves to it removes its own.
+- `build-xcframework.sh` builds its five targets in one cargo run; the binaries
+  are byte-identical to the sequential build's.
 - **bmlib-ffi parses a JATS document's bytes** (#491): `parse_jats_bytes` and
   `parse_jats_audited_bytes` decode as the crate's own tiers do
   (`jats_reader::decode`, which follows expat), so no app decodes a document
