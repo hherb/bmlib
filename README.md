@@ -26,7 +26,7 @@ It covers the plumbing such a tool would otherwise rewrite:
   funding, conflicts, data, contributions and registration statements, and an
   unattended evidence weight for a randomised trial (design, primary outcomes,
   RoB 2 and a GRADE-style ladder). A reviewer's RoB 2 appraisals as one
-  portable file. Transparency and bias analysis over five public APIs.
+  portable file, and how far the raters in such files agree. Transparency and bias analysis over five public APIs.
 - **LLM layer.** A unified client (Anthropic, OpenAI, Ollama, DeepSeek,
   Mistral, Gemini and OpenAI-compatible servers) with streaming, tool calling,
   reasoning traces, context windows, JSON repair and chunking.

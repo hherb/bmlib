@@ -21,7 +21,8 @@
 
 use bmlib::quality::rob2_algorithm::{
     allowed_answers, applicable_questions, domain_judgement, needs_escalation_decision,
-    overall_judgement, Answer, Answers, Domain, Judgement, Rob2Error, ROB2_ALGORITHM_VERSION,
+    overall_judgement, risk_answer, Answer, Answers, Domain, Judgement, Rob2Error,
+    ROB2_ALGORITHM_VERSION,
 };
 use serde_json::Value;
 
@@ -138,6 +139,22 @@ fn the_allowed_answers_are_the_contracts() {
         let expected: Vec<Answer> = wire(expected);
         assert_eq!(allowed_answers(question), expected.as_slice(), "{question}");
     }
+}
+
+#[test]
+fn the_risk_answers_are_the_contracts() {
+    let fixture = fixture();
+    let risky = fixture["risk_answers"].as_object().expect("an object");
+    assert_eq!(risky.len(), 22);
+    for (question, expected) in risky {
+        assert_eq!(risk_answer(question), wire(expected), "{question}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "2.9 is not a RoB 2 question")]
+fn an_unknown_question_has_no_risk_answer() {
+    let _ = risk_answer("2.9");
 }
 
 #[test]

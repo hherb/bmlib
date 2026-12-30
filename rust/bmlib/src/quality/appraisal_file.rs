@@ -193,7 +193,7 @@ pub(crate) trait WireEnum: Copy + 'static {
 }
 
 /// The wire text of *e*, as the format writes it.
-fn wire_text<E: WireEnum + PartialEq>(e: E) -> &'static str {
+pub(super) fn wire_text<E: WireEnum + PartialEq>(e: E) -> &'static str {
     E::ALL.iter().find(|(_, v)| *v == e).map_or("", |(t, _)| t)
 }
 

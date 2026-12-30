@@ -27,6 +27,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,7 @@ from bmlib.quality.rob2_algorithm import (
     domain_judgement,
     needs_escalation_decision,
     overall_judgement,
+    risk_answer,
 )
 
 FIXTURE = Path(__file__).parent / "fixtures" / "rob2_algorithm.json"
@@ -99,9 +101,17 @@ def test_the_allowed_answers_are_the_contracts() -> None:
         assert [a.value for a in allowed_answers(question)] == expected, question
 
 
-def test_an_unknown_question_has_no_allowed_answers() -> None:
+def test_the_risk_answers_are_the_contracts() -> None:
+    risky = CONTRACT["risk_answers"]
+    assert len(risky) == 22
+    for question, expected in risky.items():
+        assert risk_answer(question).value == expected, question
+
+
+@pytest.mark.parametrize("lookup", [allowed_answers, risk_answer])
+def test_an_unknown_question_is_refused(lookup: Callable[[str], object]) -> None:
     with pytest.raises(Rob2Error) as caught:
-        allowed_answers("2.9")
+        lookup("2.9")
     assert (caught.value.kind, caught.value.question) == ("UnknownQuestion", "2.9")
 
 
