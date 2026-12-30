@@ -1,5 +1,9 @@
 # HANDOVER — the Rust port of bmlib
 
+_2026-12-29. **`quality::agreement` and `rob2_algorithm::risk_answer`** landed with Python's on
+`feat/agreement`, held by `tests/agreement_contract.rs` and `tests/rob2_algorithm_contract.rs`.
+Nothing is owed on the Rust side; the state is in `HANDOVER.md`._
+
 _2026-12-29. **bmlib-ffi can be published** (`feat/ffi-distribution`, PR #982): a Swift package,
 an Android library and `.github/workflows/release-ffi.yml`; `rust/bmlib-ffi/README.md` has the
 use and the publishing. **A release that is to publish it needs a new crate version**, 0.7.0

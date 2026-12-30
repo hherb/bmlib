@@ -182,6 +182,7 @@ from bmlib.quality import (
     read_escalation_reply,
     rob2_overall,
     allowed_answers,
+    risk_answer,  # unreleased
     # ... and the evidence ladder
     LADDER_VERSION,
     EffectScale,
@@ -1591,6 +1592,7 @@ overall_judgement(five, escalate=False)    # Judgement.SOME_CONCERNS
 | `Answers` | A mapping from question id (`"2.3"`) to `Answer`; a question not asked is absent |
 | `questions(domain)` | The domain's question ids, in order (22 in all) |
 | `allowed_answers(question)` | The answers RoB 2 allows for a question, in `Answer`'s order: all five, but 3.2 has no NI. A form offers these; `domain_judgement` refuses any other (`NotAllowed`). An id outside the 22 raises `Rob2Error` (`UnknownQuestion`) |
+| `risk_answer(question)` | *(unreleased)* Which side of a question points to a risk of bias: `Answer.Y` (for Y and PY) or `Answer.N` (for N and PN), as the guidance colours them. An unknown id raises as in `allowed_answers` |
 | `applicable_questions(domain, answers)` | The questions to ask, given the answers so far. A question whose prerequisite is unanswered is not listed |
 | `domain_judgement(domain, answers)` | The domain's judgement. Answers to questions that do not apply are ignored |
 | `needs_escalation_decision(five)` | True when no domain is high and two or more have some concerns: the guidance then leaves the overall judgement to the assessor |
@@ -1719,7 +1721,7 @@ The condenser is a seam. `QueryCondenser` is a protocol with one method, `conden
 
 `bmlib::quality::evidence_weight::assess_unattended` is the same flow, its prompts byte-identical. `assess_unattended` takes one `AgentOptions` (whose `Default` is the agents' own) for every step, where the agents themselves take builders, and `num_ctx` belongs to the chat. Where Python raises `ValueError`, Rust returns an error variant; the wire forms are the same key for key, and `EvidenceWeight::from_json` refuses what `evidence_weight_from_dict` refuses. See the [Rust manual](../../rust/bmlib/docs/manual/quality.md#evidence-weight). Contracts hold the two languages together: `tests/fixtures/rob2_algorithm.json`, `evidence_ladder.json`, `design_replies.json`, `outcome_replies.json`, `rob2_replies.json`, `rob2_run.json`, `rob2_d5_checks.json`, `rob2_d5_facts.json` and `evidence_weight.json`.
 
-A reviewer's appraisals and the machine runs paired with them travel as one file, read and written by `bmlib.quality.appraisal_file` in both languages: see [the appraisal file](appraisal_file.md).
+A reviewer's appraisals and the machine runs paired with them travel as one file, read and written by `bmlib.quality.appraisal_file` in both languages: see [the appraisal file](appraisal_file.md). How far the raters in such files agree is `bmlib.quality.agreement` *(unreleased)*: see [agreement](agreement.md).
 
 ## Cochrane Formatters
 

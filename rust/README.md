@@ -58,7 +58,7 @@ rust/
     │   ├── quality/    port of bmlib/quality/: the tiers, the Cochrane assessor and,
     │   │   │           among others, pico_agent, prisma2020_*, transparency_agent,
     │   │   │           registry_ids, design_agent, outcome_agent, rob2_*,
-    │   │   │           evidence_ladder, evidence_weight and appraisal_file
+    │   │   │           evidence_ladder, evidence_weight, appraisal_file and agreement
     │   │   ├── cochrane_formatter.rs  Markdown + HTML renderers (fixes #312)
     │   │   ├── cochrane_models.rs  nine-domain RoB + study characteristics
     │   │   ├── data_models.rs    StudyDesign, QualityTier, QualityAssessment, QualityFilter
@@ -234,6 +234,7 @@ registry, and `.gitignore` covers it.
 | `quality/transparency_*`, `registry_ids` | 1,123 lines, 3 files | 3 files | **ported** — the transparency agent, its reply reader and the registry-ID finder. `registry_ids_contract.rs`, `transparency_replies_contract.rs` |
 | `quality/` evidence weight (`design_agent`, `outcome_agent`, `rob2_*`, `evidence_ladder`, `evidence_weight`, `_full_text_agent`) | 5,710 lines, 10 files | 10 files | **ported** — the design and outcome proposals, the RoB 2 questions, decision rules, assessor and D5 from facts, the ladder and the unattended pipeline. `design_replies_contract.rs`, `outcome_replies_contract.rs`, `rob2_algorithm_contract.rs`, `rob2_contract.rs`, `rob2_d5_contract.rs`, `evidence_ladder_contract.rs`, `evidence_weight_contract.rs`, `quote_pieces_contract.rs` |
 | `quality/appraisal_file` | 1,765 lines | 1 file | **ported** — the RoB 2 appraisal file, read and written on par. `appraisal_file_contract.rs` (`appraisal_file.json`) |
+| `quality/agreement` | 967 lines | 1 file | **ported** — agreement between raters, from appraisal files. `agreement_contract.rs` (`agreement.json`) |
 
 The rows from `fulltext/canonical/` on were each built in both languages at
 once, after the original port, and are held together mostly by shared

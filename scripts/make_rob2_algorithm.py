@@ -23,6 +23,9 @@ The shared RoB 2 contract, which Python and Rust both assert against. Sections:
   disagrees with them.
 - ``exhaustive``: every walk of every domain over Y / N / NI (PY and PN judge
   as Y and N, which the unit tests check), with Python's judgement.
+- ``risk_answers``: which side of each question points to a risk of bias, listed
+  by hand from the guidance's boxes of signalling questions, which print the
+  risky answers in red.
 - ``applicable``, ``parse``, ``refusals``, ``allowed_answers``, ``overall``: the rest of the
   surface.
 
@@ -166,6 +169,33 @@ OVERALL: list[tuple[list[str], bool | None]] = [
 ]
 
 
+# The answer the guidance prints in red (pages 17, 28, 29, 45, 54, 63 and 64).
+RISK_ANSWERS: dict[str, str] = {
+    "1.1": "N",
+    "1.2": "N",
+    "1.3": "Y",
+    "2.1": "Y",
+    "2.2": "Y",
+    "2.3": "Y",
+    "2.4": "Y",
+    "2.5": "N",
+    "2.6": "N",
+    "2.7": "Y",
+    "3.1": "N",
+    "3.2": "N",
+    "3.3": "Y",
+    "3.4": "Y",
+    "4.1": "Y",
+    "4.2": "Y",
+    "4.3": "Y",
+    "4.4": "Y",
+    "4.5": "Y",
+    "5.1": "N",
+    "5.2": "Y",
+    "5.3": "Y",
+}
+
+
 def walks(domain: Domain) -> list[dict[str, str]]:
     """Every complete answer set over Y / N / NI along the applicable branch."""
     done: list[dict[str, str]] = []
@@ -222,6 +252,7 @@ def build_contract() -> dict[str, Any]:
     contract["allowed_answers"] = {
         q: [a.value for a in allowed_answers(q)] for d in Domain for q in questions(d)
     }
+    contract["risk_answers"] = RISK_ANSWERS
     contract["overall"] = []
     for domains, escalate in OVERALL:
         judgements = [Judgement(d) for d in domains]

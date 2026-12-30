@@ -7196,6 +7196,43 @@ the values each range still lets through.
   `test_the_status_range_is_the_models_own` holds them to
   `_full_text_agent`'s.
 
+## quality — agreement between raters: what reads as an oversight
+
+`bmlib.quality.agreement`, both languages; the design is StudyAnalyzer's
+`2026-12-28-agreement-view-design.md`, which left these to the builder
+(2026-12-29).
+
+- **A paper whose records disagree on an identifier is left out whole**, though
+  they share another. The records may be of two papers, and a comparison across
+  two papers would count as disagreement. A record that would not have been
+  compared (not blind, say) can cause this too: it also links the others to the
+  paper. So the list names every record, and a wrong identifier can be found
+  and corrected. Tests:
+  `test_a_paper_with_conflicting_identifiers_is_left_out_whole`,
+  `test_a_conflict_names_the_record_that_brings_it_though_not_used`.
+- **A failed or partial newest run is not filled from an older one**, so a new
+  run can lower the number of comparisons. Filling would mix two runs into a
+  record nobody made. But a run that names no outcome is no record, so a run
+  that failed at its first step hides nothing. Tests:
+  `test_what_the_newest_run_did_not_assess_is_not_filled_from_an_older_one`,
+  `test_a_run_without_usable_outcomes_is_left_out`.
+- **Questions of a domain only one rater assessed are not in `only_a` or
+  `only_b`.** Those say that a question did not apply to the other; the domain's
+  own verdict carries the gap. Test:
+  `test_a_domain_one_did_not_assess_leaves_its_questions_out`.
+- **`Tally.papers` is a list of papers, not a number**, because numbers do not
+  add up: four humans who rated one paper are four comparisons of one paper.
+- **A name in an older file is not shown once the latest leaves it out.** The
+  reviewer may have withdrawn it. Test:
+  `test_a_name_withdrawn_from_the_latest_file_is_not_shown`.
+- **`risk_answer` has no 'none'.** The design allowed for questions without a
+  direction. The guidance's boxes of signalling questions (pages 17, 28, 29,
+  45, 54, 63 and 64) colour all 22. Test:
+  `test_the_risk_answer_agrees_with_the_rules`, which holds the table to the
+  decision rules, transcribed apart from it.
+- **No percentage and no kappa** (the design's §2): the counts are what either
+  would be computed from.
+
 ## quality — what the appraisal file's refusals say, and its numbers (#830)
 
 #830 asked for four things after PR #827's review. All four were the

@@ -1544,7 +1544,7 @@ fn cuts(text: &[char], offsets: &[usize], index: usize) -> bool {
 /// circled and squared Latin letters (U+1F150..=U+1F189, Other_Alphabetic
 /// symbols no fold decomposes), which Python does not; every other code
 /// point of the folded alphabet agrees.
-fn is_word_char(c: char) -> bool {
+pub(crate) fn is_word_char(c: char) -> bool {
     is_combining_mark(c) || (c.is_alphanumeric() && !('\u{1f150}'..='\u{1f189}').contains(&c))
 }
 

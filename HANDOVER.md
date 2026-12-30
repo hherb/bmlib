@@ -5,6 +5,28 @@ package and an Android library, PR #982).
 **0.15.0 is on PyPI and crate 0.6.0 on crates.io** (2026-12-28, both from
 `50355658`, tagged `v0.15.0`); crate 0.5.0 was never published._
 
+## Agreement between raters (`feat/agreement`, stacked on PR #980)
+
+Step 1 of StudyAnalyzer's agreement view, both languages: `quality.agreement`
+and `rob2_algorithm.risk_answer`. **Merge PR #980 first** (it caps markupever,
+without which CI fails). The method is `docs/manual/agreement.md`; the choices
+that read as oversights are in DECISIONS (*agreement between raters*).
+
+- **Owed by the maintainer**: check the risk-direction table by hand
+  (`RISK_ANSWERS` in `scripts/make_rob2_algorithm.py`) against the red answers
+  of the RoB 2 guidance, pages 17, 28, 29, 45, 54, 63 and 64.
+- **Compared once, not kept**: both languages on 3,000 random record sets
+  (8,421 pairs, every reason for leaving out), all equal.
+- **Owed downstream**: StudyAnalyzer re-pins and drops its own `outcome_key`.
+  bmlib's keeps a combining mark in its word, which that one split on some.
+
+## markupever 1.0.0 (#979; PR #980)
+
+It dropped the `markupever.dom` module on 2026-12-28, so a fresh
+`bmlib[html]` cannot convert HTML. PR #980 caps it below 1. **For the
+maintainer**: 0.15.0 on PyPI has the open requirement, so it needs a 0.15.1.
+Moving to 1.x goes with #558.
+
 ## This branch: bmlib-ffi as packages (PR #982)
 
 `feat/ffi-distribution`: the second of four steps towards Swift and Kotlin

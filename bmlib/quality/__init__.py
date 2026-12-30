@@ -25,6 +25,30 @@ Tiered pipeline (cheapest first, escalating on demand):
   study-characteristics table (capable model; opt-in, off by default)
 """
 
+from bmlib.quality.agreement import (
+    AgreementReport,
+    Conformance,
+    HumanRater,
+    LeftOut,
+    LeftOutReason,
+    MachineRater,
+    OutcomeKey,
+    OutcomeName,
+    PairTally,
+    Rater,
+    RaterKind,
+    RecordSet,
+    Tally,
+    TallyReading,
+    agreement_items,
+    agreement_report,
+    item_values,
+    outcome_key,
+    pool_tallies,
+    read_tally,
+    record_set,
+    same_paper,
+)
 from bmlib.quality.appraisal_file import (
     MAX_APPRAISAL_FILE_BYTES,
     AnalysisRecord,
@@ -244,6 +268,7 @@ from bmlib.quality.rob2_algorithm import (
     needs_escalation_decision,
     overall_judgement,
     questions,
+    risk_answer,
 )
 from bmlib.quality.scoring_models import AssessmentDetail, DimensionScore
 
@@ -340,6 +365,7 @@ __all__ = [
     "needs_escalation_decision",
     "overall_judgement",
     "questions",
+    "risk_answer",
     # The trial layout and the design proposal
     "RctLayout",
     "DESIGN_CONDENSE_QUERY",
@@ -449,4 +475,27 @@ __all__ = [
     "VersionKind",
     "read_appraisal_file",
     "write_appraisal_file",
+    # Agreement between raters
+    "AgreementReport",
+    "Conformance",
+    "HumanRater",
+    "LeftOut",
+    "LeftOutReason",
+    "MachineRater",
+    "OutcomeKey",
+    "OutcomeName",
+    "PairTally",
+    "Rater",
+    "RaterKind",
+    "RecordSet",
+    "Tally",
+    "TallyReading",
+    "agreement_items",
+    "agreement_report",
+    "item_values",
+    "outcome_key",
+    "pool_tallies",
+    "read_tally",
+    "record_set",
+    "same_paper",
 ]
