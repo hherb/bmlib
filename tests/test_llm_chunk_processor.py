@@ -622,12 +622,11 @@ def test_boolean_confidence_uses_default_with_warning(
     from bmlib.context_processor.llm_processor import DEFAULT_EXTRACTION_CONFIDENCE
 
     agent = MagicMock()
-    agent.llm.chat.return_value = LLMResponse(
-        content=json.dumps(
-            {"extracted_content": "ok", "confidence": raw_confidence, "key_findings": []}
-        ),
-        model="m",
-    )
+    agent.llm.chat_json.return_value = {
+        "extracted_content": "ok",
+        "confidence": raw_confidence,
+        "key_findings": [],
+    }
     proc = LLMChunkProcessor(agent)
     with caplog.at_level(logging.WARNING):
         content, confidence, _ = proc._extract_structured("prompt", "chunk-0")
