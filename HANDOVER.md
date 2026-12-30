@@ -403,7 +403,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.15.0, on PyPI and tagged**; `main` stood at the tag on 2026-12-29.
+- **Version 0.15.1, cut on `release/0.15.1` (the markupever cap, #979); 0.15.0
+  is on PyPI and tagged**.
   The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only

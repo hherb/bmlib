@@ -16,6 +16,12 @@ All notable changes to bmlib are documented here. The format is based on
   comes with the next release. `rust/bmlib-ffi/README.md` says how to use them,
   and `rust/bmlib/CHANGELOG.md` what changed in the interface.
 
+## [0.15.1] — 2026-12-30
+
+**`pip install bmlib[html]` converts HTML again.** One requirement changes and
+no library code does. No public API moves and no stored value goes stale. The
+Rust crate is not released with it and stays at 0.6.0.
+
 ### Fixed
 
 - **`bmlib[html]` asks for markupever below 1** (#979). markupever 1.0.0
