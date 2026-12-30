@@ -1,0 +1,19 @@
+Third-party software in bmlib's Swift and Android libraries
+===========================================================
+
+bmlib itself is AGPL-3.0-or-later: https://github.com/hherb/bmlib
+
+The compiled library contains the crates below, each under the licence it is
+listed with. The source of every crate is at the address beside it and, for the
+exact version, at https://crates.io/crates/<name>/<version>. None was modified.
+{{#each licenses}}
+
+-----------------------------------------------------------------------------
+{{{name}}} ({{{id}}})
+{{#each used_by}}
+  {{{crate.name}}} {{{crate.version}}}  {{#if crate.repository}}{{{crate.repository}}}{{else}}https://crates.io/crates/{{{crate.name}}}{{/if}}
+{{/each}}
+-----------------------------------------------------------------------------
+
+{{{text}}}
+{{/each}}

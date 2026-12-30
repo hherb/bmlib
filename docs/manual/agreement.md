@@ -1,12 +1,13 @@
 # bmlib.quality.agreement — how far raters agree
 
-*(unreleased)* Several people and models judge the same trials by RoB 2, and
-their judgements travel as [appraisal files](appraisal_file.md). This module
-takes those files and counts, for every two raters with a paper in common, how
-often they gave the same signalling answers, domain verdicts and overall
-verdicts, and which of the two saw more risk. It is for finding *systematic*
-differences: a model that reads one domain more strictly than every human, a
-question two humans never agree on.
+*(0.15.1; in Rust from the crate version after 0.6.0)* Several people and
+models judge the same trials by RoB 2, and their judgements travel as
+[appraisal files](appraisal_file.md). This module takes those files and counts,
+for every two raters with a paper in common, how often they gave the same
+signalling answers, domain verdicts and overall verdicts, and which of the two
+saw more risk. It is for finding *systematic* differences: a model that reads
+one domain more strictly than every human, a question two humans never agree
+on.
 
 No rater is held to be right. The report holds counts, not percentages or a
 chance-corrected figure such as kappa, and lists everything it did not compare.

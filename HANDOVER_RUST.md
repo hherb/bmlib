@@ -4,6 +4,25 @@ _2026-12-29. **`quality::agreement` and `rob2_algorithm::risk_answer`** landed w
 `feat/agreement`, held by `tests/agreement_contract.rs` and `tests/rob2_algorithm_contract.rs`.
 Nothing is owed on the Rust side; the state is in `HANDOVER.md`._
 
+_2026-12-29. **bmlib-ffi can be published** (`feat/ffi-distribution`, PR #982): a Swift package,
+an Android library and `.github/workflows/release-ffi.yml`; `rust/bmlib-ffi/README.md` has the
+use and the publishing. **A release that is to publish it needs a new crate version**, 0.7.0
+next, since the settled contract breaks 0.6.0's. A new dependency's licence must be listed in
+`rust/bmlib-ffi/about.toml`. Crate and packages come from the same tagged commit._
+
+_2026-12-28. **bmlib-ffi's contract is settled** (#496, #491, #493) on
+`feat/ffi-contract-496`: signed integers, an optional `known_pmc_id`, the Retraction Watch
+store's types prefixed, `parse_jats_bytes` with `JatsError::Encoding`, and `bmlib_build_info()`
+(a new `build.rs` reads the commit). The `bmlib` crate is unchanged. An edit to
+`jats_reader.rs`, `jats_text.rs` or `models.rs` now fails
+`the_jats_output_version_is_pinned_to_the_readers_code` in bmlib-ffi until `JATS_OUTPUT_VERSION`
+is bumped (if a parsed article can have moved) and the digest re-pinned. HANDOVER.md has the
+detail._
+
+_2026-12-28. **0.6.0 is on crates.io** (2026-12-28T11:10Z) with Python's 0.15.0, from `50355658`,
+the merge of PR #975 and the commit tagged `v0.15.0`. The paragraph below is what it holds, and
+*Publishing to crates.io* how it was checked. The token link is removed._
+
 _2026-12-28. **0.6.0 is cut, not yet published**, on `release/0.15.0` with Python's 0.15.0. The
 workspace version is bumped (and `bmlib_version()`'s doc, the FFI README, the manual's header),
 `BMLIB_VERSION` is `"0.15.0"` with the analyzer oracle regenerated, and `bmlib/CHANGELOG.md` has

@@ -23,7 +23,8 @@
 # Produces in <out-dir>:
 #   BmlibFFI.xcframework/   ios-arm64, ios-arm64_x86_64-simulator,
 #                           macos-arm64_x86_64; dynamic slices carry their
-#                           dSYM (line tables) under <slice>/dSYMs
+#                           dSYM (line tables) under <slice>/dSYMs, and
+#                           Apple's privacy manifest (apple/PrivacyInfo.xcprivacy)
 #   Swift/bmlib_ffi.swift   the generated bindings (compile into a Swift target
 #                           that depends on the BmlibFFI binary target)
 #
@@ -107,18 +108,20 @@ for t in "${TARGETS[@]}"; do
   # keeps whatever minimum OS it was linked with. Relink bmlib-ffi (only). This
   # clean succeeds on a target never built, so a failure here is real.
   (cd "$WS" && cargo clean -p bmlib-ffi --profile "$PROFILE" --target "$t")
-  (cd "$WS" && "$HERE/scripts/with-remapped-paths.sh" \
-    cargo build -p bmlib-ffi --profile "$PROFILE" --target "$t")
 done
+# One cargo run for all five: fat LTO is single-threaded, so they link side by side.
+(cd "$WS" && "$HERE/scripts/with-remapped-paths.sh" \
+  cargo build -p bmlib-ffi --profile "$PROFILE" "${TARGETS[@]/#/--target=}")
 
 # Bindings from an unstripped host build of the same source revision: library
 # mode reads the UNIFFI_META_* metadata out of the binary, and the release-ffi
 # slices are symbol-stripped. Both builds use the same UniFFI version, which is
-# what the bindings' checksums compare.
+# what the bindings' checksums compare. In the workspace, since the generator
+# runs `cargo metadata` in the current directory.
 (cd "$WS" && cargo build -p bmlib-ffi --features bindgen --lib --bins --release)
-"$TARGET_DIR/release/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
+(cd "$WS" && "$TARGET_DIR/release/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
   --xcframework --module-name "$NAME" --modulemap-filename module.modulemap \
-  "$TARGET_DIR/release/libbmlib_ffi.dylib" "$GEN"
+  "$TARGET_DIR/release/libbmlib_ffi.dylib" "$GEN")
 
 lib() { echo "$TARGET_DIR/$1/$PROFILE/libbmlib_ffi.$2"; }
 
@@ -154,6 +157,7 @@ shallow_framework() { # <dir> <dylib> <platform>
   cp "$GEN/$NAME.h" "$fw/Headers/"
   cp "$GEN/module.modulemap" "$fw/Modules/"
   info_plist "$3" "$IOS_MIN" > "$fw/Info.plist"
+  cp "$HERE/apple/PrivacyInfo.xcprivacy" "$fw/"
 }
 
 # macOS requires the versioned (deep) bundle layout.
@@ -165,6 +169,7 @@ deep_framework() { # <dir> <dylib>
   cp "$GEN/$NAME.h" "$v/Headers/"
   cp "$GEN/module.modulemap" "$v/Modules/"
   info_plist MacOSX "$MACOS_MIN" > "$v/Resources/Info.plist"
+  cp "$HERE/apple/PrivacyInfo.xcprivacy" "$v/Resources/"
   ln -s A "$fw/Versions/Current"
   for item in "$NAME" Headers Modules Resources; do
     ln -s "Versions/Current/$item" "$fw/$item"
@@ -244,6 +249,15 @@ info["AvailableLibraries"].sort(key=lambda lib: lib["LibraryIdentifier"])
 with open(sys.argv[1], "wb") as f:
     plistlib.dump(info, f)
 PY
+
+# Apple reads a privacy manifest from a fixed place in each framework and says
+# nothing when it is elsewhere, so check each one is there and readable.
+if [ "$MODE" = dynamic ]; then
+  for manifest in "$BUILT/$NAME.xcframework"/{ios-arm64,ios-arm64_x86_64-simulator}/$NAME.framework/PrivacyInfo.xcprivacy \
+    "$BUILT/$NAME.xcframework/macos-arm64_x86_64/$NAME.framework/Versions/A/Resources/PrivacyInfo.xcprivacy"; do
+    plutil -lint -s "$manifest" || { echo "no readable privacy manifest at $manifest" >&2; exit 1; }
+  done
+fi
 
 # Only now replace what <out-dir> held.
 mkdir -p "$OUT"

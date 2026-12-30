@@ -9,17 +9,9 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
-### Added
-
-- **`quality::agreement`** (as in Python; the argument is the root
-  `CHANGELOG.md`'s): `agreement_report` over `RecordSet`s (one per appraisal
-  file, `RecordSet::from(file)`), `pool_tallies`, `read_tally`, `outcome_key`
-  and `same_paper`. An unknown item, or a tally of another item's shape, panics
-  where Python raises. Held to Python by `tests/fixtures/agreement.json`.
-- **`quality::rob2_algorithm::risk_answer`**: which side of a signalling
-  question points to a risk of bias.
-Nothing in the `bmlib` crate itself has changed since 0.6.0. The entries below
-are bmlib-ffi's, which is not published.
+The entries below that name bmlib-ffi concern the Swift and Kotlin bindings, which
+are not on crates.io: from the next crate version on they are published as a Swift
+package and an Android library, under this version. The rest are the crate's.
 
 ### Changed — breaking
 
@@ -54,6 +46,21 @@ are bmlib-ffi's, which is not published.
 
 ### Added
 
+- **`quality::agreement`** (as in Python; the argument is the root
+  `CHANGELOG.md`'s): `agreement_report` over `RecordSet`s (one per appraisal
+  file, `RecordSet::from(file)`), `pool_tallies`, `read_tally`, `outcome_key`
+  and `same_paper`. An unknown item, or a tally of another item's shape, panics
+  where Python raises. Held to Python by `tests/fixtures/agreement.json`.
+- **`quality::rob2_algorithm::risk_answer`**: which side of a signalling
+  question points to a risk of bias.
+- **bmlib-ffi as packages**: `hherb/bmlib-swift` (product `Bmlib`),
+  `org.bmlib:bmlib-android` on Maven Central, and their files on the bmlib
+  release (`.github/workflows/release-ffi.yml`). Each carries the third-party
+  notices, the Apple slices a privacy manifest and the AAR its R8 keep rules.
+  The Swift package declares `LibraryError: CustomStringConvertible`, so an app
+  that moves to it removes its own.
+- `build-xcframework.sh` builds its five targets in one cargo run; the binaries
+  are byte-identical to the sequential build's.
 - **bmlib-ffi parses a JATS document's bytes** (#491): `parse_jats_bytes` and
   `parse_jats_audited_bytes` decode as the crate's own tiers do
   (`jats_reader::decode`, which follows expat), so no app decodes a document
