@@ -20,13 +20,13 @@ and the same change in Rust. Two lines no case reaches are pinned in Rust alone
   Python names), and a refused first reply followed by a failed request (a
   decision). A stored `created_at` that is a string but no date is kept by Rust,
   where Python reads it as absent.
+- **#984 is done** (the appraisal file's two length limits, both languages;
+  DECISIONS). StudyAnalyzer gets them with its next re-pin; its own exports
+  cannot be refused by them, since it allows names of 80 already.
 - Filed: #985 (a confidence of `true` is 1.0 in Python, the default in Rust).
 
 ## Waiting on others
 
-- **#984** needs the maintainer's two limits: how long a reviewer's name may be
-  (StudyAnalyzer allows 80 characters), which refuses files read today, and how
-  much of the file's own text a refusal quotes. Both languages, one PR.
 - **PR #978** (#972, an outside contributor) was reviewed 2026-12-29 and waits
   for their changes; the review lists what bmlib still owes after it (Rust, the
   rules version, the docs).

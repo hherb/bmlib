@@ -1864,7 +1864,7 @@
     },
     "reviewer": {
      "uuid": "00000bee-0000-4000-8000-000000000000",
-     "name": "Dr Test",
+     "name": "𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀",
      "expertise": "specialist",
      "consent": {
       "version": 1,
@@ -2818,6 +2818,50 @@
     "set": 1
    },
    "error": "export: has an unknown field \"a\\nb\\u001bé\""
+  },
+  {
+   "name": "unknown field name of 80 characters is shown whole",
+   "change": {
+    "path": [
+     "export",
+     "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\""
+  },
+  {
+   "name": "unknown field name of 81 characters is cut",
+   "change": {
+    "path": [
+     "export",
+     "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé…\""
+  },
+  {
+   "name": "unknown field name cut after a character that is escaped",
+   "change": {
+    "path": [
+     "export",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nb"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n…\""
+  },
+  {
+   "name": "unknown field name with the breaks JSON leaves as they are",
+   "change": {
+    "path": [
+     "export",
+     "a  b"
+    ],
+    "set": 1
+   },
+   "error": "export: has an unknown field \"a\\u007f\\u0085\\u2028\\u2029b\""
   },
   {
    "name": "format wrong",
@@ -4570,6 +4614,17 @@
     ]
    },
    "error": "appraisals[0].versions[1].overalls[1].outcome: repeats appraisals[0].versions[1].overalls[0].outcome"
+  },
+  {
+   "name": "reviewer name of 81 characters",
+   "change": {
+    "path": [
+     "reviewer",
+     "name"
+    ],
+    "set": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "error": "reviewer.name: is longer than 80 characters"
   },
   {
    "name": "name without text",
@@ -11776,6 +11831,26 @@
    "name": "repeated field at the deepest nesting",
    "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{\"a\": 1, \"a\": 2}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
    "error": "[0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0]: has a repeated field \"a\""
+  },
+  {
+   "name": "repeated field with a long name",
+   "text": "{\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\": 1, \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\": 2}",
+   "error": "file: has a repeated field \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…\""
+  },
+  {
+   "name": "repeated field below a long name",
+   "text": "{\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\": [{\"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\": {\"a\": 1, \"a\": 2}}]}",
+   "error": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…[0].mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm: has a repeated field \"a\""
+  },
+  {
+   "name": "repeated field below a name with line breaks",
+   "text": "{\"x\\nfile: is fine\": {\"a  b\": {\"a\": 1, \"a\": 2}}}",
+   "error": "x\\nfile: is fine.a\\u007f\\u0085\\u2028\\u2029b: has a repeated field \"a\""
+  },
+  {
+   "name": "repeated field below a name with a quote and a backslash",
+   "text": "{\"a\\\"b\\\\c\": {\"a\": 1, \"a\": 2}}",
+   "error": "a\\\"b\\\\c: has a repeated field \"a\""
   },
   {
    "name": "repeated field in a real file",

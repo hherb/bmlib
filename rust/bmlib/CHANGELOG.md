@@ -44,6 +44,11 @@ package and an Android library, under this version. The rest are the crate's.
     `#[non_exhaustive]` into its Rust scaffolding only, so a case added
     later is a breaking change for Swift and Kotlin too.
 
+- **`quality::appraisal_file` refuses a reviewer's name of more than 80 code
+  points** (#984, as in Python; the argument is the root `CHANGELOG.md`'s), in
+  `read_appraisal_file` and `write_appraisal_file`. No signature changes. New
+  constants `MAX_REVIEWER_NAME_CHARS` and `MAX_SHOWN_NAME_CHARS`.
+
 ### Added
 
 - **`quality::agreement`** (as in Python; the argument is the root
@@ -95,6 +100,9 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Fixed
 
+- **An appraisal file's refusal shows a member name to 80 code points, its
+  control characters and line breaks escaped** (#984, as in Python), in
+  `AppraisalFileError::path()` as in `reason()`.
 - **A model confidence of `"nan"` is 0.0, as in Python**, where
   `context_processor::llm_processor::read_confidence` returned a NaN. A NaN
   passes no `min_confidence_threshold`, not even 0, so that batch's text was

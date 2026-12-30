@@ -6,8 +6,22 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- **An appraisal file whose reviewer's name is longer than 80 characters is
+  refused** (#984), `reviewer.name: is longer than 80 characters`, by
+  `read_appraisal_file` and `write_appraisal_file` alike; such a file was read
+  before. The count is of code points, as StudyAnalyzer counts its own
+  reviewers' names (`MAX_REVIEWER_NAME_CHARS`). Both languages.
+
 ### Fixed
 
+- **A refused appraisal file cannot fill or forge a log line** (#984). A member
+  name the file made up is shown to 80 code points, the cut marked `…`, and its
+  control characters and line breaks are escaped, in the path as in the reason.
+  Before, it was quoted whole, and a line break in a parent's name reached the
+  message as it was. A path now escapes a quote and a backslash too. Both
+  languages.
 - **The warning for an invalid risk-of-bias judgement reads the same in every
   run** (#958). `RiskOfBiasItem` listed the valid judgements as a set prints,
   in an order that changed from one process to the next; they are sorted now.

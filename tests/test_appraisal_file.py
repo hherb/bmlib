@@ -189,7 +189,7 @@ def test_a_long_name_over_a_long_list_costs_no_copy_of_the_name_per_item() -> No
         peak = tracemalloc.get_traced_memory()[1]
     finally:
         tracemalloc.stop()
-    assert str(e.value) == f'{name}[2000]: has a repeated field "a"'
+    assert str(e.value) == f'{name[:80]}…[2000]: has a repeated field "a"'
     assert peak < 2_000_000
 
 

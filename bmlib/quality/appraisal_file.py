@@ -95,6 +95,12 @@ MAX_SIMILARITY = 1.0
 MIN_CONSENT_VERSION = 1
 """The first consent text version; ``consent.version`` below it is refused."""
 
+MAX_REVIEWER_NAME_CHARS = 80
+"""The longest ``reviewer.name``, in code points (#984)."""
+
+MAX_SHOWN_NAME_CHARS = 80
+"""How many code points of a member name from the file a refusal shows (#984)."""
+
 NESTING_LIMIT = 128
 """Arrays and objects nested this deep or more are refused (the top level counts as 1),
 as serde_json's recursion limit does."""
@@ -114,6 +120,8 @@ _PMID = re.compile(r"[1-9][0-9]*")
 _PPR = re.compile(r"PPR[0-9]+")
 _DOI_PREFIX = re.compile(r"10\.[0-9]{4,9}/")
 _PMC_ID = re.compile(r"PMC[0-9]+")
+# What JSON lets stand in a string as it is, though it can break or garble a line.
+_RAW_CONTROL = re.compile(r"[\x7f-\x9f\u2028\u2029]")
 _QUESTION = re.compile(r"[1-9]\.[1-9][0-9]*")
 
 T = TypeVar("T")
@@ -146,6 +154,18 @@ def _fail(path: str, reason: str, detail: str | None = None) -> NoReturn:
     raise AppraisalFileError(path, reason, detail)
 
 
+def _shown(name: str) -> str:
+    """A member name the file made up, as a refusal shows it (#984).
+
+    The inside of its JSON string, with the control characters and line breaks
+    JSON leaves as they are escaped too, so a name cannot forge a line in a log.
+    Past ``MAX_SHOWN_NAME_CHARS`` code points it is cut and ends in ``…``.
+    """
+    text = json.dumps(name[:MAX_SHOWN_NAME_CHARS], ensure_ascii=False)[1:-1]
+    text = _RAW_CONTROL.sub(lambda m: f"\\u{ord(m[0]):04x}", text)
+    return f"{text}…" if len(name) > MAX_SHOWN_NAME_CHARS else text
+
+
 # --- scalar readers: (value, path) -> value, or a refusal -------------------
 
 
@@ -160,6 +180,13 @@ def _text_plus(v: Any, path: str) -> str:
     """A non-empty JSON string."""
     if not _text(v, path):
         _fail(path, "is empty")
+    return v
+
+
+def _reviewer_name(v: Any, path: str) -> str:
+    """A non-empty JSON string of at most ``MAX_REVIEWER_NAME_CHARS`` code points."""
+    if len(_text_plus(v, path)) > MAX_REVIEWER_NAME_CHARS:
+        _fail(path, f"is longer than {MAX_REVIEWER_NAME_CHARS} characters")
     return v
 
 
@@ -324,10 +351,10 @@ class _Obj:
             self.refuse_unknown()
 
     def refuse_unknown(self) -> None:
-        """Refuse the unknown member that sorts first by code point, named as a JSON string."""
+        """Refuse the unknown member that sorts first by code point, as :func:`_shown`."""
         unknown = sorted(set(self.data) - set(self.names))
         if unknown:
-            _fail(self.path, f"has an unknown field {json.dumps(unknown[0], ensure_ascii=False)}")
+            _fail(self.path, f'has an unknown field "{_shown(unknown[0])}"')
 
     def at(self, name: str) -> str:
         """The path of member *name*."""
@@ -493,7 +520,7 @@ class Reviewer(_Wire):
         """Read and check the wire form at *path*."""
         o = _Obj(data, path, cls)
         uuid = o.field("uuid", _uuid)
-        name = o.field("name", _text_plus, optional=True)
+        name = o.field("name", _reviewer_name, optional=True)
         expertise = o.field("expertise", _enum(Expertise))
         consent = o.field("consent", Consent.from_dict)
         if (name is not None) != consent.name_included:
@@ -1658,7 +1685,10 @@ def _check_json(root: Any) -> bool:
 
 
 def _join_path(path: Any) -> str:
-    """The text of a path held as parent links: ``None``, or (its parent's, a name or index)."""
+    """The text of a path held as parent links: ``None``, or (its parent's, a name or index).
+
+    A name is written as :func:`_shown` gives it.
+    """
     parts: list[str | int] = []
     while path is not None:
         path, part = path
@@ -1668,7 +1698,7 @@ def _join_path(path: Any) -> str:
         if isinstance(part, int):
             text = f"{text}[{part}]"
         else:
-            text = f"{text}.{part}" if text else part
+            text = f"{text}.{_shown(part)}" if text else _shown(part)
     return text
 
 
@@ -1686,7 +1716,7 @@ def _refuse_repeated(root: Any) -> None:
     while stack:
         v, path, refuse = stack.pop()
         if refuse:
-            _fail(_join_path(path), f"has a repeated field {json.dumps(v, ensure_ascii=False)}")
+            _fail(_join_path(path), f'has a repeated field "{_shown(v)}"')
         found: list[tuple[Any, Any, bool]] = []
         if isinstance(v, list):
             found = [(item, (path, i), False) for i, item in enumerate(v)]

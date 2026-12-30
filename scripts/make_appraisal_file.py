@@ -533,15 +533,21 @@ def held_across_records() -> dict[str, Any]:
     return file("incremental", reviewer(None), [a, a5], [c4, c5, c6, c7, c8])
 
 
+#: The longest reviewer's name the format takes, in code points (#984).
+MAX_REVIEWER_NAME_CHARS = 80
+
+
 def range_edges() -> dict[str, Any]:
     """Case 5: the values at the edge of each range a result or a status is held to (#894).
 
     A difference may be negative, its bounds may equal its estimate, and a count
     may be 2^32-1.  A result may have no bounds, level or count, and an outcome
     may have no result (a proposed one then may say why).  A status may be 100
-    or 599.
+    or 599.  A reviewer's name may have 80 characters, counted as code points
+    (#984): each here is two UTF-16 units and four bytes.
     """
     wire = full_export()
+    wire["reviewer"]["name"] = "\U00020000" * MAX_REVIEWER_NAME_CHARS
     wire["appraisals"][0]["outcomes"][0] |= {
         "scale": "difference",
         "estimate": -2.0,
@@ -624,10 +630,13 @@ NOT_QUESTION = "is not a question id"
 SPAN_LENGTH = "is not end - start code points long"
 #: An unknown member name that needs escaping: a newline, an ESC and a non-ASCII letter.
 AWKWARD_NAME = "a\nb\x1bé"
+#: Line breaks a JSON string may hold as they are: DEL, NEL, the line and paragraph separators.
+RAW_BREAKS = "a" + chr(0x7F) + chr(0x85) + chr(0x2028) + chr(0x2029) + "b"
+RAW_BREAKS_SHOWN = r"a\u007f\u0085\u2028\u2029b"
 
 
 def unknown(name: str) -> str:
-    """The reason for unknown member *name*: the name as a JSON string, never truncated."""
+    """The reason for unknown member *name*, one shown whole: the name as a JSON string."""
     return f"has an unknown field {json.dumps(name, ensure_ascii=False)}"
 
 
@@ -731,6 +740,35 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             "unknown field name with a newline, an ESC and a non-ASCII letter",
             ["export", AWKWARD_NAME],
             unknown(AWKWARD_NAME),
+            at=["export"],
+            value=1,
+        ),
+        # #984: 80 characters of a name are shown, and nothing in one can break a line
+        refusal(
+            "unknown field name of 80 characters is shown whole",
+            ["export", "é" * 80],
+            unknown("é" * 80),
+            at=["export"],
+            value=1,
+        ),
+        refusal(
+            "unknown field name of 81 characters is cut",
+            ["export", "é" * 81],
+            'has an unknown field "' + "é" * 80 + '…"',
+            at=["export"],
+            value=1,
+        ),
+        refusal(
+            "unknown field name cut after a character that is escaped",
+            ["export", "a" * 79 + "\nb"],
+            'has an unknown field "' + "a" * 79 + '\\n…"',
+            at=["export"],
+            value=1,
+        ),
+        refusal(
+            "unknown field name with the breaks JSON leaves as they are",
+            ["export", RAW_BREAKS],
+            f'has an unknown field "{RAW_BREAKS_SHOWN}"',
             at=["export"],
             value=1,
         ),
@@ -983,6 +1021,12 @@ def build_refusals(base: dict[str, Any]) -> list[tuple[str, dict[str, Any], str]
             f"repeats {where([*V1, 'overalls', 0, 'outcome'])}",
             at=[*V1, "overalls", 1, "outcome"],
             value=overall_two,
+        ),
+        refusal(
+            "reviewer name of 81 characters",
+            ["reviewer", "name"],
+            f"is longer than {MAX_REVIEWER_NAME_CHARS} characters",
+            value="é" * (MAX_REVIEWER_NAME_CHARS + 1),
         ),
         # cross-field rules
         refusal(
@@ -1606,6 +1650,27 @@ RAW_REFUSALS: list[tuple[str, str, str]] = [
         "repeated field at the deepest nesting",
         "[" * (NESTING_LIMIT - 2) + '{"a": 1, "a": 2}' + "]" * (NESTING_LIMIT - 2),
         "[0]" * (NESTING_LIMIT - 2) + ': has a repeated field "a"',
+    ),
+    # #984: a name in the message, the path's included, is cut and escaped.
+    (
+        "repeated field with a long name",
+        '{"' + "n" * 81 + '": 1, "' + "n" * 81 + '": 2}',
+        'file: has a repeated field "' + "n" * 80 + '…"',
+    ),
+    (
+        "repeated field below a long name",
+        '{"' + "n" * 81 + '": [{"' + "m" * 80 + '": {"a": 1, "a": 2}}]}',
+        "n" * 80 + "…[0]." + "m" * 80 + ': has a repeated field "a"',
+    ),
+    (
+        "repeated field below a name with line breaks",
+        '{"x\\nfile: is fine": {"' + RAW_BREAKS + '": {"a": 1, "a": 2}}}',
+        "x\\nfile: is fine." + RAW_BREAKS_SHOWN + ': has a repeated field "a"',
+    ),
+    (
+        "repeated field below a name with a quote and a backslash",
+        '{"a\\"b\\\\c": {"a": 1, "a": 2}}',
+        'a\\"b\\\\c: has a repeated field "a"',
     ),
 ]
 
