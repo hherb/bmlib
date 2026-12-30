@@ -1,16 +1,15 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-29 (**bmlib-ffi is ready to be published** as a Swift
-package and an Android library, PR #982).
+_Last updated: 2026-12-30 (**0.15.1 is cut, not yet tagged**: the markupever cap,
+agreement between raters and bmlib-ffi's packaging, PRs #980 to #983).
 **0.15.0 is on PyPI and crate 0.6.0 on crates.io** (2026-12-28, both from
 `50355658`, tagged `v0.15.0`); crate 0.5.0 was never published._
 
-## Agreement between raters (`feat/agreement`, stacked on PR #980)
+## Agreement between raters (PR #981, merged)
 
 Step 1 of StudyAnalyzer's agreement view, both languages: `quality.agreement`
-and `rob2_algorithm.risk_answer`. **Merge PR #980 first** (it caps markupever,
-without which CI fails). The method is `docs/manual/agreement.md`; the choices
-that read as oversights are in DECISIONS (*agreement between raters*).
+and `rob2_algorithm.risk_answer`. The method is `docs/manual/agreement.md`; the
+choices that read as oversights are in DECISIONS (*agreement between raters*).
 
 - **Owed by the maintainer**: check the risk-direction table by hand
   (`RISK_ANSWERS` in `scripts/make_rob2_algorithm.py`) against the red answers
@@ -20,12 +19,11 @@ that read as oversights are in DECISIONS (*agreement between raters*).
 - **Owed downstream**: StudyAnalyzer re-pins and drops its own `outcome_key`.
   bmlib's keeps a combining mark in its word, which that one split on some.
 
-## markupever 1.0.0 (#979; PR #980)
+## markupever 1.0.0 (#979; PR #980, merged)
 
 It dropped the `markupever.dom` module on 2026-12-28, so a fresh
-`bmlib[html]` cannot convert HTML. PR #980 caps it below 1. **For the
-maintainer**: 0.15.0 on PyPI has the open requirement, so it needs a 0.15.1.
-Moving to 1.x goes with #558.
+`bmlib[html]` 0.15.0 cannot convert HTML. 0.15.1 caps it below 1. Moving to 1.x
+goes with #558.
 
 ## This branch: bmlib-ffi as packages (PR #982)
 
@@ -44,8 +42,8 @@ plan of the same date; how to use and publish: `rust/bmlib-ffi/README.md`.
   `org.bmlib:bmlib-android` once the maintainer approves. A pull request that
   touches the Rust runs the builds. `release.yml` (PyPI) is unchanged.
 - **The next release that is to publish it needs a new crate version, and 0.7.0
-  rather than 0.6.1**: the settled contract breaks 0.6.0's. Without a bump
-  (0.15.1 for #979, say) nothing is published here, and the run says so.
+  rather than 0.6.1**: the settled contract breaks 0.6.0's. 0.15.1 keeps crate
+  0.6.0, so it publishes nothing here, and the run says so.
 - **Owed by the maintainer before that release** (the README's *Publishing*,
   steps 1 to 5): the namespace (verification was pending on 2026-12-29), a token,
   a signing key, the deploy key, the two environments, then a `maven_trial`
@@ -425,8 +423,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.15.1, cut on `release/0.15.1` (the markupever cap, #979); 0.15.0
-  is on PyPI and tagged**.
+- **Version 0.15.1, cut in PR #983 and widened to PRs #981 and #982, to be tagged
+  on `main` after #982; 0.15.0 is on PyPI and tagged**.
   The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only
@@ -435,8 +433,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   `CHANGELOG.md`**; do not re-narrate it here. The version number says nothing
   about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
   values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
-  (#95). **The next release moves stored full text** (`RENDERER_VERSION` 13,
-  `jats-8`, `html-2`, `pdf-9`).
+  (#95). 0.15.0 moved stored full text (`RENDERER_VERSION` 13, `jats-8`, `html-2`,
+  `pdf-9`); 0.15.1 moves nothing.
 - **Tests on branch `fix/negation-past-article-971`**, the last measured
   (2026-12-28): Python 12,877 passed + 23 skipped with PostgreSQL 18; the
   oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,151

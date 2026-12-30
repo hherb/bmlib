@@ -6,6 +6,13 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.15.1] — 2026-12-30
+
+**`pip install bmlib[html]` converts HTML again, and how far raters agree can be
+computed from their appraisal files.** Nothing existing changes: no public API
+breaks and no stored value goes stale. The Rust crate is not released with it and
+stays at 0.6.0, so its side of the entries below waits for the next crate version.
+
 ### Added
 
 - **Agreement between raters** (`bmlib.quality.agreement`, both languages;
@@ -20,19 +27,14 @@ All notable changes to bmlib are documented here. The format is based on
 - **`risk_answer(question)`** beside the RoB 2 rules: which side of a signalling
   question points to a risk of bias, read from the guidance's own colouring and
   held to its decision rules by a test.
-- **bmlib for Swift and Android apps, published with each release**
-  (`rust/bmlib-ffi`, under the Rust crate's version): the Swift package
+- **bmlib for Swift and Android apps, published with each new version of the Rust
+  crate** (`rust/bmlib-ffi`, under that version): the Swift package
   [hherb/bmlib-swift](https://github.com/hherb/bmlib-swift), the Android library
   `org.bmlib:bmlib-android` on Maven Central, and the files of both attached to
-  the GitHub release. AGPL-3.0-or-later, as everything here. The first version
-  comes with the next release. `rust/bmlib-ffi/README.md` says how to use them,
-  and `rust/bmlib/CHANGELOG.md` what changed in the interface.
-
-## [0.15.1] — 2026-12-30
-
-**`pip install bmlib[html]` converts HTML again.** One requirement changes and
-no library code does. No public API moves and no stored value goes stale. The
-Rust crate is not released with it and stays at 0.6.0.
+  the GitHub release. AGPL-3.0-or-later, as everything here. **0.15.1 publishes
+  none of them**, since the crate stays at 0.6.0; the first comes with the next
+  crate version. `rust/bmlib-ffi/README.md` says how to use them, and
+  `rust/bmlib/CHANGELOG.md` what changed in the interface.
 
 ### Fixed
 

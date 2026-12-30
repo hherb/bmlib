@@ -59,7 +59,7 @@ has its own row, but is part of `fulltext`, so the table has fourteen rows):
 | [`bmlib.fulltext.meca`](meca.md) | medRxiv / bioRxiv MECA bulk archives over requester-pays S3: SigV4 signing, listing, verified downloads *(0.14.0)* (Rust `bmlib::fulltext::meca`, feature `meca`) | [meca.md](meca.md) |
 | [`bmlib.library`](library.md) | A shared folder of research papers several apps read and write: write-once source files, one record per installation, scan, find, read, save *(0.14.0)*; a shared copy of the Retraction Watch export (`ExportStore`) *(0.15.0)* (pure stdlib; Rust `bmlib::library`) | [library.md](library.md) |
 
-The appraisal file (a reviewer's RoB 2 appraisals and machine runs as one JSON file, `bmlib.quality.appraisal_file`) has its own page: [appraisal_file.md](appraisal_file.md). So has agreement between raters, computed from such files (`bmlib.quality.agreement`, *(unreleased)*): [agreement.md](agreement.md).
+The appraisal file (a reviewer's RoB 2 appraisals and machine runs as one JSON file, `bmlib.quality.appraisal_file`) has its own page: [appraisal_file.md](appraisal_file.md). So has agreement between raters, computed from such files (`bmlib.quality.agreement`, *(0.15.1)*): [agreement.md](agreement.md).
 
 Developers: [`CLAUDE.md`](../../CLAUDE.md) holds the conventions and each module's rules in short, [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) the argument and measurements behind them, and [`docs/DECISIONS.md`](../DECISIONS.md) the behaviours that look like bugs but were investigated and kept.
 
