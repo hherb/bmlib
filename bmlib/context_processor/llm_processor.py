@@ -501,8 +501,11 @@ class LLMChunkProcessor(IterativeContextProcessor):
             )
             return "", 0.0, []
         content = raw_content.strip()
+        raw_confidence = parsed.get("confidence", DEFAULT_EXTRACTION_CONFIDENCE)
         try:
-            confidence = float(parsed.get("confidence", DEFAULT_EXTRACTION_CONFIDENCE))
+            if isinstance(raw_confidence, bool):
+                raise TypeError("boolean confidence")
+            confidence = float(raw_confidence)
         except (TypeError, ValueError, OverflowError):  # OverflowError: float(10**400)
             logger.warning("Model reported an unusable confidence in %s; using the default", label)
             confidence = DEFAULT_EXTRACTION_CONFIDENCE

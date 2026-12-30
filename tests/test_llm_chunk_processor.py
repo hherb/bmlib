@@ -610,3 +610,24 @@ class TestAStopEndsTheRun:
         assert agent.llm.chat.call_count == 1
         assert caplog.records == []
         _no_backoff.assert_not_called()
+
+
+@pytest.mark.parametrize("raw_confidence", [True, False])
+def test_boolean_confidence_uses_default_with_warning(
+    caplog: pytest.LogCaptureFixture, raw_confidence: bool
+) -> None:
+    """Regression test for #985: JSON boolean confidence must not become 1.0 or 0.0."""
+    agent = MagicMock()
+    agent.llm.chat.return_value = LLMResponse(
+        content=json.dumps(
+            {"extracted_content": "ok", "confidence": raw_confidence, "key_findings": []}
+        ),
+        model="m",
+        usage={},
+    )
+    proc = LLMChunkProcessor(agent)
+    with caplog.at_level(logging.WARNING):
+        content, confidence, _ = proc._extract_structured("prompt", "chunk-0")
+    assert content == "ok"
+    assert confidence == DEFAULT_EXTRACTION_CONFIDENCE
+    assert any("unusable confidence" in r.message for r in caplog.records)
