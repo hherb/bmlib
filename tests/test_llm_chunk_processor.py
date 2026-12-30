@@ -627,7 +627,6 @@ def test_boolean_confidence_uses_default_with_warning(
             {"extracted_content": "ok", "confidence": raw_confidence, "key_findings": []}
         ),
         model="m",
-        usage={},
     )
     proc = LLMChunkProcessor(agent)
     with caplog.at_level(logging.WARNING):
