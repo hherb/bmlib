@@ -1,154 +1,351 @@
 {
   "cases": [
     {
+      "logged": [],
       "name": "is_scored_chunk/scored",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/scored-int",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/string",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/bool-score",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/three-elements",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/not-string-first",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/empty-list",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/null",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/dict",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "is_scored_chunk/single",
       "ok": true,
       "value": false
     },
     {
+      "logged": [],
       "name": "render/basic",
       "ok": true,
       "value": "Q: what\nC: body"
     },
     {
+      "logged": [],
       "name": "render/repeated",
       "ok": true,
       "value": "q q c"
     },
     {
+      "logged": [],
       "name": "render/literal-braces",
       "ok": true,
       "value": "JSON {\"a\": 1} for q in c"
     },
     {
+      "logged": [],
       "name": "render/query-holds-content-placeholder",
       "ok": true,
       "value": "Q {content} C REAL"
     },
     {
+      "logged": [],
       "name": "render/no-placeholders",
       "ok": true,
       "value": "nothing here"
     },
     {
+      "logged": [],
       "name": "render/empty-template",
       "ok": true,
       "value": ""
     },
     {
+      "logged": [],
       "name": "render/brace-not-a-placeholder",
       "ok": true,
       "value": "{other} q c"
     },
     {
+      "logged": [],
       "name": "validate_template/valid",
       "ok": true,
       "value": null
     },
     {
+      "logged": [],
       "name": "validate_template/missing-content",
       "ok": true,
       "value": "consolidation_prompt must contain the {content} placeholder"
     },
     {
+      "logged": [],
       "name": "validate_template/missing-query",
       "ok": true,
       "value": "extraction_prompt must contain the {query} placeholder"
     },
     {
+      "logged": [],
       "name": "validate_template/missing-both",
       "ok": true,
       "value": "p must contain the {query} placeholder"
     },
     {
+      "logged": [],
       "name": "validate_template/empty",
       "ok": true,
       "value": "p must contain the {query} placeholder"
     },
     {
+      "logged": [],
       "name": "format_item/scored",
       "ok": true,
       "value": "[Chunk 1, score 0.50]\nchunk text"
     },
     {
+      "logged": [],
       "name": "format_item/scored-rounds",
       "ok": true,
       "value": "[Chunk 3, score 0.12]\nt"
     },
     {
+      "logged": [],
       "name": "format_item/plain-string",
       "ok": true,
       "value": "[Item 1]\nplain chunk"
     },
     {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Rendering an item of unexpected type dict"
+      ],
       "name": "format_item/unexpected-type",
       "ok": true,
       "value": "[Item 5]\n{'a': 1}"
     },
     {
+      "logged": [],
       "name": "format_item/scored-index",
       "ok": true,
       "value": "[Chunk 10, score 1.00]\nx"
     },
     {
+      "logged": [],
       "name": "format_consolidated_item/level-0",
       "ok": true,
       "value": "[Consolidated level 0, item 1]\nsummary"
     },
     {
+      "logged": [],
       "name": "format_consolidated_item/level-2",
       "ok": true,
       "value": "[Consolidated level 2, item 2]\nsummary"
     },
     {
+      "logged": [],
       "name": "format_consolidated_item/level-as-string",
       "ok": true,
       "value": "[Consolidated level 3, item 1]\ns"
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 5 chars from batch 2 at level 0"
+      ],
+      "name": "extract/structured",
+      "ok": true,
+      "value": {
+        "confidence": 0.6,
+        "content": "found",
+        "key_findings": [
+          "k"
+        ]
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-left-out",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported an unusable confidence in context extraction (level 0, batch 2); using the default",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-null",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported an unusable confidence in context extraction (level 0, batch 2); using the default",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-words",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported an unusable confidence in context extraction (level 0, batch 2); using the default",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-list",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-nan",
+      "ok": true,
+      "value": {
+        "confidence": 0.0,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-too-high",
+      "ok": true,
+      "value": {
+        "confidence": 1.0,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported extracted_content that is not text in context extraction (level 0, batch 2) (NoneType); reading it as no content",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 0 chars from batch 2 at level 0"
+      ],
+      "name": "extract/content-left-out",
+      "ok": true,
+      "value": {
+        "confidence": 0.0,
+        "content": "",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported extracted_content that is not text in context extraction (level 0, batch 2) (NoneType); reading it as no content",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 0 chars from batch 2 at level 0"
+      ],
+      "name": "extract/content-null",
+      "ok": true,
+      "value": {
+        "confidence": 0.0,
+        "content": "",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported extracted_content that is not text in context extraction (level 0, batch 2) (dict); reading it as no content",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 0 chars from batch 2 at level 0"
+      ],
+      "name": "extract/content-object",
+      "ok": true,
+      "value": {
+        "confidence": 0.0,
+        "content": "",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported extracted_content that is not text in context extraction (level 0, batch 2) (int); reading it as no content",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 0 chars from batch 2 at level 0"
+      ],
+      "name": "extract/content-number",
+      "ok": true,
+      "value": {
+        "confidence": 0.0,
+        "content": "",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 5 chars from batch 2 at level 0"
+      ],
+      "name": "extract/plain",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "zwölf",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 6 chars from batch 0 at level 1"
+      ],
+      "name": "extract/consolidation-is-plain",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "merged",
+        "key_findings": null
+      }
     }
   ],
   "tables": {

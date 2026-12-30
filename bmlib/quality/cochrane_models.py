@@ -166,7 +166,7 @@ class RiskOfBiasItem:
                 "Invalid RoB judgement '%s' for domain '%s', expected one of %s",
                 self.judgement,
                 self.domain,
-                VALID_ROB_JUDGEMENTS,
+                sorted(VALID_ROB_JUDGEMENTS),
             )
 
     def to_dict(self) -> dict[str, Any]:

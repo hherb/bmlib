@@ -74,6 +74,32 @@ package and an Android library, under this version. The rest are the crate's.
   parsed articles knows when to parse again; a test pins it to a digest of
   the reader's code (`jats_reader.rs`, `jats_text.rs`, `models.rs`, comment
   lines and blank lines aside). A new `build.rs` reads the commit from git.
+- **The condensation harness and the tier manager log what Python logs**
+  (#958), under Python's logger names, words and levels:
+  - `context_processor::base`: a failed batch, a dropped item and a run that
+    failed (ERROR); an oversized item skipped or truncated and the recursion
+    ceiling (WARNING); a split, a partial result and too few results to
+    consolidate (INFO); the batches made (DEBUG). An agent that refuses a digest
+    for having lost part of the text (#906) now has the lost batch or item
+    named in the log.
+  - `context_processor::llm_processor`: extracted content that is not text, a
+    confidence that cannot be read and an item of an unexpected type (WARNING);
+    each extraction's length (DEBUG).
+  - `quality`: which tier ran and what it gave, publication types that match no
+    design, and a stored `created_at` that is not a string (DEBUG); a
+    `RiskOfBiasItem` built or read with an unknown judgement (WARNING);
+    `assess_batch`'s closing count (INFO).
+
+  The `context`, `llm_processor`, `tiering` and `cochrane` oracles compare
+  these lines with Python's.
+
+### Fixed
+
+- **A model confidence of `"nan"` is 0.0, as in Python**, where
+  `context_processor::llm_processor::read_confidence` returned a NaN. A NaN
+  passes no `min_confidence_threshold`, not even 0, so that batch's text was
+  left out of the result.
+- An empty stored `created_at` reads as `None`, as in Python.
 
 ## [0.6.0] - 2026-12-28
 

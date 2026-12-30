@@ -20,6 +20,8 @@
 //! refusal is compared too: where Python raised, the port must return `Err`
 //! with Python's message, and nowhere else may it refuse.
 
+mod common;
+
 use bmlib::quality::cochrane_models::{
     collapse_risk_of_bias, create_default_cochrane_risk_of_bias, create_default_risk_of_bias_item,
     CochraneInterventions, CochraneNotes, CochraneOutcomes, CochraneParticipants,
@@ -307,7 +309,15 @@ fn the_port_agrees_with_python_on_every_case() {
     for (case, want) in cases.iter().zip(expected.iter()) {
         let name = case["name"].as_str().unwrap_or_default();
         assert_eq!(name, want["name"].as_str().unwrap_or_default());
+        common::log_capture::start();
         let got = run(case);
+        let logged = json!(common::log_capture::take_lines("bmlib.quality"));
+        if logged != want["logged"] {
+            failures.push(format!(
+                "  {name}\n    python logged: {}\n    rust logged:   {logged}",
+                want["logged"]
+            ));
+        }
         if !want["ok"].as_bool().unwrap_or(false) {
             // Python refused: the port must refuse with the same message.
             let python = want["error"].as_str().unwrap_or_default();

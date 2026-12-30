@@ -6,6 +6,15 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- **The warning for an invalid risk-of-bias judgement reads the same in every
+  run** (#958). `RiskOfBiasItem` listed the valid judgements as a set prints,
+  in an order that changed from one process to the next; they are sorted now.
+  The Rust crate logs that line, and what the condensation harness, the tier
+  manager and the metadata filter say, as Python does
+  (`rust/bmlib/CHANGELOG.md`).
+
 ## [0.15.1] — 2026-12-30
 
 **`pip install bmlib[html]` converts HTML again, and how far raters agree can be

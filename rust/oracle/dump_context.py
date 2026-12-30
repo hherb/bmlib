@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 import sys
 
+from _oracle import logged
+
 from bmlib.context_processor import (
     ConsolidationStrategy,
     ExtractionResult,
@@ -220,12 +222,16 @@ def main() -> int:
     cases = json.load(sys.stdin)
     results = []
     for case in cases:
-        try:
-            results.append({"name": case["name"], "ok": True, "value": run(case)})
-        except Exception as exc:  # noqa: BLE001 - the oracle records failures too
-            results.append(
-                {"name": case["name"], "ok": False, "error": f"{type(exc).__name__}: {exc}"}
-            )
+        with logged("bmlib.context_processor") as lines:
+            try:
+                item = {"name": case["name"], "ok": True, "value": run(case)}
+            except Exception as exc:  # noqa: BLE001 - the oracle records failures too
+                item = {
+                    "name": case["name"],
+                    "ok": False,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+        results.append({**item, "logged": lines})
     json.dump(results, sys.stdout, indent=2, sort_keys=True, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0

@@ -16,9 +16,11 @@
 
 //! Context processor and text utilities — the named tests.
 //!
-//! `context_oracle` is the broad instrument (62 cases diffed against Python).
+//! `context_oracle` is the broad instrument (every case diffed against Python).
 //! This file is the reasoned half: the invariants a reader needs stated, and
 //! the regression tests for behaviour that is easy to break silently.
+
+mod common;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -190,6 +192,90 @@ fn splitting_accounts_for_the_decoration() {
     for content in processor.contents() {
         assert!(content.chars().count() <= 20, "{content:?}");
     }
+}
+
+/// An item no splitter knows how to cut.
+struct Unsplittable;
+
+impl Item for Unsplittable {
+    fn render(&self, _: usize) -> String {
+        "x".repeat(20)
+    }
+}
+
+/// Renders wider from its fourth call on, so a piece measured as fitting does
+/// not fit when it is placed.
+struct Widening(ProcessingCore, std::sync::atomic::AtomicUsize);
+
+impl IterativeContextProcessor for Widening {
+    fn config(&self) -> &ProcessingConfig {
+        &self.0.config
+    }
+
+    fn format_item(&self, item: &dyn Item, index: usize) -> String {
+        let calls = self.1.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        item.render(index) + if calls < 3 { "" } else { "+" }
+    }
+
+    fn extract_from_batch(
+        &self,
+        _: &str,
+        _: &str,
+        _: &BTreeMap<String, Value>,
+    ) -> Result<ExtractionResult, Box<dyn std::error::Error + Send + Sync>> {
+        Ok(ExtractionResult::new("ok"))
+    }
+}
+
+/// The two ways an item is lost that the oracle's cases do not reach are named
+/// in the log, in Python's words and at its levels (#958).
+#[test]
+fn an_item_lost_while_packing_is_logged() {
+    let config = ProcessingConfig::default()
+        .with_max_context_chars(10)
+        .with_overlap_chars(0);
+    let logged = || -> Vec<String> {
+        common::log_capture::take_lines("bmlib.context_processor")
+            .into_iter()
+            .filter(|line| line.contains("item 0"))
+            .collect()
+    };
+
+    common::log_capture::start();
+    let unsplittable: ItemRef = Arc::new(Unsplittable);
+    Recorder::new(config.clone(), false).run(&[unsplittable], "q");
+    let lines = logged();
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(
+        lines[0].starts_with(
+            "WARNING bmlib.context_processor.base Skipping oversized item 0: \
+             Cannot split an item of type "
+        ),
+        "{lines:?}"
+    );
+
+    let core = ProcessingCore::new(config.clone(), None).expect("valid config");
+    let widening = Widening(core, 0.into());
+    let result = run_all(
+        &widening,
+        &widening.0,
+        &items(&[&"w".repeat(20)]),
+        "q",
+        &config,
+        false,
+    );
+    assert_eq!(result.skipped_items, vec![0, 0], "both pieces");
+    let dropped = "ERROR bmlib.context_processor.base Dropping item 0: it does not fit in 10 \
+                   chars even after splitting. Check that format_item() does not grow as its \
+                   content shrinks.";
+    assert_eq!(
+        logged(),
+        [
+            "INFO bmlib.context_processor.base Split oversized item 0 into 2 pieces",
+            dropped,
+            dropped,
+        ]
+    );
 }
 
 /// `Skip` records the index so the caller can see what was lost.
