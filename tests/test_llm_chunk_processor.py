@@ -617,12 +617,10 @@ def test_boolean_confidence_uses_default_with_warning(
     caplog: pytest.LogCaptureFixture, raw_confidence: bool
 ) -> None:
     """Regression test for #985: JSON boolean confidence must not become 1.0 or 0.0."""
-    import json
-
     from bmlib.context_processor.llm_processor import DEFAULT_EXTRACTION_CONFIDENCE
 
     agent = MagicMock()
-    agent.llm.chat_json.return_value = {
+    agent.chat_json.return_value = {
         "extracted_content": "ok",
         "confidence": raw_confidence,
         "key_findings": [],
