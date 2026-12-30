@@ -10,9 +10,16 @@ from __future__ import annotations
 
 import json
 import sys
+from types import SimpleNamespace
 
-from bmlib.quality.data_models import QualityAssessment, QualityFilter
-from bmlib.quality.manager import METADATA_ACCEPTANCE_THRESHOLD
+from _oracle import logged
+
+from bmlib.quality.cochrane_models import (
+    CochraneStudyAssessment,
+    create_default_cochrane_risk_of_bias,
+)
+from bmlib.quality.data_models import QualityAssessment, QualityFilter, StudyDesign
+from bmlib.quality.manager import METADATA_ACCEPTANCE_THRESHOLD, QualityManager
 from bmlib.quality.metadata_filter import (
     METADATA_HIGH_CONFIDENCE,
     PUBMED_TYPE_TO_DESIGN,
@@ -34,9 +41,41 @@ def render(assessment: QualityAssessment) -> dict:
     }
 
 
+def tier(spec):
+    """A scripted tier's answer: Python's failure sentinel plus what the case names."""
+    answer = QualityAssessment.unclassified()
+    for name, value in (spec or {}).items():
+        setattr(answer, name, StudyDesign(value) if name == "study_design" else value)
+    return answer
+
+
+def assess(a):
+    """The whole pipeline, each deeper tier answering what the case scripts."""
+    cochrane = None
+    if a.get("cochrane_study_id") is not None:
+        cochrane = CochraneStudyAssessment.from_dict(
+            {
+                "study_characteristics": {"study_id": a["cochrane_study_id"]},
+                "risk_of_bias": create_default_cochrane_risk_of_bias().to_dict(),
+            }
+        )
+    manager = QualityManager.__new__(QualityManager)
+    manager.classifier = SimpleNamespace(classify=lambda title, abstract: tier(a.get("tier2")))
+    manager.assessor = SimpleNamespace(assess=lambda title, abstract: tier(a.get("tier3")))
+    manager.cochrane = SimpleNamespace(assess=lambda title, text: cochrane)
+    return manager.assess(
+        a["title"],
+        "abstract",
+        publication_types=a["publication_types"],
+        filter_settings=QualityFilter(**a["filter"]),
+    )
+
+
 def run(case):
     fn = case["fn"]
     a = case.get("args", {})
+    if fn == "assess":
+        return render(assess(a))
     if fn == "classify":
         return render(classify_from_metadata(a["publication_types"]))
     raise ValueError(f"unknown fn {fn!r}")
@@ -61,10 +100,16 @@ def main() -> int:
     cases = json.load(sys.stdin)
     out = []
     for case in cases:
-        try:
-            out.append({"name": case["name"], "ok": True, "value": run(case)})
-        except Exception as exc:  # noqa: BLE001
-            out.append({"name": case["name"], "ok": False, "error": f"{type(exc).__name__}: {exc}"})
+        with logged("bmlib.quality") as lines:
+            try:
+                item = {"name": case["name"], "ok": True, "value": run(case)}
+            except Exception as exc:  # noqa: BLE001 - the oracle records failures too
+                item = {
+                    "name": case["name"],
+                    "ok": False,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+        out.append({**item, "logged": lines})
     json.dump(
         {"tables": payload, "cases": out}, sys.stdout, indent=2, sort_keys=True, ensure_ascii=False
     )

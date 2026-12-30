@@ -33,6 +33,8 @@
 //!     > rust/bmlib/tests/data/context_expected.json
 //! ```
 
+mod common;
+
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -383,7 +385,15 @@ fn the_port_agrees_with_python_on_every_case() {
              cannot be a differential expectation",
             want["error"]
         );
+        common::log_capture::start();
         let got = run(case);
+        let logged = json!(common::log_capture::take_lines("bmlib.context_processor"));
+        if logged != want["logged"] {
+            failures.push(format!(
+                "  {name}\n    python logged: {}\n    rust logged:   {logged}",
+                want["logged"]
+            ));
+        }
         if got != want["value"] {
             failures.push(format!(
                 "  {name}\n    python: {}\n    rust:   {}",

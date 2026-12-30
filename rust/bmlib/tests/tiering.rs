@@ -17,11 +17,13 @@
 //! Tier 1 and the tiering rule — the oracle and the named tests.
 //!
 //! The corpus carries Python's **tables as data**, so the port's transcription is
-//! compared key by key rather than trusted, and 27 classification cases diff the
-//! priority walk. The named tests state why the omissions and the order matter.
+//! compared key by key rather than trusted, and the cases diff the priority walk,
+//! the pipeline over scripted tiers, and what each logs. The named tests state why
+//! the omissions and the order matter.
 
 mod common;
 
+use bmlib::quality::cochrane_models::CochraneStudyAssessment;
 use bmlib::quality::manager::{
     assess, enrich_with_cochrane, metadata_is_confident, next_tier, TierRunner, TierStep,
     METADATA_ACCEPTANCE_THRESHOLD,
@@ -68,6 +70,63 @@ fn render(assessment: &QualityAssessment) -> Value {
     })
 }
 
+/// A scripted tier's answer: the failure sentinel plus what the case names.
+fn tier(spec: &Value) -> QualityAssessment {
+    let mut answer = QualityAssessment::unclassified();
+    if let Some(design) = spec["study_design"].as_str() {
+        answer.study_design = StudyDesign::ALL
+            .into_iter()
+            .find(|known| known.as_str() == design)
+            .expect("a design");
+    }
+    if let Some(tier) = spec["assessment_tier"].as_i64() {
+        answer.assessment_tier = tier;
+    }
+    if let Some(score) = spec["quality_score"].as_f64() {
+        answer.quality_score = score;
+    }
+    if let Some(confidence) = spec["confidence"].as_f64() {
+        answer.confidence = confidence;
+    }
+    answer
+}
+
+/// Run one corpus case: Tier 1 alone, or the pipeline over scripted tiers.
+fn run(case: &Value) -> QualityAssessment {
+    let args = &case["args"];
+    let types: Vec<String> =
+        serde_json::from_value(args["publication_types"].clone()).expect("types");
+    if case["fn"] == "classify" {
+        return classify_from_metadata(&types);
+    }
+    let mut filter = QualityFilter::default();
+    for (name, value) in args["filter"].as_object().expect("a filter") {
+        let value = value.as_bool().expect("a flag");
+        match name.as_str() {
+            "use_metadata_only" => filter.use_metadata_only = value,
+            "use_llm_classification" => filter.use_llm_classification = value,
+            "use_detailed_assessment" => filter.use_detailed_assessment = value,
+            "use_cochrane_assessment" => filter.use_cochrane_assessment = value,
+            other => panic!("unknown flag {other:?}"),
+        }
+    }
+    let mut runner = TierRunner {
+        classify: &mut |_, _| tier(&args["tier2"]),
+        assess: &mut |_, _| tier(&args["tier3"]),
+        cochrane: &mut |_, _| {
+            args["cochrane_study_id"].as_str().map(|study_id| {
+                CochraneStudyAssessment::from_json(&serde_json::json!({
+                    "study_characteristics": {"study_id": study_id},
+                    "risk_of_bias": all_low_risk(),
+                }))
+                .expect("both sections")
+            })
+        },
+    };
+    let title = args["title"].as_str().expect("a title");
+    assess(&mut runner, title, "abstract", &types, &filter, None)
+}
+
 #[test]
 fn the_port_agrees_with_python_on_every_case() {
     let expected = expectations();
@@ -85,11 +144,15 @@ fn the_port_agrees_with_python_on_every_case() {
             "{name}: {}",
             want["error"]
         );
-        let types: Vec<&str> = case["args"]["publication_types"]
-            .as_array()
-            .map(|a| a.iter().filter_map(Value::as_str).collect())
-            .unwrap_or_default();
-        let got = render(&classify(&types));
+        common::log_capture::start();
+        let got = render(&run(case));
+        let logged = serde_json::json!(common::log_capture::take_lines("bmlib.quality"));
+        if logged != want["logged"] {
+            failures.push(format!(
+                "  {name}\n    python logged: {}\n    rust logged:   {logged}",
+                want["logged"]
+            ));
+        }
         if got != want["value"] {
             failures.push(format!(
                 "  {name}\n    python: {}\n    rust:   {}",
@@ -575,47 +638,6 @@ fn a_tier_three_result_naming_no_design_does_not_replace_a_conclusive_tier_one()
     named.study_design = StudyDesign::Other;
     let (result, _) = assess_with_tier3(&named, &rct, &detailed);
     assert_eq!(result, named);
-}
-
-/// A Tier 3 answer discarded for naming no design is logged in Python's words
-/// (#958); a failed call is not logged again, nor a result that is used.
-#[test]
-fn a_discarded_tier_three_answer_says_what_replaces_it() {
-    let detailed = QualityFilter {
-        use_detailed_assessment: true,
-        ..QualityFilter::default()
-    };
-    let no_classifier = QualityFilter {
-        use_llm_classification: false,
-        ..detailed.clone()
-    };
-    let rct = ["Randomized Controlled Trial"];
-    let failed = QualityAssessment::unclassified();
-    let mut no_design = failed.clone();
-    no_design.assessment_tier = 3;
-    let mut named = no_design.clone();
-    named.study_design = StudyDesign::Other;
-
-    for (tier3, types, filter, fallback) in [
-        (&no_design, &rct[..], &detailed, Some("the Tier 1 result")),
-        (&no_design, &[], &detailed, Some("Tier 2")),
-        (&no_design, &[], &no_classifier, Some("the Tier 1 result")),
-        (&failed, &rct, &detailed, None),
-        (&named, &rct, &detailed, None),
-    ] {
-        common::log_capture::start();
-        assess_with_tier3(tier3, types, filter);
-        let expected: Vec<String> = fallback
-            .map(|fallback| {
-                format!(
-                    "INFO bmlib.quality.manager Discarding the Tier 3 assessment of 'T': \
-                     it names no study design; falling back to {fallback}"
-                )
-            })
-            .into_iter()
-            .collect();
-        assert_eq!(common::log_capture::take_lines("bmlib.quality"), expected);
-    }
 }
 
 /// The replies the Python test feeds its real parser, read by this one's: each

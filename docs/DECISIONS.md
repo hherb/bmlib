@@ -7120,9 +7120,9 @@ The rule is in `docs/manual/appraisal_file.md` (*Reading JSON*, *Messages*,
   come back to it. Its `is not JSON` fallback is unreachable after the first
   parse and stays as the fail-closed answer; a visitor that refused a valid
   file would fail the fixture's cases.
-- **A path's member names are written as they are, and the dot is left out
-  where the path so far is empty**, so an empty name at the top adds nothing
-  (`file`). The path only has to be the same in both languages. Rows
+- **The dot is left out where the path so far is empty**, so an empty name at
+  the top adds nothing (`file`). The path only has to be the same in both
+  languages; how a name in it is shown is #984's, below. Rows
   "repeated field under an empty name" and "repeated field below an empty
   name".
 - **Python's `_refuse_repeated` does not recurse**, as `_check_json` does
@@ -7259,6 +7259,25 @@ the values each range still lets through.
   decision rules, transcribed apart from it.
 - **No percentage and no kappa** (the design's §2): the counts are what either
   would be computed from.
+
+## quality — the appraisal file's two length limits (#984)
+
+Both are the maintainer's call (2026-12-30), and the rows named are in
+`tests/fixtures/appraisal_file.json`.
+
+- **A reviewer's name is refused past 80 code points**, not cut: a cut name
+  would be written back as another name. It is a person's name (a model is a
+  run's `model`), and 80 is what StudyAnalyzer allows its own reviewers,
+  counted the same way, so no file it writes is refused. The writer refuses a
+  longer one too. Row "reviewer name of 81 characters"; the case "range edges"
+  holds one of 80.
+- **A member name is shown to 80 code points and escaped, in the path too.**
+  The cut comes before the escaping, so no escape is halved; one rule serves
+  path and reason, so a quote or a backslash in a path is escaped as well.
+  Every other text a refusal holds is bmlib's own. Rows "unknown field name…"
+  and "repeated field below a name with line breaks".
+- **Not limited**: the whole path (at most 126 names, each cut), and the other
+  texts a host may show (an outcome's name, a run's `model`).
 
 ## quality — what the appraisal file's refusals say, and its numbers (#830)
 

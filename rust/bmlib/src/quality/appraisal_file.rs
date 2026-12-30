@@ -90,6 +90,12 @@ pub const MAX_SIMILARITY: f64 = 1.0;
 /// The first consent text version; `consent.version` below it is refused.
 pub const MIN_CONSENT_VERSION: u64 = 1;
 
+/// The longest `reviewer.name`, in code points (#984).
+pub const MAX_REVIEWER_NAME_CHARS: usize = 80;
+
+/// How many code points of a member name from the file a refusal shows (#984).
+pub const MAX_SHOWN_NAME_CHARS: usize = 80;
+
 /// The members of [`Lost`], merged into the object that has them.
 const LOST_FIELDS: [&str; 4] = [
     "quotes",
@@ -182,6 +188,30 @@ fn fail_file_at<T>(reason: &str, detail: String) -> Res<T> {
         reason: reason.to_string(),
         detail: Some(detail),
     })
+}
+
+/// A member name the file made up, as a refusal shows it (#984).
+///
+/// The inside of its JSON string, with the control characters and line breaks
+/// JSON leaves as they are escaped too, so a name cannot forge a line in a log.
+/// Past [`MAX_SHOWN_NAME_CHARS`] code points it is cut and ends in `…`.
+fn shown(name: &str) -> String {
+    let mut chars = name.chars();
+    let head: String = chars.by_ref().take(MAX_SHOWN_NAME_CHARS).collect();
+    // A `Value`'s `Display` is `serde_json::to_string`, which cannot fail on text.
+    let json = Value::from(head).to_string();
+    let mut out = String::with_capacity(json.len());
+    for c in json[1..json.len() - 1].chars() {
+        if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
+            out.push_str(&format!("\\u{:04x}", u32::from(c)));
+        } else {
+            out.push(c);
+        }
+    }
+    if chars.next().is_some() {
+        out.push('…');
+    }
+    out
 }
 
 // --- enums read by their wire text ------------------------------------------
@@ -366,6 +396,18 @@ fn text_plus(v: &Value, path: &str) -> Res<String> {
         return fail(path, "is empty");
     }
     Ok(s)
+}
+
+/// A non-empty JSON string of at most [`MAX_REVIEWER_NAME_CHARS`] code points.
+fn reviewer_name(v: &Value, path: &str) -> Res<String> {
+    let name = text_plus(v, path)?;
+    if name.chars().count() > MAX_REVIEWER_NAME_CHARS {
+        return fail(
+            path,
+            &format!("is longer than {MAX_REVIEWER_NAME_CHARS} characters"),
+        );
+    }
+    Ok(name)
 }
 
 /// A whole number from 0 to 2^53-1 (a float, even `1.0`, is not one).
@@ -616,7 +658,7 @@ impl<'a> Obj<'a> {
     }
 
     /// Refuse the unknown member that sorts first by code point (UTF-8 byte order
-    /// is code-point order), named as a JSON string.
+    /// is code-point order), as [`shown`].
     fn refuse_unknown(&self, names: &[&str]) -> Res<()> {
         match self
             .map
@@ -624,10 +666,9 @@ impl<'a> Obj<'a> {
             .filter(|k| !names.contains(&k.as_str()))
             .min()
         {
-            // A `Value`'s `Display` is `serde_json::to_string`, which cannot fail on text.
             Some(k) => fail(
                 &self.path,
-                &format!("has an unknown field {}", Value::from(k.as_str())),
+                &format!("has an unknown field \"{}\"", shown(k)),
             ),
             None => Ok(()),
         }
@@ -820,7 +861,7 @@ impl Reviewer {
     fn from_json(v: &Value, path: &str) -> Res<Self> {
         let o = Obj::new(v, path, &["uuid", "name", "expertise", "consent"])?;
         let uuid = o.field("uuid", uuid)?;
-        let name = o.opt("name", text_plus)?;
+        let name = o.opt("name", reviewer_name)?;
         let expertise = o.field("expertise", enum_of)?;
         let consent = o.field("consent", Consent::from_json)?;
         if name.is_some() != consent.name_included {
@@ -2486,19 +2527,15 @@ fn refuse_repeated(text: &str) -> Res<()> {
     let mut path = String::new();
     for step in steps.iter().rev() {
         match step {
-            Step::Member(name) if path.is_empty() => path.push_str(name),
+            Step::Member(name) if path.is_empty() => path.push_str(&shown(name)),
             Step::Member(name) => {
                 path.push('.');
-                path.push_str(name);
+                path.push_str(&shown(name));
             }
             Step::Item(index) => path.push_str(&format!("[{index}]")),
         }
     }
-    // A `Value`'s `Display` is `serde_json::to_string`, which cannot fail on text.
-    fail(
-        &path,
-        &format!("has a repeated field {}", Value::from(name)),
-    )
+    fail(&path, &format!("has a repeated field \"{}\"", shown(&name)))
 }
 
 /// Read an appraisal file.

@@ -34,6 +34,9 @@ use crate::quality::data_models::{design_to_tier, QualityAssessment, QualityFilt
 use crate::quality::metadata_filter::classify_from_metadata;
 use crate::quality::pico_agent::repr_prefix;
 
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.quality.manager";
+
 /// The confidence at which Tier 1's answer is taken as conclusive.
 ///
 /// Below it a deeper tier is consulted even when the metadata produced a design:
@@ -221,6 +224,14 @@ pub fn assess(
     full_text: Option<&str>,
 ) -> QualityAssessment {
     let metadata = classify_from_metadata(publication_types);
+    if metadata.quality_tier.value() != 0 {
+        log::debug!(
+            target: LOG_TARGET,
+            "Tier 1: {} (confidence {:.2})",
+            metadata.study_design.as_str(),
+            metadata.confidence
+        );
+    }
 
     if filter.use_metadata_only {
         return metadata;
@@ -235,18 +246,27 @@ pub fn assess(
     if filter.use_cochrane_assessment {
         let text = full_text.unwrap_or(abstract_text);
         if let Some(cochrane) = (runner.cochrane)(title, text) {
+            log::debug!(
+                target: LOG_TARGET,
+                "Tier 4: Cochrane assessment of {}",
+                cochrane.study_characteristics.study_id
+            );
             // The design a Cochrane assessment does not carry has to come from
             // somewhere. Tier 1 supplies it when the metadata was conclusive;
             // when it was not, the cheap classifier does.
             let base = if confident || !filter.use_llm_classification {
                 metadata.clone()
             } else {
-                (runner.classify)(title, abstract_text)
+                classify(runner, title, abstract_text)
             };
             return enrich_with_cochrane(&base, &cochrane);
         }
         // A routine transport failure must not stop the Tier 3 assessment the
         // caller explicitly enabled, so this falls through.
+        log::debug!(
+            target: LOG_TARGET,
+            "Tier 4: no Cochrane assessment; falling through as if not asked"
+        );
     }
 
     // A result naming no design — `null` or `"unclear"`, which the prompt's
@@ -256,18 +276,31 @@ pub fn assess(
     if filter.use_detailed_assessment {
         let assessment = (runner.assess)(title, abstract_text);
         if assessment.study_design != StudyDesign::Unknown {
+            log::debug!(
+                target: LOG_TARGET,
+                "Tier 3: {} score={:.1}",
+                assessment.study_design.as_str(),
+                assessment.quality_score
+            );
             return assessment;
         }
-        // The sentinel (tier 0) is a failed call, already logged where it
-        // failed. A reply that was read is a model's answer discarded by rule.
-        if assessment.assessment_tier != 0 {
-            let fallback = if confident || !filter.use_llm_classification {
-                "the Tier 1 result"
-            } else {
-                "Tier 2"
-            };
+        let fallback = if confident || !filter.use_llm_classification {
+            "the Tier 1 result"
+        } else {
+            "Tier 2"
+        };
+        // The sentinel (tier 0) is a failed call, already logged at WARNING
+        // where it failed. A reply that was read is a model's answer discarded
+        // by rule.
+        if assessment.assessment_tier == 0 {
+            log::debug!(
+                target: LOG_TARGET,
+                "Tier 3 produced no assessment of {}; falling back to {fallback}",
+                repr_prefix(title)
+            );
+        } else {
             log::info!(
-                target: "bmlib.quality.manager",
+                target: LOG_TARGET,
                 "Discarding the Tier 3 assessment of {}: it names no study design; \
                  falling back to {fallback}",
                 repr_prefix(title)
@@ -280,10 +313,22 @@ pub fn assess(
     }
 
     if filter.use_llm_classification {
-        return (runner.classify)(title, abstract_text);
+        return classify(runner, title, abstract_text);
     }
 
     metadata
+}
+
+/// Run Tier 2 and log what it gave.
+fn classify(runner: &mut TierRunner<'_>, title: &str, abstract_text: &str) -> QualityAssessment {
+    let classification = (runner.classify)(title, abstract_text);
+    log::debug!(
+        target: LOG_TARGET,
+        "Tier 2: {} (confidence {:.2})",
+        classification.study_design.as_str(),
+        classification.confidence
+    );
+    classification
 }
 
 /// The description of which tier produced an assessment, for a log line.

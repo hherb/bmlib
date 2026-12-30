@@ -296,5 +296,18 @@
    },
    "index": 0
   }
- }
+ },
+  {"name": "extract/structured", "fn": "extract", "args": {"reply": {"extracted_content": " found ", "confidence": 0.6, "key_findings": ["k"]}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/confidence-left-out", "fn": "extract", "args": {"reply": {"extracted_content": "x"}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/confidence-null", "fn": "extract", "args": {"reply": {"extracted_content": "x", "confidence": null}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/confidence-words", "fn": "extract", "args": {"reply": {"extracted_content": "x", "confidence": "high"}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/confidence-list", "fn": "extract", "args": {"reply": {"extracted_content": "x", "confidence": [0.5]}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/confidence-nan", "fn": "extract", "args": {"reply": {"extracted_content": "x", "confidence": "nan"}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/confidence-too-high", "fn": "extract", "args": {"reply": {"extracted_content": "x", "confidence": 1.4}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/content-left-out", "fn": "extract", "args": {"reply": {"confidence": 0.8}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/content-null", "fn": "extract", "args": {"reply": {"extracted_content": null, "confidence": 0.8}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/content-object", "fn": "extract", "args": {"reply": {"extracted_content": {"a": 1}, "confidence": 0.8, "key_findings": ["k"]}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/content-number", "fn": "extract", "args": {"reply": {"extracted_content": 5}, "structured": true, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/plain", "fn": "extract", "args": {"reply": " zwölf ", "structured": false, "metadata": {"recursion_level": 0, "batch_index": 2}}},
+  {"name": "extract/consolidation-is-plain", "fn": "extract", "args": {"reply": "merged", "structured": true, "metadata": {"recursion_level": 1, "batch_index": 0}}}
 ]

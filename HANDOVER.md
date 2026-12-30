@@ -1,9 +1,7 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-31 (**0.15.1 is released**, 2026-12-30: the markupever cap,
-agreement between raters and bmlib-ffi's packaging, PRs #980 to #983).
-**0.15.0 is on PyPI and crate 0.6.0 on crates.io** (2026-12-28, both from
-`50355658`, tagged `v0.15.0`); crate 0.5.0 was never published._
+_Last updated: 2026-12-30 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
+0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
 
 ## A quote passed over many times (#972; PR #978, by Anand0295)
 
@@ -14,70 +12,66 @@ beside an occurrence passed over can be lost, which rejects. **Left open**: 64
 repeats and more (#529). **Owed downstream**: StudyAnalyzer re-pins; a stored
 verdict can move either way.
 
-## Agreement between raters (PR #981, merged)
+## This branch: Rust logs what the harness and the tier manager do (#958)
 
-Step 1 of StudyAnalyzer's agreement view, both languages: `quality.agreement`
-and `rob2_algorithm.risk_answer`. The method is `docs/manual/agreement.md`; the
-choices that read as oversights are in DECISIONS (*agreement between raters*).
+`fix/rust-harness-logs-958`: the log lines #958 listed as needing no decision,
+and `llm_processor`'s. The `context`, `llm_processor`, `tiering` and `cochrane`
+oracles now record every line their cases reach, so **a Python change to a log
+line of `context_processor` or `quality` needs `rerun_rust_oracle.py --write`**
+and the same change in Rust. Two lines no case reaches are pinned in Rust alone
+(`context_processor.rs`).
 
-- **Owed by the maintainer**: check the risk-direction table by hand
-  (`RISK_ANSWERS` in `scripts/make_rob2_algorithm.py`) against the red answers
-  of the RoB 2 guidance, pages 17, 28, 29, 45, 54, 63 and 64.
-- **Compared once, not kept**: both languages on 3,000 random record sets
-  (8,421 pairs, every reason for leaving out), all equal.
-- **Owed downstream**: StudyAnalyzer re-pins and drops its own `outcome_key`.
-  bmlib's keeps a combining mark in its word, which that one split on some.
+- Fixed on the way: Python printed the valid risk-of-bias judgements in an order
+  that changed per process; Rust read a confidence of `"nan"` as a NaN and lost
+  the batch's text.
+- **Still open in #958**: `chat_json`'s retry lines (Python's carry the whole
+  reply, a decision), `LlmContextModel`'s retry line (it does not know the batch
+  Python names), and a refused first reply followed by a failed request (a
+  decision). A stored `created_at` that is a string but no date is kept by Rust,
+  where Python reads it as absent.
+- **#984 is done** (the appraisal file's two length limits, both languages;
+  DECISIONS). StudyAnalyzer gets them with its next re-pin; its own exports
+  cannot be refused by them, since it allows names of 80 already.
+- Filed: #985 (a confidence of `true` is 1.0 in Python, the default in Rust).
 
-## markupever 1.0.0 (#979; PR #980, merged)
+## Waiting on others
 
-It dropped the `markupever.dom` module on 2026-12-28, so a fresh
-`bmlib[html]` 0.15.0 cannot convert HTML. 0.15.1 caps it below 1. Moving to 1.x
-goes with #558.
+- **CodeQL's failed run on `main` of 2026-12-30 is no regression**: GitHub tried
+  Swift and Kotlin after PR #982 added such files, both analyses failed, and the
+  configured languages stayed as they were.
 
-## This branch: bmlib-ffi as packages (PR #982)
+## Released in 0.15.1: what is still owed
 
-`feat/ffi-distribution`: the second of four steps towards Swift and Kotlin
-libraries. The Python library and the `bmlib` crate are untouched. Design and
-plan: `docs/superpowers/specs/2026-12-29-ffi-distribution-design.md` and the
-plan of the same date; how to use and publish: `rust/bmlib-ffi/README.md`.
-
-- **The maintainer's calls of 2026-12-29**: all three channels (files on the
-  release, `hherb/bmlib-swift`, Maven Central); the group is `org.bmlib`
-  (`bmlib.org` was registered for it, so it has to stay registered); **AGPL
-  with no exception**. The maintainer authorised creating `hherb/bmlib-swift`,
-  which now holds a README and the licence.
-- **What a release does now**: `release-ffi.yml` builds from its commit, attaches
-  three files, pushes one commit and tag to bmlib-swift, and uploads
-  `org.bmlib:bmlib-android` once the maintainer approves. A pull request that
-  touches the Rust runs the builds. `release.yml` (PyPI) is unchanged.
-- **The next release that is to publish it needs a new crate version, and 0.7.0
-  rather than 0.6.1**: the settled contract breaks 0.6.0's. 0.15.1 keeps crate
-  0.6.0, so it publishes nothing here, and the run says so.
-- **Owed by the maintainer before that release** (the README's *Publishing*,
-  steps 1 to 5): the namespace (verification was pending on 2026-12-29), a token,
-  a signing key, the deploy key, the two environments, then a `maven_trial`
-  run.
-- **Checked by hand, not by CI**: a shrunk release app taking the AAR from a
-  local Maven folder ran on an API 36 emulator (2026-12-29); signing worked with
-  a throwaway key. **Never run**: the three publishing jobs.
-- **Owed downstream**: bmlibrarian_lite can drop its xcframework workflow and
-  Gradle cargo tasks for the packages. Its Xcode Cloud guard refuses a package by
-  URL, so it takes `BmlibSwift-<v>.zip`, and removes its own
-  `LibraryError: CustomStringConvertible`. Try the release PR's artifacts there
-  first.
-- **Next**: widen the interface as an app asks; the HTTP transport (#492); log
-  forwarding (#694, adds only).
-
-## PR #977 (merged 2026-12-29): bmlib-ffi's contract is settled (#496, #491, #493)
-
-The PR body is the record. **For the maintainer to confirm, three choices**: a
-list index is an `i32`; `JATS_OUTPUT_VERSION` starts at 1 and its digest covers
-`jats_reader.rs`, `jats_text.rs` and `models.rs`; an impossible value from the
-app fails closed (a bad HTTP status is 0, a negative size `BadName`). **Owed
-downstream**: bmlibrarian_lite regenerates its bindings, renames the seven
-`RetractionWatch*` types, passes `nil` / `null` for no `known_pmc_id`, reads
-integers as `Int64` / `Long`, gives `Encoding` a case, and can use
-`parseJatsBytes` for its own decoding.
+- **Agreement between raters** (PR #981; `docs/manual/agreement.md`, DECISIONS
+  *agreement between raters*). **Owed by the maintainer**: check the
+  risk-direction table by hand (`RISK_ANSWERS` in
+  `scripts/make_rob2_algorithm.py`) against the red answers of the RoB 2
+  guidance, pages 17, 28, 29, 45, 54, 63 and 64. **Owed downstream**:
+  StudyAnalyzer re-pins and drops its own `outcome_key`.
+- **markupever is capped below 1** (PR #980): 1.0.0 dropped `markupever.dom`.
+  #979 stays open for the 1.x API, which goes with #558.
+- **bmlib-ffi as packages** (PR #982; `rust/bmlib-ffi/README.md`, design
+  `docs/superpowers/specs/2026-12-29-ffi-distribution-design.md`): files on the
+  release, `hherb/bmlib-swift` and `org.bmlib:bmlib-android` on Maven Central
+  (`bmlib.org` has to stay registered), AGPL with no exception.
+  - **The next release that is to publish it needs crate 0.7.0**, not 0.6.1:
+    the settled contract breaks 0.6.0's.
+  - **Owed by the maintainer first** (the README's *Publishing*, steps 1 to 5):
+    the namespace, a token, a signing key, the deploy key, the two environments,
+    then a `maven_trial` run. **Never run**: the three publishing jobs.
+  - **Owed downstream**: bmlibrarian_lite drops its xcframework workflow and
+    Gradle cargo tasks. Its Xcode Cloud guard refuses a package by URL, so it
+    takes `BmlibSwift-<v>.zip`, and removes its own
+    `LibraryError: CustomStringConvertible`. Try the release PR's artifacts there
+    first.
+  - **Next**: widen the interface as an app asks; the HTTP transport (#492); log
+    forwarding (#694, adds only).
+- **bmlib-ffi's contract** (PR #977). **For the maintainer to confirm**: a list
+  index is an `i32`; `JATS_OUTPUT_VERSION` starts at 1 and its digest covers
+  `jats_reader.rs`, `jats_text.rs` and `models.rs`; an impossible value from the
+  app fails closed. **Owed downstream**: bmlibrarian_lite regenerates its
+  bindings, renames the seven `RetractionWatch*` types, passes `nil` / `null` for
+  no `known_pmc_id`, reads integers as `Int64` / `Long`, gives `Encoding` a case.
 
 ## Merged 2026-12-27 and 12-28: what is still owed
 
@@ -119,62 +113,28 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   once, and a refused reply's passage is named in the paper's wording. **Not
   measured**: how often a real model answers so. **Owed downstream**:
   StudyAnalyzer re-pins; a comparison of a whole error message must expect
-  the new form. **#958 stays open** for a refused first reply followed by a
-  failed request (the refusal stays in the WARNING only; a decision, recorded
-  on the issue), for `chat_json`'s own retry lines (a decision), and for the
-  unported log lines that need none (the issue's comment of 2026-12-26;
-  `context_processor/base.py`'s failed batch and skipped item matter most).
-- **PR #966** (#954, both languages, `CONTRADICTION_RULES_VERSION` 6): a quote
-  may leave out a superscript citation mark, after a word or punctuation,
-  never directly after a digit, never a unit. **For the maintainer to
-  confirm**: a lone `²` or `³` after any word is still refused (`mortality²`
-  cannot be told from `height²`), and so is one after a short word's full
-  stop (`et al.²`; `lbs/in.²`). The two measuring scripts were not committed.
-  **Owed downstream**: StudyAnalyzer re-pins. Its #968 is fixed (above).
-- **PR #965** (#958's log lines, Rust only; its handover section was lost in
-  PR #966's merge and is restored here): `_json_fields`' DEBUG lines, a
-  refused condensation's WARNING and what Tiers 2 and 4 say when they return
-  nothing are ported. The `quality_llm`, `cochrane_assessor` and `pico_agent`
-  oracles record every `bmlib.quality` log line beside each case's result, so
-  **a Python change to such a line needs `rerun_rust_oracle.py --write`** and
-  the same change in Rust. The other full-text agents' oracles do not record
-  them yet, and no case reaches Tiers 2 to 4's failure lines, which
-  `quality_agents.rs` and `tiering.rs` pin in Rust alone. `pyvalue::repr_str`
-  is CPython's `repr` now. **For the maintainer to confirm**: Tiers 2 to 4 do
-  not log a request the host's stop refused, nor one that failed for its own
-  reason while the stop was set.
+  the new form.
+- **PR #966** (#954, both languages): a quote may leave out a superscript
+  citation mark. **For the maintainer to confirm**: a lone `²` or `³` after any
+  word is still refused (`mortality²` cannot be told from `height²`), and so is
+  one after a short word's full stop (`et al.²`; `lbs/in.²`). **Owed
+  downstream**: StudyAnalyzer re-pins.
+- **PR #965** (#958's log lines, Rust only). **For the maintainer to confirm**:
+  Tiers 2 to 4 do not log a request the host's stop refused, nor one that failed
+  for its own reason while the stop was set. The full-text agents other than
+  PICO's have no oracle that records their log lines.
 - **PR #964** (#963, Rust only): a stop that only the chat or the condenser
-  holds ends the run (`JsonChat` and `QueryCondenser` gain
-  `stop_requested()`). **For the maintainer to confirm: neither of the issue's
-  options alone** (the message match misses a request that failed for a reason
-  of its own under a set flag; a variant on `ChatJsonError` would grow a public
-  enum). **Not changed**: `CochraneAssessor`, `QualityAgent` and
-  `StudyClassifier` hold no stop, and the condenser's flag alone is not read
-  once a condensation is over; the manual says to give the flag to all three.
+  holds ends the run (`stop_requested()`). **For the maintainer to confirm:
+  neither of the issue's options alone** (the PR body says why).
 - **After merging `main` into a branch, diff HANDOVER.md and the CHANGELOGs
   against `main`'s**: such merges lost the other side's handover section
   three times (PRs #961's, #965's, the last in PR #966's merge).
-- **PR #962** (#958's first option, Rust only): each reply a reader refuses, a
-  failed RoB 2 domain, D5 facts call, second look or escalation (WARNING) and
-  a `quotes` that is not a list (DEBUG) are logged under Python's logger
-  names; PRISMA 2020's refusals under `bmlib.quality._full_text_agent`. The
-  crate's unit tests read the log through `crate::log_capture`
-  (`tests/common/log_capture.rs`, under `cfg(test)`). Python tests none of
-  the four lines ported, so nothing holds those wordings together.
 - **PR #961** (#957, both languages; DECISIONS, *quality — a citation mark
-  hides no phrase*): a run of raised digits that no letter, digit or
-  underscore follows reads as spaces in `quality.extractors` and
-  `rob2_d5_checks` (`bmlib.quality._words.without_marks`). A lowered digit
-  (`N₅₀`) and a raised one before a letter (`¹⁵N`) are left, a marked count is
-  a count, and `n = 10³` is none. **The cost**: a cited paper's design beside
-  its mark is read too, which #454's first-match rule may take for the
-  paper's own. **Owed downstream**: StudyAnalyzer re-pins; its D5 verdicts may
-  gain facts whose only quote ends a date or a planning word on a mark.
-- **PR #959** (#956, both languages): RoB 2 D5's `read_second_look` returns
-  `verify_quotes`'s four (found, not found, contradicted, dropped), and the
-  agent keeps the last three on the measurement, a `found: false` reply's too.
-  **Breaking** for a caller of the function; none is known. **Owed
-  downstream**: StudyAnalyzer re-pins.
+  hides no phrase*). **The cost**: a cited paper's design beside its mark is
+  read too, which #454's first-match rule may take for the paper's own. **Owed
+  downstream**: StudyAnalyzer re-pins; its D5 verdicts may gain facts.
+- **PR #959** (#956, both languages): `read_second_look` returns
+  `verify_quotes`'s four. **Owed downstream**: StudyAnalyzer re-pins.
 - **PR #955** (#952, `RENDERER_VERSION` 13, `jats-8`, `html-2`): every `<sup>`
   and `<sub>` of digits is printed in Unicode's characters (`10³`, `H₂O`,
   `mortality.¹²`). **For the maintainer to confirm: one sign counts as part
@@ -205,20 +165,11 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
 
 ## The pre-release review of 2026-12-17: what it left open
 
-A full review of everything since 0.14.0 (both languages, the FFI, the docs);
-its thirteen PRs merged the same day. Two rules a session should know: the
-agents that condense once refuse a `PARTIAL` digest (#906; PICO keeps one with
-its status, PRISMA refuses any status but `COMPLETED`), and a registry ID may
-have one white space between its registry's letters and its number (#908).
-
-- **Still open of what it filed**: nothing (#905 was shut 2026-12-28).
-- **Smaller, about twenty, none filed**, among them: a 1-second stop delay in
-  the full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's
-  `europepmc` ledger rows orphaned without a report note, wording differences
-  between Python's and Rust's errors, two manual examples that do not run.
-- **Not checked by the review**: Windows and Linux branches of `library/`, a
-  live model, an iCloud folder, the crate's publish rehearsal, and code
-  unchanged since 0.14.0 beyond where the new code calls it.
+About twenty small points, none filed, among them: a 1-second stop delay in the
+full-text agents, a Rust panic on a hand-edited ledger date, 0.14.0's `europepmc`
+ledger rows orphaned without a report note, and two manual examples that do not
+run. **Not checked by it**: Windows and Linux branches of `library/`, a live
+model, an iCloud folder, and code unchanged since 0.14.0.
 
 ## Merged 2026-12-07 to 12-16: what is still owed or open
 
@@ -259,13 +210,10 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
 
 ## Left open by #838 (PR #839) and #830 (PR #840), both merged
 
-- **Owed downstream (StudyAnalyzer, on re-pinning)**: its plan 4a and
-  DECISIONS list "a run's `appraisal` and an appraisal's `paired_runs` are
-  not cross-checked" as a known limit, which #829 and #838 remove;
-  `appraisal_export.rs:231` builds `AppraisalFile { format_version, .. }`
-  and must drop `format` and `format_version`; any `.message`, `.path` or
-  `.reason` on `AppraisalFileError` becomes `to_string()`, `path()`,
-  `reason()`.
+- **Owed downstream (StudyAnalyzer, on re-pinning)**: its plan 4a and DECISIONS
+  still list the missing cross-check of `appraisal` and `paired_runs` as a known
+  limit; `appraisal_export.rs:231` must drop `format` and `format_version`; and
+  `AppraisalFileError`'s fields become `to_string()`, `path()`, `reason()`.
 
 ## Left open by #792 (PR #834, merged)
 
@@ -304,13 +252,11 @@ What is still owed from them (the release notes must say the rest):
   `pub.doi` is right again once it re-pins.
 - **Not pinned**: #794's concurrent-writer insert in Rust.
 
-## What 0.14.0 costs StudyAnalyzer (and any downstream)
+## What 0.14.0 costs downstream
 
-The CHANGELOG's `[0.14.0]` summary and *Changed — breaking*, and the crate's
-`[0.5.0]`, list what an app must act on; nothing stored goes stale. Still
-owed downstream: StudyAnalyzer's re-pin (drop its `foreign_jats` check,
-`stored_name` shortcut and U+FFFD refusal, its #141), MedicalFactChecker's
-xcframework (step 3), BMLibrarian's `/details` pin, then MECA bulk (#776).
+Still owed: StudyAnalyzer's re-pin (drop its `foreign_jats` check, `stored_name`
+shortcut and U+FFFD refusal, its #141), MedicalFactChecker's xcframework
+(step 3), BMLibrarian's `/details` pin, then MECA bulk (#776).
 
 ## Open since the merges of 2026-11-14 to 11-17 (#778, #789, #790, #795, #796)
 
@@ -402,13 +348,9 @@ record/replay a sampler refactor (#458); **every JATS PR trips
 
 ## Older StudyAnalyzer items: guidance still owed downstream
 
-Items 8 (PR #586, `bmlib.embed.store`, imported as that and not re-exported), 5
-(PRs #580/#584, `lookup_record`), 7 (PR #575, `PicoAgent`), 11 and 6 (PRs
-#568/#562, context windows, streamed chat); the CHANGELOG entries are the
-argument. **Bump `EMBEDDING_RECIPE_VERSION` with any change that can move a
-vector.** Filed from their reviews and open: #581, #582, #585, #577 (its point
-3), **#566** (Python's `get_model_metadata()` guesses), **#561** (Rust's
-`chat()` retries nothing).
+Filed from their reviews and open: #581, #582, #585, #577 (its point 3), **#566**
+(Python's `get_model_metadata()` guesses), **#561** (Rust's `chat()` retries
+nothing).
 
 **Earlier StudyAnalyzer sessions** (PRs #524-#559; argument in
 `CHANGELOG.md`). Still open from them: **#537** (#507's Rust/FFI half),
@@ -431,21 +373,17 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.15.1, cut in PR #983 and widened to PRs #981 and #982, to be tagged
-  on `main` after #982; 0.15.0 is on PyPI and tagged**.
+- **Version 0.15.1, on PyPI and tagged (2026-12-30).**
   The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only
   `bmlib/__init__.py` is guarded by anything but this list.
 - **What each release shipped, and which stored values it moves, is in
-  `CHANGELOG.md`**; do not re-narrate it here. The version number says nothing
-  about the data: 0.6.0 to 0.8.0, 0.9.1 and 0.11.0 to 0.13.0 moved stored
-  values, 0.9.0 and 0.14.0 none, and 0.10.0 re-fetches the sync window once
-  (#95). 0.15.0 moved stored full text (`RENDERER_VERSION` 13, `jats-8`, `html-2`,
-  `pdf-9`); 0.15.1 moves nothing.
-- **Tests on branch `fix/negation-past-article-971`**, the last measured
-  (2026-12-28): Python 12,877 passed + 23 skipped with PostgreSQL 18; the
-  oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,151
+  `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
+  stored full text, 0.15.1 nothing.
+- **Tests on branch `fix/rust-harness-logs-958`**, the last measured
+  (2026-12-30): Python 13,037 passed + 23 skipped with PostgreSQL 18; the
+  oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,168
   passed and 14 ignored; not run here with `pdf,html,keyring,meca` (**the
   default features skip every HTML contract case**), clippy `-D warnings`,
   `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine
@@ -462,25 +400,18 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   name tests (APFS) and `test_pymupdf_requires_dependency`.
 - **Run the PostgreSQL half locally — it finds real bugs**: `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
   port=5532 dbname=bmlib_test user=postgres" BMLIB_REQUIRE_POSTGRESQL=1` (v18; v16 on 5432 is CI's).
-- **Documentation is kept current; treat drift as a regression.** New
-  markers are written bare (`*(unreleased)*`, never a guessed version) and
-  promoted at release, with the `#…-unreleased` anchor links rewritten. Grep
-  case-insensitively for the bare word, reword a *prose* use, and leave the
-  ones in `docs/superpowers/plans/` alone.
-- **`main` is protected by the `protect_main` ruleset**: no deletion, no
-  non-fast-forward push, CodeQL code scanning plus code quality required to
-  merge. CodeQL comes from GitHub's *default setup* (no workflow file), ignores
-  a PR's `reopened` action, and does not constrain the merge strategy (#78).
+- **Documentation is kept current; treat drift as a regression.** New markers
+  are written bare (`*(unreleased)*`, never a guessed version) and promoted at
+  release, with the `#…-unreleased` anchor links rewritten.
 
 ## Next up
 
 ### Open GitHub issues
 
-**123 open** on 2026-12-29 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
-(#755 to #972) are in the sections above; #556–#734 are not yet sorted into
-the lists below, and #577 stays open for its point 3. **Newest that need no
-decision**: #944 (the title corpus in Cyrillic, Hangul and Greek) and #958's
-unported log lines (above); the rest of #958 is the maintainer's.
+Re-count with `gh issue list --state open --limit 500`. The newest (#755 to
+#984) are in the sections above; #556–#734 are not yet sorted into the lists
+below, and #577 stays open for its point 3. **Newest that needs no decision**:
+#944 (the title corpus in Cyrillic, Hangul and Greek).
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker
@@ -525,12 +456,6 @@ measurements (served / archive counts); read them there before choosing.
   session extending a funder list (or the ROADMAP's brand-layer row) owes #154
   first. **#94 and #92** may not be tightened without their samplers.
 
-**The instrument debt is real**: most sessions measure from scratch scripts
-(the two-checkout comparator, the instrumented `_JATSHandler`,
-#458's record/replay harness). The extractor draw has a committed one since #368;
-#453 used it (record-level texts cached in a scratch directory for the
-counterfactuals, since the corpus holds hashes only).
-
 **Worth doing, not yet an issue**: widen bmlibrarian's `<0.6.0` pin; wire in the segmenter and extractors (abstracts only, until #454); feed the stored grants to `transparency/` (moves stored values).
 
 ### bmlibrarian → bmlib porting (Phase 3 is next)
@@ -548,13 +473,6 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   rules a session gets wrong again live in
   [`docs/SESSION-RULES.md`](docs/SESSION-RULES.md), and a rule a review
   teaches is added there rather than here.
-- **Lint with the CI-pinned ruff, not the one in `.venv`** — CI pins
-  **0.15.20**: `uvx ruff@0.15.20 check . && uvx ruff@0.15.20 format --check .`
-- **`uv run mypy` is a gate too** (#81), pinned to **2.4.1** in the `dev`
-  extra with its settings in `pyproject.toml`. Give it no arguments and run it
-  in the dev venv; anything deliberately unchecked is an inline
-  `# type: ignore[code]` with its reason, never a per-module
-  `ignore_missing_imports`.
 - Session workflow: the `nextsession` skill; post-review fix-up: `fixall`.
 - **Cutting a release** (0.4.0 through 0.15.0 were all cut this way; run
   `cargo publish -p bmlib --dry-run` first, since it names yanked versions in

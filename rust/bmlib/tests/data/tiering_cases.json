@@ -245,5 +245,218 @@
         "   "
       ]
     }
+  },
+  {
+    "name": "assess/metadata-only",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {
+        "use_metadata_only": true
+      }
+    }
+  },
+  {
+    "name": "assess/tier-1-stands",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {}
+    }
+  },
+  {
+    "name": "assess/tier-2",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Observational Study",
+        "Women's Health"
+      ],
+      "filter": {},
+      "tier2": {
+        "study_design": "cohort_prospective",
+        "assessment_tier": 2,
+        "confidence": 0.755
+      }
+    }
+  },
+  {
+    "name": "assess/no-tier-2",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Observational Study",
+        "Women's Health"
+      ],
+      "filter": {
+        "use_llm_classification": false
+      }
+    }
+  },
+  {
+    "name": "assess/tier-3",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {
+        "use_detailed_assessment": true
+      },
+      "tier3": {
+        "study_design": "rct",
+        "assessment_tier": 3,
+        "quality_score": 8.25,
+        "confidence": 0.9
+      }
+    }
+  },
+  {
+    "name": "assess/tier-3-failed",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {
+        "use_detailed_assessment": true
+      }
+    }
+  },
+  {
+    "name": "assess/tier-3-failed-then-tier-2",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Observational Study",
+        "Women's Health"
+      ],
+      "filter": {
+        "use_detailed_assessment": true
+      },
+      "tier2": {
+        "study_design": "cohort_prospective",
+        "assessment_tier": 2,
+        "confidence": 0.755
+      }
+    }
+  },
+  {
+    "name": "assess/tier-3-names-no-design",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {
+        "use_detailed_assessment": true
+      },
+      "tier3": {
+        "assessment_tier": 3,
+        "confidence": 0.95
+      }
+    }
+  },
+  {
+    "name": "assess/tier-3-names-no-design-then-tier-2",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [],
+      "filter": {
+        "use_detailed_assessment": true
+      },
+      "tier3": {
+        "assessment_tier": 3,
+        "confidence": 0.95
+      },
+      "tier2": {
+        "study_design": "cohort_prospective",
+        "assessment_tier": 2,
+        "confidence": 0.755
+      }
+    }
+  },
+  {
+    "name": "assess/tier-4-over-tier-1",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {
+        "use_cochrane_assessment": true
+      },
+      "cochrane_study_id": "Andrei 2011"
+    }
+  },
+  {
+    "name": "assess/tier-4-over-tier-2",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Observational Study",
+        "Women's Health"
+      ],
+      "filter": {
+        "use_cochrane_assessment": true
+      },
+      "cochrane_study_id": "Andrei 2011",
+      "tier2": {
+        "study_design": "cohort_prospective",
+        "assessment_tier": 2,
+        "confidence": 0.755
+      }
+    }
+  },
+  {
+    "name": "assess/tier-4-failed-then-tier-3",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [
+        "Randomized Controlled Trial"
+      ],
+      "filter": {
+        "use_cochrane_assessment": true,
+        "use_detailed_assessment": true
+      },
+      "tier3": {
+        "study_design": "rct",
+        "assessment_tier": 3,
+        "quality_score": 8.25,
+        "confidence": 0.9
+      }
+    }
+  },
+  {
+    "name": "assess/tier-3-names-no-design-without-tier-2",
+    "fn": "assess",
+    "args": {
+      "title": "Aspirin's effect",
+      "publication_types": [],
+      "filter": {
+        "use_detailed_assessment": true,
+        "use_llm_classification": false
+      },
+      "tier3": {
+        "assessment_tier": 3,
+        "confidence": 0.95
+      }
+    }
   }
 ]
