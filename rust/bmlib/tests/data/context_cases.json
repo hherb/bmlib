@@ -68,5 +68,7 @@
   {"name":"process/min-items-blocks-recursion","fn":"process","args":{"processor":"growing","items":["a","b"],"config":{"max_context_chars":10,"min_items_for_recursion":5}}},
   {"name":"process/store-intermediate","fn":"process","args":{"processor":"growing","items":["a","b","c","d"],"config":{"max_context_chars":10},"store_intermediate":true}},
   {"name":"process/consolidate-weighted","fn":"process","args":{"processor":"growing","items":["a","b","c","d"],"config":{"max_context_chars":10,"consolidation_strategy":"weighted"}}},
-  {"name":"process/consolidate-deduplicate","fn":"process","args":{"processor":"growing","items":["a","b","c","d"],"config":{"max_context_chars":10,"consolidation_strategy":"deduplicate"}}}
+  {"name":"process/consolidate-deduplicate","fn":"process","args":{"processor":"growing","items":["a","b","c","d"],"config":{"max_context_chars":10,"consolidation_strategy":"deduplicate"}}},
+  {"name":"process/no-split-budget-fits-the-decoration","fn":"process","args":{"processor":"decorating","items":["abcdefgh","xy"],"config":{"max_context_chars":6,"overlap_chars":3}}},
+  {"name":"process/below-the-minimum-for-consolidation","fn":"process","args":{"processor":"growing","items":["aaaa","bbbb","cccc"],"config":{"max_context_chars":5,"min_items_for_recursion":4}}}
 ]

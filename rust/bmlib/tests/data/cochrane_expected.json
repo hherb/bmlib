@@ -1,75 +1,94 @@
 [
   {
+    "logged": [],
     "name": "judgement/low",
     "ok": true,
     "value": "Low risk"
   },
   {
+    "logged": [],
     "name": "judgement/high",
     "ok": true,
     "value": "High risk"
   },
   {
+    "logged": [],
     "name": "judgement/unclear",
     "ok": true,
     "value": "Unclear risk"
   },
   {
+    "logged": [],
     "name": "judgement/bare-low",
     "ok": true,
     "value": "Low risk"
   },
   {
+    "logged": [],
     "name": "judgement/bare-high",
     "ok": true,
     "value": "High risk"
   },
   {
+    "logged": [],
     "name": "judgement/bare-unclear",
     "ok": true,
     "value": "Unclear risk"
   },
   {
+    "logged": [],
     "name": "judgement/underscore-low",
     "ok": true,
     "value": "Low risk"
   },
   {
+    "logged": [],
     "name": "judgement/underscore-high",
     "ok": true,
     "value": "High risk"
   },
   {
+    "logged": [],
     "name": "judgement/underscore-unclear",
     "ok": true,
     "value": "Unclear risk"
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.cochrane_models Unknown RoB judgement 'probably fine', defaulting to UNCLEAR"
+    ],
     "name": "judgement/unknown-word",
     "ok": true,
     "value": "Unclear risk"
   },
   {
+    "logged": [],
     "name": "judgement/uppercase",
     "ok": true,
     "value": "Low risk"
   },
   {
+    "logged": [],
     "name": "judgement/padded",
     "ok": true,
     "value": "Low risk"
   },
   {
+    "logged": [],
     "name": "judgement/unknown-keyword",
     "ok": true,
     "value": "Unclear risk"
   },
   {
+    "logged": [
+      "WARNING bmlib.quality.cochrane_models Unknown RoB judgement '', defaulting to UNCLEAR"
+    ],
     "name": "judgement/empty",
     "ok": true,
     "value": "Unclear risk"
   },
   {
+    "logged": [],
     "name": "item/default-no-outcome",
     "ok": true,
     "value": {
@@ -80,6 +99,7 @@
     }
   },
   {
+    "logged": [],
     "name": "item/default-with-outcome",
     "ok": true,
     "value": {
@@ -91,6 +111,7 @@
     }
   },
   {
+    "logged": [],
     "name": "item/omits-empty-outcome-type",
     "ok": true,
     "value": {
@@ -101,6 +122,7 @@
     }
   },
   {
+    "logged": [],
     "name": "item/omits-null-outcome-type",
     "ok": true,
     "value": {
@@ -111,6 +133,7 @@
     }
   },
   {
+    "logged": [],
     "name": "item/includes-outcome-type",
     "ok": true,
     "value": {
@@ -122,6 +145,7 @@
     }
   },
   {
+    "logged": [],
     "name": "rob/default-to-dict",
     "ok": true,
     "value": {
@@ -184,6 +208,7 @@
     }
   },
   {
+    "logged": [],
     "name": "rob/to-list-order",
     "ok": true,
     "value": [
@@ -246,6 +271,7 @@
     ]
   },
   {
+    "logged": [],
     "name": "rob/summary-counts-all-unclear",
     "ok": true,
     "value": {
@@ -255,6 +281,7 @@
     }
   },
   {
+    "logged": [],
     "name": "rob/summary-counts-mixed",
     "ok": true,
     "value": {
@@ -264,61 +291,73 @@
     }
   },
   {
+    "logged": [],
     "name": "participants/no-total",
     "ok": true,
     "value": "Setting: Romania\n\nChronic heart failure"
   },
   {
+    "logged": [],
     "name": "participants/total-only",
     "ok": true,
     "value": "Setting: Romania\n\nChronic heart failure\nN=45"
   },
   {
+    "logged": [],
     "name": "participants/with-groups",
     "ok": true,
     "value": "Setting: Romania\n\nChronic heart failure\nN=45 (home: 23, hospital: 22)"
   },
   {
+    "logged": [],
     "name": "participants/zero-total-omitted",
     "ok": true,
     "value": "Setting: Romania\n\nChronic heart failure"
   },
   {
+    "logged": [],
     "name": "participants/baseline-flag",
     "ok": true,
     "value": "Setting: Romania\n\nChronic heart failure\nN=10"
   },
   {
+    "logged": [],
     "name": "notes/empty",
     "ok": true,
     "value": "No additional notes"
   },
   {
+    "logged": [],
     "name": "notes/funding-only",
     "ok": true,
     "value": "Funding: None declared"
   },
   {
+    "logged": [],
     "name": "notes/follow-up",
     "ok": true,
     "value": "Follow-up at 3 months, 12 months"
   },
   {
+    "logged": [],
     "name": "notes/all-present",
     "ok": true,
     "value": "Follow-up at 6 months\n\nFunding: F\n\nConflicts of interest: C\n\nEthical approval: E\n\nTrial registration: T\n\nPublication status: P"
   },
   {
+    "logged": [],
     "name": "notes/additional-only",
     "ok": true,
     "value": "one\n\ntwo"
   },
   {
+    "logged": [],
     "name": "notes/blocks-joined-by-blank-line",
     "ok": true,
     "value": "Funding: F\n\nEthical approval: E"
   },
   {
+    "logged": [],
     "name": "chars/to-dict",
     "ok": true,
     "value": {
@@ -364,6 +403,7 @@
     }
   },
   {
+    "logged": [],
     "name": "chars/roundtrip",
     "ok": true,
     "value": {
@@ -408,6 +448,7 @@
     }
   },
   {
+    "logged": [],
     "name": "chars/roundtrip-with-all-fields",
     "ok": true,
     "value": {
@@ -458,6 +499,7 @@
     }
   },
   {
+    "logged": [],
     "name": "assessment/to-dict-minimal",
     "ok": true,
     "value": {
@@ -570,6 +612,7 @@
     }
   },
   {
+    "logged": [],
     "name": "assessment/to-dict-full",
     "ok": true,
     "value": {
@@ -684,6 +727,7 @@
     }
   },
   {
+    "logged": [],
     "name": "assessment/study-id",
     "ok": true,
     "value": {
@@ -692,6 +736,7 @@
     }
   },
   {
+    "logged": [],
     "name": "assessment/study-id-with-document",
     "ok": true,
     "value": {
@@ -700,6 +745,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/all-unclear",
     "ok": true,
     "value": {
@@ -714,6 +760,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/all-low",
     "ok": true,
     "value": {
@@ -728,6 +775,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/one-high-in-selection",
     "ok": true,
     "value": {
@@ -742,6 +790,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/unclear-outranks-low",
     "ok": true,
     "value": {
@@ -756,6 +805,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/high-outranks-unclear",
     "ok": true,
     "value": {
@@ -770,6 +820,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/detection-fields",
     "ok": true,
     "value": {
@@ -784,6 +835,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/reporting-and-attrition",
     "ok": true,
     "value": {
@@ -798,6 +850,7 @@
     }
   },
   {
+    "logged": [],
     "name": "collapse/unknown-bias-type-raises",
     "ok": true,
     "value": {
@@ -806,6 +859,7 @@
     }
   },
   {
+    "logged": [],
     "name": "chars/partial-dict-310",
     "ok": true,
     "value": {
@@ -851,10 +905,14 @@
   },
   {
     "error": "ValueError: the assessment has no risk_of_bias section",
+    "logged": [],
     "name": "assessment/partial-dict-310",
     "ok": false
   },
   {
+    "logged": [
+      "DEBUG bmlib.quality._json_fields Dropped 4 unreadable entr(ies) of group_sizes"
+    ],
     "name": "chars/numeric-strings",
     "ok": true,
     "value": {
@@ -903,6 +961,7 @@
     }
   },
   {
+    "logged": [],
     "name": "chars/total-participants-float",
     "ok": true,
     "value": {
@@ -948,55 +1007,66 @@
   },
   {
     "error": "ValueError: the assessment has no study_characteristics section",
+    "logged": [],
     "name": "assessment/no-characteristics",
     "ok": false
   },
   {
     "error": "ValueError: the assessment has no study_characteristics section",
+    "logged": [],
     "name": "assessment/characteristics-null",
     "ok": false
   },
   {
     "error": "ValueError: the assessment has no study_characteristics section",
+    "logged": [],
     "name": "assessment/characteristics-string",
     "ok": false
   },
   {
     "error": "ValueError: the assessment has no study_characteristics section",
+    "logged": [],
     "name": "assessment/empty",
     "ok": false
   },
   {
     "error": "ValueError: the assessment has no risk_of_bias section",
+    "logged": [],
     "name": "assessment/rob-null",
     "ok": false
   },
   {
     "error": "ValueError: the assessment has no risk_of_bias section",
+    "logged": [],
     "name": "assessment/rob-list",
     "ok": false
   },
   {
     "error": "ValueError: the assessment has no risk_of_bias section",
+    "logged": [],
     "name": "assessment/rob-string",
     "ok": false
   },
   {
     "error": "ValueError: the risk of bias has no 'random_sequence_generation' domain",
+    "logged": [],
     "name": "assessment/rob-empty-object",
     "ok": false
   },
   {
     "error": "ValueError: the risk of bias has no 'allocation_concealment' domain",
+    "logged": [],
     "name": "assessment/rob-domain-not-an-object",
     "ok": false
   },
   {
     "error": "ValueError: the risk of bias item has no 'judgement'",
+    "logged": [],
     "name": "assessment/rob-item-missing-judgement",
     "ok": false
   },
   {
+    "logged": [],
     "name": "assessment/complete",
     "ok": true,
     "value": {
@@ -1111,6 +1181,7 @@
     }
   },
   {
+    "logged": [],
     "name": "assessment/complete-unusable-scores",
     "ok": true,
     "value": {
@@ -1219,6 +1290,255 @@
         "pmid": null,
         "study_id": "Andrei 2011"
       }
+    }
+  },
+  {
+    "logged": [
+      "WARNING bmlib.quality.cochrane_models Invalid RoB judgement 'maybe' for domain 'selective_reporting', expected one of ['High risk', 'Low risk', 'Unclear risk']"
+    ],
+    "name": "assessment/an-unknown-judgement-is-kept",
+    "ok": true,
+    "value": {
+      "assessment_notes": null,
+      "assessment_version": "2.0.0",
+      "condensation_status": null,
+      "condensed_from_chars": null,
+      "evidence_level": null,
+      "overall_confidence": null,
+      "overall_quality_score": null,
+      "risk_of_bias": {
+        "allocation_concealment": {
+          "bias_type": "selection bias",
+          "domain": "allocation_concealment",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "baseline_characteristics": {
+          "bias_type": "selection bias",
+          "domain": "baseline_characteristics",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "baseline_outcome_measurements": {
+          "bias_type": "selection bias",
+          "domain": "baseline_outcome_measurements",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "blinding_outcome_assessment_objective": {
+          "bias_type": "selection bias",
+          "domain": "blinding_outcome_assessment_objective",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "blinding_outcome_assessment_subjective": {
+          "bias_type": "selection bias",
+          "domain": "blinding_outcome_assessment_subjective",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "blinding_participants_personnel": {
+          "bias_type": "selection bias",
+          "domain": "blinding_participants_personnel",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "incomplete_outcome_data": {
+          "bias_type": "selection bias",
+          "domain": "incomplete_outcome_data",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "random_sequence_generation": {
+          "bias_type": "selection bias",
+          "domain": "random_sequence_generation",
+          "judgement": "Low risk",
+          "support_for_judgement": "s"
+        },
+        "selective_reporting": {
+          "bias_type": "selection bias",
+          "domain": "selective_reporting",
+          "judgement": "maybe",
+          "support_for_judgement": "s"
+        }
+      },
+      "study_characteristics": {
+        "document_id": null,
+        "document_title": null,
+        "doi": null,
+        "interventions": {
+          "control_description": null,
+          "description": "Not reported",
+          "duration": null,
+          "intervention_groups": null,
+          "setting": null
+        },
+        "methods": "m",
+        "notes": {
+          "additional_notes": null,
+          "conflicts_of_interest": null,
+          "ethical_approval": null,
+          "follow_up_periods": null,
+          "funding_source": null,
+          "publication_status": null,
+          "trial_registration": null
+        },
+        "outcomes": {
+          "description": "Not reported",
+          "outcome_assessment_methods": null,
+          "outcome_timepoints": null,
+          "primary_outcomes": null,
+          "secondary_outcomes": null
+        },
+        "participants": {
+          "baseline_characteristics_reported": false,
+          "exclusion_criteria": null,
+          "group_sizes": null,
+          "inclusion_criteria": null,
+          "population": "Not reported",
+          "setting": "Not reported",
+          "total_participants": null
+        },
+        "pmid": null,
+        "study_id": "Andrei 2011"
+      }
+    }
+  },
+  {
+    "logged": [
+      "DEBUG bmlib.quality.cochrane_models Reading created_at 20111 as absent: not an ISO 8601 string"
+    ],
+    "name": "characteristics/created-at-is-a-number",
+    "ok": true,
+    "value": {
+      "document_id": null,
+      "document_title": null,
+      "doi": null,
+      "interventions": {
+        "control_description": null,
+        "description": "Not reported",
+        "duration": null,
+        "intervention_groups": null,
+        "setting": null
+      },
+      "methods": "m",
+      "notes": {
+        "additional_notes": null,
+        "conflicts_of_interest": null,
+        "ethical_approval": null,
+        "follow_up_periods": null,
+        "funding_source": null,
+        "publication_status": null,
+        "trial_registration": null
+      },
+      "outcomes": {
+        "description": "Not reported",
+        "outcome_assessment_methods": null,
+        "outcome_timepoints": null,
+        "primary_outcomes": null,
+        "secondary_outcomes": null
+      },
+      "participants": {
+        "baseline_characteristics_reported": false,
+        "exclusion_criteria": null,
+        "group_sizes": null,
+        "inclusion_criteria": null,
+        "population": "Not reported",
+        "setting": "Not reported",
+        "total_participants": null
+      },
+      "pmid": null,
+      "study_id": "Andrei 2011"
+    }
+  },
+  {
+    "logged": [],
+    "name": "characteristics/created-at-is-null",
+    "ok": true,
+    "value": {
+      "document_id": null,
+      "document_title": null,
+      "doi": null,
+      "interventions": {
+        "control_description": null,
+        "description": "Not reported",
+        "duration": null,
+        "intervention_groups": null,
+        "setting": null
+      },
+      "methods": "m",
+      "notes": {
+        "additional_notes": null,
+        "conflicts_of_interest": null,
+        "ethical_approval": null,
+        "follow_up_periods": null,
+        "funding_source": null,
+        "publication_status": null,
+        "trial_registration": null
+      },
+      "outcomes": {
+        "description": "Not reported",
+        "outcome_assessment_methods": null,
+        "outcome_timepoints": null,
+        "primary_outcomes": null,
+        "secondary_outcomes": null
+      },
+      "participants": {
+        "baseline_characteristics_reported": false,
+        "exclusion_criteria": null,
+        "group_sizes": null,
+        "inclusion_criteria": null,
+        "population": "Not reported",
+        "setting": "Not reported",
+        "total_participants": null
+      },
+      "pmid": null,
+      "study_id": "Andrei 2011"
+    }
+  },
+  {
+    "logged": [],
+    "name": "characteristics/created-at-is-iso",
+    "ok": true,
+    "value": {
+      "document_id": null,
+      "document_title": null,
+      "doi": null,
+      "interventions": {
+        "control_description": null,
+        "description": "Not reported",
+        "duration": null,
+        "intervention_groups": null,
+        "setting": null
+      },
+      "methods": "m",
+      "notes": {
+        "additional_notes": null,
+        "conflicts_of_interest": null,
+        "ethical_approval": null,
+        "follow_up_periods": null,
+        "funding_source": null,
+        "publication_status": null,
+        "trial_registration": null
+      },
+      "outcomes": {
+        "description": "Not reported",
+        "outcome_assessment_methods": null,
+        "outcome_timepoints": null,
+        "primary_outcomes": null,
+        "secondary_outcomes": null
+      },
+      "participants": {
+        "baseline_characteristics_reported": false,
+        "exclusion_criteria": null,
+        "group_sizes": null,
+        "inclusion_criteria": null,
+        "population": "Not reported",
+        "setting": "Not reported",
+        "total_participants": null
+      },
+      "pmid": null,
+      "study_id": "Andrei 2011"
     }
   }
 ]

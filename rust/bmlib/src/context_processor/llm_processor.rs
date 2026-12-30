@@ -28,10 +28,14 @@ use crate::context_processor::base::{
 use crate::context_processor::data_types::{
     ConsolidatedItem, ExtractionResult, ProcessingConfig, ProcessingResult,
 };
+use crate::pyvalue::json_type_name;
 use regex::Regex;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
+
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.context_processor.llm_processor";
 
 /// The confidence recorded when the model reported none.
 pub const DEFAULT_EXTRACTION_CONFIDENCE: f64 = 0.9;
@@ -116,7 +120,14 @@ pub fn format_item(item: &Value, index: usize) -> String {
     }
     let text = match item {
         Value::String(text) => text.clone(),
-        other => other.to_string(),
+        other => {
+            log::warn!(
+                target: LOG_TARGET,
+                "Rendering an item of unexpected type {}",
+                json_type_name(other)
+            );
+            other.to_string()
+        }
     };
     // The `[Item N]` header is used for a plain string **and** for an
     // unexpected type: the source logs a warning for the second and renders it
@@ -303,16 +314,24 @@ pub trait ContextModel {
 /// than being read as missing.
 #[must_use]
 pub fn read_confidence(parsed: &Value) -> f64 {
-    let raw = parsed.get("confidence");
-    let value = match raw {
-        Some(Value::Number(n)) => n.as_f64(),
-        Some(Value::String(s)) => s.trim().parse::<f64>().ok(),
-        _ => None,
-    };
-    match value {
-        Some(value) => value.clamp(0.0, 1.0),
+    usable_confidence(parsed).unwrap_or(DEFAULT_EXTRACTION_CONFIDENCE)
+}
+
+/// [`read_confidence`], with `None` for a confidence the model reported and
+/// nothing can read; one it left out is the default.
+fn usable_confidence(parsed: &Value) -> Option<f64> {
+    let value = match parsed.get("confidence") {
         None => DEFAULT_EXTRACTION_CONFIDENCE,
-    }
+        Some(Value::Number(n)) => n.as_f64()?,
+        Some(Value::String(s)) => s.trim().parse::<f64>().ok()?,
+        Some(_) => return None,
+    };
+    // Python's `max(0.0, x)` makes a NaN 0.0, where `clamp` keeps it.
+    Some(if value.is_nan() {
+        0.0
+    } else {
+        value.clamp(0.0, 1.0)
+    })
 }
 
 /// Read the findings list, dropping anything that is not a list.
@@ -383,22 +402,41 @@ pub fn extract_from_batch(
         &templates.consolidation_prompt
     };
     let prompt = render_template(template, query, batch_content);
+    let batch = batch_metadata
+        .get("batch_index")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let label = format!("context extraction (level {level}, batch {batch})");
 
     let answer = if structured {
         let parsed = model.complete_json(&prompt, temperature, max_tokens)?;
         match parsed.get("extracted_content") {
             Some(Value::String(content)) => ModelAnswer {
                 content: content.trim().to_string(),
-                confidence: read_confidence(&parsed),
+                confidence: usable_confidence(&parsed).unwrap_or_else(|| {
+                    log::warn!(
+                        target: LOG_TARGET,
+                        "Model reported an unusable confidence in {label}; using the default"
+                    );
+                    DEFAULT_EXTRACTION_CONFIDENCE
+                }),
                 findings: read_findings(&parsed),
             },
             // Anything but a string is no content, at no confidence (#570): a
             // `null` used to be stored as the text "null", an object as its JSON.
-            _ => ModelAnswer {
-                content: String::new(),
-                confidence: 0.0,
-                findings: Vec::new(),
-            },
+            other => {
+                log::warn!(
+                    target: LOG_TARGET,
+                    "Model reported extracted_content that is not text in {label} ({}); \
+                     reading it as no content",
+                    json_type_name(other.unwrap_or(&Value::Null))
+                );
+                ModelAnswer {
+                    content: String::new(),
+                    confidence: 0.0,
+                    findings: Vec::new(),
+                }
+            }
         }
     } else {
         let content = model.complete(&prompt, temperature, max_tokens)?;
@@ -410,6 +448,11 @@ pub fn extract_from_batch(
         metadata.insert("key_findings".to_string(), Value::Array(answer.findings));
     }
 
+    log::debug!(
+        target: LOG_TARGET,
+        "Extracted {} chars from batch {batch} at level {level}",
+        answer.content.chars().count()
+    );
     let mut result = ExtractionResult::new(answer.content);
     result.metadata = metadata;
     result.confidence = answer.confidence;

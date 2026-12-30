@@ -16,9 +16,11 @@
 
 //! The LLM chunk processor — the oracle and the named tests.
 //!
-//! The corpus (30 cases) diffs the pure half against Python's. The named tests
-//! state the rules the oracle cannot: why the render is one pass, and why an
-//! unusable confidence is not zero.
+//! The corpus diffs the pure half, and one batch over a scripted model, against
+//! Python's. The named tests state the rules the oracle cannot: why the render is
+//! one pass, and why an unusable confidence is not zero.
+
+mod common;
 
 use bmlib::context_processor::data_types::ConsolidatedItem;
 use bmlib::context_processor::llm_processor::{
@@ -74,6 +76,33 @@ fn run(case: &Value) -> Value {
                 a["index"].as_u64().unwrap_or(0) as usize
             ))
         }
+        "extract" => {
+            let model = Scripted {
+                plain: Ok(a["reply"].as_str().unwrap_or_default().to_string()),
+                json: Ok(a["reply"].clone()),
+                prompts: std::sync::Mutex::new(Vec::new()),
+            };
+            let metadata: BTreeMap<String, Value> =
+                serde_json::from_value(a["metadata"].clone()).expect("metadata");
+            let result = extract_from_batch(
+                &model,
+                &BatchRequest {
+                    templates: &templates(),
+                    batch_content: "content",
+                    query: "query",
+                    batch_metadata: &metadata,
+                    temperature: 0.1,
+                    max_tokens: 100,
+                    use_structured_output: a["structured"].as_bool().expect("structured"),
+                },
+            )
+            .expect("an answer");
+            json!({
+                "content": result.content,
+                "confidence": result.confidence,
+                "key_findings": result.metadata.get("key_findings"),
+            })
+        }
         other => panic!("unknown fn {other:?}"),
     }
 }
@@ -110,7 +139,15 @@ fn the_port_agrees_with_python_on_every_case() {
             }
             None => want["value"].clone(),
         };
+        common::log_capture::start();
         let got = run(case);
+        let logged = json!(common::log_capture::take_lines("bmlib.context_processor"));
+        if logged != want["logged"] {
+            failures.push(format!(
+                "  {name}\n    python logged: {}\n    rust logged:   {logged}",
+                want["logged"]
+            ));
+        }
         if got != expected_value {
             failures.push(format!(
                 "  {name}\n    expected: {}\n    rust:     {}",

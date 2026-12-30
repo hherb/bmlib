@@ -32,6 +32,7 @@
 //! `Cohort Study` *and* `Case-Control Study` is a cohort, since cohort designs
 //! outrank case-control in the evidence hierarchy.
 
+use crate::pyvalue::repr_str;
 use crate::quality::data_models::{QualityAssessment, StudyDesign};
 
 /// Confidence when a type matched.
@@ -173,5 +174,12 @@ pub fn classify_from_metadata(publication_types: &[String]) -> QualityAssessment
         }
     }
 
+    // Python's `%s` of a list of strings.
+    let types: Vec<String> = publication_types.iter().map(|t| repr_str(t)).collect();
+    log::debug!(
+        target: "bmlib.quality.metadata_filter",
+        "No metadata classification match for types: [{}]",
+        types.join(", ")
+    );
     QualityAssessment::unclassified()
 }
