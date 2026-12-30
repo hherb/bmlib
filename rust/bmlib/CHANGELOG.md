@@ -325,6 +325,11 @@ there:
 
 ### Fixed
 
+- **`find_passage` finds a near-verbatim place past any number of verbatim ones
+  it passed over** (#972, as in Python; the argument is the root
+  `CHANGELOG.md`'s). Five occurrences passed over took every place the search
+  tries; a seed found inside one no longer votes. A stored verdict can move both
+  ways: `CONTRADICTION_RULES_VERSION` is 9.
 - **A blank title or first author in a record is a gap a save fills** (#865
   point 3, as in Python; the argument is the root `CHANGELOG.md`'s). One
   made only of replaced characters was stored as a space and kept a real

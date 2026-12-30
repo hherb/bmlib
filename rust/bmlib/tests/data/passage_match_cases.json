@@ -9441,12 +9441,66 @@
   }
  },
  {
-  "name": "find_passage/issue_968_five_passed_over_crowd_out_the_near_place",
+  "name": "find_passage/issue_972_five_passed_over_then_near",
   "fn": "find_passage",
   "args": {
    "passage": "Serious adverse events increased mortality in the older patients",
    "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
    "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_972_near_before_five_passed_over",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "In men serious adverse events, increased mortality in the older patients. No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². ",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_972_twenty_passed_over_then_near",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_972_sixty_four_passed_over_leave_no_seed_to_vote",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95
+  }
+ },
+ {
+  "name": "find_passage/issue_972_near_directly_before_one_passed_over",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "In men serious adverse events, increased mortality in the older patients. No serious adverse events increased mortality in the older patients¹². ",
+   "min_similarity": 0.85
+  }
+ },
+ {
+  "name": "find_passage/issue_972_near_directly_before_one_passed_over_low_threshold",
+  "fn": "find_passage",
+  "args": {
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "In men serious adverse events, increased mortality in the older patients. No serious adverse events increased mortality in the older patients¹². ",
+   "min_similarity": 0.7
+  }
+ },
+ {
+  "name": "find_passage/issue_972_near_outranked_by_one_past_a_negation",
+  "fn": "find_passage",
+  "args": {
+   "passage": "New cardiac arrhythmias increased mortality after surgery",
+   "text": "No new cardiac arrhythmias increased mortality after surgery¹². No new cardiac arrhythmias increased mortality after surgery¹². No new cardiac arrhythmias increased mortality after surgery¹². No new cardiac arrhythmias increased mortality after surgery¹². Later new cardiac also arrhythmias increased mortality after surgery. No new cardiac, arrhythmias increased mortality after surgery.",
+   "min_similarity": 0.9
   }
  },
  {

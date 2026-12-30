@@ -6,6 +6,23 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+
+- **`find_passage` finds a near-verbatim place past any number of verbatim ones
+  it passed over** (#972, PR #978 by @Anand0295; Python and Rust). A quote whose
+  every exact occurrence starts just past a negation (#950) or loses an exponent
+  (#528) is looked for elsewhere since 0.15.0, but each of those occurrences
+  still voted for itself, and five of them took every place the search tries. A
+  seed found inside one no longer votes.
+  - **A stored verdict can move both ways.** Most that move are rejections at
+    similarity 1.0 that are now matches. A match becomes a rejection where a
+    better place, crowded out before, contradicts the quote; and, at a
+    threshold below about 0.85, where the only other place stands directly
+    beside an occurrence passed over. `CONTRADICTION_RULES_VERSION` is 9.
+  - **Not covered**: more than 64 repeats of the quote's words (#529).
+  - The reasoning and a generated comparison are in `docs/DECISIONS.md`
+    (*citations — `find_passage`'s contradiction guard*).
+
 ## [0.15.1] — 2026-12-30
 
 **`pip install bmlib[html]` converts HTML again, and how far raters agree can be

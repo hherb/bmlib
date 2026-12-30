@@ -2699,6 +2699,78 @@
    }
   },
   {
+   "name": "exact-past-a-negation-five-times-then-near",
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². In men serious adverse events, increased mortality in the older patients.",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 362,
+    "end": 428,
+    "text": "serious adverse events, increased mortality in the older patients.",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-five-times-then-near-before-them",
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "In men serious adverse events, increased mortality in the older patients. No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹². No serious adverse events increased mortality in the older patients¹².",
+   "min_similarity": 0.95,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 7,
+    "end": 73,
+    "text": "serious adverse events, increased mortality in the older patients.",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-directly-before-it",
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "In men serious adverse events, increased mortality in the older patients. No serious adverse events increased mortality in the older patients¹².",
+   "min_similarity": 0.85,
+   "expected": {
+    "matched": true,
+    "exact": false,
+    "start": 7,
+    "end": 73,
+    "text": "serious adverse events, increased mortality in the older patients.",
+    "min_similarity_at_least": 0.98
+   }
+  },
+  {
+   "name": "exact-past-a-negation-then-near-directly-before-it-at-a-low-threshold",
+   "passage": "Serious adverse events increased mortality in the older patients",
+   "text": "In men serious adverse events, increased mortality in the older patients. No serious adverse events increased mortality in the older patients¹².",
+   "min_similarity": 0.7,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
+   "name": "exact-past-a-negation-four-times-then-near-outranked-past-a-negation",
+   "passage": "New cardiac arrhythmias increased mortality after surgery",
+   "text": "No new cardiac arrhythmias increased mortality after surgery¹². No new cardiac arrhythmias increased mortality after surgery¹². No new cardiac arrhythmias increased mortality after surgery¹². No new cardiac arrhythmias increased mortality after surgery¹². Later new cardiac also arrhythmias increased mortality after surgery. No new cardiac, arrhythmias increased mortality after surgery.",
+   "min_similarity": 0.9,
+   "expected": {
+    "matched": false,
+    "exact": false,
+    "start": null,
+    "end": null,
+    "text": null,
+    "similarity": 1.0,
+    "contradiction": "negation"
+   }
+  },
+  {
    "name": "near-past-a-negation-number-first",
    "passage": "Patients had 12 events in the first year of follow-up.",
    "text": "No patients had 15 events in the first year of follow-up. End.",

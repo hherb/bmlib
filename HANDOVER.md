@@ -1,9 +1,18 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-30 (**0.15.1 is cut, not yet tagged**: the markupever cap,
+_Last updated: 2026-12-31 (**0.15.1 is released**, 2026-12-30: the markupever cap,
 agreement between raters and bmlib-ffi's packaging, PRs #980 to #983).
 **0.15.0 is on PyPI and crate 0.6.0 on crates.io** (2026-12-28, both from
 `50355658`, tagged `v0.15.0`); crate 0.5.0 was never published._
+
+## A quote passed over many times (#972; PR #978, by Anand0295)
+
+Both languages, `CONTRADICTION_RULES_VERSION` 9; the rule and its measurement are
+in DECISIONS (*A seed inside a place passed over does not vote*). **For the
+maintainer to confirm**: below a threshold of about 0.85 a clean place directly
+beside an occurrence passed over can be lost, which rejects. **Left open**: 64
+repeats and more (#529). **Owed downstream**: StudyAnalyzer re-pins; a stored
+verdict can move either way.
 
 ## Agreement between raters (PR #981, merged)
 
@@ -89,8 +98,7 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
   both languages, re-expect the contract cases `exponent-lost-then-near*` and
   `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
   `issue_968_exponent_lost_*`); a window overlapping an occurrence passed over
-  is no candidate; with nothing accepted the verdict is the occurrences'. Left
-  open: #972 (PR #978 is open for it).
+  is no candidate; with nothing accepted the verdict is the occurrences'.
 - **PR #969** (#911, #865 point 1): `PrismaJudgement` and `StatementJudgement`,
   which StudyAnalyzer renames. A record whose installation's label holds U+061C,
   U+2028 or U+2029 is no longer read.
@@ -471,9 +479,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 **123 open** on 2026-12-29 (`gh issue list --state open --limit 500`; re-count against `gh`). The newest
 (#755 to #972) are in the sections above; #556–#734 are not yet sorted into
 the lists below, and #577 stays open for its point 3. **Newest that need no
-decision**: #972 (above), #944 (the title corpus in Cyrillic, Hangul and
-Greek) and #958's unported log lines (above); the rest of #958 is the
-maintainer's.
+decision**: #944 (the title corpus in Cyrillic, Hangul and Greek) and #958's
+unported log lines (above); the rest of #958 is the maintainer's.
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker
