@@ -21,6 +21,12 @@ All notable changes to bmlib are documented here. The format is based on
   question points to a risk of bias, read from the guidance's own colouring and
   held to its decision rules by a test.
 
+## [0.15.1] — 2026-12-30
+
+**`pip install bmlib[html]` converts HTML again.** One requirement changes and
+no library code does. No public API moves and no stored value goes stale. The
+Rust crate is not released with it and stays at 0.6.0.
+
 ### Fixed
 
 - **`bmlib[html]` asks for markupever below 1** (#979). markupever 1.0.0
