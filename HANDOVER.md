@@ -32,7 +32,8 @@ and the same change in Rust. Two lines no case reaches are pinned in Rust alone
 - **#984 is done** (the appraisal file's two length limits, both languages;
   DECISIONS). StudyAnalyzer gets them with its next re-pin; its own exports
   cannot be refused by them, since it allows names of 80 already.
-- Filed: #985 (a confidence of `true` is 1.0 in Python, the default in Rust).
+- Filed from it and done: #985 (PR #988, by Anand0295). Python takes the default
+  for a confidence of `true` or `false`, as Rust does; the oracle has the cases.
 
 ## Waiting on others
 

@@ -322,7 +322,7 @@ rust/oracle/dump_sequence_matcher.py  difflib.SequenceMatcher, autojunk off
 rust/oracle/dump_context.py       runs cases through bmlib.context_processor
 rust/oracle/context_cases.json    62 cases
 rust/oracle/dump_llm_processor.py the one part of that package that calls a model
-rust/oracle/llm_processor_cases.json 30 cases, all diffed strictly
+rust/oracle/llm_processor_cases.json 46 cases, all diffed strictly
 rust/oracle/dump_db.py            statement splitting, dialect spellings, values,
                                   tables, nested transactions and migrations
 rust/oracle/db_cases.json         37 cases, one of them corrected

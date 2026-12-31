@@ -42,6 +42,12 @@ All notable changes to bmlib are documented here. The format is based on
   The Rust crate logs that line, and what the condensation harness, the tier
   manager and the metadata filter say, as Python does
   (`rust/bmlib/CHANGELOG.md`).
+- **`LLMChunkProcessor` no longer reads a confidence of `true` as 1.0, nor
+  `false` as 0.0** (#985, PR #988 by @Anand0295). With structured output on, a
+  JSON boolean is unusable, as in `bmlib.quality` (#332) and in the Rust crate:
+  the extraction takes the default, 0.9, and a WARNING says so. A run whose model
+  answers that way can now keep or drop other extractions under
+  `min_confidence_threshold`.
 
 ## [0.15.1] — 2026-12-30
 

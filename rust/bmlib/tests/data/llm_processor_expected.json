@@ -249,6 +249,44 @@
     },
     {
       "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported an unusable confidence in context extraction (level 0, batch 2); using the default",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-true",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "WARNING bmlib.context_processor.llm_processor Model reported an unusable confidence in context extraction (level 0, batch 2); using the default",
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-false",
+      "ok": true,
+      "value": {
+        "confidence": 0.9,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
+      ],
+      "name": "extract/confidence-integer",
+      "ok": true,
+      "value": {
+        "confidence": 1.0,
+        "content": "x",
+        "key_findings": null
+      }
+    },
+    {
+      "logged": [
         "DEBUG bmlib.context_processor.llm_processor Extracted 1 chars from batch 2 at level 0"
       ],
       "name": "extract/confidence-nan",
