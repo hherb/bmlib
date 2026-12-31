@@ -404,6 +404,68 @@ fn honours_temperature_is_what_the_body_sends() {
     }
 }
 
+/// Every DeepSeek model except `deepseek-chat` (`deepseek-flash`,
+/// `deepseek-v4-pro`, and the retired `deepseek-reasoner`) is sent
+/// `temperature` and `max_tokens` (DeepSeek accepts them without rejecting), yet
+/// `honours_temperature` is `false` because DeepSeek ignores `temperature`
+/// (#731), so `chat_json` still retries at `0.0`. Another provider's models are
+/// unaffected.
+#[test]
+fn deepseek_thinking_models_send_temperature_but_do_not_honour_it() {
+    let llm = client(ScriptedClient::ok(json!({})));
+    for (default_provider, model) in [
+        ("openai", "deepseek:deepseek-flash"),
+        ("openai", "deepseek:deepseek-v4-pro"),
+        ("openai", "deepseek:deepseek-reasoner"),
+        ("openai", "deepseek:DeepSeek-V4-Pro"),
+        ("deepseek", "deepseek-flash"),
+        ("deepseek", "deepseek-v4-pro"),
+        ("deepseek", "deepseek-reasoner"),
+    ] {
+        let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(model);
+        request.temperature = 0.0;
+        let target = resolve_target(&request, default_provider, None, Some("k")).expect("resolves");
+        let is_reasoning = llm.is_reasoning_model(&target.model);
+        assert!(!is_reasoning, "{model}");
+        let body = chat_body(&request, &target, is_reasoning);
+        assert_eq!(body["temperature"], json!(0.0), "{model}: {body:?}");
+        assert_eq!(body["max_tokens"], json!(4096), "{model}: {body:?}");
+        assert!(
+            body.get("max_completion_tokens").is_none(),
+            "{model}: {body:?}"
+        );
+    }
+
+    for model in [
+        "deepseek:deepseek-flash",
+        "deepseek:deepseek-v4-pro",
+        "deepseek:DeepSeek-V4-Pro",
+        "deepseek:deepseek-reasoner",
+        "deepseek:DeepSeek-Reasoner",
+    ] {
+        let req = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(model);
+        assert!(!llm.honours_temperature(&req), "{model}");
+    }
+
+    let chat = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("deepseek:deepseek-chat");
+    assert!(llm.honours_temperature(&chat));
+
+    // Another provider's model (even with the same model name) is unaffected.
+    for other in ["openai:gpt-4o", "openai:deepseek-flash"] {
+        let req = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(other);
+        assert!(llm.honours_temperature(&req), "{other}");
+    }
+
+    let mut deepseek_default = client(ScriptedClient::ok(json!({})));
+    deepseek_default.default_provider = "deepseek".to_string();
+    for bare in ["deepseek-flash", "deepseek-v4-pro", "deepseek-reasoner"] {
+        let req = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(bare);
+        assert!(!deepseek_default.honours_temperature(&req), "{bare}");
+    }
+    let bare_chat = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("deepseek-chat");
+    assert!(deepseek_default.honours_temperature(&bare_chat));
+}
+
 /// Anthropic is **never sent `temperature` or `top_p`** (#705), thinking or
 /// not: API version `2026-10-21` refuses them on every model and Claude Opus
 /// 4.7+ refuses them on `2023-06-01` too.

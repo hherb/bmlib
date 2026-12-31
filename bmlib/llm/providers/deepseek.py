@@ -94,6 +94,18 @@ class DeepSeekProvider(OpenAICompatibleProvider):
             request["extra_body"] = {**fields, **own}
         return request
 
+    def honours_temperature(self, model: str) -> bool:
+        """``True`` only for ``deepseek-chat`` (#731).
+
+        Current DeepSeek models (``deepseek-flash``, ``deepseek-v4-pro``) and
+        the retired ``deepseek-reasoner`` accept ``temperature`` in the wire
+        body without rejecting it, so :meth:`_is_reasoning_model` stays ``False``
+        and requests keep ``temperature`` and ``max_tokens``, while ``chat_json``
+        at ``temperature=0`` may still retry because sampling is not greedy.
+        """
+        bare = (model or self.default_model).rsplit(":", 1)[-1].lower()
+        return bare == "deepseek-chat"
+
     def model_limits(self, model: str) -> ModelLimits:
         """The model's ``context_window`` and ``max_output_tokens``, from the one-body list.
 

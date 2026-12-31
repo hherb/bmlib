@@ -2502,6 +2502,11 @@ class TestTheClientSaysWhichModelsAreSentATemperature:
             ("openai:gpt-4o", True),
             ("ollama:llama3", True),
             ("deepseek:deepseek-chat", True),
+            ("deepseek:deepseek-flash", False),
+            ("deepseek:deepseek-v4-pro", False),
+            ("deepseek:DeepSeek-V4-Pro", False),
+            ("deepseek:deepseek-reasoner", False),
+            ("deepseek:DeepSeek-Reasoner", False),
         ],
     )
     def test_by_provider_and_model(self, model: str, expected: bool) -> None:
@@ -2518,6 +2523,52 @@ class TestTheClientSaysWhichModelsAreSentATemperature:
 
         assert LLMClient(default_provider="anthropic").honours_temperature("claude-x") is False
         assert LLMClient(default_provider="ollama").honours_temperature("llama3") is True
+        ds = LLMClient(default_provider="deepseek")
+        assert ds.honours_temperature("deepseek-flash") is False
+        assert ds.honours_temperature("deepseek-v4-pro") is False
+        assert ds.honours_temperature("deepseek-reasoner") is False
+        assert ds.honours_temperature("deepseek-chat") is True
+
+    def test_deepseek_thinking_models_send_temperature_but_do_not_honour_it(self) -> None:
+        # #731: DeepSeek accepts `temperature` and `max_tokens` without erroring,
+        # so the wire body keeps them, while `honours_temperature` is True only
+        # for `deepseek-chat` so `chat_json` does not fail fast at temperature 0.
+        openai = pytest.importorskip("openai")
+        httpx = _sdk_httpx("openai")
+        from bmlib.llm.providers.deepseek import DeepSeekProvider
+
+        bodies: list[dict] = []
+
+        def handler(request):
+            bodies.append(json.loads(request.content))
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}],
+                    "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                },
+            )
+
+        provider = DeepSeekProvider(api_key="k")
+        provider._client = openai.OpenAI(
+            api_key="k",
+            base_url=provider.default_base_url,
+            http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+            max_retries=0,
+        )
+        for model_id in ("deepseek-flash", "deepseek-v4-pro", "deepseek-reasoner"):
+            provider.chat(
+                [LLMMessage(role="user", content="hi")],
+                model=model_id,
+                temperature=0.0,
+            )
+            assert provider.honours_temperature(model_id) is False
+        assert len(bodies) == 3
+        for body in bodies:
+            assert body["temperature"] == 0.0
+            assert body["max_tokens"] == 4096
+            assert "max_completion_tokens" not in body
+        assert provider.honours_temperature("deepseek-chat") is True
 
 
 class TestABodyNestedTooDeeplyIsTheServers:
