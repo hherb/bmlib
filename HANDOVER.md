@@ -3,16 +3,6 @@
 _Last updated: 2026-12-30 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
 0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
 
-## This branch: `KeyringVault` on iOS (StudyAnalyzer #74)
-
-`fix/ios-keyring-sa74`, Rust only (Python's bmlib does not run on iOS): the
-`keyring` feature compiles for iOS and keeps the item in the app's own Keychain.
-Checked in an iOS 26.1 simulator with the `keychain_vault` example (write,
-overwrite and read, each in its own launch). **Not checked**: a real device.
-**For the maintainer to confirm**: readable *when unlocked*, so an encrypted
-backup carries the keys to a new phone; not synced to iCloud. **Owed
-downstream**: StudyAnalyzer re-pins.
-
 ## A quote passed over many times (#972; PR #978, by Anand0295)
 
 Both languages, `CONTRADICTION_RULES_VERSION` 9; the rule and its measurement are
@@ -42,6 +32,16 @@ same change in Rust. Two lines no case reaches are pinned in Rust alone
 - **CodeQL's failed run on `main` of 2026-12-30 is no regression**: GitHub tried
   Swift and Kotlin after PR #982 added such files, both analyses failed, and the
   configured languages stayed as they were.
+
+## `KeyringVault` on iOS (StudyAnalyzer #74, PR #998)
+
+Rust only (Python's bmlib does not run on iOS): the
+`keyring` feature compiles for iOS and keeps the item in the app's own Keychain.
+Checked in an iOS 26.1 simulator with the `keychain_vault` example (write,
+overwrite and read, each in its own launch). **Not checked**: a real device.
+**For the maintainer to confirm**: readable *when unlocked*, so an encrypted
+backup carries the keys to a new phone; not synced to iCloud. **Owed
+downstream**: StudyAnalyzer re-pins.
 
 ## Released in 0.15.1: what is still owed
 
