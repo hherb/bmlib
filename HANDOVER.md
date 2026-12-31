@@ -3,6 +3,15 @@
 _Last updated: 2026-12-30 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
 0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
 
+## A quote passed over many times (#972; PR #978, by Anand0295)
+
+Both languages, `CONTRADICTION_RULES_VERSION` 9; the rule and its measurement are
+in DECISIONS (*A seed inside a place passed over does not vote*). **For the
+maintainer to confirm**: below a threshold of about 0.85 a clean place directly
+beside an occurrence passed over can be lost, which rejects. **Left open**: 64
+repeats and more (#529). **Owed downstream**: StudyAnalyzer re-pins; a stored
+verdict can move either way.
+
 ## This branch: Rust logs what the harness and the tier manager do (#958)
 
 `fix/rust-harness-logs-958`: the log lines #958 listed as needing no decision,
@@ -27,9 +36,6 @@ and the same change in Rust. Two lines no case reaches are pinned in Rust alone
 
 ## Waiting on others
 
-- **PR #978** (#972, an outside contributor) was reviewed 2026-12-29 and waits
-  for their changes; the review lists what bmlib still owes after it (Rust, the
-  rules version, the docs).
 - **CodeQL's failed run on `main` of 2026-12-30 is no regression**: GitHub tried
   Swift and Kotlin after PR #982 added such files, both analyses failed, and the
   configured languages stayed as they were.
@@ -86,8 +92,7 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
   both languages, re-expect the contract cases `exponent-lost-then-near*` and
   `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
   `issue_968_exponent_lost_*`); a window overlapping an occurrence passed over
-  is no candidate; with nothing accepted the verdict is the occurrences'. Left
-  open: #972 (PR #978 is open for it).
+  is no candidate; with nothing accepted the verdict is the occurrences'.
 - **PR #969** (#911, #865 point 1): `PrismaJudgement` and `StatementJudgement`,
   which StudyAnalyzer renames. A record whose installation's label holds U+061C,
   U+2028 or U+2029 is no longer read.

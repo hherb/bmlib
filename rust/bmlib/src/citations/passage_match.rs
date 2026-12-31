@@ -43,7 +43,7 @@
 //! #971), and one whose exponent the passage lost ("10³" quoted as
 //! "103", #528); an exact match is passed over for either, and with none left
 //! the fuzzy search runs for another place, where a window that overlaps one
-//! passed over is no candidate (#968).
+//! passed over is no candidate (#968) and a seed inside one does not vote (#972).
 //!
 //! Rust's Unicode tables (the standard library's and `unicode-normalization`'s)
 //! are newer than Python's (15.1 in Python 3.13, older in 3.11 and 3.12), so
@@ -122,7 +122,7 @@ const KANA_VOICING_MARKS: [char; 2] = ['\u{3099}', '\u{309a}'];
 /// to how a passage is cut into tokens, since each can turn an accepted quote
 /// into a rejected one or back. Python's `CONTRADICTION_RULES_VERSION`, held
 /// equal by the oracle.
-pub const CONTRADICTION_RULES_VERSION: u32 = 8;
+pub const CONTRADICTION_RULES_VERSION: u32 = 9;
 
 /// Differing tokens that state a number without a digit (#651).
 pub const NUMBER_WORDS: &[&str] = &[
@@ -863,7 +863,7 @@ pub fn find_passage(
     let mut matcher = SequenceMatcher::new(&norm_passage);
 
     let (mut best_similarity, mut best_start, mut best_end) = (0.0, 0, 0);
-    for anchor in candidate_anchors(&norm_passage, &norm_text, max_edits) {
+    for anchor in candidate_anchors(&norm_passage, &norm_text, max_edits, &passed_over) {
         let (similarity, start, end) = refine_window(
             &mut matcher,
             &norm_text,
@@ -1587,15 +1587,27 @@ fn find_from(text: &[char], needle: &[char], from: usize) -> Option<usize> {
 
 /// Rank text offsets where the passage plausibly starts, by seed votes.
 ///
-/// Returns up to `MAX_CANDIDATE_REGIONS` offsets (possibly negative),
-/// strongest first, more than `max_edits` apart.
-fn candidate_anchors(passage: &[char], text: &[char], max_edits: usize) -> Vec<isize> {
+/// A seed found inside one of the occurrences `passed_over` (their start
+/// offsets) casts no vote (#972). Returns up to `MAX_CANDIDATE_REGIONS` offsets
+/// (possibly negative), strongest first, more than `max_edits` apart.
+fn candidate_anchors(
+    passage: &[char],
+    text: &[char],
+    max_edits: usize,
+    passed_over: &[usize],
+) -> Vec<isize> {
     let seed_length = SEED_MIN_LENGTH.max(passage.len() / (max_edits + 1));
     // Sorted by offset, as Python's `sorted(votes)`.
     let mut votes: BTreeMap<isize, usize> = BTreeMap::new();
     for seed_start in (0..(passage.len() + 1).saturating_sub(seed_length)).step_by(seed_length) {
         let seed = &passage[seed_start..seed_start + seed_length];
         for position in occurrences(text, seed) {
+            if passed_over
+                .iter()
+                .any(|&at| (at..at + passage.len()).contains(&position))
+            {
+                continue;
+            }
             *votes
                 .entry(position as isize - seed_start as isize)
                 .or_insert(0) += 1;
@@ -1972,6 +1984,19 @@ mod tests {
         assert!(!fits_text(31, 10, 0.5));
         assert!(fits_text(10, 10, 1.0));
         assert!(!fits_text(11, 10, 1.0));
+    }
+
+    #[test]
+    fn only_the_seeds_inside_a_passed_over_occurrence_lose_their_vote() {
+        // Back to back, so that one copy's end is the other's first position.
+        let quote: Vec<char> = "alpha beta gamma delta epsilon".chars().collect();
+        let lead: Vec<char> = "some words before ".chars().collect();
+        let text = [lead.as_slice(), &quote, &quote].concat();
+        let starts = [lead.len(), lead.len() + quote.len()];
+        for (skipped, kept) in [(0, 1), (1, 0)] {
+            let anchors = candidate_anchors(&quote, &text, 0, &[starts[skipped]]);
+            assert_eq!(anchors, [starts[kept] as isize], "skipped {skipped}");
+        }
     }
 
     #[test]
