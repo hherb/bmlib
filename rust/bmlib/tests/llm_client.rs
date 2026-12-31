@@ -338,6 +338,50 @@ fn a_reasoning_model_drops_temperature_and_renames_the_cap() {
     assert_eq!(body["temperature"], json!(0.7));
 }
 
+/// DeepSeek's models think unless told not to, so `think` reaches them (#995).
+/// Python: `TestDeepSeekThinkingRequest`.
+#[test]
+fn deepseek_is_sent_its_think() {
+    let body = |think: Option<&str>, extra: Option<Value>| {
+        let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("deepseek");
+        request.think = think.map(str::to_string);
+        request.extra_body = extra;
+        let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
+        chat_body(&request, &target, false)
+    };
+    for (think, key, value) in [
+        ("true", "thinking", json!({"type": "enabled"})),
+        ("false", "thinking", json!({"type": "disabled"})),
+        ("2048", "thinking", json!({"type": "enabled"})),
+        ("0", "thinking", json!({"type": "disabled"})),
+        ("low", "reasoning_effort", json!("low")),
+        ("max", "reasoning_effort", json!("max")),
+    ] {
+        let sent = body(Some(think), None);
+        let mut expected = body(None, None);
+        expected[key] = value;
+        assert_eq!(sent, expected, "{think}");
+    }
+
+    let plain = body(None, None);
+    assert_eq!(plain["model"], json!("deepseek-flash"));
+    assert_eq!(plain["max_tokens"], json!(4096));
+    assert!(plain.get("thinking").is_none() && plain.get("reasoning_effort").is_none());
+
+    // The caller's own field wins, and no other provider is sent either one.
+    let own = json!({"thinking": {"type": "disabled"}});
+    assert_eq!(
+        body(Some("true"), Some(own))["thinking"]["type"],
+        "disabled"
+    );
+    let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("openai:gpt-4o");
+    request.think = Some("true".to_string());
+    let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
+    assert!(chat_body(&request, &target, false)
+        .get("thinking")
+        .is_none());
+}
+
 /// `honours_temperature` is what the body sends (#708): `chat_json`'s
 /// no-retry-at-0 rule holds only where the model is sent the temperature.
 #[test]

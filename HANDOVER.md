@@ -12,6 +12,17 @@ beside an occurrence passed over can be lost, which rejects. **Left open**: 64
 repeats and more (#529). **Owed downstream**: StudyAnalyzer re-pins; a stored
 verdict can move either way.
 
+## DeepSeek thinks, and its default is `deepseek-flash` (#995)
+
+Both languages. The maintainer's calls of 2027-01-01: the default model, and the
+peak uncached price; thinking at effort `high`, which is what DeepSeek does when
+nothing is sent, by the spike in `spikes/deepseek-thinking/FINDINGS.md`. **Left
+open**: `honours_temperature` still says these models obey a temperature (#731,
+PR #993 by Anand0295), so a truncated reply at temperature 0 is not retried.
+**Not measured**: PRISMA, transparency, RoB 2 D5 and `deepseek-v4-pro`.
+**Owed downstream**: an app that names no DeepSeek model gets a slower and dearer
+one with its next re-pin.
+
 ## This branch: Rust logs what the harness and the tier manager do (#958)
 
 `fix/rust-harness-logs-958`: the log lines #958 listed as needing no decision,

@@ -283,7 +283,8 @@ class CochraneAssessor(BaseAgent):
         temperature: Low by default, for consistency between runs.
         max_tokens: Output ceiling.  The reply carries nine judgements with
             their supporting text plus the characteristics table, so it is
-            substantially larger than Tier 3's.
+            substantially larger than Tier 3's, and a reasoning model's
+            thinking counts against it: 4096 cut 19 of 24 of DeepSeek's (#995).
         condense_config: Governs the map-reduce pass that runs when the text
             is larger than ``max_context_chars``.  Defaults to
             :data:`DEFAULT_CONDENSE_THRESHOLD_CHARS`.
@@ -299,7 +300,7 @@ class CochraneAssessor(BaseAgent):
         model: str,
         template_engine: TemplateEngine | None = None,
         temperature: float = 0.1,
-        max_tokens: int = 4096,
+        max_tokens: int = 16384,
         condense_config: ProcessingConfig | None = None,
         condense_progress: ProgressCallback | None = None,
     ) -> None:

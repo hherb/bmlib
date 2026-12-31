@@ -98,6 +98,25 @@ package and an Android library, under this version. The rest are the crate's.
   The `context`, `llm_processor`, `tiering` and `cochrane` oracles compare
   these lines with Python's.
 
+### Changed
+
+- **DeepSeek's default model is `deepseek-flash`, which thinks** (#995), as in
+  Python. `deepseek-chat`, the default before, is an old name DeepSeek still
+  answers with the same model, thinking off. A request that names no model now
+  takes longer and writes more, for better answers
+  (`spikes/deepseek-thinking/FINDINGS.md` in the repository); `think` set to
+  `"false"` turns it off.
+- **`ChatRequest::think` reaches DeepSeek** (#995), where it was ignored: an
+  effort level as `reasoning_effort`, `"true"`, `"false"` and an integer as
+  `thinking`.
+- **DeepSeek's prices are the current peak ones** (#995): $0.30 in and $1.20 out
+  per million tokens for `deepseek-flash` and the two old names, $1.32 and $3.96
+  for `deepseek-v4-pro`.
+- **Two agents' `DEFAULT_MAX_TOKENS` is higher** (#995), since a model's thinking
+  counts against it: `quality_agent`'s 4,096 (1,024 before) and
+  `cochrane_assessor`'s 16,384 (4,096 before). A model that allows less may
+  refuse the request. `PicoAgent` keeps 4,096, no longer by way of the latter.
+
 ### Fixed
 
 - **An appraisal file's refusal shows a member name to 80 code points, its

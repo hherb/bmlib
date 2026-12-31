@@ -74,7 +74,7 @@ use std::sync::Arc;
 ///
 /// Roughly 12k tokens, so a whole research paper usually passes through
 /// uncondensed while still leaving room in a 32k-token window for the
-/// ~4k-character prompt and a 4096-token answer. The context processor's own
+/// ~4k-character prompt and a 16384-token answer. The context processor's own
 /// 4000-character default would condense almost every full text and most long
 /// abstracts.
 pub const DEFAULT_CONDENSE_THRESHOLD_CHARS: usize = 48_000;
@@ -97,8 +97,9 @@ pub const DEFAULT_TEMPERATURE: f64 = 0.1;
 /// The default output ceiling, as the Python's `__init__` sets it.
 ///
 /// The reply carries nine judgements with their supporting text plus the
-/// characteristics table, so it is substantially larger than Tier 3's.
-pub const DEFAULT_MAX_TOKENS: i64 = 4096;
+/// characteristics table, so it is substantially larger than Tier 3's, and a reasoning
+/// model's thinking counts against it (#995).
+pub const DEFAULT_MAX_TOKENS: i64 = 16384;
 
 /// `BaseAgent.chat_json`'s own default, which the Python tiers do not override.
 pub const DEFAULT_MAX_RETRIES: usize = 3;

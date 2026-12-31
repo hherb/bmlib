@@ -37,7 +37,7 @@ use crate::pyvalue::{json_type_name, python_strip, repr_str};
 use crate::quality::agent_chat::{refused_by_stop, JsonChat, STOPPED_MESSAGE};
 use crate::quality::cochrane_assessor::{
     clamped_confidence, condense_checked, Condenser, LlmCondenser,
-    DEFAULT_CONDENSE_THRESHOLD_CHARS, DEFAULT_MAX_RETRIES, DEFAULT_MAX_TOKENS, DEFAULT_TEMPERATURE,
+    DEFAULT_CONDENSE_THRESHOLD_CHARS, DEFAULT_MAX_RETRIES, DEFAULT_TEMPERATURE,
 };
 use crate::quality::full_text_agent::Sampling;
 use crate::quality::json_fields;
@@ -575,14 +575,15 @@ pub struct PicoAgent<'a> {
 }
 
 impl<'a> PicoAgent<'a> {
-    /// An agent asking through `chat`, with the Cochrane assessor's defaults.
+    /// An agent asking through `chat`, with the Cochrane assessor's defaults but
+    /// for the output ceiling, 4096.
     #[must_use]
     pub fn new(chat: &'a mut dyn JsonChat) -> Self {
         PicoAgent {
             chat,
             condenser: None,
             temperature: DEFAULT_TEMPERATURE,
-            max_tokens: DEFAULT_MAX_TOKENS,
+            max_tokens: 4096,
             max_retries: DEFAULT_MAX_RETRIES,
             condense_config: ProcessingConfig::default()
                 .with_max_context_chars(DEFAULT_CONDENSE_THRESHOLD_CHARS),

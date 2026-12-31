@@ -754,7 +754,7 @@ The abstract is truncated to `MAX_ABSTRACT_CHARS` (4000). The result carries `as
 
 This tier is the most expensive and should be used selectively.
 
-Both agents override `BaseAgent`'s generic `temperature=0.3, max_tokens=4096` with their own defaults — `0.1 / 1024` for the classifier, `0.2 / 1024` for the assessor. The defaults live on the agents rather than at the call site or in `QualityManager`, so they hold however an agent is constructed; a caller can still override either through the constructor.
+Both agents override `BaseAgent`'s generic `temperature=0.3, max_tokens=4096` with their own defaults — `0.1 / 1024` for the classifier, `0.2 / 4096` for the assessor (*(unreleased, #995)* 1024 before, which cut a thinking model short). The defaults live on the agents rather than at the call site or in `QualityManager`, so they hold however an agent is constructed; a caller can still override either through the constructor.
 
 ---
 
@@ -963,7 +963,7 @@ class CochraneAssessor(BaseAgent):
         model: str,
         template_engine: TemplateEngine | None = None,
         temperature: float = 0.1,
-        max_tokens: int = 4096,
+        max_tokens: int = 16384,
         condense_config: ProcessingConfig | None = None,
         condense_progress: ProgressCallback | None = None,  # (0.13.0, #609)
     ) -> None
@@ -975,7 +975,7 @@ class CochraneAssessor(BaseAgent):
 | `model` | `str` | *(required)* | Full model string (`"provider:model_name"`). A capable model — the reply carries a nine-domain judgement plus a five-section extraction in one pass. |
 | `template_engine` | `TemplateEngine \| None` | `None` | For parity with the other quality agents. This agent's prompts are module constants, not templates. |
 | `temperature` | `float` | `0.1` | Low by default, for consistency between runs. |
-| `max_tokens` | `int` | `4096` | Output ceiling. Larger than Tier 3's, since the reply carries nine judgements with their supporting text plus the whole characteristics table. |
+| `max_tokens` | `int` | `16384` | Output ceiling. Larger than Tier 3's, since the reply carries nine judgements with their supporting text plus the whole characteristics table. A reasoning model's thinking counts against it, so *(unreleased, #995)* it is no longer `4096`. Pass less for a model that allows less. |
 | `condense_config` | `ProcessingConfig \| None` | `None` | Governs the map-reduce pass that runs when *text* is larger than one context. See "Condensing oversized text" below. |
 | `condense_progress` | `ProgressCallback \| None` | `None` | *(0.13.0, #609)* Handed every `ProgressInfo` that map-reduce reports (`starting`, `batching`, `extracting` per batch, `recursing`, `complete`), so a caller can show how far a long text got. One that raises is logged and the run goes on. |
 
@@ -1484,7 +1484,7 @@ assess_unattended(
 
 - **Every option reaches all three agents** (design, outcomes, RoB 2). One model answers every step.
 - **`settings` is required.** The ladder's numbers are the caller's choice, so a stored result records them (below).
-- **`max_tokens` defaults to 16,384** for every full-text agent (design, outcome, RoB 2, PRISMA), since a reasoning model's thinking counts against it. It is a ceiling, not a cost. Clip it to the model's own limit where that is lower. `PicoAgent` and the Cochrane assessor keep 4,096.
+- **`max_tokens` defaults to 16,384** for every full-text agent (design, outcome, RoB 2, PRISMA) and *(unreleased, #995)* the Cochrane assessor, since a reasoning model's thinking counts against it. It is a ceiling, not a cost. Clip it to the model's own limit where that is lower. `PicoAgent` keeps 4,096.
 - **`min_similarity`, `num_ctx`, `stop`** behave as `PicoAgent`'s. A `min_similarity` outside (0, 1], NaN or a `bool` is refused before any request.
 
 `EvidenceWeight` is the union of the three results:

@@ -13,6 +13,23 @@ All notable changes to bmlib are documented here. The format is based on
   `read_appraisal_file` and `write_appraisal_file` alike; such a file was read
   before. The count is of code points, as StudyAnalyzer counts its own
   reviewers' names (`MAX_REVIEWER_NAME_CHARS`). Both languages.
+- **DeepSeek's default model is `deepseek-flash`, which thinks** (#995; both
+  languages). `deepseek-chat`, the default before, is an old name DeepSeek still
+  answers with the same model, thinking off. So a call that names no model now
+  takes longer and writes more: over 48 trials, a median of 9 seconds a call
+  against 2, and about twice the cost, for answers closer to the experts'
+  (72.9% against 68.1%). `think=False` turns it off. The measurement is in
+  `spikes/deepseek-thinking/FINDINGS.md`.
+- **`think=` reaches DeepSeek** (#995; both languages), where it was ignored: an
+  effort level as `reasoning_effort`, `True` and `False` as `thinking`.
+- **DeepSeek's prices are the current ones** (#995; both languages): $0.30 in
+  and $1.20 out per million tokens for `deepseek-flash` and the two old names,
+  $1.32 and $3.96 for `deepseek-v4-pro`. They are the peak prices for input that
+  is not cached, so a cost is an upper bound.
+- **Two agents' default `max_tokens` is higher** (#995; both languages), since a
+  model's thinking counts against it: `QualityAgent` 4,096 (1,024 before) and
+  `CochraneAssessor` 16,384 (4,096 before). It is a ceiling, not a cost, but **a
+  model that allows less may refuse the request**: pass `max_tokens` for one.
 
 ### Fixed
 
