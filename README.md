@@ -693,7 +693,9 @@ contributed to it:
 
 - [Anand0295](https://github.com/Anand0295): `find_passage` finds a near-verbatim
   place past any number of verbatim ones it passed over
-  ([#978](https://github.com/hherb/bmlib/pull/978))
+  ([#978](https://github.com/hherb/bmlib/pull/978)), and `LLMChunkProcessor`
+  no longer reads a confidence of `true` as 1.0
+  ([#988](https://github.com/hherb/bmlib/pull/988))
 
 ## License
 

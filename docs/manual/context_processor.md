@@ -403,19 +403,21 @@ repair and retry:
 }
 ```
 
-A confidence outside 0.0–1.0 is clamped, and an unusable one falls back to
-0.9 — `min_confidence_threshold` and the weighted merge both assume the
-range. *(0.13.0)* An `extracted_content` that is absent or not a string
-is no content, at confidence 0.0 and with no findings, logged at WARNING; a
-`null` used to be stored as the text `"None"` (#570). Empty content is
-dropped before consolidation. A non-empty `key_findings` list is kept on the result's metadata
-under `key_findings`. The call is `chat_json(require_dict=True)`, so a
-top-level array is retried, not accepted. *(0.13.0, #616)* A reply
-`chat_json` refuses (truncated, or unusable after its re-asks) fails the
-batch as a plain `RuntimeError` chained to that `ChatJsonError`, not as a
-`ModelCallError`: no request failed, as in Rust. Consolidation levels always use
-prose: asking for JSON there would demand the model re-wrap a summary it was
-told to write as text.
+A confidence outside 0.0–1.0 is clamped, and an unusable one (words, `null`,
+a list or a boolean) falls back to 0.9, logged at WARNING —
+`min_confidence_threshold` and the weighted merge both assume the range.
+*(unreleased)* `true` used to read as 1.0 and `false` as 0.0 (#985).
+*(0.13.0)* An `extracted_content` that is absent or not a string is no
+content, at confidence 0.0 and with no findings, logged at WARNING; a `null`
+used to be stored as the text `"None"` (#570). Empty content is dropped
+before consolidation. A non-empty `key_findings` list is kept on the
+result's metadata under `key_findings`. The call is
+`chat_json(require_dict=True)`, so a top-level array is retried, not
+accepted. *(0.13.0, #616)* A reply `chat_json` refuses (truncated, or
+unusable after its re-asks) fails the batch as a plain `RuntimeError`
+chained to that `ChatJsonError`, not as a `ModelCallError`: no request
+failed, as in Rust. Consolidation levels always use prose: asking for JSON
+there would demand the model re-wrap a summary it was told to write as text.
 
 ## Progress reporting
 
