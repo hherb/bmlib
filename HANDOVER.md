@@ -3,6 +3,14 @@
 _Last updated: 2026-12-30 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
 0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
 
+## The embedder's memory (#990)
+
+Rust caps a batch at 512 tokens (`MAX_BATCH_TOKENS`); Python instead needs
+llama-cpp-python 0.3.37, whose llama.cpp has the cause fixed. **When the
+`llama-cpp-2` pin moves** to a llama.cpp with that fix (`output_reserve`:
+`has_logits` is no longer always true; 0.1.161 lacks it), measure whether the cap
+is still worth having. **Owed downstream**: StudyAnalyzer re-pins.
+
 ## A quote passed over many times (#972; PR #978, by Anand0295)
 
 Both languages, `CONTRADICTION_RULES_VERSION` 9; the rule and its measurement are

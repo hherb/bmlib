@@ -2,7 +2,7 @@
 
 Turns text into 256-dimension unit vectors without a server, using our own GGUF
 conversion of Snowflake's arctic-embed-l-v2.0 through llama-cpp-python.
-Install with `pip install 'bmlib[embed]'` (llama-cpp-python>=0.3.36; this
+Install with `pip install 'bmlib[embed]'` (llama-cpp-python>=0.3.37; this
 compiles llama.cpp, so `embed` is not part of `bmlib[all]`: ask for it
 explicitly, e.g. `bmlib[all,embed]`). Only `Embedder` needs the extra: the
 constants, the vector rules and the model download are stdlib only.
@@ -264,6 +264,12 @@ Python's `.retryable`; `ModelError::Io` is a file-system failure alone.
 Flash attention is left to llama.cpp's AUTO policy, which turns it on for CPU
 and Metal after a probe. A backend that fails the probe falls back to the
 large attention buffer (about 4.5 GiB at 8192 tokens).
+
+Texts are embedded in batches of at most 512 tokens and 16 texts, a longer text
+in a batch of its own. The pinned llama.cpp reserves about 1 MB for each token
+of a batch, so a text of 8192 tokens still needs about 8 GB. Python needs no
+such cap: llama.cpp is fixed there from llama-cpp-python 0.3.37 on
+*(unreleased, #990)*.
 
 `Embedder` is `Send` (checked at compile time), so it can live in Tauri's
 managed state.

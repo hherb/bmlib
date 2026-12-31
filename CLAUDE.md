@@ -37,7 +37,7 @@ uv pip install -e ".[all,dev]"
 | meca           | httpx>=0.25           | `fulltext.meca`'s S3 transport (MECA archives); signing and reply parsing are stdlib |
 | pdf            | pymupdf>=1.28.2       | PDF → text conversion in `fulltext/`   |
 | html           | markupever>=0.4.0,<1, psutil>=5.9 | `canonical_from_html` (html5ever, the parser the Rust port's scraper uses; psutil watches the child process it parses in, #723) |
-| embed          | llama-cpp-python>=0.3.36 | `bmlib.embed.Embedder` (arctic-embed-l-v2.0 GGUF, in process); compiles llama.cpp, so not in `all` |
+| embed          | llama-cpp-python>=0.3.37 | `bmlib.embed.Embedder` (arctic-embed-l-v2.0 GGUF, in process); compiles llama.cpp, so not in `all` |
 | secrets        | keyring>=25           | `bmlib.secrets.KeyringVault`, API keys in the OS keychain |
 | dev            | pytest>=7.0, pytest-cov, ruff, mypy, types-psycopg2, types-psutil | Development and testing tools  |
 | all            | All runtime extras but `embed` | Everything except `dev` and `embed` (ask for `.[all,embed]`) |
