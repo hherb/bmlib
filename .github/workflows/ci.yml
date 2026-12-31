@@ -191,6 +191,12 @@ jobs:
         # (and documented in the doc step, tested in the `pdf` test job), and
         # so is the `keyring` crate's Linux Secret Service store.
         run: cargo clippy --all-targets --features keyring -- -D warnings
+      - name: clippy (iOS keychain code)
+        # `platform_entry`'s iOS half is compiled only for iOS. Nothing is
+        # linked and no C is built, so this needs no Mac.
+        run: |
+          rustup target add aarch64-apple-ios
+          cargo clippy -p bmlib --no-default-features --features keyring --lib --examples --target aarch64-apple-ios -- -D warnings
       - name: clippy (meca feature)
         # Off by default too, so `fulltext::meca` (SigV4, the S3 transport) is
         # linted only here, documented in the doc step and tested in `pdf`.

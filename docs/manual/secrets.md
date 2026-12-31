@@ -58,3 +58,10 @@ platform's own store, not a `keyring` backend configured otherwise. CI's
 `keychain-interop` job checks Windows and Linux live, each language reading
 what the other wrote, and both refusing another account's credential and two
 items (`tests/test_secrets_interop.py`).
+
+On iOS, which only the Rust crate runs on, `KeyringVault` keeps the item in
+the app's own Keychain (StudyAnalyzer #74): not synced to iCloud, and readable
+only while the device is unlocked. The app has to be signed with an
+application identifier or a keychain access group; without one every call is a
+`STORE` error, *A required entitlement isn't present*. On Android
+`KeyringVault` has no store, and an app brings its own `Vault`.

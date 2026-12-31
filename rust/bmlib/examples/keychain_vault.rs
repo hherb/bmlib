@@ -24,6 +24,12 @@
 //! ```
 //!
 //! A failure prints `<kind>: <message>` to stderr and exits 1.
+//!
+//! In an iOS simulator it runs under `xcrun simctl spawn`, once linked with an
+//! entitlements plist that holds an `application-identifier` (the simulator
+//! reads it from the binary, not from its signature):
+//! `cargo rustc --example keychain_vault --target aarch64-apple-ios-sim ... --
+//! -C link-arg=-Wl,-sectcreate,__TEXT,__entitlements,<plist>`.
 
 use std::process::ExitCode;
 

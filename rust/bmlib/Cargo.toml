@@ -134,6 +134,11 @@ libc = "0.2"
 # `keyring` names it (#686): the `keyring` crate does not re-export it.
 keyring-core = { version = "1.0.1", optional = true }
 
+[target.'cfg(target_os = "ios")'.dependencies]
+# iOS has only the protected-data store, which the `keyring` crate's `v1` neither
+# builds (its feature is off) nor opens, so `KeyringVault` names it itself.
+apple-native-keyring-store = { version = "1.0.2", features = ["protected"], optional = true }
+
 [features]
 # `sqlite` and `http-ureq` are on by default, so a consumer depending on bmlib
 # with its default features builds exactly what it built before. A consumer
@@ -176,10 +181,11 @@ embed = ["model-download", "dep:llama-cpp-2", "dep:llama-cpp-sys-2"]
 # already uses Metal (llama.cpp's default); a CPU-only build needs
 # `GGML_METAL=OFF` in the environment.
 embed-metal = ["embed", "llama-cpp-2/metal"]
-# The OS keychain behind `bmlib::secrets::KeyringVault` (macOS Keychain,
+# The OS keychain behind `bmlib::secrets::KeyringVault` (macOS and iOS Keychain,
 # Windows Credential Manager, Linux Secret Service). Off by default: the rest
-# of `secrets` is always present, and a mobile build brings its own `Vault`.
-keyring = ["dep:keyring", "dep:keyring-core"]
+# of `secrets` is always present, and an app may bring its own `Vault` (on
+# Android it must).
+keyring = ["dep:keyring", "dep:keyring-core", "dep:apple-native-keyring-store"]
 
 [lints]
 workspace = true
