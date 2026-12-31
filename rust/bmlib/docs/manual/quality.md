@@ -246,7 +246,9 @@ refused, or that failed while the stop was set, is not logged by Tiers 2 to 4,
 and they return what they return for a failure: a host that stops a run asks
 its own flag, not the result.
 `get_stats()` counts every call. `assess_batch(&[StudyInput], min_confidence, progress)`
-loops over typed `StudyInput` records where Python takes dicts.
+loops over typed `StudyInput` records where Python takes dicts. `manager::assess`
+logs which tier ran and what it gave at DEBUG, under `bmlib.quality.manager`
+*(unreleased, #958)*.
 `collapse_risk_of_bias` reduces the nine domains to `BiasRisk`'s five, worst
 rank winning, and is an `Err(UnknownBiasType)` for an item whose `bias_type`
 is none of the five.

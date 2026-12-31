@@ -798,6 +798,11 @@ impl<'a> CochraneAssessor<'a> {
             }
         }
 
+        log::info!(
+            target: LOG_TARGET,
+            "Assessed {} of {total} studies",
+            assessments.len()
+        );
         assessments
     }
 

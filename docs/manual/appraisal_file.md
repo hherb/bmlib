@@ -44,10 +44,10 @@ later prompt's new value never locks an older reader out.
 **Export**: `uuid` uuid; `kind` `incremental` \| `full`; `exported_at`
 time; `producer` {`app` text+, `app_version` text+, `bmlib_version` text+}.
 
-**Reviewer**: `uuid` uuid; `name` text+?; `expertise` `student` \|
-`trainee` \| `specialist` \| `methodologist`; `consent` {`version` int ≥ 1,
-`given_at` time, `name_included` bool}. `name` is text exactly when
-`name_included` is true.
+**Reviewer**: `uuid` uuid; `name` text+? of at most 80 characters (code
+points; issue #984); `expertise` `student` \| `trainee` \| `specialist` \|
+`methodologist`; `consent` {`version` int ≥ 1, `given_at` time,
+`name_included` bool}. `name` is text exactly when `name_included` is true.
 
 **Paper** (in Appraisal and MachineRun): `pmid` text? (`^[1-9][0-9]*$`),
 `ppr` text? (`^PPR[0-9]+$`), `doi` text? (`10.` and 4–9 digits, `/`, a
@@ -222,10 +222,20 @@ promised equal across languages (Python counts a column in code points,
 serde_json in bytes, and the two parsers can stop at different points), and
 Python gives none for NaN, a number too large, nesting too deep or a lone
 surrogate (issue #830). A repeated name is looked for in every object, the
-format's own or not, so its path can hold any member name. Each is written as
-it is, not as a JSON string, and the dot before a member is left out where the
-path so far is empty: `{"": {"a": 1, "a": 2}}` is `file`, and a list at the
-top starts its path with `[0]`. Once the file is JSON and repeats no member
+format's own or not, so its path can hold any member name; the dot before a
+member is left out where the path so far is empty: `{"": {"a": 1, "a": 2}}` is
+`file`, and a list at the top starts its path with `[0]`.
+
+A member name the file made up, in a path or a reason, is shown as the inside
+of its JSON string (`json.dumps(name, ensure_ascii=False)`,
+`serde_json::to_string`), with the characters JSON leaves as they are but which
+can break or garble a line escaped too: U+007F to U+009F, U+2028 and U+2029, as
+`\u` and four lower-case hexadecimal digits. So no name can forge a line in a
+log. Past 80 code points (counted before escaping) it is cut there and ends in
+`…`; a name shown without a cut is never longer than 80, so the two cannot be
+confused (issue #984).
+
+Once the file is JSON and repeats no member
 name, the reader checks `format`, then `format_version`, at the top level
 before anything else (so a newer file that repeats no name always says to
 update bmlib, even when it adds fields). Elsewhere the reader checks an
@@ -237,12 +247,13 @@ items in order; the first fault ends the read. Reasons, exactly:
 |---|---|
 | bytes over the cap | `is larger than 134217728 bytes` (path `file`) |
 | not UTF-8 / not JSON / NaN or Infinity | `is not UTF-8` / `is not JSON` (path `file`) |
-| a member name given twice | `has a repeated field "<name>"` (path: the object; the name as a JSON string, as for an unknown member) |
+| a member name given twice | `has a repeated field "<name>"` (path: the object; the name as shown above) |
 | top level not an object | `is not an object` (path `file`) |
 | field absent | `is missing` |
-| unknown member | `has an unknown field "<name>"` (path: the object; the name as a JSON string, whole: Python `json.dumps(name, ensure_ascii=False)`, Rust `serde_json::to_string`) |
+| unknown member | `has an unknown field "<name>"` (path: the object; the name as shown above) |
 | wrong JSON type | `is not text` / `is not a whole number` / `is not a number` / `is not true or false` / `is not a list` / `is not an object` |
 | empty text+ | `is empty` |
+| `reviewer.name` of more than 80 code points | `is longer than 80 characters` |
 | int below 0 / above 2^53−1 | `is negative` / `is out of range` |
 | enum value | `is not one of <a>, <b>, …` (the table's values, in its order) |
 | `format` | `is not bmlib.rob_appraisals` |
@@ -382,7 +393,8 @@ refusals with two faults pin some of them):
   write them; the public API is `read_appraisal_file`,
   `write_appraisal_file`, the types and the constants (`FORMAT`,
   `FORMAT_VERSION`, `MAX_APPRAISAL_FILE_BYTES`, `MAX_WHOLE_NUMBER`,
-  `MIN_SIMILARITY`, `MAX_SIMILARITY`, `MIN_CONSENT_VERSION`).
+  `MIN_SIMILARITY`, `MAX_SIMILARITY`, `MIN_CONSENT_VERSION`,
+  `MAX_REVIEWER_NAME_CHARS`, `MAX_SHOWN_NAME_CHARS`).
 
 ## Example: the latest copy of each record in a folder
 

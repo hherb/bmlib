@@ -686,6 +686,15 @@ Some notes on the commands above:
 | [rust/README.md](rust/README.md) | The Rust port in detail: status, oracle, gaps |
 | [docs/plans/2026-09-26-rust-port-roadblocks.md](docs/plans/2026-09-26-rust-port-roadblocks.md) | The analysis behind the port: scope, dependency policy, phase order |
 
+## Contributors
+
+bmlib is written and maintained by Dr Horst Herb. Thanks to those who have
+contributed to it:
+
+- [Anand0295](https://github.com/Anand0295): `find_passage` finds a near-verbatim
+  place past any number of verbatim ones it passed over
+  ([#978](https://github.com/hherb/bmlib/pull/978))
+
 ## License
 
 AGPL-3.0-or-later. See [LICENSE](LICENSE).

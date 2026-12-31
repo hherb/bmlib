@@ -880,7 +880,14 @@ fn tier4_batch_keeps_the_studies_that_succeeded() {
     ];
     let assessments = {
         let mut assessor = CochraneAssessor::new(&mut chat);
+        common::log_capture::start();
         let assessments = assessor.assess_batch(&studies, 0.0, Some(&mut callback));
+        assert_eq!(
+            common::log_capture::take_lines("bmlib.quality")
+                .last()
+                .map(String::as_str),
+            Some("INFO bmlib.quality.cochrane_assessor Assessed 1 of 2 studies")
+        );
         let stats = assessor.get_stats();
         assert_eq!(stats.total_assessments, 2);
         assert_eq!(stats.successful_assessments, 1);

@@ -366,6 +366,9 @@ pub trait IterativeContextProcessor {
     }
 }
 
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.context_processor.base";
+
 /// The concrete machinery: batching, recursion, consolidation, accounting.
 ///
 /// Kept in one struct so the trait above stays two required methods. A
@@ -409,7 +412,7 @@ impl ProcessingCore {
                     .or_else(|| panic.downcast_ref::<String>().cloned())
                     .unwrap_or_else(|| "a panic that is not text".to_string());
                 log::warn!(
-                    target: "bmlib.context_processor.base",
+                    target: LOG_TARGET,
                     "Progress callback failed: {reason}"
                 );
             }
@@ -466,6 +469,13 @@ impl ProcessingCore {
                 batch_index: batches.len(),
             });
         }
+        log::debug!(
+            target: LOG_TARGET,
+            "Created {} batches from {} items (max_chars={})",
+            batches.len(),
+            items.len(),
+            config.max_context_chars
+        );
         Ok(batches)
     }
 
@@ -665,6 +675,12 @@ fn place<P: IterativeContextProcessor + ?Sized>(
     if !may_split {
         // A piece that still does not fit alone would silently overflow the
         // context the whole module exists to respect.
+        log::error!(
+            target: LOG_TARGET,
+            "Dropping item {original_idx}: it does not fit in {} chars even after splitting. \
+             Check that format_item() does not grow as its content shrinks.",
+            config.max_context_chars
+        );
         skipped.push(original_idx);
         return Ok(());
     }
@@ -728,6 +744,11 @@ fn handle_oversized<P: IterativeContextProcessor + ?Sized>(
     skipped: &mut Vec<usize>,
 ) -> Result<Vec<ItemRef>, OversizedItemError> {
     let limit = config.max_context_chars;
+    let mut skip = |reason: &str| {
+        log::warn!(target: LOG_TARGET, "Skipping oversized item {original_idx}: {reason}");
+        skipped.push(original_idx);
+        Ok(Vec::new())
+    };
 
     match config.oversized_item_strategy {
         OversizedItemStrategy::Fail => {
@@ -737,10 +758,13 @@ fn handle_oversized<P: IterativeContextProcessor + ?Sized>(
             )));
         }
         OversizedItemStrategy::Skip => {
-            skipped.push(original_idx);
-            return Ok(Vec::new());
+            return skip(&format!("larger than the {limit}-char limit"));
         }
         OversizedItemStrategy::Truncate => {
+            log::warn!(
+                target: LOG_TARGET,
+                "Truncating oversized item {original_idx} to {limit} chars; the remainder is lost"
+            );
             // Truncate what the item *renders to*, and wrap it so the batcher
             // cannot decorate it a second time.
             let text = render_one(processor, item.as_ref(), 0);
@@ -752,15 +776,16 @@ fn handle_oversized<P: IterativeContextProcessor + ?Sized>(
 
     let pieces = match split_to_fit(processor, item.as_ref(), config) {
         Ok(pieces) => pieces,
-        Err(_) => {
-            skipped.push(original_idx);
-            return Ok(Vec::new());
-        }
+        Err(error) => return skip(&error.to_string()),
     };
     if pieces.is_empty() {
-        skipped.push(original_idx);
-        return Ok(Vec::new());
+        return skip("no split budget small enough to fit the decoration");
     }
+    log::info!(
+        target: LOG_TARGET,
+        "Split oversized item {original_idx} into {} pieces",
+        pieces.len()
+    );
     Ok(pieces)
 }
 
@@ -854,7 +879,8 @@ fn items_finished_by_batch(batches: &[Batch], item_count: usize) -> (usize, Vec<
 /// One level's outcome.
 struct LevelOutcome {
     results: Vec<ExtractionResult>,
-    needs_recursion: bool,
+    /// The valid results' length once joined, which decides the recursion.
+    joined_length: usize,
     successful: usize,
     batch_count: usize,
 }
@@ -951,6 +977,11 @@ fn process_level<P: IterativeContextProcessor + ?Sized>(
             }
             Err(exc) => {
                 let message = exc.to_string();
+                log::error!(
+                    target: LOG_TARGET,
+                    "Extraction failed for batch {} at level {recursion_level}: {message}",
+                    batch.batch_index
+                );
                 failed_batches.push(batch.batch_index);
                 batch_errors.push(message.clone());
                 batch_exceptions.push(BatchError::from(exc));
@@ -980,7 +1011,7 @@ fn process_level<P: IterativeContextProcessor + ?Sized>(
 
     Ok(LevelOutcome {
         results,
-        needs_recursion: joined_length > config.max_context_chars,
+        joined_length,
         successful,
         batch_count: batches.len(),
     })
@@ -1085,6 +1116,14 @@ pub fn run_all<P: IterativeContextProcessor + ?Sized>(
             // No `complete` report: Python's stop raises out of `process`.
             Err(exc) if exc.is::<Stopped>() => return ProcessingResult::failed(exc.to_string()),
             Err(exc) => {
+                // The strict oversized strategy refusing is the configuration
+                // doing what it was asked; Python words the two apart.
+                let ended = if exc.is::<OversizedItemError>() {
+                    "stopped"
+                } else {
+                    "failed"
+                };
+                log::error!(target: LOG_TARGET, "Processing {ended}: {exc}");
                 status = ProcessingStatus::Failed;
                 error_message = Some(exc.to_string());
                 final_result = ExtractionResult::error(exc.to_string());
@@ -1104,22 +1143,39 @@ pub fn run_all<P: IterativeContextProcessor + ?Sized>(
         push_stat(&mut stats, "batches_per_level", outcome.batch_count);
         total_batches += outcome.batch_count;
 
-        if !outcome.needs_recursion {
-            final_result = ProcessingCore::merge_results(&outcome.results, config, recursion_level);
-            break;
-        }
-
-        if recursion_level >= config.max_recursion_depth {
-            status = ProcessingStatus::Truncated;
+        if outcome.joined_length <= config.max_context_chars {
             final_result = ProcessingCore::merge_results(&outcome.results, config, recursion_level);
             break;
         }
 
         let valid: Vec<&ExtractionResult> =
             outcome.results.iter().filter(|r| r.is_valid()).collect();
+
+        if recursion_level >= config.max_recursion_depth {
+            log::warn!(
+                target: LOG_TARGET,
+                "Max recursion depth ({}) reached; returning a truncated result. \
+                 Remaining: {} results, {} chars ({:+} over the {}-char limit)",
+                config.max_recursion_depth,
+                valid.len(),
+                outcome.joined_length,
+                outcome.joined_length as i64 - config.max_context_chars as i64,
+                config.max_context_chars
+            );
+            status = ProcessingStatus::Truncated;
+            final_result = ProcessingCore::merge_results(&outcome.results, config, recursion_level);
+            break;
+        }
+
         if valid.len() < config.min_items_for_recursion {
             // One result has nothing to be consolidated *with*, so recursing
             // would re-summarise it until the ceiling.
+            log::info!(
+                target: LOG_TARGET,
+                "Below the minimum for consolidation ({} < {}); returning as is",
+                valid.len(),
+                config.min_items_for_recursion
+            );
             final_result = ProcessingCore::merge_results(&outcome.results, config, recursion_level);
             break;
         }
@@ -1160,6 +1216,12 @@ pub fn run_all<P: IterativeContextProcessor + ?Sized>(
         // leaves nothing, however well the levels below it went.
         if level_successful > 0 {
             status = ProcessingStatus::Partial;
+            log::info!(
+                target: LOG_TARGET,
+                "Completed with partial results: {} failed batches, {} skipped items",
+                failed_batches.len(),
+                skipped_items.len()
+            );
         } else {
             // Naming both counts matters: a run where every item was dropped
             // as oversized created no batch at all, and reporting that as "all

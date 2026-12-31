@@ -1,6 +1,7 @@
 {
   "cases": [
     {
+      "logged": [],
       "name": "classify/empty",
       "ok": true,
       "value": {
@@ -14,6 +15,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/single-rct",
       "ok": true,
       "value": {
@@ -27,6 +29,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/lowercase",
       "ok": true,
       "value": {
@@ -40,6 +43,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/uppercase",
       "ok": true,
       "value": {
@@ -53,6 +57,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/hyphen",
       "ok": true,
       "value": {
@@ -66,6 +71,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/hyphen-as-space",
       "ok": true,
       "value": {
@@ -79,6 +85,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/underscore",
       "ok": true,
       "value": {
@@ -92,6 +99,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/padded",
       "ok": true,
       "value": {
@@ -105,6 +113,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/priority-cohort-over-case-control",
       "ok": true,
       "value": {
@@ -118,6 +127,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/priority-reversed-input",
       "ok": true,
       "value": {
@@ -131,6 +141,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/priority-review-over-editorial",
       "ok": true,
       "value": {
@@ -144,6 +155,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/priority-systematic-over-meta",
       "ok": true,
       "value": {
@@ -157,6 +169,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/priority-phase-iii-over-generic",
       "ok": true,
       "value": {
@@ -170,6 +183,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/not-in-priority-falls-through",
       "ok": true,
       "value": {
@@ -183,6 +197,9 @@
       }
     },
     {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Observational Study']"
+      ],
       "name": "classify/unmapped-observational",
       "ok": true,
       "value": {
@@ -196,6 +213,9 @@
       }
     },
     {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Multicenter Study']"
+      ],
       "name": "classify/unmapped-multicenter",
       "ok": true,
       "value": {
@@ -209,6 +229,9 @@
       }
     },
     {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Comparative Study']"
+      ],
       "name": "classify/unmapped-comparative",
       "ok": true,
       "value": {
@@ -222,6 +245,9 @@
       }
     },
     {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Something New']"
+      ],
       "name": "classify/unmapped-unknown",
       "ok": true,
       "value": {
@@ -235,6 +261,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/mixed-mapped-and-unmapped",
       "ok": true,
       "value": {
@@ -248,6 +275,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/case-reports",
       "ok": true,
       "value": {
@@ -261,6 +289,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/twin-study",
       "ok": true,
       "value": {
@@ -274,6 +303,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/retracted",
       "ok": true,
       "value": {
@@ -287,6 +317,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/consensus",
       "ok": true,
       "value": {
@@ -300,6 +331,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/equivalence-trial",
       "ok": true,
       "value": {
@@ -313,6 +345,7 @@
       }
     },
     {
+      "logged": [],
       "name": "classify/phase-one",
       "ok": true,
       "value": {
@@ -326,6 +359,9 @@
       }
     },
     {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['']"
+      ],
       "name": "classify/empty-string-type",
       "ok": true,
       "value": {
@@ -339,7 +375,230 @@
       }
     },
     {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['   ']"
+      ],
       "name": "classify/whitespace-type",
+      "ok": true,
+      "value": {
+        "assessment_tier": 0,
+        "confidence": 0.0,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 0.0,
+        "quality_tier": 0,
+        "study_design": "UNKNOWN"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)"
+      ],
+      "name": "assess/metadata-only",
+      "ok": true,
+      "value": {
+        "assessment_tier": 1,
+        "confidence": 0.9,
+        "extraction_method": "pubmed_metadata",
+        "is_randomized": true,
+        "quality_score": 8.0,
+        "quality_tier": 4,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)"
+      ],
+      "name": "assess/tier-1-stands",
+      "ok": true,
+      "value": {
+        "assessment_tier": 1,
+        "confidence": 0.9,
+        "extraction_method": "pubmed_metadata",
+        "is_randomized": true,
+        "quality_score": 8.0,
+        "quality_tier": 4,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Observational Study', \"Women's Health\"]",
+        "DEBUG bmlib.quality.manager Tier 2: cohort_prospective (confidence 0.76)"
+      ],
+      "name": "assess/tier-2",
+      "ok": true,
+      "value": {
+        "assessment_tier": 2,
+        "confidence": 0.755,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 0.0,
+        "quality_tier": 0,
+        "study_design": "COHORT_PROSPECTIVE"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Observational Study', \"Women's Health\"]"
+      ],
+      "name": "assess/no-tier-2",
+      "ok": true,
+      "value": {
+        "assessment_tier": 0,
+        "confidence": 0.0,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 0.0,
+        "quality_tier": 0,
+        "study_design": "UNKNOWN"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)",
+        "DEBUG bmlib.quality.manager Tier 3: rct score=8.2"
+      ],
+      "name": "assess/tier-3",
+      "ok": true,
+      "value": {
+        "assessment_tier": 3,
+        "confidence": 0.9,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 8.25,
+        "quality_tier": 0,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)",
+        "DEBUG bmlib.quality.manager Tier 3 produced no assessment of \"Aspirin's effect\"; falling back to the Tier 1 result"
+      ],
+      "name": "assess/tier-3-failed",
+      "ok": true,
+      "value": {
+        "assessment_tier": 1,
+        "confidence": 0.9,
+        "extraction_method": "pubmed_metadata",
+        "is_randomized": true,
+        "quality_score": 8.0,
+        "quality_tier": 4,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Observational Study', \"Women's Health\"]",
+        "DEBUG bmlib.quality.manager Tier 3 produced no assessment of \"Aspirin's effect\"; falling back to Tier 2",
+        "DEBUG bmlib.quality.manager Tier 2: cohort_prospective (confidence 0.76)"
+      ],
+      "name": "assess/tier-3-failed-then-tier-2",
+      "ok": true,
+      "value": {
+        "assessment_tier": 2,
+        "confidence": 0.755,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 0.0,
+        "quality_tier": 0,
+        "study_design": "COHORT_PROSPECTIVE"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)",
+        "INFO bmlib.quality.manager Discarding the Tier 3 assessment of \"Aspirin's effect\": it names no study design; falling back to the Tier 1 result"
+      ],
+      "name": "assess/tier-3-names-no-design",
+      "ok": true,
+      "value": {
+        "assessment_tier": 1,
+        "confidence": 0.9,
+        "extraction_method": "pubmed_metadata",
+        "is_randomized": true,
+        "quality_score": 8.0,
+        "quality_tier": 4,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "INFO bmlib.quality.manager Discarding the Tier 3 assessment of \"Aspirin's effect\": it names no study design; falling back to Tier 2",
+        "DEBUG bmlib.quality.manager Tier 2: cohort_prospective (confidence 0.76)"
+      ],
+      "name": "assess/tier-3-names-no-design-then-tier-2",
+      "ok": true,
+      "value": {
+        "assessment_tier": 2,
+        "confidence": 0.755,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 0.0,
+        "quality_tier": 0,
+        "study_design": "COHORT_PROSPECTIVE"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)",
+        "DEBUG bmlib.quality.manager Tier 4: Cochrane assessment of Andrei 2011"
+      ],
+      "name": "assess/tier-4-over-tier-1",
+      "ok": true,
+      "value": {
+        "assessment_tier": 4,
+        "confidence": 0.9,
+        "extraction_method": "llm_cochrane_assessment",
+        "is_randomized": true,
+        "quality_score": 8.0,
+        "quality_tier": 4,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.metadata_filter No metadata classification match for types: ['Observational Study', \"Women's Health\"]",
+        "DEBUG bmlib.quality.manager Tier 4: Cochrane assessment of Andrei 2011",
+        "DEBUG bmlib.quality.manager Tier 2: cohort_prospective (confidence 0.76)"
+      ],
+      "name": "assess/tier-4-over-tier-2",
+      "ok": true,
+      "value": {
+        "assessment_tier": 4,
+        "confidence": 0.755,
+        "extraction_method": "llm_cochrane_assessment",
+        "is_randomized": null,
+        "quality_score": 0.0,
+        "quality_tier": 0,
+        "study_design": "COHORT_PROSPECTIVE"
+      }
+    },
+    {
+      "logged": [
+        "DEBUG bmlib.quality.manager Tier 1: rct (confidence 0.90)",
+        "DEBUG bmlib.quality.manager Tier 4: no Cochrane assessment; falling through as if not asked",
+        "DEBUG bmlib.quality.manager Tier 3: rct score=8.2"
+      ],
+      "name": "assess/tier-4-failed-then-tier-3",
+      "ok": true,
+      "value": {
+        "assessment_tier": 3,
+        "confidence": 0.9,
+        "extraction_method": "none",
+        "is_randomized": null,
+        "quality_score": 8.25,
+        "quality_tier": 0,
+        "study_design": "RCT"
+      }
+    },
+    {
+      "logged": [
+        "INFO bmlib.quality.manager Discarding the Tier 3 assessment of \"Aspirin's effect\": it names no study design; falling back to the Tier 1 result"
+      ],
+      "name": "assess/tier-3-names-no-design-without-tier-2",
       "ok": true,
       "value": {
         "assessment_tier": 0,

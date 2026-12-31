@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import json
 import sys
+from types import SimpleNamespace
+
+from _oracle import logged
 
 from bmlib.context_processor.data_types import ConsolidatedItem
 from bmlib.context_processor.llm_processor import (
@@ -34,6 +37,35 @@ def format_consolidated(item, index):
     )
 
 
+class ScriptedAgent:
+    """Answers every request with the case's reply, as Rust's `Scripted` does."""
+
+    temperature = 0.1
+    max_tokens = 100
+
+    def __init__(self, reply):
+        self.reply = reply
+
+    def user_msg(self, text):
+        return text
+
+    def chat_json(self, messages, **kwargs):
+        return self.reply
+
+    def chat(self, messages, **kwargs):
+        return SimpleNamespace(content=self.reply, stop_reason="stop")
+
+
+def extract(reply, structured, metadata):
+    proc = LLMChunkProcessor(ScriptedAgent(reply), use_structured_output=structured)
+    result = proc.extract_from_batch("content", "query", metadata)
+    return {
+        "content": result.content,
+        "confidence": result.confidence,
+        "key_findings": result.metadata.get("key_findings"),
+    }
+
+
 def run(case):
     fn = case["fn"]
     a = case.get("args", {})
@@ -56,6 +88,8 @@ def run(case):
         if case.get("as_tuple") and isinstance(item, list):
             item = tuple(item)
         return format_item(item, a["index"])
+    if fn == "extract":
+        return extract(a["reply"], a["structured"], a["metadata"])
     if fn == "format_consolidated_item":
         return format_consolidated(a["item"], a["index"])
     raise ValueError(f"unknown fn {fn!r}")
@@ -66,10 +100,16 @@ def main() -> int:
     cases = json.load(sys.stdin)
     out = []
     for case in cases:
-        try:
-            out.append({"name": case["name"], "ok": True, "value": run(case)})
-        except Exception as exc:  # noqa: BLE001
-            out.append({"name": case["name"], "ok": False, "error": f"{type(exc).__name__}: {exc}"})
+        with logged("bmlib.context_processor") as lines:
+            try:
+                item = {"name": case["name"], "ok": True, "value": run(case)}
+            except Exception as exc:  # noqa: BLE001 - the oracle records failures too
+                item = {
+                    "name": case["name"],
+                    "ok": False,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+        out.append({**item, "logged": lines})
     json.dump(
         {"tables": tables, "cases": out}, sys.stdout, indent=2, sort_keys=True, ensure_ascii=False
     )

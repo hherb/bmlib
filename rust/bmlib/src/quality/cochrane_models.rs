@@ -38,8 +38,12 @@
 
 use serde::Serialize;
 
+use crate::pyvalue::{python_repr, repr_str, truthy};
 use crate::quality::data_models::BiasRisk;
 use crate::quality::json_fields;
+
+/// The `log` target: Python's logger name for this module.
+const LOG_TARGET: &str = "bmlib.quality.cochrane_models";
 
 /// Cochrane risk-of-bias judgement: low.
 pub const ROB_JUDGEMENT_LOW: &str = "Low risk";
@@ -120,7 +124,7 @@ impl RiskOfBiasJudgement {
             "unclear" | "unclear risk" | "unclear_risk" | "unknown" => RiskOfBiasJudgement::Unclear,
             _ => {
                 log::warn!(
-                    target: "bmlib.quality.cochrane_models",
+                    target: LOG_TARGET,
                     "Unknown RoB judgement '{value}', defaulting to UNCLEAR"
                 );
                 RiskOfBiasJudgement::Unclear
@@ -151,7 +155,8 @@ pub struct RiskOfBiasItem {
 }
 
 impl RiskOfBiasItem {
-    /// Build an item.
+    /// Build an item. A judgement that is not one of
+    /// [`VALID_ROB_JUDGEMENTS`] is kept, and logged at WARNING as in Python.
     #[must_use]
     pub fn new(
         domain: impl Into<String>,
@@ -160,19 +165,30 @@ impl RiskOfBiasItem {
         support_for_judgement: impl Into<String>,
         outcome_type: Option<String>,
     ) -> Self {
-        RiskOfBiasItem {
+        let item = RiskOfBiasItem {
             domain: domain.into(),
             bias_type: bias_type.into(),
             judgement: judgement.into(),
             support_for_judgement: support_for_judgement.into(),
             outcome_type,
+        };
+        if !item.judgement_is_valid() {
+            let mut valid = VALID_ROB_JUDGEMENTS;
+            valid.sort_unstable();
+            log::warn!(
+                target: LOG_TARGET,
+                "Invalid RoB judgement '{}' for domain '{}', expected one of [{}]",
+                item.judgement,
+                item.domain,
+                valid.map(repr_str).join(", ")
+            );
         }
+        item
     }
 
     /// Whether [`Self::judgement`] is one of the three valid strings.
     ///
-    /// Python *warns* on an invalid judgement and keeps it, so this reports
-    /// rather than corrects.
+    /// An invalid judgement is kept, so this reports rather than corrects.
     #[must_use]
     pub fn judgement_is_valid(&self) -> bool {
         VALID_ROB_JUDGEMENTS.contains(&self.judgement.as_str())
@@ -211,16 +227,15 @@ impl RiskOfBiasItem {
                 .map(str::to_string)
                 .ok_or_else(|| format!("the risk of bias item has no '{key}'"))
         };
-        Ok(RiskOfBiasItem {
-            domain: get("domain")?,
-            bias_type: get("bias_type")?,
-            judgement: get("judgement")?,
-            support_for_judgement: get("support_for_judgement")?,
-            outcome_type: data
-                .get("outcome_type")
+        Ok(RiskOfBiasItem::new(
+            get("domain")?,
+            get("bias_type")?,
+            get("judgement")?,
+            get("support_for_judgement")?,
+            data.get("outcome_type")
                 .and_then(serde_json::Value::as_str)
                 .map(str::to_string),
-        })
+        ))
     }
 }
 
@@ -752,7 +767,7 @@ impl CochraneStudyCharacteristics {
             document_title: optional_string(data, "document_title"),
             pmid: optional_string(data, "pmid"),
             doi: optional_string(data, "doi"),
-            created_at: optional_string(data, "created_at"),
+            created_at: read_created_at(data),
         }
     }
 }
@@ -1042,6 +1057,20 @@ pub fn collapse_risk_of_bias(rob: &CochraneRiskOfBias) -> Result<BiasRisk, Unkno
 }
 
 // --- small JSON helpers, kept here so the six models read alike ------------
+
+/// A stored `created_at`. Any string is kept (Python keeps only one that is
+/// ISO 8601); another value is read as absent and logged at DEBUG, as there.
+fn read_created_at(data: &serde_json::Value) -> Option<String> {
+    let value = data.get("created_at").filter(|value| truthy(value))?;
+    if !value.is_string() {
+        log::debug!(
+            target: LOG_TARGET,
+            "Reading created_at {} as absent: not an ISO 8601 string",
+            python_repr(value)
+        );
+    }
+    optional_string(data, "created_at")
+}
 
 fn optional_string(data: &serde_json::Value, key: &str) -> Option<String> {
     data.get(key)
