@@ -103,6 +103,8 @@ class FetchedPrices:
 #: merging into it and writing it are one step.
 _BOOK: dict[str, FetchedPrices] = {}
 _LOCK = threading.Lock()
+#: The models already said to have no price.
+_UNPRICED_SAID: set[tuple[str, str]] = set()
 
 
 def refresh_prices(provider: str, *, path: Path | None = None) -> PriceRefresh:
@@ -164,10 +166,21 @@ def fetched_price(provider: str, model: str) -> ModelPricing | None:
     return row.pricing if row else None
 
 
+def say_unpriced(provider: str, model: str) -> None:
+    """Warn that the cost of *model* is not known, once per process."""
+    key = (_provider_name(provider), model)
+    with _LOCK:
+        if key in _UNPRICED_SAID:
+            return
+        _UNPRICED_SAID.add(key)
+    logger.warning("No price is known for %s:%s, so the cost of its calls is unknown", *key)
+
+
 def reset_prices() -> None:
     """Forget every fetched price (for tests). Saved files are left alone."""
     with _LOCK:
         _BOOK.clear()
+        _UNPRICED_SAID.clear()
 
 
 def _provider_name(provider: str) -> str:

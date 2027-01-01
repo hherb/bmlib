@@ -31,8 +31,23 @@ from typing import Any
 import pytest
 
 from bmlib import __version__
-from bmlib.llm import PriceRefreshStatus, price_book, refresh_prices, reset_prices
+from bmlib.llm import (
+    LLMClient,
+    LLMMessage,
+    LLMResponse,
+    PriceRefreshStatus,
+    get_token_tracker,
+    price_book,
+    refresh_prices,
+    reset_prices,
+    reset_token_tracker,
+)
+from bmlib.llm.client import call_cost
+from bmlib.llm.openrouter_prices import PRICE_SOURCES
 from bmlib.llm.price_book import fetched_price, read_saved_prices
+from bmlib.llm.pricing import ModelPricing
+from bmlib.llm.providers import get_provider
+from bmlib.llm.providers.openai_compat import OpenAICompatibleProvider
 
 NAMES = {"deepseek": "deepseek/deepseek-v9", "openai": "openai/gpt-x"}
 
@@ -381,3 +396,126 @@ class TestTheRequest:
     def test_a_body_that_is_not_utf8(self, server: _Server) -> None:
         server.body = b"\xff"
         assert refresh_prices("deepseek").status == "failed"
+
+
+MILLION = LLMResponse(content="", input_tokens=1_000_000, output_tokens=1_000_000)
+PEAK = datetime(2027, 1, 4, 2, tzinfo=UTC)
+WEEKEND = datetime(2027, 1, 2, 2, tzinfo=UTC)
+
+
+class TestTheBuiltInPrices:
+    @pytest.mark.parametrize("name", PRICE_SOURCES)
+    def test_every_default_model_has_one(self, name: str) -> None:
+        provider = get_provider(name, api_key="k")
+        price = provider.get_model_pricing(provider.default_model)
+        assert price is not None and 0 < price.input_cost < price.output_cost
+
+    @pytest.mark.parametrize("name", sorted(set(PRICE_SOURCES) - {"anthropic"}))
+    def test_the_offline_list_has_the_same(self, name: str) -> None:
+        provider = get_provider(name, api_key="k")
+        assert isinstance(provider, OpenAICompatibleProvider)
+        assert provider.default_model in [model.model_id for model in provider.FALLBACK_MODELS]
+        for model in provider.FALLBACK_MODELS:
+            assert model.pricing == provider.MODEL_PRICING[model.model_id]
+
+    @pytest.mark.parametrize("model", ["deepseek-flash", "deepseek-chat", "deepseek-v4-flash"])
+    def test_deepseek_charges_twice_as_much_at_peak(self, model: str) -> None:
+        provider = get_provider("deepseek", api_key="k")
+        assert call_cost(provider, model, MILLION, PEAK) == pytest.approx(1.5)
+        assert call_cost(provider, model, MILLION, WEEKEND) == pytest.approx(0.75)
+
+    def test_a_fetched_price_comes_first(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        provider = get_provider("deepseek", api_key="k")
+        listed = reply().replace("deepseek-v9", "deepseek-v9-flash-0101")
+        answer(monkeypatch, lambda url: listed)
+        refresh_prices("deepseek")
+        assert call_cost(provider, "deepseek-flash", MILLION, PEAK) == pytest.approx(10)
+        # A model the list does not hold keeps its built-in price.
+        assert call_cost(provider, "deepseek-v4-pro", MILLION, PEAK) == pytest.approx(5.28)
+
+
+class _AppProvider(OpenAICompatibleProvider):
+    """A provider an app registered, at an address the app chose."""
+
+    PROVIDER_NAME = "acme"
+    DISPLAY_NAME = "Acme"
+    DEFAULT_BASE_URL = "https://acme.example/v1"
+    MODEL_PRICING = {"m": ModelPricing(1.0, 2.0)}
+
+
+class _AppCostProvider(_AppProvider):
+    def calculate_cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
+        return 42.0
+
+
+class TestAnAppsOwnProvider:
+    def test_its_table_is_used_at_any_address(self) -> None:
+        provider = _AppProvider(api_key="k", base_url="https://eu.acme.example/v1")
+        assert call_cost(provider, "m", MILLION, PEAK) == pytest.approx(3)
+        assert call_cost(provider, "n", MILLION, PEAK) is None
+
+    def test_its_own_calculate_cost_is_asked(self) -> None:
+        cancelled = LLMResponse(content="", stop_reason="cancelled")
+        assert call_cost(_AppCostProvider(api_key="k"), "n", cancelled, PEAK) == 42.0
+
+
+class TestCalculateCost:
+    def test_tokens_at_the_price_now(self) -> None:
+        provider = get_provider("mistral", api_key="k", base_url="https://elsewhere.example")
+        assert provider.calculate_cost("mistral-large-latest", 1_000_000, 0) == pytest.approx(0.7)
+
+    def test_no_price_is_no_cost(self) -> None:
+        assert get_provider("mistral", api_key="k").calculate_cost("nobody", 1, 1) is None
+
+    def test_a_free_provider(self) -> None:
+        assert get_provider("omlx").calculate_cost("anything", 1, 1) == 0.0
+
+
+class TestAnUnknownPriceIsSaidOnce:
+    def test_per_model(self, caplog: pytest.LogCaptureFixture) -> None:
+        provider = get_provider("anthropic", api_key="k")
+        for model in ("claude-future-99", "claude-future-99", "claude-future-98"):
+            # Each chat may use a new provider instance.
+            call_cost(get_provider("anthropic", api_key="k"), model, MILLION, PEAK)
+        assert [line.count("claude-future-99") for line in warnings(caplog)] == [1, 0]
+        call_cost(provider, provider.default_model, MILLION, PEAK)
+        assert len(warnings(caplog)) == 2
+
+    def test_not_where_the_price_is_not_the_reason(self, caplog: pytest.LogCaptureFixture) -> None:
+        away = get_provider("openai", api_key="k", base_url="https://proxy.example/v1")
+        assert call_cost(away, "gpt-4o", MILLION, PEAK) is None
+        here = get_provider("openai", api_key="k")
+        assert call_cost(here, "gpt-4o", LLMResponse(content=""), PEAK) is None
+        assert warnings(caplog) == []
+
+
+def test_a_chat_is_recorded_with_its_cost_and_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    def chat(self: Any, messages: Any, **kwargs: Any) -> LLMResponse:
+        return LLMResponse(
+            content="hi", input_tokens=1_000_000, output_tokens=0, cached_input_tokens=1_000_000
+        )
+
+    provider = get_provider("mistral", api_key="k")
+    monkeypatch.setattr(type(provider), "chat", chat)
+    reset_token_tracker()
+    client = LLMClient(default_provider="mistral")
+    before = datetime.now(UTC)
+    client.chat([LLMMessage(role="user", content="x")], model="mistral:mistral-large-latest")
+    client.chat([LLMMessage(role="user", content="x")], model="mistral:nobody")
+    priced, unpriced = get_token_tracker().get_recent_records(2)
+    reset_token_tracker()
+    assert priced.cost_usd == pytest.approx(0.07)  # all of it from the cache
+    assert before <= priced.timestamp <= datetime.now(UTC)
+    assert unpriced.cost_usd is None
+
+
+def test_a_listed_model_without_a_price_has_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Client:
+        class models:  # noqa: N801 - the SDK's name
+            @staticmethod
+            def list() -> list[Any]:
+                return [type("M", (), {"id": "claude-future-99"})()]
+
+    provider = get_provider("anthropic", api_key="k")
+    monkeypatch.setattr(provider, "_get_client", lambda: Client())
+    assert [model.pricing for model in provider.list_models()] == [None]

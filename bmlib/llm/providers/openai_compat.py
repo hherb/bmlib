@@ -55,7 +55,6 @@ from bmlib.llm.give_up import install_give_up
 from bmlib.llm.providers.base import (
     BaseProvider,
     ModelMetadata,
-    ModelPricing,
     ProviderCapabilities,
     _sdk_import_failed,
     too_deep_body,
@@ -87,9 +86,6 @@ class OpenAICompatibleProvider(BaseProvider):
     DEFAULT_BASE_URL: str = ""
     DEFAULT_MODEL: str = ""
     FALLBACK_MODELS: list[ModelMetadata] = []
-    MODEL_PRICING: dict[str, ModelPricing] = {}
-
-    _FALLBACK_PRICING = ModelPricing(input_cost=1.0, output_cost=3.0)
 
     def __init__(
         self,
@@ -409,14 +405,13 @@ class OpenAICompatibleProvider(BaseProvider):
             models = []
             for m in model_list:
                 model_id = m.id
-                pricing = self.MODEL_PRICING.get(model_id, self._FALLBACK_PRICING)
                 ctx = self._known_context_window(model_id)
                 models.append(
                     ModelMetadata(
                         model_id=model_id,
                         display_name=model_id,
                         context_window=ctx,
-                        pricing=pricing,
+                        pricing=self.get_model_pricing(model_id),
                         capabilities=ProviderCapabilities(
                             supports_streaming=True,
                             supports_system_messages=True,
@@ -454,9 +449,6 @@ class OpenAICompatibleProvider(BaseProvider):
 
     def count_tokens(self, text: str, model: str | None = None) -> int:
         return len(text) // CHARS_PER_TOKEN_ESTIMATE
-
-    def get_model_pricing(self, model: str) -> ModelPricing:
-        return self.MODEL_PRICING.get(model, self._FALLBACK_PRICING)
 
 
 # ---------------------------------------------------------------------------

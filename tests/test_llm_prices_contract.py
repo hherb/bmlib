@@ -22,12 +22,15 @@ Rust's ``tests/llm_prices_contract.rs`` asserts the same file.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from bmlib.llm import LLMResponse, price_book, refresh_prices, reset_prices
+from bmlib.llm.client import call_cost
 from bmlib.llm.openrouter_prices import (
     PRICE_SOURCES,
     ListedPrice,
@@ -38,6 +41,7 @@ from bmlib.llm.openrouter_prices import (
 )
 from bmlib.llm.price_book import read_saved_prices
 from bmlib.llm.pricing import ModelPricing, PriceRule, cost_of
+from bmlib.llm.providers import get_provider
 
 FIXTURE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures" / "llm_prices.json").read_text(encoding="utf-8")
@@ -137,6 +141,32 @@ class TestSavedFiles:
             assert [(row.id, row.created, row.pricing) for row in saved[name].rows] == [
                 (row["id"], row["created"], _pricing(row["pricing"])) for row in want["rows"]
             ]
+
+
+class TestCalls:
+    @pytest.fixture(autouse=True)
+    def _saved_prices(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
+        """The prices an app saved earlier, in use because a refresh failed."""
+
+        def fetch(url: str) -> str:
+            raise OSError("no network")
+
+        reset_prices()
+        monkeypatch.setattr(price_book, "_fetch", fetch)
+        path = tmp_path / "prices.json"
+        path.write_text(json.dumps(FIXTURE["call_prices"]), encoding="utf-8")
+        refresh_prices("deepseek", path=path)
+        yield
+        reset_prices()
+
+    @pytest.mark.parametrize("case", _cases("calls"))
+    def test_case(self, case: dict[str, Any]) -> None:
+        own = get_provider(case["provider"]).default_base_url
+        base_url = case.get("base_url") or own + case.get("base_url_suffix", "")
+        provider = get_provider(case["provider"], api_key="k", base_url=base_url)
+        response = LLMResponse(content="", **case["response"])
+        cost = call_cost(provider, case["model"], response, datetime.fromisoformat(case["at"]))
+        assert cost == (None if case["cost"] is None else pytest.approx(case["cost"], rel=1e-12))
 
 
 class TestTheRequest:

@@ -39,6 +39,14 @@ _MODELS_URL = "https://openrouter.ai/api/v1/models?providers="
 _PRICE = re.compile(r"\d+(\.\d+)?([eE][+-]?\d+)?", re.ASCII)
 _DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _MIDNIGHT = 2400
+#: The names DeepSeek answers with its newest Flash model, and bills as it.
+_DEEPSEEK_FLASH_NAMES = {
+    "deepseek-flash",
+    "deepseek-v4-flash",
+    "deepseek-v4-flash-vision-exp",
+    "deepseek-chat",
+    "deepseek-reasoner",
+}
 #: The largest whole number JSON readers agree on.
 _MAX_WHOLE = 2**53
 
@@ -257,7 +265,7 @@ def _alias(provider: str, name: str) -> str | None:
     if provider == "anthropic" and (dated := re.fullmatch(r"(.+)-\d{8}", name, re.ASCII)):
         return re.escape(dated[1])
     if provider == "deepseek":
-        if name in ("deepseek-flash", "deepseek-chat", "deepseek-reasoner"):
+        if name in _DEEPSEEK_FLASH_NAMES:
             return r"deepseek-v\d+(-\d+)?-flash(-\d{4})?"
         if name == "deepseek-v4-pro":
             return r"deepseek-v4-pro-\d{4}"

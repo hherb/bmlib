@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -59,6 +60,26 @@ class TestTokenTracker:
         assert abs(s.total_cost_usd - 0.004) < 1e-9
         assert "test:model" in s.by_model
         assert s.by_model["test:model"]["calls"] == 2
+
+    def test_a_call_with_no_known_price_is_counted_not_costed(self):
+        tracker = TokenTracker()
+        at = datetime(2027, 1, 4, 2, tzinfo=UTC)
+        tracker.record_usage("a:m", 100, 50, cost=0.25, at=at)
+        tracker.record_usage("a:m", 100, 50, cost=None)
+        tracker.record_usage("b:m", 100, 50)  # a cost left out is unknown
+        tracker.record_usage("c:m", 100, 50, cost=0.0)  # free is a price
+
+        s = tracker.get_summary()
+        assert (s.total_cost_usd, s.unpriced_calls, s.call_count) == (0.25, 2, 4)
+        assert {
+            model: (row["cost_usd"], row["unpriced_calls"], row["calls"])
+            for model, row in s.by_model.items()
+        } == {"a:m": (0.25, 1, 2), "b:m": (0.0, 1, 1), "c:m": (0.0, 0, 1)}
+        records = tracker.get_recent_records(4)
+        assert [record.cost_usd for record in records] == [0.25, None, None, 0.0]
+        assert records[0].timestamp == at
+        tracker.reset()
+        assert tracker.get_summary().unpriced_calls == 0
 
     def test_reset(self):
         tracker = TokenTracker()
@@ -505,63 +526,6 @@ class TestDefaultModelsAnswer:
         from bmlib.llm.providers.deepseek import DeepSeekProvider
 
         assert DeepSeekProvider(api_key="k").default_model == "deepseek-flash"
-
-
-class TestDeepSeekPrices:
-    """The peak price with nothing cached, so a cost is never understated (#995)."""
-
-    @pytest.mark.parametrize(
-        ("model", "cost"),
-        [
-            ("deepseek-flash", 1.5),
-            ("deepseek-v4-pro", 5.28),
-            ("deepseek-chat", 1.5),
-            ("deepseek-reasoner", 1.5),
-        ],
-    )
-    def test_a_million_tokens_each_way(self, model: str, cost: float) -> None:
-        from bmlib.llm.providers.deepseek import DeepSeekProvider
-
-        provider = DeepSeekProvider(api_key="k")
-        assert provider.calculate_cost(model, 1_000_000, 1_000_000) == pytest.approx(cost)
-
-
-class TestAnthropicFallbackPricingWarning:
-    """Estimated pricing for unknown models must be visible, not silent."""
-
-    def test_unknown_model_pricing_warns(self, caplog):
-        import logging
-
-        from bmlib.llm.providers.anthropic import AnthropicProvider
-
-        provider = AnthropicProvider(api_key="test-key")
-        with caplog.at_level(logging.WARNING, logger="bmlib.llm.providers.anthropic"):
-            pricing = provider.get_model_pricing("claude-future-99")
-        assert pricing == provider._FALLBACK_PRICING
-        assert any("claude-future-99" in rec.message for rec in caplog.records)
-
-    def test_unknown_model_warns_only_once(self, caplog):
-        import logging
-
-        from bmlib.llm.providers.anthropic import AnthropicProvider
-
-        provider = AnthropicProvider(api_key="test-key")
-        with caplog.at_level(logging.WARNING, logger="bmlib.llm.providers.anthropic"):
-            provider.get_model_pricing("claude-future-99")
-            provider.get_model_pricing("claude-future-99")
-        warnings = [r for r in caplog.records if "claude-future-99" in r.message]
-        assert len(warnings) == 1
-
-    def test_known_model_does_not_warn(self, caplog):
-        import logging
-
-        from bmlib.llm.providers.anthropic import AnthropicProvider
-
-        provider = AnthropicProvider(api_key="test-key")
-        known = next(iter(provider.MODEL_PRICING))
-        with caplog.at_level(logging.WARNING, logger="bmlib.llm.providers.anthropic"):
-            provider.get_model_pricing(known)
-        assert not caplog.records
 
 
 class TestAnthropicListModelsCacheIsolation:
