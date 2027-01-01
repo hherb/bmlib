@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import sys
+from datetime import datetime
 
+from bmlib.llm.pricing import cost_of
 from bmlib.llm.providers.anthropic import AnthropicProvider
 from bmlib.llm.providers.deepseek import DeepSeekProvider
 from bmlib.llm.providers.gemini import GeminiProvider
@@ -21,28 +24,21 @@ PROVIDERS = {
     "openai": OpenAIProvider,
 }
 
+#: At DeepSeek's peak hours, and at the weekend, when it has none.
+TIMES = ("2027-01-04T02:00:00+00:00", "2027-01-02T02:00:00+00:00")
+
 
 def main() -> int:
     tables = {}
     costs = []
     for key, cls in PROVIDERS.items():
-        # **Constructed properly, not `__new__`-ed.** The constructors only
-        # resolve a key and initialise caches — the SDK client is created lazily —
-        # so no request happens, while `__new__` skips the fields the fallback
-        # path needs (`_pricing_warned`).
-        provider = cls()
-        table = {
-            model: [
-                cls.MODEL_PRICING[model].input_cost,
-                cls.MODEL_PRICING[model].output_cost,
-            ]
-            for model in cls.MODEL_PRICING
+        provider = cls(api_key="k")
+        tables[key] = {
+            model: dataclasses.asdict(pricing) for model, pricing in cls.MODEL_PRICING.items()
         }
-        tables[key] = table
-
-        # Cost arithmetic over a grid, plus the fallback path for a model the
-        # table does not name.
+        # Cost arithmetic over a grid, and a model the table does not name.
         for model in sorted(cls.MODEL_PRICING) + ["a-model-nobody-has-heard-of"]:
+            pricing = provider.get_model_pricing(model)
             for in_tok, out_tok in (
                 (0, 0),
                 (1, 1),
@@ -51,15 +47,20 @@ def main() -> int:
                 (1234, 5678),
                 (1_000_000, 1_000_000),
             ):
-                costs.append(
-                    {
-                        "provider": key,
-                        "model": model,
-                        "input_tokens": in_tok,
-                        "output_tokens": out_tok,
-                        "cost": provider.calculate_cost(model, in_tok, out_tok),
-                    }
-                )
+                for at in TIMES:
+                    cost = None
+                    if pricing is not None:
+                        cost = cost_of(pricing, in_tok, out_tok, at=datetime.fromisoformat(at))
+                    costs.append(
+                        {
+                            "provider": key,
+                            "model": model,
+                            "input_tokens": in_tok,
+                            "output_tokens": out_tok,
+                            "at": at,
+                            "cost": cost,
+                        }
+                    )
     json.dump({"tables": tables, "costs": costs}, sys.stdout, indent=1, sort_keys=True)
     sys.stdout.write("\n")
     return 0

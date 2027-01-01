@@ -36,8 +36,8 @@ pub struct TokenUsageRecord {
     pub output_tokens: i64,
     /// When the call was recorded.
     pub timestamp: DateTime<Utc>,
-    /// What it cost, as the provider priced it.
-    pub cost_usd: f64,
+    /// What it cost in US dollars; `None` is not known, `0.0` is free.
+    pub cost_usd: Option<f64>,
 }
 
 /// One model's share of the total.
@@ -47,10 +47,12 @@ pub struct ModelUsage {
     pub input_tokens: i64,
     /// Tokens it generated.
     pub output_tokens: i64,
-    /// What it cost.
+    /// What its priced calls cost.
     pub cost_usd: f64,
     /// How many calls it answered.
     pub calls: i64,
+    /// How many of them have no known cost, and are not in `cost_usd`.
+    pub unpriced_calls: i64,
 }
 
 /// An aggregate over every recorded call.
@@ -62,7 +64,8 @@ pub struct TokenUsageSummary {
     pub total_output_tokens: i64,
     /// Their sum.
     pub total_tokens: i64,
-    /// Total cost.
+    /// What the priced calls cost. Read it with `unpriced_calls`: $0.00 with
+    /// unpriced calls is not free.
     pub total_cost_usd: f64,
     /// How many calls were recorded.
     pub call_count: i64,
@@ -72,6 +75,8 @@ pub struct TokenUsageSummary {
     /// rendering the breakdown gets the same order twice, and a test can compare
     /// it without sorting.
     pub by_model: BTreeMap<String, ModelUsage>,
+    /// How many calls have no known cost, and are not in `total_cost_usd`.
+    pub unpriced_calls: i64,
 }
 
 #[derive(Debug, Default)]
@@ -98,8 +103,14 @@ impl TokenTracker {
         TokenTracker::default()
     }
 
-    /// Record one call.
-    pub fn record_usage(&self, model: &str, input_tokens: i64, output_tokens: i64, cost: f64) {
+    /// Record one call. A `cost` of `None` is not known, `0.0` is free.
+    pub fn record_usage(
+        &self,
+        model: &str,
+        input_tokens: i64,
+        output_tokens: i64,
+        cost: Option<f64>,
+    ) {
         let mut inner = self.inner.lock().expect("tracker lock");
         inner.records.push(TokenUsageRecord {
             model: model.to_string(),
@@ -113,7 +124,7 @@ impl TokenTracker {
         });
         inner.total_input += input_tokens;
         inner.total_output += output_tokens;
-        inner.total_cost += cost;
+        inner.total_cost += cost.unwrap_or(0.0);
     }
 
     /// An aggregate over every recorded call.
@@ -125,8 +136,9 @@ impl TokenTracker {
             let entry = by_model.entry(record.model.clone()).or_default();
             entry.input_tokens += record.input_tokens;
             entry.output_tokens += record.output_tokens;
-            entry.cost_usd += record.cost_usd;
+            entry.cost_usd += record.cost_usd.unwrap_or(0.0);
             entry.calls += 1;
+            entry.unpriced_calls += i64::from(record.cost_usd.is_none());
         }
         TokenUsageSummary {
             total_input_tokens: inner.total_input,
@@ -136,6 +148,7 @@ impl TokenTracker {
             total_tokens: inner.total_input + inner.total_output,
             total_cost_usd: inner.total_cost,
             call_count: inner.records.len() as i64,
+            unpriced_calls: by_model.values().map(|usage| usage.unpriced_calls).sum(),
             by_model,
         }
     }

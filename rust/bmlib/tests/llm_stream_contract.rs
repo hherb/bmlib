@@ -94,6 +94,8 @@ fn every_case_gives_its_deltas_and_response() {
                     "thinking": response.thinking,
                     "input_tokens": response.input_tokens,
                     "output_tokens": response.output_tokens,
+                    "cached_input_tokens": response.cached_input_tokens,
+                    "cache_write_tokens": response.cache_write_tokens,
                     "stop_reason": response.stop_reason,
                 });
                 if got != case["response"] {
@@ -111,5 +113,5 @@ fn every_case_gives_its_deltas_and_response() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     // No case is skipped: every protocol in the fixture is read.
-    assert_eq!(run, 29, "cases run");
+    assert_eq!(run, 32, "cases run");
 }

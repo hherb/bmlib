@@ -16,8 +16,9 @@
 
 """Thread-safe token usage and cost tracking.
 
-Maintains a running total of token usage and estimated costs across all
-LLM calls during a session.
+Maintains a running total of token usage and costs across all LLM calls
+during a session. A call with no known price has no cost, and the total says
+how many it leaves out.
 
 Usage::
 
@@ -51,12 +52,17 @@ class TokenUsageRecord:
     input_tokens: int
     output_tokens: int
     timestamp: datetime = field(default_factory=lambda: datetime.now(tz=UTC))
-    cost_usd: float = 0.0
+    cost_usd: float | None = None
 
 
 @dataclass
 class TokenUsageSummary:
-    """Aggregate summary of token usage."""
+    """Aggregate summary of token usage.
+
+    ``total_cost_usd`` leaves out the ``unpriced_calls``, whose cost is not
+    known, so read the two together: $0.00 with unpriced calls is not free.
+    Each ``by_model`` entry has both too.
+    """
 
     total_input_tokens: int = 0
     total_output_tokens: int = 0
@@ -64,6 +70,7 @@ class TokenUsageSummary:
     total_cost_usd: float = 0.0
     call_count: int = 0
     by_model: dict[str, dict] = field(default_factory=dict)
+    unpriced_calls: int = 0
 
 
 class TokenTracker:
@@ -75,33 +82,46 @@ class TokenTracker:
         self._total_input = 0
         self._total_output = 0
         self._total_cost = 0.0
+        self._unpriced = 0
 
     def record_usage(
         self,
         model: str,
         input_tokens: int,
         output_tokens: int,
-        cost: float = 0.0,
+        cost: float | None = None,
+        at: datetime | None = None,
     ) -> None:
-        """Record token usage for a single LLM call."""
+        """Record token usage for a single LLM call.
+
+        Args:
+            model: The model, as ``provider:model``.
+            input_tokens: The prompt's tokens.
+            output_tokens: The answer's tokens.
+            cost: What the call cost in US dollars; ``None`` is not known,
+                ``0.0`` is free.
+            at: When it was made; now, if left out.
+        """
         record = TokenUsageRecord(
             model=model,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            timestamp=at or datetime.now(tz=UTC),
             cost_usd=cost,
         )
         with self._lock:
             self._records.append(record)
             self._total_input += input_tokens
             self._total_output += output_tokens
-            self._total_cost += cost
+            self._total_cost += cost or 0.0
+            self._unpriced += cost is None
 
         logger.debug(
-            "Recorded usage: %s, in=%d, out=%d, cost=$%.6f",
+            "Recorded usage: %s, in=%d, out=%d, cost=%s",
             model,
             input_tokens,
             output_tokens,
-            cost,
+            "unknown" if cost is None else f"${cost:.6f}",
         )
 
     def get_summary(self) -> TokenUsageSummary:
@@ -115,11 +135,13 @@ class TokenTracker:
                         "output_tokens": 0,
                         "cost_usd": 0.0,
                         "calls": 0,
+                        "unpriced_calls": 0,
                     }
                 by_model[record.model]["input_tokens"] += record.input_tokens
                 by_model[record.model]["output_tokens"] += record.output_tokens
-                by_model[record.model]["cost_usd"] += record.cost_usd
+                by_model[record.model]["cost_usd"] += record.cost_usd or 0.0
                 by_model[record.model]["calls"] += 1
+                by_model[record.model]["unpriced_calls"] += record.cost_usd is None
 
             return TokenUsageSummary(
                 total_input_tokens=self._total_input,
@@ -128,6 +150,7 @@ class TokenTracker:
                 total_cost_usd=self._total_cost,
                 call_count=len(self._records),
                 by_model=by_model,
+                unpriced_calls=self._unpriced,
             )
 
     def reset(self) -> None:
@@ -137,6 +160,7 @@ class TokenTracker:
             self._total_input = 0
             self._total_output = 0
             self._total_cost = 0.0
+            self._unpriced = 0
 
     def get_recent_records(self, count: int = 10) -> list[TokenUsageRecord]:
         """Return the *count* most recent usage records, oldest first.

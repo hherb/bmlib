@@ -44,10 +44,12 @@ pub const CANCELLED_STOP_REASON: &str = "cancelled";
 /// An OpenAI-compatible server reports token usage on a stream only when the
 /// request carries `stream_options: {"include_usage": true}`, and some servers
 /// refuse that field as unknown. So it is sent only to the providers listed
-/// here, whose OpenAI-compatible APIs document it. The Python keeps the same
+/// here, whose OpenAI-compatible APIs document it, or accept it as Gemini's does
+/// (measured 2027-01-01, #996: it sends no usage unasked). Mistral's API has no
+/// such field and describes `usage` as part of a chunk. The Python keeps the same
 /// list. Both languages speak Ollama's native API, whose stream reports usage
 /// unasked, so the `ollama` entry has no effect in either.
-pub const STREAM_USAGE_PROVIDERS: &[&str] = &["openai", "deepseek", "ollama"];
+pub const STREAM_USAGE_PROVIDERS: &[&str] = &["openai", "deepseek", "gemini", "ollama"];
 
 /// What joins two of Anthropic's reasoning blocks, as Python's `chat()` joins
 /// them.
@@ -93,6 +95,8 @@ pub struct StreamState {
     thinking_parts: Vec<String>,
     input_tokens: i64,
     output_tokens: i64,
+    cached_input_tokens: i64,
+    cache_write_tokens: i64,
     stop_reason: Option<String>,
     /// Whether the protocol's end marker has arrived.
     complete: bool,
@@ -108,6 +112,50 @@ fn text_of<'a>(obj: Option<&'a Value>, key: &str) -> &'a str {
 /// `obj[key]` as a token count, when it is an integer.
 fn count_of(obj: Option<&Value>, key: &str) -> Option<i64> {
     obj.and_then(|o| o.get(key)).and_then(Value::as_i64)
+}
+
+/// What an OpenAI-compatible `usage` states; `None` is not stated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct OpenAiUsage {
+    pub(crate) input_tokens: Option<i64>,
+    pub(crate) output_tokens: Option<i64>,
+    pub(crate) cached_input_tokens: Option<i64>,
+    pub(crate) cache_write_tokens: Option<i64>,
+}
+
+/// Read an OpenAI-compatible `usage`.
+///
+/// Gemini leaves its thinking tokens out of `completion_tokens` and counts them
+/// in `total_tokens` alone (2 stated, 269 billed; #996), so the output is the
+/// total less the prompt where that is the larger. Cached and written tokens are
+/// part of the prompt; more of them than the prompt holds is no count to bill
+/// by, and both read as 0.
+pub(crate) fn read_openai_usage(usage: Option<&Value>) -> OpenAiUsage {
+    let count = |obj: Option<&Value>, key: &str| count_of(obj, key).filter(|n| *n >= 0);
+    let prompt = count(usage, "prompt_tokens");
+    let mut output = count(usage, "completion_tokens");
+    if let (Some(prompt), Some(total)) = (prompt, count(usage, "total_tokens")) {
+        if total - prompt > output.unwrap_or(0) {
+            output = Some(total - prompt);
+        }
+    }
+    let details = usage.and_then(|u| u.get("prompt_tokens_details"));
+    // `prompt_cache_hit_tokens` is DeepSeek's name for it.
+    let mut cached =
+        count(details, "cached_tokens").or_else(|| count(usage, "prompt_cache_hit_tokens"));
+    let mut written = count(details, "cache_write_tokens");
+    let in_cache = cached.unwrap_or(0).saturating_add(written.unwrap_or(0));
+    if in_cache > prompt.unwrap_or(0) {
+        log::debug!("usage counts more cached tokens than the prompt has: {usage:?}");
+        cached = Some(0);
+        written = Some(0);
+    }
+    OpenAiUsage {
+        input_tokens: prompt,
+        output_tokens: output,
+        cached_input_tokens: cached,
+        cache_write_tokens: written,
+    }
 }
 
 /// The message for an `error` event or object, quoting the server.
@@ -140,6 +188,8 @@ impl StreamState {
             thinking_parts: Vec::new(),
             input_tokens: 0,
             output_tokens: 0,
+            cached_input_tokens: 0,
+            cache_write_tokens: 0,
             stop_reason: None,
             complete: false,
         }
@@ -283,13 +333,13 @@ impl StreamState {
                 self.complete = true;
             }
         }
-        let usage = event.get("usage");
-        if let Some(prompt) = count_of(usage, "prompt_tokens") {
-            self.input_tokens = prompt;
-        }
-        if let Some(completion) = count_of(usage, "completion_tokens") {
-            self.output_tokens = completion;
-        }
+        let usage = read_openai_usage(event.get("usage"));
+        self.input_tokens = usage.input_tokens.unwrap_or(self.input_tokens);
+        self.output_tokens = usage.output_tokens.unwrap_or(self.output_tokens);
+        self.cached_input_tokens = usage
+            .cached_input_tokens
+            .unwrap_or(self.cached_input_tokens);
+        self.cache_write_tokens = usage.cache_write_tokens.unwrap_or(self.cache_write_tokens);
         Ok(deltas)
     }
 
@@ -369,6 +419,8 @@ impl StreamState {
             } else {
                 Some(thinking)
             },
+            cached_input_tokens: self.cached_input_tokens,
+            cache_write_tokens: self.cache_write_tokens,
         }
         .with_derived_total())
     }

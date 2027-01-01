@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+import json
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -158,6 +160,11 @@ class TestChat:
         call_kwargs = mock_client.chat.completions.create.call_args.kwargs
         sent_messages = call_kwargs["messages"]
         assert any(m["role"] == "system" for m in sent_messages)
+
+
+def _usage(**extra: Any) -> dict[str, Any]:
+    """A usage object of 100 tokens in and 20 out, with *extra* fields."""
+    return {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120, **extra}
 
 
 def _served(body: bytes, content_type: str = "application/json"):
@@ -317,6 +324,55 @@ class TestAnErrorShaped200IsTheServers:
         )
         result = p.chat([LLMMessage(role="user", content="Hi")])
         assert (result.content, result.input_tokens, result.output_tokens) == ("hi", 0, 0)
+
+    @pytest.mark.parametrize(
+        ("usage", "counts"),
+        [
+            # Gemini leaves its thinking out of completion_tokens (#996).
+            ({"prompt_tokens": 37, "completion_tokens": 2, "total_tokens": 306}, (37, 269, 0, 0)),
+            (
+                {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
+                (100, 20, 0, 0),
+            ),
+            ({"prompt_tokens": 100, "completion_tokens": 20}, (100, 20, 0, 0)),
+            ({"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 90}, (100, 20, 0, 0)),
+            ({"prompt_tokens": -1, "completion_tokens": 20}, (0, 20, 0, 0)),
+            (
+                _usage(prompt_tokens_details={"cached_tokens": 64, "cache_write_tokens": 30}),
+                (100, 20, 64, 30),
+            ),
+            (_usage(prompt_cache_hit_tokens=64), (100, 20, 64, 0)),
+            (
+                _usage(prompt_tokens_details={"cached_tokens": 0}, prompt_cache_hit_tokens=64),
+                (100, 20, 0, 0),
+            ),
+            (_usage(prompt_tokens_details=None, prompt_cache_hit_tokens=64), (100, 20, 64, 0)),
+            # More than the whole prompt is no count to bill by.
+            (
+                _usage(prompt_tokens_details={"cached_tokens": 90, "cache_write_tokens": 30}),
+                (100, 20, 0, 0),
+            ),
+        ],
+    )
+    def test_what_usage_is_read_as(self, StubProvider, usage, counts):
+        p = StubProvider(api_key="k")
+        p._client = _served(
+            json.dumps({"choices": [{"message": {"content": "hi"}}], "usage": usage}).encode()
+        )
+        r = p.chat([LLMMessage(role="user", content="Hi")])
+        assert counts == (
+            r.input_tokens,
+            r.output_tokens,
+            r.cached_input_tokens,
+            r.cache_write_tokens,
+        )
+
+    def test_a_cached_count_that_is_a_bool_is_not_stated(self):
+        # Asked of the reader: the openai SDK makes it 1 before chat() sees it.
+        from bmlib.llm.stream import read_openai_usage
+
+        usage = read_openai_usage(_usage(prompt_tokens_details={"cached_tokens": True}))
+        assert usage.cached_input_tokens is None
 
     def test_a_finish_reason_that_is_not_text_is_none(self, StubProvider):
         p = StubProvider(api_key="k")

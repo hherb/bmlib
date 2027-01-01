@@ -28,7 +28,7 @@ class MistralProvider(OpenAICompatibleProvider):
 
     PROVIDER_NAME = "mistral"
     DISPLAY_NAME = "Mistral AI"
-    DESCRIPTION = "Mistral models (Large, Small, Codestral)"
+    DESCRIPTION = "Mistral models (Large, Small, Ministral)"
     WEBSITE_URL = "https://console.mistral.ai"
     SETUP_INSTRUCTIONS = "Get API key from console.mistral.ai/api-keys"
 
@@ -36,40 +36,36 @@ class MistralProvider(OpenAICompatibleProvider):
     DEFAULT_BASE_URL = "https://api.mistral.ai/v1"
     DEFAULT_MODEL = "mistral-large-latest"
 
+    # From https://docs.mistral.ai/inference/pricing on 2027-01-01. Each model's
+    # own page names its `-latest` alias.
     MODEL_PRICING = {
-        "mistral-large-latest": ModelPricing(input_cost=2.0, output_cost=6.0),
-        "mistral-small-latest": ModelPricing(input_cost=0.1, output_cost=0.3),
-        "codestral-latest": ModelPricing(input_cost=0.3, output_cost=0.9),
-        "ministral-8b-latest": ModelPricing(input_cost=0.1, output_cost=0.1),
-        "pixtral-large-latest": ModelPricing(input_cost=2.0, output_cost=6.0),
+        "mistral-large-latest": ModelPricing(0.70, 2.10, 0.07),
+        "mistral-large-4-0": ModelPricing(0.70, 2.10, 0.07),
+        "mistral-small-latest": ModelPricing(0.15, 0.60),
+        "mistral-small-2603": ModelPricing(0.15, 0.60),
+        "ministral-8b-latest": ModelPricing(0.15, 0.15),
+        "ministral-8b-2512": ModelPricing(0.15, 0.15),
     }
 
     FALLBACK_MODELS = [
         ModelMetadata(
             model_id="mistral-large-latest",
             display_name="Mistral Large",
-            context_window=128_000,
-            pricing=ModelPricing(input_cost=2.0, output_cost=6.0),
+            context_window=1_000_000,
+            pricing=MODEL_PRICING["mistral-large-latest"],
             capabilities=ProviderCapabilities(
                 supports_streaming=True,
                 supports_vision=True,
                 supports_function_calling=True,
                 supports_system_messages=True,
-                max_context_window=128_000,
+                max_context_window=1_000_000,
             ),
         ),
         ModelMetadata(
             model_id="mistral-small-latest",
             display_name="Mistral Small",
-            context_window=128_000,
-            pricing=ModelPricing(input_cost=0.1, output_cost=0.3),
-            capabilities=ProviderCapabilities(supports_streaming=True),
-        ),
-        ModelMetadata(
-            model_id="codestral-latest",
-            display_name="Codestral",
             context_window=256_000,
-            pricing=ModelPricing(input_cost=0.3, output_cost=0.9),
+            pricing=MODEL_PRICING["mistral-small-latest"],
             capabilities=ProviderCapabilities(supports_streaming=True),
         ),
     ]

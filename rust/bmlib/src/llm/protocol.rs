@@ -417,21 +417,13 @@ pub fn parse_openai_response(
         })
         .unwrap_or_default();
 
-    let usage = body.get("usage");
-    let input_tokens = usage
-        .and_then(|u| u.get("prompt_tokens"))
-        .and_then(Value::as_i64)
-        .unwrap_or(0);
-    let output_tokens = usage
-        .and_then(|u| u.get("completion_tokens"))
-        .and_then(Value::as_i64)
-        .unwrap_or(0);
+    let usage = crate::llm::stream::read_openai_usage(body.get("usage"));
 
     Ok(crate::llm::data_types::LLMResponse {
         content,
         model: model.to_string(),
-        input_tokens,
-        output_tokens,
+        input_tokens: usage.input_tokens.unwrap_or(0),
+        output_tokens: usage.output_tokens.unwrap_or(0),
         total_tokens: 0,
         stop_reason: choice
             .get("finish_reason")
@@ -444,6 +436,8 @@ pub fn parse_openai_response(
             Some(tool_calls)
         },
         thinking,
+        cached_input_tokens: usage.cached_input_tokens.unwrap_or(0),
+        cache_write_tokens: usage.cache_write_tokens.unwrap_or(0),
     }
     .with_derived_total())
 }
@@ -687,6 +681,8 @@ pub fn parse_anthropic_response(
         } else {
             Some(thinking_parts.join(crate::llm::stream::THINKING_BLOCK_SEPARATOR))
         },
+        cached_input_tokens: 0,
+        cache_write_tokens: 0,
     }
     .with_derived_total())
 }
@@ -892,6 +888,8 @@ pub fn parse_ollama_response(
             Some(tool_calls)
         },
         thinking,
+        cached_input_tokens: 0,
+        cache_write_tokens: 0,
     }
     .with_derived_total())
 }

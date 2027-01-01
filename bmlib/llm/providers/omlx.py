@@ -19,10 +19,7 @@
 from __future__ import annotations
 
 from bmlib.llm.context_window import ModelLimits, as_dict, fetch_model_limits
-from bmlib.llm.providers.base import ModelPricing
 from bmlib.llm.providers.openai_compat import OpenAICompatibleProvider
-
-_FREE_PRICING = ModelPricing(input_cost=0.0, output_cost=0.0)
 
 
 class OmlxProvider(OpenAICompatibleProvider):
@@ -37,8 +34,6 @@ class OmlxProvider(OpenAICompatibleProvider):
     DEFAULT_BASE_URL = "http://127.0.0.1:8000/v1"
     # oMLX names no default model; this is one worth trying first (as in Rust).
     DEFAULT_MODEL = "Inkling-2-Mini-oQ4e-mtp"
-
-    _FALLBACK_PRICING = _FREE_PRICING
 
     @property
     def is_local(self) -> bool:
