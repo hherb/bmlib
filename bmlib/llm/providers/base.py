@@ -29,6 +29,7 @@ from types import FrameType
 from typing import TYPE_CHECKING
 
 from bmlib.llm.context_window import ModelLimits, known_context_window
+from bmlib.llm.pricing import ModelPricing as ModelPricing  # re-exported: it was defined here
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -51,14 +52,6 @@ class ProviderCapabilities:
     supports_vision: bool = False
     supports_system_messages: bool = True
     max_context_window: int = 128_000
-
-
-@dataclass
-class ModelPricing:
-    """Cost per million tokens (USD)."""
-
-    input_cost: float = 0.0
-    output_cost: float = 0.0
 
 
 @dataclass
