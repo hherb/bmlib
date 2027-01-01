@@ -1,10 +1,10 @@
 # bmlib API Manual
 
-**Version 0.15.1** | **License: AGPL-3.0-or-later** | **Python >=3.11**
+**Version 0.16.0** | **License: AGPL-3.0-or-later** | **Python >=3.11**
 
 bmlib is a shared Python library for biomedical literature tools. It provides LLM abstraction, quality assessment (including full-text agents that locate every quote the model gives in the paper), transparency analysis, full-text retrieval and canonical text, in-process embedding, a shared paper library, database utilities, and publication ingestion/sync.
 
-This manual describes `main`. A section marked *(unreleased)* is on `main` but not yet on PyPI; [`CHANGELOG.md`](../../CHANGELOG.md#unreleased) lists those. 0.15.0 moves stored data: `RENDERER_VERSION` is 13, `JATS_CANONICAL_VERSION` 8, `HTML_CANONICAL_VERSION` 2 and `PDF_CANONICAL_VERSION` 9, so after an upgrade from 0.14.0 cached full texts re-render and stored JATS, HTML and PDF canonical texts re-derive.
+This manual describes `main`. A section marked *(unreleased)* is on `main` but not yet on PyPI; [`CHANGELOG.md`](../../CHANGELOG.md#unreleased) lists those. 0.16.0 moves no stored text, but a stored `find_passage` verdict may no longer hold (`CONTRADICTION_RULES_VERSION` is 9). 0.15.0 moved stored data: `RENDERER_VERSION` is 13, `JATS_CANONICAL_VERSION` 8, `HTML_CANONICAL_VERSION` 2 and `PDF_CANONICAL_VERSION` 9, so after an upgrade from 0.14.0 cached full texts re-render and stored JATS, HTML and PDF canonical texts re-derive.
 
 A Rust port lives in `rust/bmlib/`; its manual is [`rust/bmlib/docs/manual/`](../../rust/bmlib/docs/manual/index.md).
 

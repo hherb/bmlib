@@ -3,7 +3,7 @@
 Before the steps below, run `scripts/check_llm_prices.py` (#996): it names each
 built-in LLM price that no longer matches the listed one.
 
-**Cutting a release** (0.4.0 through 0.15.0 were all cut this way; run
+**Cutting a release** (0.4.0 through 0.16.0 were all cut this way; run
 `cargo publish -p bmlib --dry-run` first, since it names yanked versions in
 `Cargo.lock`, and count the markers with `git ls-files`, since a grep of
 the tree also counts scratch files): bump the

@@ -889,7 +889,7 @@ pub fn bmlib_build_info() -> BmlibBuildInfo {
     }
 }
 
-/// The Rust workspace version these bindings were built from (`0.6.0` …),
+/// The Rust workspace version these bindings were built from (`0.7.0` …),
 /// which bmlib-ffi and the bmlib crate share. Not Python bmlib's version, and
 /// the same for every commit of one version, so it cannot tell two builds
 /// apart: [`bmlib_build_info`] carries the commit.

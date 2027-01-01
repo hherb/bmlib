@@ -1,29 +1,28 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2027-01-01 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
-0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
+_Last updated: 2027-01-02 (**0.16.0 and crate 0.7.0 are cut on `release/0.16.0`,
+not yet published**; 0.15.1 is on PyPI, crate 0.6.0 on crates.io)._
 
 **StudyAnalyzer pins `7212a9cb` (PR #998, read 2027-01-01)**, so it has every PR up
 to there; what it still owes below is the work a pin does not do.
 
-## OpenAI after 2027-01-14 (#999, #730)
+## Release 0.16.0: before 2027-01-14 (#999, #730)
 
-Both languages; DECISIONS *llm — OpenAI's reasoning models*. OpenAI ends
-`gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and every later
-model probed refused bmlib's request. The fix is not released.
+OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day; from then
+on 0.15.1 and crate 0.6.0 can use no OpenAI model.
 
-- **Release before 2027-01-14**, and re-pin: after it 0.15.1 and crate 0.6.0 can
-  use no OpenAI model. **In the way**: the OpenRouter question below, and the
-  crate is due as 0.7.0. The maintainer's call whether to release without the
-  answer: bmlib asks OpenRouter for nothing unless an app calls `refresh_prices`.
-- **Next: measure the default** (the maintainer's ask of 2027-01-01).
-  `gpt-6-luna` against `gpt-6.1-terra` and `gpt-6.2-sol` on 48 ROBoto2 papers with
-  `spikes/deepseek-thinking/`'s harness. About $11 at each model's default effort
-  ($0.34, $3.40, $6.80, from Luna's measured token counts; the others may write
-  more). **Ask before spending it.**
-- **Owed downstream**: an app that stores `gpt-4o` as its user's choice moves it
-  to another model. bmlibrarian_lite's phone apps build their own requests
-  (hherb/bmlibrarian_lite#865).
+- **Steps left** ([`docs/RELEASING.md`](docs/RELEASING.md)): merge the release PR,
+  tag, create the GitHub release, approve the `pypi` gate, `cargo publish`. The
+  Swift and Android packages need the maintainer's set-up first (below, *bmlib-ffi
+  as packages*); `gh workflow run release-ffi.yml --ref v0.16.0` finishes them
+  later.
+- **The default was measured** (2027-01-02, `spikes/openai-models/FINDINGS.md`):
+  on 48 trials `gpt-6-luna` was not beaten by `gpt-6.1-terra` or `gpt-6.2-sol`.
+  **To watch**: its longest PICO replies were 3,031 and 3,318 tokens, of a ceiling
+  of 4,096.
+- **Owed downstream**: re-pin before that day. An app that stores `gpt-4o` as its
+  user's choice moves it to another model. bmlibrarian_lite's phone apps build
+  their own requests (hherb/bmlibrarian_lite#865).
 - After 2027-01-14: drop the `gpt-4o` rows from both price tables and
   `gpt-4o-mini` from both context-window tables.
 
@@ -33,10 +32,11 @@ Both languages; the manual's *What a call costs*, DECISIONS *llm — what a call
 costs*. An app calls `refresh_prices(provider, path)` and gets that provider's
 prices from OpenRouter; an unknown price is `None`, never a guess.
 
-- **Owed by the maintainer before a release**: ask OpenRouter whether apps may
-  read its list. Its terms forbid automated tools "to scrape or copy any
-  information on the Site or the Services"; the address is its documented, public
-  API. Without a yes, the built-in prices still work.
+- **Owed by the maintainer**, and no longer before a release (the call of
+  2027-01-02): ask OpenRouter whether apps may read its list. Its terms forbid
+  automated tools "to scrape or copy any information on the Site or the
+  Services"; the address is its documented, public API. Without a yes, the
+  built-in prices still work.
 - **Before each release**: run `scripts/check_llm_prices.py` (it agreed on
   2027-01-01) and settle a difference on the provider's own page.
 - **Not measured**: Mistral's usage counts (the key answers 402), and whether
@@ -106,8 +106,7 @@ backup carries the keys to a new phone; not synced to iCloud.
   `docs/superpowers/specs/2026-12-29-ffi-distribution-design.md`): files on the
   release, `hherb/bmlib-swift` and `org.bmlib:bmlib-android` on Maven Central
   (`bmlib.org` has to stay registered), AGPL with no exception.
-  - **The next release that is to publish it needs crate 0.7.0**, not 0.6.1:
-    the settled contract breaks 0.6.0's.
+  - **Crate 0.7.0, with bmlib 0.16.0, is the first it can go out with.**
   - **Owed by the maintainer first** (the README's *Publishing*, steps 1 to 5):
     the namespace, a token, a signing key, the deploy key, the two environments,
     then a `maven_trial` run. **Never run**: the three publishing jobs.
@@ -393,15 +392,15 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.15.1, on PyPI and tagged (2026-12-30).**
+- **Version 0.16.0, cut 2027-01-02, not yet on PyPI.**
   The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only
   `bmlib/__init__.py` is guarded by anything but this list.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
-  stored full text, 0.15.1 nothing.
-- **Tests on branch `fix/openai-gpt6-999`**, the last measured (2027-01-01): Python
+  stored full text, 0.16.0 only `find_passage` verdicts.
+- **Tests on branch `release/0.16.0`**, the last measured (2027-01-02): Python
   13,356 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
   0.15.20 and mypy clean. Rust: workspace 2,197 passed and 14 ignored, the crate
   with `pdf,html,keyring,meca` 2,238 and 15 (**the default features skip every

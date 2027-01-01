@@ -210,7 +210,7 @@ is one that runs the source's exponent into its number (`103` for `10³`), as
 near-verbatim elsewhere first, and rejected so only when no other place is
 accepted. Since #971 a near-verbatim window that leaves out the passage's
 opening article is tested past the source's article too (`Non-a priori …`).
-Since #972 *(unreleased)* the occurrences passed over no longer crowd that
+Since #972 *(0.7.0)* the occurrences passed over no longer crowd that
 other place out of the search, however many there are up to 64.
 `fold_char`, `normalize_with_offsets` and `occurs_once` are the
 public normalisation, as in Python.

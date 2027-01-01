@@ -38,7 +38,7 @@ It covers the plumbing such a tool would otherwise rewrite:
 
 | | Python package `bmlib` | Rust crate `bmlib` |
 |---|---|---|
-| **Version** | 0.15.1 | 0.6.0, released with Python 0.15.0 (0.5.0 was never published) |
+| **Version** | 0.16.0 | 0.7.0, released with Python 0.16.0 |
 | **Requires** | Python ≥ 3.11 | Rust ≥ 1.85 (edition 2021) |
 | **Install** | `pip install bmlib` | `cargo add bmlib` |
 | **Source** | [`bmlib/`](bmlib/) | [`rust/bmlib/`](rust/bmlib/) |
@@ -99,37 +99,28 @@ models and `SectionSegmenter` all import on a core install.
 | `dev` | `pip install bmlib[dev]` | pytest, pytest-cov, ruff, mypy, types-psycopg2, types-psutil |
 | `all` | `pip install bmlib[all]` | Every runtime extra except `embed` (and **not** `dev`). Use `.[all,embed]` for both |
 
-### Upgrading to 0.15
+### Upgrading to 0.16
 
-0.15.0 breaks public APIs in `quality` (RoB 2 D5's `read_second_look` returns
-four lists, not the found passages alone), `publications` (`SourceDescriptor`
-and `FetchedRecord` gain fields, and `FetchedRecord.from_dict()` refuses a
-dictionary an older `to_dict()` wrote), `fulltext` (`JATSAuthorInfo` gains
-`roles`), `library` (a label holding U+061C, U+2028 or U+2029 is refused, and
-a scan reports three more problem kinds) and the Rust crate. Each break is
-listed under [*Changed — breaking*](CHANGELOG.md#changed--breaking) in the
-CHANGELOG.
+**If your app uses OpenAI, upgrade before 2027-01-14.** OpenAI ends `gpt-4o`,
+`gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and earlier versions of
+bmlib can talk to none of their successors. An app that names one of those models
+must name another; the default is now `gpt-6-luna`.
 
-**It moves stored data**: `RENDERER_VERSION` is 13, so every cached full text
-re-renders once on its next read, and `JATS_CANONICAL_VERSION` is 8 (`jats-8`),
-so stored JATS canonical texts, and the chunks, embeddings and citations that
-point into them, re-derive; `HTML_CANONICAL_VERSION` is 2 (`html-2`) and
-`PDF_CANONICAL_VERSION` 9 (`pdf-9`), so stored HTML and PDF canonical texts
-re-derive too. The Markdown and plain-text canonical texts, the chunker and the
-embedding recipe are unchanged. A stored `find_passage` verdict may no longer
-hold (`CONTRADICTION_RULES_VERSION` is 8). `ensure_schema()` adds the
-`publication_record_ids` table, so a record with neither DOI nor PMID is
-stored once. A `europepmc` sync records its days per query, so its first run
-fetches its window again, and one `sync()` over the whole range fetches the
-full texts 0.14.0 missed.
+0.16.0 breaks one thing in Python: **a cost can be `None`**, which means not known,
+in `TokenUsageRecord.cost_usd`, `calculate_cost()`, `get_model_pricing()` and
+`ModelMetadata.pricing`. Show a total with `unpriced_calls` as incomplete. The
+Rust crate has the same break and a few more. Each is listed under
+[*Changed — breaking*](CHANGELOG.md#changed--breaking) in the CHANGELOG.
 
-The new material is mostly in `quality`: the PRISMA 2020 agent, the
-transparency agent and registry-ID finder, RoB 2 a step at a time and the
-appraisal file. The CHANGELOG's 0.15.0 summary says what each change costs. If
-you are upgrading from 0.13 or earlier, read the 0.14.0 summary as well (and
-0.13.0's from 0.12 or earlier, since it makes stored PDF and Markdown canonical
-texts stale). The [unreleased](CHANGELOG.md#unreleased) section covers what is
-on `main` since then.
+The default models of OpenAI and DeepSeek now think before they answer, which
+takes longer and counts against `max_tokens`. **No stored text or embedding goes
+stale**, but a stored `find_passage` verdict may no longer hold
+(`CONTRADICTION_RULES_VERSION` is 9).
+
+If you are upgrading from 0.14 or earlier, read the CHANGELOG's 0.15.0 summary as
+well: it makes cached full texts and stored canonical texts stale. From 0.13 or
+earlier, read 0.14.0's too, and from 0.12 or earlier 0.13.0's. The
+[unreleased](CHANGELOG.md#unreleased) section covers what is on `main` since then.
 
 ## Modules
 

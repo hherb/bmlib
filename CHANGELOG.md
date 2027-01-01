@@ -6,6 +6,35 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.16.0] — 2027-01-02
+
+**OpenAI's GPT-5 and GPT-6 models work, and a call's cost is a price or not
+known.** OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on
+2027-01-14, and bmlib 0.15.1 can talk to none of their successors, so **an app
+that uses OpenAI needs this release before that day**. The default models of
+OpenAI and DeepSeek are now models that think before they answer. Costs use each
+provider's prices of 2027-01-01, and an app can refresh them from OpenRouter's
+public list. Embedding 16 chunks with `bmlib[embed]` takes about 1 GB of memory,
+where it peaked at 8.
+
+**This is a minor bump because public APIs break**: a cost can be `None`, in the
+four places listed under *Changed — breaking*. The Rust crate is released beside
+it as **0.7.0**, from the same merge commit; its notes are in
+`rust/bmlib/CHANGELOG.md`. It is the first crate version with a Swift package and
+an Android library (`rust/bmlib-ffi/README.md`).
+
+**The data answer, which the number cannot give** (checked by diffing the version
+constants against `v0.15.1`):
+
+- **No stored text, embedding or cached full text goes stale.** The renderer, the
+  canonical converters, the chunker and the embedding recipe keep their versions.
+- **A stored `find_passage` verdict may no longer hold**:
+  `CONTRADICTION_RULES_VERSION` is 9 (#972).
+- **A cost an app stored earlier may be a guess**, for any model that was not in
+  the old price tables (#996).
+- **An appraisal file whose reviewer's name is longer than 80 characters is now
+  refused** (#984).
+
 ### Changed — breaking
 
 - **A call whose price bmlib does not know has no cost** (#996, #733; both

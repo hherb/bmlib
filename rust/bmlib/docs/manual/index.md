@@ -1,6 +1,6 @@
 # bmlib (Rust) — Manual
 
-**Crate version 0.6.0** | **License: AGPL-3.0-or-later** | **MSRV 1.85 (edition 2021)**
+**Crate version 0.7.0** | **License: AGPL-3.0-or-later** | **MSRV 1.85 (edition 2021)**
 
 The Rust port of the Python [`bmlib`](../../../../docs/manual/index.md): a
 database abstraction over SQLite and PostgreSQL, citation-marker parsing and
@@ -12,11 +12,11 @@ full-text agents (PICO, PRISMA 2020, transparency statements, RoB 2 and the
 evidence weight), transparency analysis, in-process embedding, API keys in the
 OS keychain, and an LLM client with streaming and malformed-JSON repair.
 
-The pages describe `main`. Version 0.6.0 is released with Python's 0.15.0.
-Version 0.5.0 was cut with Python's 0.14.0 and never published, so crates.io
-goes from 0.4.0 to 0.6.0, and a reader coming from 0.4.0 needs both sections
-of [`CHANGELOG.md`](../../CHANGELOG.md), which also holds what is on `main`
-since.
+The pages describe `main`. Version 0.7.0 is released with Python's 0.16.0.
+Version 0.5.0 was never published, so crates.io goes from 0.4.0 to 0.6.0, and a
+reader coming from 0.4.0 needs every section of
+[`CHANGELOG.md`](../../CHANGELOG.md) since, 0.5.0's too. It also holds what is on
+`main` since.
 
 This manual is the usage guide: what each module is for, how its pieces fit
 together, and where it differs from the Python library. The item-level
@@ -64,7 +64,7 @@ canonical-text model, the JSON repair, the citation formatter) need no feature.
 | `publications` | Fetchers, storage deduplicated by DOI, PMID or the source's own record ID, date-range sync, Retraction Watch, `RetractionIndex`, retraction status | [publications.md](../../../../docs/manual/publications.md) | [publications.md](publications.md) |
 | `quality` | Metadata classification, LLM classifier, deep assessment, Cochrane risk of bias, rule-based extractors; the full-text agents that locate every quote the model gives in the paper: PICO, PRISMA 2020, the transparency agent (with registry IDs) and the evidence weight (design, primary outcomes, RoB 2, the evidence ladder) | [quality.md](../../../../docs/manual/quality.md) | [quality.md](quality.md) |
 | `quality::appraisal_file` | A reviewer's RoB 2 appraisals and machine runs as one JSON file, read and written on par with Python | [appraisal_file.md](../../../../docs/manual/appraisal_file.md) (both languages) | — |
-| `quality::agreement` | *(unreleased)* How far reviewers and models agree on RoB 2, from their appraisal files | [agreement.md](../../../../docs/manual/agreement.md) (both languages) | — |
+| `quality::agreement` | *(0.7.0)* How far reviewers and models agree on RoB 2, from their appraisal files | [agreement.md](../../../../docs/manual/agreement.md) (both languages) | — |
 | `transparency` | CrossRef / Europe PMC / PubMed / OpenAlex / ClinicalTrials.gov → a 0–100 transparency score | [transparency.md](../../../../docs/manual/transparency.md) | [transparency.md](transparency.md) |
 | `llm` | `LlmClient` over the OpenAI-compatible, Anthropic and Ollama wire protocols; streaming; context windows; JSON repair; chunking; token tracking | [llm.md](../../../../docs/manual/llm.md) | [llm.md](llm.md) |
 | `agents` | `chat_json`'s retry/truncation loop and per-agent metrics (no `BaseAgent` type) | [agents.md](../../../../docs/manual/agents.md) | [agents.md](agents.md) |

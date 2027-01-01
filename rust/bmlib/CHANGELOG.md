@@ -9,9 +9,27 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
+Released with the Python library's 0.16.0, from the same merge commit. **OpenAI's
+GPT-5 and GPT-6 models work, and a call's cost is a price or not known.** OpenAI
+ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on 2027-01-14, and crate
+0.6.0 can talk to none of their successors, so an app that uses OpenAI needs this
+release before that day. New beside them: agreement between raters, a keychain on
+iOS, and the log lines of the condensation harness and the tier manager.
+
+A minor bump because public APIs break, gathered under *Changed — breaking*. The
+data answer is the Python CHANGELOG's `[0.16.0]`: no stored text, embedding or
+cached full text goes stale; a stored `find_passage` verdict may no longer hold
+(`CONTRADICTION_RULES_VERSION` is 9).
+
 The entries below that name bmlib-ffi concern the Swift and Kotlin bindings, which
-are not on crates.io: from the next crate version on they are published as a Swift
-package and an Android library, under this version. The rest are the crate's.
+are not on crates.io: from this version on they are published as a Swift package
+and an Android library, under the crate's version. The rest are the crate's.
+
+One Rust change is written up once, in the repository's
+[`CHANGELOG.md`](../../CHANGELOG.md) under `[0.16.0]`: `find_passage` finds a
+near-verbatim place past any number of verbatim ones it passed over (#972).
 
 ### Changed — breaking
 

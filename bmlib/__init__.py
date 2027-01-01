@@ -16,4 +16,4 @@
 
 """bmlib — shared library for biomedical literature tools."""
 
-__version__ = "0.15.1"
+__version__ = "0.16.0"
