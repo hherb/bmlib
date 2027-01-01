@@ -1410,3 +1410,30 @@ class TestAJournalFromAnotherPopulationIsRefusedNotPooled:
         assert walked == ["e", "b"]
         corpus = json.loads(output.read_text())
         assert [row["definitions"] for row in corpus] == [sampler.ROW_DEFINITIONS_VERSION]
+
+
+@pytest.mark.parametrize(
+    ("title", "expected_tokens"),
+    [
+        ("Исследование мозга и памяти", ["исследование", "мозга", "и", "памяти"]),
+        ("Μελέτη του εγκεφάλου", ["μελετη", "του", "εγκεφαλου"]),
+        ("뇌와 기억의 연구", ["뇌와", "기억의", "연구"]),
+    ],
+)
+def test_tokens_supports_cyrillic_greek_and_hangul(title: str, expected_tokens: list[str]) -> None:
+    assert sampler._tokens(title) == expected_tokens
+
+
+def test_classify_treats_short_greek_symbols_as_punctuation() -> None:
+    assert sampler.classify("-Thalassemia", "β-Thalassemia") == "match"
+
+
+def test_committed_corpus_relabels_without_moving_any_row() -> None:
+    corpus_path = Path(__file__).resolve().parent / "data" / "pdf_metadata_titles.json"
+    rows = json.loads(corpus_path.read_text(encoding="utf-8"))
+    for row in rows:
+        relabelled = sampler.classify(
+            row["metadata_title"],
+            sampler.clean_record_title(row["record_title"]),
+        )
+        assert relabelled == row["bucket"], row.get("id")

@@ -173,7 +173,10 @@ DEFAULT_WORKERS = 4
 DEFAULT_PDF_CACHE = Path.home() / ".cache" / "bmlib-title-sampler"
 
 _BUCKETS = ("match", "truncated", "unrelated", "absent")
-_TOKEN_RE = re.compile(r"[a-z0-9]+")
+# Single or pair Greek letters (like ``β`` in ``β-Thalassemia``) stay symbols
+# rather than words because PDF metadata often drops them; Greek runs of 3+
+# letters are kept as words (#944).
+_TOKEN_RE = re.compile(r"(?:(?![α-ω])[^\W_])+|[α-ω]{3,}")
 # Markup left after unescaping a record title — `<i>`, `<sub>`, `<sup>`.
 _TAG_RE = re.compile(r"<[^>]+>")
 #: What a population draws, stamped on every journal line by :func:`append_row`.
@@ -202,7 +205,7 @@ def _tokens(text: str) -> list[str]:
     """
     decomposed = unicodedata.normalize("NFKD", text)
     stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
-    return _TOKEN_RE.findall(stripped.lower())
+    return _TOKEN_RE.findall(unicodedata.normalize("NFC", stripped).lower())
 
 
 def clean_record_title(text: str) -> str:
