@@ -23,9 +23,9 @@ use bmlib::llm::{reset_token_tracker, with_token_tracker, TokenTracker};
 #[test]
 fn the_summary_aggregates_by_model() {
     let tracker = TokenTracker::new();
-    tracker.record_usage("anthropic:claude", 100, 50, 0.01);
-    tracker.record_usage("anthropic:claude", 200, 60, 0.02);
-    tracker.record_usage("openai:gpt-4o", 300, 70, 0.03);
+    tracker.record_usage("anthropic:claude", 100, 50, Some(0.01));
+    tracker.record_usage("anthropic:claude", 200, 60, Some(0.02));
+    tracker.record_usage("openai:gpt-4o", 300, 70, Some(0.03));
 
     let summary = tracker.get_summary();
     assert_eq!(summary.total_input_tokens, 600);
@@ -58,9 +58,9 @@ fn an_empty_tracker_summarises_to_zeroes() {
 #[test]
 fn recent_records_clamp_to_what_exists() {
     let tracker = TokenTracker::new();
-    tracker.record_usage("m", 1, 1, 0.0);
-    tracker.record_usage("m", 2, 2, 0.0);
-    tracker.record_usage("m", 3, 3, 0.0);
+    tracker.record_usage("m", 1, 1, Some(0.0));
+    tracker.record_usage("m", 2, 2, Some(0.0));
+    tracker.record_usage("m", 3, 3, Some(0.0));
 
     // The most recent two, **oldest first**.
     let recent = tracker.get_recent_records(2);
@@ -81,7 +81,7 @@ fn recent_records_clamp_to_what_exists() {
 fn a_record_is_stamped_on_arrival() {
     let tracker = TokenTracker::new();
     let before = chrono::Utc::now();
-    tracker.record_usage("m", 1, 1, 0.0);
+    tracker.record_usage("m", 1, 1, Some(0.0));
     let after = chrono::Utc::now();
     let record = &tracker.records()[0];
     assert!(record.timestamp >= before && record.timestamp <= after);
@@ -93,7 +93,7 @@ fn a_record_is_stamped_on_arrival() {
 #[test]
 fn reset_clears_records_and_totals() {
     let tracker = TokenTracker::new();
-    tracker.record_usage("m", 100, 50, 1.0);
+    tracker.record_usage("m", 100, 50, Some(1.0));
     tracker.reset();
     let summary = tracker.get_summary();
     assert_eq!(summary.total_input_tokens, 0);
@@ -104,7 +104,7 @@ fn reset_clears_records_and_totals() {
     assert!(tracker.get_recent_records(10).is_empty());
 
     // And it still works afterwards.
-    tracker.record_usage("n", 5, 5, 0.0);
+    tracker.record_usage("n", 5, 5, Some(0.0));
     assert_eq!(tracker.get_summary().call_count, 1);
 }
 
@@ -113,7 +113,7 @@ fn reset_clears_records_and_totals() {
 #[test]
 fn the_global_tracker_is_shared_and_resettable() {
     reset_token_tracker();
-    with_token_tracker(|tracker| tracker.record_usage("global", 10, 20, 0.1));
+    with_token_tracker(|tracker| tracker.record_usage("global", 10, 20, Some(0.1)));
     let total = with_token_tracker(|tracker| tracker.get_summary().total_tokens);
     assert_eq!(total, 30);
 
@@ -121,6 +121,29 @@ fn the_global_tracker_is_shared_and_resettable() {
     let after = with_token_tracker(|tracker| tracker.get_summary());
     assert_eq!(after.total_tokens, 0, "reset empties it");
     assert_eq!(after.call_count, 0);
+}
+
+/// A call whose cost is not known is counted beside the total, not inside it as
+/// zero; a free one is priced (#996).
+#[test]
+fn a_call_with_no_known_price_is_counted_not_costed() {
+    let tracker = TokenTracker::new();
+    tracker.record_usage("a:m", 100, 50, Some(0.25));
+    tracker.record_usage("a:m", 100, 50, None);
+    tracker.record_usage("c:m", 100, 50, Some(0.0));
+
+    let summary = tracker.get_summary();
+    assert_eq!((summary.total_cost_usd, summary.unpriced_calls), (0.25, 1));
+    let both = &summary.by_model["a:m"];
+    assert_eq!(
+        (both.cost_usd, both.unpriced_calls, both.calls),
+        (0.25, 1, 2)
+    );
+    assert_eq!(summary.by_model["c:m"].unpriced_calls, 0);
+    let costs: Vec<_> = tracker.records().iter().map(|r| r.cost_usd).collect();
+    assert_eq!(costs, [Some(0.25), None, Some(0.0)]);
+    tracker.reset();
+    assert_eq!(tracker.get_summary().unpriced_calls, 0);
 }
 
 /// The tracker is usable from several threads, and every call is counted — the
@@ -134,7 +157,7 @@ fn concurrent_recording_counts_every_call() {
         let tracker = Arc::clone(&tracker);
         handles.push(std::thread::spawn(move || {
             for _ in 0..100 {
-                tracker.record_usage("m", 1, 2, 0.001);
+                tracker.record_usage("m", 1, 2, Some(0.001));
             }
         }));
     }
@@ -154,7 +177,7 @@ fn concurrent_recording_counts_every_call() {
 fn the_breakdown_is_deterministically_ordered() {
     let tracker = TokenTracker::new();
     for model in ["zebra", "alpha", "middle"] {
-        tracker.record_usage(model, 1, 1, 0.0);
+        tracker.record_usage(model, 1, 1, Some(0.0));
     }
     let keys: Vec<String> = tracker.get_summary().by_model.keys().cloned().collect();
     assert_eq!(keys, vec!["alpha", "middle", "zebra"]);

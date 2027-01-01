@@ -711,16 +711,9 @@ fn http_error(url: &str, status: u16, text: &str) -> ChatError {
 /// Record a finished call's tokens and cost in the process's token tracker.
 ///
 /// The model is recorded as `provider:model`, which is the Python's own
-/// spelling and what makes a summary attributable to a provider. The cost is
-/// this port's `calculate_cost`, which prices an unknown model at its
-/// provider's fallback rather than at zero.
+/// spelling and what makes a summary attributable to a provider.
 fn record_usage(target: &Target, response: &LLMResponse) {
-    let cost = crate::llm::pricing::calculate_cost(
-        &target.provider,
-        &target.model,
-        response.input_tokens,
-        response.output_tokens,
-    );
+    let cost = crate::llm::pricing::call_cost(target, response, chrono::Utc::now());
     crate::llm::token_tracker::with_token_tracker(|tracker| {
         tracker.record_usage(
             &format!("{}:{}", target.provider, target.model),
