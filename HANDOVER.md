@@ -24,6 +24,7 @@ prices from OpenRouter; an unknown price is `None`, never a guess.
 - **#999, due 2027-01-14**: OpenAI ends both default models, `gpt-4o` (Python)
   and `gpt-4o-mini` (Rust). The replacement is the maintainer's call, and GPT-6
   may need request changes.
+- **Small leftovers of the review**: #1000.
 
 ## The embedder's memory (#990)
 
@@ -55,12 +56,8 @@ one with its next re-pin.
 
 ## Rust logs what the harness and the tier manager do (#958; PR #986)
 
-The log lines #958 listed as needing no decision, and `llm_processor`'s. The
-`context`, `llm_processor`, `tiering` and `cochrane` oracles now record every
-line their cases reach, so **a Python change to a log line of
-`context_processor` or `quality` needs `rerun_rust_oracle.py --write`** and the
-same change in Rust. Two lines no case reaches are pinned in Rust alone
-(`context_processor.rs`).
+**A Python change to a log line of `context_processor` or `quality` needs
+`rerun_rust_oracle.py --write`** and the same change in Rust.
 
 - **Still open in #958**: `chat_json`'s retry lines (Python's carry the whole
   reply, a decision), `LlmContextModel`'s retry line (it does not know the batch
@@ -75,10 +72,8 @@ are on them.
 
 ## `KeyringVault` on iOS (StudyAnalyzer #74, PR #998)
 
-Rust only (Python's bmlib does not run on iOS): the
-`keyring` feature compiles for iOS and keeps the item in the app's own Keychain.
-Checked in an iOS 26.1 simulator with the `keychain_vault` example (write,
-overwrite and read, each in its own launch). **Not checked**: a real device.
+Rust only: the `keyring` feature keeps the item in the app's own Keychain.
+Checked in an iOS 26.1 simulator. **Not checked**: a real device.
 **For the maintainer to confirm**: readable *when unlocked*, so an encrypted
 backup carries the keys to a new phone; not synced to iCloud. **Owed
 downstream**: StudyAnalyzer re-pins.
@@ -410,9 +405,9 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
   stored full text, 0.15.1 nothing.
 - **Tests on branch `feat/pricing-996`**, the last measured (2027-01-01): Python
-  13,305 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
-  0.15.20 and mypy clean. Rust: workspace 2,192 passed and 14 ignored, the crate
-  with `pdf,html,keyring,meca` 2,233 and 15 (**the default features skip every
+  13,312 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
+  0.15.20 and mypy clean. Rust: workspace 2,194 passed and 14 ignored, the crate
+  with `pdf,html,keyring,meca` 2,235 and 15 (**the default features skip every
   HTML contract case**); clippy `-D warnings`, `cargo fmt` and `cargo doc -D
   warnings` clean. **On a loaded machine
   `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three

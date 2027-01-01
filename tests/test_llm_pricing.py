@@ -22,6 +22,7 @@ import json
 import logging
 import os
 import threading
+import time
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -38,6 +39,7 @@ from bmlib.llm import (
     PriceRefreshStatus,
     get_token_tracker,
     price_book,
+    providers,
     refresh_prices,
     reset_prices,
     reset_token_tracker,
@@ -292,15 +294,59 @@ class TestAFailure:
         assert input_cost("deepseek", "deepseek-v9") == pytest.approx(2)
         assert any("not saved" in line for line in warnings(caplog))
 
+    @pytest.mark.parametrize(
+        "damaged",
+        [
+            b"\xff{",
+            # A date whose time in UTC is before the year 1.
+            b'{"format": "bmlib.llm_prices", "version": 1, "providers":'
+            b' {"deepseek": {"fetched_at": "0001-01-01T00:00:00+05:00", "rows": []}}}',
+        ],
+    )
     def test_a_damaged_file_is_replaced_with_one_warning(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+        self,
+        damaged: bytes,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         path = tmp_path / "p.json"
-        path.write_bytes(b"\xff{")
+        path.write_bytes(damaged)
         answer(monkeypatch, answer_each)
         assert refresh_prices("deepseek", path=path).status == "updated"
         assert read_saved_prices(path.read_text()).keys() == {"deepseek"}
         assert len(warnings(caplog)) == 1
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs a named pipe")
+@pytest.mark.parametrize("stalled", ["reading", "saving"])
+def test_a_chat_does_not_wait_for_a_stalled_disk(
+    stalled: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A pipe stands for the file: reading it lasts until its writer closes it."""
+    path = tmp_path / "prices.json"
+
+    def fetch(url: str) -> str:
+        if stalled == "reading":
+            raise OSError("no route")
+        os.mkfifo(path)
+        return answer_each(url)
+
+    answer(monkeypatch, fetch)
+    if stalled == "reading":
+        os.mkfifo(path)
+    refresh = threading.Thread(target=refresh_prices, args=("deepseek",), kwargs={"path": path})
+    chat = threading.Thread(target=fetched_price, args=("openai", "gpt-x"), daemon=True)
+    refresh.start()
+    while not path.exists():
+        time.sleep(0.001)
+    with path.open("wb"):  # opens once the refresh reads
+        chat.start()
+        chat.join(timeout=5)
+        waited = chat.is_alive()
+    refresh.join(timeout=5)
+    assert not waited
+    assert not refresh.is_alive()
 
 
 def test_the_saved_prices_are_in_use_while_the_request_runs(
@@ -448,7 +494,27 @@ class _AppCostProvider(_AppProvider):
         return 42.0
 
 
+class _BareProvider(_AppProvider):
+    def __init__(self) -> None:
+        """An app's own, which leaves the base class's set-up out."""
+
+
+class _BrokenProvider(_AppProvider):
+    def __init__(self, **kwargs: Any) -> None:
+        raise RuntimeError("no key")
+
+
 class TestAnAppsOwnProvider:
+    def test_one_without_an_address_is_costed(self) -> None:
+        response = LLMResponse(content="", input_tokens=1_000_000)
+        assert call_cost(_BareProvider(), "m", response, datetime.now(UTC)) is not None
+
+    def test_a_refresh_survives_one_that_cannot_be_built(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setitem(providers._REGISTRY, "broken", _BrokenProvider)
+        assert refresh_prices("broken").status == "unsupported"
+
     def test_its_table_is_used_at_any_address(self) -> None:
         provider = _AppProvider(api_key="k", base_url="https://eu.acme.example/v1")
         assert call_cost(provider, "m", MILLION, PEAK) == pytest.approx(3)

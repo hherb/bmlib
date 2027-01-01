@@ -155,6 +155,8 @@
     {"name": "a-dated-name", "provider": "anthropic", "model": "claude-sonnet-9-5-20270101", "response": {"input_tokens": 1000000, "output_tokens": 1000000}, "at": "2027-01-04T04:00:00+00:00", "cost": 10.0},
     {"name": "a-latest-name", "provider": "gemini", "model": "gemini-flash-lite-latest", "response": {"input_tokens": 1000000, "output_tokens": 1000000}, "at": "2027-01-04T04:00:00+00:00", "cost": 3.0},
     {"name": "a-length-stop-is-finished", "provider": "openai", "model": "gpt-x", "response": {"input_tokens": 1000000, "output_tokens": 1000000, "stop_reason": "length"}, "at": "2027-01-04T04:00:00+00:00", "cost": 10.0},
+    {"name": "a-built-in-price-in-capitals", "provider": "openai", "model": "GPT-4o-Mini", "response": {"input_tokens": 1000000, "output_tokens": 1000000}, "at": "2027-01-04T04:00:00+00:00", "cost": 0.75},
+    {"name": "a-built-in-price-as-geminis-list-names-it", "provider": "gemini", "model": "models/gemini-3.1-flash-lite", "response": {"input_tokens": 1000000, "output_tokens": 1000000}, "at": "2027-01-04T04:00:00+00:00", "cost": 1.75},
     {"name": "unknown-model", "provider": "openai", "model": "gpt-nobody-has-heard-of", "response": {"input_tokens": 1000000, "output_tokens": 1000000}, "at": "2027-01-04T04:00:00+00:00", "cost": null},
     {"name": "no-input-tokens-stated", "provider": "openai", "model": "gpt-x", "response": {"input_tokens": 0, "output_tokens": 0}, "at": "2027-01-04T04:00:00+00:00", "cost": null},
     {"name": "no-input-tokens-but-output", "provider": "openai", "model": "gpt-x", "response": {"input_tokens": 0, "output_tokens": 1000000}, "at": "2027-01-04T04:00:00+00:00", "cost": null},

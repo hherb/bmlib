@@ -24,7 +24,7 @@
 mod log_capture;
 
 use bmlib::llm::price_book::{fetched_price, read_saved_prices};
-use bmlib::llm::pricing::{call_cost, model_pricing};
+use bmlib::llm::pricing::{calculate_cost, call_cost, model_pricing};
 use bmlib::llm::{
     provider_specs, refresh_prices, reset_prices, LLMResponse, PriceRefresh, PriceRefreshStatus,
     Target,
@@ -306,6 +306,50 @@ fn a_damaged_file_is_replaced_with_one_warning() {
     assert_eq!(warnings().len(), 1);
 }
 
+/// A pipe stands for the file: reading it lasts until its writer closes it.
+#[cfg(unix)]
+#[test]
+fn a_chat_does_not_wait_for_a_stalled_disk() {
+    let pipe = |path: &Path| {
+        let made = std::process::Command::new("mkfifo").arg(path).status();
+        assert!(made.expect("mkfifo runs").success());
+    };
+    for stalled in ["reading", "saving"] {
+        let fresh = Fresh::new("stalled");
+        let path = fresh.path();
+        if stalled == "reading" {
+            pipe(&path);
+        }
+        let (send, answered) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                refresh(
+                    |url| {
+                        if stalled == "reading" {
+                            return down(url);
+                        }
+                        pipe(&path);
+                        answer_each(url)
+                    },
+                    "deepseek",
+                    Some(&path),
+                )
+            });
+            // Opens once the refresh reads.
+            let writer = loop {
+                match std::fs::OpenOptions::new().write(true).open(&path) {
+                    Ok(writer) => break writer,
+                    Err(_) => std::thread::yield_now(), // the pipe is not made yet
+                }
+            };
+            scope.spawn(move || send.send(fetched_price("openai", "gpt-x")));
+            let answer = answered.recv_timeout(Duration::from_secs(5));
+            drop(writer);
+            assert!(answer.is_ok(), "a chat waited for the {stalled}");
+        });
+    }
+}
+
 #[test]
 fn the_saved_prices_are_in_use_while_the_request_runs() {
     let fresh = Fresh::new("meanwhile");
@@ -323,7 +367,7 @@ fn the_saved_prices_are_in_use_while_the_request_runs() {
 }
 
 fn target(provider: &str, model: &str) -> Target {
-    let spec = &provider_specs()[provider];
+    let spec = &provider_specs()[provider.to_lowercase().as_str()];
     Target {
         provider: provider.to_string(),
         model: model.to_string(),
@@ -373,6 +417,17 @@ fn every_default_model_has_a_built_in_price() {
         let price = model_pricing(name, spec.default_model).expect(name);
         assert_eq!(price.input_cost > 0.0, !spec.is_local, "{name}");
     }
+}
+
+#[test]
+fn a_built_in_price_is_found_whatever_the_capitals() {
+    let _fresh = Fresh::new("capitals");
+    let price = model_pricing("deepseek", "deepseek-flash");
+    assert!(price.is_some());
+    assert_eq!(model_pricing("DeepSeek", "DeepSeek-Flash"), price);
+    assert_eq!(calculate_cost("Ollama", "anything", 5, 5), Some(0.0));
+    let call = call_cost(&target("DeepSeek", "DeepSeek-Flash"), &million(), peak());
+    assert!(call.is_some());
 }
 
 #[test]

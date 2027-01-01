@@ -639,8 +639,10 @@ def call_cost(
     if response.input_tokens <= 0 or response.stop_reason == CANCELLED_STOP_REASON:
         return None
     name = provider.PROVIDER_NAME
-    at_home = provider._base_url.rstrip("/") == provider.default_base_url.rstrip("/")
-    if name in PRICE_SOURCES and not at_home:
+    # Only for these: an app's own provider may state no address at all.
+    if name in PRICE_SOURCES and (
+        provider._base_url.rstrip("/") != provider.default_base_url.rstrip("/")
+    ):
         return None
     pricing = provider.get_model_pricing(model)
     if pricing is None:

@@ -26,8 +26,8 @@
 
 use super::client::{provider_specs, Target};
 use super::data_types::LLMResponse;
-use super::openrouter_prices::price_source;
-use super::price_book::{fetched_price, say_unpriced};
+use super::openrouter_prices::{comparable, price_source};
+use super::price_book::{fetched_price, provider_name, say_unpriced};
 use super::stream::CANCELLED_STOP_REASON;
 use chrono::{DateTime, Datelike, Timelike, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
@@ -312,20 +312,27 @@ fn off_peak_pricing(input: f64, output: f64, cached: f64) -> ModelPricing {
 /// What `provider` charges for `model`, or `None` if that is not known.
 ///
 /// A local provider is free. Otherwise it is the fetched price, else the
-/// built-in one. Nothing is estimated.
+/// built-in one, whatever the capitals. Nothing is estimated.
 #[must_use]
 pub fn model_pricing(provider: &str, model: &str) -> Option<ModelPricing> {
     if provider_is_local(provider) {
         return Some(ModelPricing::default());
     }
-    fetched_price(provider, model).or_else(|| built_in().get(&(provider, model)).cloned())
+    fetched_price(provider, model).or_else(|| {
+        let provider = provider_name(provider);
+        let name = comparable(&provider, model);
+        built_in()
+            .iter()
+            .find(|((owner, listed), _)| *owner == provider && comparable(owner, listed) == name)
+            .map(|(_, pricing)| pricing.clone())
+    })
 }
 
 /// Whether a provider serves models from the caller's own machine.
 #[must_use]
 pub fn provider_is_local(provider: &str) -> bool {
     provider_specs()
-        .get(provider)
+        .get(provider_name(provider).as_str())
         .is_some_and(|spec| spec.is_local)
 }
 
@@ -354,7 +361,8 @@ pub fn calculate_cost(
 /// the reply was read: the price in force then is used.
 #[must_use]
 pub fn call_cost(target: &Target, response: &LLMResponse, at: DateTime<Utc>) -> Option<f64> {
-    let provider = target.provider.as_str();
+    let provider = provider_name(&target.provider);
+    let provider = provider.as_str();
     if provider_is_local(provider) {
         return Some(0.0);
     }

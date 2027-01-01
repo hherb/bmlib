@@ -30,6 +30,7 @@ from types import FrameType
 from typing import TYPE_CHECKING, ClassVar
 
 from bmlib.llm.context_window import ModelLimits, known_context_window
+from bmlib.llm.openrouter_prices import comparable
 from bmlib.llm.price_book import fetched_price
 from bmlib.llm.pricing import ModelPricing as ModelPricing  # re-exported: it was defined here
 from bmlib.llm.pricing import cost_of
@@ -218,11 +219,14 @@ class BaseProvider(ABC):
     def get_model_pricing(self, model: str) -> ModelPricing | None:
         """What the provider charges for *model*, or ``None`` if that is not known.
 
-        The fetched price, else the built-in one. Nothing is estimated.
+        The fetched price, else the built-in one, whatever the name's capitals.
+        Nothing is estimated.
         """
         if self.is_free:
             return ModelPricing()
-        return fetched_price(self.PROVIDER_NAME, model) or self.MODEL_PRICING.get(model)
+        name = comparable(self.PROVIDER_NAME, model)
+        built_in = {comparable(self.PROVIDER_NAME, m): p for m, p in self.MODEL_PRICING.items()}
+        return fetched_price(self.PROVIDER_NAME, model) or built_in.get(name)
 
     def calculate_cost(
         self,

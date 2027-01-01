@@ -362,17 +362,12 @@ pub fn find_row<'a>(
     model: &str,
     rows: &'a [ListedPrice],
 ) -> Option<&'a ListedPrice> {
-    let mut name = comparable(model);
-    if provider == "gemini" {
-        if let Some(rest) = name.strip_prefix(GEMINI_MODEL_PREFIX) {
-            name = rest.to_string();
-        }
-    }
+    let name = comparable(provider, model);
     let newest = |matches: &dyn Fn(&str) -> bool| {
         rows.iter()
             .filter(|row| {
                 let listed = row.id.split_once('/').map_or("", |(_, model)| model);
-                matches(&comparable(listed))
+                matches(&comparable(provider, listed))
             })
             .max_by_key(|row| (row.created, &row.id))
     };
@@ -382,8 +377,13 @@ pub fn find_row<'a>(
     })
 }
 
-fn comparable(name: &str) -> String {
-    name.to_lowercase().replace('.', "-")
+/// `model` as it is compared: in lowercase, without what its writers vary.
+pub(crate) fn comparable(provider: &str, model: &str) -> String {
+    let name = model.to_lowercase().replace('.', "-");
+    match name.strip_prefix(GEMINI_MODEL_PREFIX) {
+        Some(rest) if provider == "gemini" => rest.to_string(),
+        _ => name,
+    }
 }
 
 /// A pattern for the models `name` stands for, if it is an alias.

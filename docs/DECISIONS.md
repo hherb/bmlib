@@ -811,9 +811,13 @@ The maintainer's calls of 2027-01-01; the design is
   name it does not know, without an error**, and sends all its models (measured
   2027-01-01), so a reply that holds all five authors is refused whole. It is
   not a check to simplify away: every price in such a reply looks right.
-- **A name is matched exactly, or as an alias its provider documents**: a dated
-  Anthropic id, Mistral's and Gemini's `-latest`, DeepSeek's old names. OpenAI's
-  dated versions can differ in price, so `gpt-4o-2024-05-13` is not `gpt-4o`.
+- **A name is matched whole, whatever its capitals, or as an alias its provider
+  documents**: a dated Anthropic id, Mistral's and Gemini's `-latest`, DeepSeek's
+  old names. OpenAI's dated versions can differ in price, so `gpt-4o-2024-05-13`
+  is not `gpt-4o`.
+- **The price file has a lock of its own.** Every chat takes the lock on the
+  prices in use, so that one is never held during I/O: a stalled disk would hang
+  the chats.
 - **A row with a condition bmlib cannot judge is left out whole**, and so is one
   with a fee per call. Its base price alone would be wrong at some hour.
 - **A price in the built-in table comes from the provider's own page**, with its

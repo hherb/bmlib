@@ -242,22 +242,22 @@ def find_row(provider: str, model: str, rows: Sequence[ListedPrice]) -> ListedPr
     An exact name wins. Otherwise only an alias the provider documents is
     followed, to the newest model it can mean. Nothing else is guessed.
     """
-    name = _comparable(model)
-    if provider == "gemini":
-        name = name.removeprefix(GEMINI_MODEL_PREFIX)
+    name = comparable(provider, model)
     alias = _alias(provider, name)
     tests: list[Callable[[str], object]] = [name.__eq__]
     if alias is not None:
         tests.append(re.compile(alias, re.ASCII).fullmatch)
     for test in tests:
-        found = [row for row in rows if test(_comparable(row.id.partition("/")[2]))]
+        found = [row for row in rows if test(comparable(provider, row.id.partition("/")[2]))]
         if found:
             return max(found, key=lambda row: (row.created, row.id))
     return None
 
 
-def _comparable(name: str) -> str:
-    return name.lower().replace(".", "-")
+def comparable(provider: str, model: str) -> str:
+    """*model* as it is compared: in lowercase, without what its writers vary."""
+    name = model.lower().replace(".", "-")
+    return name.removeprefix(GEMINI_MODEL_PREFIX) if provider == "gemini" else name
 
 
 def _alias(provider: str, name: str) -> str | None:

@@ -99,10 +99,13 @@ class FetchedPrices:
     rows: tuple[ListedPrice, ...]
 
 
-#: The prices in use, by provider. The lock also covers the file: reading it,
-#: merging into it and writing it are one step.
+#: The prices in use, by provider.
 _BOOK: dict[str, FetchedPrices] = {}
+#: Covers the book. Every chat takes it, so it is never held during I/O.
 _LOCK = threading.Lock()
+#: Covers the file: reading it, merging into it and writing it are one step.
+#: Taken before ``_LOCK``, never after it.
+_FILE_LOCK = threading.Lock()
 #: The models already said to have no price.
 _UNPRICED_SAID: set[tuple[str, str]] = set()
 
@@ -146,8 +149,9 @@ def refresh_prices(provider: str, *, path: Path | None = None) -> PriceRefresh:
         )
     fetched = FetchedPrices(datetime.now(UTC).replace(microsecond=0), prices.rows)
     detail = None
-    with _LOCK:
-        _BOOK[name] = fetched
+    with _FILE_LOCK:
+        with _LOCK:
+            _BOOK[name] = fetched
         if path is not None:
             try:
                 _save(path, name, fetched)
@@ -193,7 +197,7 @@ def _is_free(name: str) -> bool:
 
     try:
         return get_provider(name).is_free
-    except (ImportError, ValueError):
+    except Exception:  # an app's own provider may raise anything
         return False
 
 
@@ -231,7 +235,7 @@ def _fetch(url: str) -> str:
 
 def _load(path: Path) -> None:
     """Use the prices saved at *path*, where they are newer than those in use."""
-    with _LOCK:
+    with _FILE_LOCK:
         try:
             saved = read_saved_prices(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
@@ -239,10 +243,11 @@ def _load(path: Path) -> None:
         except (OSError, ValueError) as exc:
             logger.warning("The saved prices at %s are not used: %s", path, exc)
             return
-        for name, prices in saved.items():
-            known = _BOOK.get(name)
-            if known is None or prices.fetched_at > known.fetched_at:
-                _BOOK[name] = prices
+        with _LOCK:
+            for name, prices in saved.items():
+                known = _BOOK.get(name)
+                if known is None or prices.fetched_at > known.fetched_at:
+                    _BOOK[name] = prices
 
 
 def _save(path: Path, name: str, prices: FetchedPrices) -> None:
@@ -296,7 +301,11 @@ def _read_entry(entry: Any) -> FetchedPrices:
     at = datetime.fromisoformat(fetched_at)
     if at.utcoffset() is None:
         raise ValueError(f"fetched_at {fetched_at!r} states no offset")
-    return FetchedPrices(at.astimezone(UTC), tuple(_read_row(row) for row in entry["rows"]))
+    try:
+        at = at.astimezone(UTC)
+    except OverflowError as exc:
+        raise ValueError(f"fetched_at {fetched_at!r} is out of range") from exc
+    return FetchedPrices(at, tuple(_read_row(row) for row in entry["rows"]))
 
 
 def _read_row(row: Any) -> ListedPrice:

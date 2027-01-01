@@ -85,8 +85,11 @@ struct Book {
     unpriced_said: BTreeSet<(String, String)>,
 }
 
-/// The lock also covers the file: reading it, merging into it and writing it are
-/// one step.
+/// Covers the file: reading it, merging into it and writing it are one step.
+/// Taken before [`BOOK`], never after it.
+static FILE: Mutex<()> = Mutex::new(());
+
+/// Every chat takes this lock, so it is never held during I/O.
 static BOOK: Mutex<Book> = Mutex::new(Book {
     prices: BTreeMap::new(),
     unpriced_said: BTreeSet::new(),
@@ -149,14 +152,14 @@ pub fn refresh_prices(http: &dyn HttpClient, provider: &str, path: Option<&Path>
     };
     let mut detail = None;
     {
-        let mut book = book();
+        let _file = FILE.lock().unwrap_or_else(PoisonError::into_inner);
+        book().prices.insert(name.clone(), fetched.clone());
         if let Some(path) = path {
             if let Err(error) = save(path, &name, &fetched) {
                 detail = Some(format!("the prices were not saved: {error}"));
                 log::warn!(target: LOG, "The prices of {name} are in use but not saved: {error}");
             }
         }
-        book.prices.insert(name.clone(), fetched);
     }
     outcome(PriceRefreshStatus::Updated, &name, detail)
 }
@@ -190,7 +193,7 @@ pub fn reset_prices() {
     book.unpriced_said.clear();
 }
 
-fn provider_name(provider: &str) -> String {
+pub(crate) fn provider_name(provider: &str) -> String {
     provider.trim().to_lowercase()
 }
 
@@ -222,7 +225,7 @@ fn fetch(http: &dyn HttpClient, name: &str, url: &str) -> Result<PriceList, Stri
 
 /// Use the prices saved at `path`, where they are newer than those in use.
 fn load(path: &Path) {
-    let mut book = book();
+    let _file = FILE.lock().unwrap_or_else(PoisonError::into_inner);
     let saved = match read_file(path) {
         Ok(saved) => saved,
         Err(error) if error.kind() == ErrorKind::NotFound => return,
@@ -232,6 +235,7 @@ fn load(path: &Path) {
             return;
         }
     };
+    let mut book = book();
     for (name, prices) in saved {
         let known = book.prices.get(&name);
         if known.is_none_or(|known| prices.fetched_at > known.fetched_at) {
