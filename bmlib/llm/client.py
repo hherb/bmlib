@@ -38,6 +38,7 @@ import inspect
 import logging
 import threading
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 from bmlib.llm.context_window import ModelLimits
@@ -48,6 +49,9 @@ from bmlib.llm.data_types import (
     LLMResponse,
     LLMToolDefinition,
 )
+from bmlib.llm.openrouter_prices import PRICE_SOURCES
+from bmlib.llm.price_book import say_unpriced
+from bmlib.llm.pricing import cost_of
 from bmlib.llm.providers import (
     BaseProvider,
     ModelMetadata,
@@ -602,12 +606,57 @@ def _record_usage(
     provider: BaseProvider, provider_name: str, model_name: str, response: LLMResponse
 ) -> None:
     """Record a finished call's tokens and cost in the process's token tracker."""
-    cost = provider.calculate_cost(model_name, response.input_tokens, response.output_tokens)
+    at = datetime.now(UTC)
     get_token_tracker().record_usage(
         model=f"{provider_name}:{model_name}",
         input_tokens=response.input_tokens,
         output_tokens=response.output_tokens,
-        cost=cost,
+        cost=call_cost(provider, model_name, response, at),
+        at=at,
+    )
+
+
+def call_cost(
+    provider: BaseProvider, model: str, response: LLMResponse, at: datetime
+) -> float | None:
+    """What a finished call cost in US dollars, or ``None`` if that is not known.
+
+    It is not known where the reply states no input tokens, where a stream was
+    cancelled (its counts are partial), where the provider was given another
+    address (another server answers there, at its own prices) and where no
+    price is known for the model. Only the last is logged, once per model.
+
+    Args:
+        provider: The provider that answered. One an app registered is asked
+            its own ``calculate_cost`` if it has one.
+        model: The model's name, without the provider's.
+        response: The finished response.
+        at: When it was read: the price in force then is used. It must state
+            an offset.
+    """
+    if type(provider).calculate_cost is not BaseProvider.calculate_cost:
+        return provider.calculate_cost(model, response.input_tokens, response.output_tokens)
+    if provider.is_free:
+        return 0.0
+    if response.input_tokens <= 0 or response.stop_reason == CANCELLED_STOP_REASON:
+        return None
+    name = provider.PROVIDER_NAME
+    # Only for these: an app's own provider may state no address at all.
+    if name in PRICE_SOURCES and (
+        provider._base_url.rstrip("/") != provider.default_base_url.rstrip("/")
+    ):
+        return None
+    pricing = provider.get_model_pricing(model)
+    if pricing is None:
+        say_unpriced(name, model)
+        return None
+    return cost_of(
+        pricing,
+        response.input_tokens,
+        response.output_tokens,
+        cached_input_tokens=response.cached_input_tokens,
+        cache_write_tokens=response.cache_write_tokens,
+        at=at,
     )
 
 

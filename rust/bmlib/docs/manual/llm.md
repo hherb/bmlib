@@ -303,25 +303,62 @@ any request (OpenAI's listing needs a key, unlike its context window),
 ## What a call cost
 
 Every successful `chat` and `chat_stream` is recorded in the process-wide
-`TokenTracker` under `"provider:model"`, priced by
-`llm::pricing::calculate_cost` (dollars per million tokens). An unknown hosted
-model is billed at its provider's fallback rate, never at zero; Ollama is free.
+`TokenTracker` under `"provider:model"`, with its cost in US dollars. A cost
+that is not known is `None`, never a guess, and the summary counts those calls
+in `unpriced_calls`: show a total of $0.00 with unpriced calls as unknown, not
+as free. Ollama and oMLX are free (`Some(0.0)`).
+
+A call is priced at what its provider charges now if the app fetches the prices:
+once when a key is saved, and once at each start.
+
+```rust
+use bmlib::llm::{refresh_prices, PriceRefreshStatus};
+use bmlib::publications::fetchers::{FetchError, HttpClient, HttpResponse};
+
+// Stands in for `bmlib::http::UreqClient::new()`.
+struct Offline;
+impl HttpClient for Offline {
+    fn get(&self, _url: &str) -> Result<HttpResponse, FetchError> {
+        Err(FetchError::Transport("no network".into()))
+    }
+}
+
+// Blocks for the request, so call it off a UI thread. The path is one file for
+// all providers; `None` keeps the prices for this process only.
+let refreshed = refresh_prices(&Offline, "openai", None);
+assert_eq!(refreshed.status, PriceRefreshStatus::Failed); // logged once
+assert!(refreshed.detail.unwrap().contains("no network"));
+// Free, so no request is made:
+let local = refresh_prices(&Offline, "ollama", None);
+assert_eq!(local.status, PriceRefreshStatus::NotNeeded);
+```
+
+The prices come from OpenRouter's public list. The request names the provider and
+nothing else: no key, no prompt, and no contact address if the client has none.
+A failed refresh keeps the prices known before (the saved ones, else the
+built-in ones). `prices_as_of` says when the prices in use were fetched.
+
+A cost is an estimate from the provider's list prices: cached and cache-write
+tokens, DeepSeek's peak hours and long-prompt prices are counted; batch and
+priority rates, fees per tool call and a contract's own prices are not. A call to
+another address than the provider's own, a cancelled stream, and a reply that
+states no input tokens have no known cost.
 
 ```rust
 use bmlib::llm::pricing::{calculate_cost, model_pricing};
 use bmlib::llm::{with_token_tracker, TokenTracker};
 
-let rate = model_pricing("openai", "gpt-4o-mini");
-assert_eq!((rate.input_cost, rate.output_cost), (0.15, 0.6));
-assert_eq!(calculate_cost("ollama", "llama3.2", 1_000_000, 1_000_000), 0.0);
-assert!(calculate_cost("openai", "a-model-not-in-the-table", 1_000_000, 0) > 0.0);
+let rate = model_pricing("openai", "gpt-4o-mini").expect("a built-in price");
+assert_eq!((rate.input_cost, rate.output_cost), (0.15, 0.6)); // per million tokens
+assert_eq!(calculate_cost("ollama", "llama3.2", 1_000_000, 1_000_000), Some(0.0));
+assert_eq!(calculate_cost("openai", "a-model-not-in-the-table", 1_000_000, 0), None);
 
 // A tracker of your own, for one task:
 let tracker = TokenTracker::new();
-tracker.record_usage("openai:gpt-4o-mini", 1_000, 200, 0.00027);
-tracker.record_usage("openai:gpt-4o-mini", 500, 100, 0.000135);
+tracker.record_usage("openai:gpt-4o-mini", 1_000, 200, Some(0.00027));
+tracker.record_usage("openai:gpt-4o-mini", 500, 100, None);
 let summary = tracker.get_summary();
-assert_eq!(summary.call_count, 2);
+assert_eq!((summary.call_count, summary.unpriced_calls), (2, 1));
 assert_eq!(summary.by_model["openai:gpt-4o-mini"].output_tokens, 300);
 assert_eq!(tracker.get_recent_records(1)[0].input_tokens, 500);
 

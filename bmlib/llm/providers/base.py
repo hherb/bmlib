@@ -25,10 +25,15 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from types import FrameType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from bmlib.llm.context_window import ModelLimits, known_context_window
+from bmlib.llm.openrouter_prices import comparable
+from bmlib.llm.price_book import fetched_price
+from bmlib.llm.pricing import ModelPricing as ModelPricing  # re-exported: it was defined here
+from bmlib.llm.pricing import cost_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -54,21 +59,13 @@ class ProviderCapabilities:
 
 
 @dataclass
-class ModelPricing:
-    """Cost per million tokens (USD)."""
-
-    input_cost: float = 0.0
-    output_cost: float = 0.0
-
-
-@dataclass
 class ModelMetadata:
-    """Information about a specific model."""
+    """Information about a specific model. ``pricing`` is ``None`` where none is known."""
 
     model_id: str
     display_name: str
     context_window: int
-    pricing: ModelPricing
+    pricing: ModelPricing | None
     capabilities: ProviderCapabilities = field(default_factory=ProviderCapabilities)
     is_deprecated: bool = False
 
@@ -82,6 +79,8 @@ class BaseProvider(ABC):
         DESCRIPTION     – one-liner.
         WEBSITE_URL     – provider's website.
         SETUP_INSTRUCTIONS – how to get started.
+        MODEL_PRICING   – prices by exact model id, for a model no fetched
+            price is known for (see :func:`bmlib.llm.refresh_prices`).
     """
 
     PROVIDER_NAME: str
@@ -89,6 +88,7 @@ class BaseProvider(ABC):
     DESCRIPTION: str
     WEBSITE_URL: str
     SETUP_INSTRUCTIONS: str
+    MODEL_PRICING: ClassVar[dict[str, ModelPricing]] = {}
 
     def __init__(
         self,
@@ -216,19 +216,29 @@ class BaseProvider(ABC):
 
     # --- Cost helpers ---
 
-    def get_model_pricing(self, model: str) -> ModelPricing:
-        return ModelPricing(input_cost=0.0, output_cost=0.0)
+    def get_model_pricing(self, model: str) -> ModelPricing | None:
+        """What the provider charges for *model*, or ``None`` if that is not known.
+
+        The fetched price, else the built-in one, whatever the name's capitals.
+        Nothing is estimated.
+        """
+        if self.is_free:
+            return ModelPricing()
+        name = comparable(self.PROVIDER_NAME, model)
+        built_in = {comparable(self.PROVIDER_NAME, m): p for m, p in self.MODEL_PRICING.items()}
+        return fetched_price(self.PROVIDER_NAME, model) or built_in.get(name)
 
     def calculate_cost(
         self,
         model: str,
         input_tokens: int,
         output_tokens: int,
-    ) -> float:
+    ) -> float | None:
+        """What these tokens cost now, none of them cached; ``None`` if not known."""
         pricing = self.get_model_pricing(model)
-        return (input_tokens / 1_000_000) * pricing.input_cost + (
-            output_tokens / 1_000_000
-        ) * pricing.output_cost
+        if pricing is None:
+            return None
+        return cost_of(pricing, input_tokens, output_tokens, at=datetime.now(UTC))
 
     # --- Context window ---
 

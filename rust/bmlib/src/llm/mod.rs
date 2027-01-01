@@ -27,6 +27,7 @@
 //! |---|---|---|
 //! | `llm/client.py`, `llm/providers/*` | [`client`], [`protocol`], [`pricing`] | ported: chat, tool calling, thinking, cost; no embeddings or model listing |
 //! | `llm/stream.py` | [`stream`] | ported |
+//! | `llm/openrouter_prices.py`, `llm/price_book.py` | [`openrouter_prices`], [`price_book`] | ported |
 //! | `llm/context_window.py` | [`context_window`] | ported |
 //! | `llm/data_types.py` | [`data_types`] | ported |
 //! | `llm/token_tracker.py` | [`token_tracker`] | ported |
@@ -39,6 +40,8 @@ pub mod context_window;
 pub mod data_types;
 pub mod json_repair;
 pub mod model_listing;
+pub mod openrouter_prices;
+pub mod price_book;
 pub mod pricing;
 pub mod protocol;
 pub mod stream;
@@ -70,6 +73,7 @@ pub use model_listing::{
     read_model_listing, ListModelsError, ModelListingPage, ANTHROPIC_LISTING_PAGE_SIZE,
     GEMINI_MODEL_PREFIX, MAX_LISTING_PAGES,
 };
+pub use price_book::{refresh_prices, reset_prices, PriceRefresh, PriceRefreshStatus};
 pub use protocol::{
     json_dumps_python, messages_to_anthropic, messages_to_ollama, messages_to_openai,
     parse_anthropic_response, parse_ollama_response, parse_openai_response, reasoning_from_openai,

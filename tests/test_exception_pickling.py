@@ -48,7 +48,7 @@ from bmlib.fulltext.canonical import html
 from bmlib.fulltext.meca import s3
 from bmlib.library import errors as lib
 from bmlib.library import records
-from bmlib.llm import context_window, json_repair, model_listing, stream
+from bmlib.llm import context_window, json_repair, model_listing, openrouter_prices, stream
 from bmlib.llm.providers import anthropic
 from bmlib.publications import retraction_status
 from bmlib.publications.fetchers import pubmed
@@ -135,6 +135,7 @@ SAMPLES: list[BaseException] = [
     context_window.NoSuchModelError("none", provider="ollama", model="m", status=404),
     json_repair.JSONRepairError("repair"),
     model_listing.ModelListingError("listing"),
+    openrouter_prices.PriceListError("prices"),
     anthropic.ThinkingRefusedError("refused", reason="not-supported"),
     stream.StreamError("stream"),
     pubmed._RootNotCoveringError("root"),

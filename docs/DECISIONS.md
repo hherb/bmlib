@@ -634,7 +634,7 @@ must not be re-done.
   catches tagging a commit that does not carry the version — which is the
   failure `release.yml` would otherwise find *after* the release is public
   and the version burned. Neither is something a merge method could have
-  caught. The recipe is in `HANDOVER.md` under "Cutting a release".
+  caught. The recipe is in `docs/RELEASING.md`.
 
   The `protect_main` ruleset is a separate thing and closes none of this: it
   covers deletion, non-fast-forward pushes and code scanning, and is silent
@@ -791,6 +791,51 @@ must not be re-done.
   timers are deliberately omitted — no provider reports them through bmlib.
   Pinned by `test_elapsed_survives_a_wall_clock_step` and
   `test_snapshot_carries_the_monotonic_marks`.
+
+## llm — what a call costs (#996, #733)
+
+The maintainer's calls of 2027-01-01; the design is
+`docs/superpowers/specs/2027-01-01-llm-pricing-design.md`.
+
+- **An unknown price is `None`, never an estimate.** A guess read like a
+  measurement: Gemini's default model was costed at $1 in, where Google charges
+  $0.30. Do not add a fallback rate. `unpriced_calls` is what keeps a total
+  honest, so it goes wherever the total goes.
+- **bmlib fetches no price by itself.** Only the app's call to
+  `refresh_prices` does, once when a key is saved and once at each start, and
+  only for the provider it names. A library that calls a third party unasked
+  tells it who runs which app. For the same reason the request has a
+  `User-Agent` of its own, without `user_agent()`'s contact address.
+- **OpenRouter, asked with its `providers=` filter.** Without the filter a row
+  holds the price of whichever host OpenRouter picked. **It ignores a filter
+  name it does not know, without an error**, and sends all its models (measured
+  2027-01-01), so a reply that holds all five authors is refused whole. It is
+  not a check to simplify away: every price in such a reply looks right.
+- **A name is matched whole, whatever its capitals, or as an alias its provider
+  documents**: a dated Anthropic id, Mistral's and Gemini's `-latest`, DeepSeek's
+  old names. OpenAI's dated versions can differ in price, so `gpt-4o-2024-05-13`
+  is not `gpt-4o`.
+- **The price file has a lock of its own.** Every chat takes the lock on the
+  prices in use, so that one is never held during I/O: a stalled disk would hang
+  the chats.
+- **A row with a condition bmlib cannot judge is left out whole**, and so is one
+  with a fee per call. Its base price alone would be wrong at some hour.
+- **A price in the built-in table comes from the provider's own page**, with its
+  date, never copied from OpenRouter. So a cached price a page does not state is
+  absent there, and `scripts/check_llm_prices.py` does not compare it: Mistral
+  states none for Small 4, and OpenRouter turns Google's hourly storage fee into
+  a cache-write price.
+- **A long-prompt price holds from 272,001 tokens in the table and from 272,000
+  in OpenRouter's list.** The providers say "above". It is one token.
+- **DeepSeek's peak holds on Chinese public holidays too**, where DeepSeek
+  charges the lower rate. bmlib has no holiday calendar, and a cost on such a day
+  is at most twice too high.
+- **No OpenRouter price is committed.** The fixtures' prices are invented, since
+  its terms forbid copying the list.
+- **A cancelled stream has no cost**: its counts are partial.
+
+Pinned by `tests/fixtures/llm_prices.json`, which both languages assert, and by
+`test_llm_pricing.py` and `rust/bmlib/tests/llm_pricing.rs`.
 
 ## context_processor
 

@@ -69,13 +69,15 @@ STREAM_PROTOCOLS: tuple[str, ...] = get_args(StreamProtocol)
 CANCELLED_STOP_REASON = "cancelled"
 """The ``stop_reason`` of a stream the caller stopped, from ``on_delta`` or by a cancel."""
 
-STREAM_USAGE_PROVIDERS: tuple[str, ...] = ("openai", "deepseek", "ollama")
+STREAM_USAGE_PROVIDERS: tuple[str, ...] = ("openai", "deepseek", "gemini", "ollama")
 """OpenAI-compatible providers asked to report usage on a stream.
 
 An OpenAI-compatible server reports token usage on a stream only when the
 request carries ``stream_options: {"include_usage": true}``, and some servers
 refuse that field as unknown. So it is sent only to the providers listed
-here, whose OpenAI-compatible APIs document it. Python's Ollama provider
+here, whose OpenAI-compatible APIs document it, or accept it as Gemini's does
+(measured 2027-01-01, #996: it sends no usage unasked). Mistral's API has no such
+field and describes ``usage`` as part of a chunk. Python's Ollama provider
 speaks the native API, which reports usage unasked, so the ``"ollama"`` entry
 matters only to the Rust port, which keeps the same list.
 """
@@ -237,6 +239,50 @@ def _count(obj: object, key: str) -> int | None:
     return None
 
 
+@dataclass(frozen=True)
+class OpenAIUsage:
+    """What an OpenAI-compatible ``usage`` states; ``None`` is not stated."""
+
+    input_tokens: int | None
+    output_tokens: int | None
+    cached_input_tokens: int | None
+    cache_write_tokens: int | None
+
+
+def read_openai_usage(usage: object) -> OpenAIUsage:
+    """Read an OpenAI-compatible ``usage``, a mapping or an SDK's object.
+
+    Gemini leaves its thinking tokens out of ``completion_tokens`` and counts
+    them in ``total_tokens`` alone (2 stated, 269 billed; #996), so the output is
+    the total less the prompt where that is the larger. Cached and written
+    tokens are part of the prompt; more of them than the prompt holds is no
+    count to bill by, and both read as 0.
+    """
+
+    def member(obj: object, key: str) -> object:
+        return obj.get(key) if isinstance(obj, Mapping) else getattr(obj, key, None)
+
+    def count(obj: object, key: str) -> int | None:
+        value = member(obj, key)
+        is_count = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+        return value if is_count else None  # type: ignore[return-value]  # narrowed by is_count
+
+    prompt = count(usage, "prompt_tokens")
+    output = count(usage, "completion_tokens")
+    total = count(usage, "total_tokens")
+    if prompt is not None and total is not None and total - prompt > (output or 0):
+        output = total - prompt
+    details = member(usage, "prompt_tokens_details")
+    cached = count(details, "cached_tokens")
+    if cached is None:
+        cached = count(usage, "prompt_cache_hit_tokens")  # DeepSeek's name for it
+    written = count(details, "cache_write_tokens")
+    if (cached or 0) + (written or 0) > (prompt or 0):
+        logger.debug("usage counts more cached tokens than the prompt has: %r", usage)
+        cached = written = 0
+    return OpenAIUsage(prompt, output, cached, written)
+
+
 def _server_error(error: object) -> StreamError:
     """Build the error for an ``error`` event or object, quoting the server.
 
@@ -281,6 +327,8 @@ class StreamState:
         self._thinking_parts: list[str] = []
         self._input_tokens = 0
         self._output_tokens = 0
+        self._cached_input_tokens = 0
+        self._cache_write_tokens = 0
         self._stop_reason: str | None = None
         # Whether the protocol's end marker has arrived.
         self._complete = False
@@ -400,13 +448,15 @@ class StreamState:
             if isinstance(finish, str):
                 self._stop_reason = finish
                 self._complete = True
-        usage = _field(event, "usage")
-        prompt_tokens = _count(usage, "prompt_tokens")
-        if prompt_tokens is not None:
-            self._input_tokens = prompt_tokens
-        completion_tokens = _count(usage, "completion_tokens")
-        if completion_tokens is not None:
-            self._output_tokens = completion_tokens
+        usage = read_openai_usage(_field(event, "usage"))
+        if usage.input_tokens is not None:
+            self._input_tokens = usage.input_tokens
+        if usage.output_tokens is not None:
+            self._output_tokens = usage.output_tokens
+        if usage.cached_input_tokens is not None:
+            self._cached_input_tokens = usage.cached_input_tokens
+        if usage.cache_write_tokens is not None:
+            self._cache_write_tokens = usage.cache_write_tokens
         return deltas
 
     def _apply_ollama(self, event: Mapping[str, Any]) -> list[StreamDelta]:
@@ -467,6 +517,8 @@ class StreamState:
             output_tokens=self._output_tokens,
             stop_reason=CANCELLED_STOP_REASON if stopped_early else self._stop_reason,
             thinking=thinking or None,
+            cached_input_tokens=self._cached_input_tokens,
+            cache_write_tokens=self._cache_write_tokens,
         )
 
 

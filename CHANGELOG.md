@@ -6,7 +6,45 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed — breaking
+
+- **A call whose price bmlib does not know has no cost** (#996, #733; both
+  languages). It was costed at a guessed rate before, $1 in and $3 out per
+  million tokens for Gemini's default model, for one. Now:
+  - `TokenUsageRecord.cost_usd`, `BaseProvider.calculate_cost()` and
+    `get_model_pricing()` can be `None`, and so can `ModelMetadata.pricing`.
+    `None` is not known; `0.0` is free.
+  - `TokenUsageSummary` and each of its `by_model` entries count
+    `unpriced_calls`, which `total_cost_usd` leaves out. **Show a total with
+    unpriced calls as incomplete**, not as the cost.
+  - A cancelled stream, a reply that states no input tokens, and a call to
+    another address than the provider's own are not costed either.
+  - `TokenTracker.record_usage()` without a `cost` records it as not known; it
+    was $0 before.
+  - A provider of your own that is not free and states no prices is not known,
+    where it was $0. Set its `MODEL_PRICING`.
+
+### Added
+
+- **Prices as the providers charge them now** (#996; both languages).
+  `refresh_prices(provider, path=…)` fetches one provider's prices from
+  OpenRouter's public list and keeps them in a file. **bmlib never calls it by
+  itself**: an app calls it once when a key is saved and once at each start.
+  The request carries no key and nothing about the user. A failed one keeps the
+  prices known before. `docs/manual/llm.md` has the rest (*What a call costs*).
+- **A cost counts cached input, cache writes, DeepSeek's peak hours and the
+  higher prices of long prompts** (#996; both languages): `ModelPricing` gains
+  `cached_input_cost`, `cache_write_cost` and `rules`, and `LLMResponse` gains
+  `cached_input_tokens` and `cache_write_tokens`.
+- `scripts/check_llm_prices.py` compares the built-in prices with the listed
+  ones. Run it before a release.
+
 ### Changed
+
+- **The built-in prices are the ones of 2027-01-01** (#996, #733; both
+  languages), from each provider's own page, and every default model has one.
+  Models that are gone from those pages left the tables, and the model lists
+  shown without a key.
 
 - **An appraisal file whose reviewer's name is longer than 80 characters is
   refused** (#984), `reviewer.name: is longer than 80 characters`, by
@@ -22,10 +60,6 @@ All notable changes to bmlib are documented here. The format is based on
   `spikes/deepseek-thinking/FINDINGS.md`.
 - **`think=` reaches DeepSeek** (#995; both languages), where it was ignored: an
   effort level as `reasoning_effort`, `True` and `False` as `thinking`.
-- **DeepSeek's prices are the current ones** (#995; both languages): $0.30 in
-  and $1.20 out per million tokens for `deepseek-flash` and the two old names,
-  $1.32 and $3.96 for `deepseek-v4-pro`. They are the peak prices for input that
-  is not cached, so a cost is an upper bound.
 - **Two agents' default `max_tokens` is higher** (#995; both languages), since a
   model's thinking counts against it: `QualityAgent` 4,096 (1,024 before) and
   `CochraneAssessor` 16,384 (4,096 before). It is a ceiling, not a cost, but **a
@@ -34,6 +68,10 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **Gemini's thinking is counted as output** (#996; both languages). Google
+  leaves it out of `completion_tokens`, so `output_tokens` and the cost were too
+  low. Now it is what the total holds beyond the prompt. A streamed Gemini
+  answer has its token counts too: bmlib did not ask for them.
 - **Embedding a batch no longer takes 1 MB of memory per token** (#990). Up to
   0.3.36, llama-cpp-python's llama.cpp reserved room for every token's logits,
   which an embedding never reads: 16 table-like chunks of 1,000 characters

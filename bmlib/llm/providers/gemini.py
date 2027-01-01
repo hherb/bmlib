@@ -24,6 +24,7 @@ from bmlib.llm.context_window import (
     NoSuchModelError,
     fetch_model_limits,
 )
+from bmlib.llm.pricing import PriceRule
 from bmlib.llm.providers.base import ModelMetadata, ModelPricing, ProviderCapabilities
 from bmlib.llm.providers.openai_compat import OpenAICompatibleProvider
 
@@ -52,48 +53,50 @@ class GeminiProvider(OpenAICompatibleProvider):
     DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
     DEFAULT_MODEL = "gemini-flash-lite-latest"
 
+    # Text prices, standard tier, from https://ai.google.dev/gemini-api/docs/pricing
+    # on 2027-01-01. Google documents a `-latest` name as the newest release of its
+    # variant, and 3.5 is the newest Flash-Lite.
     MODEL_PRICING = {
-        "gemini-2.0-flash": ModelPricing(input_cost=0.10, output_cost=0.40),
-        "gemini-2.0-flash-lite": ModelPricing(input_cost=0.0, output_cost=0.0),
-        "gemini-1.5-pro": ModelPricing(input_cost=1.25, output_cost=5.0),
-        "gemini-1.5-flash": ModelPricing(input_cost=0.075, output_cost=0.30),
-        "gemini-2.5-pro-preview-05-06": ModelPricing(input_cost=1.25, output_cost=10.0),
-        "gemini-2.5-flash-preview-05-20": ModelPricing(input_cost=0.15, output_cost=0.60),
+        "gemini-flash-lite-latest": ModelPricing(0.30, 2.50, 0.03),
+        "gemini-3.5-flash-lite": ModelPricing(0.30, 2.50, 0.03),
+        "gemini-3.1-flash-lite": ModelPricing(0.25, 1.50, 0.025),
+        "gemini-3.8-flash": ModelPricing(1.50, 7.50, 0.15),
+        "gemini-3.6-flash": ModelPricing(1.50, 7.50, 0.15),
+        "gemini-3.1-pro-preview": ModelPricing(
+            2.0,
+            12.0,
+            0.20,
+            # "Prompts > 200k tokens".
+            rules=(PriceRule(4.0, 18.0, 0.40, min_prompt_tokens=200_001),),
+        ),
     }
 
     FALLBACK_MODELS = [
         ModelMetadata(
-            model_id="gemini-2.0-flash",
-            display_name="Gemini 2.0 Flash",
-            context_window=1_000_000,
-            pricing=ModelPricing(input_cost=0.10, output_cost=0.40),
+            model_id="gemini-flash-lite-latest",
+            display_name="Gemini Flash-Lite (latest)",
+            context_window=1_048_576,
+            pricing=MODEL_PRICING["gemini-flash-lite-latest"],
+            capabilities=ProviderCapabilities(supports_streaming=True),
+        ),
+        ModelMetadata(
+            model_id="gemini-3.8-flash",
+            display_name="Gemini 3.8 Flash",
+            context_window=1_048_576,
+            pricing=MODEL_PRICING["gemini-3.8-flash"],
             capabilities=ProviderCapabilities(
                 supports_streaming=True,
                 supports_vision=True,
                 supports_function_calling=True,
                 supports_system_messages=True,
-                max_context_window=1_000_000,
+                max_context_window=1_048_576,
             ),
         ),
         ModelMetadata(
-            model_id="gemini-1.5-pro",
-            display_name="Gemini 1.5 Pro",
-            context_window=2_000_000,
-            pricing=ModelPricing(input_cost=1.25, output_cost=5.0),
-            capabilities=ProviderCapabilities(supports_streaming=True),
-        ),
-        ModelMetadata(
-            model_id="gemini-2.5-pro-preview-05-06",
-            display_name="Gemini 2.5 Pro Preview",
-            context_window=1_000_000,
-            pricing=ModelPricing(input_cost=1.25, output_cost=10.0),
-            capabilities=ProviderCapabilities(supports_streaming=True),
-        ),
-        ModelMetadata(
-            model_id="gemini-2.5-flash-preview-05-20",
-            display_name="Gemini 2.5 Flash Preview",
-            context_window=1_000_000,
-            pricing=ModelPricing(input_cost=0.15, output_cost=0.60),
+            model_id="gemini-3.1-pro-preview",
+            display_name="Gemini 3.1 Pro Preview",
+            context_window=1_048_576,
+            pricing=MODEL_PRICING["gemini-3.1-pro-preview"],
             capabilities=ProviderCapabilities(supports_streaming=True),
         ),
     ]

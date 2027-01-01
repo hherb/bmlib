@@ -14,16 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! What a call cost: the price tables and the arithmetic, against Python's.
+//! What a call cost: the built-in prices and the arithmetic, against Python's.
 //!
-//! The oracle diffs 29 models over five providers and 204 cost cases, including
-//! the fallback path for a model no table names. The named tests state the rules
-//! the diff cannot: why a local server is free where an unknown hosted model is
-//! not, and that a call is recorded only when it succeeded.
+//! The oracle diffs every price the tables hold, conditions included, and a grid
+//! of costs at two moments (`rust/oracle/dump_cost.py`). The named tests state the
+//! rules the diff cannot: that an unknown price is unknown, never zero or a guess,
+//! and that a call is recorded only when it succeeded.
 
 use bmlib::llm::pricing::{
-    calculate_cost, fallback_pricing, model_pricing, priced_models, provider_is_local,
+    calculate_cost, cost_of, model_pricing, priced_models, provider_is_local, ModelPricing,
+    TokenCounts,
 };
+use chrono::{DateTime, Utc};
 use serde_json::Value;
 
 const EXPECTED: &str = include_str!("data/cost_expected.json");
@@ -47,156 +49,95 @@ fn the_port_agrees_with_python_on_every_price_and_cost() {
     let tables = expected["tables"].as_object().expect("tables");
     let mut failures: Vec<String> = Vec::new();
 
-    // --- the tables themselves -------------------------------------------------
+    let mut total = 0;
     for (provider, models) in tables {
-        let models = models.as_object().expect("a model map");
-        for (model, rates) in models {
-            let want_in = rates[0].as_f64().expect("input rate");
-            let want_out = rates[1].as_f64().expect("output rate");
+        for (model, want) in models.as_object().expect("a model map") {
+            total += 1;
+            let want: ModelPricing = serde_json::from_value(want.clone()).expect("a pricing");
             let got = model_pricing(provider, model);
-            if !money_eq(got.input_cost, want_in) || !money_eq(got.output_cost, want_out) {
-                failures.push(format!(
-                    "  rate {provider}/{model}: python ({want_in}, {want_out}) rust ({}, {})",
-                    got.input_cost, got.output_cost
-                ));
+            if got.as_ref() != Some(&want) {
+                failures.push(format!("{provider}/{model}: {got:?}, Python {want:?}"));
             }
         }
     }
-
     // The port must not price a model Python does not, which is how a typo in a
-    // generated row would show up as an extra model rather than a wrong rate.
-    let priced = priced_models().len();
-    let expected_total: usize = tables
-        .values()
-        .map(|m| m.as_object().map_or(0, serde_json::Map::len))
-        .sum();
+    // row would show up as an extra model rather than a wrong rate.
     assert_eq!(
-        priced, expected_total,
-        "the port prices {priced} models where Python prices {expected_total}"
+        priced_models().len(),
+        total,
+        "the tables hold the same models"
     );
 
-    // --- the arithmetic --------------------------------------------------------
     for case in expected["costs"].as_array().expect("costs") {
-        let provider = case["provider"].as_str().expect("provider");
-        let model = case["model"].as_str().expect("model");
-        let input = case["input_tokens"].as_i64().expect("input");
-        let output = case["output_tokens"].as_i64().expect("output");
-        let want = case["cost"].as_f64().expect("cost");
-        let got = calculate_cost(provider, model, input, output);
-        if !money_eq(got, want) {
-            failures.push(format!(
-                "  cost {provider}/{model} in={input} out={output}: python {want} rust {got}"
-            ));
+        let text = |key: &str| case[key].as_str().expect("text");
+        let tokens = TokenCounts {
+            input: case["input_tokens"].as_i64().expect("input"),
+            output: case["output_tokens"].as_i64().expect("output"),
+            ..TokenCounts::default()
+        };
+        let at = DateTime::parse_from_rfc3339(text("at")).expect("a moment");
+        let got = model_pricing(text("provider"), text("model"))
+            .map(|price| cost_of(&price, &tokens, at.with_timezone(&Utc)));
+        let same = match (got, case["cost"].as_f64()) {
+            (Some(got), Some(want)) => money_eq(got, want),
+            (got, want) => got == want,
+        };
+        if !same {
+            failures.push(format!("{case}: got {got:?}"));
         }
     }
 
     assert!(
         failures.is_empty(),
-        "{} divergences:\n{}",
+        "{} differences:\n{}",
         failures.len(),
         failures.join("\n")
     );
 }
 
-/// **A model the table does not name is billed at its provider's fallback**, not at
-/// zero. Zero for an unknown model is indistinguishable from a free one, so a
-/// stale table would silently report paid calls as costing nothing — which is
-/// worse than a slightly wrong estimate.
+/// **A model no price is known for has no cost**: neither zero, which reads as
+/// free, nor a guess, which reads as a price (#996).
 #[test]
-fn an_unknown_hosted_model_takes_the_provider_fallback() {
-    let unknown = model_pricing("anthropic", "claude-does-not-exist-yet");
-    let fallback = fallback_pricing("anthropic");
-    assert_eq!(unknown, fallback);
-    assert_eq!(fallback.input_cost, 3.0);
-    assert_eq!(fallback.output_cost, 15.0);
-    // Anthropic's fallback is its Sonnet rate, which is *not* the shared one.
-    assert_ne!(fallback, fallback_pricing("openai"));
-    assert_eq!(fallback_pricing("openai").input_cost, 1.0);
-
-    // And the cost is non-zero, which is the property: an unpriced *hosted* model
-    // must not look free.
-    let cost = calculate_cost("anthropic", "claude-does-not-exist-yet", 1_000_000, 0);
-    assert!(
-        cost > 0.0,
-        "an unknown hosted model is not free, got {cost}"
+fn an_unknown_hosted_model_has_an_unknown_cost() {
+    assert_eq!(
+        model_pricing("anthropic", "claude-does-not-exist-yet"),
+        None
     );
+    assert_eq!(
+        calculate_cost("anthropic", "claude-does-not-exist-yet", 1, 1),
+        None
+    );
+    // A server this port has no spec for is not free either.
+    assert_eq!(calculate_cost("some-custom-server", "m", 1, 1), None);
 }
 
-/// **A local server is free, and that is a different rule from the fallback.**
-/// A model on the caller's own machine genuinely costs nothing; reporting an
-/// estimate for it would invent a charge. Collapsing the two rules makes one of
-/// them wrong whichever way it is collapsed.
+/// A model on the caller's own machine genuinely costs nothing.
 #[test]
-fn a_local_provider_is_free_rather_than_estimated() {
-    // Ollama is the port's local provider.
+fn a_local_provider_is_free() {
     assert!(provider_is_local("ollama"));
     assert!(!provider_is_local("anthropic"));
-
-    let free = model_pricing("ollama", "llama3:70b");
-    assert_eq!(free.input_cost, 0.0);
-    assert_eq!(free.output_cost, 0.0);
+    assert_eq!(
+        model_pricing("ollama", "llama3:70b"),
+        Some(ModelPricing::default())
+    );
     assert_eq!(
         calculate_cost("ollama", "llama3:70b", 1_000_000, 1_000_000),
-        0.0
+        Some(0.0)
     );
-
-    // Note it is free even though `ollama` has no row in the fallback table — the
-    // local test runs first, which is what keeps an unpriced local model from
-    // picking up a hosted provider's estimate.
-    assert_eq!(fallback_pricing("ollama").input_cost, 0.0);
 }
 
 /// The arithmetic is the Python's unit: **dollars per million tokens**, so a
 /// million input tokens cost exactly the input rate.
 #[test]
 fn a_million_tokens_costs_the_stated_rate() {
-    let rates = model_pricing("openai", "gpt-4o");
-    assert_eq!(rates.input_cost, 2.5);
-    assert_eq!(rates.output_cost, 10.0);
-    assert_eq!(calculate_cost("openai", "gpt-4o", 1_000_000, 0), 2.5);
-    assert_eq!(calculate_cost("openai", "gpt-4o", 0, 1_000_000), 10.0);
-    // Both directions at once.
-    assert_eq!(
-        calculate_cost("openai", "gpt-4o", 1_000_000, 1_000_000),
-        12.5
-    );
-    // Nothing costs nothing.
-    assert_eq!(calculate_cost("openai", "gpt-4o", 0, 0), 0.0);
+    let cost = |input, output| calculate_cost("openai", "gpt-4o", input, output).expect("priced");
+    assert_eq!(cost(1_000_000, 0), 2.5);
+    assert_eq!(cost(0, 1_000_000), 10.0);
+    assert_eq!(cost(1_000_000, 1_000_000), 12.5);
+    assert_eq!(cost(0, 0), 0.0);
     // A fraction of a cent is still a fraction, not rounded to zero.
-    let tiny = calculate_cost("openai", "gpt-4o", 1, 0);
+    let tiny = cost(1, 0);
     assert!(tiny > 0.0 && tiny < 1e-5, "got {tiny}");
-}
-
-/// A free model is priced at zero in the table rather than being absent from it —
-/// `gemini-2.0-flash-lite` is the case, and an absent entry would take the
-/// provider's fallback and report a charge for a free model.
-#[test]
-fn a_zero_rated_model_is_priced_not_missing() {
-    let rates = model_pricing("gemini", "gemini-2.0-flash-lite");
-    assert_eq!(rates.input_cost, 0.0);
-    assert_eq!(rates.output_cost, 0.0);
-    // It is in the table, so it is not the fallback.
-    assert_ne!(rates, fallback_pricing("gemini"));
-    assert_eq!(
-        calculate_cost("gemini", "gemini-2.0-flash-lite", 1_000_000, 0),
-        0.0
-    );
-}
-
-/// Every provider the port registers with a hosted model has a fallback, so an
-/// unknown model cannot silently fall through to zero.
-#[test]
-fn every_hosted_provider_states_a_fallback() {
-    for provider in ["anthropic", "openai", "deepseek", "mistral", "gemini"] {
-        let rates = fallback_pricing(provider);
-        assert!(
-            rates.input_cost > 0.0 && rates.output_cost > 0.0,
-            "{provider} has no usable fallback: {rates:?}"
-        );
-    }
-    // And a provider the crate does not know is zero rather than a panic, since a
-    // caller may name a server this port has no spec for.
-    assert_eq!(fallback_pricing("some-custom-server").input_cost, 0.0);
 }
 
 // ---------------------------------------------------------------------------
@@ -339,6 +280,20 @@ fn a_successful_call_is_recorded_with_its_cost() {
         bmlib::llm::with_token_tracker(|t| t.get_summary().by_model.contains_key("openai:gpt-4o")),
         "the model is recorded under the provider-qualified name"
     );
+}
+
+/// A call with no known price is counted, and its cost left out of the total.
+#[test]
+fn a_call_with_no_known_price_is_recorded_without_a_cost() {
+    let _guard = recording_lock();
+    let client = client(openai_body(1_000_000, 0), 200);
+    let mut request = chat_request();
+    request.model = Some("openai:a-model-with-no-price".to_string());
+    let (_, (calls, .., cost)) = recorded_during(|| client.chat(&request).expect("answers"));
+    assert_eq!((calls, cost), (1, 0.0));
+    let summary = bmlib::llm::with_token_tracker(|t| t.get_summary());
+    let model = &summary.by_model["openai:a-model-with-no-price"];
+    assert_eq!((model.calls, model.unpriced_calls), (1, 1));
 }
 
 /// **A failed call is not recorded.** A rejected request produced no output

@@ -55,7 +55,6 @@ from bmlib.llm.give_up import install_give_up
 from bmlib.llm.providers.base import (
     BaseProvider,
     ModelMetadata,
-    ModelPricing,
     ProviderCapabilities,
     _sdk_import_failed,
     too_deep_body,
@@ -65,6 +64,7 @@ from bmlib.llm.stream import (
     STREAM_USAGE_PROVIDERS,
     Stop,
     StreamDelta,
+    read_openai_usage,
     read_stream,
     refuse_tools,
     sdk_events,
@@ -86,9 +86,6 @@ class OpenAICompatibleProvider(BaseProvider):
     DEFAULT_BASE_URL: str = ""
     DEFAULT_MODEL: str = ""
     FALLBACK_MODELS: list[ModelMetadata] = []
-    MODEL_PRICING: dict[str, ModelPricing] = {}
-
-    _FALLBACK_PRICING = ModelPricing(input_cost=1.0, output_cost=3.0)
 
     def __init__(
         self,
@@ -246,14 +243,17 @@ class OpenAICompatibleProvider(BaseProvider):
         if json_mode and content:
             content = json_mode_reply(content)
 
+        usage = read_openai_usage(getattr(response, "usage", None))
         return LLMResponse(
             content=content,
             model=model,
-            input_tokens=_token_count(response, "prompt_tokens"),
-            output_tokens=_token_count(response, "completion_tokens"),
+            input_tokens=usage.input_tokens or 0,
+            output_tokens=usage.output_tokens or 0,
             stop_reason=stop_reason,
             tool_calls=tool_calls if tool_calls else None,
             thinking=thinking,
+            cached_input_tokens=usage.cached_input_tokens or 0,
+            cache_write_tokens=usage.cache_write_tokens or 0,
         )
 
     def _request_kwargs(
@@ -405,14 +405,13 @@ class OpenAICompatibleProvider(BaseProvider):
             models = []
             for m in model_list:
                 model_id = m.id
-                pricing = self.MODEL_PRICING.get(model_id, self._FALLBACK_PRICING)
                 ctx = self._known_context_window(model_id)
                 models.append(
                     ModelMetadata(
                         model_id=model_id,
                         display_name=model_id,
                         context_window=ctx,
-                        pricing=pricing,
+                        pricing=self.get_model_pricing(model_id),
                         capabilities=ProviderCapabilities(
                             supports_streaming=True,
                             supports_system_messages=True,
@@ -450,9 +449,6 @@ class OpenAICompatibleProvider(BaseProvider):
 
     def count_tokens(self, text: str, model: str | None = None) -> int:
         return len(text) // CHARS_PER_TOKEN_ESTIMATE
-
-    def get_model_pricing(self, model: str) -> ModelPricing:
-        return self.MODEL_PRICING.get(model, self._FALLBACK_PRICING)
 
 
 # ---------------------------------------------------------------------------
@@ -516,15 +512,6 @@ def _sdk_object_as_json(obj: object) -> object:
     if callable(to_dict):
         return to_dict(obj, warnings=False)
     return repr(obj)
-
-
-def _token_count(response: object, key: str) -> int:
-    """Return ``response.usage.<key>`` when it is a token count, else 0, as Rust.
-
-    A ``bool`` is not a count, though Python reads it as an ``int``.
-    """
-    value = getattr(getattr(response, "usage", None), key, None)
-    return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
 # Leading <think>…</think> block emitted inline by some local

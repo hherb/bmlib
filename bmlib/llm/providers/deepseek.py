@@ -20,8 +20,33 @@ from __future__ import annotations
 
 from bmlib.llm.context_window import ModelLimits, as_dict, fetch_model_limits
 from bmlib.llm.data_types import LLMMessage
+from bmlib.llm.pricing import PriceRule
 from bmlib.llm.providers.base import ModelMetadata, ModelPricing, ProviderCapabilities
 from bmlib.llm.providers.openai_compat import OpenAICompatibleProvider
+
+_WEEKDAYS = (0, 1, 2, 3, 4)
+#: 01:00 to 04:00 and 06:00 to 10:00, in minutes after midnight UTC. On a Chinese
+#: public holiday there is no peak, which bmlib does not know.
+_PEAK_WINDOWS = ((60, 240), (360, 600))
+
+
+def _off_peak_pricing(input_cost: float, output_cost: float, cached: float) -> ModelPricing:
+    """A price that is twice as much at DeepSeek's peak hours."""
+    peak = tuple(
+        PriceRule(
+            2 * input_cost,
+            2 * output_cost,
+            2 * cached,
+            utc_days=_WEEKDAYS,
+            utc_start=start,
+            utc_end=end,
+        )
+        for start, end in _PEAK_WINDOWS
+    )
+    return ModelPricing(input_cost, output_cost, cached, rules=peak)
+
+
+_FLASH = _off_peak_pricing(0.15, 0.60, 0.003)
 
 
 class DeepSeekProvider(OpenAICompatibleProvider):
@@ -37,14 +62,16 @@ class DeepSeekProvider(OpenAICompatibleProvider):
     DEFAULT_BASE_URL = "https://api.deepseek.com"
     DEFAULT_MODEL = "deepseek-flash"
 
-    # The peak price with nothing cached, so a cost is never understated: off
-    # peak it is half, and cached input less still (#995). The last two are the
-    # old names, which `deepseek-flash` answers.
+    # From https://api-docs.deepseek.com/quick_start/pricing on 2027-01-01. The
+    # page says the two v4-flash names are billed as `deepseek-flash`; the last
+    # two are older names it also answers (#995).
     MODEL_PRICING = {
-        "deepseek-flash": ModelPricing(input_cost=0.30, output_cost=1.20),
-        "deepseek-v4-pro": ModelPricing(input_cost=1.32, output_cost=3.96),
-        "deepseek-chat": ModelPricing(input_cost=0.30, output_cost=1.20),
-        "deepseek-reasoner": ModelPricing(input_cost=0.30, output_cost=1.20),
+        "deepseek-flash": _FLASH,
+        "deepseek-v4-pro": _off_peak_pricing(0.66, 1.98, 0.022),
+        "deepseek-v4-flash": _FLASH,
+        "deepseek-v4-flash-vision-exp": _FLASH,
+        "deepseek-chat": _FLASH,
+        "deepseek-reasoner": _FLASH,
     }
 
     FALLBACK_MODELS = [

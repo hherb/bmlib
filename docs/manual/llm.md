@@ -43,6 +43,11 @@ from bmlib.llm import (
     StreamError,
     StreamState,
     run_stream,
+    # Prices (unreleased)
+    PriceRefresh,
+    PriceRefreshStatus,
+    refresh_prices,
+    reset_prices,
     TextChunk,
     TextChunker,
     TokenTracker,
@@ -184,6 +189,8 @@ class LLMResponse:
     duration_seconds: float = 0.0
     tool_calls: list[LLMToolCall] | None = None
     thinking: str | None = None
+    cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
 ```
 
 Response from an LLM request.
@@ -193,12 +200,14 @@ Response from an LLM request.
 | `content` | `str` | *(required)* | The text response from the model. May be empty when the model emits only tool calls. |
 | `model` | `str` | `""` | The model that generated the response. |
 | `input_tokens` | `int` | `0` | Number of input tokens consumed. |
-| `output_tokens` | `int` | `0` | Number of output tokens generated. |
+| `output_tokens` | `int` | `0` | Number of output tokens billed, the model's thinking included. |
 | `total_tokens` | `int` | `0` | Total tokens used. Auto-computed as `input_tokens + output_tokens` if left at `0`. |
 | `stop_reason` | `str \| None` | `None` | Why the model stopped generating (e.g. `"stop"`, `"max_tokens"`). Tool-capable providers report `"tool_use"` (Anthropic) or `"tool_calls"` (OpenAI/Ollama) when a tool call caused the stop. |
 | `duration_seconds` | `float` | `0.0` | Wall-clock time spent in the request. |
 | `tool_calls` | `list[LLMToolCall] \| None` | `None` | Tool invocations the model emitted, or `None` if it called no tool. |
 | `thinking` | `str \| None` | `None` | The model's reasoning trace, separated from `content`, when the provider returns one. Request it with the `think` kwarg — see [Thinking / Reasoning](#thinking--reasoning). |
+| `cached_input_tokens` *(unreleased)* | `int` | `0` | How many of `input_tokens` the provider read from its cache. `0` when it states none. |
+| `cache_write_tokens` *(unreleased)* | `int` | `0` | How many of `input_tokens` the provider wrote to its cache. `0` when it states none. |
 
 ---
 
@@ -1092,11 +1101,12 @@ def record_usage(
     model: str,
     input_tokens: int,
     output_tokens: int,
-    cost: float = 0.0,
+    cost: float | None = None,
+    at: datetime | None = None,
 ) -> None
 ```
 
-Record token usage for a single LLM call. Called automatically by `LLMClient.chat()` (and therefore by `generate()`), but not by `embed()`.
+Record token usage for a single LLM call. A *cost* of `None` is not known and `0.0` is free; *at* *(unreleased)* is when the call was made, now if left out. Called automatically by `LLMClient.chat()` (and therefore by `generate()`), but not by `embed()`.
 
 #### `TokenTracker.get_summary`
 
@@ -1113,9 +1123,10 @@ Return an aggregate summary of all recorded usage.
 | `total_input_tokens` | `int` | Total input tokens across all calls. |
 | `total_output_tokens` | `int` | Total output tokens across all calls. |
 | `total_tokens` | `int` | Sum of input + output. |
-| `total_cost_usd` | `float` | Estimated total cost in USD. |
+| `total_cost_usd` | `float` | What the calls with a known cost came to, in USD. Read it with `unpriced_calls`: $0.00 with unpriced calls is not free. |
 | `call_count` | `int` | Number of LLM calls made. |
-| `by_model` | `dict[str, dict]` | Per-model breakdown with keys: `input_tokens`, `output_tokens`, `cost_usd`, `calls`. |
+| `by_model` | `dict[str, dict]` | Per-model breakdown with keys: `input_tokens`, `output_tokens`, `cost_usd`, `calls`, `unpriced_calls` *(unreleased)*. |
+| `unpriced_calls` *(unreleased)* | `int` | Calls whose cost is not known; `total_cost_usd` leaves them out. |
 
 #### `TokenTracker.reset`
 
@@ -1141,7 +1152,7 @@ Return the *count* most recent usage records, oldest first. `0` returns none —
 | `input_tokens` | `int` | Input tokens for this call. |
 | `output_tokens` | `int` | Output tokens for this call. |
 | `timestamp` | `datetime` | When the call was made (UTC). |
-| `cost_usd` | `float` | Estimated cost for this call. |
+| `cost_usd` | `float \| None` | Estimated cost of this call; `0.0` is free, `None` *(unreleased)* is not known. |
 
 ### `get_token_tracker`
 
@@ -1168,8 +1179,55 @@ tracker = get_token_tracker()
 summary = tracker.get_summary()
 print(f"Total calls: {summary.call_count}")
 print(f"Total cost: ${summary.total_cost_usd:.4f}")
+if summary.unpriced_calls:
+    print(f"  plus {summary.unpriced_calls} calls of unknown cost")
 for model, stats in summary.by_model.items():
     print(f"  {model}: {stats['calls']} calls, ${stats['cost_usd']:.4f}")
+```
+
+### What a call costs *(unreleased)*
+
+Every `chat()` and `chat_stream()` is recorded with its cost in US dollars, priced at what the provider charged when the reply was read. **A cost bmlib does not know is `None`, never a guess** (#996), and the model is named once at WARNING. That is so for:
+
+- a model with neither a fetched nor a built-in price;
+- a call to OpenAI, or another provider with a price source, at another address (`base_url=`): another server answers there, at its own prices;
+- a cancelled stream, whose token counts are partial;
+- a reply that states no input tokens, as some OpenAI-compatible servers' streams do.
+
+Ollama, oMLX and any provider whose `is_free` is `True` cost `0.0`.
+
+The price counts cached and cache-write tokens, DeepSeek's peak hours and the higher prices of long prompts. It is an estimate all the same: batch and priority rates, fees for a provider's own tools, and a price agreed in a contract are not counted.
+
+#### `refresh_prices`
+
+```python
+def refresh_prices(provider: str, *, path: Path | None = None) -> PriceRefresh
+```
+
+Fetch what *provider* charges now, and use it for every later call. bmlib never does this by itself: call it **once when an API key is saved, and once at each start of the app**, for the providers the user has a key for. It blocks for as long as the request takes (10 seconds at most without an answer), so call it off a UI thread.
+
+The prices come from [OpenRouter's public list](https://openrouter.ai/models), which holds each provider's own. The request names the provider and nothing else: no key, no prompt, nothing about the user. OpenRouter sees the address it comes from, so tell your users.
+
+*path* is where the prices are kept between runs, one JSON file for all providers, which the Rust crate reads too. They are in use while the request runs, and stay in use if it fails; so do the built-in prices for a model no list names. Without *path* they last for the process. Two processes must not share a file: the last to write wins.
+
+It raises for no network, server, format or file fault; each is one WARNING and is reported in the answer:
+
+| `PriceRefresh` field | Type | Description |
+|----------------------|------|-------------|
+| `status` | `PriceRefreshStatus` | `UPDATED`; `FAILED` (the prices known before stay in use); `NOT_NEEDED` (a local provider, no request made); `UNSUPPORTED` (no price source for it, no request made). |
+| `prices_as_of` | `datetime \| None` | When the prices now in use were fetched; `None` if only the built-in ones are. |
+| `models` | `int` | How many models the fetched prices cover. |
+| `detail` | `str \| None` | Why the prices were not fetched, or not saved. |
+
+Anthropic, OpenAI, DeepSeek, Mistral and Gemini have a price source. `reset_prices()` forgets the fetched prices, for tests; it leaves files alone.
+
+```python
+from pathlib import Path
+
+from bmlib.llm import refresh_prices
+
+refreshed = refresh_prices("gemini", path=Path.home() / ".myapp" / "llm_prices.json")
+print(refreshed.status, refreshed.prices_as_of, refreshed.detail or "")
 ```
 
 ---
@@ -1696,7 +1754,7 @@ print(source)   # "full_text" | "abstract" | "content" | "text" | "none"
 
 ## Provider Details
 
-The *Context* columns below are the models' listing metadata, which may be a fallback guess (#566); [`LLMClient.context_window()`](#llmclientcontext_window-0120) asks the provider. Every built-in provider implements `chat_stream()` *(0.12.0)*.
+For a model's context window ask [`LLMClient.context_window()`](#llmclientcontext_window-0120): the one in a model's listing metadata may be a fallback guess (#566). Every built-in provider implements `chat_stream()` *(0.12.0)*.
 
 ### Anthropic
 
@@ -1713,17 +1771,22 @@ The *Context* columns below are the models' listing metadata, which may be a fal
 | System messages | Separated per Anthropic API requirement; several are joined by a blank line, wherever they sit in the transcript (until *(0.11.0)* only the last was sent, #315) |
 | Sampling parameters | `temperature` / `top_p` are never sent *(0.13.0)*, #705 |
 
-**Known model pricing (per million tokens):**
+**Built-in prices** *(unreleased)*, per million tokens, from [Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
 
-| Model | Input | Output | Context |
-|-------|-------|--------|---------|
-| `claude-opus-4-20250514` | $15.00 | $75.00 | 200k |
-| `claude-sonnet-4-20250514` | $3.00 | $15.00 | 200k |
-| `claude-sonnet-4-5-20250929` | $3.00 | $15.00 | 200k |
-| `claude-3-5-haiku-20241022` | $1.00 | $5.00 | 200k |
-| `claude-3-haiku-20240307` | $0.25 | $1.25 | 200k |
+| Model | Input | Cached input | Cache write | Output |
+|---|---|---|---|---|
+| `claude-fable-5-2` | $8.00 | $0.20 | $10.00 | $40.00 |
+| `claude-fable-5-1` | $10.00 | $0.25 | $12.50 | $50.00 |
+| `claude-fable-5` | $10.00 | $1.00 | $12.50 | $50.00 |
+| `claude-opus-5-6`, `claude-opus-5-5` | $4.00 | $0.20 | $5.00 | $20.00 |
+| `claude-opus-5`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`, `claude-opus-4-5-20251101` | $5.00 | $0.50 | $6.25 | $25.00 |
+| `claude-sonnet-5-6`, `claude-sonnet-5-5` | $2.00 | $0.10 | $2.50 | $10.00 |
+| `claude-sonnet-5` | $2.00 | $0.20 | $2.50 | $10.00 |
+| `claude-sonnet-4-6` | $3.00 | $0.30 | $3.75 | $15.00 |
+| `claude-haiku-5-5` | $0.10 | $0.01 | $0.125 | $0.50 |
+| `claude-haiku-4-5-20251001` | $1.00 | $0.10 | $1.25 | $5.00 |
 
-The default model, `claude-sonnet-5-5`, is not in this table yet (#733), so its cost is the fallback estimate, $3.00 / $15.00 (logged once at WARNING).
+`claude-haiku-5-5` costs five times as much for a prompt above 100,000 tokens.
 
 ### OpenAI
 
@@ -1740,16 +1803,19 @@ The default model, `claude-sonnet-5-5`, is not in this table yet (#733), so its 
 
 Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` instead of `max_tokens`, and `temperature` / `top_p` are omitted, as those models reject them.
 
-**Known model pricing (per million tokens):**
+**Built-in prices** *(unreleased)*, per million tokens, from [OpenAI's price page](https://developers.openai.com/api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
 
-| Model | Input | Output | Context |
-|-------|-------|--------|---------|
-| `gpt-4o` | $2.50 | $10.00 | 128k |
-| `gpt-4o-mini` | $0.15 | $0.60 | 128k |
-| `gpt-4-turbo` | $10.00 | $30.00 | 128k |
-| `o1` | $15.00 | $60.00 | 200k |
-| `o1-mini` | $3.00 | $12.00 | 128k |
-| `o3-mini` | $1.10 | $4.40 | 200k |
+| Model | Input | Cached input | Cache write | Output |
+|---|---|---|---|---|
+| `gpt-6.3-astra` | $8.00 | $0.40 | $10.00 | $40.00 |
+| `gpt-6-astra` | $10.00 | $1.00 | $12.50 | $50.00 |
+| `gpt-6.2-sol`, `gpt-6.1-sol` | $2.00 | $0.10 | $2.50 | $10.00 |
+| `gpt-6.1-terra` | $1.00 | $0.05 | $1.25 | $5.00 |
+| `gpt-6-luna` | $0.10 | $0.01 | $0.125 | $0.50 |
+| `gpt-4o` | $2.50 | $1.25 | – | $10.00 |
+| `gpt-4o-mini` | $0.15 | $0.075 | – | $0.60 |
+
+For a prompt above 272,000 tokens the GPT-6 models charge twice as much for input and 1.5 times for output. **OpenAI ends `gpt-4o` and `gpt-4o-mini` on 2027-01-14** (#999), so name another model.
 
 ### DeepSeek
 
@@ -1764,14 +1830,16 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Known model pricing (per million tokens):**
+**Built-in prices** *(unreleased)*, per million tokens, from [DeepSeek's price page](https://api-docs.deepseek.com/quick_start/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
 
-| Model | Input | Output | Context |
-|-------|-------|--------|---------|
-| `deepseek-flash` (V4.1 Flash) | $0.30 | $1.20 | 1M |
-| `deepseek-v4-pro` (V4 Pro) | $1.32 | $3.96 | 1M |
+| Model | Input | Cached input | Cache write | Output |
+|---|---|---|---|---|
+| `deepseek-flash`, `deepseek-v4-flash`, `deepseek-v4-flash-vision-exp`, `deepseek-chat`, `deepseek-reasoner` | $0.15 | $0.003 | – | $0.60 |
+| `deepseek-v4-pro` | $0.66 | $0.022 | – | $1.98 |
 
-*(unreleased, #995)* These are DeepSeek's peak prices for input that is not cached, so a cost here is an upper bound: off peak DeepSeek charges half, and cached input costs less still. The old names `deepseek-chat` and `deepseek-reasoner` are still answered (as probed on 2027-01-01), by `deepseek-flash` without and with thinking, and are costed as it is. DeepSeek had announced their end for 2026-07-24, so do not rely on them.
+These are the off-peak prices. At peak, 01:00 to 04:00 and 06:00 to 10:00 UTC from Monday to Friday, all of them are doubled, and bmlib counts that. DeepSeek has no peak on Chinese public holidays, which bmlib does not know, so a cost on such a day can read twice too high.
+
+The old names are still answered (as probed on 2027-01-01) by `deepseek-flash`: `deepseek-chat` without thinking, `deepseek-reasoner` with it. DeepSeek had announced their end for 2026-07-24, so do not rely on them.
 
 **Both models think unless told not to**, at effort `high`; [`think=`](#thinking--reasoning) changes that. The thinking counts against `max_tokens` and is billed as output. `high` was the setting chosen in `spikes/deepseek-thinking/FINDINGS.md`, which also says how many tokens each agent needs.
 
@@ -1790,15 +1858,15 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Known model pricing (per million tokens):**
+**Built-in prices** *(unreleased)*, per million tokens, from [Mistral's price page](https://docs.mistral.ai/inference/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
 
-| Model | Input | Output | Context |
-|-------|-------|--------|---------|
-| `mistral-large-latest` | $2.00 | $6.00 | 128k |
-| `mistral-small-latest` | $0.10 | $0.30 | 128k |
-| `codestral-latest` | $0.30 | $0.90 | 256k |
-| `ministral-8b-latest` | $0.10 | $0.10 | 128k |
-| `pixtral-large-latest` | $2.00 | $6.00 | 128k |
+| Model | Input | Cached input | Cache write | Output |
+|---|---|---|---|---|
+| `mistral-large-latest`, `mistral-large-4-0` | $0.70 | $0.07 | – | $2.10 |
+| `mistral-small-latest`, `mistral-small-2603` | $0.15 | – | – | $0.60 |
+| `ministral-8b-latest`, `ministral-8b-2512` | $0.15 | – | – | $0.15 |
+
+Mistral states a cached price for some models only; the others' cached input is costed as input.
 
 ### Gemini
 
@@ -1813,18 +1881,16 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Known model pricing (per million tokens):**
+**Built-in prices** *(unreleased)*, per million tokens, from [Google's price page](https://ai.google.dev/gemini-api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
 
-| Model | Input | Output | Context |
-|-------|-------|--------|---------|
-| `gemini-2.5-pro-preview-05-06` | $1.25 | $10.00 | 1M |
-| `gemini-2.5-flash-preview-05-20` | $0.15 | $0.60 | 1M |
-| `gemini-2.0-flash` | $0.10 | $0.40 | 1M |
-| `gemini-2.0-flash-lite` | $0.00 | $0.00 | 1M |
-| `gemini-1.5-pro` | $1.25 | $5.00 | 2M |
-| `gemini-1.5-flash` | $0.075 | $0.30 | 1M |
+| Model | Input | Cached input | Cache write | Output |
+|---|---|---|---|---|
+| `gemini-flash-lite-latest`, `gemini-3.5-flash-lite` | $0.30 | $0.03 | – | $2.50 |
+| `gemini-3.1-flash-lite` | $0.25 | $0.025 | – | $1.50 |
+| `gemini-3.8-flash`, `gemini-3.6-flash` | $1.50 | $0.15 | – | $7.50 |
+| `gemini-3.1-pro-preview` | $2.00 | $0.20 | – | $12.00 |
 
-The default model, `gemini-flash-lite-latest`, is not in this table yet (#733), so its cost is the unlogged fallback estimate, $1.00 / $3.00 — likely well above its real price.
+`gemini-3.1-pro-preview` costs $4.00 in, $0.40 cached and $18.00 out for a prompt above 200,000 tokens.
 
 ### oMLX *(0.15.0)*
 
@@ -1983,8 +2049,8 @@ def __init__(
 | `context_window(model)` *(0.12.0)* | `method -> int \| None` | `known_context_window(PROVIDER_NAME, model)`; no request. |
 | `embed(text, model=None, **kwargs)` | `method -> EmbeddingResponse` | Raises `NotImplementedError`. |
 | `embed_batch(texts, model=None, max_batch_size=None, **kwargs)` | `method -> BatchEmbeddingResponse` | Raises `NotImplementedError`. |
-| `get_model_pricing(model)` | `method -> ModelPricing` | Returns zero-cost pricing. |
-| `calculate_cost(model, input_tokens, output_tokens)` | `method -> float` | Applies `get_model_pricing()` per million tokens. |
+| `get_model_pricing(model)` | `method -> ModelPricing \| None` | Free if `is_free`, else the fetched price, else the one in the class's `MODEL_PRICING`, else `None`, not known *(unreleased)*; it was zero before. |
+| `calculate_cost(model, input_tokens, output_tokens)` | `method -> float \| None` | Applies `get_model_pricing()`, at the rate in force now and with nothing cached; `None` if the price is not known. A provider that overrides it is asked for the cost of every call. |
 | `get_model_metadata(model)` | `method -> ModelMetadata \| None` | Linear search over `list_models()`. |
 | `validate_model(model)` | `method -> bool` | Membership test over `list_models()`. |
 | `format_model_string(model)` | `method -> str` | Returns `f"{PROVIDER_NAME}:{model}"`. |
@@ -2074,7 +2140,7 @@ Optional overrides (non-abstract, with base implementations):
 | Method | Type | Description |
 |--------|------|-------------|
 | `embed(text, model, **kwargs)` | `method -> EmbeddingResponse` | Generate an embedding. The base implementation raises `NotImplementedError`. |
-| `get_model_pricing(model)` | `method -> ModelPricing` | Pricing lookup used by `calculate_cost()`. Base returns zero cost. |
+| `get_model_pricing(model)` | `method -> ModelPricing \| None` | What a call is costed at; `None` is not known. A paid provider can set the class attribute `MODEL_PRICING`, a `dict[str, ModelPricing]` by model id, instead. |
 
 ### `ModelMetadata`
 
@@ -2084,7 +2150,7 @@ class ModelMetadata:
     model_id: str
     display_name: str
     context_window: int
-    pricing: ModelPricing
+    pricing: ModelPricing | None  # None: not known (unreleased)
     capabilities: ProviderCapabilities = field(default_factory=ProviderCapabilities)
     is_deprecated: bool = False
 ```
@@ -2096,7 +2162,12 @@ class ModelMetadata:
 class ModelPricing:
     input_cost: float = 0.0   # USD per million tokens
     output_cost: float = 0.0  # USD per million tokens
+    cached_input_cost: float | None = None  # None: as input_cost
+    cache_write_cost: float | None = None   # None: as input_cost
+    rules: tuple[PriceRule, ...] = ()
 ```
+
+*(unreleased)* The last three are new. A `PriceRule` (in `bmlib.llm.pricing`) is a price that holds instead under a condition: from `min_prompt_tokens` on, on `utc_days` (Monday 0), from `utc_start` to `utc_end` (minutes after midnight UTC). Of several that hold, the one with the highest `min_prompt_tokens` counts, the first among equals.
 
 ### `ProviderCapabilities`
 

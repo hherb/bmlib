@@ -1,7 +1,30 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2026-12-30 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
+_Last updated: 2027-01-01 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
 0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
+
+## What a call costs (#996, #733)
+
+Both languages; the manual's *What a call costs*, DECISIONS *llm — what a call
+costs*. An app calls `refresh_prices(provider, path)` and gets that provider's
+prices from OpenRouter; an unknown price is `None`, never a guess.
+
+- **Owed by the maintainer before a release**: ask OpenRouter whether apps may
+  read its list. Its terms forbid automated tools "to scrape or copy any
+  information on the Site or the Services"; the address is its documented, public
+  API. Without a yes, the built-in prices still work.
+- **Before each release**: run `scripts/check_llm_prices.py` (it agreed on
+  2027-01-01) and settle a difference on the provider's own page.
+- **Not measured**: Mistral's usage counts (the key answers 402), and whether
+  Anthropic's prices hold for its regional addresses.
+- **Owed downstream**, at the next re-pin: call `refresh_prices` once when a key
+  is saved and once at each start, off the UI thread, with a path; read
+  `unpriced_calls` beside every total; take a cost that may be `None`. Costs
+  stored before were guesses for any model not in the old tables.
+- **#999, due 2027-01-14**: OpenAI ends both default models, `gpt-4o` (Python)
+  and `gpt-4o-mini` (Rust). The replacement is the maintainer's call, and GPT-6
+  may need request changes.
+- **Small leftovers of the review**: #1000.
 
 ## The embedder's memory (#990)
 
@@ -35,12 +58,8 @@ one with its next re-pin.
 
 ## Rust logs what the harness and the tier manager do (#958; PR #986)
 
-The log lines #958 listed as needing no decision, and `llm_processor`'s. The
-`context`, `llm_processor`, `tiering` and `cochrane` oracles now record every
-line their cases reach, so **a Python change to a log line of
-`context_processor` or `quality` needs `rerun_rust_oracle.py --write`** and the
-same change in Rust. Two lines no case reaches are pinned in Rust alone
-(`context_processor.rs`).
+**A Python change to a log line of `context_processor` or `quality` needs
+`rerun_rust_oracle.py --write`** and the same change in Rust.
 
 - **Still open in #958**: `chat_json`'s retry lines (Python's carry the whole
   reply, a decision), `LlmContextModel`'s retry line (it does not know the batch
@@ -50,16 +69,13 @@ same change in Rust. Two lines no case reaches are pinned in Rust alone
 
 ## Waiting on others
 
-- **CodeQL's failed run on `main` of 2026-12-30 is no regression**: GitHub tried
-  Swift and Kotlin after PR #982 added such files, both analyses failed, and the
-  configured languages stayed as they were.
+PRs #992 and #993 (both by Anand0295) wait for their author; the comments
+are on them.
 
 ## `KeyringVault` on iOS (StudyAnalyzer #74, PR #998)
 
-Rust only (Python's bmlib does not run on iOS): the
-`keyring` feature compiles for iOS and keeps the item in the app's own Keychain.
-Checked in an iOS 26.1 simulator with the `keychain_vault` example (write,
-overwrite and read, each in its own launch). **Not checked**: a real device.
+Rust only: the `keyring` feature keeps the item in the app's own Keychain.
+Checked in an iOS 26.1 simulator. **Not checked**: a real device.
 **For the maintainer to confirm**: readable *when unlocked*, so an encrypted
 backup carries the keys to a new phone; not synced to iCloud. **Owed
 downstream**: StudyAnalyzer re-pins.
@@ -112,11 +128,9 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
   a quote that leaves the article out altogether is still accepted (not filed).
   Measured on generated text only.
 - **PR #970** (#968). **For the maintainer to confirm**: a lost exponent (#528)
-  follows the same rule (to take it back, restore the early `NUMBER` return in
-  both languages, re-expect the contract cases `exponent-lost-then-near*` and
-  `exponent-lost-and-past-a-negation-then-near*`, and re-dump the oracle's
-  `issue_968_exponent_lost_*`); a window overlapping an occurrence passed over
-  is no candidate; with nothing accepted the verdict is the occurrences'.
+  follows the same rule (the PR body says how to take it back); a window
+  overlapping an occurrence passed over is no candidate; with nothing accepted
+  the verdict is the occurrences'.
 - **PR #969** (#911, #865 point 1): `PrismaJudgement` and `StatementJudgement`,
   which StudyAnalyzer renames. A record whose installation's label holds U+061C,
   U+2028 or U+2029 is no longer read.
@@ -129,53 +143,40 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
 `find_passage`'s contradiction guard*, and the sections for #952 and #957).
 
 - **PR #967** (#960 and #958's option 2, both languages; DECISIONS, *quality
-  — a reply that contradicts itself is asked for again*): a D5 second look
-  saying `found: false` beside a quote that is in the paper is refused, asked
-  for once more, then the measurement is undecided (5.2 PY, High). When every
-  reply is refused the error names each refusal, once where the reasons
-  agree. **For the maintainer to confirm**: the same reason twice is named
-  once, and a refused reply's passage is named in the paper's wording. **Not
-  measured**: how often a real model answers so. **Owed downstream**:
-  StudyAnalyzer re-pins; a comparison of a whole error message must expect
-  the new form.
+  — a reply that contradicts itself is asked for again*). **For the maintainer
+  to confirm**: the same reason twice is named once, and a refused reply's
+  passage is named in the paper's wording. **Not measured**: how often a real
+  model answers so. **Owed downstream**: StudyAnalyzer re-pins; a comparison of
+  a whole error message must expect the new form.
 - **PR #966** (#954, both languages): a quote may leave out a superscript
   citation mark. **For the maintainer to confirm**: a lone `²` or `³` after any
   word is still refused (`mortality²` cannot be told from `height²`), and so is
-  one after a short word's full stop (`et al.²`; `lbs/in.²`). **Owed
-  downstream**: StudyAnalyzer re-pins.
+  one after a short word's full stop (`et al.²`; `lbs/in.²`).
 - **PR #965** (#958's log lines, Rust only). **For the maintainer to confirm**:
   Tiers 2 to 4 do not log a request the host's stop refused, nor one that failed
-  for its own reason while the stop was set. The full-text agents other than
-  PICO's have no oracle that records their log lines.
+  for its own reason while the stop was set. Only PICO's agent has an oracle
+  that records its log lines.
 - **PR #964** (#963, Rust only): a stop that only the chat or the condenser
-  holds ends the run (`stop_requested()`). **For the maintainer to confirm:
-  neither of the issue's options alone** (the PR body says why).
+  holds ends the run. **For the maintainer to confirm: neither of the issue's
+  options alone** (the PR body says why).
 - **After merging `main` into a branch, diff HANDOVER.md and the CHANGELOGs
-  against `main`'s**: such merges lost the other side's handover section
-  three times (PRs #961's, #965's, the last in PR #966's merge).
+  against `main`'s**: such merges lost the other side's handover section three
+  times.
 - **PR #961** (#957, both languages; DECISIONS, *quality — a citation mark
   hides no phrase*). **The cost**: a cited paper's design beside its mark is
-  read too, which #454's first-match rule may take for the paper's own. **Owed
-  downstream**: StudyAnalyzer re-pins; its D5 verdicts may gain facts.
-- **PR #959** (#956, both languages): `read_second_look` returns
-  `verify_quotes`'s four. **Owed downstream**: StudyAnalyzer re-pins.
-- **PR #955** (#952, `RENDERER_VERSION` 13, `jats-8`, `html-2`): every `<sup>`
-  and `<sub>` of digits is printed in Unicode's characters (`10³`, `H₂O`,
-  `mortality.¹²`). **For the maintainer to confirm: one sign counts as part
-  of the digits**, before them (`10⁻⁵`) or after them (`Ca²⁺`, my addition).
-  Left as they were: lists (`1,2`), letters, decimals, MathML's `<msup>`
-  (#174), a PDF's raised glyphs. Any app matching `CO2` or `m2` in a JATS or
-  HTML text must fold it first.
-- **`find_passage`'s guard, PRs #953, #951, #948 and #947**
-  (`CONTRADICTION_RULES_VERSION` 5; StudyAnalyzer has taken all four). `103`
-  for a source's `10³` is `NUMBER`, and the reverse is accepted. A quote that
-  reads as a whole sentence directly after a negation is `NEGATION`: **the
-  cost** is that `did not <q>differ between the groups.</q>` is rejected (not
-  without the full stop, nor ending on an ellipsis). Any replaced or moved
-  word is `WORD`. Chinese and Japanese have word lists; Thai, Lao, Khmer and
-  Myanmar reject any changed letter; a 2,000-character Chinese quote takes 4
-  to 25 s. **Not measured**: how often a real answer quotes a clause after a
-  negation, and the lists on real Chinese or Japanese papers.
+  read too, which #454's first-match rule may take for the paper's own.
+- **PR #955** (#952, `RENDERER_VERSION` 13, `jats-8`, `html-2`): digits in
+  `<sup>` and `<sub>` are printed in Unicode's characters (`10³`, `H₂O`). **For
+  the maintainer to confirm: one sign counts as part of the digits**, before
+  them (`10⁻⁵`) or after them (`Ca²⁺`, my addition). Any app matching `CO2` or
+  `m2` in a JATS or HTML text must fold it first.
+- **Owed downstream by #966, #961, #959 and #955**: StudyAnalyzer re-pins; its
+  D5 verdicts may gain facts.
+- **`find_passage`'s guard, PRs #953, #951, #948 and #947** (StudyAnalyzer has
+  taken all four; the rules are in DECISIONS). **The cost**: `did not <q>differ
+  between the groups.</q>` is rejected. **Not measured**: how often a real answer
+  quotes a clause after a negation, and the Chinese and Japanese word lists on
+  real papers (a 2,000-character Chinese quote takes 4 to 25 s).
   bmlibrarian_lite's desktop (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9)
   highlights fewer near matches once it takes 0.15.0.
 - **PRs #943, #942, #941, #938, #916** (`pdf-9`, `jats-7`, `pdf-8`,
@@ -405,12 +406,12 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
   stored full text, 0.15.1 nothing.
-- **Tests on branch `fix/rust-harness-logs-958`**, the last measured
-  (2026-12-30): Python 13,037 passed + 23 skipped with PostgreSQL 18; the
-  oracle 46 of 46 clean; ruff 0.15.20 and mypy clean. Rust: workspace 2,168
-  passed and 14 ignored; not run here with `pdf,html,keyring,meca` (**the
-  default features skip every HTML contract case**), clippy `-D warnings`,
-  `cargo fmt` and `cargo doc -D warnings` clean. **On a loaded machine
+- **Tests on branch `feat/pricing-996`**, the last measured (2027-01-01): Python
+  13,312 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
+  0.15.20 and mypy clean. Rust: workspace 2,194 passed and 14 ignored, the crate
+  with `pdf,html,keyring,meca` 2,235 and 15 (**the default features skip every
+  HTML contract case**); clippy `-D warnings`, `cargo fmt` and `cargo doc -D
+  warnings` clean. **On a loaded machine
   `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
   full runs took 5.2 to 16 s beside other sessions' builds, and the file
   alone passes in 3 s. Run it alone before reading a failure as a regression.
@@ -422,7 +423,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   subtract from a previous handover's number. The default skips are the
   PostgreSQL parameterisations, a PostgreSQL-only schema test, three non-UTF-8
   name tests (APFS) and `test_pymupdf_requires_dependency`.
-- **Run the PostgreSQL half locally — it finds real bugs**: `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
+- **Run the PostgreSQL half locally — it finds real bugs** (`test_backends.py`
+  and `test_embed_store.py`): `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
   port=5532 dbname=bmlib_test user=postgres" BMLIB_REQUIRE_POSTGRESQL=1` (v18; v16 on 5432 is CI's).
 - **Documentation is kept current; treat drift as a regression.** New markers
   are written bare (`*(unreleased)*`, never a guessed version) and promoted at
@@ -499,40 +501,4 @@ verify, record in `CHANGELOG.md`; for a JATS rule read the Swift port's
   [`docs/SESSION-RULES.md`](docs/SESSION-RULES.md), and a rule a review
   teaches is added there rather than here.
 - Session workflow: the `nextsession` skill; post-review fix-up: `fixall`.
-- **Cutting a release** (0.4.0 through 0.15.0 were all cut this way; run
-  `cargo publish -p bmlib --dry-run` first, since it names yanked versions in
-  `Cargo.lock`, and count the markers with `git ls-files`, since a grep of
-  the tree also counts scratch files): bump the
-  version in the **five** places, promote the CHANGELOG's `[Unreleased]` body
-  under a dated heading with a prose summary (merging repeated sub-headings,
-  which sessions add at the top, with a check that every line survives, and
-  gathering any API break under *Changed — breaking*), promote the
-  `unreleased` markers in `docs/manual/` and `ROADMAP.md`, add the release's own `ROADMAP.md` row,
-  bump the Rust port's `BMLIB_VERSION` and re-run
-  `scripts/rerun_rust_oracle.py --write` (the `User-Agent` corpus carries the
-  version), commit on a `release/X.Y.Z` branch and open a PR. **The number is a claim
-  about the API, not about the data**, so state the data answer in prose every
-  time. **If the Rust changed, bump the crate's version** (its minor for a break):
-  `release-ffi.yml` publishes nothing under a version an earlier tag carried.
-  Try the PR's `files-apple` and `files-android` in bmlibrarian_lite.
-  After CI **and CodeQL** are green, merge with any button, then **tag
-  `main`'s tip rather than a particular commit** (#78):
-
-  ```bash
-  git checkout main && git pull --ff-only
-  test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || exit 1
-  grep -q '__version__ = "X.Y.Z"' bmlib/__init__.py || exit 1
-  git tag -a vX.Y.Z -m "bmlib X.Y.Z" && git push origin vX.Y.Z
-  ```
-
-  These are **annotated** tags (`git rev-parse 'vX.Y.Z^{commit}'`). Then create
-  the GitHub release, which is **what publishes** — `release.yml` refuses to go
-  on unless the tag matches `bmlib.__version__`, runs `twine check --strict`,
-  asserts `py.typed` survived packaging, and uploads via Trusted Publishing.
-  **Hand the `pypi` and `maven-central` environment gates over rather than
-  approving them** — an upload is irreversible. Verify against `https://pypi.org/simple/bmlib/`, not
-  the JSON API. Rehearse with a `workflow_dispatch` run (TestPyPI only).
-- **Rehearse the release gates locally before opening the PR** — `uv build`,
-  `twine check --strict`, a clean-venv install asserting `py.typed` survived,
-  the wheel probed **one fresh interpreter per module** (#64). **Do not
-  upload by hand**: the publish job has no `skip-existing`.
+- **Cutting a release**: [`docs/RELEASING.md`](docs/RELEASING.md).

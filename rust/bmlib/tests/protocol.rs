@@ -441,6 +441,79 @@ fn a_response_with_no_choices_is_refused_and_quotes_the_server() {
     assert!(!err.contains("server said"), "nothing to quote: {err}");
 }
 
+/// What `usage` is read as; the rows are `test_what_usage_is_read_as`'s in Python.
+#[test]
+fn usage_is_read_as_python_reads_it() {
+    let usage = |extra: Value| {
+        let mut usage = json!({"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120});
+        for (key, value) in extra.as_object().expect("an object") {
+            usage[key] = value.clone();
+        }
+        usage
+    };
+    for (usage, want) in [
+        // Gemini leaves its thinking out of completion_tokens (#996).
+        (
+            json!({"prompt_tokens": 37, "completion_tokens": 2, "total_tokens": 306}),
+            (37, 269, 0, 0),
+        ),
+        (usage(json!({})), (100, 20, 0, 0)),
+        (
+            json!({"prompt_tokens": 100, "completion_tokens": 20}),
+            (100, 20, 0, 0),
+        ),
+        (usage(json!({"total_tokens": 90})), (100, 20, 0, 0)),
+        (
+            json!({"prompt_tokens": -1, "completion_tokens": 20}),
+            (0, 20, 0, 0),
+        ),
+        (
+            usage(
+                json!({"prompt_tokens_details": {"cached_tokens": 64, "cache_write_tokens": 30}}),
+            ),
+            (100, 20, 64, 30),
+        ),
+        (
+            usage(json!({"prompt_cache_hit_tokens": 64})),
+            (100, 20, 64, 0),
+        ),
+        (
+            usage(
+                json!({"prompt_tokens_details": {"cached_tokens": 0}, "prompt_cache_hit_tokens": 64}),
+            ),
+            (100, 20, 0, 0),
+        ),
+        (
+            usage(json!({"prompt_tokens_details": null, "prompt_cache_hit_tokens": 64})),
+            (100, 20, 64, 0),
+        ),
+        // More than the whole prompt is no count to bill by.
+        (
+            usage(
+                json!({"prompt_tokens_details": {"cached_tokens": 90, "cache_write_tokens": 30}}),
+            ),
+            (100, 20, 0, 0),
+        ),
+        (
+            usage(json!({"prompt_tokens_details": {"cached_tokens": true}})),
+            (100, 20, 0, 0),
+        ),
+    ] {
+        let body = json!({"choices": [{"message": {"content": "hi"}}], "usage": usage});
+        let r = parse_openai_response(&body, "m").expect("parses");
+        assert_eq!(
+            (
+                r.input_tokens,
+                r.output_tokens,
+                r.cached_input_tokens,
+                r.cache_write_tokens
+            ),
+            want,
+            "{body}"
+        );
+    }
+}
+
 /// A parsed response derives its total from the parts, reads the reasoning field,
 /// and reports tool calls as `Some` only when there are some.
 #[test]

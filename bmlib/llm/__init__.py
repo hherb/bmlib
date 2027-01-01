@@ -43,6 +43,12 @@ from bmlib.llm.json_repair import (
     safe_json_loads,
     salvage_json_fields,
 )
+from bmlib.llm.price_book import (
+    PriceRefresh,
+    PriceRefreshStatus,
+    refresh_prices,
+    reset_prices,
+)
 from bmlib.llm.stream import StreamDelta, StreamError, StreamState, run_stream
 from bmlib.llm.text_utils import (
     TextChunk,
@@ -65,6 +71,8 @@ __all__ = [
     "LLMResponse",
     "LLMToolCall",
     "LLMToolDefinition",
+    "PriceRefresh",
+    "PriceRefreshStatus",
     "StreamDelta",
     "StreamError",
     "StreamState",
@@ -80,8 +88,10 @@ __all__ = [
     "iter_json_spans",
     "process_with_map_reduce",
     "process_with_rolling_summary",
+    "refresh_prices",
     "repair_json",
     "reset_llm_client",
+    "reset_prices",
     "reset_token_tracker",
     "run_stream",
     "safe_json_loads",

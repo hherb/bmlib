@@ -44,6 +44,14 @@ package and an Android library, under this version. The rest are the crate's.
     `#[non_exhaustive]` into its Rust scaffolding only, so a case added
     later is a breaking change for Swift and Kotlin too.
 
+- **A call whose price bmlib does not know has no cost** (#996, #733, as in
+  Python; the argument is the root `CHANGELOG.md`'s). `pricing::model_pricing`
+  and `calculate_cost` answer an `Option`, `fallback_pricing` is gone, and
+  `ModelPricing` is no longer `Copy`. `TokenUsageRecord::cost_usd` and
+  `TokenTracker::record_usage`'s cost are an `Option<f64>`; `TokenUsageSummary`
+  and `ModelUsage` gain `unpriced_calls`; `LLMResponse` gains
+  `cached_input_tokens` and `cache_write_tokens`.
+
 - **`quality::appraisal_file` refuses a reviewer's name of more than 80 code
   points** (#984, as in Python; the argument is the root `CHANGELOG.md`'s), in
   `read_appraisal_file` and `write_appraisal_file`. No signature changes. New
@@ -51,6 +59,11 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Added
 
+- **`llm::refresh_prices`** (#996, as in Python): one provider's prices from
+  OpenRouter's public list, over the `HttpClient` you give it, kept in a file
+  Python reads too. Call it once when a key is saved and once at each start.
+  `pricing::cost_of` and `call_cost` count cached input, cache writes, peak
+  hours and long prompts; the built-in prices are the ones of 2027-01-01.
 - **`secrets::KeyringVault` works on iOS** (StudyAnalyzer #74). The `keyring`
   feature did not compile there, and the `keyring` crate's `v1`, which the other
   platforms go through, refuses every entry on iOS, so the item is kept in the
@@ -115,9 +128,6 @@ package and an Android library, under this version. The rest are the crate's.
 - **`ChatRequest::think` reaches DeepSeek** (#995), where it was ignored: an
   effort level as `reasoning_effort`, `"true"`, `"false"` and an integer as
   `thinking`.
-- **DeepSeek's prices are the current peak ones** (#995): $0.30 in and $1.20 out
-  per million tokens for `deepseek-flash` and the two old names, $1.32 and $3.96
-  for `deepseek-v4-pro`.
 - **Two agents' `DEFAULT_MAX_TOKENS` is higher** (#995), since a model's thinking
   counts against it: `quality_agent`'s 4,096 (1,024 before) and
   `cochrane_assessor`'s 16,384 (4,096 before). A model that allows less may
@@ -125,6 +135,8 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Fixed
 
+- **Gemini's thinking is counted as output** (#996, as in Python), and a
+  streamed Gemini answer has its token counts.
 - **`Embedder` packs at most 512 tokens into a batch**, where it packed 8192
   (#990); a longer text goes in a batch of its own. llama.cpp reserves the
   logits of every token in a batch, about 1 MB each, which an embedding never

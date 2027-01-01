@@ -173,6 +173,11 @@ class LLMResponse:
             with the cross-provider ``think`` kwarg on
             :meth:`~bmlib.llm.client.LLMClient.chat`. Appended after
             ``tool_calls`` so positional constructors keep working.
+        cached_input_tokens: How many of ``input_tokens`` the provider read
+            from its cache, which it bills at a lower price. 0 when it states
+            none. Anthropic's are not counted here: bmlib asks it for no caching.
+        cache_write_tokens: How many of ``input_tokens`` the provider wrote to
+            its cache, which OpenAI bills at a higher price. 0 when it states none.
     """
 
     content: str
@@ -184,6 +189,8 @@ class LLMResponse:
     duration_seconds: float = 0.0
     tool_calls: list[LLMToolCall] | None = None
     thinking: str | None = None
+    cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
 
     def __post_init__(self) -> None:
         if self.total_tokens == 0:

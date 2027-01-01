@@ -33,6 +33,7 @@ from bmlib.llm.data_types import (
     LLMToolDefinition,
 )
 from bmlib.llm.give_up import install_give_up
+from bmlib.llm.pricing import PriceRule
 from bmlib.llm.providers.base import (
     BaseProvider,
     ModelMetadata,
@@ -114,19 +115,34 @@ class AnthropicProvider(BaseProvider):
     WEBSITE_URL = "https://console.anthropic.com"
     SETUP_INSTRUCTIONS = "Get API key from console.anthropic.com/account/keys"
 
-    MODEL_PRICING: dict[str, ModelPricing] = {
-        "claude-opus-4-20250514": ModelPricing(input_cost=15.0, output_cost=75.0),
-        "claude-sonnet-4-20250514": ModelPricing(input_cost=3.0, output_cost=15.0),
-        "claude-sonnet-4-5-20250929": ModelPricing(input_cost=3.0, output_cost=15.0),
-        "claude-3-5-sonnet-20241022": ModelPricing(input_cost=3.0, output_cost=15.0),
-        "claude-3-5-haiku-20241022": ModelPricing(input_cost=1.0, output_cost=5.0),
-        "claude-3-opus-20240229": ModelPricing(input_cost=15.0, output_cost=75.0),
-        "claude-3-sonnet-20240229": ModelPricing(input_cost=3.0, output_cost=15.0),
-        "claude-3-haiku-20240307": ModelPricing(input_cost=0.25, output_cost=1.25),
+    # Input, output, cache read and 5-minute cache write, from
+    # https://platform.claude.com/docs/en/about-claude/pricing on 2027-01-01, for
+    # the models not yet retired then (.../about-claude/model-deprecations).
+    MODEL_PRICING = {
+        "claude-fable-5-2": ModelPricing(8.0, 40.0, 0.20, 10.0),
+        "claude-fable-5-1": ModelPricing(10.0, 50.0, 0.25, 12.50),
+        "claude-fable-5": ModelPricing(10.0, 50.0, 1.0, 12.50),
+        "claude-opus-5-6": ModelPricing(4.0, 20.0, 0.20, 5.0),
+        "claude-opus-5-5": ModelPricing(4.0, 20.0, 0.20, 5.0),
+        "claude-opus-5": ModelPricing(5.0, 25.0, 0.50, 6.25),
+        "claude-opus-4-8": ModelPricing(5.0, 25.0, 0.50, 6.25),
+        "claude-opus-4-7": ModelPricing(5.0, 25.0, 0.50, 6.25),
+        "claude-opus-4-6": ModelPricing(5.0, 25.0, 0.50, 6.25),
+        "claude-opus-4-5-20251101": ModelPricing(5.0, 25.0, 0.50, 6.25),
+        "claude-sonnet-5-6": ModelPricing(2.0, 10.0, 0.10, 2.50),
+        "claude-sonnet-5-5": ModelPricing(2.0, 10.0, 0.10, 2.50),
+        "claude-sonnet-5": ModelPricing(2.0, 10.0, 0.20, 2.50),
+        "claude-sonnet-4-6": ModelPricing(3.0, 15.0, 0.30, 3.75),
+        "claude-haiku-5-5": ModelPricing(
+            0.10,
+            0.50,
+            0.01,
+            0.125,
+            # "For prompts over 100,000 tokens".
+            rules=(PriceRule(0.50, 2.50, 0.05, 0.625, min_prompt_tokens=100_001),),
+        ),
+        "claude-haiku-4-5-20251001": ModelPricing(1.0, 5.0, 0.10, 1.25),
     }
-
-    # Fallback pricing when a model ID is not in MODEL_PRICING
-    _FALLBACK_PRICING = ModelPricing(input_cost=3.0, output_cost=15.0)
 
     def __init__(
         self,
@@ -140,8 +156,6 @@ class AnthropicProvider(BaseProvider):
         self._cache_timestamp: float = 0.0
         # ``models.retrieve`` bodies by model id, read for ``think`` (#707).
         self._model_bodies: dict[str, Any] = {}
-        # Model ids already warned about for estimated pricing (warn once each).
-        self._pricing_warned: set[str] = set()
 
     # --- Properties ---
 
@@ -453,14 +467,13 @@ class AnthropicProvider(BaseProvider):
             models = []
             for model in api_models:
                 model_id = model.id
-                pricing = self.MODEL_PRICING.get(model_id, self._FALLBACK_PRICING)
                 display_name = getattr(model, "display_name", model_id)
                 models.append(
                     ModelMetadata(
                         model_id=model_id,
                         display_name=display_name,
                         context_window=DEFAULT_CONTEXT_WINDOW,
-                        pricing=pricing,
+                        pricing=self.get_model_pricing(model_id),
                         capabilities=ProviderCapabilities(
                             supports_streaming=True,
                             supports_vision=True,
@@ -513,29 +526,6 @@ class AnthropicProvider(BaseProvider):
             return result.input_tokens
         except Exception:
             return len(text) // CHARS_PER_TOKEN_ESTIMATE
-
-    def get_model_pricing(self, model: str) -> ModelPricing:
-        """Return pricing for *model*, falling back to default rates.
-
-        Unknown model ids (typically models newer than the pricing table)
-        are billed at the fallback (Sonnet) rates; a warning is logged once
-        per model per provider instance so estimated cost accounting is
-        visible rather than silent. The warned-set is not lock-guarded: a
-        concurrent first call may log the warning twice, which is harmless.
-        """
-        pricing = self.MODEL_PRICING.get(model)
-        if pricing is None:
-            if model not in self._pricing_warned:
-                self._pricing_warned.add(model)
-                logger.warning(
-                    "No pricing entry for Anthropic model %s; cost estimates use "
-                    "fallback rates ($%.2f/$%.2f per Mtok)",
-                    model,
-                    self._FALLBACK_PRICING.input_cost,
-                    self._FALLBACK_PRICING.output_cost,
-                )
-            return self._FALLBACK_PRICING
-        return pricing
 
 
 # ---------------------------------------------------------------------------
