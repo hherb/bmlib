@@ -16,7 +16,7 @@
 
 """OpenRouter's price list for one provider, read and searched (#996).
 
-Pure: :mod:`bmlib.llm.pricing` makes the request. OpenRouter is the source
+Pure: :mod:`bmlib.llm.price_book` makes the request. OpenRouter is the source
 because its ``providers=`` filter answers with the provider's own prices.
 Without the filter a row holds the price of whichever host it picked.
 """
@@ -114,7 +114,7 @@ def read_price_list(provider: str, text: str) -> PriceList:
     if not isinstance(links, dict) or links.get("next", "") is not None:
         raise PriceListError("the price list has more than one page, or does not say")
     total = reply.get("total_count")
-    if not _is_whole(total):
+    if not is_whole(total):
         raise PriceListError("the price list states no total_count")
     if total != len(data):
         raise PriceListError(f"the price list holds {len(data)} of {total} models")
@@ -131,7 +131,7 @@ def read_price_list(provider: str, text: str) -> PriceList:
             continue
         try:
             pricing = _read_pricing(row.get("pricing"))
-            if not _is_whole(row.get("created")):
+            if not is_whole(row.get("created")):
                 raise ValueError("no creation time")
         except ValueError:
             unread.append(model_id)
@@ -143,7 +143,8 @@ def read_price_list(provider: str, text: str) -> PriceList:
     return PriceList(tuple(rows), tuple(unread))
 
 
-def _is_whole(value: Any) -> bool:
+def is_whole(value: Any) -> bool:
+    """Whether a JSON value is a count: a whole number, no bool, not negative."""
     return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= _MAX_WHOLE
 
 
@@ -198,7 +199,7 @@ def _read_rule(base: dict[str, Any], override: Any) -> PriceRule:
     if _price(override.get("request", "0")):
         raise ValueError("an override with a fee per call")
     threshold = override.get("min_prompt_tokens", 0)
-    if not _is_whole(threshold):
+    if not is_whole(threshold):
         raise ValueError("min_prompt_tokens is not a whole number")
     days: tuple[int, ...] = ()
     if "utc_days" in override:
@@ -222,7 +223,7 @@ def _read_rule(base: dict[str, Any], override: Any) -> PriceRule:
 
 def _minutes(value: Any) -> int:
     """Minutes after midnight of a time written as the number HHMM."""
-    if not _is_whole(value) or value > _MIDNIGHT or value % 100 >= 60:
+    if not is_whole(value) or value > _MIDNIGHT or value % 100 >= 60:
         raise ValueError("not a time")
     return int(value % _MIDNIGHT // 100 * 60 + value % 100)
 

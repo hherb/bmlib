@@ -36,6 +36,7 @@ from bmlib.llm.openrouter_prices import (
     price_url,
     read_price_list,
 )
+from bmlib.llm.price_book import read_saved_prices
 from bmlib.llm.pricing import ModelPricing, PriceRule, cost_of
 
 FIXTURE: dict[str, Any] = json.loads(
@@ -119,6 +120,23 @@ class TestNames:
         for rows in (listed, listed[::-1]):
             found = find_row(case["provider"], case["model"], rows)
             assert (found.id if found else None) == case["id"]
+
+
+class TestSavedFiles:
+    @pytest.mark.parametrize("case", _cases("saved_files"))
+    def test_case(self, case: dict[str, Any]) -> None:
+        text = case.get("text") or json.dumps(case["file"])
+        if case.get("refused"):
+            with pytest.raises(ValueError):
+                read_saved_prices(text)
+            return
+        saved = read_saved_prices(text)
+        assert saved.keys() == case["providers"].keys()
+        for name, want in case["providers"].items():
+            assert saved[name].fetched_at == datetime.fromisoformat(want["fetched_at"])
+            assert [(row.id, row.created, row.pricing) for row in saved[name].rows] == [
+                (row["id"], row["created"], _pricing(row["pricing"])) for row in want["rows"]
+            ]
 
 
 class TestTheRequest:
