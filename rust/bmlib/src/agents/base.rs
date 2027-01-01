@@ -350,10 +350,11 @@ pub trait ChatSource {
     /// re-sends it unchanged, as every source did before.
     fn correct_json(&mut self) {}
 
-    /// Whether the request is sent its `temperature` (#708). One sent none
-    /// (Anthropic since #705, a reasoning model on the OpenAI protocol)
-    /// samples at the API's default, so at temperature 0 [`chat_json`] retries
-    /// as above zero rather than calling a retry futile.
+    /// Whether the model obeys the request's `temperature` (#708, #731). One
+    /// sent none (Anthropic since #705, a reasoning model on the OpenAI
+    /// protocol) or ignoring it (a DeepSeek model) samples at the API's
+    /// default, so at temperature 0 [`chat_json`] retries as above zero rather
+    /// than calling a retry futile.
     ///
     /// The default, `true`, keeps a source that cannot tell on the greedy rule.
     fn honours_temperature(&self) -> bool {
@@ -375,10 +376,11 @@ pub trait ChatSource {
 /// * **Truncated** — the model hit the ceiling. At `temperature == 0.0` greedy
 ///   sampling reproduces the identical truncation, so retrying pays for it again
 ///   and the call fails at once; above zero a retry may sample a shorter
-///   completion that fits, so it is retried. So is a source that sends no
-///   `temperature` ([`honours_temperature`](ChatSource::honours_temperature)
-///   false: Anthropic since #705, a reasoning model on the OpenAI protocol),
-///   whose sampling is not greedy (#708).
+///   completion that fits, so it is retried. So is a source whose model is sent
+///   no `temperature` or ignores it
+///   ([`honours_temperature`](ChatSource::honours_temperature) false: Anthropic
+///   since #705, a reasoning model on the OpenAI protocol, a DeepSeek model),
+///   whose sampling is not greedy (#708, #731).
 /// * **Wrong shape under `require_dict`** — the same argument: the same messages
 ///   at temperature 0 return the same array.
 /// * **Empty** or **unparseable** — always retried: both can be sampling noise.

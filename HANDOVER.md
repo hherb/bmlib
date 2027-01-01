@@ -47,10 +47,12 @@ verdict can move either way.
 
 Both languages. The maintainer's calls of 2027-01-01: the default model, and
 thinking at effort `high`, which is what DeepSeek does when nothing is sent, by
-the spike in `spikes/deepseek-thinking/FINDINGS.md`. **Left open**:
-`honours_temperature` still says these models obey a temperature (#731, PR #993),
-so a truncated reply at temperature 0 is not retried. **Not measured**: PRISMA,
-transparency, RoB 2 D5 and `deepseek-v4-pro`.
+the spike in `spikes/deepseek-thinking/FINDINGS.md`. Since
+#731 (PR #993, by Anand0295) `honours_temperature` is `False` for all of them but
+`deepseek-chat`. **Left open**: it reads the model's name alone, so with
+`think=False`, where DeepSeek does not say the temperature is ignored, a
+truncated reply at temperature 0 is retried, perhaps for nothing.
+**Not measured**: PRISMA, transparency, RoB 2 D5 and `deepseek-v4-pro`.
 **Owed downstream**: an app that names no DeepSeek model gets a slower and dearer
 one with its next re-pin.
 
@@ -347,7 +349,7 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 
 ## Left open past 0.13.0 / crate 0.4.0 (released 2026-11-10, PR #736)
 
-#694, #495, #722, #734, #730/#731, #716, #718, #725, the PDF path's
+#694, #495, #722, #734, #730, #716, #718, #725, the PDF path's
 #605, #623, #628, and **Mistral's default** (`mistral-large-latest` 403s on
 the probed key; re-probe with a paid-tier key). Whether a misreported PICO
 part's confidence lifts `overall_confidence` is the maintainer's to revisit
@@ -435,7 +437,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 Re-count with `gh issue list --state open --limit 500`. The newest (#755 to
 #984) are in the sections above; #556–#734 are not yet sorted into the lists
 below, and #577 stays open for its point 3. **Newest that needs no decision**:
-#944 (the title corpus in Cyrillic, Hangul and Greek).
+#944 (the title corpus in Cyrillic, Hangul and Greek: the sampler labels such a
+title since PR #992, by Anand0295; what is left is a population to draw from).
 
 - **PDF path**: #623 (pdf-4's review residuals), #605 (a truncated page more
   than a warning? the maintainer's call), #595 (`render_html`'s weaker

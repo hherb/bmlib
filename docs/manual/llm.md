@@ -1843,6 +1843,8 @@ The old names are still answered (as probed on 2027-01-01) by `deepseek-flash`: 
 
 **Both models think unless told not to**, at effort `high`; [`think=`](#thinking--reasoning) changes that. The thinking counts against `max_tokens` and is billed as output. `high` was the setting chosen in `spikes/deepseek-thinking/FINDINGS.md`, which also says how many tokens each agent needs.
 
+**A model that thinks ignores `temperature`**, as DeepSeek documents: the request is sent it, without effect. *(unreleased, #731)* So `honours_temperature` is `False` for every DeepSeek model but `deepseek-chat`, and [`chat_json`](agents.md#baseagentchat_json) retries a truncated reply at temperature 0 instead of giving up at once.
+
 ### Mistral
 
 | Property | Value |

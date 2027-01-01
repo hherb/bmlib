@@ -724,6 +724,23 @@ fn record_usage(target: &Target, response: &LLMResponse) {
     });
 }
 
+/// Whether `target` accepts `temperature` in the wire body yet ignores it
+/// (#731). DeepSeek thinking models (`deepseek-flash`, `deepseek-v4-pro`,
+/// and the retired `deepseek-reasoner`) accept and ignore `temperature` and
+/// `top_p`; only the old `deepseek-chat` name honours them.
+fn ignores_temperature(target: &Target) -> bool {
+    if target.provider != "deepseek" {
+        return false;
+    }
+    let bare = target
+        .model
+        .rsplit(':')
+        .next()
+        .unwrap_or(target.model.as_str())
+        .to_ascii_lowercase();
+    bare != "deepseek-chat"
+}
+
 /// Build the URL a chat call is posted to.
 #[must_use]
 pub fn chat_url(target: &Target) -> String {
@@ -1153,10 +1170,11 @@ impl LlmClient {
             .any(|prefix| bare.starts_with(prefix.as_str()))
     }
 
-    /// Whether a chat with `request` is sent its `temperature` (#708):
-    /// `false` for Anthropic (#705) and for a reasoning model, the two
-    /// [`chat_body`] sends none. A request that routes nowhere is `true`,
-    /// since it is never sent.
+    /// Whether `request`'s target samples greedily at `temperature = 0`
+    /// (#708, #731): `false` for Anthropic (#705), for OpenAI reasoning models
+    /// sent no `temperature`, and for every DeepSeek model except
+    /// `deepseek-chat` (#731), which is sent `temperature` but ignores it.
+    /// A request that routes nowhere is `true`, since it is never sent.
     #[must_use]
     pub fn honours_temperature(&self, request: &ChatRequest) -> bool {
         match resolve_target(
@@ -1167,7 +1185,9 @@ impl LlmClient {
         ) {
             Ok(target) => match target.protocol {
                 Protocol::Anthropic => false,
-                Protocol::OpenAi => !self.is_reasoning_model(&target.model),
+                Protocol::OpenAi => {
+                    !self.is_reasoning_model(&target.model) && !ignores_temperature(&target)
+                }
                 Protocol::Ollama => true,
             },
             Err(_) => true,

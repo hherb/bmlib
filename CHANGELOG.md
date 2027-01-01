@@ -111,6 +111,20 @@ All notable changes to bmlib are documented here. The format is based on
   the extraction takes the default, 0.9, and a WARNING says so. A run whose model
   answers that way can now keep or drop other extractions under
   `min_confidence_threshold`.
+- **`chat_json` retries a DeepSeek model's truncated or wrong-shape reply at
+  temperature 0** (#731, PR #993 by @Anand0295; both languages), where it gave up
+  at once as if the same request must return the same reply. DeepSeek's models
+  think by default, and ignore `temperature` while they do. So
+  `honours_temperature` now says whether a model obeys a temperature, not only
+  whether it is sent one: `False` for every DeepSeek model but `deepseek-chat`.
+  The request is unchanged. The rule reads the model's name alone, so a call
+  with `think=False` is retried too, which may be for nothing.
+- **The PDF title sampler reads Cyrillic, Greek and Korean titles** (#944, PR
+  #992 by @Anand0295; `scripts/sample_pdf_metadata_titles.py` only). It kept
+  `[a-z0-9]` alone and labelled such a `/Title` `absent`. One or two Greek
+  letters stay a symbol, since a PDF's `/Title` often drops them
+  (`β-Thalassemia`), and none of the 325 committed rows changes its label. The
+  corpus still has no row in these scripts.
 
 ## [0.15.1] — 2026-12-30
 

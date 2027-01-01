@@ -153,7 +153,7 @@ class OpenAICompatibleProvider(BaseProvider):
         return False
 
     def honours_temperature(self, model: str) -> bool:
-        """``False`` for a reasoning model, which is sent no ``temperature`` (#708)."""
+        """``False`` when *model* is sent no ``temperature`` (#708) or ignores it (#731)."""
         return not self._is_reasoning_model(model)
 
     def chat(
