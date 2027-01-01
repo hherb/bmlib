@@ -51,6 +51,12 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Added
 
+- **`secrets::KeyringVault` works on iOS** (StudyAnalyzer #74). The `keyring`
+  feature did not compile there, and the `keyring` crate's `v1`, which the other
+  platforms go through, refuses every entry on iOS, so the item is kept in the
+  protected-data store directly: the app's own, not synced to iCloud, readable
+  while the device is unlocked. The app needs an application identifier or a
+  keychain access group in its entitlements. On Android there is still no store.
 - **`quality::agreement`** (as in Python; the argument is the root
   `CHANGELOG.md`'s): `agreement_report` over `RecordSet`s (one per appraisal
   file, `RecordSet::from(file)`), `pool_tallies`, `read_tally`, `outcome_key`
@@ -119,6 +125,14 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Fixed
 
+- **`Embedder` packs at most 512 tokens into a batch**, where it packed 8192
+  (#990); a longer text goes in a batch of its own. llama.cpp reserves the
+  logits of every token in a batch, about 1 MB each, which an embedding never
+  reads: 16 table-like chunks of 1,000 characters peaked at 8.1 GB on a Mac and
+  failed on an iPhone 13 Pro Max. They take 0.8 GB on the Mac now, in half the
+  time. A vector moves only by rounding (cosine 0.999999 or more), and
+  `EMBEDDING_RECIPE_VERSION` stays 1. `llama-cpp-2` 0.1.161 still has the
+  cause, so the pin does not move.
 - **An appraisal file's refusal shows a member name to 80 code points, its
   control characters and line breaks escaped** (#984, as in Python), in
   `AppraisalFileError::path()` as in `reason()`.

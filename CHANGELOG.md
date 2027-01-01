@@ -30,9 +30,17 @@ All notable changes to bmlib are documented here. The format is based on
   model's thinking counts against it: `QualityAgent` 4,096 (1,024 before) and
   `CochraneAssessor` 16,384 (4,096 before). It is a ceiling, not a cost, but **a
   model that allows less may refuse the request**: pass `max_tokens` for one.
+- **`bmlib[embed]` needs llama-cpp-python 0.3.37** (#990), up from 0.3.36.
 
 ### Fixed
 
+- **Embedding a batch no longer takes 1 MB of memory per token** (#990). Up to
+  0.3.36, llama-cpp-python's llama.cpp reserved room for every token's logits,
+  which an embedding never reads: 16 table-like chunks of 1,000 characters
+  peaked at 8.3 GB on a Mac, and take 1.1 GB with 0.3.37. The Rust crate, whose
+  llama.cpp has no fix yet, caps its batches instead
+  (`rust/bmlib/CHANGELOG.md`). `EMBEDDING_RECIPE_VERSION` stays 1, so stored
+  sets stay valid.
 - **`find_passage` finds a near-verbatim place past any number of verbatim ones
   it passed over** (#972, PR #978 by @Anand0295; Python and Rust). A quote whose
   every exact occurrence starts just past a negation (#950) or loses an exponent

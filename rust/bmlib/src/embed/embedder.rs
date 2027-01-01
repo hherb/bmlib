@@ -41,6 +41,13 @@ use super::vectors::{
 /// Layers offloaded to the GPU: more than the model has, so all of them. A
 /// build without a GPU backend ignores it.
 const ALL_LAYERS_ON_GPU: u32 = 999;
+/// Most tokens packed into one batch; a longer text goes in a batch of its own.
+/// llama.cpp reserves the logits of every token in a batch, which an embedding
+/// never reads: 1 MB each with this model's vocabulary, so 8192 tokens took
+/// 8 GB. On an iPhone 512 was the smallest cap measured, and no slower (#990).
+/// shortcut: a workaround; fixed in llama-cpp-python 0.3.37's llama.cpp, not
+/// yet in llama-cpp-2 0.1.161. Measure again when that pin moves.
+const MAX_BATCH_TOKENS: usize = 512;
 /// Most texts packed into one batch (llama.cpp's `n_seq_max`).
 const MAX_SEQUENCES: usize = 16;
 
@@ -316,15 +323,15 @@ fn refuse_too_long(lens: &[usize]) -> Result<(), EmbedError> {
 }
 
 /// Greedy packing of the length-sorted `order` into batches of at most
-/// [`MAX_TOKENS`] tokens and [`MAX_SEQUENCES`] texts; `lens[i]` is text `i`'s
-/// token count.
+/// [`MAX_BATCH_TOKENS`] tokens and [`MAX_SEQUENCES`] texts; a text over the
+/// token cap is a batch of its own. `lens[i]` is text `i`'s token count.
 fn pack(order: &[usize], lens: &[usize]) -> Vec<Vec<usize>> {
     let mut batches = Vec::new();
     let mut cur = Vec::new();
     let mut used = 0;
     for &i in order {
         let len = lens[i];
-        if !cur.is_empty() && (used + len > MAX_TOKENS || cur.len() == MAX_SEQUENCES) {
+        if !cur.is_empty() && (used + len > MAX_BATCH_TOKENS || cur.len() == MAX_SEQUENCES) {
             batches.push(std::mem::take(&mut cur));
             used = 0;
         }
@@ -341,7 +348,8 @@ fn pack(order: &[usize], lens: &[usize]) -> Vec<Vec<usize>> {
 mod tests {
     use super::{
         decode, embeddings, pack, query_document, refuse_narrow, refuse_too_long,
-        truncate_and_normalize, EmbedError, VectorError, EMBEDDING_DIM, MAX_SEQUENCES, MAX_TOKENS,
+        truncate_and_normalize, EmbedError, VectorError, EMBEDDING_DIM, MAX_BATCH_TOKENS,
+        MAX_SEQUENCES, MAX_TOKENS,
     };
 
     #[test]
@@ -420,10 +428,8 @@ mod tests {
         let groups = pack(&order, lens);
         for g in &groups {
             assert!(!g.is_empty() && g.len() <= MAX_SEQUENCES, "{g:?}");
-            assert!(
-                g.iter().map(|&i| lens[i]).sum::<usize>() <= MAX_TOKENS,
-                "{g:?}"
-            );
+            let tokens: usize = g.iter().map(|&i| lens[i]).sum();
+            assert!(tokens <= MAX_BATCH_TOKENS || g.len() == 1, "{g:?}");
         }
         // Each index once, in `order`'s sequence: results map back by index.
         assert_eq!(groups.concat(), order);
@@ -437,15 +443,21 @@ mod tests {
 
     #[test]
     fn pack_caps_tokens_per_group() {
-        assert_eq!(packed(&[3000; 5]).len(), 3); // 2 + 2 + 1
+        assert_eq!(packed(&[200; 5]).len(), 3); // 2 + 2 + 1
+        assert_eq!(packed(&[MAX_BATCH_TOKENS / 2; 2]).len(), 1); // exactly full
+    }
+
+    #[test]
+    fn a_text_over_the_batch_cap_goes_alone() {
+        let lens = [5, MAX_BATCH_TOKENS + 1, MAX_TOKENS, 7];
+        assert_eq!(packed(&lens), [vec![2], vec![1], vec![3, 0]]);
     }
 
     #[test]
     fn pack_mixed_lengths_past_both_caps() {
         let lens: Vec<usize> = (0..37)
-            .map(|i| [MAX_TOKENS, 5000, 900, 40, 7][i % 5])
+            .map(|i| [MAX_TOKENS, 900, 300, 40, 7][i % 5])
             .collect();
-        assert!(lens.iter().sum::<usize>() > MAX_TOKENS && lens.len() > MAX_SEQUENCES);
         assert!(packed(&lens).len() > 2);
     }
 }
