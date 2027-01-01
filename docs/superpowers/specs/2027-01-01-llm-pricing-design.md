@@ -123,10 +123,11 @@ table, are brought up to the same models, and take their prices from it.
 ## Reading OpenRouter
 
 `GET https://openrouter.ai/api/v1/models?providers=<name>`, no key, with the
-`User-Agent` `bmlib/<version>`, as the embedding model's download sends: the shared
-`user_agent()` carries a contact address, which this request must not. Python uses the standard library (call: the `anthropic` and
-`openai` extras no longer guarantee `httpx`). Timeout 10 s, body at most 5 MB, no
-retry (the next start is the retry).
+`User-Agent` `bmlib/<version>`, as the embedding model's download sends: the
+shared `user_agent()` carries a contact address, which this request must not.
+Python uses the standard library (call: the `anthropic` and `openai` extras no
+longer guarantee `httpx`). Timeout 10 s, body at most 5 MB, no retry (the next
+start is the retry).
 
 | bmlib | `providers=` | Author in ids |
 |---|---|---|
