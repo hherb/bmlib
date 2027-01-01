@@ -382,8 +382,9 @@ fn deepseek_is_sent_its_think() {
         .is_none());
 }
 
-/// `honours_temperature` is what the body sends (#708): `chat_json`'s
-/// no-retry-at-0 rule holds only where the model is sent the temperature.
+/// `honours_temperature` is what the body sends (#708), but for a DeepSeek
+/// model that is sent a temperature and ignores it (#731, the test below):
+/// `chat_json`'s no-retry-at-0 rule holds only where the model obeys it.
 #[test]
 fn honours_temperature_is_what_the_body_sends() {
     let client = client(ScriptedClient::ok(json!({})));

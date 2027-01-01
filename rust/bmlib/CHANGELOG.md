@@ -141,6 +141,11 @@ package and an Android library, under this version. The rest are the crate's.
   passes no `min_confidence_threshold`, not even 0, so that batch's text was
   left out of the result.
 - An empty stored `created_at` reads as `None`, as in Python.
+- **`chat_json` retries a DeepSeek model's truncated or wrong-shape reply at
+  temperature 0** (#731, PR #993 by @Anand0295, as in Python):
+  `LlmClient::honours_temperature` is `false` for every DeepSeek model but
+  `deepseek-chat`, since they ignore the temperature they are sent while they
+  think, and they think by default. The request body is unchanged.
 
 ## [0.6.0] - 2026-12-28
 

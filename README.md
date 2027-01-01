@@ -693,9 +693,13 @@ contributed to it:
 
 - [Anand0295](https://github.com/Anand0295): `find_passage` finds a near-verbatim
   place past any number of verbatim ones it passed over
-  ([#978](https://github.com/hherb/bmlib/pull/978)), and `LLMChunkProcessor`
+  ([#978](https://github.com/hherb/bmlib/pull/978)), `LLMChunkProcessor`
   no longer reads a confidence of `true` as 1.0
-  ([#988](https://github.com/hherb/bmlib/pull/988))
+  ([#988](https://github.com/hherb/bmlib/pull/988)), `chat_json` retries a
+  DeepSeek model's cut reply at temperature 0
+  ([#993](https://github.com/hherb/bmlib/pull/993)), and the PDF title sampler
+  reads Cyrillic, Greek and Korean titles
+  ([#992](https://github.com/hherb/bmlib/pull/992))
 
 ## License
 

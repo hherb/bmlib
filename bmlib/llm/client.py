@@ -122,7 +122,9 @@ class LLMClient:
         return provider, model_name
 
     def honours_temperature(self, model: str | None = None) -> bool:
-        """Whether a chat with *model* is sent the caller's ``temperature`` (#708).
+        """Whether *model* obeys the caller's ``temperature`` (#708, #731).
+
+        ``False`` for a model that is sent none, and for one that ignores it.
 
         ``"provider:model_name"`` or a bare name for the default provider, as
         :meth:`chat` takes it; see :meth:`BaseProvider.honours_temperature`.

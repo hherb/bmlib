@@ -294,9 +294,10 @@ class BaseAgent:
         strings the model never closed, so it cannot vouch for completeness.
         At temperature 0 the retry is provably futile (greedy sampling
         reproduces the identical truncation), so it raises immediately —
-        unless the provider sends the model no temperature (Anthropic since
-        #705, an OpenAI reasoning model), whose sampling is not greedy, so it
-        retries as above zero (#708, ``LLMClient.honours_temperature``);
+        unless the model is sent no temperature (Anthropic since #705, an
+        OpenAI reasoning model) or ignores it (a DeepSeek model, #731), whose
+        sampling is not greedy, so it retries as above zero (#708,
+        ``LLMClient.honours_temperature``);
         at temperature > 0 a retry may sample a shorter completion that
         fits, so truncation still gets the normal retries, but the
         final error names the real cause.
@@ -322,8 +323,8 @@ class BaseAgent:
             require_dict: Demand a JSON object.  A response that parses to
                 anything else is retried like any other bad response — and,
                 at temperature 0, fails immediately for the same reason
-                truncation does (where the model is sent its temperature,
-                #708).  The shape failure is reported separately
+                truncation does (where the model obeys its temperature,
+                #708, #731).  The shape failure is reported separately
                 from "unparseable response": they are different diagnoses.
             **kwargs: Passed through to :meth:`chat`.
 
@@ -336,7 +337,7 @@ class BaseAgent:
                 :class:`ChatJsonTruncatedError`, :class:`ChatJsonWrongShapeError`,
                 :class:`ChatJsonEmptyError` or :class:`ChatJsonUnparseableError`.  An
                 immediate raise (truncation or a wrong shape at temperature 0,
-                where the model is sent its temperature) names its own cause;
+                where the model obeys its temperature) names its own cause;
                 one after the retries are spent names the last attempt's.
             ChatStoppedError: :meth:`stop_requested` answered true before a
                 retry; it was not sent, nor waited for.
@@ -355,7 +356,8 @@ class BaseAgent:
             """Whether the same request returns the same reply, so a retry is futile.
 
             Asked only once a reply has come back, so the provider exists.  A
-            model sent no ``temperature`` samples at its API's default (#708).
+            model sent no ``temperature`` (#708), or ignoring it (#731), samples
+            at its API's default.
             """
             return effective_temperature == 0.0 and self.llm.honours_temperature(self.model)
 
