@@ -45,9 +45,9 @@ verdict can move either way.
 
 ## DeepSeek thinks, and its default is `deepseek-flash` (#995)
 
-Both languages. The maintainer's calls of 2027-01-01: the default model, and the
-peak uncached price; thinking at effort `high`, which is what DeepSeek does when
-nothing is sent, by the spike in `spikes/deepseek-thinking/FINDINGS.md`. Since
+Both languages. The maintainer's calls of 2027-01-01: the default model, and
+thinking at effort `high`, which is what DeepSeek does when nothing is sent, by
+the spike in `spikes/deepseek-thinking/FINDINGS.md`. Since
 #731 (PR #993, by Anand0295) `honours_temperature` is `False` for all of them but
 `deepseek-chat`. **Left open**: it reads the model's name alone, so with
 `think=False`, where DeepSeek does not say the temperature is ignored, a
@@ -349,7 +349,7 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 
 ## Left open past 0.13.0 / crate 0.4.0 (released 2026-11-10, PR #736)
 
-#694, #495, #722, #733, #734, #730, #716, #718, #725, the PDF path's
+#694, #495, #722, #734, #730, #716, #718, #725, the PDF path's
 #605, #623, #628, and **Mistral's default** (`mistral-large-latest` 403s on
 the probed key; re-probe with a paid-tier key). Whether a misreported PICO
 part's confidence lifts `overall_confidence` is the maintainer's to revisit
