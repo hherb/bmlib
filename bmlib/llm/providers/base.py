@@ -128,12 +128,12 @@ class BaseProvider(ABC):
     def default_model(self) -> str: ...
 
     def honours_temperature(self, model: str) -> bool:
-        """Whether a chat with *model* is sent the caller's ``temperature``.
+        """Whether *model* samples greedily at ``temperature=0`` (#708, #731).
 
         ``BaseAgent.chat_json`` gives up at once on a truncated or wrong-shape
         reply at temperature 0, since greedy sampling repeats it; a model sent
-        no temperature samples at its API's default, so a retry may succeed
-        there (#708).  ``True`` unless a provider overrides it.
+        no temperature or documented to ignore it (#731) is non-greedy, so a
+        retry may succeed there.  ``True`` unless a provider overrides it.
         """
         return True
 
