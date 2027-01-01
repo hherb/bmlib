@@ -30,8 +30,13 @@
 //!
 //! The OS keychain itself is `KeyringVault`, behind the `keyring` feature
 //! (macOS Keychain, Windows Credential Manager, Linux Secret Service, through
-//! the `keyring` crate's v1 stores). Everything else is always compiled, so a
-//! build without it (the mobile apps) can bring its own [`Vault`].
+//! the `keyring` crate's v1 stores, and the iOS Keychain). Everything else is
+//! always compiled, so a build without it can bring its own [`Vault`]. On
+//! Android it must: `KeyringVault` has no store there and every call fails.
+//!
+//! On iOS the item is the app's own, in its default access group: not synced
+//! to iCloud, and readable only while the device is unlocked. The app has to
+//! be signed with an application identifier or a keychain access group.
 //!
 //! Rust and Python address the same item on macOS, Windows, Linux and the
 //! BSDs (#686). On Windows that takes the `target` modifier: the credential
@@ -347,9 +352,18 @@ impl KeyringVault {
 
 /// The entry for `account` of `service`, named as the platform's own store
 /// names it.
-#[cfg(all(feature = "keyring", not(windows)))]
+#[cfg(all(feature = "keyring", not(any(windows, target_os = "ios"))))]
 fn platform_entry(service: &str, account: &str) -> keyring::v1::Result<keyring::v1::Entry> {
     keyring::v1::Entry::new(service, account)
+}
+
+/// On iOS the entry is built from the protected-data store, the only one there:
+/// the `keyring` crate's `v1` sets up no store on iOS and refuses every entry.
+#[cfg(all(feature = "keyring", target_os = "ios"))]
+fn platform_entry(service: &str, account: &str) -> keyring::v1::Result<keyring::v1::Entry> {
+    use apple_native_keyring_store::protected::{AccessPolicy, Cred};
+    Cred::build(service, account, AccessPolicy::WhenUnlocked, None, false)
+        .map(|inner| keyring::v1::Entry { inner })
 }
 
 /// On Windows the credential is named by the service alone, as Python's

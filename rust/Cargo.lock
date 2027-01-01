@@ -362,6 +362,7 @@ dependencies = [
 name = "bmlib"
 version = "0.6.0"
 dependencies = [
+ "apple-native-keyring-store",
  "bytes",
  "chrono",
  "csv",

@@ -20,34 +20,36 @@ beside an occurrence passed over can be lost, which rejects. **Left open**: 64
 repeats and more (#529). **Owed downstream**: StudyAnalyzer re-pins; a stored
 verdict can move either way.
 
-## This branch: Rust logs what the harness and the tier manager do (#958)
+## Rust logs what the harness and the tier manager do (#958; PR #986)
 
-`fix/rust-harness-logs-958`: the log lines #958 listed as needing no decision,
-and `llm_processor`'s. The `context`, `llm_processor`, `tiering` and `cochrane`
-oracles now record every line their cases reach, so **a Python change to a log
-line of `context_processor` or `quality` needs `rerun_rust_oracle.py --write`**
-and the same change in Rust. Two lines no case reaches are pinned in Rust alone
+The log lines #958 listed as needing no decision, and `llm_processor`'s. The
+`context`, `llm_processor`, `tiering` and `cochrane` oracles now record every
+line their cases reach, so **a Python change to a log line of
+`context_processor` or `quality` needs `rerun_rust_oracle.py --write`** and the
+same change in Rust. Two lines no case reaches are pinned in Rust alone
 (`context_processor.rs`).
 
-- Fixed on the way: Python printed the valid risk-of-bias judgements in an order
-  that changed per process; Rust read a confidence of `"nan"` as a NaN and lost
-  the batch's text.
 - **Still open in #958**: `chat_json`'s retry lines (Python's carry the whole
   reply, a decision), `LlmContextModel`'s retry line (it does not know the batch
   Python names), and a refused first reply followed by a failed request (a
   decision). A stored `created_at` that is a string but no date is kept by Rust,
   where Python reads it as absent.
-- **#984 is done** (the appraisal file's two length limits, both languages;
-  DECISIONS). StudyAnalyzer gets them with its next re-pin; its own exports
-  cannot be refused by them, since it allows names of 80 already.
-- Filed from it and done: #985 (PR #988, by Anand0295). Python takes the default
-  for a confidence of `true` or `false`, as Rust does; the oracle has the cases.
 
 ## Waiting on others
 
 - **CodeQL's failed run on `main` of 2026-12-30 is no regression**: GitHub tried
   Swift and Kotlin after PR #982 added such files, both analyses failed, and the
   configured languages stayed as they were.
+
+## `KeyringVault` on iOS (StudyAnalyzer #74, PR #998)
+
+Rust only (Python's bmlib does not run on iOS): the
+`keyring` feature compiles for iOS and keeps the item in the app's own Keychain.
+Checked in an iOS 26.1 simulator with the `keychain_vault` example (write,
+overwrite and read, each in its own launch). **Not checked**: a real device.
+**For the maintainer to confirm**: readable *when unlocked*, so an encrypted
+backup carries the keys to a new phone; not synced to iCloud. **Owed
+downstream**: StudyAnalyzer re-pins.
 
 ## Released in 0.15.1: what is still owed
 

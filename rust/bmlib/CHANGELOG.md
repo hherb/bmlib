@@ -51,6 +51,12 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Added
 
+- **`secrets::KeyringVault` works on iOS** (StudyAnalyzer #74). The `keyring`
+  feature did not compile there, and the `keyring` crate's `v1`, which the other
+  platforms go through, refuses every entry on iOS, so the item is kept in the
+  protected-data store directly: the app's own, not synced to iCloud, readable
+  while the device is unlocked. The app needs an application identifier or a
+  keychain access group in its entitlements. On Android there is still no store.
 - **`quality::agreement`** (as in Python; the argument is the root
   `CHANGELOG.md`'s): `agreement_report` over `RecordSet`s (one per appraisal
   file, `RecordSet::from(file)`), `pool_tallies`, `read_tally`, `outcome_key`
