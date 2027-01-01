@@ -28,6 +28,14 @@ from typing import Any
 
 import pytest
 
+from bmlib.llm.openrouter_prices import (
+    PRICE_SOURCES,
+    ListedPrice,
+    PriceListError,
+    find_row,
+    price_url,
+    read_price_list,
+)
 from bmlib.llm.pricing import ModelPricing, PriceRule, cost_of
 
 FIXTURE: dict[str, Any] = json.loads(
@@ -51,6 +59,21 @@ def _pricing(raw: dict[str, Any]) -> ModelPricing:
     return ModelPricing(**{**raw, "rules": rules})
 
 
+def _flat(pricing: ModelPricing | PriceRule) -> dict[str, Any]:
+    """A pricing's numbers by name, for an approximate comparison."""
+    fields = {k: v for k, v in vars(pricing).items() if k not in ("rules", "utc_days")}
+    return {k: v if v is None else pytest.approx(v, rel=1e-12) for k, v in fields.items()}
+
+
+def assert_same_pricing(got: ModelPricing, want: ModelPricing) -> None:
+    """Prices within rounding; conditions exactly."""
+    assert vars(got).keys() == vars(want).keys()
+    assert _flat(got) == {k: v for k, v in vars(want).items() if k != "rules"}
+    assert [rule.utc_days for rule in got.rules] == [rule.utc_days for rule in want.rules]
+    for rule, wanted in zip(got.rules, want.rules, strict=True):
+        assert _flat(rule) == {k: v for k, v in vars(wanted).items() if k != "utc_days"}
+
+
 class TestCosts:
     @pytest.mark.parametrize("case", _cases("costs"))
     def test_case(self, case: dict[str, Any]) -> None:
@@ -68,3 +91,43 @@ class TestCosts:
         """Read as local or as UTC, it could be the wrong side of a peak."""
         with pytest.raises(ValueError, match="aware"):
             cost_of(ModelPricing(2.0, 8.0), 1, 1, at=datetime(2027, 1, 4, 1, 0))
+
+
+class TestReplies:
+    @pytest.mark.parametrize("case", _cases("replies"))
+    def test_case(self, case: dict[str, Any]) -> None:
+        text = case.get("reply_text") or json.dumps(case["reply"])
+        if "error" in case:
+            with pytest.raises(PriceListError) as refused:
+                read_price_list(case["provider"], text)
+            assert case["error"] in str(refused.value)
+            return
+        prices = read_price_list(case["provider"], text)
+        assert [(row.id, row.created) for row in prices.rows] == [
+            (row["id"], row["created"]) for row in case["rows"]
+        ]
+        for got, want in zip(prices.rows, case["rows"], strict=True):
+            assert_same_pricing(got.pricing, _pricing(want["pricing"]))
+        assert list(prices.unread) == case["unread"]
+
+
+class TestNames:
+    @pytest.mark.parametrize("case", _cases("names"))
+    def test_case(self, case: dict[str, Any]) -> None:
+        listed = [ListedPrice(row["id"], row["created"], ModelPricing()) for row in case["listed"]]
+        # In either order: the newest is asked for, not the first.
+        for rows in (listed, listed[::-1]):
+            found = find_row(case["provider"], case["model"], rows)
+            assert (found.id if found else None) == case["id"]
+
+
+class TestTheRequest:
+    def test_it_names_one_provider(self) -> None:
+        base = "https://openrouter.ai/api/v1/models?providers="
+        assert {name: price_url(name) for name in PRICE_SOURCES} == {
+            "anthropic": base + "anthropic",
+            "openai": base + "openai",
+            "deepseek": base + "deepseek",
+            "mistral": base + "mistral",
+            "gemini": base + "Google%20AI%20Studio",
+        }
