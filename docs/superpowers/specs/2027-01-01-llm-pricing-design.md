@@ -1,6 +1,6 @@
 # What an LLM call cost: live prices, and "unknown" where there is none (#996, #733)
 
-Status: **draft, not yet approved.** Python and Rust.
+Status: approved by the maintainer, 2027-01-01. Python and Rust.
 
 "Maintainer" marks what the maintainer decided on 2027-01-01. "Call" marks what
 this document decides, for the maintainer to correct.
@@ -180,8 +180,9 @@ of the provider's author and not a `:` variant or a per-call fee.
 ### Finding a model's row
 
 Ids are compared without the author, in lowercase, with `.` read as `-`, so
-`claude-sonnet-5-5` finds `anthropic/claude-sonnet-5.5`. An exact match always
-wins. Otherwise:
+`claude-sonnet-5-5` finds `anthropic/claude-sonnet-5.5`. The `models/` in front of
+a Gemini id is dropped, as Google's own list writes it. An exact match always wins.
+Otherwise:
 
 - **Anthropic**: a trailing `-YYYYMMDD` is dropped from the asked name.
 - **DeepSeek**: `deepseek-flash`, and its old names `deepseek-chat` and
@@ -227,19 +228,18 @@ Cost = uncached input + cached + cache-write + output, each at its rate. The rat
 is the one in force when the reply has been read (call), which is the tracker's
 timestamp. `min_prompt_tokens` is compared with `input_tokens`, equal included.
 
-### First step: a live check of Gemini and Mistral
+### Measured first: Gemini and Mistral (2027-01-01, on the maintainer's keys)
 
-It decides two things, and costs a few short calls on the maintainer's keys (well
-under a cent):
-
-- **Does Gemini count thinking tokens in `completion_tokens`?** If not,
-  `output_tokens` itself becomes `total_tokens - prompt_tokens` for Gemini, so the
-  token totals and the cost agree.
-- **Do they report usage on a stream?** Only `openai`, `deepseek` and `ollama` are
-  asked for it (`STREAM_USAGE_PROVIDERS`), since some servers refuse the field.
-  Each of the two that accepts it joins the list, in both languages. One that
-  neither accepts it nor sends usage unasked has streams of unknown cost, and the
-  manual says so.
+- **Gemini leaves thinking tokens out of `completion_tokens`**: 2 reported, where
+  `total_tokens - prompt_tokens` was 269. So on the OpenAI-compatible protocol,
+  plain or streamed, `output_tokens` is `total_tokens - prompt_tokens` where that
+  is the larger. Elsewhere the two agree, so nothing else moves.
+- **Gemini reports usage on a stream only when asked**, and accepts the request. It
+  joins `STREAM_USAGE_PROVIDERS`.
+- **Mistral is not measured**: the key has no subscription (HTTP 402). Its API
+  description gives each stream chunk an optional `usage` and has no field to ask
+  for it, so it stays off the list; a stream that sends none has an unknown cost.
+  It reports cached tokens as `prompt_tokens_details.cached_tokens`.
 
 ## What changes for callers (breaking)
 
