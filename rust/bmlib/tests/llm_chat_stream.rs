@@ -173,7 +173,7 @@ fn an_openai_stream_ends_at_done_and_asks_for_usage() {
 fn stream_options_go_only_to_the_providers_listed() {
     let request = request("mistral:m");
     let target = resolve_target(&request, "anthropic", None, Some("k")).expect("a target");
-    let body = chat_stream_body(&request, &target, false);
+    let body = chat_stream_body(&request, &target);
     assert_eq!(body["stream"], json!(true));
     assert!(body.get("stream_options").is_none());
 }
@@ -183,7 +183,7 @@ fn extra_body_cannot_turn_streaming_off() {
     let mut request = request("openai:gpt-x");
     request.extra_body = Some(json!({"stream": false, "seed": 3}));
     let target = resolve_target(&request, "anthropic", None, Some("k")).expect("a target");
-    let body = chat_stream_body(&request, &target, false);
+    let body = chat_stream_body(&request, &target);
     assert_eq!(body["stream"], json!(true));
     assert_eq!(body["seed"], json!(3));
 }

@@ -2463,6 +2463,7 @@ class TestTheClientSaysWhichModelsAreSentATemperature:
             ("anthropic:claude-opus-4-7", False),
             ("Anthropic:claude-opus-4-7", False),
             ("openai:o3-mini", False),
+            ("openai:gpt-6-luna", False),
             ("openai:gpt-4o", True),
             ("ollama:llama3", True),
             ("deepseek:deepseek-chat", True),

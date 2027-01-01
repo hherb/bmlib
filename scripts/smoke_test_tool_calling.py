@@ -82,7 +82,7 @@ PROVIDER_CONFIG = {
         "kwargs": {"api_key": os.environ.get("DEEPSEEK_API_KEY")},
     },
     "openai": {
-        "model": "openai:gpt-4o-mini",
+        "model": "openai:gpt-6-luna",
         "env_var": "OPENAI_API_KEY",
         "kwargs": {"api_key": os.environ.get("OPENAI_API_KEY")},
     },

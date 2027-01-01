@@ -20,9 +20,15 @@ from __future__ import annotations
 
 import re
 
+from bmlib.llm.data_types import LLMMessage
 from bmlib.llm.pricing import PriceRule
 from bmlib.llm.providers.base import ModelMetadata, ModelPricing, ProviderCapabilities
 from bmlib.llm.providers.openai_compat import OpenAICompatibleProvider
+
+# The o-series, gpt-5 and later, and the alias for ChatGPT's model. Only OpenAI's
+# own names: a local server's gpt-oss takes the classic fields, and so does
+# Azure's gpt-35-turbo. shortcut: one digit, so gpt-10 needs a wider pattern.
+_REASONING_RE = re.compile(r"o[0-9]|gpt-[5-9]|chat-latest\Z")
 
 
 def _long_prompt_pricing(
@@ -46,7 +52,7 @@ class OpenAIProvider(OpenAICompatibleProvider):
 
     API_KEY_ENV_VAR = "OPENAI_API_KEY"
     DEFAULT_BASE_URL = "https://api.openai.com/v1"
-    DEFAULT_MODEL = "gpt-4o"
+    DEFAULT_MODEL = "gpt-6-luna"
 
     # Input, output, cached input and 30-minute cache write, standard tier, from
     # https://developers.openai.com/api/docs/pricing on 2027-01-01. Both gpt-4o
@@ -64,31 +70,16 @@ class OpenAIProvider(OpenAICompatibleProvider):
 
     FALLBACK_MODELS = [
         ModelMetadata(
-            model_id="gpt-4o",
-            display_name="GPT-4o",
-            context_window=128_000,
-            pricing=MODEL_PRICING["gpt-4o"],
-            capabilities=ProviderCapabilities(
-                supports_streaming=True,
-                supports_vision=True,
-                supports_function_calling=True,
-                supports_system_messages=True,
-                max_context_window=128_000,
-            ),
-        ),
-        ModelMetadata(
-            model_id="gpt-4o-mini",
-            display_name="GPT-4o Mini",
-            context_window=128_000,
-            pricing=MODEL_PRICING["gpt-4o-mini"],
-            capabilities=ProviderCapabilities(supports_streaming=True),
-        ),
-        ModelMetadata(
             model_id="gpt-6-luna",
             display_name="GPT-6 Luna",
             context_window=1_050_000,
             pricing=MODEL_PRICING["gpt-6-luna"],
-            capabilities=ProviderCapabilities(supports_streaming=True),
+            capabilities=ProviderCapabilities(
+                supports_streaming=True,
+                supports_vision=True,
+                supports_function_calling=True,
+                max_context_window=1_050_000,
+            ),
         ),
         ModelMetadata(
             model_id="gpt-6.1-terra",
@@ -100,8 +91,27 @@ class OpenAIProvider(OpenAICompatibleProvider):
     ]
 
     def _is_reasoning_model(self, model: str) -> bool:
-        """OpenAI o-series (o1/o3/o4...) are reasoning models."""
-        name = (model or "").lower()
-        # Match the o-series families (o1, o1-mini, o3, o3-mini, o4-mini, ...)
-        # without misfiring on names that merely start with the letter "o".
-        return bool(re.match(r"o\d", name))
+        """Whether OpenAI refuses *model* ``max_tokens``; most refuse ``temperature`` too (#999)."""
+        return bool(_REASONING_RE.match((model or "").lower()))
+
+    def _request_kwargs(
+        self,
+        messages: list[LLMMessage],
+        model: str,
+        temperature: float,
+        max_tokens: int,
+        kwargs: dict[str, object],
+    ) -> dict[str, object]:
+        """The OpenAI-compatible request, with reasoning off beside tools (#999).
+
+        On Chat Completions, GPT-5.6 and later refuse tools at their default
+        effort, so ``reasoning_effort`` is ``"none"`` unless ``think`` names one
+        (which GPT-5.4 and later refuse beside tools). GPT-6 Astra, GPT-6.1 Sol
+        and their successors refuse ``"none"`` too: they take no tools here at all.
+        """
+        request = super()._request_kwargs(messages, model, temperature, max_tokens, kwargs)
+        # `chat-latest` takes tools as it is and refuses "none"; the o-series has ended.
+        gpt = model.lower().startswith("gpt-") and self._is_reasoning_model(model)
+        if gpt and "tools" in request:
+            request.setdefault("reasoning_effort", "none")
+        return request

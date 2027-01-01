@@ -3,6 +3,30 @@
 _Last updated: 2027-01-01 (**0.15.1 is on PyPI and tagged `v0.15.1`**; crate
 0.6.0, from 0.15.0, is the newest on crates.io, and 0.5.0 was never published)._
 
+**StudyAnalyzer pins `7212a9cb` (PR #998, read 2027-01-01)**, so it has every PR up
+to there; what it still owes below is the work a pin does not do.
+
+## OpenAI after 2027-01-14 (#999, #730)
+
+Both languages; DECISIONS *llm — OpenAI's reasoning models*. OpenAI ends
+`gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and every later
+model probed refused bmlib's request. The fix is not released.
+
+- **Release before 2027-01-14**, and re-pin: after it 0.15.1 and crate 0.6.0 can
+  use no OpenAI model. **In the way**: the OpenRouter question below, and the
+  crate is due as 0.7.0. The maintainer's call whether to release without the
+  answer: bmlib asks OpenRouter for nothing unless an app calls `refresh_prices`.
+- **Next: measure the default** (the maintainer's ask of 2027-01-01).
+  `gpt-6-luna` against `gpt-6.1-terra` and `gpt-6.2-sol` on 48 ROBoto2 papers with
+  `spikes/deepseek-thinking/`'s harness. About $11 at each model's default effort
+  ($0.34, $3.40, $6.80, from Luna's measured token counts; the others may write
+  more). **Ask before spending it.**
+- **Owed downstream**: an app that stores `gpt-4o` as its user's choice moves it
+  to another model. bmlibrarian_lite's phone apps build their own requests
+  (hherb/bmlibrarian_lite#865).
+- After 2027-01-14: drop the `gpt-4o` rows from both price tables and
+  `gpt-4o-mini` from both context-window tables.
+
 ## What a call costs (#996, #733)
 
 Both languages; the manual's *What a call costs*, DECISIONS *llm — what a call
@@ -21,9 +45,6 @@ prices from OpenRouter; an unknown price is `None`, never a guess.
   is saved and once at each start, off the UI thread, with a path; read
   `unpriced_calls` beside every total; take a cost that may be `None`. Costs
   stored before were guesses for any model not in the old tables.
-- **#999, due 2027-01-14**: OpenAI ends both default models, `gpt-4o` (Python)
-  and `gpt-4o-mini` (Rust). The replacement is the maintainer's call, and GPT-6
-  may need request changes.
 - **Small leftovers of the review**: #1000.
 
 ## The embedder's memory (#990)
@@ -32,7 +53,7 @@ Rust caps a batch at 512 tokens (`MAX_BATCH_TOKENS`); Python instead needs
 llama-cpp-python 0.3.37, whose llama.cpp has the cause fixed. **When the
 `llama-cpp-2` pin moves** to a llama.cpp with that fix (`output_reserve`:
 `has_logits` is no longer always true; 0.1.161 lacks it), measure whether the cap
-is still worth having. **Owed downstream**: StudyAnalyzer re-pins.
+is still worth having.
 
 ## A quote passed over many times (#972; PR #978, by Anand0295)
 
@@ -40,21 +61,19 @@ Both languages, `CONTRADICTION_RULES_VERSION` 9; the rule and its measurement ar
 in DECISIONS (*A seed inside a place passed over does not vote*). **For the
 maintainer to confirm**: below a threshold of about 0.85 a clean place directly
 beside an occurrence passed over can be lost, which rejects. **Left open**: 64
-repeats and more (#529). **Owed downstream**: StudyAnalyzer re-pins; a stored
-verdict can move either way.
+repeats and more (#529).
 
 ## DeepSeek thinks, and its default is `deepseek-flash` (#995)
 
 Both languages. The maintainer's calls of 2027-01-01: the default model, and
 thinking at effort `high`, which is what DeepSeek does when nothing is sent, by
-the spike in `spikes/deepseek-thinking/FINDINGS.md`. Since
-#731 (PR #993, by Anand0295) `honours_temperature` is `False` for all of them but
-`deepseek-chat`. **Left open**: it reads the model's name alone, so with
-`think=False`, where DeepSeek does not say the temperature is ignored, a
-truncated reply at temperature 0 is retried, perhaps for nothing.
-**Not measured**: PRISMA, transparency, RoB 2 D5 and `deepseek-v4-pro`.
-**Owed downstream**: an app that names no DeepSeek model gets a slower and dearer
-one with its next re-pin.
+the spike in `spikes/deepseek-thinking/FINDINGS.md`. Since #731 (PR #993, by
+Anand0295) `honours_temperature` is `False` for all of them but `deepseek-chat`.
+**Left open**: it reads the model's name alone, so with `think=False`, where
+DeepSeek does not say the temperature is ignored, a truncated reply at
+temperature 0 is retried, perhaps for nothing. **Not measured**: PRISMA,
+transparency, RoB 2 D5 and `deepseek-v4-pro`. **Owed downstream**: an app that
+names no DeepSeek model gets a slower and dearer one with its next re-pin.
 
 ## Rust logs what the harness and the tier manager do (#958; PR #986)
 
@@ -67,18 +86,12 @@ one with its next re-pin.
   decision). A stored `created_at` that is a string but no date is kept by Rust,
   where Python reads it as absent.
 
-## Waiting on others
-
-PRs #992 and #993 (both by Anand0295) wait for their author; the comments
-are on them.
-
 ## `KeyringVault` on iOS (StudyAnalyzer #74, PR #998)
 
 Rust only: the `keyring` feature keeps the item in the app's own Keychain.
 Checked in an iOS 26.1 simulator. **Not checked**: a real device.
 **For the maintainer to confirm**: readable *when unlocked*, so an encrypted
-backup carries the keys to a new phone; not synced to iCloud. **Owed
-downstream**: StudyAnalyzer re-pins.
+backup carries the keys to a new phone; not synced to iCloud.
 
 ## Released in 0.15.1: what is still owed
 
@@ -86,8 +99,7 @@ downstream**: StudyAnalyzer re-pins.
   *agreement between raters*). **Owed by the maintainer**: check the
   risk-direction table by hand (`RISK_ANSWERS` in
   `scripts/make_rob2_algorithm.py`) against the red answers of the RoB 2
-  guidance, pages 17, 28, 29, 45, 54, 63 and 64. **Owed downstream**:
-  StudyAnalyzer re-pins and drops its own `outcome_key`.
+  guidance, pages 17, 28, 29, 45, 54, 63 and 64.
 - **markupever is capped below 1** (PR #980): 1.0.0 dropped `markupever.dom`.
   #979 stays open for the 1.x API, which goes with #558.
 - **bmlib-ffi as packages** (PR #982; `rust/bmlib-ffi/README.md`, design
@@ -131,11 +143,8 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
   follows the same rule (the PR body says how to take it back); a window
   overlapping an occurrence passed over is no candidate; with nothing accepted
   the verdict is the occurrences'.
-- **PR #969** (#911, #865 point 1): `PrismaJudgement` and `StatementJudgement`,
-  which StudyAnalyzer renames. A record whose installation's label holds U+061C,
+- **PR #969** (#865 point 1): a record whose installation's label holds U+061C,
   U+2028 or U+2029 is no longer read.
-- **Owed downstream by #973 and #970**: StudyAnalyzer re-pins; a stored near
-  match may now be rejected, and one rejected at 1.0 may be a near match.
 
 ## Merged 2026-12-17 to 12-27: what is still owed
 
@@ -146,8 +155,7 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   — a reply that contradicts itself is asked for again*). **For the maintainer
   to confirm**: the same reason twice is named once, and a refused reply's
   passage is named in the paper's wording. **Not measured**: how often a real
-  model answers so. **Owed downstream**: StudyAnalyzer re-pins; a comparison of
-  a whole error message must expect the new form.
+  model answers so.
 - **PR #966** (#954, both languages): a quote may leave out a superscript
   citation mark. **For the maintainer to confirm**: a lone `²` or `³` after any
   word is still refused (`mortality²` cannot be told from `height²`), and so is
@@ -170,8 +178,6 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   the maintainer to confirm: one sign counts as part of the digits**, before
   them (`10⁻⁵`) or after them (`Ca²⁺`, my addition). Any app matching `CO2` or
   `m2` in a JATS or HTML text must fold it first.
-- **Owed downstream by #966, #961, #959 and #955**: StudyAnalyzer re-pins; its
-  D5 verdicts may gain facts.
 - **`find_passage`'s guard, PRs #953, #951, #948 and #947** (StudyAnalyzer has
   taken all four; the rules are in DECISIONS). **The cost**: `did not <q>differ
   between the groups.</q>` is rejected. **Not measured**: how often a real answer
@@ -179,11 +185,9 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS (*citations �
   real papers (a 2,000-character Chinese quote takes 4 to 25 s).
   bmlibrarian_lite's desktop (`CITATION_HIGHLIGHT_MIN_SIMILARITY`, 0.9)
   highlights fewer near matches once it takes 0.15.0.
-- **PRs #943, #942, #941, #938, #916** (`pdf-9`, `jats-7`, `pdf-8`,
-  `jats-6`; their rules are in the CHANGELOG): **owed downstream**,
-  StudyAnalyzer re-pins (stored JATS texts re-derive), and bmlibrarian_lite's
-  Swift parser lacks #916's `rowspan` rule (bmlibrarian_lite#162). #943's
-  Cyrillic, Hangul and Greek titles are **not measured** (#944).
+- **PRs #943 and #916** (rules in the CHANGELOG): bmlibrarian_lite's Swift
+  parser lacks #916's `rowspan` rule (bmlibrarian_lite#162). #943's Cyrillic,
+  Hangul and Greek titles are **not measured** (#944).
 - **PR #939** (day samplers' data): **the maintainer's call of 2026-12-20:
   `DETAILS_SETTLE_DAYS` stays 7 until the run due 2027-01-05** (*Left open by
   #759*); no `/details` total has moved after age 0.5 in seven runs.
@@ -233,13 +237,6 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
   `DETAILS_SETTLE_DAYS` (7, a bound) to the plateau's age less 0.5, plus a
   margin, in both languages; #759 is then done.
 
-## Left open by #838 (PR #839) and #830 (PR #840), both merged
-
-- **Owed downstream (StudyAnalyzer, on re-pinning)**: its plan 4a and DECISIONS
-  still list the missing cross-check of `appraisal` and `paired_runs` as a known
-  limit; `appraisal_export.rs:231` must drop `format` and `format_version`; and
-  `AppraisalFileError`'s fields become `to_string()`, `path()`, `reason()`.
-
 ## Left open by #792 (PR #834, merged)
 
 - **What #858 is for**: settled days gain open-access records as late as age
@@ -250,7 +247,6 @@ Each is a CHANGELOG entry and a PR body; only what a session must not forget:
   90 minutes; run 6 was 2026-12-20, above) and read `--summary`'s growth once
   settled: it says how late records come, so whether 50 in
   `EUROPEPMC_RECHECK_AGE_PERCENT` fits.
-- StudyAnalyzer re-pins on #817/#820/#821 and writes plan 2 (Evidence weight).
 
 ## Left open by the four sessions before (PRs #825, #826, #827, #832, all merged)
 
@@ -279,9 +275,8 @@ What is still owed from them (the release notes must say the rest):
 
 ## What 0.14.0 costs downstream
 
-Still owed: StudyAnalyzer's re-pin (drop its `foreign_jats` check, `stored_name`
-shortcut and U+FFFD refusal, its #141), MedicalFactChecker's xcframework
-(step 3), BMLibrarian's `/details` pin, then MECA bulk (#776).
+Still owed: MedicalFactChecker's xcframework (step 3), BMLibrarian's `/details`
+pin, then MECA bulk (#776).
 
 ## Open since the merges of 2026-11-14 to 11-17 (#778, #789, #790, #795, #796)
 
@@ -312,7 +307,7 @@ manuals `docs/manual/library.md` and the doc-tested Rust one; the FFI's
 differ on purpose: DECISIONS, *step 1c*; Swift needs
 `extension LibraryError: CustomStringConvertible {}`). `FullTextService`'s
 library use is not exposed through the FFI. **Next**: StudyAnalyzer's step 2
-and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
+and MedicalFactChecker's step 3 (re-pin the xcframework).
 
 - `save` still rescans per call (0.5 s at 4,000 papers in Python); its
   `shortcut:` says to pass a `Scan` when a scan's cost shows in a lookup.
@@ -349,9 +344,9 @@ and MedicalFactChecker's step 3 (re-pin the xcframework). Unreleased.
 
 ## Left open past 0.13.0 / crate 0.4.0 (released 2026-11-10, PR #736)
 
-#694, #495, #722, #734, #730, #716, #718, #725, the PDF path's
-#605, #623, #628, and **Mistral's default** (`mistral-large-latest` 403s on
-the probed key; re-probe with a paid-tier key). Whether a misreported PICO
+#694, #495, #722, #734, #716, #718, #725, the PDF path's #605, #623, #628, and
+**Mistral's default** (`mistral-large-latest` 403s on the probed key; re-probe
+with a paid-tier key). Whether a misreported PICO
 part's confidence lifts `overall_confidence` is the maintainer's to revisit
 (DECISIONS). The title corpus's next top-up bumps `ROW_DEFINITIONS_VERSION`.
 
@@ -406,10 +401,10 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
   stored full text, 0.15.1 nothing.
-- **Tests on branch `feat/pricing-996`**, the last measured (2027-01-01): Python
-  13,312 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
-  0.15.20 and mypy clean. Rust: workspace 2,194 passed and 14 ignored, the crate
-  with `pdf,html,keyring,meca` 2,235 and 15 (**the default features skip every
+- **Tests on branch `fix/openai-gpt6-999`**, the last measured (2027-01-01): Python
+  13,356 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
+  0.15.20 and mypy clean. Rust: workspace 2,197 passed and 14 ignored, the crate
+  with `pdf,html,keyring,meca` 2,238 and 15 (**the default features skip every
   HTML contract case**); clippy `-D warnings`, `cargo fmt` and `cargo doc -D
   warnings` clean. **On a loaded machine
   `jats_reader.rs`'s two wall-clock tests (#879, a 5 s bound) fail**: three
@@ -424,7 +419,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   PostgreSQL parameterisations, a PostgreSQL-only schema test, three non-UTF-8
   name tests (APFS) and `test_pymupdf_requires_dependency`.
 - **Run the PostgreSQL half locally — it finds real bugs** (`test_backends.py`
-  and `test_embed_store.py`): `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
+  and `test_embed_store.py`, which share a database, so never run the two at the
+  same time): `BMLIB_TEST_POSTGRESQL_DSN="host=localhost
   port=5532 dbname=bmlib_test user=postgres" BMLIB_REQUIRE_POSTGRESQL=1` (v18; v16 on 5432 is CI's).
 - **Documentation is kept current; treat drift as a regression.** New markers
   are written bare (`*(unreleased)*`, never a guessed version) and promoted at

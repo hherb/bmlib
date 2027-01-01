@@ -837,6 +837,50 @@ The maintainer's calls of 2027-01-01; the design is
 Pinned by `tests/fixtures/llm_prices.json`, which both languages assert, and by
 `test_llm_pricing.py` and `rust/bmlib/tests/llm_pricing.rs`.
 
+## llm — OpenAI's reasoning models (#999, #730)
+
+The maintainer's calls of 2027-01-01. OpenAI ends `gpt-4o`, `gpt-4o-mini`,
+`gpt-4.1` and `gpt-4.1-mini` on 2027-01-14, and every later model probed refused
+the request bmlib sent. Probed live on 2027-01-01 on `/v1/chat/completions`, one
+request a cell:
+
+| Models | `max_tokens` | `temperature` 0 | tools, no effort | tools, effort `none` | tools, effort `low` |
+|---|---|---|---|---|---|
+| `gpt-4o-mini`, `gpt-4.1-mini` | taken | taken | taken | 400 | 400 |
+| `gpt-5.1`, `gpt-5.2` | 400 | taken | taken | taken | taken |
+| `gpt-5.4`, `gpt-5.4-mini` | 400 | taken | taken | taken | 400 |
+| `gpt-5.5` | 400 | 400 | taken | taken | 400 |
+| `gpt-5.6-luna`, `-terra`, `-sol`; `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-terra` | 400 | 400 | **400** | taken | 400 |
+| `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.3-astra` | 400 | 400 | 400 | 400 | 400 |
+| `chat-latest` | 400 | 400 | taken | 400 | 400 |
+
+`gpt-5-search-api` refused bmlib's request too, naming `temperature`; it takes no
+tools. The pro, codex, nano and cyber models were not probed.
+
+- **The reasoning models are named, not "all but gpt-4"**: the o-series, `gpt-5`
+  to `gpt-9` and `chat-latest`. Inverting the rule would cover `gpt-10` too, but
+  callers point this provider at their own servers through `base_url`, and one
+  that ignores `max_completion_tokens` would answer with no limit at all.
+- **Only for the `openai` provider** (#730). Rust applied its rule to any
+  OpenAI-style provider, so `deepseek:o3-mini` was sent different bodies.
+- **`gpt-5.1` to `gpt-5.4` are sent no `temperature` though they take one.** One
+  rule for all of them; nothing is lost, since every chat with them failed before.
+- **Tools are sent effort `none`, also to the models that refuse it.** Those take
+  no tools on this endpoint whatever is sent, and a list of them would be out of
+  date with the next release. The cost is OpenAI's message, which names an
+  effort the caller never asked for; the manual says what it means.
+- **`think=False` is not sent as `none`**: the larger models refuse it, and
+  nobody has asked. `think="none"` does it where the model allows.
+- **The default is `gpt-6-luna` in both languages**, OpenAI's own replacement for
+  both old defaults, at $0.10 / $0.50. At its default effort its replies fit the
+  ceilings of the study classifier, the quality agent, the Cochrane assessor, PICO
+  and RoB 2 domains 1 to 4: 192 calls over 24 ROBoto2 papers, none over its
+  ceiling and none failed, the nearest PICO's longest at 3,031 of 4,096 tokens.
+  The other agents were not run. **Its answers were not graded**; the maintainer
+  asked for that comparison next.
+
+Pinned by `tests/fixtures/openai_request.json`, which both languages assert.
+
 ## context_processor
 
 - **The batcher measures the string it will actually send; it never assumes

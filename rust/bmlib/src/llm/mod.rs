@@ -51,10 +51,11 @@ pub mod token_tracker;
 pub mod utils;
 
 pub use client::{
-    chat_body, chat_headers, chat_stream_body, chat_url, parse_model_string, parse_response,
-    provider_specs, resolve_target, supports_tools, ChatError, ChatRequest, LlmClient,
-    ProviderSpec, Target, CANCEL_POLL_INTERVAL, DEFAULT_PROVIDER, DEFAULT_RETRY_BASE_DELAY,
-    ERROR_BODY_LIMIT, RETRYABLE_STATUSES, STREAM_OPEN_ATTEMPTS, TOOL_CAPABLE_PROVIDERS,
+    chat_body, chat_headers, chat_stream_body, chat_url, is_reasoning_model, parse_model_string,
+    parse_response, provider_specs, resolve_target, supports_tools, ChatError, ChatRequest,
+    LlmClient, ProviderSpec, Target, CANCEL_POLL_INTERVAL, DEFAULT_PROVIDER,
+    DEFAULT_RETRY_BASE_DELAY, ERROR_BODY_LIMIT, RETRYABLE_STATUSES, STREAM_OPEN_ATTEMPTS,
+    TOOL_CAPABLE_PROVIDERS,
 };
 pub use context_window::{
     known_context_window, read_context_window, read_model_limits, read_output_limit,
