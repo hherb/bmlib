@@ -65,6 +65,7 @@ from bmlib.llm.stream import (
     STREAM_USAGE_PROVIDERS,
     Stop,
     StreamDelta,
+    read_openai_usage,
     read_stream,
     refuse_tools,
     sdk_events,
@@ -246,14 +247,17 @@ class OpenAICompatibleProvider(BaseProvider):
         if json_mode and content:
             content = json_mode_reply(content)
 
+        usage = read_openai_usage(getattr(response, "usage", None))
         return LLMResponse(
             content=content,
             model=model,
-            input_tokens=_token_count(response, "prompt_tokens"),
-            output_tokens=_token_count(response, "completion_tokens"),
+            input_tokens=usage.input_tokens or 0,
+            output_tokens=usage.output_tokens or 0,
             stop_reason=stop_reason,
             tool_calls=tool_calls if tool_calls else None,
             thinking=thinking,
+            cached_input_tokens=usage.cached_input_tokens or 0,
+            cache_write_tokens=usage.cache_write_tokens or 0,
         )
 
     def _request_kwargs(
@@ -516,15 +520,6 @@ def _sdk_object_as_json(obj: object) -> object:
     if callable(to_dict):
         return to_dict(obj, warnings=False)
     return repr(obj)
-
-
-def _token_count(response: object, key: str) -> int:
-    """Return ``response.usage.<key>`` when it is a token count, else 0, as Rust.
-
-    A ``bool`` is not a count, though Python reads it as an ``int``.
-    """
-    value = getattr(getattr(response, "usage", None), key, None)
-    return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
 # Leading <think>…</think> block emitted inline by some local

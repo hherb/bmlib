@@ -204,6 +204,15 @@ pub struct LLMResponse {
     pub tool_calls: Option<Vec<LLMToolCall>>,
     /// The model's separated reasoning trace, when the provider returns one.
     pub thinking: Option<String>,
+    /// How many of `input_tokens` the provider read from its cache, which it
+    /// bills at a lower price. 0 when it states none. Anthropic's are not
+    /// counted here: bmlib asks it for no caching.
+    #[serde(default)]
+    pub cached_input_tokens: i64,
+    /// How many of `input_tokens` the provider wrote to its cache, which OpenAI
+    /// bills at a higher price. 0 when it states none.
+    #[serde(default)]
+    pub cache_write_tokens: i64,
 }
 
 impl LLMResponse {

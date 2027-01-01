@@ -103,6 +103,8 @@ class TestTheSharedContract:
             "thinking": result.thinking,
             "input_tokens": result.input_tokens,
             "output_tokens": result.output_tokens,
+            "cached_input_tokens": result.cached_input_tokens,
+            "cache_write_tokens": result.cache_write_tokens,
             "stop_reason": result.stop_reason,
         }
         assert got == want
@@ -309,6 +311,17 @@ class TestOpenAICompatibleProvider:
         assert kwargs["top_p"] == 0.5
         assert (response.input_tokens, response.output_tokens) == (40, 4)
         assert stream.closed
+
+    def test_gemini_is_asked_for_usage(self):
+        """It sends none unasked, and accepts the field (measured 2027-01-01, #996)."""
+        from bmlib.llm.providers.gemini import GeminiProvider
+
+        stream = _FakeStream(_events("openai/usage-leaving-the-thinking-out"))
+        provider = self._provider(GeminiProvider, stream)
+        response = provider.chat_stream(MESSAGES, lambda _d: None)
+        kwargs = provider._client.chat.completions.create.call_args.kwargs
+        assert kwargs["stream_options"] == {"include_usage": True}
+        assert (response.input_tokens, response.output_tokens) == (37, 269)
 
     def test_a_provider_outside_the_list_is_not_asked_for_usage(self):
         stream = _FakeStream(_events("openai/reasoning-field"))
