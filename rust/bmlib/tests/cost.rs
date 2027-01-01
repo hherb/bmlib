@@ -16,7 +16,7 @@
 
 //! What a call cost: the price tables and the arithmetic, against Python's.
 //!
-//! The oracle diffs 27 models over five providers and 192 cost cases, including
+//! The oracle diffs 29 models over five providers and 204 cost cases, including
 //! the fallback path for a model no table names. The named tests state the rules
 //! the diff cannot: why a local server is free where an unknown hosted model is
 //! not, and that a call is recorded only when it succeeded.

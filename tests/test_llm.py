@@ -500,6 +500,31 @@ class TestDefaultModelsAnswer:
 
         assert GeminiProvider(api_key="k").default_model == "gemini-flash-lite-latest"
 
+    def test_deepseek(self):
+        # `deepseek-chat` was due to end on 2026-07-24, and answers as this one (#995).
+        from bmlib.llm.providers.deepseek import DeepSeekProvider
+
+        assert DeepSeekProvider(api_key="k").default_model == "deepseek-flash"
+
+
+class TestDeepSeekPrices:
+    """The peak price with nothing cached, so a cost is never understated (#995)."""
+
+    @pytest.mark.parametrize(
+        ("model", "cost"),
+        [
+            ("deepseek-flash", 1.5),
+            ("deepseek-v4-pro", 5.28),
+            ("deepseek-chat", 1.5),
+            ("deepseek-reasoner", 1.5),
+        ],
+    )
+    def test_a_million_tokens_each_way(self, model: str, cost: float) -> None:
+        from bmlib.llm.providers.deepseek import DeepSeekProvider
+
+        provider = DeepSeekProvider(api_key="k")
+        assert provider.calculate_cost(model, 1_000_000, 1_000_000) == pytest.approx(cost)
+
 
 class TestAnthropicFallbackPricingWarning:
     """Estimated pricing for unknown models must be visible, not silent."""

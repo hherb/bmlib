@@ -507,7 +507,7 @@ class TestTunedSamplingDefaults:
         QualityAgent(llm=llm, model="ollama:y").assess("Title", "Abstract")
 
         assert llm.chat.call_args.kwargs["temperature"] == 0.2
-        assert llm.chat.call_args.kwargs["max_tokens"] == 1024
+        assert llm.chat.call_args.kwargs["max_tokens"] == 4096  # room to think (#995)
 
 
 class TestGenerationBudget:
@@ -544,7 +544,7 @@ class TestGenerationBudget:
         llm = self._llm()
         self._manager(llm).assessor.assess("Title", "Abstract")
 
-        assert llm.chat.call_args.kwargs["max_tokens"] == 1024
+        assert llm.chat.call_args.kwargs["max_tokens"] == 4096
         assert llm.chat.call_args.kwargs["temperature"] == 0.2
 
     def test_a_caller_can_override_the_budget(self):

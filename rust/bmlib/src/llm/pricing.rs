@@ -87,8 +87,11 @@ fn pricing() -> &'static BTreeMap<(&'static str, &'static str), ModelPricing> {
             ("anthropic", "claude-opus-4-20250514", 15.0, 75.0),
             ("anthropic", "claude-sonnet-4-20250514", 3.0, 15.0),
             ("anthropic", "claude-sonnet-4-5-20250929", 3.0, 15.0),
-            ("deepseek", "deepseek-chat", 0.27, 1.1),
-            ("deepseek", "deepseek-reasoner", 0.55, 2.19),
+            // The peak price with nothing cached (#995).
+            ("deepseek", "deepseek-chat", 0.3, 1.2),
+            ("deepseek", "deepseek-flash", 0.3, 1.2),
+            ("deepseek", "deepseek-reasoner", 0.3, 1.2),
+            ("deepseek", "deepseek-v4-pro", 1.32, 3.96),
             ("gemini", "gemini-1.5-flash", 0.075, 0.3),
             ("gemini", "gemini-1.5-pro", 1.25, 5.0),
             ("gemini", "gemini-2.0-flash", 0.1, 0.4),

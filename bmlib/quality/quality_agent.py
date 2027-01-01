@@ -108,7 +108,8 @@ class QualityAgent(BaseAgent):
 
     As with :class:`~bmlib.quality.study_classifier.StudyClassifier`, the
     sampling defaults live here rather than at the call site so they hold
-    however the agent is constructed.
+    however the agent is constructed.  A reasoning model's thinking counts
+    against ``max_tokens``: 1024 cut one reply in eight of DeepSeek's (#995).
     """
 
     def __init__(
@@ -117,7 +118,7 @@ class QualityAgent(BaseAgent):
         model: str,
         template_engine: TemplateEngine | None = None,
         temperature: float = 0.2,
-        max_tokens: int = 1024,
+        max_tokens: int = 4096,
     ) -> None:
         super().__init__(
             llm=llm,

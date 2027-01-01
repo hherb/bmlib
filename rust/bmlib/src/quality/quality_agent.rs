@@ -94,8 +94,9 @@ Focus on THIS study's methodology, not studies it references.";
 /// The default sampling temperature, as the Python's `__init__` sets it.
 pub const DEFAULT_TEMPERATURE: f64 = 0.2;
 
-/// The default output ceiling, as the Python's `__init__` sets it.
-pub const DEFAULT_MAX_TOKENS: i64 = 1024;
+/// The default output ceiling, as the Python's `__init__` sets it. A reasoning
+/// model's thinking counts against it (#995).
+pub const DEFAULT_MAX_TOKENS: i64 = 4096;
 
 /// `BaseAgent.chat_json`'s own default, which the Python tiers do not override.
 pub const DEFAULT_MAX_RETRIES: usize = 3;

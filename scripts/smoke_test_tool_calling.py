@@ -77,7 +77,7 @@ PROVIDER_CONFIG = {
         "kwargs": {},
     },
     "deepseek": {
-        "model": "deepseek:deepseek-chat",
+        "model": "deepseek:deepseek-flash",
         "env_var": "DEEPSEEK_API_KEY",
         "kwargs": {"api_key": os.environ.get("DEEPSEEK_API_KEY")},
     },

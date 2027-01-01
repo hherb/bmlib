@@ -22,7 +22,7 @@
 //! is adding a row rather than a module, and routing is a lookup.
 //!
 //! The registry is deliberately the Python's: the same names, so a caller's
-//! `"deepseek:deepseek-chat"` keeps working, and the same defaults, so a caller
+//! `"deepseek:deepseek-flash"` keeps working, and the same defaults, so a caller
 //! who names no model gets what they got before.
 
 use crate::llm::context_window::{
@@ -212,7 +212,7 @@ pub fn provider_specs() -> BTreeMap<&'static str, ProviderSpec> {
             name: "deepseek",
             protocol: Protocol::OpenAi,
             base_url: "https://api.deepseek.com",
-            default_model: "deepseek-chat",
+            default_model: "deepseek-flash",
             api_key_env: Some("DEEPSEEK_API_KEY"),
             is_local: false,
         },
@@ -562,11 +562,23 @@ pub fn chat_body(request: &ChatRequest, target: &Target, is_reasoning: bool) -> 
                     tool_choice_to_openai(&request.tool_choice),
                 );
             }
-            // `reasoning_effort` only on a reasoning model: a non-reasoning
-            // server returns 400 for an unknown parameter where it would
-            // otherwise ignore one.
-            if let Some(effort) = request.think.as_ref().filter(|_| is_reasoning) {
-                body.insert("reasoning_effort".to_string(), json!(effort));
+            if let Some(think) = request.think.as_deref() {
+                if target.provider == "deepseek" {
+                    // An effort level, or on or off: `think`'s text is read as
+                    // Ollama's is. With none sent, DeepSeek thinks at `high` (#995).
+                    match think_to_ollama(think) {
+                        Value::Bool(on) => body.insert(
+                            "thinking".to_string(),
+                            json!({"type": if on { "enabled" } else { "disabled" }}),
+                        ),
+                        effort => body.insert("reasoning_effort".to_string(), effort),
+                    };
+                } else if is_reasoning {
+                    // Only on a reasoning model: a non-reasoning server returns
+                    // 400 for an unknown parameter where it would otherwise
+                    // ignore one.
+                    body.insert("reasoning_effort".to_string(), json!(think));
+                }
             }
         }
         Protocol::Anthropic => {

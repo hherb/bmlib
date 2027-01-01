@@ -108,6 +108,12 @@ class TestAWellFormedAssessment:
         assert rob.blinding_outcome_assessment_objective.outcome_type == "objective"
         assert rob.selective_reporting.bias_type == "reporting bias"
 
+    def test_the_reply_has_room_for_a_thinking_model(self) -> None:
+        # Thinking counts against `max_tokens`; 4096 cut 19 of 24 replies (#995).
+        assessor = make_assessor()
+        assessor.assess("A trial", "Full text")
+        assert assessor.llm.chat.call_args.kwargs["max_tokens"] == 16384
+
     def test_uncondensed_text_reports_no_condensation(self) -> None:
         assessment = make_assessor().assess("A trial", "Short text")
 

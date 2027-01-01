@@ -356,7 +356,7 @@ fn tier3_assesses_a_model_answer() {
         chat.calls,
         vec![Call {
             temperature: 0.2,
-            max_tokens: 1024,
+            max_tokens: 4096,
             max_retries: 3,
             require_dict: true,
         }]
@@ -578,6 +578,8 @@ fn tier4_assesses_a_model_answer() {
             .support_for_judgement,
         "computer-generated"
     );
+    // Thinking counts against `max_tokens`; 4096 cut most replies (#995).
+    assert_eq!(chat.calls[0].max_tokens, 16384);
 }
 
 /// `_as_dict`'s rule, which the `llm_parsers` module states as the general one

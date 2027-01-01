@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 from bmlib.llm.context_window import ModelLimits, as_dict, fetch_model_limits
+from bmlib.llm.data_types import LLMMessage
 from bmlib.llm.providers.base import ModelMetadata, ModelPricing, ProviderCapabilities
 from bmlib.llm.providers.openai_compat import OpenAICompatibleProvider
 
@@ -28,35 +29,70 @@ class DeepSeekProvider(OpenAICompatibleProvider):
 
     PROVIDER_NAME = "deepseek"
     DISPLAY_NAME = "DeepSeek"
-    DESCRIPTION = "DeepSeek models (DeepSeek-V3, R1)"
+    DESCRIPTION = "DeepSeek models (DeepSeek-V4.1 Flash, V4 Pro)"
     WEBSITE_URL = "https://platform.deepseek.com"
     SETUP_INSTRUCTIONS = "Get API key from platform.deepseek.com/api_keys"
 
     API_KEY_ENV_VAR = "DEEPSEEK_API_KEY"
     DEFAULT_BASE_URL = "https://api.deepseek.com"
-    DEFAULT_MODEL = "deepseek-chat"
+    DEFAULT_MODEL = "deepseek-flash"
 
+    # The peak price with nothing cached, so a cost is never understated: off
+    # peak it is half, and cached input less still (#995). The last two are the
+    # old names, which `deepseek-flash` answers.
     MODEL_PRICING = {
-        "deepseek-chat": ModelPricing(input_cost=0.27, output_cost=1.10),
-        "deepseek-reasoner": ModelPricing(input_cost=0.55, output_cost=2.19),
+        "deepseek-flash": ModelPricing(input_cost=0.30, output_cost=1.20),
+        "deepseek-v4-pro": ModelPricing(input_cost=1.32, output_cost=3.96),
+        "deepseek-chat": ModelPricing(input_cost=0.30, output_cost=1.20),
+        "deepseek-reasoner": ModelPricing(input_cost=0.30, output_cost=1.20),
     }
 
     FALLBACK_MODELS = [
         ModelMetadata(
-            model_id="deepseek-chat",
-            display_name="DeepSeek-V3 (Chat)",
-            context_window=64_000,
-            pricing=ModelPricing(input_cost=0.27, output_cost=1.10),
+            model_id="deepseek-flash",
+            display_name="DeepSeek-V4.1-Flash",
+            context_window=1_048_576,
+            pricing=MODEL_PRICING["deepseek-flash"],
             capabilities=ProviderCapabilities(supports_streaming=True),
         ),
         ModelMetadata(
-            model_id="deepseek-reasoner",
-            display_name="DeepSeek-R1 (Reasoner)",
-            context_window=64_000,
-            pricing=ModelPricing(input_cost=0.55, output_cost=2.19),
+            model_id="deepseek-v4-pro",
+            display_name="DeepSeek-V4-Pro",
+            context_window=1_048_576,
+            pricing=MODEL_PRICING["deepseek-v4-pro"],
             capabilities=ProviderCapabilities(supports_streaming=True),
         ),
     ]
+
+    def _request_kwargs(
+        self,
+        messages: list[LLMMessage],
+        model: str,
+        temperature: float,
+        max_tokens: int,
+        kwargs: dict[str, object],
+    ) -> dict[str, object]:
+        """The OpenAI-compatible request, with ``think`` in DeepSeek's own fields (#995).
+
+        A string is a ``reasoning_effort``, anything else turns ``thinking`` on
+        or off (DeepSeek takes no token budget). ``None`` sends neither, which
+        DeepSeek reads as thinking at effort ``high``. The caller's
+        ``extra_body`` wins.
+        """
+        think = kwargs.get("think")
+        request = super()._request_kwargs(
+            messages, model, temperature, max_tokens, {**kwargs, "think": None}
+        )
+        if think is not None:
+            fields: dict[str, object] = (
+                {"reasoning_effort": think}
+                if isinstance(think, str)
+                else {"thinking": {"type": "enabled" if think else "disabled"}}
+            )
+            # `thinking` is no parameter of the SDK's, so both go in `extra_body`.
+            own: dict[str, object] = kwargs.get("extra_body") or {}  # type: ignore[assignment]
+            request["extra_body"] = {**fields, **own}
+        return request
 
     def model_limits(self, model: str) -> ModelLimits:
         """The model's ``context_window`` and ``max_output_tokens``, from the one-body list.

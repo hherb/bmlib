@@ -59,8 +59,7 @@ pub(crate) const LOG_TARGET: &str = "bmlib.quality._full_text_agent";
 /// short. It is a ceiling, not a cost: a model stops when its reply is done. A
 /// caller whose model allows less clips it to `LlmClient::model_limits`, where
 /// the provider states a limit (OpenAI and Mistral state none).
-/// [`PicoAgent`](crate::quality::pico_agent::PicoAgent) keeps the Cochrane
-/// assessor's 4096.
+/// [`PicoAgent`](crate::quality::pico_agent::PicoAgent) keeps 4096.
 pub const DEFAULT_MAX_TOKENS: i64 = 16384;
 
 /// Condenses an oversized text for one stated need.

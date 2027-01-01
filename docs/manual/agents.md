@@ -610,7 +610,7 @@ The two `BaseAgent` subclasses shipped with bmlib both follow this pattern — s
 | Agent | Method | Call settings | On failure |
 |-------|--------|---------------|------------|
 | `StudyClassifier` (Tier 2) | `classify(title, abstract)` | constructor defaults `temperature=0.1, max_tokens=1024`; `require_dict=True` | Logs a warning, returns `QualityAssessment.unclassified()` |
-| `QualityAgent` (Tier 3) | `assess(title, abstract)` | constructor defaults `temperature=0.2, max_tokens=1024`; `require_dict=True` | Logs a warning, returns `QualityAssessment.unclassified()` |
+| `QualityAgent` (Tier 3) | `assess(title, abstract)` | constructor defaults `temperature=0.2, max_tokens=4096`; `require_dict=True` | Logs a warning, returns `QualityAssessment.unclassified()` |
 
 Neither passes *sampling* arguments to `chat_json()`, so the constructor's values apply — a call-site argument would silently override whatever the constructor was given, which is what once made the classifier's budget impossible to raise.
 

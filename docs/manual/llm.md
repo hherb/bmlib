@@ -284,7 +284,7 @@ Model strings use the format `"provider:model_name"`:
 "anthropic:claude-sonnet-5-5"
 "openai:gpt-4o"
 "ollama:medgemma4B_it_q8"
-"deepseek:deepseek-chat"
+"deepseek:deepseek-flash"
 "mistral:mistral-large-latest"
 "gemini:gemini-flash-lite-latest"
 ```
@@ -813,7 +813,7 @@ print(response.content)   # the final answer, clean
 | Value | Meaning |
 |-------|---------|
 | `True` / `False` | Enable / explicitly disable thinking. |
-| `"low"` / `"medium"` / `"high"` | Effort level (Anthropic also takes `"xhigh"` and `"max"` where the model reports them). |
+| `"low"` / `"medium"` / `"high"` | Effort level (Anthropic also takes `"xhigh"` and `"max"` where the model reports them, and DeepSeek takes both). |
 | `int` | Thinking token budget. |
 
 ### Per-provider mapping
@@ -822,7 +822,8 @@ print(response.content)   # the final answer, clean
 |----------|--------------|------------------------------------------|
 | Ollama | `think` forwarded natively (`bool` or effort string; `int` degrades to on/off by truthiness). `think=False` reaches the server, for models that think by default. | `message.thinking` |
 | Anthropic | The shape is read off the model's own `models.retrieve` (`GET /v1/models/{id}`), once per model per provider, before the chat is sent *(0.13.0, #707)*. A model reporting **adaptive** thinking (Claude Opus 4.6+, Sonnet 4.6+, Haiku 5.5, Fable) is sent `thinking: {"type": "adaptive", "display": "summarized"}` *(0.13.0, #710: Opus 4.7+, Sonnet 5+, Haiku 5.5 and Fable default `display` to omitted, which returns empty thinking text, so `LLMResponse.thinking` was `None`; the summary is billed no differently)*: `True` at the model's default effort, and an effort level it reports under `capabilities.effort` as `output_config.effort` (one it does not report is refused). An `int` is a `budget_tokens` and needs a model reporting **budgets**: it is refused on an adaptive-only model (Opus 4.7+, Sonnet 5+, Haiku 5.5, Fable) and is a budget on one reporting both (Opus 4.6, Sonnet 4.6). A model reporting only budgets (the 4.5 models and the thinking models before them) is sent `budget_tokens` for every value: `int` sets it, `"low"`/`"medium"`/`"high"` map to 2048/8192/16384 (another level is refused), `True` = 8192, clamped to `[1024, max_tokens - 1]`. A model reporting no thinking (one before Sonnet 3.7) is refused. Every refusal is `bmlib.llm.providers.anthropic.ThinkingRefusedError` (a `ValueError`, its `reason` naming the rule), raised before the chat; a failed lookup raises the SDK's error, with a note naming the lookup, and a `chat_stream` cancel already set makes no lookup. `temperature` / `top_p` are never sent, thinking or not *(0.13.0)*. | `thinking` content blocks (`redacted_thinking` blocks are skipped) |
-| OpenAI / DeepSeek / Mistral / Gemini (OpenAI-compatible) | An effort **string** on a reasoning model (e.g. OpenAI o-series) is sent as `reasoning_effort`. Other values are not forwarded (unknown parameters make many servers return 400) — use `extra_body` for server-specific knobs, e.g. `extra_body={"chat_template_kwargs": {"enable_thinking": True}}` for vLLM. | `message.reasoning_content` (DeepSeek, vLLM, SGLang) or `message.reasoning` (OpenRouter-style). Fallback: a leading `<think>…</think>` block is split out of `content` — only when the caller passed a truthy `think`. |
+| DeepSeek | *(unreleased, #995; not forwarded before)* An effort string is sent as `reasoning_effort` (`"low"`, `"high"`, `"max"`; DeepSeek reads `"medium"` as `"high"`), and `True` / `False` as `thinking: {"type": "enabled"}` / `"disabled"`. An `int` is on, or off at 0: there is no token budget. A field of the same name in `extra_body` wins. | `message.reasoning_content`, as below. |
+| OpenAI / Mistral / Gemini / oMLX (OpenAI-compatible) | An effort **string** on a reasoning model (e.g. OpenAI o-series) is sent as `reasoning_effort`. Other values are not forwarded (unknown parameters make many servers return 400) — use `extra_body` for server-specific knobs, e.g. `extra_body={"chat_template_kwargs": {"enable_thinking": True}}` for vLLM. | `message.reasoning_content` (DeepSeek, vLLM, SGLang) or `message.reasoning` (OpenRouter-style). Fallback: a leading `<think>…</think>` block is split out of `content` — only when the caller passed a truthy `think`. |
 
 Whether a given model actually thinks — or rejects the parameter — is between
 the provider and the model, except for Anthropic, whose models report it and
@@ -1755,7 +1756,7 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 | Property | Value |
 |----------|-------|
 | Provider name | `deepseek` |
-| Default model | `deepseek-chat` |
+| Default model | `deepseek-flash` |
 | API key env var | `DEEPSEEK_API_KEY` |
 | Base URL | `https://api.deepseek.com` |
 | Is local | No |
@@ -1767,8 +1768,12 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 
 | Model | Input | Output | Context |
 |-------|-------|--------|---------|
-| `deepseek-chat` (V3) | $0.27 | $1.10 | 64k |
-| `deepseek-reasoner` (R1) | $0.55 | $2.19 | 64k |
+| `deepseek-flash` (V4.1 Flash) | $0.30 | $1.20 | 1M |
+| `deepseek-v4-pro` (V4 Pro) | $1.32 | $3.96 | 1M |
+
+*(unreleased, #995)* These are DeepSeek's peak prices for input that is not cached, so a cost here is an upper bound: off peak DeepSeek charges half, and cached input costs less still. The old names `deepseek-chat` and `deepseek-reasoner` are still answered (as probed on 2027-01-01), by `deepseek-flash` without and with thinking, and are costed as it is. DeepSeek had announced their end for 2026-07-24, so do not rely on them.
+
+**Both models think unless told not to**, at effort `high`; [`think=`](#thinking--reasoning) changes that. The thinking counts against `max_tokens` and is billed as output. `high` was the setting chosen in `spikes/deepseek-thinking/FINDINGS.md`, which also says how many tokens each agent needs.
 
 ### Mistral
 

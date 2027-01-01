@@ -386,37 +386,79 @@
    "provider": "deepseek"
   },
   {
-   "cost": 1.37e-06,
+   "cost": 1.5e-06,
    "input_tokens": 1,
    "model": "deepseek-chat",
    "output_tokens": 1,
    "provider": "deepseek"
   },
   {
-   "cost": 0.27,
+   "cost": 0.3,
    "input_tokens": 1000000,
    "model": "deepseek-chat",
    "output_tokens": 0,
    "provider": "deepseek"
   },
   {
-   "cost": 1.1,
+   "cost": 1.2,
    "input_tokens": 0,
    "model": "deepseek-chat",
    "output_tokens": 1000000,
    "provider": "deepseek"
   },
   {
-   "cost": 0.00657898,
+   "cost": 0.0071838,
    "input_tokens": 1234,
    "model": "deepseek-chat",
    "output_tokens": 5678,
    "provider": "deepseek"
   },
   {
-   "cost": 1.37,
+   "cost": 1.5,
    "input_tokens": 1000000,
    "model": "deepseek-chat",
+   "output_tokens": 1000000,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 0.0,
+   "input_tokens": 0,
+   "model": "deepseek-flash",
+   "output_tokens": 0,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 1.5e-06,
+   "input_tokens": 1,
+   "model": "deepseek-flash",
+   "output_tokens": 1,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 0.3,
+   "input_tokens": 1000000,
+   "model": "deepseek-flash",
+   "output_tokens": 0,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 1.2,
+   "input_tokens": 0,
+   "model": "deepseek-flash",
+   "output_tokens": 1000000,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 0.0071838,
+   "input_tokens": 1234,
+   "model": "deepseek-flash",
+   "output_tokens": 5678,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 1.5,
+   "input_tokens": 1000000,
+   "model": "deepseek-flash",
    "output_tokens": 1000000,
    "provider": "deepseek"
   },
@@ -428,37 +470,79 @@
    "provider": "deepseek"
   },
   {
-   "cost": 2.74e-06,
+   "cost": 1.5e-06,
    "input_tokens": 1,
    "model": "deepseek-reasoner",
    "output_tokens": 1,
    "provider": "deepseek"
   },
   {
-   "cost": 0.55,
+   "cost": 0.3,
    "input_tokens": 1000000,
    "model": "deepseek-reasoner",
    "output_tokens": 0,
    "provider": "deepseek"
   },
   {
-   "cost": 2.19,
+   "cost": 1.2,
    "input_tokens": 0,
    "model": "deepseek-reasoner",
    "output_tokens": 1000000,
    "provider": "deepseek"
   },
   {
-   "cost": 0.01311352,
+   "cost": 0.0071838,
    "input_tokens": 1234,
    "model": "deepseek-reasoner",
    "output_tokens": 5678,
    "provider": "deepseek"
   },
   {
-   "cost": 2.74,
+   "cost": 1.5,
    "input_tokens": 1000000,
    "model": "deepseek-reasoner",
+   "output_tokens": 1000000,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 0.0,
+   "input_tokens": 0,
+   "model": "deepseek-v4-pro",
+   "output_tokens": 0,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 5.28e-06,
+   "input_tokens": 1,
+   "model": "deepseek-v4-pro",
+   "output_tokens": 1,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 1.32,
+   "input_tokens": 1000000,
+   "model": "deepseek-v4-pro",
+   "output_tokens": 0,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 3.96,
+   "input_tokens": 0,
+   "model": "deepseek-v4-pro",
+   "output_tokens": 1000000,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 0.024113759999999998,
+   "input_tokens": 1234,
+   "model": "deepseek-v4-pro",
+   "output_tokens": 5678,
+   "provider": "deepseek"
+  },
+  {
+   "cost": 5.28,
+   "input_tokens": 1000000,
+   "model": "deepseek-v4-pro",
    "output_tokens": 1000000,
    "provider": "deepseek"
   },
@@ -1382,12 +1466,20 @@
   },
   "deepseek": {
    "deepseek-chat": [
-    0.27,
-    1.1
+    0.3,
+    1.2
+   ],
+   "deepseek-flash": [
+    0.3,
+    1.2
    ],
    "deepseek-reasoner": [
-    0.55,
-    2.19
+    0.3,
+    1.2
+   ],
+   "deepseek-v4-pro": [
+    1.32,
+    3.96
    ]
   },
   "gemini": {

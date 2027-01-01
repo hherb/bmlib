@@ -453,6 +453,45 @@ class TestOpenAICompatThinkingResponse:
         assert resp.content == "<think>inline</think>answer"
 
 
+class TestDeepSeekThinkingRequest:
+    """``think`` reaches DeepSeek, whose models think unless told not to (#995)."""
+
+    def _sent(self, **kwargs):
+        from bmlib.llm.providers.deepseek import DeepSeekProvider
+
+        provider = DeepSeekProvider(api_key="k")
+        provider._client = _compat_provider()._client
+        provider.chat([LLMMessage(role="user", content="q")], **kwargs)
+        return _compat_request(provider)
+
+    @pytest.mark.parametrize(
+        ("think", "fields"),
+        [
+            (True, {"thinking": {"type": "enabled"}}),
+            (False, {"thinking": {"type": "disabled"}}),
+            (2048, {"thinking": {"type": "enabled"}}),
+            (0, {"thinking": {"type": "disabled"}}),
+            ("low", {"reasoning_effort": "low"}),
+            ("max", {"reasoning_effort": "max"}),
+        ],
+    )
+    def test_each_value(self, think, fields):
+        # Rust: `deepseek_is_sent_its_think` in tests/llm_client.rs.
+        sent = self._sent(think=think)
+        assert sent["extra_body"] == fields
+        assert "think" not in sent
+        assert sent["model"] == "deepseek-flash"
+        assert (sent["max_tokens"], sent["temperature"]) == (4096, 0.7)
+
+    def test_nothing_is_added_unasked(self):
+        assert "extra_body" not in self._sent()
+        assert self._sent(extra_body={"user_id": "u"})["extra_body"] == {"user_id": "u"}
+
+    def test_the_callers_own_field_wins(self):
+        own = {"thinking": {"type": "disabled"}, "user_id": "u"}
+        assert self._sent(think=True, extra_body=own)["extra_body"] == own
+
+
 class TestOpenAICompatThinkingRequest:
     def test_reasoning_effort_sent_for_reasoning_model(self):
         provider = _compat_provider(reasoning_model=True)
