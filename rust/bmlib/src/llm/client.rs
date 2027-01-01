@@ -43,6 +43,7 @@ use crate::llm::stream::{
 };
 use crate::llm::thinking::{anthropic_thinking, think_is_on, ThinkingRefusal};
 use crate::publications::fetchers::registry::{FetchError, HttpClient, HttpStream};
+use regex::Regex;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -50,7 +51,7 @@ use std::num::NonZeroU32;
 use std::ops::ControlFlow;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -204,7 +205,7 @@ pub fn provider_specs() -> BTreeMap<&'static str, ProviderSpec> {
             name: "openai",
             protocol: Protocol::OpenAi,
             base_url: "https://api.openai.com",
-            default_model: "gpt-4o-mini",
+            default_model: "gpt-6-luna",
             api_key_env: Some("OPENAI_API_KEY"),
             is_local: false,
         },
@@ -514,9 +515,9 @@ pub fn resolve_target(
 
 /// Build the JSON body for a chat call.
 ///
-/// `is_reasoning` switches `max_tokens` to `max_completion_tokens` and **drops
-/// `temperature`**, which OpenAI's o-series rejects rather than ignores. It is
-/// OpenAI's alone; the other protocols ignore it.
+/// For a model [`is_reasoning_model`] names, `max_tokens` becomes
+/// `max_completion_tokens` and **`temperature` and `top_p` are dropped**, which
+/// most of them reject rather than ignore.
 ///
 /// An Ollama body carries `stream: false`, set last so `extra_body` cannot turn
 /// it on (the native API streams by default, and [`LlmClient::chat`] reads one
@@ -524,7 +525,8 @@ pub fn resolve_target(
 /// one is ignored), and the request's `num_ctx` is set after them, so it cannot
 /// be silently replaced.
 #[must_use]
-pub fn chat_body(request: &ChatRequest, target: &Target, is_reasoning: bool) -> Value {
+pub fn chat_body(request: &ChatRequest, target: &Target) -> Value {
+    let is_reasoning = is_reasoning_model(&target.provider, &target.model);
     let mut body = Map::new();
     body.insert("model".to_string(), json!(target.model));
 
@@ -576,9 +578,19 @@ pub fn chat_body(request: &ChatRequest, target: &Target, is_reasoning: bool) -> 
                 } else if is_reasoning {
                     // Only on a reasoning model: a non-reasoning server returns
                     // 400 for an unknown parameter where it would otherwise
-                    // ignore one.
-                    body.insert("reasoning_effort".to_string(), json!(think));
+                    // ignore one. On, off and a budget name no effort.
+                    if let effort @ Value::String(_) = think_to_ollama(think) {
+                        body.insert("reasoning_effort".to_string(), effort);
+                    }
                 }
+            }
+            // From GPT-5.6 on, this endpoint refuses tools at the model's default
+            // effort (#999). GPT-6 Astra, GPT-6.1 Sol and their successors refuse
+            // "none" too: they take no tools here at all. `chat-latest` takes tools
+            // as it is and refuses "none"; the o-series has ended.
+            let gpt = is_reasoning && target.model.to_lowercase().starts_with("gpt-");
+            if gpt && request.tools.is_some() {
+                body.entry("reasoning_effort").or_insert(json!("none"));
             }
         }
         Protocol::Anthropic => {
@@ -673,8 +685,8 @@ pub fn chat_body(request: &ChatRequest, target: &Target, is_reasoning: bool) -> 
 /// `extra_body` so it cannot be turned off, and `stream_options` asking for
 /// usage when the provider is in [`STREAM_USAGE_PROVIDERS`].
 #[must_use]
-pub fn chat_stream_body(request: &ChatRequest, target: &Target, is_reasoning: bool) -> Value {
-    let mut body = chat_body(request, target, is_reasoning);
+pub fn chat_stream_body(request: &ChatRequest, target: &Target) -> Value {
+    let mut body = chat_body(request, target);
     if let Some(fields) = body.as_object_mut() {
         fields.insert("stream".to_string(), json!(true));
         if target.protocol == Protocol::OpenAi
@@ -722,6 +734,22 @@ fn record_usage(target: &Target, response: &LLMResponse) {
             cost,
         );
     });
+}
+
+/// The o-series, gpt-5 and later, and the alias for ChatGPT's model, as Python's
+/// `_REASONING_RE` has them. shortcut: one digit, so gpt-10 needs a wider pattern.
+static REASONING_MODEL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(?:o[0-9]|gpt-[5-9]|chat-latest$)").expect("the pattern is valid")
+});
+
+/// Whether OpenAI refuses `model` `max_tokens`; most refuse `temperature` too (#999).
+///
+/// Only the `openai` provider's, and only OpenAI's own names, as in Python
+/// (#730): a local server's gpt-oss takes the classic fields, and so does
+/// Azure's gpt-35-turbo.
+#[must_use]
+pub fn is_reasoning_model(provider: &str, model: &str) -> bool {
+    provider == "openai" && REASONING_MODEL.is_match(&model.to_lowercase())
 }
 
 /// Whether `target` accepts `temperature` in the wire body yet ignores it
@@ -1135,9 +1163,6 @@ pub struct LlmClient {
     pub base_url: Option<String>,
     /// A credential overriding the environment's.
     pub api_key: Option<String>,
-    /// The model-name prefixes that mark a reasoning model (checked against the
-    /// name after any `provider:` prefix, by [`LlmClient::is_reasoning_model`]).
-    pub reasoning_model_prefixes: Vec<String>,
     /// The wait before the first retry of opening a stream; each later one
     /// doubles it. Zero in a test, so the backoff is not spent.
     pub retry_base_delay: Duration,
@@ -1152,22 +1177,8 @@ impl LlmClient {
             default_provider: DEFAULT_PROVIDER.to_string(),
             base_url: None,
             api_key: None,
-            // OpenAI's reasoning models, the family that rejects `temperature`
-            // and `max_tokens`. Named rather than sniffed, because "is this
-            // model a reasoning model" is not derivable from a model string and
-            // guessing wrong sends a 400.
-            reasoning_model_prefixes: vec!["o1".to_string(), "o3".to_string(), "o4".to_string()],
             retry_base_delay: DEFAULT_RETRY_BASE_DELAY,
         }
-    }
-
-    /// Whether a model is one of the reasoning family.
-    #[must_use]
-    pub fn is_reasoning_model(&self, model: &str) -> bool {
-        let bare = model.split(':').next_back().unwrap_or(model);
-        self.reasoning_model_prefixes
-            .iter()
-            .any(|prefix| bare.starts_with(prefix.as_str()))
     }
 
     /// Whether `request`'s target samples greedily at `temperature = 0`
@@ -1186,7 +1197,8 @@ impl LlmClient {
             Ok(target) => match target.protocol {
                 Protocol::Anthropic => false,
                 Protocol::OpenAi => {
-                    !self.is_reasoning_model(&target.model) && !ignores_temperature(&target)
+                    !is_reasoning_model(&target.provider, &target.model)
+                        && !ignores_temperature(&target)
                 }
                 Protocol::Ollama => true,
             },
@@ -1209,7 +1221,7 @@ impl LlmClient {
             self.base_url.as_deref(),
             self.api_key.as_deref(),
         )?;
-        let mut body = chat_body(request, &target, self.is_reasoning_model(&target.model));
+        let mut body = chat_body(request, &target);
         if let Some((think, max_tokens)) = anthropic_think(request, &target) {
             add_anthropic_thinking(
                 &*self.client,
@@ -1310,7 +1322,7 @@ impl LlmClient {
             self.base_url.as_deref(),
             self.api_key.as_deref(),
         )?;
-        let mut body = chat_stream_body(request, &target, self.is_reasoning_model(&target.model));
+        let mut body = chat_stream_body(request, &target);
         if let Some((think, max_tokens)) = anthropic_think(request, &target) {
             add_anthropic_thinking(
                 &*self.client,
@@ -1390,7 +1402,7 @@ impl LlmClient {
                 .finish(&target.model, true)
                 .map_err(ChatError::Stream);
         }
-        let body = chat_stream_body(request, &target, self.is_reasoning_model(&target.model));
+        let body = chat_stream_body(request, &target);
         // The thinking lookup runs on the worker too, so a cancel stops it at
         // once as it stops the stream's opening (#707).
         let thinking = anthropic_think(request, &target)

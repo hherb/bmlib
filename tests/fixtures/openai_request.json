@@ -1,0 +1,351 @@
+{
+  "description": "The sampling, length and effort fields an OpenAI-protocol chat is sent (#999, #730). Python's `OpenAICompatibleProvider._request_kwargs` and Rust's `bmlib::llm::chat_body` are both held to it. Every case asks for max_tokens 256, temperature 0.5 and top_p 0.9; `think` is Python's value (Rust carries it as text) and `tools` says whether one tool is passed. `fields` is every one of `checked` the body holds. Probed live on 2027-01-01 against api.openai.com with seventeen gpt-5 and gpt-6 models, chat-latest, gpt-4o-mini and gpt-4.1-mini: see docs/DECISIONS.md, *llm — OpenAI's reasoning models*. The o-series has ended (o4-mini answered 404), so its rows, gpt-7 and the names of other servers' models are not probed.",
+  "default_model": "gpt-6-luna",
+  "checked": [
+    "max_tokens",
+    "max_completion_tokens",
+    "temperature",
+    "top_p",
+    "reasoning_effort"
+  ],
+  "cases": [
+    {
+      "name": "gpt-4o takes the classic fields",
+      "provider": "openai",
+      "model": "gpt-4o",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "gpt-4.1 takes the classic fields",
+      "provider": "openai",
+      "model": "gpt-4.1-mini",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "an effort is not sent to gpt-4o",
+      "provider": "openai",
+      "model": "gpt-4o",
+      "think": "high",
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "gpt-4o with tools is sent no effort",
+      "provider": "openai",
+      "model": "gpt-4o",
+      "think": null,
+      "tools": true,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "o3-mini",
+      "provider": "openai",
+      "model": "o3-mini",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "o5 is of the o-series too",
+      "provider": "openai",
+      "model": "o5",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "o3-mini with tools is sent no effort",
+      "provider": "openai",
+      "model": "o3-mini",
+      "think": null,
+      "tools": true,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "gpt-5.4-mini",
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "gpt-5.5 dated",
+      "provider": "openai",
+      "model": "gpt-5.5-2026-04-23",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "gpt-6-luna",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "gpt-6.3-astra",
+      "provider": "openai",
+      "model": "gpt-6.3-astra",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "the next generation",
+      "provider": "openai",
+      "model": "gpt-7",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "upper case",
+      "provider": "openai",
+      "model": "GPT-6-Luna",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "chat-latest",
+      "provider": "openai",
+      "model": "chat-latest",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "chat-latest with tools is sent no effort",
+      "provider": "openai",
+      "model": "chat-latest",
+      "think": null,
+      "tools": true,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "an effort",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": "high",
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256,
+        "reasoning_effort": "high"
+      }
+    },
+    {
+      "name": "the effort none",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": "none",
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256,
+        "reasoning_effort": "none"
+      }
+    },
+    {
+      "name": "think on names no effort",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": true,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "think off names no effort",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": false,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "a token budget names no effort",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": 2048,
+      "tools": false,
+      "fields": {
+        "max_completion_tokens": 256
+      }
+    },
+    {
+      "name": "tools need reasoning off",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": null,
+      "tools": true,
+      "fields": {
+        "max_completion_tokens": 256,
+        "reasoning_effort": "none"
+      }
+    },
+    {
+      "name": "tools with think on",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": true,
+      "tools": true,
+      "fields": {
+        "max_completion_tokens": 256,
+        "reasoning_effort": "none"
+      }
+    },
+    {
+      "name": "tools with think off",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "think": false,
+      "tools": true,
+      "fields": {
+        "max_completion_tokens": 256,
+        "reasoning_effort": "none"
+      }
+    },
+    {
+      "name": "the caller's effort stays beside tools",
+      "provider": "openai",
+      "model": "gpt-5.2",
+      "think": "low",
+      "tools": true,
+      "fields": {
+        "max_completion_tokens": 256,
+        "reasoning_effort": "low"
+      }
+    },
+    {
+      "name": "an open-weight model is not one of them",
+      "provider": "openai",
+      "model": "gpt-oss-20b",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "Azure's spelling of gpt-3.5",
+      "provider": "openai",
+      "model": "gpt-35-turbo",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "a name that only starts with o",
+      "provider": "openai",
+      "model": "olmo-3",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "a name that only starts with chat-latest",
+      "provider": "openai",
+      "model": "chat-latest-mine",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "another provider's model of that name, deepseek",
+      "provider": "deepseek",
+      "model": "o3-mini",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "another provider's model of that name, mistral",
+      "provider": "mistral",
+      "model": "gpt-6-luna",
+      "think": null,
+      "tools": false,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    },
+    {
+      "name": "another provider's model of that name, gemini",
+      "provider": "gemini",
+      "model": "gpt-6-luna",
+      "think": null,
+      "tools": true,
+      "fields": {
+        "max_tokens": 256,
+        "temperature": 0.5,
+        "top_p": 0.9
+      }
+    }
+  ]
+}

@@ -303,14 +303,14 @@ fn the_system_prompt_is_separate_on_anthropic() {
     let request = ChatRequest::new(vec![LLMMessage::system("be terse"), LLMMessage::user("hi")])
         .with_model("anthropic:m");
     let target = resolve_target(&request, "anthropic", None, Some("k")).expect("resolves");
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert_eq!(body["system"], json!("be terse"));
     assert_eq!(body["messages"].as_array().expect("messages").len(), 1);
     assert_eq!(body["messages"][0]["role"], json!("user"));
 
     // No system message: no `system` key at all.
     let request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("anthropic:m");
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert!(body.get("system").is_none(), "{body:?}");
 }
 
@@ -319,21 +319,17 @@ fn the_system_prompt_is_separate_on_anthropic() {
 /// only; Anthropic is never sent one (see `anthropic_sends_no_sampling_parameters`).
 #[test]
 fn a_reasoning_model_drops_temperature_and_renames_the_cap() {
-    let transport = ScriptedClient::ok(json!({"choices": [{"message": {"content": "x"}}]}));
-    let client = client(transport);
-    assert!(client.is_reasoning_model("o3-mini"));
-    assert!(client.is_reasoning_model("openai:o1-preview"));
-    assert!(!client.is_reasoning_model("gpt-4o"));
-
     let request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("openai:o3-mini");
     let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
-    let body = chat_body(&request, &target, true);
+    let body = chat_body(&request, &target);
     assert_eq!(body["max_completion_tokens"], json!(4096));
     assert!(body.get("max_tokens").is_none(), "{body:?}");
     assert!(body.get("temperature").is_none(), "{body:?}");
 
     // The same request on a non-reasoning model keeps both.
-    let body = chat_body(&request, &target, false);
+    let request = request.with_model("openai:gpt-4o");
+    let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
+    let body = chat_body(&request, &target);
     assert_eq!(body["max_tokens"], json!(4096));
     assert_eq!(body["temperature"], json!(0.7));
 }
@@ -347,7 +343,7 @@ fn deepseek_is_sent_its_think() {
         request.think = think.map(str::to_string);
         request.extra_body = extra;
         let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
-        chat_body(&request, &target, false)
+        chat_body(&request, &target)
     };
     for (think, key, value) in [
         ("true", "thinking", json!({"type": "enabled"})),
@@ -377,9 +373,7 @@ fn deepseek_is_sent_its_think() {
     let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("openai:gpt-4o");
     request.think = Some("true".to_string());
     let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
-    assert!(chat_body(&request, &target, false)
-        .get("thinking")
-        .is_none());
+    assert!(chat_body(&request, &target).get("thinking").is_none());
 }
 
 /// `honours_temperature` is what the body sends (#708), but for a DeepSeek
@@ -391,13 +385,14 @@ fn honours_temperature_is_what_the_body_sends() {
     for (model, expected) in [
         ("anthropic:m", false),
         ("openai:o3-mini", false),
+        ("openai:gpt-6-luna", false),
         ("openai:gpt-4o", true),
         ("ollama:llama3", true),
         ("deepseek:deepseek-chat", true),
     ] {
         let request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(model);
         let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
-        let body = chat_body(&request, &target, client.is_reasoning_model(&target.model));
+        let body = chat_body(&request, &target);
         let sent =
             body.get("temperature").is_some() || body.pointer("/options/temperature").is_some();
         assert_eq!(sent, expected, "{model}: {body:?}");
@@ -426,9 +421,7 @@ fn deepseek_thinking_models_send_temperature_but_do_not_honour_it() {
         let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(model);
         request.temperature = 0.0;
         let target = resolve_target(&request, default_provider, None, Some("k")).expect("resolves");
-        let is_reasoning = llm.is_reasoning_model(&target.model);
-        assert!(!is_reasoning, "{model}");
-        let body = chat_body(&request, &target, is_reasoning);
+        let body = chat_body(&request, &target);
         assert_eq!(body["temperature"], json!(0.0), "{model}: {body:?}");
         assert_eq!(body["max_tokens"], json!(4096), "{model}: {body:?}");
         assert!(
@@ -476,14 +469,14 @@ fn anthropic_sends_no_sampling_parameters() {
     request.temperature = 0.2;
     request.top_p = Some(0.9);
     let target = resolve_target(&request, "anthropic", None, Some("k")).expect("resolves");
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert!(body.get("temperature").is_none(), "{body:?}");
     assert!(body.get("top_p").is_none(), "{body:?}");
 
     // `thinking` is added by `LlmClient` from the model's metadata (#707),
     // never by `chat_body`, and does not bring the sampling parameters back.
     request.think = Some("2048".to_string());
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert!(body.get("thinking").is_none(), "{body:?}");
     assert!(body.get("temperature").is_none(), "{body:?}");
     assert!(body.get("top_p").is_none(), "{body:?}");
@@ -496,7 +489,7 @@ fn extra_body_is_merged_last() {
     let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("openai:gpt-4o");
     request.extra_body = Some(json!({"top_k": 5, "temperature": 0.1}));
     let target = resolve_target(&request, "openai", None, Some("k")).expect("resolves");
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert_eq!(body["top_k"], json!(5), "an unknown field passes through");
     assert_eq!(
         body["temperature"],
@@ -512,19 +505,19 @@ fn anthropic_omits_the_default_tool_choice() {
     request.tools = Some(vec![LLMToolDefinition::new("add", "add", json!({}))]);
     request.tool_choice = "auto".to_string();
     let target = resolve_target(&request, "anthropic", None, Some("k")).expect("resolves");
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert!(body.get("tool_choice").is_none(), "{body:?}");
     assert_eq!(body["tools"][0]["input_schema"]["type"], json!("object"));
 
     request.tool_choice = "required".to_string();
-    let body = chat_body(&request, &target, false);
+    let body = chat_body(&request, &target);
     assert_eq!(body["tool_choice"], json!({"type": "any"}));
 
     // OpenAI keeps the parameter in every case.
     let mut openai = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model("openai:gpt-4o");
     openai.tools = Some(vec![LLMToolDefinition::new("add", "add", json!({}))]);
     let target = resolve_target(&openai, "openai", None, Some("k")).expect("resolves");
-    let body = chat_body(&openai, &target, false);
+    let body = chat_body(&openai, &target);
     assert_eq!(body["tool_choice"], json!("auto"));
     assert_eq!(body["tools"][0]["type"], json!("function"));
 }

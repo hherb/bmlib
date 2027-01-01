@@ -146,8 +146,9 @@ class OpenAICompatibleProvider(BaseProvider):
     def _is_reasoning_model(self, model: str) -> bool:
         """Whether *model* is a reasoning model with restricted parameters.
 
-        Reasoning models (e.g. OpenAI's o-series) use ``max_completion_tokens``
-        instead of ``max_tokens`` and reject non-default ``temperature``.
+        Reasoning models (OpenAI's o-series, GPT-5 and later) use
+        ``max_completion_tokens`` instead of ``max_tokens``, and most reject a
+        non-default ``temperature``.
         Overridden by providers that expose such models; defaults to ``False``.
         """
         return False
@@ -279,9 +280,9 @@ class OpenAICompatibleProvider(BaseProvider):
             "model": model,
             "messages": openai_messages,
         }
-        # Reasoning models (e.g. OpenAI o1/o3) reject ``max_tokens`` (they
-        # require ``max_completion_tokens``) and only accept the default
-        # temperature. Branch on a provider-overridable hook.
+        # Reasoning models (OpenAI's o-series, GPT-5 and later) reject
+        # ``max_tokens`` (they require ``max_completion_tokens``), and most accept
+        # only the default temperature. Branch on a provider-overridable hook.
         if self._is_reasoning_model(model):
             request_kwargs["max_completion_tokens"] = max_tokens
         else:

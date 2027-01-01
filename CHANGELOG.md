@@ -23,6 +23,11 @@ All notable changes to bmlib are documented here. The format is based on
     was $0 before.
   - A provider of your own that is not free and states no prices is not known,
     where it was $0. Set its `MODEL_PRICING`.
+- **OpenAI's default model is `gpt-6-luna`** (#999; both languages), where it was
+  `gpt-4o`. **OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on
+  2027-01-14**, so an app that names one of them must name another by then. Luna
+  reasons before it answers, which counts against `max_tokens`; `think="none"`
+  turns that off. The two `gpt-4o` models left the list shown without a key.
 
 ### Added
 
@@ -68,6 +73,13 @@ All notable changes to bmlib are documented here. The format is based on
 
 ### Fixed
 
+- **GPT-5 and GPT-6 models answer** (#999; both languages). Every chat with one
+  failed with a 400: bmlib sent them `max_tokens` and `temperature`, which only
+  the o-series was spared. They are sent `max_completion_tokens` now, and no
+  `temperature` or `top_p`, so `chat_json` retries their cut replies at
+  temperature 0 too. Given tools, they are sent `reasoning_effort: "none"`, which
+  OpenAI requires from GPT-5.6 on. **GPT-6 Astra, GPT-6.1 Sol and their successors take no
+  tools through bmlib at all**: OpenAI allows them only on its Responses API.
 - **Gemini's thinking is counted as output** (#996; both languages). Google
   leaves it out of `completion_tokens`, so `output_tokens` and the cost were too
   low. Now it is what the total holds beyond the prompt. A streamed Gemini

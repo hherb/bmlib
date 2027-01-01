@@ -291,7 +291,7 @@ Model strings use the format `"provider:model_name"`:
 
 ```
 "anthropic:claude-sonnet-5-5"
-"openai:gpt-4o"
+"openai:gpt-6-luna"
 "ollama:medgemma4B_it_q8"
 "deepseek:deepseek-flash"
 "mistral:mistral-large-latest"
@@ -832,7 +832,7 @@ print(response.content)   # the final answer, clean
 | Ollama | `think` forwarded natively (`bool` or effort string; `int` degrades to on/off by truthiness). `think=False` reaches the server, for models that think by default. | `message.thinking` |
 | Anthropic | The shape is read off the model's own `models.retrieve` (`GET /v1/models/{id}`), once per model per provider, before the chat is sent *(0.13.0, #707)*. A model reporting **adaptive** thinking (Claude Opus 4.6+, Sonnet 4.6+, Haiku 5.5, Fable) is sent `thinking: {"type": "adaptive", "display": "summarized"}` *(0.13.0, #710: Opus 4.7+, Sonnet 5+, Haiku 5.5 and Fable default `display` to omitted, which returns empty thinking text, so `LLMResponse.thinking` was `None`; the summary is billed no differently)*: `True` at the model's default effort, and an effort level it reports under `capabilities.effort` as `output_config.effort` (one it does not report is refused). An `int` is a `budget_tokens` and needs a model reporting **budgets**: it is refused on an adaptive-only model (Opus 4.7+, Sonnet 5+, Haiku 5.5, Fable) and is a budget on one reporting both (Opus 4.6, Sonnet 4.6). A model reporting only budgets (the 4.5 models and the thinking models before them) is sent `budget_tokens` for every value: `int` sets it, `"low"`/`"medium"`/`"high"` map to 2048/8192/16384 (another level is refused), `True` = 8192, clamped to `[1024, max_tokens - 1]`. A model reporting no thinking (one before Sonnet 3.7) is refused. Every refusal is `bmlib.llm.providers.anthropic.ThinkingRefusedError` (a `ValueError`, its `reason` naming the rule), raised before the chat; a failed lookup raises the SDK's error, with a note naming the lookup, and a `chat_stream` cancel already set makes no lookup. `temperature` / `top_p` are never sent, thinking or not *(0.13.0)*. | `thinking` content blocks (`redacted_thinking` blocks are skipped) |
 | DeepSeek | *(unreleased, #995; not forwarded before)* An effort string is sent as `reasoning_effort` (`"low"`, `"high"`, `"max"`; DeepSeek reads `"medium"` as `"high"`), and `True` / `False` as `thinking: {"type": "enabled"}` / `"disabled"`. An `int` is on, or off at 0: there is no token budget. A field of the same name in `extra_body` wins. | `message.reasoning_content`, as below. |
-| OpenAI / Mistral / Gemini / oMLX (OpenAI-compatible) | An effort **string** on a reasoning model (e.g. OpenAI o-series) is sent as `reasoning_effort`. Other values are not forwarded (unknown parameters make many servers return 400) — use `extra_body` for server-specific knobs, e.g. `extra_body={"chat_template_kwargs": {"enable_thinking": True}}` for vLLM. | `message.reasoning_content` (DeepSeek, vLLM, SGLang) or `message.reasoning` (OpenRouter-style). Fallback: a leading `<think>…</think>` block is split out of `content` — only when the caller passed a truthy `think`. |
+| OpenAI / Mistral / Gemini / oMLX (OpenAI-compatible) | An effort **string** on one of OpenAI's reasoning models ([which they are](#openai)) is sent as `reasoning_effort`. Other values are not forwarded (unknown parameters make many servers return 400) — use `extra_body` for server-specific knobs, e.g. `extra_body={"chat_template_kwargs": {"enable_thinking": True}}` for vLLM. | `message.reasoning_content` (DeepSeek, vLLM, SGLang) or `message.reasoning` (OpenRouter-style). Fallback: a leading `<think>…</think>` block is split out of `content` — only when the caller passed a truthy `think`. |
 
 Whether a given model actually thinks — or rejects the parameter — is between
 the provider and the model, except for Anthropic, whose models report it and
@@ -931,17 +931,17 @@ events = [
     {"choices": [], "usage": {"prompt_tokens": 12, "completion_tokens": 4}},
 ]
 seen = []
-response = run_stream("openai", events, "gpt-4o", seen.append)
+response = run_stream("openai", events, "gpt-6-luna", seen.append)
 # seen: thinking 'Count the letters.', text 'Three', text '.'
 # response.content == "Three.", response.thinking == "Count the letters.",
 # stop_reason "stop", 12 + 4 tokens
 
 try:
-    run_stream("openai", events[:2], "gpt-4o", seen.append)
+    run_stream("openai", events[:2], "gpt-6-luna", seen.append)
 except StreamError as exc:
     print(exc)  # the openai stream ended before a finish_reason; the answer is incomplete
 
-stopped = run_stream("openai", events, "gpt-4o", lambda delta: False)
+stopped = run_stream("openai", events, "gpt-6-luna", lambda delta: False)
 # stopped.content == "", stopped.stop_reason == "cancelled"
 ```
 
@@ -1793,7 +1793,7 @@ For a model's context window ask [`LLMClient.context_window()`](#llmclientcontex
 | Property | Value |
 |----------|-------|
 | Provider name | `openai` |
-| Default model | `gpt-4o` |
+| Default model | `gpt-6-luna` *(unreleased, #999; `gpt-4o` before)* |
 | API key env var | `OPENAI_API_KEY` |
 | Base URL | `https://api.openai.com/v1` |
 | Is local | No |
@@ -1801,7 +1801,12 @@ For a model's context window ask [`LLMClient.context_window()`](#llmclientcontex
 | Tool calling | Yes |
 | Embeddings | No |
 
-Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` instead of `max_tokens`, and `temperature` / `top_p` are omitted, as those models reject them.
+**Reasoning models** are the o-series, `gpt-5` and later, and `chat-latest` *(unreleased, #999; only the o-series before, so every GPT-5 and GPT-6 chat failed with a 400)*. OpenAI refuses them `max_tokens`, and from GPT-5.5 on any `temperature` but 1, so they are sent `max_completion_tokens` and no `temperature` or `top_p`. Two things follow:
+
+- **Their thinking counts against `max_tokens`.** With no `think` they reason at OpenAI's own default, `medium` for `gpt-6-luna`. Pass `think="none"` to turn it off where the model allows (`gpt-6-luna` and `gpt-6.1-terra` do; GPT-6 Astra, GPT-6.1 Sol and later, and `chat-latest` answer 400), or another effort; `think=False` is not sent.
+- **Tools turn reasoning off.** From GPT-5.6 on, this endpoint refuses tools at the model's default effort, so a `gpt-` model given `tools` is sent `reasoning_effort: "none"`. An effort you name in `think` is sent instead, and **from GPT-5.4 on OpenAI answers 400 to any but `"none"` beside tools**. GPT-6 Astra, GPT-6.1 Sol and their successors refuse `"none"` as well, so **they cannot call tools through bmlib**: use `gpt-6-luna`, whose page documents it (`gpt-6.1-terra` took them too on 2027-01-01, though its page says it does not).
+
+The rule reads OpenAI's own names, and only for this provider, so a local server behind `base_url` is sent `max_tokens` and `temperature` as before.
 
 **Built-in prices** *(unreleased)*, per million tokens, from [OpenAI's price page](https://developers.openai.com/api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
 
@@ -1815,7 +1820,7 @@ Reasoning models (`o1`, `o1-mini`, `o3-mini`) are sent `max_completion_tokens` i
 | `gpt-4o` | $2.50 | $1.25 | – | $10.00 |
 | `gpt-4o-mini` | $0.15 | $0.075 | – | $0.60 |
 
-For a prompt above 272,000 tokens the GPT-6 models charge twice as much for input and 1.5 times for output. **OpenAI ends `gpt-4o` and `gpt-4o-mini` on 2027-01-14** (#999), so name another model.
+For a prompt above 272,000 tokens the GPT-6 models charge twice as much for input and 1.5 times for output. **OpenAI ends `gpt-4o` and `gpt-4o-mini` on 2027-01-14** (#999), and `gpt-4.1` with them.
 
 ### DeepSeek
 

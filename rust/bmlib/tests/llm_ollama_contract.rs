@@ -70,7 +70,7 @@ fn chat_request(neutral: &Value) -> ChatRequest {
 fn body_for(request: &ChatRequest) -> Value {
     let target = resolve_target(request, "anthropic", None, None).expect("routes to ollama");
     assert_eq!(target.protocol, Protocol::Ollama);
-    chat_body(request, &target, false)
+    chat_body(request, &target)
 }
 
 #[test]
@@ -170,7 +170,7 @@ fn other_protocols_ignore_num_ctx() {
         let mut request = ChatRequest::new(vec![LLMMessage::user("hi")]).with_model(model);
         request.num_ctx = NonZeroU32::new(32768);
         let target = resolve_target(&request, "anthropic", None, Some("k")).expect("routes");
-        let body = chat_body(&request, &target, false).to_string();
+        let body = chat_body(&request, &target).to_string();
         assert!(!body.contains("num_ctx"), "{model}: {body}");
         assert!(!body.contains("32768"), "{model}: {body}");
     }

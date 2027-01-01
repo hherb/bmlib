@@ -15,6 +15,17 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Changed — breaking
 
+- **Which models are reasoning models is decided by name, for the `openai`
+  provider alone** (#730, #999), as in Python. `is_reasoning_model(provider,
+  model)` replaces `LlmClient::is_reasoning_model` and the field
+  `reasoning_model_prefixes`; `chat_body` and `chat_stream_body` ask it
+  themselves, so their `is_reasoning` argument is gone. An `o3…` model of another
+  provider is now sent `max_tokens` and `temperature`.
+- **OpenAI's default model is `gpt-6-luna`** (#999), where it was `gpt-4o-mini`.
+  **OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on
+  2027-01-14**, so an app that names one of them must name another by then. Luna
+  reasons before it answers, which counts against `max_tokens`; `think` set to
+  `"none"` turns that off.
 - **bmlib-ffi's contract is settled before an app pins a release** (#496; the
   maintainer's calls of 2026-12-28). A Swift or Kotlin app regenerates its
   bindings and changes its calls once:
@@ -135,6 +146,13 @@ package and an Android library, under this version. The rest are the crate's.
 
 ### Fixed
 
+- **GPT-5 and GPT-6 models answer** (#999, as in Python). Every chat with one
+  failed with a 400. They are sent `max_completion_tokens` and no `temperature`
+  or `top_p`, and given tools, `reasoning_effort: "none"`. GPT-6 Astra, GPT-6.1
+  Sol and their successors take no tools through this crate at all.
+- **`think` set to `"true"`, `"false"` or a number is not sent to an OpenAI
+  reasoning model** (#999, as in Python). It went out as
+  `reasoning_effort: "true"`, which OpenAI refuses.
 - **Gemini's thinking is counted as output** (#996, as in Python), and a
   streamed Gemini answer has its token counts.
 - **`Embedder` packs at most 512 tokens into a batch**, where it packed 8192

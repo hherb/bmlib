@@ -161,7 +161,7 @@ impl HttpClient for Canned {
 
 let mut client = LlmClient::new(Arc::new(Canned));
 client.api_key = Some("sk-test".into());
-let mut chat = LlmChat::new(&client, "openai:gpt-4o-mini");
+let mut chat = LlmChat::new(&client, "openai:gpt-6-luna");
 
 let messages = [
     LLMMessage::system("Reply with a JSON object."),

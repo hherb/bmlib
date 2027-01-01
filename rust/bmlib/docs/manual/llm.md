@@ -79,7 +79,7 @@ let request = ChatRequest {
         LLMMessage::user("Was the trial blinded?"),
     ])
 }
-.with_model("openai:gpt-4o-mini");
+.with_model("openai:gpt-6-luna");
 
 let response = client.chat(&request)?;
 assert_eq!(response.content, "Yes, double-blind.");
@@ -88,17 +88,22 @@ assert_eq!(response.total_tokens, 25); // derived: the server sent no total
 
 let (url, body) = transport.sent.lock().unwrap()[0].clone();
 assert_eq!(url, "https://api.openai.com/v1/chat/completions");
-assert_eq!(body["max_tokens"], 256);
+assert_eq!(body["max_completion_tokens"], 256); // GPT-5 and later refuse `max_tokens`
 # Ok::<(), bmlib::llm::ChatError>(())
 ```
 
 `LlmClient`'s fields are public: `default_provider`, `base_url` (overrides the
 registry's, for a proxy or a local OpenAI-compatible server), `api_key`
-(overrides the environment), `reasoning_model_prefixes` (default `o1`, `o3`,
-`o4`: such a model is sent `max_completion_tokens` and no `temperature`) and
-`retry_base_delay`. **There is no `get_llm_client()` singleton**: building a
-client reads nothing and opens nothing, so keep the one you built, and two
-callers may hold clients with different keys or transports.
+(overrides the environment) and `retry_base_delay`. **There is no
+`get_llm_client()` singleton**: building a client reads nothing and opens
+nothing, so keep the one you built, and two callers may hold clients with
+different keys or transports.
+
+`is_reasoning_model(provider, model)` names the models OpenAI refuses
+`max_tokens`: the o-series, `gpt-5` and later, and `chat-latest`, of the `openai`
+provider alone. They are sent `max_completion_tokens`, and no `temperature` or
+`top_p`. Their thinking counts against `max_tokens`; `think: Some("none")` turns
+it off where the model allows, as `gpt-6-luna` does.
 
 What a call can refuse is a `ChatError`: `UnknownProvider`, `MissingApiKey {
 provider, env_var }` (before any request), `Transport` (no HTTP answer),
@@ -133,13 +138,19 @@ under `"_raw"` rather than dropped. Send the result back with
 `LLMMessage::tool_result(call_id, json_text)`. `supports_tools(provider)`
 answers from `TOOL_CAPABLE_PROVIDERS`, which today is every registered row.
 
+An OpenAI `gpt-5` or later model given tools is sent `reasoning_effort: "none"`:
+from GPT-5.6 on, this endpoint refuses tools at the model's default effort. An
+effort you name in `think` is sent instead, and from GPT-5.4 on OpenAI answers 400
+to any but `"none"` beside tools. GPT-6 Astra, GPT-6.1 Sol and their successors
+refuse `"none"` as well, so they cannot call tools here.
+
 ## Thinking
 
 `think` is text, where Python takes a bool, a string or an int:
 
 | Protocol | `think` | Sent as |
 |---|---|---|
-| OpenAI-compatible | an effort (`"low"`, …) | `reasoning_effort`, only to a reasoning model |
+| OpenAI-compatible | an effort (`"low"`, …) | `reasoning_effort`, only to one of OpenAI's reasoning models; `"true"`, `"false"` and an integer are not sent |
 | Anthropic | `"true"`, an effort, or an integer budget | the shape the model's `GET /v1/models/{id}` reports, fetched before the chat (#707): `thinking: {type: adaptive}` (an effort as `output_config.effort`) on an adaptive model, `thinking: {type: enabled, budget_tokens}` on one taking only budgets (`low`/`medium`/`high` = 2048/8192/16384, `true` = 8192); an integer needs a model taking budgets. A request the model cannot take is `ChatError::Thinking`, before the chat. `temperature` and `top_p` are never sent |
 | Ollama | `"true"`, `"false"`, an integer, or an effort | `think` (an integer is on unless 0) |
 
@@ -190,7 +201,7 @@ client.api_key = Some("sk-test".into());
 client.retry_base_delay = Duration::ZERO; // a retried open would otherwise sleep
 
 let request = ChatRequest::new(vec![LLMMessage::user("Was it blinded?")])
-    .with_model("openai:gpt-4o-mini");
+    .with_model("openai:gpt-6-luna");
 let mut shown = String::new();
 let response = client.chat_stream(&request, &mut |delta| {
     if let StreamDelta::Text(piece) = delta {
@@ -348,18 +359,18 @@ states no input tokens have no known cost.
 use bmlib::llm::pricing::{calculate_cost, model_pricing};
 use bmlib::llm::{with_token_tracker, TokenTracker};
 
-let rate = model_pricing("openai", "gpt-4o-mini").expect("a built-in price");
-assert_eq!((rate.input_cost, rate.output_cost), (0.15, 0.6)); // per million tokens
+let rate = model_pricing("openai", "gpt-6-luna").expect("a built-in price");
+assert_eq!((rate.input_cost, rate.output_cost), (0.1, 0.5)); // per million tokens
 assert_eq!(calculate_cost("ollama", "llama3.2", 1_000_000, 1_000_000), Some(0.0));
 assert_eq!(calculate_cost("openai", "a-model-not-in-the-table", 1_000_000, 0), None);
 
 // A tracker of your own, for one task:
 let tracker = TokenTracker::new();
-tracker.record_usage("openai:gpt-4o-mini", 1_000, 200, Some(0.00027));
-tracker.record_usage("openai:gpt-4o-mini", 500, 100, None);
+tracker.record_usage("openai:gpt-6-luna", 1_000, 200, Some(0.0002));
+tracker.record_usage("openai:gpt-6-luna", 500, 100, None);
 let summary = tracker.get_summary();
 assert_eq!((summary.call_count, summary.unpriced_calls), (2, 1));
-assert_eq!(summary.by_model["openai:gpt-4o-mini"].output_tokens, 300);
+assert_eq!(summary.by_model["openai:gpt-6-luna"].output_tokens, 300);
 assert_eq!(tracker.get_recent_records(1)[0].input_tokens, 500);
 
 // The process-wide one, which LlmClient feeds:

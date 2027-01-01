@@ -182,7 +182,7 @@ print(response.content)
 ```
 
 Model strings take the form `"provider:model_name"`, for example
-`"anthropic:claude-sonnet-5-5"`, `"openai:gpt-4o"`, `"ollama:qwen3:8b"`,
+`"anthropic:claude-sonnet-5-5"`, `"openai:gpt-6-luna"`, `"ollama:qwen3:8b"`,
 `"deepseek:deepseek-flash"`, `"mistral:mistral-large-latest"` or
 `"gemini:gemini-flash-lite-latest"`. `bmlib.llm.providers.list_providers()` lists
 the providers whose SDK is installed.
