@@ -406,7 +406,7 @@ repair and retry:
 A confidence outside 0.0–1.0 is clamped, and an unusable one (words, `null`,
 a list or a boolean) falls back to 0.9, logged at WARNING —
 `min_confidence_threshold` and the weighted merge both assume the range.
-*(unreleased)* `true` used to read as 1.0 and `false` as 0.0 (#985).
+*(0.16.0)* `true` used to read as 1.0 and `false` as 0.0 (#985).
 *(0.13.0)* An `extracted_content` that is absent or not a string is no
 content, at confidence 0.0 and with no findings, logged at WARNING; a `null`
 used to be stored as the text `"None"` (#570). Empty content is dropped

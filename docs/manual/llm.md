@@ -43,7 +43,7 @@ from bmlib.llm import (
     StreamError,
     StreamState,
     run_stream,
-    # Prices (unreleased)
+    # Prices (0.16.0)
     PriceRefresh,
     PriceRefreshStatus,
     refresh_prices,
@@ -206,8 +206,8 @@ Response from an LLM request.
 | `duration_seconds` | `float` | `0.0` | Wall-clock time spent in the request. |
 | `tool_calls` | `list[LLMToolCall] \| None` | `None` | Tool invocations the model emitted, or `None` if it called no tool. |
 | `thinking` | `str \| None` | `None` | The model's reasoning trace, separated from `content`, when the provider returns one. Request it with the `think` kwarg — see [Thinking / Reasoning](#thinking--reasoning). |
-| `cached_input_tokens` *(unreleased)* | `int` | `0` | How many of `input_tokens` the provider read from its cache. `0` when it states none. |
-| `cache_write_tokens` *(unreleased)* | `int` | `0` | How many of `input_tokens` the provider wrote to its cache. `0` when it states none. |
+| `cached_input_tokens` *(0.16.0)* | `int` | `0` | How many of `input_tokens` the provider read from its cache. `0` when it states none. |
+| `cache_write_tokens` *(0.16.0)* | `int` | `0` | How many of `input_tokens` the provider wrote to its cache. `0` when it states none. |
 
 ---
 
@@ -417,7 +417,7 @@ What differs from `chat()`:
 
 - **No tools.** Passing `tools=` raises `NotImplementedError` before anything is sent, rather than dropping them and letting prose read as the model choosing not to call one. A tool call that arrives anyway (tools sent through `extra_body`) fails the stream with `StreamError`.
 - **The content is exactly what was streamed**: no `<think>`-tag splitting and no JSON repair under `json_mode`. `json_mode` is still sent where the protocol has a field for it (OpenAI-compatible `response_format`, Ollama `format`); Anthropic has none, so there it does nothing on a stream.
-- **Usage on an OpenAI-compatible stream is asked for only from `STREAM_USAGE_PROVIDERS`** (`openai`, `deepseek`, `ollama`), since some servers refuse `stream_options` as unknown; elsewhere the counts are 0 unless the server sends them unasked. Usage asked for and never sent is logged at WARNING, as it is then recorded as 0. A stream that fails records no usage, as a failed `chat()` records none.
+- **Usage on an OpenAI-compatible stream is asked for only from `STREAM_USAGE_PROVIDERS`** (`openai`, `deepseek`, `gemini` *(0.16.0, #996)*, `ollama`), since some servers refuse `stream_options` as unknown; elsewhere the counts are 0 unless the server sends them unasked. Usage asked for and never sent is logged at WARNING, as it is then recorded as 0. A stream that fails records no usage, as a failed `chat()` records none.
 - On Ollama, a stream whose last chunk carries no token counts reports 0 rather than `chat()`'s estimate.
 
 **Raises:**
@@ -831,7 +831,7 @@ print(response.content)   # the final answer, clean
 |----------|--------------|------------------------------------------|
 | Ollama | `think` forwarded natively (`bool` or effort string; `int` degrades to on/off by truthiness). `think=False` reaches the server, for models that think by default. | `message.thinking` |
 | Anthropic | The shape is read off the model's own `models.retrieve` (`GET /v1/models/{id}`), once per model per provider, before the chat is sent *(0.13.0, #707)*. A model reporting **adaptive** thinking (Claude Opus 4.6+, Sonnet 4.6+, Haiku 5.5, Fable) is sent `thinking: {"type": "adaptive", "display": "summarized"}` *(0.13.0, #710: Opus 4.7+, Sonnet 5+, Haiku 5.5 and Fable default `display` to omitted, which returns empty thinking text, so `LLMResponse.thinking` was `None`; the summary is billed no differently)*: `True` at the model's default effort, and an effort level it reports under `capabilities.effort` as `output_config.effort` (one it does not report is refused). An `int` is a `budget_tokens` and needs a model reporting **budgets**: it is refused on an adaptive-only model (Opus 4.7+, Sonnet 5+, Haiku 5.5, Fable) and is a budget on one reporting both (Opus 4.6, Sonnet 4.6). A model reporting only budgets (the 4.5 models and the thinking models before them) is sent `budget_tokens` for every value: `int` sets it, `"low"`/`"medium"`/`"high"` map to 2048/8192/16384 (another level is refused), `True` = 8192, clamped to `[1024, max_tokens - 1]`. A model reporting no thinking (one before Sonnet 3.7) is refused. Every refusal is `bmlib.llm.providers.anthropic.ThinkingRefusedError` (a `ValueError`, its `reason` naming the rule), raised before the chat; a failed lookup raises the SDK's error, with a note naming the lookup, and a `chat_stream` cancel already set makes no lookup. `temperature` / `top_p` are never sent, thinking or not *(0.13.0)*. | `thinking` content blocks (`redacted_thinking` blocks are skipped) |
-| DeepSeek | *(unreleased, #995; not forwarded before)* An effort string is sent as `reasoning_effort` (`"low"`, `"high"`, `"max"`; DeepSeek reads `"medium"` as `"high"`), and `True` / `False` as `thinking: {"type": "enabled"}` / `"disabled"`. An `int` is on, or off at 0: there is no token budget. A field of the same name in `extra_body` wins. | `message.reasoning_content`, as below. |
+| DeepSeek | *(0.16.0, #995; not forwarded before)* An effort string is sent as `reasoning_effort` (`"low"`, `"high"`, `"max"`; DeepSeek reads `"medium"` as `"high"`), and `True` / `False` as `thinking: {"type": "enabled"}` / `"disabled"`. An `int` is on, or off at 0: there is no token budget. A field of the same name in `extra_body` wins. | `message.reasoning_content`, as below. |
 | OpenAI / Mistral / Gemini / oMLX (OpenAI-compatible) | An effort **string** on one of OpenAI's reasoning models ([which they are](#openai)) is sent as `reasoning_effort`. Other values are not forwarded (unknown parameters make many servers return 400) — use `extra_body` for server-specific knobs, e.g. `extra_body={"chat_template_kwargs": {"enable_thinking": True}}` for vLLM. | `message.reasoning_content` (DeepSeek, vLLM, SGLang) or `message.reasoning` (OpenRouter-style). Fallback: a leading `<think>…</think>` block is split out of `content` — only when the caller passed a truthy `think`. |
 
 Whether a given model actually thinks — or rejects the parameter — is between
@@ -1106,7 +1106,7 @@ def record_usage(
 ) -> None
 ```
 
-Record token usage for a single LLM call. A *cost* of `None` is not known and `0.0` is free; *at* *(unreleased)* is when the call was made, now if left out. Called automatically by `LLMClient.chat()` (and therefore by `generate()`), but not by `embed()`.
+Record token usage for a single LLM call. A *cost* of `None` is not known and `0.0` is free; *at* *(0.16.0)* is when the call was made, now if left out. Called automatically by `LLMClient.chat()` (and therefore by `generate()`), but not by `embed()`.
 
 #### `TokenTracker.get_summary`
 
@@ -1125,8 +1125,8 @@ Return an aggregate summary of all recorded usage.
 | `total_tokens` | `int` | Sum of input + output. |
 | `total_cost_usd` | `float` | What the calls with a known cost came to, in USD. Read it with `unpriced_calls`: $0.00 with unpriced calls is not free. |
 | `call_count` | `int` | Number of LLM calls made. |
-| `by_model` | `dict[str, dict]` | Per-model breakdown with keys: `input_tokens`, `output_tokens`, `cost_usd`, `calls`, `unpriced_calls` *(unreleased)*. |
-| `unpriced_calls` *(unreleased)* | `int` | Calls whose cost is not known; `total_cost_usd` leaves them out. |
+| `by_model` | `dict[str, dict]` | Per-model breakdown with keys: `input_tokens`, `output_tokens`, `cost_usd`, `calls`, `unpriced_calls` *(0.16.0)*. |
+| `unpriced_calls` *(0.16.0)* | `int` | Calls whose cost is not known; `total_cost_usd` leaves them out. |
 
 #### `TokenTracker.reset`
 
@@ -1152,7 +1152,7 @@ Return the *count* most recent usage records, oldest first. `0` returns none —
 | `input_tokens` | `int` | Input tokens for this call. |
 | `output_tokens` | `int` | Output tokens for this call. |
 | `timestamp` | `datetime` | When the call was made (UTC). |
-| `cost_usd` | `float \| None` | Estimated cost of this call; `0.0` is free, `None` *(unreleased)* is not known. |
+| `cost_usd` | `float \| None` | Estimated cost of this call; `0.0` is free, `None` *(0.16.0)* is not known. |
 
 ### `get_token_tracker`
 
@@ -1185,11 +1185,11 @@ for model, stats in summary.by_model.items():
     print(f"  {model}: {stats['calls']} calls, ${stats['cost_usd']:.4f}")
 ```
 
-### What a call costs *(unreleased)*
+### What a call costs *(0.16.0)*
 
-Every `chat()` and `chat_stream()` is recorded with its cost in US dollars, priced at what the provider charged when the reply was read. **A cost bmlib does not know is `None`, never a guess** (#996), and the model is named once at WARNING. That is so for:
+Every `chat()` and `chat_stream()` is recorded with its cost in US dollars, priced at what the provider charged when the reply was read. **A cost bmlib does not know is `None`, never a guess** (#996). That is so for:
 
-- a model with neither a fetched nor a built-in price;
+- a model with neither a fetched nor a built-in price, which is named once at WARNING;
 - a call to OpenAI, or another provider with a price source, at another address (`base_url=`): another server answers there, at its own prices;
 - a cancelled stream, whose token counts are partial;
 - a reply that states no input tokens, as some OpenAI-compatible servers' streams do.
@@ -1771,7 +1771,7 @@ For a model's context window ask [`LLMClient.context_window()`](#llmclientcontex
 | System messages | Separated per Anthropic API requirement; several are joined by a blank line, wherever they sit in the transcript (until *(0.11.0)* only the last was sent, #315) |
 | Sampling parameters | `temperature` / `top_p` are never sent *(0.13.0)*, #705 |
 
-**Built-in prices** *(unreleased)*, per million tokens, from [Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
+**Built-in prices** *(0.16.0)*, per million tokens, from [Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-0160).
 
 | Model | Input | Cached input | Cache write | Output |
 |---|---|---|---|---|
@@ -1793,7 +1793,7 @@ For a model's context window ask [`LLMClient.context_window()`](#llmclientcontex
 | Property | Value |
 |----------|-------|
 | Provider name | `openai` |
-| Default model | `gpt-6-luna` *(unreleased, #999; `gpt-4o` before)* |
+| Default model | `gpt-6-luna` *(0.16.0, #999; `gpt-4o` before)* |
 | API key env var | `OPENAI_API_KEY` |
 | Base URL | `https://api.openai.com/v1` |
 | Is local | No |
@@ -1801,14 +1801,14 @@ For a model's context window ask [`LLMClient.context_window()`](#llmclientcontex
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Reasoning models** are the o-series, `gpt-5` and later, and `chat-latest` *(unreleased, #999; only the o-series before, so every GPT-5 and GPT-6 chat failed with a 400)*. OpenAI refuses them `max_tokens`, and from GPT-5.5 on any `temperature` but 1, so they are sent `max_completion_tokens` and no `temperature` or `top_p`. Two things follow:
+**Reasoning models** are the o-series, `gpt-5` and later, and `chat-latest` *(0.16.0, #999; only the o-series before, so every GPT-5 and GPT-6 chat failed with a 400)*. OpenAI refuses them `max_tokens`, and from GPT-5.5 on any `temperature` but 1, so they are sent `max_completion_tokens` and no `temperature` or `top_p`. Two things follow:
 
 - **Their thinking counts against `max_tokens`.** With no `think` they reason at OpenAI's own default, `medium` for `gpt-6-luna`. Pass `think="none"` to turn it off where the model allows (`gpt-6-luna` and `gpt-6.1-terra` do; GPT-6 Astra, GPT-6.1 Sol and later, and `chat-latest` answer 400), or another effort; `think=False` is not sent.
 - **Tools turn reasoning off.** From GPT-5.6 on, this endpoint refuses tools at the model's default effort, so a `gpt-` model given `tools` is sent `reasoning_effort: "none"`. An effort you name in `think` is sent instead, and **from GPT-5.4 on OpenAI answers 400 to any but `"none"` beside tools**. GPT-6 Astra, GPT-6.1 Sol and their successors refuse `"none"` as well, so **they cannot call tools through bmlib**: use `gpt-6-luna`, whose page documents it (`gpt-6.1-terra` took them too on 2027-01-01, though its page says it does not).
 
 The rule reads OpenAI's own names, and only for this provider, so a local server behind `base_url` is sent `max_tokens` and `temperature` as before.
 
-**Built-in prices** *(unreleased)*, per million tokens, from [OpenAI's price page](https://developers.openai.com/api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
+**Built-in prices** *(0.16.0)*, per million tokens, from [OpenAI's price page](https://developers.openai.com/api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-0160).
 
 | Model | Input | Cached input | Cache write | Output |
 |---|---|---|---|---|
@@ -1835,7 +1835,7 @@ For a prompt above 272,000 tokens the GPT-6 models charge twice as much for inpu
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Built-in prices** *(unreleased)*, per million tokens, from [DeepSeek's price page](https://api-docs.deepseek.com/quick_start/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
+**Built-in prices** *(0.16.0)*, per million tokens, from [DeepSeek's price page](https://api-docs.deepseek.com/quick_start/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-0160).
 
 | Model | Input | Cached input | Cache write | Output |
 |---|---|---|---|---|
@@ -1848,7 +1848,7 @@ The old names are still answered (as probed on 2027-01-01) by `deepseek-flash`: 
 
 **Both models think unless told not to**, at effort `high`; [`think=`](#thinking--reasoning) changes that. The thinking counts against `max_tokens` and is billed as output. `high` was the setting chosen in `spikes/deepseek-thinking/FINDINGS.md`, which also says how many tokens each agent needs.
 
-**A model that thinks ignores `temperature`**, as DeepSeek documents: the request is sent it, without effect. *(unreleased, #731)* So `honours_temperature` is `False` for every DeepSeek model but `deepseek-chat`, and [`chat_json`](agents.md#baseagentchat_json) retries a truncated reply at temperature 0 instead of giving up at once.
+**A model that thinks ignores `temperature`**, as DeepSeek documents: the request is sent it, without effect. *(0.16.0, #731)* So `honours_temperature` is `False` for every DeepSeek model but `deepseek-chat`, and [`chat_json`](agents.md#baseagentchat_json) retries a truncated reply at temperature 0 instead of giving up at once.
 
 ### Mistral
 
@@ -1863,7 +1863,7 @@ The old names are still answered (as probed on 2027-01-01) by `deepseek-flash`: 
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Built-in prices** *(unreleased)*, per million tokens, from [Mistral's price page](https://docs.mistral.ai/inference/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
+**Built-in prices** *(0.16.0)*, per million tokens, from [Mistral's price page](https://docs.mistral.ai/inference/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-0160).
 
 | Model | Input | Cached input | Cache write | Output |
 |---|---|---|---|---|
@@ -1886,7 +1886,7 @@ Mistral states a cached price for some models only; the others' cached input is 
 | Tool calling | Yes |
 | Embeddings | No |
 
-**Built-in prices** *(unreleased)*, per million tokens, from [Google's price page](https://ai.google.dev/gemini-api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-unreleased).
+**Built-in prices** *(0.16.0)*, per million tokens, from [Google's price page](https://ai.google.dev/gemini-api/docs/pricing) on 2027-01-01. They are used until the prices are [refreshed](#what-a-call-costs-0160).
 
 | Model | Input | Cached input | Cache write | Output |
 |---|---|---|---|---|
@@ -2054,7 +2054,7 @@ def __init__(
 | `context_window(model)` *(0.12.0)* | `method -> int \| None` | `known_context_window(PROVIDER_NAME, model)`; no request. |
 | `embed(text, model=None, **kwargs)` | `method -> EmbeddingResponse` | Raises `NotImplementedError`. |
 | `embed_batch(texts, model=None, max_batch_size=None, **kwargs)` | `method -> BatchEmbeddingResponse` | Raises `NotImplementedError`. |
-| `get_model_pricing(model)` | `method -> ModelPricing \| None` | Free if `is_free`, else the fetched price, else the one in the class's `MODEL_PRICING`, else `None`, not known *(unreleased)*; it was zero before. |
+| `get_model_pricing(model)` | `method -> ModelPricing \| None` | Free if `is_free`, else the fetched price, else the one in the class's `MODEL_PRICING`, else `None`, not known *(0.16.0)*; it was zero before. |
 | `calculate_cost(model, input_tokens, output_tokens)` | `method -> float \| None` | Applies `get_model_pricing()`, at the rate in force now and with nothing cached; `None` if the price is not known. A provider that overrides it is asked for the cost of every call. |
 | `get_model_metadata(model)` | `method -> ModelMetadata \| None` | Linear search over `list_models()`. |
 | `validate_model(model)` | `method -> bool` | Membership test over `list_models()`. |
@@ -2155,7 +2155,7 @@ class ModelMetadata:
     model_id: str
     display_name: str
     context_window: int
-    pricing: ModelPricing | None  # None: not known (unreleased)
+    pricing: ModelPricing | None  # None: not known (0.16.0)
     capabilities: ProviderCapabilities = field(default_factory=ProviderCapabilities)
     is_deprecated: bool = False
 ```
@@ -2172,7 +2172,7 @@ class ModelPricing:
     rules: tuple[PriceRule, ...] = ()
 ```
 
-*(unreleased)* The last three are new. A `PriceRule` (in `bmlib.llm.pricing`) is a price that holds instead under a condition: from `min_prompt_tokens` on, on `utc_days` (Monday 0), from `utc_start` to `utc_end` (minutes after midnight UTC). Of several that hold, the one with the highest `min_prompt_tokens` counts, the first among equals.
+*(0.16.0)* The last three are new. A `PriceRule` (in `bmlib.llm.pricing`) is a price that holds instead under a condition: from `min_prompt_tokens` on, on `utc_days` (Monday 0), from `utc_start` to `utc_end` (minutes after midnight UTC). Of several that hold, the one with the highest `min_prompt_tokens` counts, the first among equals.
 
 ### `ProviderCapabilities`
 

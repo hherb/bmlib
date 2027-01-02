@@ -1,6 +1,6 @@
 # bmlib.quality.agreement — how far raters agree
 
-*(0.15.1; in Rust from the crate version after 0.6.0)* Several people and
+*(0.15.1; in Rust from crate 0.7.0)* Several people and
 models judge the same trials by RoB 2, and their judgements travel as
 [appraisal files](appraisal_file.md). This module takes those files and counts,
 for every two raters with a paper in common, how often they gave the same

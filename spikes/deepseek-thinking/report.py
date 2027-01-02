@@ -107,14 +107,15 @@ def main() -> int:
                 pair = (side(expert), side(given["answer"]) if given else "none")
                 pairs[row["config"]][row["paper"]].append(pair)
                 per_question[row["config"]][question].append(pair)
-    papers = [p for p in whole if pairs["off"].get(p)]
+    first = next(iter(CONFIGS))  # every setting has the same expert answers
+    papers = [p for p in whole if pairs[first].get(p)]
     flat = {c: [x for p in papers for x in pairs[c][p]] for c in CONFIGS}
 
     guess = sum(
-        max(Counter(e for e, _ in per_question["off"][q]).values()) for q in per_question["off"]
+        max(Counter(e for e, _ in per_question[first][q]).values()) for q in per_question[first]
     )
-    print(f"ten questions, {len(flat['off'])} expert answers; always giving each question's")
-    print(f"commonest expert answer would agree on {100 * guess / len(flat['off']):.1f}%\n")
+    print(f"ten questions, {len(flat[first])} expert answers; always giving each question's")
+    print(f"commonest expert answer would agree on {100 * guess / len(flat[first]):.1f}%\n")
     best = max(CONFIGS, key=lambda c: agreement(flat[c]))
     print("setting  agree%  kappa  below best (95%)      domain%  $/paper  failed")
     for c in CONFIGS:

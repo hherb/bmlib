@@ -199,7 +199,8 @@ def main() -> int:
         if (p["id"], c, t) not in done
     ]
     client = LLMClient()
-    client._get_provider("deepseek")._get_client()  # built once, before the threads share it
+    # built once, before the threads share it
+    client._get_provider(MODEL.split(":")[0])._get_client()
     stop = threading.Event()
 
     def work(item: tuple[dict[str, Any], str, str]) -> dict[str, Any] | None:
@@ -218,7 +219,7 @@ def main() -> int:
             spent += cost(row)
             if spent >= args.budget:
                 stop.set()
-    print(f"spent ${spent:.2f} in all, at the peak price" + (" (STOPPED)" if stop.is_set() else ""))
+    print(f"spent ${spent:.2f} in all" + (" (STOPPED)" if stop.is_set() else ""))
     return 1 if stop.is_set() else 0
 
 

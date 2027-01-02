@@ -876,8 +876,10 @@ tools. The pro, codex, nano and cyber models were not probed.
   ceilings of the study classifier, the quality agent, the Cochrane assessor, PICO
   and RoB 2 domains 1 to 4: 192 calls over 24 ROBoto2 papers, none over its
   ceiling and none failed, the nearest PICO's longest at 3,031 of 4,096 tokens.
-  The other agents were not run. **Its answers were not graded**; the maintainer
-  asked for that comparison next.
+  The other agents were not run. **Measured against the larger models on
+  2027-01-02** (`spikes/openai-models/FINDINGS.md`, 48 trials): it agreed with the
+  experts on 71.4% of answers, `gpt-6.2-sol` on 69.9% and `gpt-6.1-terra` on
+  67.0%, at a sixteenth and an eighth of their cost.
 
 Pinned by `tests/fixtures/openai_request.json`, which both languages assert.
 

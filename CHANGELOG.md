@@ -6,6 +6,36 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.16.0] — 2027-01-02
+
+**OpenAI's GPT-5 and GPT-6 models work, and a call's cost is a price or not
+known.** OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on
+2027-01-14, and bmlib 0.15.1 can talk to none of their successors, so **an app
+that uses OpenAI needs this release before that day**. The default models of
+OpenAI and DeepSeek are now models that think before they answer. Costs use each
+provider's prices of 2027-01-01, and an app can refresh them from OpenRouter's
+public list. Embedding 16 chunks with `bmlib[embed]` takes about 1 GB of memory,
+where it peaked at 8.
+
+**This is a minor bump because public APIs break**: a cost can be `None`, in the
+four places listed under *Changed — breaking*. The Rust crate is released beside
+it as **0.7.0**, from the same merge commit; its notes are in
+`rust/bmlib/CHANGELOG.md`. It is the first crate version to get a Swift package
+and an Android library, which may appear some time after the crate
+(`rust/bmlib-ffi/README.md`).
+
+**The data answer, which the number cannot give** (checked by diffing the version
+constants against `v0.15.1`):
+
+- **No stored text, embedding or cached full text goes stale.** The renderer, the
+  canonical converters, the chunker and the embedding recipe keep their versions.
+- **A stored `find_passage` verdict may no longer hold**:
+  `CONTRADICTION_RULES_VERSION` is 9 (#972).
+- **A cost an app stored earlier may be a guess**, for any model that was not in
+  the old price tables (#996).
+- **An appraisal file whose reviewer's name is longer than 80 characters is now
+  refused** (#984).
+
 ### Changed — breaking
 
 - **A call whose price bmlib does not know has no cost** (#996, #733; both
@@ -24,10 +54,23 @@ All notable changes to bmlib are documented here. The format is based on
   - A provider of your own that is not free and states no prices is not known,
     where it was $0. Set its `MODEL_PRICING`.
 - **OpenAI's default model is `gpt-6-luna`** (#999; both languages), where it was
-  `gpt-4o`. **OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on
-  2027-01-14**, so an app that names one of them must name another by then. Luna
-  reasons before it answers, which counts against `max_tokens`; `think="none"`
-  turns that off. The two `gpt-4o` models left the list shown without a key.
+  `gpt-4o` (`gpt-4o-mini` in Rust). **OpenAI ends `gpt-4o`, `gpt-4o-mini`,
+  `gpt-4.1` and `gpt-4.1-mini` on 2027-01-14**, so an app that names one of them
+  must name another by then. Luna reasons before it answers, which counts against
+  `max_tokens`; `think="none"` turns that off. The two `gpt-4o` models left the
+  list shown without a key.
+- **An appraisal file whose reviewer's name is longer than 80 characters is
+  refused** (#984), `reviewer.name: is longer than 80 characters`, by
+  `read_appraisal_file` and `write_appraisal_file` alike; such a file was read
+  before. The count is of code points, as StudyAnalyzer counts its own
+  reviewers' names (`MAX_REVIEWER_NAME_CHARS`). Both languages.
+- **DeepSeek's default model is `deepseek-flash`, which thinks** (#995; both
+  languages). `deepseek-chat`, the default before, is an old name DeepSeek still
+  answers with the same model, thinking off. So a call that names no model now
+  takes longer and writes more: over 48 trials, a median of 9 seconds a call
+  against 2, and about twice the cost, for answers closer to the experts'
+  (72.9% against 68.1%). `think=False` turns it off. The measurement is in
+  `spikes/deepseek-thinking/FINDINGS.md`.
 
 ### Added
 
@@ -50,19 +93,6 @@ All notable changes to bmlib are documented here. The format is based on
   languages), from each provider's own page, and every default model has one.
   Models that are gone from those pages left the tables, and the model lists
   shown without a key.
-
-- **An appraisal file whose reviewer's name is longer than 80 characters is
-  refused** (#984), `reviewer.name: is longer than 80 characters`, by
-  `read_appraisal_file` and `write_appraisal_file` alike; such a file was read
-  before. The count is of code points, as StudyAnalyzer counts its own
-  reviewers' names (`MAX_REVIEWER_NAME_CHARS`). Both languages.
-- **DeepSeek's default model is `deepseek-flash`, which thinks** (#995; both
-  languages). `deepseek-chat`, the default before, is an old name DeepSeek still
-  answers with the same model, thinking off. So a call that names no model now
-  takes longer and writes more: over 48 trials, a median of 9 seconds a call
-  against 2, and about twice the cost, for answers closer to the experts'
-  (72.9% against 68.1%). `think=False` turns it off. The measurement is in
-  `spikes/deepseek-thinking/FINDINGS.md`.
 - **`think=` reaches DeepSeek** (#995; both languages), where it was ignored: an
   effort level as `reasoning_effort`, `True` and `False` as `thinking`.
 - **Two agents' default `max_tokens` is higher** (#995; both languages), since a

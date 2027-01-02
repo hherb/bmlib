@@ -269,7 +269,7 @@ Texts are embedded in batches of at most 512 tokens and 16 texts, a longer text
 in a batch of its own. The pinned llama.cpp reserves about 1 MB for each token
 of a batch, so a text of 8192 tokens still needs about 8 GB. Python needs no
 such cap: llama.cpp is fixed there from llama-cpp-python 0.3.37 on
-*(unreleased, #990)*.
+*(0.16.0, #990)*.
 
 `Embedder` is `Send` (checked at compile time), so it can live in Tauri's
 managed state.

@@ -155,7 +155,7 @@ its last piece is done, and one dropped while packing at once, so it never
 exceeds `total_items` (#673), as in Python.
 
 What a run loses is logged under `bmlib.context_processor.base`, as Python logs
-it *(unreleased, #958)*: a failed batch and a dropped item at ERROR, an
+it *(0.7.0, #958)*: a failed batch and a dropped item at ERROR, an
 oversized item skipped or truncated and the recursion ceiling at WARNING.
 
 ## The model-backed processor

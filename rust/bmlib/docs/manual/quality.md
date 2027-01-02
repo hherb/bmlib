@@ -248,7 +248,7 @@ its own flag, not the result.
 `get_stats()` counts every call. `assess_batch(&[StudyInput], min_confidence, progress)`
 loops over typed `StudyInput` records where Python takes dicts. `manager::assess`
 logs which tier ran and what it gave at DEBUG, under `bmlib.quality.manager`
-*(unreleased, #958)*.
+*(0.7.0, #958)*.
 `collapse_risk_of_bias` reduces the nine domains to `BiasRisk`'s five, worst
 rank winning, and is an `Err(UnknownBiasType)` for an item whose `bias_type`
 is none of the five.
@@ -804,7 +804,7 @@ constants (`DESIGN_SYSTEM_PROMPT`, `DESIGN_TASK_PROMPT`,
 (`ROB2_ALGORITHM_VERSION`). In `rob2_algorithm`, `questions(domain)` lists a
 domain's ids, `allowed_answers(question)` the answers a question allows (all
 five, but `[Y, PY, PN, N]` for 3.2; it panics on an unknown id, where Python
-raises `Rob2Error`), `risk_answer(question)` *(unreleased)* the side of it that
+raises `Rob2Error`), `risk_answer(question)` *(0.7.0)* the side of it that
 points to a risk of bias (`Answer::Y` or `Answer::N`; it panics likewise),
 `applicable_questions` those the answers so far open,
 `needs_escalation_decision` whether the assessor must decide, and
