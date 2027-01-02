@@ -8725,6 +8725,36 @@ undo.
   `sha256_hex`. `save` names folders and hashes the bytes, and records are
   the library's business.
 
+### A folder picked on a phone (#1009)
+
+StudyAnalyzer's iOS design (`docs/superpowers/specs/2027-01-01-ios-design.md`
+there, §4.1 and §4.3, approved 2027-01-01) sets the rule; these are the choices
+made building it.
+
+- **Two calls, not a flag.** `open_in` (`open_library_in`) is for a fresh pick
+  and may make a library; `find_in` (`find_library_in`) is for a folder
+  remembered from an earlier pick and never makes one, so a library that is
+  gone is reported. An app cannot pass the wrong flag at launch.
+- **A damaged or newer marker is not passed over.** A picked folder whose
+  marker is refused fails; the rule does not go on to its `Paper library`, and
+  makes none beside a library it could not read.
+- **A folder inside a library is refused as `NotALibrary`**, with the reason in
+  words, not as a new error kind: an app shows it as it shows any folder it
+  cannot use. It is tested only when a library would be made; a library that is
+  already there is used wherever it lies.
+- **How the inside of a library is known.** A folder above the picked one holds
+  a marker; or the picked folder is a paper's folder (its `records/` holds a
+  JSON file whose `format` is a library record's); or it holds such a folder,
+  so it is a library's `papers/`. The name `papers` alone is not evidence: a
+  user may have such a folder. **Not seen**: on iOS the grant ends at the
+  picked folder, so the folders above cannot be examined there (expected, not
+  measured on a device), and a folder that cannot be examined is no evidence.
+  An **empty** folder inside another app's library therefore passes on a
+  phone, and gets a library of its own; the app's *Made a new paper library*
+  message is what tells the user.
+- **The desktop's rule is unchanged**: `open` still makes an empty folder the
+  library itself.
+
 ## fulltext — a script's digits are printed as its own (#952)
 
 The JATS reader and the HTML converter ran `10<sup>3</sup>` into `103`, in what

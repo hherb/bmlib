@@ -262,6 +262,83 @@ fn open_matches_the_fixture() {
     }
 }
 
+/// Build a fixture case's `entries` under `root` (a `file` with its parent
+/// folders); `null` entries leave `root` missing.
+fn build_entries(root: &Path, case: &Value) {
+    let Some(entries) = case["entries"].as_array() else {
+        return;
+    };
+    std::fs::create_dir_all(root).unwrap();
+    for e in entries {
+        if let Some(d) = e["dir"].as_str() {
+            std::fs::create_dir_all(root.join(d)).unwrap();
+        } else {
+            let path = root.join(e["file"].as_str().unwrap());
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, e["text"].as_str().unwrap()).unwrap();
+        }
+    }
+}
+
+/// `root` itself for an empty `rel`, else the path below it.
+fn below(root: &Path, rel: &str) -> std::path::PathBuf {
+    if rel.is_empty() {
+        root.to_owned()
+    } else {
+        root.join(rel)
+    }
+}
+
+#[test]
+fn open_in_matches_the_fixture() {
+    for (i, case) in section("open_in").iter().enumerate() {
+        let name = case["name"].as_str().unwrap();
+        let base = std::env::temp_dir().join(format!("bmlib-open-in-{i}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let root = base.join("root");
+        build_entries(&root, case);
+        let picked = below(&root, case["picked"].as_str().unwrap());
+        let got = match case["op"].as_str().unwrap() {
+            "open_in" => Library::open_in(&picked).map(|c| (c.library, Some(c.made))),
+            "find_in" => Library::find_in(&picked).map(|library| (library, None)),
+            other => panic!("{name}: unknown op {other}"),
+        };
+        let want = &case["expect"];
+        match got {
+            Ok((library, made)) => {
+                assert!(want["error"].is_null(), "{name}: wanted {want}");
+                let at = below(&root, want["library"].as_str().unwrap());
+                assert_eq!(library.root(), at, "{name}");
+                assert_eq!(made, want["made"].as_bool(), "{name}: made");
+            }
+            Err(err) => {
+                let kind = match &err {
+                    LibraryError::NotALibrary { reason, .. } => {
+                        if let Some(wanted) = want["reason"].as_str() {
+                            assert_eq!(reason, wanted, "{name}");
+                        }
+                        "not_a_library"
+                    }
+                    LibraryError::NewerLibrary { version } => {
+                        assert_eq!(Some(*version), want["version"].as_u64(), "{name}");
+                        "newer"
+                    }
+                    LibraryError::Unreachable { .. } => "unreachable",
+                    LibraryError::Io { .. } => "io",
+                    other => panic!("{name}: unexpected {other:?}"),
+                };
+                assert_eq!(Some(kind), want["error"].as_str(), "{name}: {err:?}");
+            }
+        }
+        // What the call left on disk: a refusal and `find_in` make nothing.
+        if let Some(after) = case["after"].as_array() {
+            let after: Vec<&str> = after.iter().map(|p| p.as_str().unwrap()).collect();
+            assert_eq!(tree(&root), after, "{name}: the tree afterwards");
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
 /// The sample library copied to a fresh temporary directory (nothing writes into the fixture).
 /// Returns the base directory to remove and the opened library.
 fn sample_library(tag: &str) -> (std::path::PathBuf, Library) {

@@ -6,6 +6,14 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **`library`: which folder is the library when the user picks one on a phone**
+  (#1009). `open_library_in(picked)` uses `picked` if it holds the marker, else
+  its folder `Paper library` if that does, else makes `Paper library` and a
+  library in it, and says which (`Chosen.made`). `find_library_in(picked)`
+  finds by the first two rules and never makes one. `open_library` is unchanged.
+
 ## [0.16.0] — 2027-01-02
 
 **OpenAI's GPT-5 and GPT-6 models work, and a call's cost is a price or not

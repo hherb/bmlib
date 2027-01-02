@@ -59,7 +59,7 @@ The crate itself is not on crates.io (`publish = false`).
 | `crossref_retraction_requests(dois, mailto) -> CrossrefRequests` | function | Batched Crossref URLs (50 DOIs, at most 4,000 characters) with the DOIs each covers; `unsendable` DOIs (a comma) get `crossref: nil` |
 | `parse_crossref_retraction_response(status, body, requested_dois) -> [doi: CrossrefResult]` | function | `Served` (carrying its normalised DOI: `retraction_status` reads it as no answer for any other paper, #508), `NotKnown` or `Unreachable`, keyed by the normalised DOI (doi.org prefix stripped, lower-cased: the same strings as each batch's `dois`). A failed batch makes every DOI in it `Unreachable`. The app owns the transport and the pacing |
 | `build_retraction_index(csv, data_as_of) -> RetractionIndexBuild`, `RetractionIndex` | function, object | The Retraction Watch export as one file: `to_bytes()` to store, `RetractionIndex.fromBytes` to reopen, `lookup(doi, pmid)` (`nil` = not consulted), `data_as_of()`, `notice_count()`. Throws `RetractionIndexError.Unusable` — read it as "not consulted". A download truncated on a row boundary still builds: compare `notice_count()` with the index it replaces |
-| `PaperLibrary`, `LibraryScan` and their records | objects | The shared paper library (`bmlib::library`): `PaperLibrary.open(root:)` a folder, then `scan`, `read` (digest checked), `save`, `recordUse`, `release`, `removeFile`, `removeFolder`. `scan()` gives a `LibraryScan` with `folders`, `problems`, `find(ids)`, `findDigest`, `group`, `usedBy`, and for an app's own lookup chain `newestSource(ids, kind)` and `listsUse(who, file)`. Throws `LibraryError`. See "The shared paper library" below |
+| `PaperLibrary`, `LibraryScan` and their records | objects | The shared paper library (`bmlib::library`): `PaperLibrary.open(root:)` a folder (on iOS `library_open_in(picked)` for a fresh pick and `PaperLibrary.findIn(picked:)` for a resolved bookmark, below), then `scan`, `read` (digest checked), `save`, `recordUse`, `release`, `removeFile`, `removeFolder`. `scan()` gives a `LibraryScan` with `folders`, `problems`, `find(ids)`, `findDigest`, `group`, `usedBy`, and for an app's own lookup chain `newestSource(ids, kind)` and `listsUse(who, file)`. Throws `LibraryError`. See "The shared paper library" below |
 | `paper_ids_canonical(pmid, doi, pmcid)`, `installation_new(app, id, label)` | functions | bmlib's validating constructors, to check values before storing them. Throw `LibraryError.BadIdentifier` / `.BadInstallation` |
 | `library_ids(pmid, doi, pmcid)`, `paper_ids_contradiction(theirs, ours)` | functions | The full-text service's library rules for an app's own lookup chain (#784): a request's identifiers, each made canonical on its own (`LibraryIds`, never throws), and the first field on which two sets name different papers (`IdContradiction`) |
 | `ForeignHttpClient`, `BmlibFullTextService` | sketch | **Behind the non-default `http-sketch` feature, so in no binary or binding the apps ship** (#492). The app's transport adapted to bmlib's `HttpClient`, and a probe of the round trip |
@@ -90,13 +90,21 @@ the type the default, and the Android build breaks. CI's `ffi` job runs
 The contract is bmlib's `tests/fixtures/library_cases.json` and the sample
 library `tests/fixtures/library/sample/`. This crate's tests
 (`src/library_tests.rs`) run the fixture's identifier, installation, open,
-scan, find, find_digest, group, read, `save_scenarios`, `component` and
+`open_in`, scan, find, find_digest, group, read, `save_scenarios`, `component` and
 (Unix only) `special_entries` cases through the FFI. The two other sections,
 `folder_names` and `records`, test functions the FFI does not export. The
 rules are bmlib's manual (`docs/manual/library.md`).
 
 - **Every `PaperLibrary` call but `root` does disk I/O on the calling thread.**
   Call them off the main thread.
+- **On iOS the user picks a folder, and bmlib says which folder is the
+  library** (#1009), so that two apps come to the same one: `picked` if it
+  holds the marker, else its folder `Paper library`, else that folder is made.
+  Call `library_open_in(picked)` after a pick and tell the user whether
+  `made` is set (a second app that made a library instead of finding the first
+  app's has picked another folder). Keep the bookmark of the picked folder,
+  and after resolving it call `PaperLibrary.findIn(picked:)`, which never makes
+  a library: one that is gone is an error to show, not an empty library.
 - **`root` is a path.** On Apple platforms, it is the path of the resolved
   security-scoped bookmark. The app keeps the bookmark's access for as long as
   it uses the library.

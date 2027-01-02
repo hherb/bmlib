@@ -63,10 +63,12 @@ from bmlib.library import (
     canonical_ids,
     find,
     find_digest,
+    find_library_in,
     folder_name,
     folder_name_numbered,
     group,
     open_library,
+    open_library_in,
     parse_record,
     render_record,
     sha256_hex,
@@ -210,6 +212,51 @@ def test_open(case: dict[str, Any], tmp_path: Path) -> None:
         open_library(root)
     if expect == "newer":
         assert err.value.version == case["version"]  # type: ignore[attr-defined]
+
+
+_OPEN_IN_ERRORS: dict[str, type[LibraryError]] = {
+    "newer": NewerLibrary,
+    "not_a_library": NotALibrary,
+    "unreachable": Unreachable,
+    "io": Io,
+}
+
+
+@pytest.mark.parametrize("case", _cases("open_in"))
+def test_open_in(case: dict[str, Any], tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    if case["entries"] is not None:
+        root.mkdir()
+        for e in case["entries"]:
+            if "dir" in e:
+                (root / e["dir"]).mkdir(parents=True, exist_ok=True)
+            else:
+                (root / e["file"]).parent.mkdir(parents=True, exist_ok=True)
+                (root / e["file"]).write_text(e["text"], encoding="utf-8")
+    picked = root / case["picked"]
+    want = case["expect"]
+    assert set(want) <= {"library", "made", "error", "reason", "version"}
+    made: bool | None = None
+    try:
+        if case["op"] == "open_in":
+            chosen = open_library_in(picked)
+            lib, made = chosen.library, chosen.made
+        else:
+            assert case["op"] == "find_in"
+            lib = find_library_in(picked)
+    except LibraryError as err:
+        assert type(err) is _OPEN_IN_ERRORS[want["error"]], err
+        if "reason" in want:
+            assert err.reason == want["reason"]  # type: ignore[attr-defined]
+        if "version" in want:
+            assert err.version == want["version"]  # type: ignore[attr-defined]
+    else:
+        assert "error" not in want, lib.root
+        assert lib.root == root / want["library"]
+        assert made == want.get("made")
+    # What the call left on disk: a refusal and find_library_in make nothing.
+    if "after" in case:
+        assert _tree(root) == case["after"]
 
 
 @pytest.mark.parametrize("version", [1, 99])

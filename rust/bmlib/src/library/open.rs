@@ -21,15 +21,27 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use super::files::{
-    create_dir_new, exists, first_user_entry, io_error, is_dir_following_links, read_bytes,
-    sha256_hex, write_once,
+    create_dir_new, exists, file_name, first_user_entry, io_error, is_dir_following_links,
+    list_names, read_bytes, sha256_hex, write_once,
 };
-use super::{LibraryError, LIBRARY_FORMAT, LIBRARY_VERSION, MARKER_FILE, PAPERS_DIR};
+use super::{
+    LibraryError, LIBRARY_FOLDER, LIBRARY_FORMAT, LIBRARY_VERSION, MARKER_FILE, PAPERS_DIR,
+    RECORDS_DIR, RECORD_FORMAT,
+};
 
 /// A user-chosen folder of papers, opened and checked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Library {
     root: PathBuf,
+}
+
+/// The library in a folder the user picked ([`Library::open_in`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Chosen {
+    /// The library: the picked folder itself, or its [`LIBRARY_FOLDER`].
+    pub library: Library,
+    /// Whether this call made the library; `false` when it was there already.
+    pub made: bool,
 }
 
 /// The marker file's content, field order fixed as written.
@@ -76,6 +88,75 @@ fn check_marker(root: &Path, bytes: &[u8]) -> Result<(), LibraryError> {
     Ok(())
 }
 
+/// Refuse a `root` that is missing or not a folder, as
+/// [`LibraryError::Unreachable`].
+fn check_reachable(root: &Path) -> Result<(), LibraryError> {
+    if is_dir_following_links(root) {
+        return Ok(());
+    }
+    // The root is followed through links, so an unplugged drive behind one is
+    // not there.
+    let reason = if root.exists() {
+        "not a folder"
+    } else {
+        "no such folder"
+    };
+    Err(LibraryError::Unreachable {
+        path: root.to_owned(),
+        reason: reason.to_owned(),
+    })
+}
+
+/// Whether `dir` holds a marker file, valid or not.
+fn holds_marker(dir: &Path) -> Result<bool, LibraryError> {
+    let marker = dir.join(MARKER_FILE);
+    exists(&marker).map_err(|e| io_error(&marker, &e, false))
+}
+
+/// Whether `dir` is a paper's folder of a library: its `records/` holds a
+/// record of ours. Anything that cannot be read is no evidence of one.
+fn is_paper_folder(dir: &Path) -> bool {
+    let records = dir.join(RECORDS_DIR);
+    list_names(&records).unwrap_or_default().iter().any(|name| {
+        read_bytes(&records.join(name))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .is_some_and(|value| value["format"].as_str() == Some(RECORD_FORMAT))
+    })
+}
+
+/// Why `picked` can be seen to lie inside a library, where a new library would
+/// be one within another; `None` when nothing shows it.
+///
+/// A folder above `picked` holds a marker, or `picked` is a paper's folder, or
+/// it holds one (so it is a library's `papers/`). The second and third are
+/// what works on iOS, whose grant ends at the picked folder: a folder above
+/// that cannot be examined is no evidence, so an empty folder inside another
+/// app's library passes there.
+fn inside_a_library(picked: &Path) -> Result<Option<String>, LibraryError> {
+    let absolute = std::path::absolute(picked).unwrap_or_else(|_| picked.to_owned());
+    let above = absolute
+        .ancestors()
+        .skip(1)
+        .find(|dir| exists(&dir.join(MARKER_FILE)).unwrap_or(false));
+    if let Some(library) = above {
+        return Ok(Some(format!(
+            "the folder is inside a library ({})",
+            file_name(library)
+        )));
+    }
+    if is_paper_folder(picked) {
+        return Ok(Some(
+            "the folder is a paper's folder inside a library".to_owned(),
+        ));
+    }
+    let names = list_names(picked).map_err(|e| io_error(picked, &e, false))?;
+    Ok(names
+        .iter()
+        .find(|name| is_paper_folder(&picked.join(name)))
+        .map(|name| format!("the folder holds a library's papers (found {name})")))
+}
+
 impl Library {
     /// Open the library at `root`, creating the marker and `papers/` in an
     /// empty folder.
@@ -91,21 +172,84 @@ impl Library {
     /// a regular file, `papers/` is not a folder itself (#761), or either
     /// cannot be read or examined.
     pub fn open(root: &Path) -> Result<Library, LibraryError> {
-        if !is_dir_following_links(root) {
-            // The root is followed through links, so an unplugged drive behind
-            // one is not there.
-            let reason = if root.exists() {
-                "not a folder"
-            } else {
-                "no such folder"
-            };
-            return Err(LibraryError::Unreachable {
-                path: root.to_owned(),
-                reason: reason.to_owned(),
+        Self::open_at(root, true)
+    }
+
+    /// The library in the folder the user picked, made if there is none: the
+    /// rule for a platform whose folder picker makes no folders (iOS), where
+    /// two apps must come to the same folder from the same pick. In this
+    /// order:
+    ///
+    /// 1. `picked` holds a marker: it is the library;
+    /// 2. its folder [`LIBRARY_FOLDER`] holds a marker: that is the library;
+    /// 3. otherwise [`LIBRARY_FOLDER`] is made in `picked`, and a library in
+    ///    it, as [`Library::open`] makes one.
+    ///
+    /// Unlike [`Library::open`], an empty `picked` is not made a library
+    /// itself. [`Chosen::made`] says which happened.
+    ///
+    /// # Errors
+    ///
+    /// What [`Library::open`] returns, for `picked` or for the folder used;
+    /// and [`LibraryError::NotALibrary`] when there is no library yet and
+    /// `picked` can be seen to lie inside one (a folder above it holds a
+    /// marker, or it is a library's `papers/` or a paper's folder), since a
+    /// library would be made within a library.
+    pub fn open_in(picked: &Path) -> Result<Chosen, LibraryError> {
+        if let Some(library) = Self::existing_in(picked)? {
+            return Ok(Chosen {
+                library,
+                made: false,
             });
         }
+        if let Some(reason) = inside_a_library(picked)? {
+            return Err(not_a_library(picked, reason));
+        }
+        let folder = picked.join(LIBRARY_FOLDER);
+        create_dir_new(&folder).map_err(|e| io_error(&folder, &e, true))?;
+        Ok(Chosen {
+            library: Self::open(&folder)?,
+            made: true,
+        })
+    }
+
+    /// The library already in the folder the user picked, by rules 1 and 2 of
+    /// [`Library::open_in`]. It never makes a library, so one that is gone is
+    /// reported and not replaced by an empty one: the call for a folder
+    /// remembered from an earlier pick. A `papers/` missing from the library
+    /// found is made, as [`Library::open`] makes it.
+    ///
+    /// # Errors
+    ///
+    /// [`LibraryError::NotALibrary`] when neither folder holds a marker;
+    /// otherwise what [`Library::open`] returns for a folder that holds one.
+    pub fn find_in(picked: &Path) -> Result<Library, LibraryError> {
+        Self::existing_in(picked)?.ok_or_else(|| {
+            not_a_library(
+                picked,
+                format!("neither the folder nor its {LIBRARY_FOLDER} holds {MARKER_FILE}"),
+            )
+        })
+    }
+
+    /// The library `picked` or its [`LIBRARY_FOLDER`] already holds, the
+    /// first of the two with a marker; `None` when neither has one.
+    fn existing_in(picked: &Path) -> Result<Option<Library>, LibraryError> {
+        check_reachable(picked)?;
+        for dir in [picked.to_owned(), picked.join(LIBRARY_FOLDER)] {
+            if holds_marker(&dir)? {
+                return Self::open_at(&dir, false).map(Some);
+            }
+        }
+        Ok(None)
+    }
+
+    /// [`Library::open`], or with `make` off the same for a folder that holds
+    /// a marker: one without is then [`LibraryError::NotALibrary`].
+    fn open_at(root: &Path, make: bool) -> Result<Library, LibraryError> {
+        check_reachable(root)?;
         let marker = root.join(MARKER_FILE);
-        let marker_exists = || exists(&marker).map_err(|e| io_error(&marker, &e, false));
+        let marker_exists = || holds_marker(root);
         let user_entry = if marker_exists()? {
             None
         } else {
@@ -122,6 +266,11 @@ impl Library {
             return Err(not_a_library(
                 root,
                 format!("the folder is not empty (found {first}) and has no {MARKER_FILE}"),
+            ));
+        } else if !make {
+            return Err(not_a_library(
+                root,
+                format!("the folder has no {MARKER_FILE}"),
             ));
         } else {
             let mut text = serde_json::to_string_pretty(&Marker {

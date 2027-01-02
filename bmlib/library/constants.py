@@ -28,6 +28,8 @@ RECORD_VERSION = 1
 """The record layout version this code reads and writes."""
 MARKER_FILE = "bmlib-library.json"
 """The marker file that makes a folder a library."""
+LIBRARY_FOLDER = "Paper library"
+"""The folder ``open_library_in`` looks for, and makes, in the folder the user picked."""
 PAPERS_DIR = "papers"
 """The folder holding one sub-folder per paper."""
 RECORDS_DIR = "records"

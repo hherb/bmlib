@@ -17,7 +17,8 @@
 //! A shared folder of research papers that several apps read and write.
 //!
 //! Identifiers, source kinds, installations and folder names; records; opening
-//! a library ([`Library::open`]); reading it ([`Library::scan`], [`find`],
+//! a library ([`Library::open`], or [`Library::open_in`] and
+//! [`Library::find_in`] for a folder picked on a phone); reading it ([`Library::scan`], [`find`],
 //! [`find_digest`], [`group`], [`Library::read`]); and writing it
 //! ([`Library::save`], [`Library::record_use`], [`Library::release`] and the
 //! manual clear, [`Library::remove_file`] and [`Library::remove_folder`]).
@@ -43,7 +44,7 @@ pub(crate) use files::component;
 pub use files::sha256_hex;
 pub use ids::{Installation, PaperIds, PaperInfo, SourceKind};
 pub use names::{folder_name, folder_name_numbered};
-pub use open::Library;
+pub use open::{Chosen, Library};
 pub use record::{parse_record, render_record, FileEntry, Record, RecordProblem};
 pub use retraction_watch::{
     export_name, parse_export_name, parse_export_record, render_export_record, ExportCopy,
@@ -62,6 +63,9 @@ pub const RECORD_FORMAT: &str = "bmlib-library-record";
 pub const RECORD_VERSION: u32 = 1;
 /// The marker file that makes a folder a library.
 pub const MARKER_FILE: &str = "bmlib-library.json";
+/// The folder [`Library::open_in`] looks for, and makes, in the folder the
+/// user picked.
+pub const LIBRARY_FOLDER: &str = "Paper library";
 /// The folder holding one sub-folder per paper.
 pub const PAPERS_DIR: &str = "papers";
 /// The folder inside a paper's folder holding one record per installation.

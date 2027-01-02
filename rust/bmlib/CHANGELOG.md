@@ -9,6 +9,16 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
+### Added
+
+- **`library`: which folder is the library when the user picks one on a phone**
+  (#1009). `Library::open_in(picked)` uses `picked` if it holds the marker, else
+  its folder `Paper library` (`LIBRARY_FOLDER`) if that does, else makes
+  `Paper library` and a library in it, and says which (`Chosen::made`).
+  `Library::find_in(picked)` finds by the first two rules and never makes one.
+  `Library::open` is unchanged. In bmlib-ffi: `library_open_in` and
+  `PaperLibrary::find_in`.
+
 ## [0.7.0] - 2027-01-02
 
 Released with the Python library's 0.16.0, from the same merge commit. **OpenAI's

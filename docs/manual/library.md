@@ -27,6 +27,17 @@ My Papers/
 
 - **The marker** makes a folder a library. `open_library` writes it into an
   empty folder; it refuses a folder holding anything else.
+- **A folder picked on a phone.** iOS's folder picker makes no folders, and
+  *On My iPhone* can be empty, so there `open_library_in(picked)` decides, the
+  same for every app: `picked` if it holds the marker; else its folder
+  `Paper library` (`LIBRARY_FOLDER`) if that does; else it makes
+  `Paper library` and a library in it. `Chosen.made` says whether it found or
+  made one, for the app to tell the user. It refuses, as `NotALibrary`, a
+  `Paper library` holding other things, and a folder seen to lie inside a
+  library (a folder above it holds a marker, or it is a library's `papers/` or
+  a paper's folder). `find_library_in(picked)` applies the first two rules only
+  and makes no library: use it for a folder remembered from an earlier pick, so
+  that a library that is gone is reported and not replaced by an empty one.
 - **One folder per paper**, named `year author – title (ID)` by `folder_name`
   (at most 150 UTF-8 bytes, valid on macOS, Windows and Linux).
 - **Source files are write-once.** The name carries the start of the content's
@@ -96,7 +107,8 @@ lib.remove_folder(file.folder)
 ```
 
 The calls are those of the Rust manual's table, with Python's spelling:
-`open_library(root)`, `lib.root`, `lib.scan()`, `find(scan, ids)`,
+`open_library(root)`, `open_library_in(picked)`, `find_library_in(picked)`,
+`lib.root`, `lib.scan()`, `find(scan, ids)`,
 `find_digest(scan, sha256, kind=None)`, `group(scan)`, `lib.read(file)`,
 `lib.save(who, paper, data, kind, origin)`, `lib.record_use(who, paper, file)`
 (note a file another app saved in my record), `lib.release(who, file)`,
@@ -453,6 +465,7 @@ identifier, the cache keeps everything, as without a library.
 | Python | Rust |
 |---|---|
 | `open_library(root)` | `Library::open(root)` |
+| `open_library_in(picked)`, `find_library_in(picked)` | `Library::open_in(picked)`, `Library::find_in(picked)` |
 | exception `X` | `LibraryError::X { .. }` |
 | `canonical_ids(..)` | `PaperIds::canonical(..)` |
 | `Problem(kind="unreadable_record", ..)` | `Problem::UnreadableRecord { .. }` |
