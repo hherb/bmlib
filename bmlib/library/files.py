@@ -252,6 +252,16 @@ def _lstat(path: Path) -> os.stat_result | None:
         return None
 
 
+def file_len(path: Path) -> int:
+    """The size in bytes of what is at *path* itself (a link is not followed), 0 when nothing
+    is there.
+
+    :raises OSError: *path* cannot be examined (:func:`_lstat`).
+    """
+    found = _lstat(path)
+    return 0 if found is None else found.st_size
+
+
 def is_dir(path: Path) -> bool:
     """Whether *path* is a directory itself, not a symbolic link to one.
 

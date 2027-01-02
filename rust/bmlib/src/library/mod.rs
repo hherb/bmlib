@@ -18,8 +18,9 @@
 //!
 //! Identifiers, source kinds, installations and folder names; records; opening
 //! a library ([`Library::open`], or [`Library::open_in`] and
-//! [`Library::find_in`] for a folder picked on a phone); reading it ([`Library::scan`], [`find`],
-//! [`find_digest`], [`group`], [`Library::read`]); and writing it
+//! [`Library::find_in`] for a folder picked on a phone); reading it
+//! ([`Library::scan`], [`find`], [`find_digest`], [`group`],
+//! [`Library::read`]); and writing it
 //! ([`Library::save`], [`Library::record_use`], [`Library::release`] and the
 //! manual clear, [`Library::remove_file`] and [`Library::remove_folder`]).
 //! Only the private `files` module touches the file system. The module needs no
@@ -66,6 +67,10 @@ pub const MARKER_FILE: &str = "bmlib-library.json";
 /// The folder [`Library::open_in`] looks for, and makes, in the folder the
 /// user picked.
 pub const LIBRARY_FOLDER: &str = "Paper library";
+/// The largest file [`Library::open_in`] reads to see whether it is a
+/// library's record, in bytes. The picked folder may hold any app's files, and
+/// a record is a few kilobytes.
+pub const MAX_RECORD_PROBE_BYTES: u64 = 1024 * 1024;
 /// The folder holding one sub-folder per paper.
 pub const PAPERS_DIR: &str = "papers";
 /// The folder inside a paper's folder holding one record per installation.

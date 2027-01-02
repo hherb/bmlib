@@ -16,8 +16,10 @@ The Python library is documented separately, in the repository's
   its folder `Paper library` (`LIBRARY_FOLDER`) if that does, else makes
   `Paper library` and a library in it, and says which (`Chosen::made`).
   `Library::find_in(picked)` finds by the first two rules and never makes one.
-  `Library::open` is unchanged. In bmlib-ffi: `library_open_in` and
-  `PaperLibrary::find_in`.
+  `Library::open` is unchanged. No library is made in a folder seen to lie
+  inside one; to see that, the only files read are `.json` files of at most
+  `MAX_RECORD_PROBE_BYTES`, in the picked folder and in folders named
+  `records`. In bmlib-ffi: `library_open_in` and `PaperLibrary::find_in`.
 
 ## [0.7.0] - 2027-01-02
 

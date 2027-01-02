@@ -12,7 +12,11 @@ All notable changes to bmlib are documented here. The format is based on
   (#1009). `open_library_in(picked)` uses `picked` if it holds the marker, else
   its folder `Paper library` if that does, else makes `Paper library` and a
   library in it, and says which (`Chosen.made`). `find_library_in(picked)`
-  finds by the first two rules and never makes one. `open_library` is unchanged.
+  finds by the first two rules and never makes one. `open_library` is
+  unchanged. No library is made in a folder seen to lie inside one; to see
+  that, the only files read are `.json` files of at most
+  `MAX_RECORD_PROBE_BYTES`, in the picked folder and in folders named
+  `records`.
 
 ## [0.16.0] — 2027-01-02
 

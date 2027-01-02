@@ -38,6 +38,7 @@ import pytest
 from bmlib.library import (
     CORRUPT_SUFFIX,
     MAX_FOLDER_NAME_BYTES,
+    MAX_RECORD_PROBE_BYTES,
     BadIdentifier,
     BadInstallation,
     BadName,
@@ -235,7 +236,7 @@ def test_open_in(case: dict[str, Any], tmp_path: Path) -> None:
                 (root / e["file"]).write_text(e["text"], encoding="utf-8")
     picked = root / case["picked"]
     want = case["expect"]
-    assert set(want) <= {"library", "made", "error", "reason", "version"}
+    assert set(want) <= {"library", "made", "error", "reason", "version", "at"}
     made: bool | None = None
     try:
         if case["op"] == "open_in":
@@ -250,6 +251,8 @@ def test_open_in(case: dict[str, Any], tmp_path: Path) -> None:
             assert err.reason == want["reason"]  # type: ignore[attr-defined]
         if "version" in want:
             assert err.version == want["version"]  # type: ignore[attr-defined]
+        if "at" in want:
+            assert err.path == root / want["at"]  # type: ignore[attr-defined]
     else:
         assert "error" not in want, lib.root
         assert lib.root == root / want["library"]
@@ -257,6 +260,36 @@ def test_open_in(case: dict[str, Any], tmp_path: Path) -> None:
     # What the call left on disk: a refusal and find_library_in make nothing.
     if "after" in case:
         assert _tree(root) == case["after"]
+
+
+@pytest.mark.parametrize(("extra", "refused"), [(0, True), (1, False)])
+def test_a_file_too_large_to_be_a_record_is_not_read(
+    extra: int, refused: bool, tmp_path: Path
+) -> None:
+    # At the limit the record is read, and the folder is a paper's. One byte more and it is
+    # some app's large file: not read, so no evidence.
+    text = '{"format": "bmlib-library-record", "version": 1}'
+    (tmp_path / "records").mkdir()
+    (tmp_path / "records" / "big.json").write_text(
+        text.ljust(MAX_RECORD_PROBE_BYTES + extra), encoding="utf-8"
+    )
+    if refused:
+        with pytest.raises(NotALibrary):
+            open_library_in(tmp_path)
+    else:
+        assert open_library_in(tmp_path).made
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a symbolic link needs a privilege on Windows")
+def test_a_link_into_a_library_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "lib").mkdir()
+    library = open_library(tmp_path / "lib")
+    link = tmp_path / "link"
+    link.symlink_to(library.root / "papers", target_is_directory=True)
+    with pytest.raises(NotALibrary):
+        open_library_in(link)
+    # Nothing is made through the link.
+    assert _tree(tmp_path / "lib") == ["bmlib-library.json", "papers/"]
 
 
 @pytest.mark.parametrize("version", [1, 99])

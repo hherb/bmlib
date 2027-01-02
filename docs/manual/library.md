@@ -34,8 +34,10 @@ My Papers/
   `Paper library` and a library in it. `Chosen.made` says whether it found or
   made one, for the app to tell the user. It refuses, as `NotALibrary`, a
   `Paper library` holding other things, and a folder seen to lie inside a
-  library (a folder above it holds a marker, or it is a library's `papers/` or
-  a paper's folder). `find_library_in(picked)` applies the first two rules only
+  library: a folder above it holds a marker, or it is a library's `papers/`, a
+  paper's folder, the Retraction Watch folder or a `records/` (known by a
+  record in it, a `.json` file of at most `MAX_RECORD_PROBE_BYTES`; no larger
+  file and no other name is read, the folder being any app's). `find_library_in(picked)` applies the first two rules only
   and makes no library: use it for a folder remembered from an earlier pick, so
   that a library that is gone is reported and not replaced by an empty one.
 - **One folder per paper**, named `year author – title (ID)` by `folder_name`

@@ -30,6 +30,9 @@ MARKER_FILE = "bmlib-library.json"
 """The marker file that makes a folder a library."""
 LIBRARY_FOLDER = "Paper library"
 """The folder ``open_library_in`` looks for, and makes, in the folder the user picked."""
+MAX_RECORD_PROBE_BYTES = 1024 * 1024
+"""The largest file ``open_library_in`` reads to see whether it is a library's record, in
+bytes. The picked folder may hold any app's files, and a record is a few kilobytes."""
 PAPERS_DIR = "papers"
 """The folder holding one sub-folder per paper."""
 RECORDS_DIR = "records"

@@ -639,9 +639,12 @@ fn open_in_matches_the_fixture() {
             }
             Err(err) => {
                 let kind = match &err {
-                    LibraryError::NotALibrary { reason, .. } => {
+                    LibraryError::NotALibrary { reason, path } => {
                         if let Some(wanted) = want["reason"].as_str() {
                             assert_eq!(reason, wanted, "{name}");
+                        }
+                        if let Some(at) = want["at"].as_str() {
+                            assert_eq!(path, &below(at), "{name}: the folder named");
                         }
                         "not_a_library"
                     }
@@ -655,6 +658,11 @@ fn open_in_matches_the_fixture() {
                 };
                 assert_eq!(Some(kind), want["error"].as_str(), "{name}: {err:?}");
             }
+        }
+        // What the call left on disk: a refusal and `find_in` make nothing.
+        if let Some(after) = case["after"].as_array() {
+            let after: Vec<&str> = after.iter().map(|p| p.as_str().unwrap()).collect();
+            assert_eq!(tree(&root), after, "{name}: the tree afterwards");
         }
         let _ = std::fs::remove_dir_all(base);
     }

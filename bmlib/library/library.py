@@ -24,10 +24,12 @@ from pathlib import Path
 
 from bmlib._strict_json import strict_json_loads
 from bmlib.library.constants import (
+    EXPORT_RECORD_FORMAT,
     LIBRARY_FOLDER,
     LIBRARY_FORMAT,
     LIBRARY_VERSION,
     MARKER_FILE,
+    MAX_RECORD_PROBE_BYTES,
     PAPERS_DIR,
     RECORD_FORMAT,
     RECORDS_DIR,
@@ -37,6 +39,7 @@ from bmlib.library.errors import FileClash, NewerLibrary, NotALibrary, Unreachab
 from bmlib.library.files import (
     create_dir_new,
     exists,
+    file_len,
     first_user_entry,
     io_error,
     is_dir_following_links,
@@ -167,57 +170,77 @@ def _check_reachable(root: Path) -> None:
         raise Unreachable(root, "not a folder" if root.exists() else "no such folder")
 
 
-def _is_paper_folder(directory: Path) -> bool:
-    """Whether *directory* is a paper's folder of a library: its ``records/`` holds a record
-    of ours. Anything that cannot be read is no evidence of one."""
-    records = directory / RECORDS_DIR
+def _holds_record(directory: Path) -> bool:
+    """Whether *directory* holds a record a library writes, a paper's or the Retraction Watch
+    folder's: a ``.json`` file whose ``format`` is one of theirs. So *directory* is a
+    ``records/`` folder of a library.
+
+    The folder may be any app's, so a file is read only when it is named ``.json`` and no
+    larger than ``MAX_RECORD_PROBE_BYTES``, and anything that cannot be listed, read or
+    parsed is no evidence.
+    """
     try:
-        names = list_names(records)
+        names = list_names(directory)
     except OSError:
         return False
     for name in names:
+        if not name.endswith(".json"):
+            continue
+        path = directory / name
         try:
-            value = strict_json_loads(read_bytes(records / name).decode("utf-8"))
+            if file_len(path) > MAX_RECORD_PROBE_BYTES:
+                continue
+            value = strict_json_loads(read_bytes(path).decode("utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(value, dict) and value.get("format") == RECORD_FORMAT:
+        if isinstance(value, dict) and value.get("format") in (
+            RECORD_FORMAT,
+            EXPORT_RECORD_FORMAT,
+        ):
             return True
     return False
 
 
-def _marker_above(picked: Path) -> Path | None:
-    """The nearest folder above *picked* that holds a marker. One that cannot be examined is
-    no evidence: on iOS the grant ends at the picked folder."""
-    for directory in picked.absolute().parents:
+def _marker_above(picked: Path) -> bool:
+    """Whether a folder above *picked* (links resolved) holds a marker. One that cannot be
+    examined is no evidence: on iOS the grant ends at the picked folder."""
+    try:
+        resolved = picked.resolve()
+    except (OSError, RuntimeError):  # a loop of links
+        resolved = picked.absolute()
+    for directory in resolved.parents:
         try:
             if exists(directory / MARKER_FILE):
-                return directory
+                return True
         except OSError:
             continue
-    return None
+    return False
 
 
 def _inside_a_library(picked: Path) -> str | None:
     """Why *picked* can be seen to lie inside a library, where a new library would be one
     within another; ``None`` when nothing shows it.
 
-    A folder above *picked* holds a marker, or *picked* is a paper's folder, or it holds one
-    (so it is a library's ``papers/``). The second and third are what works on iOS
-    (:func:`_marker_above`), so an empty folder inside another app's library passes there.
+    A folder above *picked* holds a marker; or *picked* is a ``records/`` folder of a library;
+    or its own ``records/`` is one, so it is a paper's folder or the Retraction Watch folder;
+    or a folder in it has one, so it is a library's ``papers/``. All but the first are what
+    works on iOS (:func:`_marker_above`). So a folder inside another app's library passes
+    there when it holds no record that can be read, an empty one above all.
 
     :raises Io: *picked* cannot be listed.
     """
-    above = _marker_above(picked)
-    if above is not None:
-        return f"the folder is inside a library ({above.name})"
-    if _is_paper_folder(picked):
-        return "the folder is a paper's folder inside a library"
+    if _marker_above(picked):
+        return f"the folder is inside a library (a folder above it holds {MARKER_FILE})"
+    if _holds_record(picked):
+        return "the folder holds a library's records"
+    if _holds_record(picked / RECORDS_DIR):
+        return "the folder is inside a library (its records hold a library's records)"
     try:
         names = list_names(picked)
     except OSError as e:
         raise io_error(picked, e, write=False) from e
     for name in names:
-        if _is_paper_folder(picked / name):
+        if _holds_record(picked / name / RECORDS_DIR):
             return f"the folder holds a library's papers (found {name})"
     return None
 
@@ -247,8 +270,8 @@ def open_library_in(picked: Path) -> Chosen:
 
     :raises NotALibrary: besides :func:`open_library`'s reasons, there is no library yet and
         *picked* can be seen to lie inside one (a folder above it holds a marker, or it is a
-        library's ``papers/`` or a paper's folder), since a library would be made within a
-        library.
+        library's ``papers/``, a paper's folder, the Retraction Watch folder or a
+        ``records/``), since a library would be made within a library.
     :raises LibraryError: what :func:`open_library` raises, for *picked* or the folder used.
     """
     library = _existing_in(picked)

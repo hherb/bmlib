@@ -21,12 +21,12 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use super::files::{
-    create_dir_new, exists, file_name, first_user_entry, io_error, is_dir_following_links,
+    create_dir_new, exists, file_len, first_user_entry, io_error, is_dir_following_links,
     list_names, read_bytes, sha256_hex, write_once,
 };
 use super::{
-    LibraryError, LIBRARY_FOLDER, LIBRARY_FORMAT, LIBRARY_VERSION, MARKER_FILE, PAPERS_DIR,
-    RECORDS_DIR, RECORD_FORMAT,
+    LibraryError, EXPORT_RECORD_FORMAT, LIBRARY_FOLDER, LIBRARY_FORMAT, LIBRARY_VERSION,
+    MARKER_FILE, MAX_RECORD_PROBE_BYTES, PAPERS_DIR, RECORDS_DIR, RECORD_FORMAT,
 };
 
 /// A user-chosen folder of papers, opened and checked.
@@ -113,47 +113,65 @@ fn holds_marker(dir: &Path) -> Result<bool, LibraryError> {
     exists(&marker).map_err(|e| io_error(&marker, &e, false))
 }
 
-/// Whether `dir` is a paper's folder of a library: its `records/` holds a
-/// record of ours. Anything that cannot be read is no evidence of one.
-fn is_paper_folder(dir: &Path) -> bool {
-    let records = dir.join(RECORDS_DIR);
-    list_names(&records).unwrap_or_default().iter().any(|name| {
-        read_bytes(&records.join(name))
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-            .is_some_and(|value| value["format"].as_str() == Some(RECORD_FORMAT))
+/// Whether `dir` holds a record a library writes, a paper's or the Retraction
+/// Watch folder's: a `.json` file whose `format` is one of theirs. So `dir` is
+/// a `records/` folder of a library.
+///
+/// The folder may be any app's, so a file is read only when it is named
+/// `.json` and no larger than [`MAX_RECORD_PROBE_BYTES`], and anything that
+/// cannot be listed, read or parsed is no evidence.
+fn holds_record(dir: &Path) -> bool {
+    let names = list_names(dir).unwrap_or_default();
+    names.iter().filter(|n| n.ends_with(".json")).any(|name| {
+        let path = dir.join(name);
+        file_len(&path).is_ok_and(|len| len <= MAX_RECORD_PROBE_BYTES)
+            && read_bytes(&path)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+                .is_some_and(|value| {
+                    matches!(
+                        value["format"].as_str(),
+                        Some(RECORD_FORMAT | EXPORT_RECORD_FORMAT)
+                    )
+                })
     })
 }
 
 /// Why `picked` can be seen to lie inside a library, where a new library would
 /// be one within another; `None` when nothing shows it.
 ///
-/// A folder above `picked` holds a marker, or `picked` is a paper's folder, or
-/// it holds one (so it is a library's `papers/`). The second and third are
-/// what works on iOS, whose grant ends at the picked folder: a folder above
-/// that cannot be examined is no evidence, so an empty folder inside another
-/// app's library passes there.
+/// A folder above `picked` (links resolved) holds a marker; or `picked` is a
+/// `records/` folder of a library; or its own `records/` is one, so it is a
+/// paper's folder or the Retraction Watch folder; or a folder in it has one,
+/// so it is a library's `papers/`. All but the first are what works on iOS,
+/// whose grant ends at the picked folder: a folder above that cannot be
+/// examined is no evidence. So a folder inside another app's library passes
+/// there when it holds no record that can be read, an empty one above all.
 fn inside_a_library(picked: &Path) -> Result<Option<String>, LibraryError> {
-    let absolute = std::path::absolute(picked).unwrap_or_else(|_| picked.to_owned());
-    let above = absolute
+    let resolved = std::fs::canonicalize(picked)
+        .or_else(|_| std::path::absolute(picked))
+        .unwrap_or_else(|_| picked.to_owned());
+    let above = resolved
         .ancestors()
         .skip(1)
-        .find(|dir| exists(&dir.join(MARKER_FILE)).unwrap_or(false));
-    if let Some(library) = above {
+        .any(|dir| exists(&dir.join(MARKER_FILE)).unwrap_or(false));
+    if above {
         return Ok(Some(format!(
-            "the folder is inside a library ({})",
-            file_name(library)
+            "the folder is inside a library (a folder above it holds {MARKER_FILE})"
         )));
     }
-    if is_paper_folder(picked) {
+    if holds_record(picked) {
+        return Ok(Some("the folder holds a library's records".to_owned()));
+    }
+    if holds_record(&picked.join(RECORDS_DIR)) {
         return Ok(Some(
-            "the folder is a paper's folder inside a library".to_owned(),
+            "the folder is inside a library (its records hold a library's records)".to_owned(),
         ));
     }
     let names = list_names(picked).map_err(|e| io_error(picked, &e, false))?;
     Ok(names
         .iter()
-        .find(|name| is_paper_folder(&picked.join(name)))
+        .find(|name| holds_record(&picked.join(name).join(RECORDS_DIR)))
         .map(|name| format!("the folder holds a library's papers (found {name})")))
 }
 
@@ -193,8 +211,9 @@ impl Library {
     /// What [`Library::open`] returns, for `picked` or for the folder used;
     /// and [`LibraryError::NotALibrary`] when there is no library yet and
     /// `picked` can be seen to lie inside one (a folder above it holds a
-    /// marker, or it is a library's `papers/` or a paper's folder), since a
-    /// library would be made within a library.
+    /// marker, or it is a library's `papers/`, a paper's folder, the
+    /// Retraction Watch folder or a `records/`), since a library would be
+    /// made within a library.
     pub fn open_in(picked: &Path) -> Result<Chosen, LibraryError> {
         if let Some(library) = Self::existing_in(picked)? {
             return Ok(Chosen {

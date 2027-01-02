@@ -313,8 +313,9 @@ library use is not exposed through the FFI.
 `find_library_in` (never makes one); `library_open_in` and
 `PaperLibrary::find_in` in bmlib-ffi; DECISIONS, *A folder picked on a phone*.
 **Not checked on a device**: that iOS hides the folders above a picked one,
-which is why an empty folder inside another app's library is not refused
-there. **Owed downstream**: both apps' library on iOS (re-pin, xcframework).
+which is why a folder inside another app's library with no readable record in
+it (an empty one) is not refused there. **Owed downstream**: both apps'
+library on iOS (re-pin, xcframework).
 
 - `save` still rescans per call (0.5 s at 4,000 papers in Python); its
   `shortcut:` says to pass a `Scan` when a scan's cost shows in a lookup.

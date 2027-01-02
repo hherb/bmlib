@@ -1267,7 +1267,9 @@
       ],
       "picked": "",
       "expect": {
-        "error": "not_a_library"
+        "error": "not_a_library",
+        "reason": "the folder is not empty (found notes.txt) and has no bmlib-library.json",
+        "at": "Paper library"
       },
       "after": [
         "Paper library/",
@@ -1294,12 +1296,12 @@
       ]
     },
     {
-      "name": "a damaged marker in the picked folder is not passed over",
+      "name": "a marker the picked folder holds is not passed over when it is refused",
       "op": "open_in",
       "entries": [
         {
           "file": "bmlib-library.json",
-          "text": "nope"
+          "text": "{\"format\": \"x\", \"version\": 1}"
         },
         {
           "dir": "Paper library"
@@ -1307,7 +1309,9 @@
       ],
       "picked": "",
       "expect": {
-        "error": "not_a_library"
+        "error": "not_a_library",
+        "reason": "bmlib-library.json is not a bmlib-library marker",
+        "at": ""
       },
       "after": [
         "Paper library/",
@@ -1361,7 +1365,8 @@
       "picked": "lib/papers",
       "expect": {
         "error": "not_a_library",
-        "reason": "the folder is inside a library (lib)"
+        "reason": "the folder is inside a library (a folder above it holds bmlib-library.json)",
+        "at": "lib/papers"
       },
       "after": [
         "lib/",
@@ -1386,7 +1391,8 @@
       "picked": "lib/papers/2024 Smith/records",
       "expect": {
         "error": "not_a_library",
-        "reason": "the folder is inside a library (lib)"
+        "reason": "the folder is inside a library (a folder above it holds bmlib-library.json)",
+        "at": "lib/papers/2024 Smith/records"
       },
       "after": [
         "lib/",
@@ -1401,7 +1407,11 @@
       "op": "open_in",
       "entries": [
         {
-          "dir": "Empty"
+          "dir": "1999 Other"
+        },
+        {
+          "file": "2024 Smith – Metformin (PMID 111)/records/a-note.json",
+          "text": "{\"format\": \"other\"}"
         },
         {
           "file": "2024 Smith – Metformin (PMID 111)/records/studyanalyzer-aaaa.json",
@@ -1411,13 +1421,15 @@
       "picked": "",
       "expect": {
         "error": "not_a_library",
-        "reason": "the folder holds a library's papers (found 2024 Smith – Metformin (PMID 111))"
+        "reason": "the folder holds a library's papers (found 2024 Smith – Metformin (PMID 111))",
+        "at": ""
       },
       "after": [
+        "1999 Other/",
         "2024 Smith – Metformin (PMID 111)/",
         "2024 Smith – Metformin (PMID 111)/records/",
-        "2024 Smith – Metformin (PMID 111)/records/studyanalyzer-aaaa.json",
-        "Empty/"
+        "2024 Smith – Metformin (PMID 111)/records/a-note.json",
+        "2024 Smith – Metformin (PMID 111)/records/studyanalyzer-aaaa.json"
       ]
     },
     {
@@ -1436,12 +1448,52 @@
       "picked": "",
       "expect": {
         "error": "not_a_library",
-        "reason": "the folder is a paper's folder inside a library"
+        "reason": "the folder is inside a library (its records hold a library's records)",
+        "at": ""
       },
       "after": [
         "pdf-1361ac06c419.pdf",
         "records/",
         "records/studyanalyzer-aaaa.json"
+      ]
+    },
+    {
+      "name": "a library's Retraction Watch folder is refused",
+      "op": "open_in",
+      "entries": [
+        {
+          "file": "records/studyanalyzer-aaaa.json",
+          "text": "{\"format\": \"bmlib-retraction-watch-record\", \"version\": 1}"
+        }
+      ],
+      "picked": "",
+      "expect": {
+        "error": "not_a_library",
+        "reason": "the folder is inside a library (its records hold a library's records)",
+        "at": ""
+      },
+      "after": [
+        "records/",
+        "records/studyanalyzer-aaaa.json"
+      ]
+    },
+    {
+      "name": "a records folder is refused",
+      "op": "open_in",
+      "entries": [
+        {
+          "file": "medicalfactchecker-bbbb.json",
+          "text": "{\"format\": \"bmlib-library-record\", \"version\": 1}"
+        }
+      ],
+      "picked": "",
+      "expect": {
+        "error": "not_a_library",
+        "reason": "the folder holds a library's records",
+        "at": ""
+      },
+      "after": [
+        "medicalfactchecker-bbbb.json"
       ]
     },
     {
@@ -1454,11 +1506,15 @@
         },
         {
           "file": "Recorder/records/voice.txt",
-          "text": "x"
+          "text": "{\"format\": \"bmlib-library-record\", \"version\": 1}"
         },
         {
           "file": "records/list.json",
           "text": "[1]"
+        },
+        {
+          "file": "record.txt",
+          "text": "{\"format\": \"bmlib-library-record\", \"version\": 1}"
         }
       ],
       "picked": "",
@@ -1474,6 +1530,7 @@
         "Recorder/records/",
         "Recorder/records/notes.json",
         "Recorder/records/voice.txt",
+        "record.txt",
         "records/",
         "records/list.json"
       ]
@@ -1589,7 +1646,8 @@
       "picked": "",
       "expect": {
         "error": "not_a_library",
-        "reason": "neither the folder nor its Paper library holds bmlib-library.json"
+        "reason": "neither the folder nor its Paper library holds bmlib-library.json",
+        "at": ""
       },
       "after": []
     },
@@ -1604,7 +1662,8 @@
       "picked": "",
       "expect": {
         "error": "not_a_library",
-        "reason": "neither the folder nor its Paper library holds bmlib-library.json"
+        "reason": "neither the folder nor its Paper library holds bmlib-library.json",
+        "at": ""
       },
       "after": [
         "Paper library/"
@@ -1622,24 +1681,27 @@
       "picked": "",
       "expect": {
         "error": "not_a_library",
-        "reason": "neither the folder nor its Paper library holds bmlib-library.json"
+        "reason": "neither the folder nor its Paper library holds bmlib-library.json",
+        "at": ""
       },
       "after": [
         "notes.txt"
       ]
     },
     {
-      "name": "find: a damaged marker in its Paper library",
+      "name": "find: a marker its Paper library holds is refused there",
       "op": "find_in",
       "entries": [
         {
           "file": "Paper library/bmlib-library.json",
-          "text": "nope"
+          "text": "{\"format\": \"x\", \"version\": 1}"
         }
       ],
       "picked": "",
       "expect": {
-        "error": "not_a_library"
+        "error": "not_a_library",
+        "reason": "bmlib-library.json is not a bmlib-library marker",
+        "at": "Paper library"
       },
       "after": [
         "Paper library/",

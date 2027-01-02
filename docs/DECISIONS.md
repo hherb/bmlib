@@ -8742,16 +8742,32 @@ made building it.
   words, not as a new error kind: an app shows it as it shows any folder it
   cannot use. It is tested only when a library would be made; a library that is
   already there is used wherever it lies.
-- **How the inside of a library is known.** A folder above the picked one holds
-  a marker; or the picked folder is a paper's folder (its `records/` holds a
-  JSON file whose `format` is a library record's); or it holds such a folder,
-  so it is a library's `papers/`. The name `papers` alone is not evidence: a
-  user may have such a folder. **Not seen**: on iOS the grant ends at the
-  picked folder, so the folders above cannot be examined there (expected, not
-  measured on a device), and a folder that cannot be examined is no evidence.
-  An **empty** folder inside another app's library therefore passes on a
-  phone, and gets a library of its own; the app's *Made a new paper library*
-  message is what tells the user.
+- **How the inside of a library is known.** A folder above the picked one
+  (links resolved) holds a marker; or the picked folder holds a record a
+  library writes, a paper's or the Retraction Watch folder's, so it is a
+  `records/`; or its own `records/` does, so it is a paper's folder or the
+  Retraction Watch folder; or a folder in it has such a `records/`, so it is a
+  library's `papers/`. A name alone (`papers`, `records`) is not evidence: a
+  user, or another app, may have such a folder.
+- **Other apps' files are barely read.** The picked folder is typically *On
+  My iPhone*, which holds every app's folders. Only `.json` files are read,
+  in the picked folder and in folders named `records` (its own, and those of
+  the folders in it), and only up to `MAX_RECORD_PROBE_BYTES` (1 MiB; a
+  record is a few kilobytes): the first cut read every file there whole, and a
+  1 GB recording cost 1 GB of memory (the PR's review). A larger file, and one
+  that cannot be read or parsed, is no evidence.
+- **Not seen on a device**: on iOS the grant ends at the picked folder, so the
+  folders above are expected not to be examinable there, and a folder that
+  cannot be examined is no evidence. A folder inside another app's library
+  that holds no readable record, **an empty one above all** (the `papers/` of
+  a library with no paper yet), therefore passes on a phone and gets a library
+  of its own; the app's *Made a new paper library* message is what tells the
+  user.
+- **A false refusal that is accepted**: a paper's folder copied out of a
+  library into the picked folder, records and all, reads as a library's
+  `papers/`.
+- **Not tested**: a picked folder that cannot be listed (`Io`; it needs a
+  folder without read permission, which root ignores).
 - **The desktop's rule is unchanged**: `open` still makes an empty folder the
   library itself.
 

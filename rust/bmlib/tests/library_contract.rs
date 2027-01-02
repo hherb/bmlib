@@ -21,7 +21,7 @@
 use bmlib::library::{
     find, find_digest, folder_name, folder_name_numbered, group, parse_record, render_record,
     sha256_hex, FileRef, Installation, Library, LibraryError, PaperIds, PaperInfo, Problem,
-    RecordProblem, SourceKind, CORRUPT_SUFFIX, MAX_FOLDER_NAME_BYTES,
+    RecordProblem, SourceKind, CORRUPT_SUFFIX, MAX_FOLDER_NAME_BYTES, MAX_RECORD_PROBE_BYTES,
 };
 use std::path::Path;
 
@@ -313,9 +313,12 @@ fn open_in_matches_the_fixture() {
             }
             Err(err) => {
                 let kind = match &err {
-                    LibraryError::NotALibrary { reason, .. } => {
+                    LibraryError::NotALibrary { reason, path } => {
                         if let Some(wanted) = want["reason"].as_str() {
                             assert_eq!(reason, wanted, "{name}");
+                        }
+                        if let Some(at) = want["at"].as_str() {
+                            assert_eq!(path, &below(&root, at), "{name}: the folder named");
                         }
                         "not_a_library"
                     }
@@ -337,6 +340,57 @@ fn open_in_matches_the_fixture() {
         }
         let _ = std::fs::remove_dir_all(&base);
     }
+}
+
+/// A fresh folder for one test, and a record's JSON padded with spaces to
+/// `len` bytes, written as `records/big.json` in it.
+fn folder_with_padded_record(tag: &str, len: u64) -> std::path::PathBuf {
+    let base = std::env::temp_dir().join(format!("bmlib-open-in-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(base.join("records")).unwrap();
+    let mut text = r#"{"format": "bmlib-library-record", "version": 1}"#.to_owned();
+    text.push_str(&" ".repeat(usize::try_from(len).unwrap() - text.len()));
+    std::fs::write(base.join("records/big.json"), text).unwrap();
+    base
+}
+
+#[test]
+fn a_file_too_large_to_be_a_record_is_not_read() {
+    // At the limit the record is read, and the folder is a paper's.
+    let base = folder_with_padded_record("at-limit", MAX_RECORD_PROBE_BYTES);
+    assert!(matches!(
+        Library::open_in(&base),
+        Err(LibraryError::NotALibrary { .. })
+    ));
+    let _ = std::fs::remove_dir_all(&base);
+    // One byte more and it is some app's large file: not read, so no evidence.
+    let base = folder_with_padded_record("past-limit", MAX_RECORD_PROBE_BYTES + 1);
+    assert!(Library::open_in(&base).unwrap().made);
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_into_a_library_is_refused() {
+    let base = std::env::temp_dir().join(format!("bmlib-open-in-link-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let library = Library::open(&{
+        std::fs::create_dir_all(base.join("lib")).unwrap();
+        base.join("lib")
+    })
+    .unwrap();
+    let link = base.join("link");
+    std::os::unix::fs::symlink(library.root().join("papers"), &link).unwrap();
+    assert!(matches!(
+        Library::open_in(&link),
+        Err(LibraryError::NotALibrary { .. })
+    ));
+    assert_eq!(
+        tree(&base.join("lib")),
+        ["bmlib-library.json", "papers/"],
+        "nothing is made through the link"
+    );
+    let _ = std::fs::remove_dir_all(&base);
 }
 
 /// The sample library copied to a fresh temporary directory (nothing writes into the fixture).
