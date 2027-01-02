@@ -29,7 +29,7 @@ wrong model's sha256 and pass the store's label. The chunk store needs that
 identity; `Embedder(path)` leaves `model` as `None`.
 
 `download_model` streams into a hidden temporary file of its own
-(`.<file>.<id>.part`), syncs it to disk, and renames it into place only once
+(`.<file>.<checksum>.<id>.part`), syncs it to disk, and renames it into place only once
 its size and sha256 match; nothing that fails the check is kept
 (`ModelVerificationError`, raised as `SizeMismatchError` or
 `ChecksumMismatchError`, whose class attribute `.what` is `"size"` or
@@ -40,8 +40,22 @@ its size and sha256 match; nothing that fails the check is kept
   with a WARNING, and fetched again.
 - Concurrent calls for one directory are safe: each downloads into its own
   temporary file, so a second call costs bandwidth, never a corrupt model.
+- A download that broke off is continued *(unreleased)*. The temporary file is
+  kept after an error whose `.retryable` is true, and after the process was
+  killed; the next call asks for the rest with a `Range` request. If the
+  server sends the whole file, or the bytes at hand prove unusable, the same
+  call downloads from the start (the latter with a WARNING). Any other error,
+  and a cancel, removes the file. Each call also removes the temporary files
+  of this model that no running download holds and it does not continue, those
+  of bmlib 0.16.0 and older once they are a day old.
+- Whether a temporary file is in use is told by a file lock. On a file system
+  without locks nothing is kept, so a download there starts from zero. iOS
+  ends a suspended app that holds a file lock in a shared (app group)
+  container, so keep the model in the app's own.
 - `progress(done_bytes, total_bytes)`, if given, runs after each block of up
-  to 1 MiB. Returning exactly `False` cancels: the temporary file is removed
+  to 1 MiB. `done_bytes` includes what an earlier call fetched, and falls back
+  when a download starts over. Returning exactly `False` cancels: the temporary
+  file is removed
   and `DownloadCancelled` is raised. Returning `None` or `True` carries on.
 - A `ModelFile` must name a 40-hex revision, a bare file name, a positive size
   and a lower-case sha256; anything else is a `ValueError` when it is built.
@@ -253,7 +267,8 @@ let query = embedder.embed_query("what treats malaria")?;
 
 `ModelFile`, `verify_model` and `download_model` (with the default `http-ureq`
 feature) mirror the Python ones; a failed check is a `ModelError`. The same
-rules hold: one call per launch, and concurrent calls are safe. The `progress`
+rules hold: one call per launch, concurrent calls are safe, and a download that
+broke off is continued, in either language. The `progress`
 hook is `&mut dyn FnMut(u64, u64) -> bool`; returning `false` cancels, removes
 the temporary file and returns `ModelError::Cancelled`. A `ModelFile` that
 cannot be pinned (`ModelFile::check`) is `ModelError::Invalid`, before any

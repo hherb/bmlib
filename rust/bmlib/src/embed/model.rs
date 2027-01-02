@@ -283,30 +283,30 @@ pub use verified::{verify_model, ModelError};
 
 #[cfg(all(feature = "model-download", feature = "http-ureq"))]
 mod download {
+    use super::super::parts::{claim_left_part, new_part, Part};
     use super::verified::{check, verify_file, BLOCK_SIZE};
     use super::{is_bare_file_name, is_lower_hex, ModelError, ModelFile};
     use sha2::{Digest, Sha256};
-    use std::fs::File;
-    use std::io::{Read, Write};
+    use std::io::{Read, Seek, SeekFrom, Write};
     use std::path::{Path, PathBuf};
-    use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::mpsc::RecvTimeoutError;
-    use std::time::{Duration, SystemTime};
+    use std::time::Duration;
 
     /// Longest wait for a connection, the response headers or one body block.
     const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 
-    /// Removes the `.part` file on drop (an error or a panic), unless disarmed.
-    struct PartGuard<'a> {
-        path: &'a Path,
-        armed: bool,
+    /// Why [`fetch`] failed.
+    enum FetchError {
+        /// What the part held beforehand may be at fault, so that only a
+        /// download from the first byte can tell.
+        StalePart(String),
+        /// A failure for the caller.
+        Model(ModelError),
     }
 
-    impl Drop for PartGuard<'_> {
-        fn drop(&mut self) {
-            if self.armed {
-                let _ = std::fs::remove_file(self.path);
-            }
+    impl<E: Into<ModelError>> From<E> for FetchError {
+        fn from(e: E) -> Self {
+            FetchError::Model(e.into())
         }
     }
 
@@ -316,12 +316,21 @@ mod download {
     /// every call (about 1 s per GB), so call this once per launch. A
     /// mismatched one is deleted, with a WARNING logged, and fetched again.
     /// The download goes through a temporary file named for this call alone
-    /// (`.<file>.<pid>-<time>-<n>.part`), which is synced to disk before the
-    /// rename and removed on any failure or cancel, so concurrent calls cost
-    /// bandwidth and never a corrupt file.
+    /// (`.<file>.<checksum>.<id>.part`), which is synced to disk before the
+    /// rename, so concurrent calls cost bandwidth and never a corrupt file.
     ///
-    /// `progress(done_bytes, model.size)` runs after each block; returning
-    /// `false` cancels the download.
+    /// A download that broke off is continued: the temporary file is kept
+    /// after a retryable error ([`ModelError::is_retryable`]), and after the
+    /// process was ended, and the next call takes it up with a `Range`
+    /// request. One whose bytes turn out unusable is downloaded from the start
+    /// within the same call, with a WARNING logged. The file is removed on any
+    /// other failure and on a cancel. Every call also removes the temporary
+    /// files of `model.file` that no running download holds and it does not
+    /// continue.
+    ///
+    /// `progress(done_bytes, model.size)` runs after each block, `done_bytes`
+    /// counting what an earlier call fetched; it falls back when a download
+    /// starts over. Returning `false` cancels the download.
     ///
     /// # Errors
     ///
@@ -361,8 +370,8 @@ mod download {
     }
 
     /// Fetch `url` into `directory/file`, kept only if its size and sha256
-    /// match; the same atomic, cancellable, already-verified-is-free download
-    /// as [`download_model_from`], for any file rather than a Hugging Face
+    /// match; the same atomic, resumable, cancellable, already-verified-is-free
+    /// download as [`download_model_from`], for any file rather than a Hugging Face
     /// model (so no `revision` rule).
     ///
     /// # Errors
@@ -392,7 +401,10 @@ mod download {
         let final_path = directory.join(file);
         if final_path.exists() {
             match verify_file(&final_path, size, sha256) {
-                Ok(()) => return Ok(final_path),
+                Ok(()) => {
+                    drop(claim_left_part(directory, file, sha256)); // which deletes it
+                    return Ok(final_path);
+                }
                 Err(
                     e @ (ModelError::SizeMismatch { .. } | ModelError::ChecksumMismatch { .. }),
                 ) => {
@@ -410,35 +422,84 @@ mod download {
                 Err(other) => return Err(other),
             }
         }
-        static CALLS: AtomicU64 = AtomicU64::new(0);
-        let nanos = SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .map_or(0, |d| d.as_nanos());
-        let part = directory.join(format!(
-            ".{}.{}-{nanos}-{}.part",
-            file,
-            std::process::id(),
-            CALLS.fetch_add(1, Ordering::Relaxed)
-        ));
-        let mut guard = PartGuard {
-            path: &part,
-            armed: true,
+        let mut part = match claim_left_part(directory, file, sha256) {
+            Some(left) => left,
+            None => new_part(directory, file, sha256)?,
         };
-        fetch(url, size, sha256, &part, progress)?;
-        std::fs::rename(&part, &final_path)?;
-        guard.armed = false;
+        loop {
+            match fetch(url, size, sha256, &mut part, progress) {
+                Ok(()) => break,
+                Err(FetchError::StalePart(why)) => {
+                    log::warn!(
+                        target: "bmlib.embed.model",
+                        "starting the download of {file} over: {why}"
+                    );
+                    part.restart()?; // so the next round builds on nothing, and is the last
+                }
+                Err(FetchError::Model(e)) => {
+                    if e.is_retryable() {
+                        part.leave();
+                    }
+                    return Err(e);
+                }
+            }
+        }
+        part.publish(&final_path)?;
         Ok(final_path)
     }
 
-    /// Stream `url` into `part`, failing as soon as more than `size` bytes
-    /// arrive, then check size and sha256.
+    /// Fill `part` from where it stops, failing as soon as it holds more than
+    /// `size` bytes, then check its size and sha256.
     fn fetch(
         url: &str,
         size: u64,
         sha256: &str,
-        part: &Path,
+        part: &mut Part,
         progress: &mut dyn FnMut(u64, u64) -> bool,
-    ) -> Result<(), ModelError> {
+    ) -> Result<(), FetchError> {
+        let mut hasher = Sha256::new();
+        // The bytes of an earlier download this one builds on.
+        let mut kept: u64 = 0;
+        part.file.seek(SeekFrom::Start(0))?;
+        let mut block = vec![0u8; BLOCK_SIZE];
+        loop {
+            let n = part.file.read(&mut block)?;
+            if n == 0 {
+                break;
+            }
+            hasher.update(&block[..n]);
+            kept += n as u64;
+        }
+        let mut done = kept;
+        let result = if done < size {
+            receive(url, size, part, &mut hasher, &mut kept, &mut done, progress)
+        } else {
+            Ok(())
+        };
+        let result = match result {
+            Ok(()) => check(size, sha256, done, &format!("{:x}", hasher.finalize())),
+            Err(FetchError::Model(e)) => Err(e),
+            Err(stale) => return Err(stale),
+        };
+        result.map_err(|e| match e {
+            ModelError::SizeMismatch { .. } | ModelError::ChecksumMismatch { .. } if kept > 0 => {
+                FetchError::StalePart(e.to_string())
+            }
+            _ => FetchError::Model(e),
+        })
+    }
+
+    /// Stream `url` from byte `kept` on into `part`. `kept` and `done` go back
+    /// to 0 if the server sends the whole file instead.
+    fn receive(
+        url: &str,
+        size: u64,
+        part: &mut Part,
+        hasher: &mut Sha256,
+        kept: &mut u64,
+        done: &mut u64,
+        progress: &mut dyn FnMut(u64, u64) -> bool,
+    ) -> Result<(), FetchError> {
         let config = ureq::Agent::config_builder()
             // ureq has no per-read body timeout (`timeout_recv_body` is a total
             // budget), so these bound connecting and the headers, and the body
@@ -450,13 +511,39 @@ mod download {
             .user_agent(crate::http::default_user_agent())
             .build();
         let agent = ureq::Agent::new_with_config(config);
-        let response = agent.get(url).call().map_err(|e| match e {
-            ureq::Error::StatusCode(status) => ModelError::Status {
+        // ureq would offer gzip, and a byte range of a compressed file is no
+        // part of this one.
+        let mut request = agent.get(url).header("Accept-Encoding", "identity");
+        if *kept > 0 {
+            request = request.header("Range", format!("bytes={kept}-"));
+        }
+        let response = request.call().map_err(|e| match e {
+            ureq::Error::StatusCode(416) if *kept > 0 => {
+                FetchError::StalePart(format!("the server has nothing from byte {kept} on"))
+            }
+            ureq::Error::StatusCode(status) => FetchError::Model(ModelError::Status {
                 status,
                 message: e.to_string(),
-            },
-            _ => ModelError::Transport(e.to_string()),
+            }),
+            _ => FetchError::Model(ModelError::Transport(e.to_string())),
         })?;
+        if *kept > 0 && response.status().as_u16() != 206 {
+            // The whole file, from its first byte.
+            part.restart()?;
+            hasher.reset();
+            (*kept, *done) = (0, 0);
+        } else if *kept > 0 {
+            let range = response.headers().get("Content-Range");
+            let range = range.and_then(|v| v.to_str().ok()).unwrap_or_default();
+            if !range
+                .to_ascii_lowercase()
+                .starts_with(&format!("bytes {kept}-"))
+            {
+                return Err(FetchError::StalePart(format!(
+                    "the server did not continue from byte {kept}"
+                )));
+            }
+        }
         let mut reader = response.into_body().into_reader();
         // A thread reads, so the loop can give up on a stalled block.
         // shortcut: on a stall the thread stays blocked in `read` (the socket
@@ -479,33 +566,29 @@ mod download {
                 }
             }
         });
-        let mut out = File::options().write(true).create_new(true).open(part)?;
-        let mut hasher = Sha256::new();
-        let mut done: u64 = 0;
         loop {
             let block = match rx.recv_timeout(IDLE_TIMEOUT) {
                 // A read error here is the connection's, not the disk's.
                 Ok(block) => block.map_err(|e| ModelError::Transport(e.to_string()))?,
                 Err(RecvTimeoutError::Timeout) => {
-                    return Err(ModelError::Transport("download stalled".to_string()));
+                    return Err(ModelError::Transport("download stalled".to_string()).into());
                 }
-                Err(RecvTimeoutError::Disconnected) => break,
+                Err(RecvTimeoutError::Disconnected) => return Ok(()),
             };
-            out.write_all(&block)?;
+            part.file.write_all(&block)?;
             hasher.update(&block);
-            done += block.len() as u64;
-            if done > size {
+            *done += block.len() as u64;
+            if *done > size {
                 return Err(ModelError::SizeMismatch {
                     expected: size,
-                    actual: done,
-                });
+                    actual: *done,
+                }
+                .into());
             }
-            if !progress(done, size) {
-                return Err(ModelError::Cancelled);
+            if !progress(*done, size) {
+                return Err(ModelError::Cancelled.into());
             }
         }
-        out.sync_all()?;
-        check(size, sha256, done, &format!("{:x}", hasher.finalize()))
     }
 }
 

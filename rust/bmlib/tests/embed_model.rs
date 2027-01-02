@@ -19,13 +19,16 @@
 #![cfg(all(feature = "model-download", feature = "http-ureq"))]
 
 use bmlib::embed::{download_model_from, download_verified, verify_model, ModelError, ModelFile};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime};
 
+const CONTRACT: &str = include_str!("../../../tests/fixtures/model_download.json");
 const MIB: usize = 1024 * 1024;
 
 fn body() -> Vec<u8> {
@@ -108,6 +111,20 @@ fn dir_is_empty(dir: &Path) -> bool {
     std::fs::read_dir(dir).unwrap().next().is_none()
 }
 
+/// `.m.gguf.<16 hex digits>.<id>.part`, which Python's names match too.
+fn is_part_name(name: &str) -> bool {
+    let hex = |b: u8| matches!(b, b'0'..=b'9' | b'a'..=b'f');
+    name.strip_prefix(".m.gguf.")
+        .and_then(|n| n.strip_suffix(".part"))
+        .and_then(|n| n.split_once('.'))
+        .is_some_and(|(sha, id)| {
+            sha.len() == 16
+                && sha.bytes().all(hex)
+                && !id.is_empty()
+                && id.bytes().all(|b| b == b'-' || hex(b))
+        })
+}
+
 fn names(dir: &Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(dir)
         .unwrap()
@@ -149,10 +166,7 @@ fn final_path_is_absent_until_the_rename() {
         let [temp] = listing.as_slice() else {
             panic!("{listing:?}")
         };
-        assert!(
-            temp.starts_with(".m.gguf.") && temp.ends_with(".part"),
-            "{temp}"
-        );
+        assert!(is_part_name(temp), "{temp}");
     }
     assert_eq!(names(&tmp), ["m.gguf"]);
 }
@@ -214,7 +228,11 @@ fn download_truncated_body_leaves_no_model() {
     // The connection closed short of Content-Length: the network's fault.
     assert!(matches!(err, ModelError::Transport(_)), "{err:?}");
     assert!(err.is_retryable());
-    assert!(dir_is_empty(&tmp));
+    // Kept for the next attempt, under no final name.
+    let [part] = names(&tmp).try_into().unwrap();
+    assert!(is_part_name(&part), "{part}");
+    let half = body().len() / 2;
+    assert_eq!(std::fs::read(tmp.join(part)).unwrap(), body()[..half]);
 }
 
 #[test]
@@ -318,7 +336,7 @@ fn mismatched_file_is_gone_even_when_the_refetch_fails() {
     let tmp = tempdir("refetch-fails");
     std::fs::write(tmp.join("m.gguf"), vec![0u8; body().len()]).unwrap();
     assert!(download(&server, &model(&body()), &tmp).is_err());
-    assert!(dir_is_empty(&tmp));
+    assert!(!tmp.join("m.gguf").exists());
 }
 
 #[test]
@@ -415,4 +433,135 @@ fn download_verified_fetches_a_non_huggingface_file() {
 
     let err = download_verified(&server.url, "../x", 3, SHA_ABC, &tmp, &mut |_, _| true);
     assert!(matches!(err, Err(ModelError::Invalid(_))), "{err:?}");
+}
+
+/// Give `answers` in order, one per connection, and note each `Range` header.
+fn serve_script(answers: Vec<Value>, file: Vec<u8>) -> (String, Arc<Mutex<Vec<Option<String>>>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/m.gguf", listener.local_addr().unwrap());
+    let ranges = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&ranges);
+    std::thread::spawn(move || {
+        let mut answers = answers.into_iter();
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { break };
+            let mut request = [0u8; 4096];
+            let n = stream.read(&mut request).unwrap_or(0);
+            let request = String::from_utf8_lossy(&request[..n]).into_owned();
+            seen.lock().unwrap().push(request.lines().find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                name.eq_ignore_ascii_case("range")
+                    .then(|| value.trim().to_string())
+            }));
+            let answer = answers.next().unwrap_or_else(|| json!({"status": 500}));
+            let status = answer["status"].as_u64().unwrap();
+            if status != 200 && status != 206 {
+                let head = format!(
+                    "HTTP/1.1 {status} Refused\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                );
+                let _ = stream.write_all(head.as_bytes());
+                continue;
+            }
+            let start = answer["start"].as_u64().unwrap() as usize;
+            let body = &file[start..];
+            let mut head = format!(
+                "HTTP/1.1 {status} Sent\r\nContent-Length: {}\r\nConnection: close\r\n",
+                body.len()
+            );
+            if status == 206 {
+                let total = file.len();
+                head += &format!("Content-Range: bytes {start}-{}/{total}\r\n", total - 1);
+            }
+            head += "\r\n";
+            let sent = answer["break_after"]
+                .as_u64()
+                .map_or(body.len(), |n| n as usize);
+            let _ = stream.write_all(head.as_bytes());
+            let _ = stream.write_all(&body[..sent]);
+        }
+    });
+    (url, ranges)
+}
+
+#[test]
+fn the_part_file_contract() {
+    let contract: Value = serde_json::from_str(CONTRACT).unwrap();
+    let length = contract["body_length"].as_u64().unwrap() as usize;
+    let file: Vec<u8> = (0..length).map(|i| (i % 251) as u8).collect();
+    let model = model(&file);
+    let cases = contract["cases"].as_array().unwrap();
+    assert!(!cases.is_empty());
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let tmp = tempdir(name);
+        let final_path = tmp.join("m.gguf");
+        if case["final_is_verified"] == true {
+            std::fs::write(&final_path, &file).unwrap();
+        }
+        for part in case["parts"].as_array().unwrap() {
+            let part_name = part["name"].as_str().unwrap();
+            let path = tmp.join(part_name.replace("{sha}", &model.sha256[..16]));
+            let mut bytes = if part["good"] == true {
+                file.clone()
+            } else {
+                Vec::new()
+            };
+            bytes.resize(part["bytes"].as_u64().unwrap() as usize, 0);
+            std::fs::write(&path, bytes).unwrap();
+            let age = Duration::from_secs(part["age_hours"].as_u64().unwrap() * 3600);
+            let open = std::fs::File::options().write(true).open(&path).unwrap();
+            open.set_modified(SystemTime::now() - age).unwrap();
+        }
+        let (url, ranges) = serve_script(case["answers"].as_array().unwrap().clone(), file.clone());
+
+        let cancel = case["cancel"] == true;
+        let outcome = match download_model_from(&url, &model, &tmp, &mut |_, _| !cancel) {
+            Ok(path) => {
+                assert!(std::fs::read(path).unwrap() == file, "{name}");
+                "ok"
+            }
+            Err(ModelError::Transport(_)) => "transport",
+            Err(ModelError::Status { .. }) => "status",
+            Err(ModelError::Cancelled) => "cancelled",
+            Err(other) => panic!("{name}: {other:?}"),
+        };
+
+        assert_eq!(case["outcome"], outcome, "{name}");
+        assert_eq!(
+            case["ranges"],
+            json!(*ranges.lock().unwrap()),
+            "{name}: the requests"
+        );
+        assert_eq!(final_path.exists(), outcome == "ok", "{name}");
+        let mut left: Vec<u64> = names(&tmp)
+            .iter()
+            .filter(|n| *n != "m.gguf")
+            .map(|n| std::fs::metadata(tmp.join(n)).unwrap().len())
+            .collect();
+        left.sort_unstable();
+        assert_eq!(case["left_bytes"], json!(left), "{name}: what is left");
+    }
+}
+
+#[test]
+fn a_running_downloads_part_is_neither_taken_nor_removed() {
+    let server = serve(body(), false);
+    let tmp = tempdir("held");
+    let m = model(&body());
+    let mut checked = false;
+    download_model_from(&server.url, &m, &tmp, &mut |_, _| {
+        if !checked {
+            checked = true;
+            let [held] = names(&tmp).try_into().unwrap();
+            download(&server, &m, &tmp).unwrap();
+            // Both paths look: this one, and the one that finds the model verified.
+            assert_eq!(names(&tmp), [held.as_str(), "m.gguf"]);
+            download(&server, &m, &tmp).unwrap();
+            assert_eq!(names(&tmp), [held.as_str(), "m.gguf"]);
+        }
+        true
+    })
+    .unwrap();
+    assert!(checked);
+    assert_eq!(names(&tmp), ["m.gguf"]);
 }

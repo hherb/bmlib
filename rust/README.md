@@ -79,6 +79,7 @@ rust/
     │   ├── embed/      port of bmlib/embed/ (1,183 Python lines)
     │   │   ├── embedder.rs  Embedder over llama-cpp-2 (feature `embed`)
     │   │   ├── model.rs     the pinned GGUF files, verify_model, download_model
+    │   │   ├── parts.rs     the download's part files, and whose they are
     │   │   ├── store.rs     a paper's chunks and vectors in the database, ranked by cosine
     │   │   ├── vectors.rs   constants, truncate_and_normalize, query_text, check_texts
     │   │   └── mod.rs

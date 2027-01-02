@@ -25,6 +25,8 @@
 #[cfg(feature = "embed")]
 mod embedder;
 mod model;
+#[cfg(all(feature = "model-download", feature = "http-ureq"))]
+mod parts;
 pub mod store;
 mod vectors;
 

@@ -425,6 +425,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[secrets]" pytest
+      - name: Test the model download's part files (Windows)
+        # Who owns a part is asked of the file system, which Windows answers in
+        # its own way in both languages (#1008); every other job runs on Linux.
+        if: runner.os == 'Windows'
+        run: |
+          python -m pytest tests/test_embed_model.py -q
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cd rust
+          cargo test -p bmlib --no-default-features --features model-download,http-ureq --test embed_model
       - name: Interop (Linux, gnome-keyring)
         if: runner.os == 'Linux'
         env:
