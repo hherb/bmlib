@@ -1,10 +1,10 @@
 # HANDOVER — the Rust port of bmlib
 
-_2027-01-02. **0.7.0 is cut, not yet published**, on `release/0.16.0` with Python's 0.16.0. The
+_2027-01-02. **0.7.0 is on crates.io** (2027-01-02T00:41Z) with Python's 0.16.0, from `5bb6a6f0`,
+the merge of PR #1005 and the commit tagged `v0.16.0`. The
 workspace version is bumped (and `bmlib_version()`'s doc, the FFI README, the manual's header),
 `BMLIB_VERSION` is `"0.16.0"` with the analyzer oracle regenerated, and `bmlib/CHANGELOG.md` has
-its `[0.7.0]` section. Publish it from a clean worktree of that PR's merge commit, per
-*Publishing to crates.io* below, and remove the token link afterwards._
+its `[0.7.0]` section. *Publishing to crates.io* below says how it was checked._
 
 _2026-12-29. **`quality::agreement` and `rob2_algorithm::risk_answer`** landed with Python's on
 `feat/agreement`, held by `tests/agreement_contract.rs` and `tests/rob2_algorithm_contract.rs`.
@@ -149,6 +149,12 @@ same way and needs no `--test-threads=1`, because each test creates its own
 database.
 
 ## Publishing to crates.io
+
+**`bmlib` 0.7.0 is published** (2027-01-02T00:41Z) from `5bb6a6f0`, the merge of PR #1005 and
+the commit tagged `v0.16.0` for the Python library; `.cargo_vcs_info.json` records it and no
+`dirty` flag. Consumed as 0.6.0 was: a throwaway crate depending on `bmlib = "=0.7.0"` (no
+default features) called `sanitize_identifier` and printed the same two identifiers below. It
+was published with the default `CARGO_HOME`, so no token link was made.
 
 **`bmlib` 0.6.0 is published** (2026-12-28T11:10Z) from `50355658`, the merge of PR #975 and
 the commit tagged `v0.15.0` for the Python library; `.cargo_vcs_info.json` records it and no

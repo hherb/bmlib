@@ -1,22 +1,22 @@
 # HANDOVER — bmlib development
 
-_Last updated: 2027-01-02 (**0.16.0 and crate 0.7.0 are cut on `release/0.16.0`,
-not yet published**; 0.15.1 is on PyPI, crate 0.6.0 on crates.io)._
+_Last updated: 2027-01-02 (**0.16.0 is on PyPI and tagged `v0.16.0`, crate 0.7.0 on
+crates.io**, both from `5bb6a6f0`)._
 
 **StudyAnalyzer pins `7212a9cb` (PR #998, read 2027-01-01)**, so it has every PR up
 to there; what it still owes below is the work a pin does not do.
 
-## Release 0.16.0: before 2027-01-14 (#999, #730)
+## OpenAI after 2027-01-14 (#999, #730)
 
 OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and 0.15.1
 can talk to none of their successors, nor can crate 0.6.0 unless the app adds them to
 `reasoning_model_prefixes`.
 
-- **Steps left** ([`docs/RELEASING.md`](docs/RELEASING.md)): merge the release PR,
-  tag, create the GitHub release, approve the `pypi` gate, `cargo publish`. The
-  Swift and Android packages need the maintainer's set-up first (below, *bmlib-ffi
-  as packages*); `gh workflow run release-ffi.yml --ref v0.16.0` finishes them
-  later.
+- **Released in 0.16.0.** The Swift and Android files are on the GitHub release, the
+  packages not published: they need the maintainer's set-up (below, *bmlib-ffi as
+  packages*), then `gh workflow run release-ffi.yml --ref v0.16.0`. The run made
+  both environments itself, **`maven-central` without a required reviewer**.
+- **The OpenAI account had no credits left** on 2027-01-02: top up before a live run.
 - **The default was measured** (2027-01-02, `spikes/openai-models/FINDINGS.md`):
   on 48 trials `gpt-6-luna` was not beaten by `gpt-6.1-terra` or `gpt-6.2-sol`.
   **To watch**: its longest PICO replies were 3,031 and 3,318 tokens, of a ceiling
@@ -393,7 +393,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 
 ## Current state
 
-- **Version 0.16.0, cut 2027-01-02, not yet on PyPI.**
+- **Version 0.16.0, on PyPI and tagged (2027-01-02).**
   The version lives in **five** places
   (`pyproject.toml`, `bmlib/__init__.py`, the README version line, `CLAUDE.md`'s
   header, `docs/manual/index.md`'s header line) and all five agree; only
