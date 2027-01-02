@@ -14,9 +14,11 @@ The Python library is documented separately, in the repository's
 Released with the Python library's 0.16.0, from the same merge commit. **OpenAI's
 GPT-5 and GPT-6 models work, and a call's cost is a price or not known.** OpenAI
 ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on 2027-01-14, and crate
-0.6.0 can talk to none of their successors, so an app that uses OpenAI needs this
-release before that day. New beside them: agreement between raters, a keychain on
-iOS, and the log lines of the condensation harness and the tier manager.
+0.6.0 can talk to their successors only if an app adds them to
+`reasoning_model_prefixes`, which this release removes. So an app that uses OpenAI
+needs this release before that day. New beside them: agreement between raters, a
+keychain on iOS, and the log lines of the condensation harness and the tier
+manager.
 
 A minor bump because public APIs break, gathered under *Changed — breaking*. The
 data answer is the Python CHANGELOG's `[0.16.0]`: no stored text, embedding or
@@ -25,7 +27,8 @@ cached full text goes stale; a stored `find_passage` verdict may no longer hold
 
 The entries below that name bmlib-ffi concern the Swift and Kotlin bindings, which
 are not on crates.io: from this version on they are published as a Swift package
-and an Android library, under the crate's version. The rest are the crate's.
+and an Android library, under the crate's version, which may appear some time after
+it. The rest are the crate's.
 
 One Rust change is written up once, in the repository's
 [`CHANGELOG.md`](../../CHANGELOG.md) under `[0.16.0]`: `find_passage` finds a
@@ -44,6 +47,12 @@ near-verbatim place past any number of verbatim ones it passed over (#972).
   2027-01-14**, so an app that names one of them must name another by then. Luna
   reasons before it answers, which counts against `max_tokens`; `think` set to
   `"none"` turns that off.
+- **DeepSeek's default model is `deepseek-flash`, which thinks** (#995), as in
+  Python. `deepseek-chat`, the default before, is an old name DeepSeek still
+  answers with the same model, thinking off. A request that names no model now
+  takes longer and writes more, for better answers
+  (`spikes/deepseek-thinking/FINDINGS.md` in the repository); `think` set to
+  `"false"` turns it off.
 - **bmlib-ffi's contract is settled before an app pins a release** (#496; the
   maintainer's calls of 2026-12-28). A Swift or Kotlin app regenerates its
   bindings and changes its calls once:
@@ -75,8 +84,10 @@ near-verbatim place past any number of verbatim ones it passed over (#972).
 
 - **A call whose price bmlib does not know has no cost** (#996, #733, as in
   Python; the argument is the root `CHANGELOG.md`'s). `pricing::model_pricing`
-  and `calculate_cost` answer an `Option`, `fallback_pricing` is gone, and
-  `ModelPricing` is no longer `Copy`. `TokenUsageRecord::cost_usd` and
+  and `calculate_cost` answer an `Option`, and `fallback_pricing` is gone.
+  `ModelPricing` is no longer `Copy` and gains `cached_input_cost`,
+  `cache_write_cost` and `rules`, so one built field by field needs
+  `..Default::default()`. `TokenUsageRecord::cost_usd` and
   `TokenTracker::record_usage`'s cost are an `Option<f64>`; `TokenUsageSummary`
   and `ModelUsage` gain `unpriced_calls`; `LLMResponse` gains
   `cached_input_tokens` and `cache_write_tokens`.
@@ -148,12 +159,6 @@ near-verbatim place past any number of verbatim ones it passed over (#972).
 
 ### Changed
 
-- **DeepSeek's default model is `deepseek-flash`, which thinks** (#995), as in
-  Python. `deepseek-chat`, the default before, is an old name DeepSeek still
-  answers with the same model, thinking off. A request that names no model now
-  takes longer and writes more, for better answers
-  (`spikes/deepseek-thinking/FINDINGS.md` in the repository); `think` set to
-  `"false"` turns it off.
 - **`ChatRequest::think` reaches DeepSeek** (#995), where it was ignored: an
   effort level as `reasoning_effort`, `"true"`, `"false"` and an integer as
   `thinking`.

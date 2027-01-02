@@ -8,8 +8,9 @@ to there; what it still owes below is the work a pin does not do.
 
 ## Release 0.16.0: before 2027-01-14 (#999, #730)
 
-OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day; from then
-on 0.15.1 and crate 0.6.0 can use no OpenAI model.
+OpenAI ends `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and 0.15.1
+can talk to none of their successors, nor can crate 0.6.0 unless the app adds them to
+`reasoning_model_prefixes`.
 
 - **Steps left** ([`docs/RELEASING.md`](docs/RELEASING.md)): merge the release PR,
   tag, create the GitHub release, approve the `pypi` gate, `cargo publish`. The
@@ -399,7 +400,7 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
   `bmlib/__init__.py` is guarded by anything but this list.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
-  stored full text, 0.16.0 only `find_passage` verdicts.
+  stored full text, 0.16.0 none (its data answer lists what else moves).
 - **Tests on branch `release/0.16.0`**, the last measured (2027-01-02): Python
   13,356 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
   0.15.20 and mypy clean. Rust: workspace 2,197 passed and 14 ignored, the crate

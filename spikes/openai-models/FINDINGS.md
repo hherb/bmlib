@@ -17,8 +17,8 @@ price with nothing cached.
 
 - **Luna and Sol are not told apart.** Sol costs 16 times as much.
 - **Terra scored lower than Luna**, in this one run.
-- **Quotes**: 99% or more were found in the paper for every model, and every PICO
-  part was verified. Terra gave 26% and Sol 31% more RoB 2 quotes than Luna.
+- **Quotes**: about 99% or more were found in the paper for every model, and every
+  PICO part was verified. Terra gave 26% and Sol 31% more RoB 2 quotes than Luna.
 - **Tokens**: Luna writes the most, a median of 1,338 a RoB 2 call against Sol's
   672. Its longest reply was 3,475 tokens for RoB 2 (ceiling 16,384) and **3,318
   for PICO, whose ceiling is 4,096**.

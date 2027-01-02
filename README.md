@@ -102,15 +102,22 @@ models and `SectionSegmenter` all import on a core install.
 ### Upgrading to 0.16
 
 **If your app uses OpenAI, upgrade before 2027-01-14.** OpenAI ends `gpt-4o`,
-`gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and earlier versions of
-bmlib can talk to none of their successors. An app that names one of those models
-must name another; the default is now `gpt-6-luna`.
+`gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` that day, and earlier versions of the
+Python library can talk to none of their successors. An app that names one of
+those models must name another; the default is now `gpt-6-luna`.
 
-0.16.0 breaks one thing in Python: **a cost can be `None`**, which means not known,
+0.16.0 breaks one API in Python: **a cost can be `None`**, which means not known,
 in `TokenUsageRecord.cost_usd`, `calculate_cost()`, `get_model_pricing()` and
 `ModelMetadata.pricing`. Show a total with `unpriced_calls` as incomplete. The
-Rust crate has the same break and a few more. Each is listed under
-[*Changed — breaking*](CHANGELOG.md#changed--breaking) in the CHANGELOG.
+Rust crate has the same break and a few more
+([its CHANGELOG](rust/bmlib/CHANGELOG.md)).
+
+Three smaller changes can stop a working app: an appraisal file whose reviewer's
+name is longer than 80 characters is refused, `bmlib[embed]` needs
+llama-cpp-python 0.3.37, and `QualityAgent` and `CochraneAssessor` ask for 4,096
+and 16,384 `max_tokens`, which a model that allows less may refuse. The breaking
+changes are listed under [*Changed — breaking*](CHANGELOG.md#changed--breaking) in
+the CHANGELOG.
 
 The default models of OpenAI and DeepSeek now think before they answer, which
 takes longer and counts against `max_tokens`. **No stored text or embedding goes

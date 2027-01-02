@@ -417,7 +417,7 @@ What differs from `chat()`:
 
 - **No tools.** Passing `tools=` raises `NotImplementedError` before anything is sent, rather than dropping them and letting prose read as the model choosing not to call one. A tool call that arrives anyway (tools sent through `extra_body`) fails the stream with `StreamError`.
 - **The content is exactly what was streamed**: no `<think>`-tag splitting and no JSON repair under `json_mode`. `json_mode` is still sent where the protocol has a field for it (OpenAI-compatible `response_format`, Ollama `format`); Anthropic has none, so there it does nothing on a stream.
-- **Usage on an OpenAI-compatible stream is asked for only from `STREAM_USAGE_PROVIDERS`** (`openai`, `deepseek`, `ollama`), since some servers refuse `stream_options` as unknown; elsewhere the counts are 0 unless the server sends them unasked. Usage asked for and never sent is logged at WARNING, as it is then recorded as 0. A stream that fails records no usage, as a failed `chat()` records none.
+- **Usage on an OpenAI-compatible stream is asked for only from `STREAM_USAGE_PROVIDERS`** (`openai`, `deepseek`, `gemini` *(0.16.0, #996)*, `ollama`), since some servers refuse `stream_options` as unknown; elsewhere the counts are 0 unless the server sends them unasked. Usage asked for and never sent is logged at WARNING, as it is then recorded as 0. A stream that fails records no usage, as a failed `chat()` records none.
 - On Ollama, a stream whose last chunk carries no token counts reports 0 rather than `chat()`'s estimate.
 
 **Raises:**
@@ -1187,9 +1187,9 @@ for model, stats in summary.by_model.items():
 
 ### What a call costs *(0.16.0)*
 
-Every `chat()` and `chat_stream()` is recorded with its cost in US dollars, priced at what the provider charged when the reply was read. **A cost bmlib does not know is `None`, never a guess** (#996), and the model is named once at WARNING. That is so for:
+Every `chat()` and `chat_stream()` is recorded with its cost in US dollars, priced at what the provider charged when the reply was read. **A cost bmlib does not know is `None`, never a guess** (#996). That is so for:
 
-- a model with neither a fetched nor a built-in price;
+- a model with neither a fetched nor a built-in price, which is named once at WARNING;
 - a call to OpenAI, or another provider with a price source, at another address (`base_url=`): another server answers there, at its own prices;
 - a cancelled stream, whose token counts are partial;
 - a reply that states no input tokens, as some OpenAI-compatible servers' streams do.

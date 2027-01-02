@@ -8,7 +8,8 @@ bmlibrarian_lite's WP-2 spike, whose measurements are in that repository's
 
 ## Use it in an app
 
-**The first published version comes with the bmlib release after 0.15.0.**
+**The first published version is 0.7.0, with bmlib 0.16.0.** The packages may appear
+some time after that release.
 
 Swift, iOS 17 or macOS 14 and later (Xcode's *Add Package Dependencies* takes
 the same address):

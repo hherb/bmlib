@@ -22,8 +22,7 @@
 //! is adding a row rather than a module, and routing is a lookup.
 //!
 //! The registry is deliberately the Python's: the same names, so a caller's
-//! `"deepseek:deepseek-flash"` keeps working, and the same defaults, so a caller
-//! who names no model gets what they got before.
+//! `"deepseek:deepseek-flash"` keeps working, and the same default models.
 
 use crate::llm::context_window::{
     known_context_window, read_model_limits, ContextWindowError, ModelLimits,

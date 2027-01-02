@@ -16,8 +16,9 @@ committed.
   difference (papers resampled, paired) does not reach 5 points.
 - **The rule advises; the maintainer decides.** Terra costs ten times what Luna
   does and Sol twenty times.
-- **A request the API refused** (a rate limit, a timeout) is run again. It is no
-  answer of the model's, and only a reply bmlib could not use counts against it.
+- **A request the API refused** (a rate limit, a timeout) is run again: delete its
+  row first, since the harness skips every task that has one. It is no answer of the
+  model's, and only a reply bmlib could not use counts against it.
 - **Cost** is at the standard price, nothing cached.
 
 ```bash
