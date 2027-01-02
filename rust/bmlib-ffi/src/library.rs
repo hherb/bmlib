@@ -854,6 +854,38 @@ impl std::error::Error for LibraryError {}
 // Objects
 // ---------------------------------------------------------------------------
 
+/// What [`library_open_in`] settled on.
+#[derive(Debug, uniffi::Record)]
+pub struct ChosenLibrary {
+    /// The library: the picked folder itself, or its folder `Paper library`.
+    pub library: Arc<PaperLibrary>,
+    /// Whether the call made the library; `false` when it was there already.
+    /// Say which to the user: a second app that made one instead of finding
+    /// the first app's has picked another folder.
+    pub made: bool,
+}
+
+/// The library in the folder the user picked, made if there is none: the rule
+/// for iOS, whose folder picker makes no folders, so that two apps come to the
+/// same folder from the same pick. `picked` if it holds the marker; else its
+/// folder `Paper library` if that does; else `Paper library` is made in
+/// `picked` and a library in it. An empty `picked` is not made a library
+/// itself, as [`PaperLibrary::open`] would make it.
+///
+/// # Errors
+///
+/// What [`PaperLibrary::open`] returns, for `picked` or the folder used; and
+/// `NotALibrary` when there is no library yet and `picked` can be seen to lie
+/// inside one (its `papers` folder, say).
+#[uniffi::export]
+pub fn library_open_in(picked: String) -> Result<ChosenLibrary, LibraryError> {
+    let chosen = lib::Library::open_in(Path::new(&picked))?;
+    Ok(ChosenLibrary {
+        library: Arc::new(PaperLibrary(chosen.library)),
+        made: chosen.made,
+    })
+}
+
 /// A library folder, opened and checked.
 ///
 /// Not `Library`: every UniFFI Kotlin binding imports `com.sun.jna.Library`,
@@ -883,7 +915,23 @@ impl PaperLibrary {
         Ok(Arc::new(Self(lib::Library::open(Path::new(&root))?)))
     }
 
-    /// The library's folder, as given to [`PaperLibrary::open`].
+    /// The library already in the folder the user picked: `picked` itself if
+    /// it holds the marker, else its folder `Paper library` if that does. It
+    /// never makes a library, so one that is gone is reported and not replaced
+    /// by an empty one: the call for a bookmark resolved at launch, where
+    /// [`library_open_in`] is the call for a fresh pick.
+    ///
+    /// # Errors
+    ///
+    /// `NotALibrary` when neither folder holds a marker; otherwise what
+    /// [`PaperLibrary::open`] returns for a folder that holds one.
+    #[uniffi::constructor]
+    pub fn find_in(picked: String) -> Result<Arc<Self>, LibraryError> {
+        Ok(Arc::new(Self(lib::Library::find_in(Path::new(&picked))?)))
+    }
+
+    /// The library's folder: as given to [`PaperLibrary::open`], or the one
+    /// [`library_open_in`] or [`PaperLibrary::find_in`] settled on.
     pub fn root(&self) -> String {
         self.0.root().display().to_string()
     }

@@ -29,6 +29,19 @@ My Papers/
 
 - **The marker** makes a folder a library. `Library::open` writes it into an
   empty folder; it refuses a folder holding anything else.
+- **A folder picked on a phone.** iOS's folder picker makes no folders, and
+  *On My iPhone* can be empty, so there `Library::open_in(picked)` decides, the
+  same for every app: `picked` if it holds the marker; else its folder
+  `Paper library` (`LIBRARY_FOLDER`) if that does; else it makes
+  `Paper library` and a library in it. `Chosen.made` says whether it found or
+  made one, for the app to tell the user. It refuses, as `NotALibrary`, a
+  `Paper library` holding other things, and a folder seen to lie inside a
+  library: a folder above it holds a marker, or it is a library's `papers/`, a
+  paper's folder, the Retraction Watch folder or a `records/` (known by a
+  record in it, a `.json` file of at most `MAX_RECORD_PROBE_BYTES`; no larger
+  file and no other name is read, the folder being any app's). `Library::find_in(picked)` applies the first two rules only
+  and makes no library: use it for a folder remembered from an earlier pick, so
+  that a library that is gone is reported and not replaced by an empty one.
 - **One folder per paper**, named `year author – title (ID)` by `folder_name`
   (at most 150 UTF-8 bytes, valid on macOS, Windows and Linux).
 - **Source files are write-once.** The name carries the start of the content's
@@ -101,6 +114,8 @@ lib.remove_folder(&file.folder)?;
 | Call | What it does |
 |---|---|
 | `Library::open(root)` | Opens the library at `root`; writes the marker and `papers/` into an empty folder |
+| `Library::open_in(picked)` | The library in a folder picked on a phone: `picked`, else its `Paper library`, else that folder made; a `Chosen` with `library` and `made` |
+| `Library::find_in(picked)` | The same without making one: `NotALibrary` when neither holds a marker |
 | `lib.root()` | The folder |
 | `lib.scan()` | Reads every paper folder into a `Scan`; never writes |
 | `find(&scan, &ids)` | Every folder of the paper(s) whose identifiers share one with `ids` (the whole linked group) |
@@ -504,6 +519,7 @@ identifier, the cache keeps everything, as without a library.
 | Rust | Python |
 |---|---|
 | `Library::open(root)` | `open_library(root)` |
+| `Library::open_in(picked)`, `Library::find_in(picked)` | `open_library_in(picked)`, `find_library_in(picked)` |
 | `LibraryError::X { .. }` | the exception class `X`, all subclasses of `LibraryError` (`Unreachable`, `NotALibrary`, `NewerLibrary`, `ReadOnly`, `BadIdentifier`, `BadInstallation`, `BadName`, `Missing`, `NotDownloaded`, `DigestMismatch`, `FileClash`, `ForeignJats`, `NewerRecord`, `Io`) |
 | `PaperIds::canonical(..)` | `canonical_ids(..)` |
 | `Problem::UnreadableRecord { .. }` | `Problem(kind="unreadable_record", ..)` (one dataclass; fields a kind does not use are `None`) |

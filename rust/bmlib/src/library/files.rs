@@ -272,6 +272,12 @@ pub(crate) fn exists(path: &Path) -> io::Result<bool> {
     Ok(lstat(path)?.is_some())
 }
 
+/// The size in bytes of what is at `path` itself (a link is not followed), 0
+/// when nothing is there. An error when `path` cannot be examined ([`lstat`]).
+pub(crate) fn file_len(path: &Path) -> io::Result<u64> {
+    Ok(lstat(path)?.map_or(0, |m| m.len()))
+}
+
 /// Refuse `path` when something that is not a directory itself is there
 /// (#761); nothing at `path` passes, for the caller to find missing.
 ///

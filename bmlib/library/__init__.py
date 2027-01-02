@@ -17,7 +17,8 @@
 """A shared folder of research papers that several apps read and write.
 
 Identifiers, source kinds, installations and folder names; records; opening a library
-(:func:`open_library`); reading it (``Library.scan``, :func:`find`, :func:`find_digest`,
+(:func:`open_library`, or :func:`open_library_in` and :func:`find_library_in` for a folder
+picked on a phone); reading it (``Library.scan``, :func:`find`, :func:`find_digest`,
 :func:`group`, ``Library.read``); and writing it (``Library.save``, ``Library.record_use``,
 ``Library.release`` and the manual clear, ``Library.remove_file`` and
 ``Library.remove_folder``). Rust's ``bmlib::library`` is its twin, held to it by
@@ -34,6 +35,7 @@ from bmlib.library.constants import (
     EXPORT_RECORD_VERSION,
     ICLOUD_PLACEHOLDER,
     IGNORED_NAMES,
+    LIBRARY_FOLDER,
     LIBRARY_FORMAT,
     LIBRARY_VERSION,
     MARKER_FILE,
@@ -41,6 +43,7 @@ from bmlib.library.constants import (
     MAX_FOLDER_NAME_BYTES,
     MAX_LABEL_CHARS,
     MAX_NAME_SUFFIX,
+    MAX_RECORD_PROBE_BYTES,
     MAX_TITLE_CHARS_IN_NAME,
     PAPERS_DIR,
     RECORD_FORMAT,
@@ -73,7 +76,13 @@ from bmlib.library.ids import (
     SourceKind,
     canonical_ids,
 )
-from bmlib.library.library import Library, open_library
+from bmlib.library.library import (
+    Chosen,
+    Library,
+    find_library_in,
+    open_library,
+    open_library_in,
+)
 from bmlib.library.names import folder_name, folder_name_numbered
 from bmlib.library.records import (
     FileEntry,
@@ -118,6 +127,7 @@ __all__ = [
     "BadInstallation",
     "BadName",
     "CORRUPT_SUFFIX",
+    "Chosen",
     "DIGEST_PREFIX_HEX",
     "DigestMismatch",
     "FileClash",
@@ -127,6 +137,7 @@ __all__ = [
     "FileEntry",
     "Installation",
     "Io",
+    "LIBRARY_FOLDER",
     "LIBRARY_FORMAT",
     "LIBRARY_VERSION",
     "Library",
@@ -135,6 +146,7 @@ __all__ = [
     "MAX_AUTHOR_CHARS_IN_NAME",
     "MAX_FOLDER_NAME_BYTES",
     "MAX_LABEL_CHARS",
+    "MAX_RECORD_PROBE_BYTES",
     "MAX_NAME_SUFFIX",
     "MAX_TITLE_CHARS_IN_NAME",
     "Missing",
@@ -156,7 +168,9 @@ __all__ = [
     "canonical_ids",
     "folder_name",
     "folder_name_numbered",
+    "find_library_in",
     "open_library",
+    "open_library_in",
     "parse_record",
     "render_record",
     "EXPORT_RECORD_FORMAT",

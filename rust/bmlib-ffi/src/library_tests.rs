@@ -597,6 +597,77 @@ fn open_matches_the_fixture() {
     }
 }
 
+#[test]
+fn open_in_matches_the_fixture() {
+    for (i, case) in section("open_in").iter().enumerate() {
+        let name = case["name"].as_str().unwrap();
+        let base = scratch(&format!("open-in-{i}"));
+        let root = base.join("root");
+        if let Some(entries) = case["entries"].as_array() {
+            std::fs::create_dir_all(&root).unwrap();
+            for e in entries {
+                if let Some(d) = e["dir"].as_str() {
+                    std::fs::create_dir_all(root.join(d)).unwrap();
+                } else {
+                    let path = root.join(e["file"].as_str().unwrap());
+                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                    std::fs::write(path, e["text"].as_str().unwrap()).unwrap();
+                }
+            }
+        }
+        // `root` itself for an empty path, else the path below it.
+        let below = |rel: &str| match rel {
+            "" => root.display().to_string(),
+            rel => root.join(rel).display().to_string(),
+        };
+        let picked = below(case["picked"].as_str().unwrap());
+        let got = match case["op"].as_str().unwrap() {
+            "open_in" => library_open_in(picked).map(|c| (c.library, Some(c.made))),
+            "find_in" => PaperLibrary::find_in(picked).map(|library| (library, None)),
+            other => panic!("{name}: unknown op {other}"),
+        };
+        let want = &case["expect"];
+        match got {
+            Ok((library, made)) => {
+                assert!(want["error"].is_null(), "{name}: wanted {want}");
+                assert_eq!(
+                    library.root(),
+                    below(want["library"].as_str().unwrap()),
+                    "{name}"
+                );
+                assert_eq!(made, want["made"].as_bool(), "{name}: made");
+            }
+            Err(err) => {
+                let kind = match &err {
+                    LibraryError::NotALibrary { reason, path } => {
+                        if let Some(wanted) = want["reason"].as_str() {
+                            assert_eq!(reason, wanted, "{name}");
+                        }
+                        if let Some(at) = want["at"].as_str() {
+                            assert_eq!(path, &below(at), "{name}: the folder named");
+                        }
+                        "not_a_library"
+                    }
+                    LibraryError::NewerLibrary { version } => {
+                        assert_eq!(Some(*version), want["version"].as_i64(), "{name}");
+                        "newer"
+                    }
+                    LibraryError::Unreachable { .. } => "unreachable",
+                    LibraryError::Io { .. } => "io",
+                    other => panic!("{name}: unexpected {other:?}"),
+                };
+                assert_eq!(Some(kind), want["error"].as_str(), "{name}: {err:?}");
+            }
+        }
+        // What the call left on disk: a refusal and `find_in` make nothing.
+        if let Some(after) = case["after"].as_array() {
+            let after: Vec<&str> = after.iter().map(|p| p.as_str().unwrap()).collect();
+            assert_eq!(tree(&root), after, "{name}: the tree afterwards");
+        }
+        let _ = std::fs::remove_dir_all(base);
+    }
+}
+
 /// A valid installation of `app`.
 fn who(app: &str) -> Installation {
     installation_new(app.into(), "aaaa".into(), "Test Mac".into()).unwrap()

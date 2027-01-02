@@ -306,8 +306,16 @@ manuals `docs/manual/library.md` and the doc-tested Rust one; the FFI's
 `PaperLibrary`/`LibraryScan` (its `find_digest`, `used_by` and `release`
 differ on purpose: DECISIONS, *step 1c*; Swift needs
 `extension LibraryError: CustomStringConvertible {}`). `FullTextService`'s
-library use is not exposed through the FFI. **Next**: StudyAnalyzer's step 2
-and MedicalFactChecker's step 3 (re-pin the xcframework).
+library use is not exposed through the FFI.
+
+**A folder picked on a phone (#1009)**: `Library::open_in` / `open_library_in`
+(the folder, else its `Paper library`, else that made) and `find_in` /
+`find_library_in` (never makes one); `library_open_in` and
+`PaperLibrary::find_in` in bmlib-ffi; DECISIONS, *A folder picked on a phone*.
+**Not checked on a device**: that iOS hides the folders above a picked one,
+which is why a folder inside another app's library with no readable record in
+it (an empty one) is not refused there. **Owed downstream**: both apps'
+library on iOS (re-pin, xcframework).
 
 - `save` still rescans per call (0.5 s at 4,000 papers in Python); its
   `shortcut:` says to pass a `Scan` when a scan's cost shows in a lookup.

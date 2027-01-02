@@ -21,7 +21,7 @@
 use bmlib::library::{
     find, find_digest, folder_name, folder_name_numbered, group, parse_record, render_record,
     sha256_hex, FileRef, Installation, Library, LibraryError, PaperIds, PaperInfo, Problem,
-    RecordProblem, SourceKind, CORRUPT_SUFFIX, MAX_FOLDER_NAME_BYTES,
+    RecordProblem, SourceKind, CORRUPT_SUFFIX, MAX_FOLDER_NAME_BYTES, MAX_RECORD_PROBE_BYTES,
 };
 use std::path::Path;
 
@@ -260,6 +260,137 @@ fn open_matches_the_fixture() {
         }
         let _ = std::fs::remove_dir_all(&base);
     }
+}
+
+/// Build a fixture case's `entries` under `root` (a `file` with its parent
+/// folders); `null` entries leave `root` missing.
+fn build_entries(root: &Path, case: &Value) {
+    let Some(entries) = case["entries"].as_array() else {
+        return;
+    };
+    std::fs::create_dir_all(root).unwrap();
+    for e in entries {
+        if let Some(d) = e["dir"].as_str() {
+            std::fs::create_dir_all(root.join(d)).unwrap();
+        } else {
+            let path = root.join(e["file"].as_str().unwrap());
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, e["text"].as_str().unwrap()).unwrap();
+        }
+    }
+}
+
+/// `root` itself for an empty `rel`, else the path below it.
+fn below(root: &Path, rel: &str) -> std::path::PathBuf {
+    if rel.is_empty() {
+        root.to_owned()
+    } else {
+        root.join(rel)
+    }
+}
+
+#[test]
+fn open_in_matches_the_fixture() {
+    for (i, case) in section("open_in").iter().enumerate() {
+        let name = case["name"].as_str().unwrap();
+        let base = std::env::temp_dir().join(format!("bmlib-open-in-{i}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let root = base.join("root");
+        build_entries(&root, case);
+        let picked = below(&root, case["picked"].as_str().unwrap());
+        let got = match case["op"].as_str().unwrap() {
+            "open_in" => Library::open_in(&picked).map(|c| (c.library, Some(c.made))),
+            "find_in" => Library::find_in(&picked).map(|library| (library, None)),
+            other => panic!("{name}: unknown op {other}"),
+        };
+        let want = &case["expect"];
+        match got {
+            Ok((library, made)) => {
+                assert!(want["error"].is_null(), "{name}: wanted {want}");
+                let at = below(&root, want["library"].as_str().unwrap());
+                assert_eq!(library.root(), at, "{name}");
+                assert_eq!(made, want["made"].as_bool(), "{name}: made");
+            }
+            Err(err) => {
+                let kind = match &err {
+                    LibraryError::NotALibrary { reason, path } => {
+                        if let Some(wanted) = want["reason"].as_str() {
+                            assert_eq!(reason, wanted, "{name}");
+                        }
+                        if let Some(at) = want["at"].as_str() {
+                            assert_eq!(path, &below(&root, at), "{name}: the folder named");
+                        }
+                        "not_a_library"
+                    }
+                    LibraryError::NewerLibrary { version } => {
+                        assert_eq!(Some(*version), want["version"].as_u64(), "{name}");
+                        "newer"
+                    }
+                    LibraryError::Unreachable { .. } => "unreachable",
+                    LibraryError::Io { .. } => "io",
+                    other => panic!("{name}: unexpected {other:?}"),
+                };
+                assert_eq!(Some(kind), want["error"].as_str(), "{name}: {err:?}");
+            }
+        }
+        // What the call left on disk: a refusal and `find_in` make nothing.
+        if let Some(after) = case["after"].as_array() {
+            let after: Vec<&str> = after.iter().map(|p| p.as_str().unwrap()).collect();
+            assert_eq!(tree(&root), after, "{name}: the tree afterwards");
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
+/// A fresh folder for one test, and a record's JSON padded with spaces to
+/// `len` bytes, written as `records/big.json` in it.
+fn folder_with_padded_record(tag: &str, len: u64) -> std::path::PathBuf {
+    let base = std::env::temp_dir().join(format!("bmlib-open-in-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(base.join("records")).unwrap();
+    let mut text = r#"{"format": "bmlib-library-record", "version": 1}"#.to_owned();
+    text.push_str(&" ".repeat(usize::try_from(len).unwrap() - text.len()));
+    std::fs::write(base.join("records/big.json"), text).unwrap();
+    base
+}
+
+#[test]
+fn a_file_too_large_to_be_a_record_is_not_read() {
+    // At the limit the record is read, and the folder is a paper's.
+    let base = folder_with_padded_record("at-limit", MAX_RECORD_PROBE_BYTES);
+    assert!(matches!(
+        Library::open_in(&base),
+        Err(LibraryError::NotALibrary { .. })
+    ));
+    let _ = std::fs::remove_dir_all(&base);
+    // One byte more and it is some app's large file: not read, so no evidence.
+    let base = folder_with_padded_record("past-limit", MAX_RECORD_PROBE_BYTES + 1);
+    assert!(Library::open_in(&base).unwrap().made);
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_into_a_library_is_refused() {
+    let base = std::env::temp_dir().join(format!("bmlib-open-in-link-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let library = Library::open(&{
+        std::fs::create_dir_all(base.join("lib")).unwrap();
+        base.join("lib")
+    })
+    .unwrap();
+    let link = base.join("link");
+    std::os::unix::fs::symlink(library.root().join("papers"), &link).unwrap();
+    assert!(matches!(
+        Library::open_in(&link),
+        Err(LibraryError::NotALibrary { .. })
+    ));
+    assert_eq!(
+        tree(&base.join("lib")),
+        ["bmlib-library.json", "papers/"],
+        "nothing is made through the link"
+    );
+    let _ = std::fs::remove_dir_all(&base);
 }
 
 /// The sample library copied to a fresh temporary directory (nothing writes into the fixture).
