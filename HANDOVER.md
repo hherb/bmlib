@@ -3,8 +3,8 @@
 _Last updated: 2027-01-02 (**0.16.0 is on PyPI and tagged `v0.16.0`, crate 0.7.0 on
 crates.io**, both from `5bb6a6f0`)._
 
-**StudyAnalyzer pins `7212a9cb` (PR #998, read 2027-01-01)**, so it has every PR up
-to there; what it still owes below is the work a pin does not do.
+**StudyAnalyzer pins `7212a9cb` (PR #998, read 2027-01-01)**; what it still owes
+below is the work a pin does not do.
 
 ## OpenAI after 2027-01-14 (#999, #730)
 
@@ -24,8 +24,7 @@ can talk to none of their successors, nor can crate 0.6.0 unless the app adds th
 - **Owed downstream**: re-pin before that day. An app that stores `gpt-4o` as its
   user's choice moves it to another model. bmlibrarian_lite's phone apps build
   their own requests (hherb/bmlibrarian_lite#865).
-- After 2027-01-14: drop the `gpt-4o` rows from both price tables and
-  `gpt-4o-mini` from both context-window tables.
+- After 2027-01-14: drop `gpt-4o`'s price rows and `gpt-4o-mini`'s windows.
 
 ## What a call costs (#996, #733)
 
@@ -45,8 +44,14 @@ prices from OpenRouter; an unknown price is `None`, never a guess.
 - **Owed downstream**, at the next re-pin: call `refresh_prices` once when a key
   is saved and once at each start, off the UI thread, with a path; read
   `unpriced_calls` beside every total; take a cost that may be `None`. Costs
-  stored before were guesses for any model not in the old tables.
-- **Small leftovers of the review**: #1000.
+  stored before were guesses for any model not in the old tables. Leftovers: #1000.
+
+## A model download is continued (#1006, #1008)
+
+Both languages; ARCHITECTURE, `embed/`. **For the maintainer to confirm**: a
+final refusal (403, 404) removes the part, as #1006 asks, so a captive portal's
+403 costs the bytes. **Not checked**: an iPhone. **Owed downstream**:
+StudyAnalyzer re-pins and may drop its *keep the app open* advice.
 
 ## The embedder's memory (#990)
 
@@ -129,8 +134,6 @@ backup carries the keys to a new phone; not synced to iCloud.
 
 Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
 
-- **Release 0.15.0** (PR #975): the marker sweep reflowed no paragraph. The
-  breaks of enums and signatures were read from the changelog, not diffed.
 - **PR #974** (#865 points 2 and 3). **For the maintainer to confirm**: a record
   the scan does not use is not reported; blank is `str.strip()` leaving nothing;
   `parse_record` and `Record` are unchanged. **Owed downstream**:
@@ -143,8 +146,6 @@ Each is a CHANGELOG entry, a PR body and, for the rule, DECISIONS.
   follows the same rule (the PR body says how to take it back); a window
   overlapping an occurrence passed over is no candidate; with nothing accepted
   the verdict is the occurrences'.
-- **PR #969** (#865 point 1): a record whose installation's label holds U+061C,
-  U+2028 or U+2029 is no longer read.
 
 ## Merged 2026-12-17 to 12-27: what is still owed
 
@@ -285,8 +286,7 @@ Each is a CHANGELOG entry and a PR body; the library's reasoning is in
 
 - **Europe PMC** (PR #790) and **`/details`** (#341, PR #760): #833 and #759
   measure their settle periods (above); neither constant, nor `hitCount`'s
-  exactness, is measured yet, so cite none as measured. `/details` full-text
-  tests script `content`, not `json()`; #835 was closed by the maintainer.
+  exactness, is measured yet, so cite none as measured.
 - **The library's save-fork guard** (#778 item 1, PR #798) has a **known miss**:
   a DOI-only save beside a PMID-named folder still forks, as do renamed and
   cut-short names. #755 item 1 is open (it needs the maintainer's design
@@ -401,8 +401,8 @@ expectations the port cannot yet meet, and add the enum's wire name in Rust.
 - **What each release shipped, and which stored values it moves, is in
   `CHANGELOG.md`**. The version number says nothing about the data; 0.15.0 moved
   stored full text, 0.16.0 none (its data answer lists what else moves).
-- **Tests on branch `release/0.16.0`**, the last measured (2027-01-02): Python
-  13,356 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
+- **Tests on branch `feat/resume-model-download`** (2027-01-02): Python
+  13,383 passed + 23 skipped with PostgreSQL 18; the oracle 46 of 46 clean; ruff
   0.15.20 and mypy clean. Rust: workspace 2,197 passed and 14 ignored, the crate
   with `pdf,html,keyring,meca` 2,238 and 15 (**the default features skip every
   HTML contract case**); clippy `-D warnings`, `cargo fmt` and `cargo doc -D

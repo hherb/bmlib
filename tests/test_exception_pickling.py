@@ -96,6 +96,7 @@ SAMPLES: list[BaseException] = [
     model.ModelDownloadError("download"),
     model.ModelStatusError(404, "gone"),
     model.ModelTransportError("transport"),
+    model._StalePartError("stale"),
     model.SizeMismatchError(Path("m.gguf"), 10, 20),
     store.ChunkSetError("set"),
     store.CorruptChunkSetError("corrupt"),

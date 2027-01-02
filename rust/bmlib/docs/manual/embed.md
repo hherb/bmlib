@@ -22,6 +22,13 @@ let mut embedder = Embedder::load_model(&ARCTIC_EMBED_L_V2_Q8_0, &path)?;
 let query = embedder.embed_query("what treats malaria")?; // 256 values, unit length
 ```
 
+A download that broke off, or whose process was ended, is continued by the next
+`download_model` *(unreleased)*: call it again after an error whose
+`is_retryable()` is true. A cancel (`progress` returning `false`) removes what
+was fetched. iOS ends a suspended app that holds a file lock in a shared (app
+group) container, and a running download holds one, so keep the model in the
+app's own.
+
 `Embedder::load_model` loads as `Embedder::load` does and keeps the
 `ModelFile` (`embedder.model()`), without hashing the file again — it trusts
 `download_model`'s check. It does check the file is `model.size` bytes, before

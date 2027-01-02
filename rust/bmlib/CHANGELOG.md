@@ -9,6 +9,24 @@ The Python library is documented separately, in the repository's
 
 ## [Unreleased]
 
+### Changed
+
+- **A download that broke off is continued** (#1006). `embed::download_model`,
+  `download_model_from` and `download_verified` keep their temporary file after
+  an error whose `is_retryable()` is true, and the next call asks for the rest
+  with a `Range` request. The size and sha256 are still checked over the whole
+  file, and bytes that prove unusable are downloaded again from the start
+  within the same call. A cancel, a panic in `progress` and any other error
+  remove the file, as before. `progress` counts the bytes an earlier call
+  fetched. The request now asks for the file uncompressed.
+
+### Fixed
+
+- **A download ended with its process no longer leaves its `.part` file for
+  good** (#1008). The next call continues it, or removes it if the file is
+  already there. Temporary files left by crate 0.7.0 and older are removed once
+  they are a day old.
+
 ## [0.7.0] - 2027-01-02
 
 Released with the Python library's 0.16.0, from the same merge commit. **OpenAI's

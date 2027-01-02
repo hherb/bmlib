@@ -6,6 +6,23 @@ All notable changes to bmlib are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- **A model download that broke off is continued** (#1006). `download_model`
+  keeps its temporary file after a retryable error, and the next call asks for
+  the rest with a `Range` request instead of fetching 0.6 GB again. The size
+  and sha256 are still checked over the whole file, and bytes that prove
+  unusable are downloaded again from the start within the same call. A cancel
+  and any other error remove the file, as before. `progress` counts the bytes
+  an earlier call fetched.
+
+### Fixed
+
+- **A download ended with its process no longer leaves its `.part` file for
+  good** (#1008). The next call continues it, or removes it if the model is
+  already there. Temporary files left by bmlib 0.16.0 and older are removed
+  once they are a day old.
+
 ## [0.16.0] — 2027-01-02
 
 **OpenAI's GPT-5 and GPT-6 models work, and a call's cost is a price or not

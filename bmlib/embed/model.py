@@ -22,21 +22,19 @@ sha256 matched.
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import http.client
 import logging
-import os
 import re
 import urllib.error
 import urllib.request
-import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
 from bmlib import __version__
+from bmlib.embed._parts import Part, claim_left_part, new_part
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +134,10 @@ class DownloadCancelled(Exception):  # noqa: N818 - a cancel, not an error
 
 
 class ModelDownloadError(OSError):
-    """The network side of a download failed; nothing was kept.
+    """The network side of a download failed; no model file was kept.
+
+    After a retryable one the bytes that arrived are, and the next
+    :func:`download_model` continues from them.
 
     Only ever raised as :class:`ModelTransportError` or
     :class:`ModelStatusError`. An ``OSError``, as the ``urllib`` errors it
@@ -205,13 +206,24 @@ def verify_model(path: Path, model: ModelFile) -> None:
     _check(path, model, size, digest.hexdigest())
 
 
-def _open(request: urllib.request.Request) -> http.client.HTTPResponse:
+class _StalePartError(Exception):
+    """The bytes an earlier download left cannot be built on."""
+
+
+def _open(url: str, start: int) -> http.client.HTTPResponse:
+    """Request ``url`` from byte ``start`` on."""
+    headers = {"User-Agent": f"bmlib/{__version__}"}
+    if start:
+        headers["Range"] = f"bytes={start}-"
+    request = urllib.request.Request(url, headers=headers)
     try:
         response: http.client.HTTPResponse = urllib.request.urlopen(
             request, timeout=HTTP_TIMEOUT_SECONDS
         )
     except urllib.error.HTTPError as exc:
         exc.close()
+        if start and exc.code == 416:
+            raise _StalePartError(f"the server has nothing from byte {start} on") from exc
         raise ModelStatusError(exc.code, str(exc.reason)) from exc
     except (OSError, http.client.HTTPException) as exc:
         raise ModelTransportError(str(exc)) from exc
@@ -225,6 +237,51 @@ def _read(response: http.client.HTTPResponse) -> bytes:
         raise ModelTransportError(str(exc)) from exc
 
 
+def _fetch(
+    model: ModelFile, part: Part, progress: Callable[[int, int], bool | None] | None
+) -> None:
+    """Fill ``part`` from where it stops, then check its size and sha256.
+
+    Raises:
+        _StalePartError: If what the part held beforehand may be at fault, so
+            that only a download from the first byte can tell.
+    """
+    out = part.file
+    digest = hashlib.sha256()
+    kept = 0  # the bytes of an earlier download this one builds on
+    out.seek(0)
+    while block := out.read(BLOCK_SIZE):
+        digest.update(block)
+        kept += len(block)
+    done = kept
+    try:
+        if done < model.size:
+            with _open(model.url(), kept) as response:
+                if kept and response.status != 206:  # the whole file, from its first byte
+                    part.restart()
+                    digest = hashlib.sha256()
+                    kept = done = 0
+                elif kept and not (response.headers["Content-Range"] or "").lower().startswith(
+                    f"bytes {kept}-"
+                ):
+                    raise _StalePartError(f"the server did not continue from byte {kept}")
+                while block := _read(response):
+                    out.write(block)
+                    digest.update(block)
+                    done += len(block)
+                    if done > model.size:  # stop at the first excess block
+                        raise SizeMismatchError(part.path, model.size, f"more than {model.size}")
+                    if progress is not None and progress(done, model.size) is False:
+                        raise DownloadCancelled(f"download of {model.file} cancelled")
+                if response.length:  # the connection closed before Content-Length was met
+                    raise ModelTransportError(f"body broke off after {done} bytes")
+        _check(part.path, model, done, digest.hexdigest())
+    except ModelVerificationError as exc:
+        if kept:
+            raise _StalePartError(str(exc)) from exc
+        raise
+
+
 def download_model(
     model: ModelFile,
     directory: Path,
@@ -235,16 +292,25 @@ def download_model(
     An already-verified file costs no network, but it is re-hashed on every
     call (about 1 s per GB), so call this once per launch. A mismatched one is
     deleted, with a WARNING, and fetched again. The download goes through a
-    temporary file named for this call alone (``.<file>.<uuid>.part``), which
-    is synced to disk before the rename and removed on any failure or cancel,
-    so concurrent calls cost bandwidth and never a corrupt file.
+    temporary file named for this call alone (``.<file>.<checksum>.<id>.part``),
+    which is synced to disk before the rename, so concurrent calls cost
+    bandwidth and never a corrupt file.
+
+    A download that broke off is continued: the temporary file is kept after a
+    retryable error, and after the process was ended, and the next call takes
+    it up with a ``Range`` request. One whose bytes turn out unusable is
+    downloaded from the start within the same call, with a WARNING. The file is
+    removed on any other failure and on a cancel. Every call also removes the
+    temporary files of ``model.file`` that no running download holds and it
+    does not continue.
 
     Args:
         model: The pinned file.
         directory: Where the file lives (created if missing).
-        progress: Called as ``progress(done_bytes, model.size)`` per block.
-            Returning exactly ``False`` cancels the download; ``None`` or
-            ``True`` carries on.
+        progress: Called as ``progress(done_bytes, model.size)`` per block,
+            ``done_bytes`` counting what an earlier call fetched; it falls back
+            when a download starts over. Returning exactly ``False`` cancels
+            the download; ``None`` or ``True`` carries on.
 
     Returns:
         The final path.
@@ -262,35 +328,29 @@ def download_model(
     if final.exists():
         try:
             verify_model(final, model)
-            return final
         except ModelVerificationError as exc:
             logger.warning("deleting %s and fetching it again: %s", final, exc)
             final.unlink(missing_ok=True)  # a concurrent call may have got there first
-    part = directory / f".{model.file}.{uuid.uuid4().hex}.part"
-    request = urllib.request.Request(model.url(), headers={"User-Agent": f"bmlib/{__version__}"})
+        else:
+            if left := claim_left_part(directory, model.file, model.sha256):
+                left.discard()
+            return final
+    part = claim_left_part(directory, model.file, model.sha256) or new_part(
+        directory, model.file, model.sha256
+    )
     try:
-        digest = hashlib.sha256()
-        done = 0
-        with (
-            _open(request) as response,
-            part.open("xb") as out,
-        ):
-            while block := _read(response):
-                out.write(block)
-                digest.update(block)
-                done += len(block)
-                if done > model.size:  # stop at the first excess block
-                    raise SizeMismatchError(part, model.size, f"more than {model.size}")
-                if progress is not None and progress(done, model.size) is False:
-                    raise DownloadCancelled(f"download of {model.file} cancelled")
-            if response.length:  # the connection closed before Content-Length was met
-                raise ModelTransportError(f"body broke off after {done} bytes")
-            out.flush()
-            os.fsync(out.fileno())
-        _check(part, model, done, digest.hexdigest())
-        os.replace(part, final)
-    except BaseException:
-        with contextlib.suppress(OSError):  # never speak over the original error
-            part.unlink(missing_ok=True)
+        while True:
+            try:
+                _fetch(model, part, progress)
+                break
+            except _StalePartError as exc:
+                logger.warning("starting the download of %s over: %s", model.file, exc)
+                part.restart()  # so the next round builds on nothing, and is the last
+        part.publish(final)
+    except BaseException as exc:
+        if isinstance(exc, ModelDownloadError) and exc.retryable:
+            part.leave()
+        else:
+            part.discard()
         raise
     return final

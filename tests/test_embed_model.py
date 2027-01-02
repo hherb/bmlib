@@ -21,16 +21,23 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import http.client
+import json
 import logging
 import os
 import pickle
+import re
+import subprocess
+import sys
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+import bmlib.embed._parts as parts_module
 import bmlib.embed.model as model_module
 from bmlib.embed import (
     ARCTIC_EMBED_L_V2_F16,
@@ -47,6 +54,11 @@ from bmlib.embed import (
 )
 
 BODY = bytes(range(256)) * (3 * 1024 * 4)  # 3 MiB
+CONTRACT = json.loads((Path(__file__).parent / "fixtures" / "model_download.json").read_text())
+CONTRACT_BODY = (bytes(range(251)) * (CONTRACT["body_length"] // 251 + 1))[
+    : CONTRACT["body_length"]
+]
+PART_NAME = r"\.m\.gguf\.[0-9a-f]{16}\.[0-9a-f-]+\.part"
 
 
 class _Server(ThreadingHTTPServer):
@@ -79,7 +91,8 @@ class _Handler(BaseHTTPRequestHandler):
 @pytest.fixture
 def server() -> Iterator[_Server]:
     srv = _Server(("127.0.0.1", 0), _Handler)
-    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    # The default poll of 0.5 s is what each test would wait for at its shutdown.
+    thread = threading.Thread(target=srv.serve_forever, args=(0.01,), daemon=True)
     thread.start()
     yield srv
     srv.shutdown()
@@ -116,10 +129,10 @@ def test_final_path_is_absent_until_the_rename(
         seen.append((Path(src).name, Path(dst).exists()))
         real_replace(src, dst)
 
-    monkeypatch.setattr(model_module.os, "replace", replace)
+    monkeypatch.setattr(os, "replace", replace)
     download_model(_model(server), tmp_path)
     [(temp, final_existed)] = seen
-    assert temp.startswith(".m.gguf.") and temp.endswith(".part")
+    assert re.fullmatch(PART_NAME, temp)
     assert not final_existed
 
 
@@ -148,7 +161,8 @@ def test_download_truncated_body_leaves_no_model(server: _Server, tmp_path: Path
     with pytest.raises(ModelTransportError, match="broke off") as info:
         download_model(_model(server), tmp_path)
     assert info.value.retryable
-    assert list(tmp_path.iterdir()) == []
+    [part] = tmp_path.iterdir()  # kept for the next attempt, under no final name
+    assert re.fullmatch(PART_NAME, part.name) and part.read_bytes() == BODY[: len(BODY) // 2]
 
 
 def test_download_short_body_with_matching_length_is_size_mismatch(
@@ -202,7 +216,7 @@ def test_a_file_system_failure_is_not_a_download_error(
     def full(fd: int) -> None:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(model_module.os, "fsync", full)
+    monkeypatch.setattr(os, "fsync", full)
     with pytest.raises(OSError, match="No space") as info:
         download_model(_model(server), tmp_path)
     assert not isinstance(info.value, ModelDownloadError)
@@ -251,7 +265,7 @@ def test_mismatched_file_is_gone_even_when_the_refetch_fails(
     server.truncate = True
     with pytest.raises(ModelTransportError):
         download_model(_model(server), tmp_path)
-    assert list(tmp_path.iterdir()) == []
+    assert not (tmp_path / "m.gguf").exists()
 
 
 def test_progress_reports_reach_size(server: _Server, tmp_path: Path) -> None:
@@ -337,3 +351,161 @@ def test_a_mismatch_survives_pickling(error: Exception) -> None:
     # A worker process's error reaches its pool pickled.
     back = pickle.loads(pickle.dumps(error))
     assert (type(back), back.args, vars(back)) == (type(error), error.args, vars(error))
+
+
+class _ScriptedHandler(BaseHTTPRequestHandler):
+    """Give the contract's answers in order, and note each request's Range."""
+
+    def do_GET(self) -> None:  # noqa: N802
+        server: Any = self.server
+        server.ranges.append(self.headers["Range"])
+        self.close_connection = True
+        answer = server.answers.pop(0) if server.answers else {"status": 500}
+        self.send_response(answer["status"])
+        if answer["status"] not in (200, 206):
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = CONTRACT_BODY[answer["start"] :]
+        self.send_header("Content-Length", str(len(body)))
+        if answer["status"] == 206:
+            total = len(CONTRACT_BODY)
+            self.send_header("Content-Range", f"bytes {answer['start']}-{total - 1}/{total}")
+        self.end_headers()
+        self.wfile.write(body[: answer["break_after"]])
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+@pytest.mark.parametrize("case", CONTRACT["cases"], ids=lambda c: c["name"])
+def test_the_part_file_contract(case: dict[str, Any], server: _Server, tmp_path: Path) -> None:
+    server.RequestHandlerClass = _ScriptedHandler
+    scripted: Any = server
+    scripted.answers, scripted.ranges = list(case["answers"]), []
+    model = _model(server, CONTRACT_BODY)
+    if case["final_is_verified"]:
+        (tmp_path / "m.gguf").write_bytes(CONTRACT_BODY)
+    for part in case["parts"]:
+        path = tmp_path / part["name"].replace("{sha}", model.sha256[:16])
+        source = CONTRACT_BODY if part["good"] else b""
+        path.write_bytes(source[: part["bytes"]].ljust(part["bytes"], b"\0"))
+        written = time.time() - part["age_hours"] * 3600
+        os.utime(path, (written, written))
+
+    outcome = "ok"
+    try:
+        download_model(model, tmp_path, lambda done, total: not case["cancel"])
+    except ModelTransportError:
+        outcome = "transport"
+    except ModelStatusError:
+        outcome = "status"
+    except DownloadCancelled:
+        outcome = "cancelled"
+
+    assert (outcome, scripted.ranges) == (case["outcome"], case["ranges"])
+    final = tmp_path / "m.gguf"
+    assert final.exists() == (outcome == "ok")
+    if outcome == "ok":
+        assert final.read_bytes() == CONTRACT_BODY
+    left = sorted(p.stat().st_size for p in tmp_path.iterdir() if p != final)
+    assert left == case["left_bytes"]
+
+
+def test_a_continued_download_reports_the_bytes_it_had(server: _Server, tmp_path: Path) -> None:
+    server.truncate = True
+    with pytest.raises(ModelTransportError):
+        download_model(_model(server), tmp_path)
+    server.RequestHandlerClass = _RestHandler
+    seen: list[int] = []
+    download_model(_model(server), tmp_path, lambda done, total: seen.append(done))
+    assert seen[0] > len(BODY) // 2 and seen[-1] == len(BODY)
+
+
+class _RestHandler(_Handler):
+    """Honour the Range header, whatever it asks for."""
+
+    def do_GET(self) -> None:  # noqa: N802
+        start = int(re.fullmatch(r"bytes=(\d+)-", self.headers["Range"]).group(1))  # type: ignore[union-attr]
+        self.send_response(206)
+        self.send_header("Content-Length", str(len(BODY) - start))
+        self.send_header("Content-Range", f"bytes {start}-{len(BODY) - 1}/{len(BODY)}")
+        self.end_headers()
+        self.wfile.write(BODY[start:])
+        self.close_connection = True
+
+
+def test_a_killed_process_leaves_a_part_the_next_download_continues(
+    server: _Server, tmp_path: Path
+) -> None:
+    # #1008: no handler runs, so only the operating system can say the part is free.
+    model = _model(server)
+    script = (
+        "import sys, time\n"
+        "from pathlib import Path\n"
+        "from bmlib.embed import ModelFile, download_model\n"
+        "class Local(ModelFile):\n"
+        "    def url(self): return sys.argv[1]\n"
+        "def stop(done, total):\n"
+        "    print(done, flush=True)\n"
+        "    time.sleep(60)\n"
+        "m = Local('r', '0' * 40, 'm.gguf', int(sys.argv[2]), sys.argv[3])\n"
+        "download_model(m, Path(sys.argv[4]), stop)\n"
+    )
+    args = [model.url(), str(model.size), model.sha256, str(tmp_path)]
+    with subprocess.Popen(
+        [sys.executable, "-c", script, *args], stdout=subprocess.PIPE, text=True
+    ) as child:
+        assert child.stdout is not None
+        had = int(child.stdout.readline())
+        [left] = tmp_path.iterdir()
+        # While the process lives its part is not taken: this call fetches its own.
+        download_model(model, tmp_path)
+        assert left.exists()
+        (tmp_path / "m.gguf").unlink()
+        child.kill()
+    server.RequestHandlerClass = _RestHandler
+    seen: list[int] = []
+    download_model(model, tmp_path, lambda done, total: seen.append(done))
+    assert had < seen[0] <= had + model_module.BLOCK_SIZE
+    assert [p.name for p in tmp_path.iterdir()] == ["m.gguf"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows renames no open file")
+def test_a_part_published_while_it_was_being_claimed_is_left_alone(
+    server: _Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The lock is won on a file that its owner has just renamed to the final
+    # name: building on it would write into a verified model.
+    model = _model(server)
+    part = tmp_path / f".m.gguf.{model.sha256[:16]}.a.part"
+    part.write_bytes(BODY)
+    real_lock = parts_module._try_lock
+    moved: list[bool] = []
+
+    def lock(handle: Any) -> bool:
+        if not moved:
+            moved.append(True)
+            os.replace(part, tmp_path / "elsewhere")
+        return real_lock(handle)
+
+    monkeypatch.setattr(parts_module, "_try_lock", lock)
+    download_model(model, tmp_path)
+    assert server.requests == 1
+    assert (tmp_path / "elsewhere").read_bytes() == BODY
+
+
+def test_without_file_locks_a_download_works_and_keeps_no_part(
+    server: _Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unsupported(handle: Any) -> bool:
+        raise OSError(45, "Operation not supported")
+
+    monkeypatch.setattr(parts_module, "_try_lock", unsupported)
+    server.truncate = True
+    with pytest.raises(ModelTransportError):
+        download_model(_model(server), tmp_path)
+    assert list(tmp_path.iterdir()) == []  # no later call could tell it is free
+    server.truncate = False
+    download_model(_model(server), tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["m.gguf"]
